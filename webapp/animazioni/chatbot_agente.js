@@ -188,7 +188,8 @@ export function monta(radice, lez) {
   testoNucleo.textContent = E.agente_centro;
   const sottoNucleo = svgEl("text", { x: CENTRO.x, y: CENTRO.y + 56, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#e11d48", opacity: 0 });
   sottoNucleo.textContent = `— ${E.nessuno_strumento} —`;
-  const pacchetto = svgEl("g", { opacity: 0 });
+  // nasce gia' sul nucleo dell'agente (non nell'origine 0,0, dove sporgerebbe dal riquadro della scena)
+  const pacchetto = svgEl("g", { opacity: 0, transform: `translate(${CENTRO.x},${CENTRO.y})` });
   pacchetto.append(svgEl("rect", { x: -10, y: -7, width: 20, height: 14, rx: 4, fill: COLORE.agente }), svgEl("path", { d: "M-6,-2 L0,2 L6,-2", fill: "none", stroke: "#fff", "stroke-width": 2 }));
   svg.append(nucleo, testoNucleo, sottoNucleo, pacchetto);
   const fumettoAg = el("div", {});

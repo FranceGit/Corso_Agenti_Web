@@ -2,7 +2,7 @@
 // Servito solo dopo l'accesso da /protetto/esercizi/esercizi.js. Nessun dato di correzione arriva qui:
 // tutto cio' che conta (azioni, voto, verbale) lo decide il server.
 
-let C = null;          // contesto dalla shell: { lingua, api, conLingua, avvisa, h }
+let C = null;          // contesto dalla shell: { lingua, livello, api, conLingua, avvisa, h }
 let T = {};            // testi dell'interfaccia esercizi
 let radice = null;
 let attesa = null;     // timer del salvataggio dei cursori (esercizi 2 e 6)
@@ -14,6 +14,10 @@ function t(k, valori) {
   const s = T[k];
   if (s === undefined) { console.error("testo esercizi mancante:", k); return `[${k}]`; }
   return valori ? s.replace(/\{(\w+)\}/g, (_, x) => (x in valori ? valori[x] : `{${x}}`)) : s;
+}
+function livello() {
+  if (C.livello !== 1 && C.livello !== 2) throw new Error(`contesto della shell senza livello valido (${C.livello})`);
+  return C.livello;
 }
 function errore(r) {
   const m = r.dati && (r.dati.messaggio || r.dati.detail) ? (r.dati.messaggio || JSON.stringify(r.dati.detail)) : `HTTP ${r.status}`;
@@ -41,7 +45,8 @@ async function elenco() {
   if (!radice) return;
   radice.replaceChildren(h("div", { class: "es-pagina entra" },
     h("h1", { class: "es-titolo" }, t("esercizi_titolo")),
-    h("p", { class: "es-spiega" }, t("esercizi_spiega")),
+    // introduzione propria del livello: il livello 2 (Officina) lavora su file e pacchetti, non sul CRM di prova
+    h("p", { class: "es-spiega" }, t(livello() === 2 ? "esercizi_spiega_officina" : "esercizi_spiega")),
     h("div", { class: "es-griglia" }, r.dati.esercizi.map((e) => h("article", { class: `es-carta ${e.superato ? "superato" : ""}`, "data-esercizio": String(e.numero) },
       h("div", { class: "es-numero" }, `${t("esercizio")} ${e.numero}`),
       h("h2", {}, e.titolo),

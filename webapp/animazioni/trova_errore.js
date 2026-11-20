@@ -426,7 +426,7 @@ export function monta(radice, lez, contesto) {
   }
   function disegnaRilancio() {
     zonaFase.replaceChildren(el("div", { class: "sezione-titolo" }, E.regole), el("div", { class: "regole" }, blocchiRegole(regoleDi(sc, s.correzione))),
-      s.correzione ? el("p", { style: "font-size:.8rem;color:var(--tenue);margin:4px 6px" }, T.nota_punteggio) : null);
+      ...(s.correzione ? [el("p", { style: "font-size:.8rem;color:var(--tenue);margin:4px 6px" }, T.nota_punteggio)] : []));
   }
 
   // ------------------------------------------------ taccuino

@@ -257,7 +257,8 @@ export function monta(radice, lez, contesto) {
     g.append(svgEl("rect", { width: p.w, height: p.h, rx: 12, fill: cliente ? "#fff" : "#eef0ff", stroke: usata ? coloreArg(f.argomento) : "#cbd2e3", "stroke-width": usata ? 2.5 : 1.2, filter: "url(#ir-ombra)" }));
     g.append(testoSvg({ x: 10, y: 15, "font-size": 9, "font-weight": 800, fill: "#5b6684" }, cliente ? sc.cliente : E.agente));
     g.append(testoSvg({ x: 10, y: 31, "font-size": 10.2, fill: "#17203b" }, accorcia(f.testo, 50)));
-    if (usata) g.append(svgEl("line", { x1: p.w, y1: p.h / 2, x2: 318, y2: 220, stroke: coloreArg(f.argomento), "stroke-opacity": ".45", "stroke-width": 1.4, "stroke-dasharray": "4 3" }));
+    // il gruppo e' traslato in (p.x, p.y): il punto d'arrivo (318, 220) dell'imbuto va riportato nelle sue coordinate
+    if (usata) g.append(svgEl("line", { x1: p.w, y1: p.h / 2, x2: 318 - p.x, y2: 220 - p.y, stroke: coloreArg(f.argomento), "stroke-opacity": ".45", "stroke-width": 1.4, "stroke-dasharray": "4 3" }));
     return g;
   }
   function cartaSvg(c, p) {

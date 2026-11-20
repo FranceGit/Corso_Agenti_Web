@@ -242,7 +242,8 @@ export function monta(radice, lez) {
   gPersona.append(svgEl("circle", { r: 18, fill: "#fff", stroke: COLORE.persona, "stroke-width": 3 }), svgEl("g", { color: COLORE.persona }, ICONE.persona));
   svg.append(gPersona);
   // pacchetto in viaggio
-  const pacchetto = svgEl("g", { opacity: 0 });
+  // nasce gia' sul nodo dell'agente (non nell'origine 0,0, dove sporgerebbe dal riquadro della scena)
+  const pacchetto = svgEl("g", { opacity: 0, transform: `translate(${P.agente.x},${P.agente.y})` });
   const pacFondo = svgEl("rect", { x: -26, y: -16, width: 52, height: 32, rx: 9, fill: COLORE.dati });
   const pacTesto = svgEl("text", { y: 5, "text-anchor": "middle", "font-size": 14, "font-weight": 900, fill: "#fff", "font-family": "Consolas, monospace" });
   pacchetto.append(pacFondo, pacTesto);

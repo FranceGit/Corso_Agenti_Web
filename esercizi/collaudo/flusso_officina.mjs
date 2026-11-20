@@ -107,6 +107,7 @@ controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .v
 vai("#voce-esercizi");
 await aspetta(() => $$(".es-carta").length === 6 && $('.es-carta[data-esercizio="7"]'), "Esercizi nel livello 2: le schede 7-12");
 controlla(!$('.es-carta[data-esercizio="1"]'), "gli esercizi 1-6 non compaiono nell'Officina");
+controlla($(".es-spiega")?.textContent.includes("Dockerfile") && !$(".es-spiega")?.textContent.includes("CRM di prova"), "l'introduzione degli esercizi e' quella dell'Officina, non del livello 1");
 vai('.es-carta[data-esercizio="8"] button');
 await aspetta(() => $('[data-scheda="8"]') && $('textarea[data-file="app/agents/response_classifier.py"]'), "esercizio 8: area con i file da sistemare");
 controlla($$("textarea[data-file]").length === 5, "esercizio 8: 5 file");
@@ -164,6 +165,7 @@ vai("#voce-livello-1");
 await aspetta(() => $("#voce-livello-2") && $$(".laterale .voce .sigla").some((s) => s.textContent === "P1.1"), "ritorno al livello 1: pillole P1.x di nuovo nella barra");
 vai("#voce-esercizi");
 await aspetta(() => $('.es-carta[data-esercizio="1"]') && !$('.es-carta[data-esercizio="7"]'), "livello 1: di nuovo gli esercizi 1-6");
+controlla(/CRM di prova|practice CRM/.test($(".es-spiega")?.textContent || ""), "livello 1: di nuovo l'introduzione del CRM di prova");
 
 } catch (e) {
   errori.push("interrotto: " + e.message + " " + String(e.stack || "").split("\n")[1]);

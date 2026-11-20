@@ -27,6 +27,16 @@
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-titolo: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --mono: "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+  --alto-testata: 64px;
+  /* OFFICINA-V2 — parametri della disposizione «colonne» delle lezioni (sezione in fondo al file) */
+  --aula-col-leggi: clamp(290px, 24vw, 400px);   /* colonna ① Leggi */
+  --aula-col-prova: clamp(270px, 20vw, 340px);   /* colonna destra: ③ Prova sopra, ④ Risultati sotto (i pannelli dei componenti sono nati per ~300 px) */
+  --aula-spazio-righe: 24px;     /* spazio fra le finestre: ospita a cavallo del bordo le targhe ① ② ③ ④ */
+  --aula-spazio-colonne: 16px;
+  --aula-alto-minimo: 440px;     /* sotto questa altezza utile la pagina scorre invece di schiacciare le finestre */
+  --aula-quota-prova: 58%;       /* altezza massima dei comandi ③ nella colonna destra (il resto a ④ Risultati) */
+  --aula-risultati-minimo: 150px;
+  --targa-alto: 30px;            /* targhe dei numeri (badge >= 24 px, richiesta di France) */
 }
 
 * { box-sizing: border-box; }
@@ -95,7 +105,7 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 
 /* ---------------------------------------------------------------- testata */
 .testata {
-  height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 22px;
+  height: var(--alto-testata); display: flex; align-items: center; gap: 18px; padding: 0 22px;
   background: rgba(255, 255, 255, .78); backdrop-filter: blur(12px); border-bottom: 1px solid var(--bordo);
   position: sticky; top: 0; z-index: 20;
 }
@@ -128,8 +138,8 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 /* ALPHA-FIX: le classi della shell sono legate alla loro posizione (#radice > .corpo, .laterale .voce, #avvisi),
    cosi' non colpiscono gli elementi omonimi dei componenti delle lezioni (es. .corpo dell'email in P2.1,
    .avvisi del blueprint P8.6, che con position:fixed finiva sopra la tavola). */
-#radice > .corpo { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100% - 64px); }
-.laterale { border-right: 1px solid var(--bordo); background: rgba(255, 255, 255, .55); padding: 18px 14px 40px; overflow-y: auto; max-height: calc(100vh - 64px); position: sticky; top: 64px; }
+#radice > .corpo { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100% - var(--alto-testata)); }
+.laterale { border-right: 1px solid var(--bordo); background: rgba(255, 255, 255, .55); padding: 18px 14px 40px; overflow-y: auto; max-height: calc(100vh - var(--alto-testata)); position: sticky; top: var(--alto-testata); }
 .laterale h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); margin: 4px 8px 12px; }
 .gruppo-anello { margin-bottom: 14px; }
 .gruppo-anello h3 { display: flex; align-items: center; gap: 8px; font-size: .84rem; margin: 10px 8px 6px; color: var(--inchiostro); }
@@ -161,6 +171,12 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .mappa .legenda { display: grid; gap: 8px; margin: 18px 0; }
 .mappa .legenda div { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
 .mappa .legenda i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; }
+.mappa .legenda-anelli { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 6px; }
+.mappa .legenda-anelli li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .88rem; font-weight: 600; }
+.mappa .legenda-anelli li.bloccato { opacity: .5; }
+.mappa .legenda-anelli small { color: var(--tenue); font-weight: 500; white-space: nowrap; }
+.mappa .legenda-anelli .numero-anello { width: 24px; height: 24px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font-size: .78rem; font-weight: 800; background: #fff; }
+.laterale .unita-anello { font-size: .76rem; color: var(--tenue); margin: -4px 8px 6px 26px; line-height: 1.3; }
 .suggerimento { position: fixed; pointer-events: none; z-index: 50; background: var(--inchiostro); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: .84rem; max-width: 280px; box-shadow: var(--ombra-forte); opacity: 0; transition: opacity .15s; }
 .suggerimento.visibile { opacity: 1; }
 .scheda { background: var(--superficie); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 18px 20px; }
@@ -297,7 +313,7 @@ select.scelta { width: 100%; border: 1px solid var(--bordo); border-radius: 9px;
 /* ---------------------------------------------------------------- ALPHA-FIX (1): testo che non sborda */
 .pannello, .narrazione, .scena, .domanda-scheda, .opzione, .riscontro, .esito-scheda, .prova-tu, .aiuto,
 .glossario, .modale, .guida-lezione, .strumenti-alpha, .riepilogo-voce, .bibliografia { overflow-wrap: anywhere; }
-.btn { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
+.btn { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; overflow-wrap: break-word; }  /* a capo fra le parole, mai a meta' («Ripristi / na») */
 .btn > span[aria-hidden="true"] { flex: 0 0 auto; }
 .segmentato button { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .opzione > span:last-child, .esito-scheda > div, .voce-diario > div, .interruttore > span, .cursore .riga span { min-width: 0; }
@@ -305,6 +321,9 @@ select.scelta { width: 100%; border: 1px solid var(--bordo); border-radius: 9px;
 .cursore .riga { gap: 8px; }
 .cursore .riga b { flex: 0 0 auto; }
 select.scelta { max-width: 100%; text-overflow: ellipsis; }
+/* un menu a tendina con voci lunghe non allarga il pannello che lo contiene (PO5.1: comandi usciti di 26-34 px):
+   con larghezza massima in percentuale e min-width 0 il menu non impone la sua larghezza intrinseca alla griglia */
+.banco select { max-width: 100%; min-width: 0; }
 .pillola-testa > div:first-child { min-width: 0; flex: 1 1 auto; }
 .pillola-testa .azioni { flex: 0 1 auto; }
 .quiz-testa { flex-wrap: wrap; }
@@ -398,6 +417,118 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   .salute-barra { width: 100px; }
   .testata .sottotitolo { display: none; }
 }
+/* ---------------------------------------------------------------- OFFICINA-V2: disposizione «colonne» delle lezioni
+   Ordine di lettura = ordine spaziale = numerazione, da sinistra a destra e dall'alto in basso:
+   ① Leggi (sinistra: passo, «Prova tu», riga-guida) → ② Guarda (centro: l'animazione, alta quanto il banco)
+   → ③ Prova (destra in alto: i comandi) → ④ Risultati (destra in basso, sotto i comandi: diario, spiegazioni, esiti).
+   ④ sta sotto ③ e non sotto ②: cosi' l'animazione ha tutta l'altezza e l'esito si legge accanto al comando cambiato.
+   Il banco occupa lo schermo sotto la testata e le colonne scorrono al loro interno. Si sceglie in index.html
+   (data-disposizione-lezione); «classica» torna alla disposizione precedente (regole sopra). */
+#principale.con-aula {
+  height: calc(100vh - var(--alto-testata)); overflow-y: auto; display: flex; flex-direction: column; padding: 12px 20px 14px;
+}
+#principale.con-aula > #area-scheda { flex: 1 1 auto; min-height: var(--aula-alto-minimo); display: flex; flex-direction: column; }
+/* testata della pillola compatta: l'altezza va al banco (sottotitolo e concetti su una riga, concetti sfumati se non ci stanno) */
+#principale.con-aula .pillola-testa { margin-bottom: 2px; gap: 14px; align-items: center; }
+#principale.con-aula .pillola-testa > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+#principale.con-aula .pillola-testa .sopratitolo, #principale.con-aula .pillola-testa h1 { flex: 1 0 100%; }
+#principale.con-aula .pillola-testa h1 { font-size: 1.24rem; line-height: 1.25; }
+#principale.con-aula .pillola-testa .sottotitolo { font-size: .86rem; flex: 0 1 auto; }
+#principale.con-aula .pillola-testa .concetti-pill {
+  flex: 1 1 0; min-width: 120px; flex-wrap: nowrap; overflow: hidden; margin: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent);
+}
+#principale.con-aula .pillola-testa .concetti-pill span { white-space: nowrap; }
+#principale.con-aula .pillola-testa .azioni { flex-wrap: nowrap; gap: 8px; }
+#principale.con-aula .pillola-testa .azioni .btn { padding: .42em .75em; font-size: .86rem; white-space: nowrap; }
+.riga-schede { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--bordo); margin: 6px 0 16px; }
+.riga-schede > .schede-tab { border-bottom: 0; margin: 0; flex: 1 1 auto; }
+.riga-schede > .strumenti-alpha { margin: 0 0 4px; padding: 4px 10px; }
+#principale.con-aula .riga-schede { margin: 2px 0 calc(var(--targa-alto) / 2 + 2px); }
+.btn-missioni { display: none; }
+
+.aula {
+  flex: 1 1 auto; min-height: 0; position: relative; display: grid;
+  grid-template-columns: var(--aula-col-leggi) minmax(0, 1fr) var(--aula-col-prova);
+  grid-template-rows: fit-content(var(--aula-quota-prova)) minmax(var(--aula-risultati-minimo), 1fr);
+  grid-template-areas: "leggi scena comandi" "leggi scena risultati";
+  gap: var(--aula-spazio-righe) var(--aula-spazio-colonne);
+}
+/* il banco del componente si «scioglie» nella griglia dell'aula: le sue tre finestre diventano celle dell'aula */
+#aula > #banco, #aula .banco.canone { display: contents; }
+#aula > .finestra-concetto { grid-area: leggi; }
+#aula .finestra-scena { grid-area: scena; }
+#aula .finestra-comandi { grid-area: comandi; }
+#aula .finestra-spiegazioni { grid-area: risultati; }
+#aula .finestra { min-height: 0; min-width: 0; overflow: auto; margin: 0; scrollbar-width: thin; }
+/* animazione: la scena scende a misura della sua cella (il disegno SVG si riduce in proporzione, mai tagliato) */
+:where(#aula) .finestra-scena { display: flex; flex-direction: column; justify-content: safe center; }
+:where(#aula) .finestra-scena > svg { flex: 0 1 auto; min-height: 0; }
+:where(#aula) .finestra-scena > :not(svg) { flex-shrink: 0; }  /* solo il disegno SVG si riduce: i riquadri HTML (con overflow nascosto) non si schiacciano */
+
+/* ① Leggi: testo del passo che scorre, piede con la riga-guida e la navigazione sempre in vista */
+#aula > .narrazione { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 18px 12px; }
+#aula > .narrazione .narr-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+#aula > .narrazione .narr-corpo p { max-width: none; }
+#aula > .narrazione .avviso-lettura { font-size: .78rem; padding: 4px 9px; align-self: flex-start; }
+#aula > .narrazione .narr-piede { display: grid; gap: 6px; border-top: 1px solid var(--bordo); padding-top: 8px; }
+#aula > .narrazione .guida-messaggio { font-size: .86rem; line-height: 1.35; }
+#aula > .narrazione .guida-messaggio.anticipa { color: var(--tenue); font-weight: 600; }
+#aula > .narrazione .narr-piede #rivedi-animazione { justify-self: start; font-size: .84rem; padding: .35em .8em; }
+#aula > .narrazione .testa-passo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#aula > .narrazione .testa-passo .puntini { margin: 0; }
+#aula > .narrazione .narr-nav .nav-segmenti { flex-wrap: wrap; }
+
+/* targhe ① ② ③ ④: elementi della shell nella stessa cella della finestra, a cavallo del bordo superiore */
+.aula > .targa {
+  position: relative; z-index: 6; align-self: start; justify-self: start; pointer-events: none;
+  margin: calc(var(--targa-alto) / -2) 0 0 14px; height: var(--targa-alto);
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 0; border-radius: 999px;
+  background: var(--primario); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .02em;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, .35); white-space: nowrap;
+}
+.aula > .targa .targa-numero {
+  width: var(--targa-alto); height: var(--targa-alto); border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: var(--primario); border: 2.5px solid var(--primario); font-size: 17px; line-height: 1;
+}
+.aula > .targa[data-per="concetto"] { grid-area: leggi; }
+.aula > .targa[data-per="scena"] { grid-area: scena; }
+.aula > .targa[data-per="comandi"] { grid-area: comandi; }
+.aula > .targa[data-per="spiegazioni"] { grid-area: risultati; }
+.aula > .targa.illumina { animation: targa-luce 1.4s ease; }
+@keyframes targa-luce { 0%, 100% { transform: none; } 20% { transform: scale(1.12); background: #f59e0b; } }
+#aula .finestra.illumina { animation: illumina-forte 1.4s ease; }
+@keyframes illumina-forte {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0), var(--ombra); }
+  18% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .85), 0 0 26px rgba(245, 158, 11, .5); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0), var(--ombra); }
+}
+
+/* ④ Risultati: la voce appena comparsa viene portata in vista e segnata per un attimo (app.js, mostraUltimoEsito) */
+#aula .finestra-spiegazioni .esito-nuovo { animation: esito-luce 1.4s ease; border-radius: 8px; }
+@keyframes esito-luce { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } 20% { box-shadow: 0 0 0 3px rgba(245, 158, 11, .85); } }
+
+/* sotto questa larghezza la lezione ritira la barra laterale (bottone «Missioni» per riaprirla sopra il banco) */
+@media (max-width: 1699px) {
+  #radice > .corpo.aula-aperta { grid-template-columns: minmax(0, 1fr); }
+  #radice > .corpo.aula-aperta > .laterale { display: none; }
+  #radice > .corpo.aula-aperta.laterale-aperta > .laterale {
+    display: block; position: fixed; top: var(--alto-testata); left: 0; bottom: 0; width: 300px; max-height: none;
+    z-index: 40; background: var(--superficie); box-shadow: var(--ombra-forte);
+  }
+  #radice > .corpo.aula-aperta .btn-missioni { display: inline-flex; }
+}
+/* schermi stretti: le finestre si impilano nell'ordine di lettura e scorre la pagina */
+@media (max-width: 1099px) {
+  #principale.con-aula { height: auto; overflow: visible; display: block; }
+  .aula { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "leggi" "scena" "comandi" "risultati"; }
+  #aula .finestra { overflow: visible; max-height: none; }
+  #aula > .narrazione .narr-corpo { overflow: visible; }
+}
+/* il cursore «Velocità» delle barre di riproduzione: l'etichetta non si spezza mai a meta' parola */
+.barra-riproduzione .velocita { white-space: nowrap; overflow-wrap: normal; flex: 0 1 auto; min-width: 0; }
+.barra-riproduzione .velocita input[type="range"] { width: clamp(64px, 8vw, 120px); min-width: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

@@ -307,7 +307,7 @@ export function monta(radice, lez, contesto) {
       R.disco.setAttribute("stroke-width", x.id === s.stadio_aperto ? "4.5" : "2.5");
     }
     totale.replaceChildren(el("div", {}, E.totale), el("b", {}, riempi(T.totale, { ore: calc.totale.toLocaleString(lingua), persone: calc.persone.toLocaleString(lingua) })),
-      s.dati_puliti ? null : el("div", { style: "margin-top:6px;color:#9f1239" }, T.avviso_dati_sporchi));
+      ...(s.dati_puliti ? [] : [el("div", { style: "margin-top:6px;color:#9f1239" }, T.avviso_dati_sporchi)]));  // replaceChildren(null) scriverebbe «null»
   }
 
   function disegnaScheda() {

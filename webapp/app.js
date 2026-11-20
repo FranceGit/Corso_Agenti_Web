@@ -19,6 +19,7 @@ const S = {
   canone: null,
   livello: 1,     // 1 = Fondamenta (M1-M8), 2 = Officina (O1-O6): stesse viste, API sotto /api/officina
   livelli: null,  // da /api/livelli: titoli e stato del cancello dell'Officina
+  lettureComplete: new Set(),  // lezioni di cui lo studente ha raggiunto l'ultimo passo (spegne l'avviso di lettura)
 };
 
 // Livello 2 «Officina»: le API del percorso e degli esercizi sono le stesse del livello 1 sotto /api/officina.
@@ -30,7 +31,7 @@ function instrada(url) {
 
 // strumenti del collaudo alpha: li accende/spegne config alpha.modalita_alpha (in beta va spenta)
 const alpha = () => Boolean(S.stato && S.stato.alpha && S.stato.alpha.modalita_alpha);
-const NUMERI_FINESTRA = ["①", "②", "③", "④", "⑤", "⑥"];
+const NUMERI_FINESTRA = ["①", "②", "③", "④", "⑤", "⑥"];  // badge della disposizione «classica» (CSS ::before)
 
 const radice = document.getElementById("radice");
 const CHIAVE_LINGUA = "corso_lingua";
@@ -302,7 +303,12 @@ async function esci() {
   mostraAccesso();
 }
 
-const COLORI_ANELLO = ["#6366f1", "#7c3aed", "#0891b2", "#0d9488", "#2563eb", "#9333ea", "#db2777", "#ea580c"];
+const COLORI_ANELLO = ["#6366f1", "#7c3aed", "#0891b2", "#0d9488", "#2563eb", "#9333ea", "#db2777", "#ea580c", "#65a30d", "#b45309"];
+
+/** Nomi delle unita' (moduli) di un anello, nell'ordine in cui compaiono: un anello puo' riunirne piu' d'una. */
+function unitaAnello(a) {
+  return [...new Set(a.spicchi.map((s) => s.titolo_modulo).filter(Boolean))];
+}
 
 function iconaStato(stato) {
   if (stato === "superato") return h("span", { class: "icona-stato", style: "color:var(--ok)", html: ICONE.spunta });
@@ -320,7 +326,7 @@ function etichettaAnello(a) {
 }
 
 function laterale() {
-  return h("aside", { class: "laterale" },
+  return h("aside", { class: "laterale", id: "laterale" },
     // esercizi pratici (cantiere esercizi/): la pagina e' un modulo a parte, caricato dopo l'accesso
     h("button", { class: `voce voce-esercizi ${S.vista === "esercizi" ? "attiva" : ""}`, id: "voce-esercizi",
       onclick: apriEsercizi }, icona("lampo", "icona-stato"), h("span", {}, t("esercizi_pratici"))),
@@ -330,6 +336,7 @@ function laterale() {
     S.percorso.anelli.map((a, i) => h("div", { class: "gruppo-anello" },
       h("h3", {}, h("span", { class: "pallino", style: `background:${COLORI_ANELLO[i % COLORI_ANELLO.length]}` }),
         `${t("anello")} ${a.numero}`, h("small", {}, etichettaAnello(a)), !a.sbloccato ? icona("lucchetto", "icona-stato") : null),
+      h("div", { class: "unita-anello" }, unitaAnello(a).join(" · ")),
       a.spicchi.map((s) => h("button", {
         class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""}`,
         disabled: !a.sbloccato,
@@ -386,7 +393,7 @@ function apriEsercizi() {
 async function montaEsercizi(el) {
   try {
     const mod = await import("/protetto/esercizi/esercizi.js");
-    S.modulo = mod.monta(el, { lingua: S.lingua, api, conLingua, avvisa, h });
+    S.modulo = mod.monta(el, { lingua: S.lingua, livello: S.livello, api, conLingua, avvisa, h });
   } catch (e) {
     el.append(h("div", { class: "scheda" }, `${t("errore")}: ${e.message}`));
   }
@@ -473,7 +480,14 @@ function vistaMappa() {
         gruppo.append(stella);
       }
     });
-    svg.append(gruppo);
+    // numero dell'anello sul suo bordo superiore: lo stesso numero della legenda delle unita' accanto alla mappa
+    const rm = (r1 + r2) / 2;
+    const rNum = Math.min(11, (r2 - r1) / 2 - 1);
+    const num = document.createElementNS(NS, "g");
+    num.setAttribute("pointer-events", "none");
+    num.innerHTML = `<circle cx="${cx}" cy="${cy - rm}" r="${rNum}" fill="#fff" stroke="${COLORI_ANELLO[i % COLORI_ANELLO.length]}" stroke-width="2"/>
+      <text x="${cx}" y="${cy - rm + rNum * 0.42}" text-anchor="middle" font-size="${(rNum * 1.15).toFixed(1)}" font-weight="800" fill="#17203b">${a.numero}</text>`;
+    svg.append(gruppo, num);
   });
   const centro = document.createElementNS(NS, "g");
   centro.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rMin - 4}" fill="url(#g-centro)" stroke="#dfe3f5"/>
@@ -485,6 +499,11 @@ function vistaMappa() {
   const lato = h("div", {},
     h("h1", {}, t("mappa_titolo")),
     h("p", {}, t("mappa_spiega")),
+    // legenda delle unita': i nomi si leggono senza passare il mouse (regge 10 anelli e piu' unita' per anello)
+    h("ol", { class: "legenda-anelli", "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => h("li", { class: a.sbloccato ? "" : "bloccato" },
+      h("span", { class: "numero-anello", style: `border-color:${COLORI_ANELLO[i % COLORI_ANELLO.length]}` }, String(a.numero)),
+      h("span", {}, unitaAnello(a).join(" · ")),
+      h("small", {}, t("spicchi_superati", { n: a.spicchi.filter((x) => x.stato === "superato").length, totale: a.spicchi.length }))))),
     h("div", { class: "legenda" },
       ["da_iniziare", "in_corso", "superato", "non_superato", "in_preparazione"].map((k) => h("div", {},
         h("i", { style: `background:${{ da_iniziare: "#6366f1", in_corso: "#f59e0b", superato: "#10b981", non_superato: "#e11d48", in_preparazione: "repeating-linear-gradient(45deg,#e8ecf5 0 3px,#d3d9e8 3px 6px)" }[k]}` }),
@@ -716,22 +735,29 @@ function disegnaPillola(el) {
       h("p", { class: "sottotitolo" }, lez ? lez.sottotitolo : c.obiettivo),
       h("div", { class: "concetti-pill" }, c.concetti.map((k) => h("span", { title: k.id }, k.nome)))),
     h("div", { class: "azioni" },
+      // «Missioni»: visibile (CSS) solo quando la lezione ha ritirato la barra laterale per dare spazio al banco
+      h("button", { class: "btn btn-missioni", id: "apri-missioni", "aria-controls": "laterale",
+        onclick: () => { const c2 = document.querySelector("#radice > .corpo"); if (c2) c2.classList.toggle("laterale-aperta"); } },
+        icona("libro"), t("missioni")),
       h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, icona("indietro"), t("torna_mappa")),
       riepilogoDisponibile(info && info.spicchio) ? h("button", { class: "btn", id: "apri-riepilogo", onclick: () => apriRiepilogo(c.id) }, icona("libro"), t("apri_riepilogo")) : null,
       pulsanteVerifica(info && info.spicchio))));
   const attrezzi = strumentiAlpha(c.id, info && info.spicchio);
-  if (attrezzi) el.append(attrezzi);
   const schede = [
     c.lezione ? ["lezione", t("scheda_lezione")] : null,
     lab ? ["laboratorio", t("scheda_laboratorio")] : null,
     ["scaletta", t("scheda_scaletta")],
   ].filter(Boolean);
-  el.append(h("div", { class: "schede-tab", role: "tablist" }, schede.map(([k, etichetta]) => h("button", {
-    role: "tab", "aria-selected": String(S.scheda === k),
-    onclick: () => { if (S.scheda !== k) S.segmento = 0; distruggiModulo(); S.scheda = k; disegnaPillola(el); },
-  }, etichetta))));
+  // schede e strumenti del collaudo sulla stessa riga: l'altezza resta al banco della lezione
+  el.append(h("div", { class: "riga-schede" },
+    h("div", { class: "schede-tab", role: "tablist" }, schede.map(([k, etichetta]) => h("button", {
+      role: "tab", "aria-selected": String(S.scheda === k), "data-scheda": k,
+      onclick: () => { if (S.scheda !== k) S.segmento = 0; distruggiModulo(); S.scheda = k; disegnaPillola(el); },
+    }, etichetta))),
+    attrezzi));
   const area = h("div", { id: "area-scheda" });
   el.append(area);
+  segnaAula(false);  // la lezione, se c'e', la riaccende quando monta la sua aula
   if ((S.scheda === "lezione" || S.scheda === "laboratorio") && lez) montaLezione(area, lez);
   else disegnaScaletta(area, c);
 }
@@ -746,24 +772,36 @@ function disegnaScaletta(area, c) {
 }
 
 async function montaLezione(area, lez) {
+  const disp = disposizione();
   const narr = h("section", { class: "narrazione finestra", "aria-live": "polite", "data-finestra": "1" });
   const messaggio = h("div", { class: "guida-messaggio", id: "guida-messaggio", "aria-live": "polite" });
-  const guida = h("div", { class: "guida-lezione", id: "guida-lezione" },
-    h("div", { class: "avviso-lettura", id: "avviso-lettura" }, icona("libro"), h("span", {}, t("avviso_lettura"))),
-    messaggio,
-    h("button", { class: "btn", id: "rivedi-animazione", onclick: () => rivediAnimazione(lez) }, icona("orologio"), t("rivedi_animazione")));
+  const avviso = h("div", { class: "avviso-lettura", id: "avviso-lettura" }, icona("libro"), h("span", {}, t("avviso_lettura")));
+  const rivedi = h("button", { class: "btn", id: "rivedi-animazione", onclick: () => rivediAnimazione(lez) }, icona("orologio"), t("rivedi_animazione"));
   const banco = h("div", { id: "banco" });
-  area.append(narr, guida, banco);
+  let aula = null;
+  if (disp === "colonne") {
+    // colonna ① a struttura fissa: avviso in alto, testo del passo che scorre, riga-guida + «Rivedi» + navigazione sempre in vista
+    narr.append(avviso, h("div", { class: "narr-corpo" }), h("div", { class: "narr-piede" }, messaggio, rivedi), h("div", { class: "narr-nav" }));
+    aula = h("div", { class: "aula", id: "aula" }, narr, banco);
+    area.append(aula);
+    segnaAula(true);
+  } else {
+    area.append(narr, h("div", { class: "guida-lezione", id: "guida-lezione" }, avviso, messaggio, rivedi), banco);
+  }
   try {
+    // KIT-ANIMAZIONI inizio: il kit delle animazioni si carica una volta e passa alle lezioni in contesto.kit
+    if (!S.kitAnimazioni) S.kitAnimazioni = await import("/protetto/kit/kit_animazioni.js");
     const mod = await import(`/protetto/animazioni/${lez.componente}.js`);
-    S.modulo = mod.monta(banco, lez, { lingua: S.lingua });
+    S.modulo = mod.monta(banco, lez, { lingua: S.lingua, kit: S.kitAnimazioni });
+    // KIT-ANIMAZIONI fine
   } catch (e) {
     banco.append(h("div", { class: "scheda" }, `${t("errore")}: ${e.message}`));
     console.error(e);
     return;
   }
+  // prima il canone (numeri ed etichette delle finestre), poi il passo: la riga-guida del passo cita le finestre per numero
+  S.canone = applicaCanone(narr, banco.querySelector(".banco"), messaggio, aula);
   disegnaSegmento(narr, lez);
-  S.canone = applicaCanone(narr, banco.querySelector(".banco"), messaggio);
 }
 
 /** "Rivedi l'animazione": rilancia la sequenza del passo corrente dal suo stato di partenza. */
@@ -774,13 +812,43 @@ function rivediAnimazione(lez) {
 }
 
 // ------------------------------------------------------------------ canone di lettura delle lezioni (componente condiviso)
-// Vale per TUTTE le lezioni senza toccarle una per una: ogni componente costruisce il suo banco come
-// [comandi, scena, pannello destro]; la shell lo riordina nell'ordine di lettura canonico sinistra→destra
-// (① concetto sopra, ② spiegazioni/diario, ③ animazione, ④ comandi), numera le finestre e, quando una
-// manipolazione aggiorna una finestra, ne illumina il bordo e scrive il messaggio-guida.
+// Vale per TUTTE le lezioni (livello 1 e Officina) senza toccarle una per una: ogni componente costruisce il suo banco
+// come [comandi, scena, pannello destro]; la shell assegna a ogni finestra il suo ruolo, il numero e l'etichetta
+// secondo la disposizione scelta in index.html e, quando una manipolazione aggiorna una finestra, ne illumina il
+// bordo e scrive il messaggio-guida nella colonna ①.
+// Disposizione «colonne» (OFFICINA-V2): ordine di lettura = ordine spaziale = numerazione,
+//   ① Leggi (sinistra) → ② Guarda (centro, l'animazione) → ③ Prova (destra, i comandi) → ④ Risultati (sotto ②).
+// Disposizione «classica»: quella precedente (① sopra a tutta larghezza, poi ② spiegazioni, ③ animazione, ④ comandi).
+
+const DISPOSIZIONI = {
+  colonne: { concetto: [1, "finestra_leggi"], scena: [2, "finestra_guarda"], comandi: [3, "finestra_prova"], spiegazioni: [4, "finestra_risultati"] },
+  classica: { concetto: [1, "finestra_leggi"], spiegazioni: [2, "finestra_risultati"], scena: [3, "finestra_guarda"], comandi: [4, "finestra_prova"] },
+};
+
+/** Disposizione delle lezioni: unico punto di scelta e' l'attributo data-disposizione-lezione di <html> in index.html. */
+function disposizione() {
+  const nome = document.documentElement.dataset.disposizioneLezione;
+  if (!DISPOSIZIONI[nome]) throw new Error(`index.html: data-disposizione-lezione «${nome}» sconosciuta (ammesse: ${Object.keys(DISPOSIZIONI).join(", ")})`);
+  return nome;
+}
+
+/** Segna corpo e area principale quando una lezione occupa lo schermo (la barra laterale si ritira sotto la soglia del CSS). */
+function segnaAula(attiva) {
+  const corpo = document.querySelector("#radice > .corpo");
+  const principale = document.getElementById("principale");
+  if (corpo) { corpo.classList.toggle("aula-aperta", attiva); corpo.classList.remove("laterale-aperta"); }
+  if (principale) principale.classList.toggle("con-aula", attiva);
+}
+
+/** Riferimento a una finestra nei testi della guida: numero ed etichetta («2 (Guarda)»). */
+function rifFinestra(ruolo) {
+  const [numero, chiave] = DISPOSIZIONI[disposizione()][ruolo];
+  return t("finestra_rif", { n: numero, nome: t(chiave) });
+}
 
 const DURATA_ILLUMINA_MS = 1400;
 const ATTESA_GUIDA_MS = 380;
+const MAX_BLOCCHI_ESITO = 2;  // blocchi aggiunti insieme oltre i quali e' un ridisegno del pannello, non una voce nuova
 
 /** Ruolo di ciascun figlio del banco: "scena", "spiegazioni" (pannello destro/diario) o "comandi". */
 function ruoliBanco(banco) {
@@ -807,31 +875,40 @@ function etichettaComando(bersaglio) {
   return testo.length > 48 ? `${testo.slice(0, 47).trimEnd()}…` : testo;
 }
 
-function elencoNumeri(numeri) {
-  const segni = numeri.map((n) => NUMERI_FINESTRA[n - 1] || String(n));
+/** Elenco delle finestre toccate per la guida: «2 (Guarda)», «2 (Guarda) e 4 (Risultati)». */
+function elencoFinestre(finestre) {
+  const segni = finestre.map((w) => t("finestra_rif", { n: w.numero, nome: w.etichetta }));
   if (segni.length <= 1) return segni.join("");
   return `${segni.slice(0, -1).join(", ")}${t("congiunzione_e")}${segni[segni.length - 1]}`;
 }
 
-function applicaCanone(narr, banco, messaggio) {
+function applicaCanone(narr, banco, messaggio, aula) {
   if (!banco) return { distruggi() {} };
+  const D = DISPOSIZIONI[disposizione()];
   banco.classList.add("canone");
   const ruoli = ruoliBanco(banco);
-  const ORDINE = { spiegazioni: 2, scena: 3, comandi: 4 };
-  const NOMI = { spiegazioni: "finestra_spiegazioni", scena: "finestra_scena", comandi: "finestra_comandi" };
-  const finestre = [{ nodo: narr, numero: 1, ruolo: "concetto" }];
-  [...banco.children].forEach((f, i) => {
-    const ruolo = ruoli[i];
-    const numero = ORDINE[ruolo];
-    f.classList.add("finestra", `finestra-${ruolo}`);
-    f.dataset.finestra = String(numero);
-    finestre.push({ nodo: f, numero, ruolo });
-  });
-  // numero disegnato da CSS (::before su data-numero): resiste ai ridisegni dei componenti, che svuotano i pannelli
+  const finestre = [{ nodo: narr, ruolo: "concetto" }, ...[...banco.children].map((f, i) => ({ nodo: f, ruolo: ruoli[i] }))];
+  const visti = new Set();
   for (const w of finestre) {
-    const nome = t(w.ruolo === "concetto" ? "finestra_concetto" : NOMI[w.ruolo]);
-    w.nodo.dataset.numero = NUMERI_FINESTRA[w.numero - 1];
-    w.nodo.setAttribute("aria-roledescription", t("finestra_n", { n: w.numero, nome }));
+    // due finestre con lo stesso ruolo finirebbero una sopra l'altra: errore esplicito, mai una disposizione indovinata
+    if (visti.has(w.ruolo)) throw new Error(`banco della lezione: due finestre con il ruolo «${w.ruolo}»`);
+    visti.add(w.ruolo);
+    [w.numero, w.chiave] = D[w.ruolo];
+    w.etichetta = t(w.chiave);
+    w.nodo.classList.add("finestra", `finestra-${w.ruolo}`);
+    w.nodo.dataset.finestra = String(w.numero);
+    w.nodo.dataset.etichetta = w.etichetta;
+    w.nodo.setAttribute("aria-roledescription", t("finestra_n", { n: w.numero, nome: w.etichetta }));
+    if (aula) {
+      // targa ① Leggi / ② Guarda / ③ Prova / ④ Risultati: elemento della shell nella stessa cella della finestra
+      // (non dentro la finestra: i componenti svuotano e ridisegnano i loro pannelli, e le finestre scorrono)
+      w.targa = h("div", { class: "targa", "data-per": w.ruolo, "data-numero-finestra": String(w.numero), "aria-hidden": "true" },
+        h("span", { class: "targa-numero" }, String(w.numero)), h("span", { class: "targa-nome" }, w.etichetta));
+      aula.append(w.targa);
+    } else {
+      // disposizione classica: numero disegnato da CSS (::before su data-numero), resiste ai ridisegni dei componenti
+      w.nodo.dataset.numero = NUMERI_FINESTRA[w.numero - 1];
+    }
   }
   let toccate = new Set();
   let origine = null;
@@ -844,20 +921,20 @@ function applicaCanone(narr, banco, messaggio) {
     return o;
   });
   const illumina = (w) => {
-    w.nodo.classList.remove("illumina");
-    void w.nodo.offsetWidth;
-    w.nodo.classList.add("illumina");
+    const nodi = [w.nodo, w.targa].filter(Boolean);
+    for (const n of nodi) { n.classList.remove("illumina"); void n.offsetWidth; n.classList.add("illumina"); }
     clearTimeout(timerLuce.get(w.numero));
-    timerLuce.set(w.numero, setTimeout(() => w.nodo.classList.remove("illumina"), DURATA_ILLUMINA_MS));
+    timerLuce.set(w.numero, setTimeout(() => nodi.forEach((n) => n.classList.remove("illumina")), DURATA_ILLUMINA_MS));
   };
   const concludi = () => {
     timer = null;
-    const numeri = [...toccate].filter((n) => n !== origine).sort();
+    const numeri = [...toccate].filter((n) => n !== origine).sort((a, b) => a - b);
     origine = null;
     if (!numeri.length || !cosa) return;
-    for (const w of finestre) if (numeri.includes(w.numero)) illumina(w);
-    messaggio.textContent = t(numeri.length === 1 ? "guida_una" : "guida_piu", { cosa, n: elencoNumeri(numeri) });
-    messaggio.classList.remove("nuovo"); void messaggio.offsetWidth; messaggio.classList.add("nuovo");
+    const cambiate = finestre.filter((w) => numeri.includes(w.numero)).sort((a, b) => a.numero - b.numero);
+    cambiate.forEach(illumina);
+    messaggio.textContent = t(numeri.length === 1 ? "guida_una" : "guida_piu", { cosa, n: elencoFinestre(cambiate) });
+    messaggio.classList.remove("anticipa", "nuovo"); void messaggio.offsetWidth; messaggio.classList.add("nuovo");
   };
   const suInterazione = (ev) => {
     const w = finestre.find((x) => x.ruolo !== "concetto" && x.nodo.contains(ev.target));
@@ -870,6 +947,33 @@ function applicaCanone(narr, banco, messaggio) {
     timer = setTimeout(concludi, ATTESA_GUIDA_MS);
   };
   for (const tipo of ["click", "change", "input"]) banco.addEventListener(tipo, suInterazione, true);
+  // ultimo esito in vista: quando nella finestra dei risultati compare una voce nuova (diario, esito di una verifica)
+  // la finestra scorre fino a lei e la segna per un attimo. Un ridisegno completo del pannello (cambio di passo) non
+  // conta come «voce nuova»: si riconosce dal numero di blocchi aggiunti insieme.
+  const ris = finestre.find((w) => w.ruolo === "spiegazioni");
+  let aggiunti = [];
+  let timerEsito = null;
+  const mostraUltimoEsito = () => {
+    timerEsito = null;
+    const vivi = aggiunti.filter((n) => n.isConnected && ris.nodo.contains(n));
+    aggiunti = [];
+    const esterni = vivi.filter((n) => !vivi.some((m) => m !== n && m.contains(n)));
+    if (!esterni.length || esterni.length > MAX_BLOCCHI_ESITO) return;
+    const ultimo = esterni.reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? b : a));
+    const r = ultimo.getBoundingClientRect();
+    if (!r.height) return;
+    const c = ris.nodo.getBoundingClientRect();
+    if (r.bottom > c.bottom) ris.nodo.scrollTop += Math.min(r.bottom - c.bottom + 8, r.top - c.top - 8);
+    else if (r.top < c.top) ris.nodo.scrollTop -= c.top - r.top + 8;
+    ultimo.classList.remove("esito-nuovo"); void ultimo.offsetWidth; ultimo.classList.add("esito-nuovo");
+    setTimeout(() => ultimo.classList.remove("esito-nuovo"), DURATA_ILLUMINA_MS);
+  };
+  const osservaEsiti = ris && aula ? new MutationObserver((lista) => {
+    for (const m of lista) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList.contains("esito-nuovo")) aggiunti.push(n);
+    clearTimeout(timerEsito);
+    timerEsito = setTimeout(mostraUltimoEsito, ATTESA_GUIDA_MS);
+  }) : null;
+  if (osservaEsiti) osservaEsiti.observe(ris.nodo, { childList: true, subtree: true });
   // l'unico testo che non puo' andare a capo e' la voce scelta di un menu a tendina: ellissi (CSS) + title col testo intero
   const titoloMenu = (s) => { if (s.selectedOptions && s.selectedOptions[0]) s.title = s.selectedOptions[0].textContent; };
   banco.querySelectorAll("select").forEach(titoloMenu);
@@ -877,6 +981,9 @@ function applicaCanone(narr, banco, messaggio) {
   return {
     finestre: () => finestre.map((w) => ({ numero: w.numero, ruolo: w.ruolo })),
     distruggi() {
+      finestre.forEach((w) => { if (w.targa) w.targa.remove(); });
+      if (osservaEsiti) osservaEsiti.disconnect();
+      clearTimeout(timerEsito);
       osservatori.forEach((o) => o.disconnect());
       clearTimeout(timer);
       timerLuce.forEach((x) => clearTimeout(x));
@@ -888,25 +995,48 @@ function applicaCanone(narr, banco, messaggio) {
 function disegnaSegmento(narr, lez) {
   const i = S.segmento;
   const seg = lez.segmenti[i];
-  narr.replaceChildren(
-    h("div", { class: "entra" },
-      h("div", { class: "passo-di" }, `${t("segmento")} ${i + 1} ${t("di")} ${lez.segmenti.length}`),
-      h("h2", {}, seg.titolo),
-      seg.narrazione.map((p) => h("p", {}, p)),
-      seg.prova ? h("div", { class: "prova-tu" }, h("b", {}, `${t("prova_tu")}:`), h("span", {}, seg.prova)) : null),
-    h("div", {},
-      h("div", { class: "puntini" }, lez.segmenti.map((s, k) => h("button", {
-        "aria-label": `${t("segmento")} ${k + 1}: ${s.titolo}`, "aria-current": String(k === i), title: s.titolo,
-        onclick: () => { S.segmento = k; disegnaSegmento(narr, lez); },
-      }))),
-      h("div", { class: "nav-segmenti" },
-        h("button", { class: "btn", disabled: i === 0, onclick: () => { S.segmento--; disegnaSegmento(narr, lez); } }, icona("indietro"), t("precedente")),
-        i < lez.segmenti.length - 1
-          ? h("button", { class: "btn btn-primario", onclick: () => { S.segmento++; disegnaSegmento(narr, lez); } }, t("successivo"), icona("avanti"))
-          : pulsanteVerifica(spicchio(S.pid) && spicchio(S.pid).spicchio))));
-  narr.dataset.numero = NUMERI_FINESTRA[0];
+  const corpo = narr.querySelector(":scope > .narr-corpo");
+  // «Completa prima la lettura dei passi»: resta finche' lo studente non ha raggiunto l'ultimo passo di questa lezione
+  // (memoria della sessione nel browser: riaprendo la lezione dopo averla letta tutta l'avviso non torna)
+  const chiaveLettura = `${S.livello}:${S.pid}:${S.scheda}`;
+  if (i === lez.segmenti.length - 1) S.lettureComplete.add(chiaveLettura);
+  const avvisoLettura = document.getElementById("avviso-lettura");
+  if (avvisoLettura) avvisoLettura.classList.toggle("nascosto", S.lettureComplete.has(chiaveLettura));
+  const passoDi = h("div", { class: "passo-di" }, `${t("segmento")} ${i + 1} ${t("di")} ${lez.segmenti.length}`);
+  const puntini = h("div", { class: "puntini" }, lez.segmenti.map((s, k) => h("button", {
+    "aria-label": `${t("segmento")} ${k + 1}: ${s.titolo}`, "aria-current": String(k === i), title: s.titolo,
+    onclick: () => { S.segmento = k; disegnaSegmento(narr, lez); },
+  })));
+  // a colonne i puntini dei passi stanno accanto a «Passo i di n»; nella classica restano sopra i bottoni
+  const contenuto = h("div", { class: "entra" },
+    corpo ? h("div", { class: "testa-passo" }, passoDi, puntini) : passoDi,
+    h("h2", {}, seg.titolo),
+    seg.narrazione.map((p) => h("p", {}, p)),
+    seg.prova ? h("div", { class: "prova-tu" }, h("b", {}, `${t("prova_tu")}:`), h("span", {}, seg.prova)) : null);
+  const navigazione = h("div", {},
+    corpo ? null : puntini,
+    h("div", { class: "nav-segmenti" },
+      h("button", { class: "btn", disabled: i === 0, onclick: () => { S.segmento--; disegnaSegmento(narr, lez); } }, icona("indietro"), t("precedente")),
+      i < lez.segmenti.length - 1
+        ? h("button", { class: "btn btn-primario", onclick: () => { S.segmento++; disegnaSegmento(narr, lez); } }, t("successivo"), icona("avanti"))
+        : pulsanteVerifica(spicchio(S.pid) && spicchio(S.pid).spicchio)));
   const guida = document.getElementById("guida-messaggio");
-  if (guida) guida.textContent = "";
+  if (corpo) {
+    // disposizione a colonne: cambiano solo testo e navigazione; la riga-guida anticipa dove guardare in questo passo
+    corpo.replaceChildren(contenuto);
+    corpo.scrollTop = 0;
+    narr.querySelector(":scope > .narr-nav").replaceChildren(navigazione);
+    if (guida) {
+      guida.textContent = t(seg.prova ? "guida_passo" : "guida_passo_senza_prova",
+        { guarda: rifFinestra("scena"), prova: rifFinestra("comandi"), risultati: rifFinestra("spiegazioni") });
+      guida.classList.remove("nuovo");
+      guida.classList.add("anticipa");
+    }
+  } else {
+    narr.replaceChildren(contenuto, navigazione);
+    narr.dataset.numero = NUMERI_FINESTRA[0];
+    if (guida) guida.textContent = "";
+  }
   if (S.modulo && S.modulo.applica) S.modulo.applica(seg.stato_animazione);
 }
 

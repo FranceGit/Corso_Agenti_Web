@@ -1,79 +1,54 @@
-// Lezione interattiva "Tre prese, tre strumenti" (PO4.1). Un client MCP con tre prese: filesystem, fetch, memory.
-// Si collegano e scollegano i server, si accende --read-only sul filesystem e MEMORY_FILE_PATH su memory: la
-// configurazione del client (JSON stile «mcpServers») si compone nella scena, riga per riga. Poi una richiesta
-// del CRM viaggia dal client alla presa, al server e allo strumento che risponde (nomi veri dai README), oppure si
-// ferma dove nessuno puo' rispondere, con il perche'. Gioco "Decidi tu": quale presa e quale strumento.
+// Lezione interattiva "Tre prese, tre strumenti" (PO4.1), riscritta con il kit delle animazioni (contesto.kit,
+// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Un client MCP con tre prese: filesystem, fetch, memory.
+// La richiesta del CRM parte dal fumetto del client, scorre fino alla presa giusta, lungo il cavo fino al server e
+// allo strumento che risponde; la risposta torna indietro. Una presa vuota o uno strumento tolto da --read-only
+// fanno rimbalzare la richiesta, con la nota del perche'. Le spine si staccano e si riattaccano, il contatore degli
+// strumenti conta, la configurazione «mcpServers» si scrive riga per riga in sincronia. Clic su un server: primo
+// piano con tutti i suoi strumenti. "Decidi tu": dopo «Controlla» la scena ripercorre ogni richiesta.
 // Tutti i testi visibili e i dati (comandi, pacchetti, strumenti) vengono dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "tre_prese";
 const VISTE = ["banco", "decidi"];
 const SERVER_ID = ["filesystem", "fetch", "memory"];
-const W = 720, H = 400;
-const CLIENT = { x: 16, y: 46, w: 200, h: 312 };
-const PRESA = { x: 216, w: 20, h: 34 };
-const SRV = { x: 410, y0: 42, passo: 120, w: 294, h: 108 };
-const CHIP = { w: 136, h: 18, font: 8.5, scarto: 6 };
-const CASO = { x: 20, y0: 48, passo: 68, w: 680, h: 60, caratteri: 100 };
-const A_CAPO = { richiesta: 26, breve: 30, comando: 46 };
-const MS = { riga: 40, fase: 380 };
+const PX = { titolo: 14, nome: 15, testo: 14, numero: 30, chip: 14 };
+const PANNELLO_MIN_PX = 120; // altezza minima riservata al pannello del codice quando si sceglie il formato della scena
 
 const STILE = `
-.lz-tre_prese .tp-esiti { margin-top: 8px; border-top: 1px solid #dfe4f0; padding: 8px 4px 2px; display: grid; gap: 8px; }
-.lz-tre_prese .tp-esiti h4 { margin: 0; font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); }
-.lz-tre_prese .tp-config { margin: 0; padding: 8px 10px; background: #0f172a; color: #cbd5e1; border-radius: 10px; font-family: var(--mono); font-size: .72rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; }
-.lz-tre_prese .tp-config span { display: block; border-radius: 4px; padding: 0 4px; transition: background .4s, color .4s; }
-.lz-tre_prese .tp-config span.tp-nascosta { visibility: hidden; }
-.lz-tre_prese .tp-config span.tp-nuova { background: #854d0e; color: #fef9c3; }
-.lz-tre_prese .tp-config span.tp-attiva { background: #1e3a8a; color: #e0e7ff; }
-.lz-tre_prese .tp-esito { padding: 8px 10px; border-radius: 10px; font-size: .82rem; font-weight: 600; overflow-wrap: anywhere; }
-.lz-tre_prese .tp-esito.ok { background: var(--ok-chiaro); color: #166534; }
-.lz-tre_prese .tp-esito.avviso { background: var(--avviso-chiaro); color: #92400e; }
-.lz-tre_prese .tp-esito.male { background: var(--male-chiaro); color: #9f1239; }
-.lz-tre_prese .tp-esito.attesa { background: #eef1f8; color: var(--tenue); }
-.lz-tre_prese .tp-chiamata { font-family: var(--mono); font-size: .72rem; color: #334155; overflow-wrap: anywhere; }
-.lz-tre_prese .tp-server { display: grid; gap: 6px; margin: 8px 0; }
-.lz-tre_prese .tp-server div { font-size: .8rem; padding: 6px 8px; border-left: 4px solid #cbd2e3; border-radius: 0 8px 8px 0; background: #f7f9fd; }
-.lz-tre_prese .tp-server div.spento { opacity: .55; }
-.lz-tre_prese .tp-diario { display: grid; gap: 5px; margin: 6px 0; }
-.lz-tre_prese .tp-diario div { font-size: .78rem; padding: 5px 8px; border-radius: 8px; overflow-wrap: anywhere; }
-.lz-tre_prese .tp-diario .ok { background: var(--ok-chiaro); color: #166534; }
-.lz-tre_prese .tp-diario .avviso { background: var(--avviso-chiaro); color: #92400e; }
-.lz-tre_prese .tp-diario .male { background: var(--male-chiaro); color: #9f1239; }
-.lz-tre_prese .tp-diario .vuoto { color: var(--tenue-2); }
-.lz-tre_prese .tp-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid #0284c7; background: #f0f9ff; border-radius: 0 10px 10px 0; font-weight: 700; font-size: .82rem; }
-.lz-tre_prese .tp-scelta { display: grid; gap: 3px; margin: 8px 0; font-size: .82rem; }
-.lz-tre_prese .tp-verifica { display: grid; gap: 6px; }
-.lz-tre_prese .tp-verifica .riga { font-size: .8rem; padding: 7px 10px; border-radius: 10px; }
-.lz-tre_prese .tp-verifica .giusto { background: var(--ok-chiaro); color: #166534; }
-.lz-tre_prese .tp-verifica .quasi { background: var(--avviso-chiaro); color: #92400e; }
-.lz-tre_prese .tp-verifica .sbagliato, .lz-tre_prese .tp-verifica .vuoto { background: var(--male-chiaro); color: #9f1239; }
-.lz-tre_prese .tp-gettone { transition: transform .35s ease; }
-.lz-tre_prese.ridotto .tp-gettone, .lz-tre_prese.ridotto .tp-config span { transition: none; }
+.lz-${COMPONENTE} .ka-svg { flex: 0 0 auto; }
+.lz-${COMPONENTE} .tp-pannello { margin-top: 8px; border-top: 1px solid var(--ka-linea); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 120px; }
+.lz-${COMPONENTE} .tp-pannello h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .tp-config { margin: 0; padding: 8px 10px; background: var(--ka-inchiostro); color: var(--ka-linea-chiaro); border-radius: 10px; font-family: var(--mono, monospace); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; flex: 1 1 auto; min-height: 60px; max-height: 420px; overflow-y: auto; }
+.lz-${COMPONENTE} .tp-config span { display: block; border-radius: 4px; padding: 0 6px; }
+.lz-${COMPONENTE} .tp-config span.tp-nuova { background: var(--ka-azione-testo); color: var(--ka-carta); }
+.lz-${COMPONENTE} .tp-config span.tp-attiva { background: var(--ka-agente); color: var(--ka-carta); }
+.lz-${COMPONENTE} .tp-config span.tp-tolta { text-decoration: line-through; color: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .tp-chiamata { font-family: var(--mono, monospace); font-size: 13px; color: var(--ka-tenue); overflow-wrap: anywhere; min-height: 1.4em; }
+.lz-${COMPONENTE} .tp-casi { display: grid; gap: 8px; flex: 1 1 auto; min-height: 80px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+.lz-${COMPONENTE} .tp-caso { border: 2px solid var(--ka-linea); border-radius: 12px; padding: 8px 10px; background: var(--ka-carta); font-size: 14px; }
+.lz-${COMPONENTE} .tp-caso b { color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .tp-caso .tp-scelta-fatta { font-family: var(--mono, monospace); font-size: 13px; color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .tp-caso.tp-corrente { border-color: var(--ka-azione); }
+.lz-${COMPONENTE} .tp-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
+.lz-${COMPONENTE} .tp-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
+.lz-${COMPONENTE} .tp-caso.sbagliato, .lz-${COMPONENTE} .tp-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .tp-caso .tp-verdetto { margin-top: 4px; font-size: 14px; }
+.lz-${COMPONENTE} .tp-server { display: grid; gap: 6px; margin: 8px 0; }
+.lz-${COMPONENTE} .tp-server div { font-size: 14px; padding: 6px 8px; border-left: 4px solid var(--ka-linea); border-radius: 0 8px 8px 0; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .tp-server div.spento { opacity: .55; }
+.lz-${COMPONENTE} .tp-diario { display: grid; gap: 5px; margin: 6px 0; }
+.lz-${COMPONENTE} .tp-diario div { font-size: 14px; padding: 5px 8px; border-radius: 8px; overflow-wrap: anywhere; }
+.lz-${COMPONENTE} .tp-diario .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .tp-diario .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .tp-diario .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .tp-diario .vuoto { color: var(--ka-tenue); }
+.lz-${COMPONENTE} .tp-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
+.lz-${COMPONENTE} .tp-scelta { display: grid; gap: 3px; margin: 8px 0; font-size: 14px; }
 `;
 
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) if (v !== "" && v !== null && v !== undefined) e.setAttribute(k, v);
-  return e;
-}
-function testoSvg(attr, testo) {
-  const t = svgEl("text", attr);
-  t.textContent = testo;
-  return t;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
+// ------------------------------------------------------------------ logica (pura)
+
 export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
   return modello.replace(/\{(\w+)\}/g, (_, k) => {
     if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
     return valori[k];
@@ -89,11 +64,8 @@ export function aCapo(testo, n) {
   if (riga) righe.push(riga);
   return righe;
 }
-
-// ------------------------------------------------------------------ logica (pura)
-
-const server = (sc, id) => sc.server.find((x) => x.id === id);
-const richiesta = (sc, id) => sc.richieste.find((x) => x.id === id);
+const server = (sc, id) => { const x = sc.server.find((v) => v.id === id); if (!x) throw new Error(`server sconosciuto: ${id}`); return x; };
+const richiesta = (sc, id) => { const x = sc.richieste.find((v) => v.id === id); if (!x) throw new Error(`richiesta sconosciuta: ${id}`); return x; };
 
 /** Strumenti che un server espone al client: nessuno se scollegato; con --read-only il filesystem perde quelli che scrivono. */
 export function strumentiOfferti(sc, s, id) {
@@ -177,232 +149,506 @@ export function verifica(sc, s) {
   const giuste = righe.filter((r) => r.esito === "giusto").length;
   return { righe, giuste, totali: righe.length, sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
 }
+
+// ------------------------------------------------------------------ geometria (pura)
+
+/**
+ * Due composizioni della scena (carta §4): «alto» 600x420 (server impilati, gettoni in due colonne) per zone strette,
+ * «largo» 860x330 (server larghi, gettoni in fila) per zone larghe e basse. Sotto l'SVG c'e' il pannello del codice.
+ */
+export const FORMATI = {
+  alto: {
+    vb: { w: 600, h: 420 },
+    client: { x: 8, y: 30, w: 176, h: 372 },
+    fumetto: { x: 16, y: 88, w: 160 },
+    presa: { x: 184, w: 18, h: 30 },
+    srv: { x: 256, y0: 30, passo: 124, w: 336, h: 114 },
+    chip: { colonne: 2, w: 152, h: 24, dx: 12, dy0: 38, passo_y: 30, scarto: 8 },
+    nota: { dx: 12, dy: 84 },
+    contatore_y: 340,
+    titolo: { x: 8, y: 20, ancora: "start" },
+    suggerimento: { x: 424, y: 414, ancora: "middle" },
+  },
+  largo: {
+    vb: { w: 860, h: 330 },
+    client: { x: 8, y: 26, w: 170, h: 300 },
+    fumetto: { x: 16, y: 80, w: 154 },
+    presa: { x: 178, w: 18, h: 30 },
+    srv: { x: 268, y0: 26, passo: 102, w: 584, h: 94 },
+    chip: { colonne: 0, h: 24, dx: 12, dy0: 34, scarto: 8, margine: 9 },
+    nota: { dy: 46, accanto: true },
+    contatore_y: 262,
+    titolo: { x: 8, y: 18, ancora: "start" },
+    suggerimento: { x: 852, y: 18, ancora: "end" },
+  },
+  // zone basse e strette (finestra «Guarda» a 1280x800: circa 611 x 296 px per il disegno sopra il codice):
+  // niente titolo ne' suggerimento, gettoni in fila che vanno a capo
+  compatto: {
+    vb: { w: 650, h: 300 },
+    client: { x: 6, y: 6, w: 170, h: 288 },
+    fumetto: { x: 14, y: 60, w: 154 },
+    presa: { x: 176, w: 18, h: 30 },
+    srv: { x: 258, y0: 6, passo: 98, w: 386, h: 90 },
+    chip: { colonne: 0, h: 24, dx: 12, dy0: 30, passo_y: 30, scarto: 8, margine: 9 },
+    nota: { dy: 46, accanto: true },
+    contatore_y: 236,
+    titolo: null,
+    suggerimento: null,
+  },
+};
+const FUMETTO_RIGHE = 4;
+const FUMETTO_INTERLINEA = 18;
+function formato(nome) {
+  const f = FORMATI[nome];
+  if (!f) throw new Error(`formato della scena sconosciuto: ${nome}`);
+  return f;
+}
+/** Formato che rende il testo piu' grande nella zona dell'SVG (larghezza x altezza disponibili, in px). */
+export function sceltaFormato(larghezza, altezza) {
+  const scala = (n) => Math.min(larghezza / FORMATI[n].vb.w, altezza / FORMATI[n].vb.h);
+  let scelto = "alto";
+  for (const n of ["compatto", "largo"]) if (scala(n) > scala(scelto) * 1.04) scelto = n;
+  return scelto;
+}
 /** Centro verticale della presa (e del server) di indice i. */
-export function centroPresa(i) {
-  return SRV.y0 + i * SRV.passo + SRV.h / 2;
+export function centroPresa(i, nome = "alto") {
+  const v = formato(nome).srv;
+  return v.y0 + i * v.passo + v.h / 2;
 }
-/** Posizione del gettone della richiesta per ogni fase (0 nel client, 1 alla presa, 2 allo strumento, 3 di ritorno). */
-export function percorsoGettone(sc, s, idRichiesta) {
-  const e = instrada(sc, s, idRichiesta);
-  const i = SERVER_ID.indexOf(e.server);
-  const yc = CLIENT.y + CLIENT.h / 2;
-  const partenza = { x: CLIENT.x + CLIENT.w - 18, y: i >= 0 ? centroPresa(i) : yc };
-  if (e.tipo === "nessuno") return [partenza, { x: PRESA.x - 14, y: yc }, { x: PRESA.x - 14, y: yc }, { x: PRESA.x - 14, y: yc }];
-  const presa = { x: PRESA.x + PRESA.w / 2, y: centroPresa(i) };
-  if (e.tipo === "scollegato") return [partenza, presa, presa, presa];
-  const strumento = { x: SRV.x + 8, y: centroPresa(i) };
-  if (e.tipo === "sconosciuto") return [partenza, presa, strumento, strumento];
-  return [partenza, presa, strumento, partenza];
+/** Strumenti in vetrina nel riquadro di un server, secondo la vista. */
+export function vetrina(sc, id, vista) {
+  const srv = server(sc, id);
+  return vista === "decidi" ? srv.vetrina_decidi : srv.vetrina;
 }
+const larghezzaChip = (nome, kit, f) => (f.chip.colonne ? f.chip.w : Math.ceil(kit.larghezzaStimata(nome, PX.chip, { mono: true }) + 2 * f.chip.margine));
+/** Riquadro del gettone (chip) di uno strumento in vetrina, o null se lo strumento non e' in vetrina. */
+export function riquadroChip(sc, id, nome, vista, kit, nomeFormato = "alto") {
+  const f = formato(nomeFormato);
+  const lista = vetrina(sc, id, vista);
+  const k = lista.indexOf(nome);
+  if (k < 0) return null;
+  const i = SERVER_ID.indexOf(id);
+  const y0 = f.srv.y0 + i * f.srv.passo;
+  if (f.chip.colonne) {
+    const x = f.srv.x + f.chip.dx + (k % f.chip.colonne) * (f.chip.w + f.chip.scarto);
+    return { x, y: y0 + f.chip.dy0 + Math.floor(k / f.chip.colonne) * f.chip.passo_y, w: f.chip.w, h: f.chip.h };
+  }
+  // gettoni in fila: vanno a capo quando non ci stanno piu' nella larghezza del server
+  const limite = f.srv.x + f.srv.w - 8;
+  let x = f.srv.x + f.chip.dx, riga = 0;
+  for (let j = 0; j <= k; j++) {
+    const w = larghezzaChip(lista[j], kit, f);
+    if (x + w > limite && x > f.srv.x + f.chip.dx) { riga += 1; x = f.srv.x + f.chip.dx; }
+    if (j === k) return { x, y: y0 + f.chip.dy0 + riga * (f.chip.passo_y || 30), w, h: f.chip.h };
+    x += w + f.chip.scarto;
+  }
+  return null;
+}
+/** Punto di partenza delle richieste: il bordo destro del fumetto del client. */
+export function partenza(righeFumetto, nome = "alto") {
+  const u = formato(nome).fumetto;
+  return { x: u.x + u.w - 6, y: u.y + 6 + (Math.max(1, righeFumetto) * FUMETTO_INTERLINEA) / 2 };
+}
+/** Spina della presa i: posizione da collegata e da staccata, e il cavo (path d) dal server alla spina. */
+export function geometriaSpina(i, collegata, nome = "alto") {
+  const f = formato(nome);
+  const cy = centroPresa(i, nome);
+  const sx = f.srv.x;
+  const spina = collegata ? { x: f.presa.x + f.presa.w + 7, y: cy } : { x: f.presa.x + f.presa.w + 22, y: cy + 36 };
+  const d = collegata
+    ? `M${sx},${cy} C${sx - 16},${cy} ${spina.x + 16},${cy} ${spina.x},${cy}`
+    : `M${sx},${cy} C${sx - 10},${cy + 28} ${spina.x + 14},${cy + 36} ${spina.x},${cy + 36}`;
+  return { spina, d };
+}
+/**
+ * Tappe della richiesta (segmenti per kit.tracciato) e dove si ferma: verso = "client" (risposta che torna), "presa"
+ * (presa vuota: rimbalzo), "strumento" (strumento tolto: rimbalzo), "giro" (nessuna presa adatta: giro delle prese).
+ */
+export function tappeRichiesta(sc, s, destinazione, righeFumetto, kit, nome = "alto") {
+  const f = formato(nome);
+  const p0 = partenza(righeFumetto, nome);
+  const versoPresa = (i, da) => {
+    const a = { x: f.presa.x + f.presa.w / 2, y: centroPresa(i, nome) };
+    return { cubica: [da, { x: da.x + 14, y: da.y }, { x: a.x - 18, y: a.y }, a] };
+  };
+  if (!destinazione.server) {
+    const segmenti = [];
+    let da = p0;
+    SERVER_ID.forEach((id, i) => { const seg = versoPresa(i, da); segmenti.push(seg); da = seg.cubica[3]; });
+    return { segmenti, verso: "giro", fermate: segmenti.map((x) => x.cubica[3]) };
+  }
+  const i = SERVER_ID.indexOf(destinazione.server);
+  if (i < 0) throw new Error(`server sconosciuto: ${destinazione.server}`);
+  const cy = centroPresa(i, nome);
+  const segPresa = versoPresa(i, p0);
+  if (!s.collegati[destinazione.server]) return { segmenti: [segPresa], verso: "presa", fermate: [segPresa.cubica[3]] };
+  const chip = riquadroChip(sc, destinazione.server, destinazione.strumento, destinazione.vista || "banco", kit, nome);
+  if (!chip) throw new Error(`lo strumento ${destinazione.strumento} non e' in vetrina nel server ${destinazione.server}`);
+  const ingresso = { x: f.srv.x + 6, y: cy };
+  const c = { x: chip.x + 14, y: chip.y + chip.h / 2 };
+  const segmenti = [segPresa, { linea: [segPresa.cubica[3], ingresso] }, { cubica: [ingresso, { x: ingresso.x + 20, y: cy }, { x: c.x - 20, y: c.y }, c] }];
+  const tolto = destinazione.server === "filesystem" && s.sola_lettura && server(sc, "filesystem").strumenti.some((t) => t.nome === destinazione.strumento && t.scrive);
+  return { segmenti, verso: tolto ? "strumento" : "client", fermate: [segPresa.cubica[3], ingresso, c] };
+}
+/** Posizione del gettone per ogni fase (0 nel client, 1 alla presa, 2 allo strumento, 3 alla fine): per le prove. */
+export function percorsoGettone(sc, s, idRichiesta, kit, nome = "alto") {
+  const r = richiesta(sc, idRichiesta);
+  const t = tappeRichiesta(sc, s, { server: r.server, strumento: r.strumento, vista: "banco" }, 2, kit, nome);
+  const p0 = partenza(2, nome);
+  if (t.verso === "giro") return [p0, t.fermate[0], t.fermate.at(-1), p0];
+  if (t.verso === "presa") return [p0, t.fermate[0], t.fermate[0], t.fermate[0]];
+  if (t.verso === "strumento") return [p0, t.fermate[0], t.fermate[2], t.fermate[2]];
+  return [p0, t.fermate[0], t.fermate[2], p0];
+}
+export function riquadroClient(nome = "alto") {
+  const c = formato(nome).client;
+  return { x0: c.x, x1: c.x + c.w, y0: c.y, y1: c.y + c.h };
+}
+/**
+ * Etichette fisse della scena con coordinate e px, per il disegno e per le prove dei bordi: titolo, client, nomi dei
+ * server, nomi degli strumenti in vetrina (per vista), note di fetch, suggerimento.
+ */
+export function geometriaEtichette(sc, kit, vista = "banco", nome = "alto") {
+  const f = formato(nome);
+  const out = [];
+  const E = sc.etichette;
+  if (f.titolo) out.push({ id: "titolo", x: f.titolo.x, y: f.titolo.y, anchor: f.titolo.ancora, testo: E[`titolo_scena_${vista}`], px: PX.titolo, grassetto: true });
+  const rc = riquadroClient(nome);
+  out.push({ id: "client", x: f.client.x + 12, y: f.client.y + 26, anchor: "start", testo: E.client, px: PX.nome, grassetto: true, riquadro: rc });
+  out.push({ id: "client_sotto", x: f.client.x + 12, y: f.client.y + 44, anchor: "start", testo: E.client_sotto, px: PX.testo, grassetto: false, riquadro: rc });
+  sc.server.forEach((srv, i) => {
+    const y = f.srv.y0 + i * f.srv.passo;
+    const riquadro = { x0: f.srv.x, x1: f.srv.x + f.srv.w, y0: y, y1: y + f.srv.h };
+    out.push({ id: `nome_${srv.id}`, x: f.srv.x + 12, y: y + 22, anchor: "start", testo: srv.nome, px: PX.nome, grassetto: true, riquadro });
+    const lista = vetrina(sc, srv.id, vista);
+    for (const n of lista) {
+      const c = riquadroChip(sc, srv.id, n, vista, kit, nome);
+      out.push({ id: `chip_${n}`, x: c.x + 8, y: c.y + 17, anchor: "start", testo: n, px: PX.chip, mono: true, riquadro: { x0: c.x, x1: c.x + c.w, y0: c.y, y1: c.y + c.h } });
+    }
+    if (srv.nota && lista.length <= 2) {
+      const ultimo = riquadroChip(sc, srv.id, lista.at(-1), vista, kit, nome);
+      const x = f.nota.accanto ? ultimo.x + ultimo.w + 14 : f.srv.x + f.nota.dx;
+      kit.aCapoPx(srv.nota, PX.testo, f.srv.x + f.srv.w - 12 - x).forEach((r, k) => out.push({ id: `nota_${srv.id}`, x, y: y + f.nota.dy + k * 17, anchor: "start", testo: r, px: PX.testo, riquadro }));
+    }
+  });
+  if (f.suggerimento) out.push({ id: "suggerimento", x: f.suggerimento.x, y: f.suggerimento.y, anchor: f.suggerimento.ancora, testo: E.suggerimento, px: PX.testo });
+  return out;
+}
+/** Spazi dei testi dinamici (fumetto, esito breve, conteggi, contatore): le prove controllano che tutto ci stia. */
+export function limiti(nome = "alto") {
+  const f = formato(nome);
+  return {
+    fumetto: { max: f.fumetto.w - 16, righe: FUMETTO_RIGHE, px: PX.testo },
+    breve: { max: f.client.w - 24, righe: 2, px: PX.testo },
+    conteggio: { max: f.srv.w - 24, px: PX.testo },
+    contatore: { max: f.client.w - 24, px: PX.testo },
+    riga_chip: { max: f.srv.w - 12 },
+  };
+}
+/** Riquadro (x0, y0, x1, y1) stimato di un'etichetta della geometria. */
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+export const VIEWBOX = FORMATI.alto.vb;
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  const lingua = contesto.lingua;
+  if (!lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
   const E = sc.etichette;
   const T = sc.testi;
-  const lingua = contesto && contesto.lingua;
-  if (!lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const ruolo = (id) => server(sc, id).colore;
+  for (const srv of sc.server) C(srv.colore); // colore dello scenario: deve essere un ruolo della palette
 
   const s = { vista: "banco", collegati: { filesystem: true, fetch: true, memory: true }, sola_lettura: false, memoria_file: true, richiesta: sc.richieste[0].id, scelte: {}, verificato: false };
-  // stato della sequenza animata (non fa parte dello stato del passo)
-  let fase = 3, righeVisibili = Infinity, righePrima = null, timer = [], diario = [];
-  const fermaTimer = () => { timer.forEach(clearTimeout); timer = []; };
-  const dopo = (ms, fn) => timer.push(setTimeout(fn, ms));
+  let diario = [];
+  let righeMostrate = [];
+  let contatoreMostrato = null;
+  let primoPiano = null;
+  let ultimoEsito = null;
+  let nomeFormato = "alto";
+  let V = null;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const segVista = el("div", { class: "segmentato", role: "group", "aria-label": E.vista },
-    ...VISTE.map((v) => el("button", { "data-v": v, onclick: () => cambia({ vista: v }) }, E[`vista_${v}`])));
+  // ------------------------------------------------ comandi (finestra ④)
+  const comandi = h("aside", { class: "pannello" });
+  const segVista = h("div", { class: "segmentato", role: "group", "aria-label": E.vista },
+    ...VISTE.map((v) => h("button", { "data-v": v, onclick: () => cambia({ vista: v }) }, E[`vista_${v}`])));
   const interruttore = (testo, su) => {
-    const inp = el("input", { type: "checkbox", "aria-label": testo, onchange: (e) => su(e.target.checked) });
-    return { nodo: el("label", { class: "interruttore" }, el("span", {}, testo), inp), inp };
+    const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => su(e.target.checked) });
+    return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp };
   };
   const prese = {};
   for (const srv of sc.server) prese[srv.id] = interruttore(riempi(T.collega, { nome: srv.nome }), (v) => cambia({ collegati: { ...s.collegati, [srv.id]: v } }, true));
   const inLettura = interruttore(E.sola_lettura, (v) => cambia({ sola_lettura: v }, true));
   const inMemoria = interruttore(E.memoria_file, (v) => cambia({ memoria_file: v }, true));
-  const segRichiesta = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.richiesta },
-    ...sc.richieste.map((r) => el("button", { "data-v": r.id, onclick: () => cambia({ richiesta: r.id }, true) }, r.testo)));
-  const btnRimanda = el("button", { class: "btn", style: "margin-top:8px;width:100%;justify-content:center", onclick: () => manda(true) }, E.rimanda);
-  const zonaBanco = el("div", {}, el("h4", {}, E.prese), ...Object.values(prese).map((p) => p.nodo), el("h4", {}, E.opzioni), inLettura.nodo, inMemoria.nodo,
-    el("h4", {}, E.richiesta), segRichiesta, btnRimanda);
+  const segRichiesta = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.richiesta },
+    ...sc.richieste.map((r) => h("button", { "data-v": r.id, onclick: () => cambia({ richiesta: r.id }, true) }, r.testo)));
+  const btnRimanda = h("button", { class: "btn", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => manda(true) }, E.rimanda);
+  const zonaBanco = h("div", {}, h("h4", {}, E.prese), ...Object.values(prese).map((p) => p.nodo), h("h4", {}, E.opzioni), inLettura.nodo, inMemoria.nodo,
+    h("h4", {}, E.richiesta), segRichiesta, btnRimanda);
   const tendine = {};
-  const zonaDecidi = el("div", {});
+  const zonaDecidi = h("div", {});
   sc.casi.forEach((c, i) => {
-    const sel = el("select", { class: "scelta", "aria-label": riempi(T.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
-      el("option", { value: "" }, E.scegli), ...sc.risposte_gioco.map((r) => el("option", { value: r.id }, r.nome)));
+    const sel = h("select", { class: "scelta", "aria-label": riempi(T.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
+      h("option", { value: "" }, E.scegli), ...sc.risposte_gioco.map((r) => h("option", { value: r.id }, r.nome)));
     tendine[c.id] = sel;
-    zonaDecidi.append(el("label", { class: "tp-scelta" }, el("span", {}, riempi(T.caso, { n: i + 1 })), sel));
+    zonaDecidi.append(h("label", { class: "tp-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(el("button", { class: "btn btn-primario", style: "margin-top:8px;width:100%;justify-content:center", onclick: () => { s.verificato = true; disegnaScena(); disegnaDestra(); } }, E.controlla));
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaBanco, zonaDecidi);
+  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  comandi.append(h("h3", {}, E.titolo_comandi), h("h4", {}, E.vista), segVista, zonaBanco, zonaDecidi);
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": E.descrizione_scena });
-  const titolo = testoSvg({ x: W / 2, y: 24, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#5b6684", "letter-spacing": ".06em" }, "");
-  const gScena = svgEl("g");
-  const gettone = svgEl("g", { class: "tp-gettone" });
-  gettone.append(svgEl("circle", { r: 8, fill: "#f59e0b", stroke: "#fff", "stroke-width": 2 }));
-  svg.append(titolo, gScena, gettone);
-  const preConfig = el("pre", { class: "tp-config", "aria-label": E.config_titolo });
-  const boxEsito = el("div", { class: "tp-esito attesa", "aria-live": "polite" });
-  const rigaChiamata = el("div", { class: "tp-chiamata" });
-  const esiti = el("section", { class: "tp-esiti" }, el("h4", {}, E.config_titolo), preConfig, el("h4", {}, E.esito_titolo), boxEsito, rigaChiamata);
-  const elencoVerifica = el("div", { class: "tp-diario", "aria-live": "polite" });
-  const esitiVerifica = el("section", { class: "tp-esiti" }, el("h4", {}, E.esito_titolo), elencoVerifica);
-  scena.append(svg, esiti, esitiVerifica);
-  const destra = el("aside", { class: "pannello destra" });
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}${ridotto ? " ridotto" : ""}` }, comandi, scena, destra));
+  // ------------------------------------------------ scena (finestra ③): SVG del formato scelto + pannello del codice
+  const scena = h("div", { class: "scena" });
+  const preConfig = h("pre", { class: "tp-config", "aria-label": E.config_titolo });
+  const rigaChiamata = h("div", { class: "tp-chiamata" });
+  const pannelloBanco = h("section", { class: "tp-pannello" }, h("h4", {}, E.config_titolo), preConfig, rigaChiamata);
+  const elencoCasi = h("div", { class: "tp-casi", "aria-live": "polite" });
+  const pannelloDecidi = h("section", { class: "tp-pannello" }, h("h4", {}, E.titolo_decidi), elencoCasi);
+  scena.append(pannelloBanco, pannelloDecidi);
 
-  function chip(g, x, y, nome, stato, colore) {
-    const fondo = stato === "attivo" ? colore : stato === "tolto" ? "#f1f5f9" : "#fff";
-    const bordo = stato === "tolto" ? "#cbd2e3" : colore;
-    g.append(svgEl("rect", { x, y, width: CHIP.w, height: CHIP.h, rx: 6, fill: fondo, stroke: bordo, "stroke-width": 1.2, "stroke-dasharray": stato === "tolto" ? "3 3" : "" }),
-      testoSvg({ x: x + 6, y: y + 12.5, "font-size": CHIP.font, "font-family": "monospace", fill: stato === "attivo" ? "#fff" : stato === "tolto" ? "#94a3b8" : "#17203b" }, nome));
-    if (stato === "tolto") g.append(svgEl("line", { x1: x + 4, y1: y + CHIP.h / 2, x2: x + CHIP.w - 4, y2: y + CHIP.h / 2, stroke: "#e11d48", "stroke-width": 1.4 }));
-  }
-
-  function disegnaBanco(g) {
-    const e = instrada(sc, s, s.richiesta);
-    const r = richiesta(sc, s.richiesta);
-    // client
-    g.append(svgEl("rect", { x: CLIENT.x, y: CLIENT.y, width: CLIENT.w, height: CLIENT.h, rx: 14, fill: "#fff", stroke: "#17203b", "stroke-width": 2 }),
-      testoSvg({ x: CLIENT.x + 14, y: CLIENT.y + 24, "font-size": 13, "font-weight": 800, fill: "#17203b" }, E.client),
-      testoSvg({ x: CLIENT.x + 14, y: CLIENT.y + 40, "font-size": 10, fill: "#5b6684" }, E.client_sotto),
-      testoSvg({ x: CLIENT.x + 14, y: CLIENT.y + 70, "font-size": 9.5, "font-weight": 700, fill: "#5b6684" }, E.richiesta_in_corso));
-    const fumetto = aCapo(r.testo, A_CAPO.richiesta).slice(0, 4);
-    g.append(svgEl("rect", { x: CLIENT.x + 10, y: CLIENT.y + 78, width: CLIENT.w - 20, height: 14 + fumetto.length * 14, rx: 10, fill: fase >= 0 ? "#fff7ed" : "#fff", stroke: "#f59e0b" }));
-    fumetto.forEach((riga, k) => g.append(testoSvg({ x: CLIENT.x + 18, y: CLIENT.y + 96 + k * 14, "font-size": 11, fill: "#17203b" }, riga)));
-    const yEsito = CLIENT.y + 108 + fumetto.length * 14;
-    if (fase >= 3) {
-      const col = e.classe === "ok" ? "#16a34a" : e.classe === "avviso" ? "#d97706" : "#e11d48";
-      aCapo(e.breve, A_CAPO.breve - 6).slice(0, 2).forEach((riga, k) =>
-        g.append(testoSvg({ x: CLIENT.x + 14, y: yEsito + k * 13, "font-size": 10.5, "font-weight": 800, fill: col }, riga)));
-    }
-    aCapo(riempi(T.strumenti_visti, { n: strumentiVisti(sc, s) }), A_CAPO.breve - 4).slice(0, 2).forEach((riga, k) =>
-      g.append(testoSvg({ x: CLIENT.x + 14, y: CLIENT.y + CLIENT.h - 30 + k * 13, "font-size": 10.5, "font-weight": 700, fill: "#4f46e5" }, riga)));
-    // prese, cavi e server
+  function costruisciScena(nome) {
+    const f = FORMATI[nome];
+    const S = R.scena({ viewBox: f.vb, etichetta: E.descrizione_scena });
+    const v = { nome, f, S, cam: S.camera, sv: {} };
+    v.titolo = s_("g", {});
+    v.cam.append(v.titolo);
+    const rc = riquadroClient(nome);
+    const gClient = s_("g", {});
+    gClient.append(s_("rect", { x: rc.x0, y: rc.y0, width: f.client.w, height: f.client.h, rx: 16, fill: C("carta"), stroke: C("agente"), "stroke-width": 2.5 }));
+    for (const e of geometriaEtichette(sc, kit, s.vista, nome).filter((x) => x.id === "client" || x.id === "client_sotto"))
+      gClient.append(tx({ x: e.x, y: e.y, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, fill: e.grassetto ? C("agente", "testo") : C("tenue") }, e.testo));
+    v.fumettoFondo = s_("rect", { x: f.fumetto.x, y: f.fumetto.y, width: f.fumetto.w, height: 40, rx: 12, fill: C("azione", "chiaro"), stroke: C("azione"), "stroke-width": 2 });
+    v.fumettoTesto = s_("g", {});
+    v.breve = s_("g", {});
+    v.contPre = s_("g", {});
+    v.contNumero = tx({ x: f.client.x + 12, y: f.contatore_y + 36, "font-size": PX.numero, "font-weight": 800, fill: C("agente", "testo") }, "0");
+    v.contPost = tx({ x: f.client.x + 12, y: f.contatore_y + 36, "font-size": PX.testo, "font-weight": 700, fill: C("agente", "testo") }, " ");
+    gClient.append(v.fumettoFondo, v.fumettoTesto, v.breve, v.contPre, v.contNumero, v.contPost);
+    v.cam.append(gClient);
+    const gServer = s_("g", {});
     sc.server.forEach((srv, i) => {
-      const cy = centroPresa(i);
-      const on = s.collegati[srv.id];
-      const bersaglio = e.server === srv.id && fase >= 1;
-      g.append(svgEl("rect", { x: PRESA.x, y: cy - PRESA.h / 2, width: PRESA.w, height: PRESA.h, rx: 5, fill: on ? srv.colore : "#e2e8f0", stroke: "#17203b", "stroke-width": 1.5 }),
-        svgEl("circle", { cx: PRESA.x + PRESA.w / 2, cy: cy - 7, r: 2.6, fill: "#17203b" }), svgEl("circle", { cx: PRESA.x + PRESA.w / 2, cy: cy + 7, r: 2.6, fill: "#17203b" }));
-      if (on) {
-        g.append(svgEl("path", { d: `M ${PRESA.x + PRESA.w} ${cy} L ${SRV.x} ${cy}`, stroke: bersaglio ? "#f59e0b" : srv.colore, "stroke-width": bersaglio ? 4 : 2.5, fill: "none" }),
-          svgEl("rect", { x: PRESA.x + PRESA.w, y: cy - 9, width: 16, height: 18, rx: 3, fill: srv.colore }));
-      } else {
-        g.append(svgEl("path", { d: `M ${PRESA.x + PRESA.w + 70} ${cy + 22} C ${PRESA.x + 140} ${cy + 40}, ${SRV.x - 80} ${cy + 10}, ${SRV.x} ${cy}`, stroke: "#94a3b8", "stroke-width": 2, "stroke-dasharray": "5 4", fill: "none" }),
-          svgEl("rect", { x: PRESA.x + PRESA.w + 56, y: cy + 13, width: 16, height: 18, rx: 3, fill: "#94a3b8" }));
-      }
-      const y = SRV.y0 + i * SRV.passo;
-      g.append(svgEl("rect", { x: SRV.x, y, width: SRV.w, height: SRV.h, rx: 12, fill: on ? "#fff" : "#f8fafc", stroke: on ? srv.colore : "#cbd2e3", "stroke-width": bersaglio ? 3 : 1.8, "stroke-dasharray": on ? "" : "6 4" }),
-        testoSvg({ x: SRV.x + 12, y: y + 19, "font-size": 13, "font-weight": 800, fill: on ? srv.colore : "#94a3b8" }, srv.nome));
-      const n = strumentiOfferti(sc, s, srv.id).length;
-      const conta = !on ? T.n_scollegato : srv.id === "filesystem" && s.sola_lettura ? riempi(T.n_strumenti_lettura, { n }) : n === 1 ? T.n_strumento : riempi(T.n_strumenti, { n });
-      g.append(testoSvg({ x: SRV.x + SRV.w - 12, y: y + 19, "text-anchor": "end", "font-size": 9.5, "font-weight": 700, fill: on ? "#17203b" : "#94a3b8" }, conta));
-      const comando = `${srv.comando} ${srv.args.filter((a) => !a.startsWith("-")).join(" ")}`;
-      aCapo(comando, A_CAPO.comando).slice(0, 1).forEach((riga) => g.append(testoSvg({ x: SRV.x + 12, y: y + 35, "font-size": 9, "font-family": "monospace", fill: "#5b6684" }, riga)));
-      const offerti = strumentiOfferti(sc, s, srv.id);
-      srv.vetrina.forEach((nome, k) => {
-        const cx = SRV.x + 10 + (k % 2) * (CHIP.w + CHIP.scarto);
-        const cyc = y + 46 + Math.floor(k / 2) * (CHIP.h + 6);
-        const attivo = bersaglio && fase >= 2 && e.strumento === nome && offerti.includes(nome);
-        const tolto = on && !offerti.includes(nome);
-        chip(g, cx, cyc, nome, attivo ? "attivo" : tolto ? "tolto" : "normale", on ? srv.colore : "#cbd2e3");
-      });
-      if (srv.nota && srv.vetrina.length <= 2) aCapo(srv.nota, A_CAPO.comando).slice(0, 2).forEach((riga, k) =>
-        g.append(testoSvg({ x: SRV.x + 12, y: y + 80 + k * 12, "font-size": 9.5, "font-style": "italic", fill: on ? "#5b6684" : "#94a3b8" }, riga)));
-      if (bersaglio && fase >= 2 && e.tipo === "sconosciuto") g.append(testoSvg({ x: SRV.x + SRV.w - 12, y: y + SRV.h - 8, "text-anchor": "end", "font-size": 10, "font-weight": 800, fill: "#e11d48" }, e.breve));
+      const cy = centroPresa(i, nome);
+      const y = f.srv.y0 + i * f.srv.passo;
+      const presa = s_("rect", { x: f.presa.x, y: cy - f.presa.h / 2, width: f.presa.w, height: f.presa.h, rx: 5, fill: C(ruolo(srv.id)), stroke: C("inchiostro"), "stroke-width": 1.5 });
+      const fori = s_("g", {}, s_("circle", { cx: f.presa.x + f.presa.w / 2, cy: cy - 7, r: 2.6, fill: C("inchiostro") }), s_("circle", { cx: f.presa.x + f.presa.w / 2, cy: cy + 7, r: 2.6, fill: C("inchiostro") }));
+      const g0 = geometriaSpina(i, true, nome);
+      const cavo = s_("path", { d: g0.d, fill: "none", stroke: C(ruolo(srv.id)), "stroke-width": 4, "stroke-linecap": "round" });
+      const spina = s_("g", {});
+      spina.append(s_("rect", { x: -7, y: -10, width: 16, height: 20, rx: 4, fill: C(ruolo(srv.id), "testo") }));
+      R.posiziona(spina, g0.spina);
+      const g = s_("g", { "data-server": srv.id });
+      const box = s_("rect", { class: "ka-bordo-fuoco", x: f.srv.x, y, width: f.srv.w, height: f.srv.h, rx: 14, fill: C("carta"), stroke: C(ruolo(srv.id)), "stroke-width": 2.5 });
+      const nomeT = tx({ x: f.srv.x + 12, y: y + 22, "font-size": PX.nome, "font-weight": 800, fill: C(ruolo(srv.id), "testo") }, srv.nome);
+      const conta = tx({ x: f.srv.x + f.srv.w - 12, y: y + 22, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
+      const chips = s_("g", {});
+      const note = s_("g", {});
+      g.append(box, nomeT, conta, chips, note);
+      R.cliccabile(g, riempi(E.apri_server, { nome: srv.nome }), () => apriServer(srv));
+      gServer.append(cavo, presa, fori, spina, g);
+      v.sv[srv.id] = { g, box, conta, chips, note, cavo, spina, presa, i, y, collegato: true, chip: {} };
     });
-    if (fase >= 2 && e.tipo === "scollegato") {
-      const cy = centroPresa(SERVER_ID.indexOf(e.server));
-      g.append(testoSvg({ x: PRESA.x + PRESA.w + 8, y: cy - 10, "font-size": 10, "font-weight": 800, fill: "#e11d48" }, e.breve));
-    }
+    v.cam.append(gServer);
+    v.suggerimento = s_("g", {});
+    v.cam.append(v.suggerimento);
+    v.gettone = s_("g", { opacity: 0 });
+    v.gettoneFondo = s_("rect", { x: -11, y: -9, width: 22, height: 18, rx: 6, fill: C("azione"), stroke: C("carta"), "stroke-width": 2 });
+    v.gettone.append(v.gettoneFondo, s_("path", { d: "M-6,-3 L0,2 L6,-3", fill: "none", stroke: C("carta"), "stroke-width": 2 }));
+    v.note = s_("g", {});
+    R.posiziona(v.gettone, partenza(1, nome)); // nasce gia' al suo posto, mai in 0,0
+    v.cam.append(v.gettone, v.note);
+    return v;
+  }
+  function montaFormato(nome) {
+    const vecchio = V;
+    nomeFormato = nome;
+    V = costruisciScena(nome);
+    if (vecchio) vecchio.S.svg.replaceWith(V.S.svg); else scena.prepend(V.S.svg);
   }
 
-  function disegnaDecidi(g) {
-    const v = s.verificato ? verifica(sc, s) : null;
-    sc.casi.forEach((c, i) => {
-      const y = CASO.y0 + i * CASO.passo;
-      const scelta = s.scelte[c.id];
-      const esito = v ? v.righe[i].esito : null;
-      const bordo = esito === "giusto" ? "#16a34a" : esito === "quasi" ? "#d97706" : esito ? "#e11d48" : scelta ? "#4f46e5" : "#cbd2e3";
-      g.append(svgEl("rect", { x: CASO.x, y, width: CASO.w, height: CASO.h, rx: 12, fill: "#fff", stroke: bordo, "stroke-width": esito ? 2.2 : 1.5 }),
-        testoSvg({ x: CASO.x + 12, y: y + 18, "font-size": 10.5, "font-weight": 800, fill: "#4f46e5" }, riempi(T.caso, { n: i + 1 })));
-      aCapo(c.testo, CASO.caratteri).slice(0, 2).forEach((r, k) => g.append(testoSvg({ x: CASO.x + 12, y: y + 34 + k * 14, "font-size": 10.5, fill: "#17203b" }, r)));
-      if (scelta) g.append(testoSvg({ x: CASO.x + CASO.w - 12, y: y + 18, "text-anchor": "end", "font-size": 10, "font-weight": 800, "font-family": "monospace", fill: bordo }, sc.risposte_gioco.find((r) => r.id === scelta).nome));
-    });
-  }
+  const destra = h("aside", { class: "pannello destra" });
+  montaFormato("alto");
+  radice.replaceChildren(h("div", { class: "banco lz-tre_prese" }, comandi, scena, destra));
 
-  function disegnaScena() {
-    titolo.textContent = E[`titolo_scena_${s.vista}`];
-    gScena.replaceChildren();
-    const banco = s.vista === "banco";
-    (banco ? disegnaBanco : disegnaDecidi)(gScena);
-    gettone.style.display = banco && fase >= 0 && fase < 3 ? "" : "none";
-    if (banco) {
-      const p = percorsoGettone(sc, s, s.richiesta)[Math.max(0, Math.min(3, fase))];
-      gettone.setAttribute("transform", `translate(${p.x},${p.y})`);
-    }
-    esiti.classList.toggle("nascosto", !banco);
-    esitiVerifica.classList.toggle("nascosto", banco);
-    if (!banco) {
-      const v = s.verificato ? verifica(sc, s) : null;
-      elencoVerifica.replaceChildren(...(v ? v.righe.map((r) => el("div", { class: r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "male" }, r.testo)) : [el("div", { class: "vuoto" }, E.consegna_decidi)]));
-    }
-    disegnaEsiti();
+  // ------------------------------------------------ disegno dello stato (senza movimento)
+  const L = () => limiti(nomeFormato);
+  function righeFumetto(testo) { return kit.aCapoPx(testo, PX.testo, L().fumetto.max).slice(0, FUMETTO_RIGHE); }
+  function scriviFumetto(testo) {
+    const righe = righeFumetto(testo);
+    const u = V.f.fumetto;
+    V.fumettoFondo.setAttribute("height", String(righe.length * FUMETTO_INTERLINEA + 14));
+    V.fumettoTesto.replaceChildren(tx({ x: u.x + 8, y: u.y + 20, "font-size": PX.testo, "font-weight": 600, fill: C("inchiostro") }, righe));
+    return righe.length;
   }
-
-  function disegnaEsiti() {
+  function scriviBreve(testo, classe) {
+    V.breve.replaceChildren();
+    if (!testo) return;
+    const righe = kit.aCapoPx(testo, PX.testo, L().breve.max, { grassetto: true }).slice(0, L().breve.righe);
+    const yf = V.f.fumetto.y + Number(V.fumettoFondo.getAttribute("height")) + 24;
+    const r = { ok: "ok", avviso: "avviso", male: "errore" }[classe];
+    V.breve.append(tx({ x: V.f.client.x + 12, y: yf, "font-size": PX.testo, "font-weight": 800, fill: C(r, "testo") }, righe));
+    R.anima(V.breve, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
+  }
+  const [primaN, dopoN] = T.strumenti_visti.split("{n}");
+  function scriviContatore(n) {
+    const x = V.f.client.x + 12;
+    V.contPre.replaceChildren(tx({ x, y: V.f.contatore_y, "font-size": PX.testo, "font-weight": 600, fill: C("tenue") }, kit.aCapoPx(primaN.trim(), PX.testo, L().contatore.max)));
+    V.contNumero.textContent = String(n);
+    V.contPost.textContent = dopoN.trim();
+    V.contPost.setAttribute("x", String(x + kit.larghezzaStimata(String(n), PX.numero, { grassetto: true }) + 8));
+  }
+  function conteggio(srv) {
+    const n = strumentiOfferti(sc, s, srv.id).length;
+    return !s.collegati[srv.id] ? T.n_scollegato : srv.id === "filesystem" && s.sola_lettura ? riempi(T.n_strumenti_lettura, { n }) : n === 1 ? T.n_strumento : riempi(T.n_strumenti, { n });
+  }
+  function disegnaServer(srv) {
+    const v = V.sv[srv.id];
+    const on = s.collegati[srv.id];
+    const offerti = strumentiOfferti(sc, s, srv.id);
+    v.conta.textContent = conteggio(srv);
+    v.conta.setAttribute("fill", on ? C("inchiostro") : C("neutro", "testo"));
+    v.box.style.setProperty("stroke", on ? C(ruolo(srv.id)) : C("neutro"));
+    v.box.style.setProperty("stroke-dasharray", on ? "none" : "6 5");
+    v.box.style.setProperty("fill", on ? C("carta") : C("neutro", "chiaro"));
+    v.presa.style.setProperty("fill", on ? C(ruolo(srv.id)) : C("neutro", "chiaro"));
+    v.chips.replaceChildren();
+    v.chip = {};
+    for (const nome of vetrina(sc, srv.id, s.vista)) {
+      const c = riquadroChip(sc, srv.id, nome, s.vista, kit, nomeFormato);
+      const tolto = on && !offerti.includes(nome);
+      const g = s_("g", {});
+      const fondo = s_("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 7, fill: tolto ? C("neutro", "chiaro") : C("carta"), stroke: on && !tolto ? C(ruolo(srv.id)) : C("neutro"), "stroke-width": 1.5, "stroke-dasharray": tolto ? "4 3" : "none" });
+      const t = tx({ class: "ka-mono", x: c.x + 8, y: c.y + 17, "font-size": PX.chip, fill: tolto || !on ? C("neutro", "testo") : C("inchiostro") }, nome);
+      g.append(fondo, t);
+      if (tolto) g.append(s_("line", { x1: c.x + 4, y1: c.y + c.h / 2, x2: c.x + c.w - 4, y2: c.y + c.h / 2, stroke: C("errore", "testo"), "stroke-width": 2 }));
+      v.chips.append(g);
+      v.chip[nome] = { g, fondo, t, c };
+    }
+    v.note.replaceChildren();
+    for (const e of geometriaEtichette(sc, kit, s.vista, nomeFormato).filter((x) => x.id === `nota_${srv.id}`)) v.note.append(tx({ x: e.x, y: e.y, "font-size": e.px, fill: on ? C("tenue") : C("neutro", "testo") }, e.testo));
+  }
+  function disegnaSpina(srv, collegata) {
+    const v = V.sv[srv.id];
+    const g = geometriaSpina(v.i, collegata, nomeFormato);
+    v.cavo.style.setProperty("d", `path("${g.d}")`);
+    v.cavo.style.setProperty("stroke", collegata ? C(ruolo(srv.id)) : C("neutro"));
+    R.posiziona(v.spina, g.spina);
+    v.collegato = collegata;
+  }
+  async function animaSpina(srv, collegata) {
+    const v = V.sv[srv.id];
+    if (v.collegato === collegata) return true;
+    const g = geometriaSpina(v.i, collegata, nomeFormato);
+    v.collegato = collegata;
+    const ok = await Promise.all([
+      R.trasforma(v.cavo, { d: `path("${g.d}")`, stroke: collegata ? C(ruolo(srv.id)) : C("neutro") }, { durata: D.lunga }),
+      R.anima(v.spina, [{ transform: `translate(${g.spina.x}px, ${g.spina.y}px)` }], { durata: D.lunga, curva: collegata ? kit.CURVE.rimbalzo : kit.CURVE.muove }),
+    ]);
+    return ok.every(Boolean);
+  }
+  function disegnaTitolo() {
+    const geo = geometriaEtichette(sc, kit, s.vista, nomeFormato);
+    V.titolo.replaceChildren(...geo.filter((x) => x.id === "titolo").map((e) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": 800, fill: C("tenue") }, e.testo)));
+    V.suggerimento.replaceChildren(...geo.filter((x) => x.id === "suggerimento").map((e) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, fill: C("tenue") }, e.testo)));
+  }
+  function disegnaConfig(opz = {}) {
     const righe = righeConfig(sc, s);
-    const e = instrada(sc, s, s.richiesta);
-    const prima = righePrima ? new Set(righePrima.map((r) => r.testo)) : null;
-    preConfig.replaceChildren(...righe.map((r, k) => {
-      const classi = [];
-      if (k >= righeVisibili) classi.push("tp-nascosta");
-      else if (prima && !prima.has(r.testo)) classi.push("tp-nuova");
-      else if (fase >= 1 && fase < 3 && r.server && r.server === e.server) classi.push("tp-attiva");
-      return el("span", { class: classi.join(" ") || null }, r.testo);
+    const prima = new Set(righeMostrate.map((r) => r.testo));
+    const nuove = [];
+    preConfig.replaceChildren(...righe.map((r) => {
+      const span = h("span", { "data-server": r.server || "" }, r.testo);
+      if (opz.diff && !prima.has(r.testo)) { span.classList.add("tp-nuova"); nuove.push(span); }
+      if (opz.nascoste) span.style.setProperty("opacity", "0");
+      return span;
     }));
-    if (fase >= 3) {
-      boxEsito.className = `tp-esito ${e.classe}`;
-      boxEsito.textContent = e.testo;
-      rigaChiamata.textContent = e.chiamata ? `${E.chiamata}: ${e.chiamata}` : "";
-    } else {
-      boxEsito.className = "tp-esito attesa";
-      boxEsito.textContent = richiesta(sc, s.richiesta).testo;
-      rigaChiamata.textContent = "";
+    righeMostrate = righe;
+    return { spans: [...preConfig.children], nuove };
+  }
+  async function scriviConfigRigaPerRiga() {
+    const { spans } = disegnaConfig({ nascoste: true });
+    for (const span of spans) {
+      span.classList.add("tp-nuova");
+      const ok = await R.anima(span, [{ opacity: 0, translate: "-8px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.riga * 2, curva: kit.CURVE.entra });
+      span.classList.remove("tp-nuova");
+      if (!ok) { spans.forEach((x) => x.style.setProperty("opacity", "1")); return false; }
+      preConfig.scrollTop = span.offsetTop - preConfig.offsetTop - preConfig.clientHeight + span.offsetHeight + 8;
     }
+    return true;
+  }
+  async function aggiornaConfigConDiff() {
+    const nuoveTesti = new Set(righeConfig(sc, s).map((r) => r.testo));
+    const tolte = [...preConfig.children].filter((sp) => !nuoveTesti.has(sp.textContent));
+    for (const sp of tolte) sp.classList.add("tp-tolta");
+    if (tolte.length) {
+      preConfig.scrollTop = tolte[0].offsetTop - preConfig.offsetTop - 30;
+      if (!(await Promise.all(tolte.map((sp) => R.anima(sp, [{ opacity: 1 }, { opacity: 0.15 }], { durata: D.lunga })))).every(Boolean)) return false;
+    }
+    const { nuove } = disegnaConfig({ diff: true });
+    if (nuove.length) preConfig.scrollTop = nuove[0].offsetTop - preConfig.offsetTop - 30;
+    const ok = await Promise.all(nuove.map((sp, k) => R.anima(sp, [{ opacity: 0, translate: "-8px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media, ritardo: k * D.riga * 2 })));
+    return ok.every(Boolean);
+  }
+  function evidenziaRighe(id) {
+    let prima = null;
+    for (const sp of preConfig.children) {
+      const attiva = !!id && sp.dataset.server === id;
+      sp.classList.toggle("tp-attiva", attiva);
+      sp.classList.remove("tp-nuova");
+      if (attiva && !prima) prima = sp;
+    }
+    if (prima) preConfig.scrollTop = prima.offsetTop - preConfig.offsetTop - 8;
+  }
+  async function aggiornaContatore() {
+    const n = strumentiVisti(sc, s);
+    const da = contatoreMostrato === null ? n : contatoreMostrato;
+    contatoreMostrato = n;
+    scriviContatore(da);
+    const ok = await R.contatore(V.contNumero, da, n, { durata: D.lunga, formatta: (x) => { scriviContatore(x); return String(x); } });
+    if (ok && da !== n) R.pulsa(V.contNumero, { scala: 1.2 });
+    return ok;
   }
 
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
-      figli.push(el("h3", {}, E.titolo_decidi));
+      figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(el("div", { class: "tp-verifica", "aria-live": "polite" },
-          el("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}` }, el("div", {}, v.sintesi)), el("p", {}, E.vedi_sotto)));
-      } else figli.push(el("p", {}, E.consegna_decidi));
+        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)), h("p", {}, E.vedi_sotto));
+      } else figli.push(h("p", {}, E.consegna_decidi));
     } else {
-      const e = instrada(sc, s, s.richiesta);
-      figli.push(el("h3", {}, E.titolo_destra));
-      figli.push(el("div", { class: `esito-scheda ${fase >= 3 ? e.classe === "ok" ? "ok" : e.classe === "avviso" ? "avviso" : "male" : "neutro"}`, "aria-live": "polite" },
-        el("div", {}, fase >= 3 ? e.testo : richiesta(sc, s.richiesta).testo)));
-      figli.push(el("h4", {}, E.titolo_server), el("div", { class: "tp-server" },
-        ...sc.server.map((srv) => el("div", { class: s.collegati[srv.id] ? null : "spento", style: `border-left-color:${srv.colore}` }, el("b", {}, srv.nome), " — ", srv.ruolo))));
-      figli.push(el("h4", {}, E.diario), el("div", { class: "tp-diario" },
-        ...(diario.length ? diario.map((d) => el("div", { class: d.classe }, `${d.testo} → ${d.breve}`)) : [el("div", { class: "vuoto" }, E.diario_vuoto)])));
+      const e = ultimoEsito;
+      figli.push(h("h3", {}, E.titolo_destra));
+      figli.push(h("div", { class: `esito-scheda ${e ? e.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, e ? e.testo : richiesta(sc, s.richiesta).testo)));
+      figli.push(h("h4", {}, E.titolo_server), h("div", { class: "tp-server" },
+        ...sc.server.map((srv) => h("div", { class: s.collegati[srv.id] ? null : "spento", style: { "border-left-color": C(ruolo(srv.id)) } }, h("b", {}, srv.nome), " — ", srv.ruolo))));
+      figli.push(h("h4", {}, E.diario), h("div", { class: "tp-diario" },
+        ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, `${d.testo} → ${d.breve}`)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(el("div", { class: "tp-regola" }, E.regola));
+    figli.push(h("div", { class: "tp-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
-
+  function disegnaCasi(opz = {}) {
+    const v = s.verificato && opz.verdetti !== false ? verifica(sc, s) : null;
+    elencoCasi.replaceChildren(...sc.casi.map((c, i) => {
+      const scelta = s.scelte[c.id];
+      const r = v ? v.righe[i] : null;
+      return h("div", { class: `tp-caso ${r ? r.esito : ""}`, "data-caso": c.id },
+        h("b", {}, riempi(T.caso, { n: i + 1 })), " ", c.testo,
+        h("div", { class: "tp-scelta-fatta" }, scelta ? sc.risposte_gioco.find((x) => x.id === scelta).nome : E.scegli),
+        r ? h("div", { class: "tp-verdetto" }, r.testo) : null);
+    }));
+  }
   function aggiornaComandi() {
     const premi = (gruppo, valore) => gruppo.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === valore)));
     premi(segVista, s.vista);
@@ -414,42 +660,189 @@ export function monta(radice, lez, contesto) {
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
   }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaDestra(); }
+  function disegnaFermo() {
+    disegnaTitolo();
+    for (const srv of sc.server) { disegnaServer(srv); disegnaSpina(srv, s.collegati[srv.id]); }
+    pannelloBanco.classList.toggle("nascosto", s.vista !== "banco");
+    pannelloDecidi.classList.toggle("nascosto", s.vista !== "decidi");
+    V.gettone.setAttribute("opacity", "0");
+    V.note.replaceChildren();
+    if (primoPiano) { primoPiano.g.remove(); primoPiano = null; }
+    V.cam.style.removeProperty("opacity");
+    scriviBreve(null);
+    if (s.vista === "banco") scriviFumetto(richiesta(sc, s.richiesta).testo);
+    else scriviFumetto(riempi(E.caso_corrente, { n: 1, totale: sc.casi.length }));
+    contatoreMostrato = strumentiVisti(sc, s);
+    scriviContatore(contatoreMostrato);
+    disegnaCasi({ verdetti: false });
+    aggiornaComandi();
+    disegnaDestra();
+  }
 
-  /** Fa viaggiare la richiesta: client → presa → strumento → ritorno. Con movimento ridotto mostra subito l'esito. */
-  function viaggia(dopoMs, annota) {
-    const fine = () => {
-      fase = 3;
-      if (annota) {
-        const e = instrada(sc, s, s.richiesta);
-        diario = [{ testo: richiesta(sc, s.richiesta).testo, breve: e.breve, classe: e.classe }, ...diario].slice(0, 5);
+  // ------------------------------------------------ il viaggio della richiesta
+  const tuttiServer = () => sc.server.map((x) => V.sv[x.id].g);
+  async function viaggio(dest, testoFumetto) {
+    const nr = scriviFumetto(testoFumetto);
+    V.note.replaceChildren();
+    const t = tappeRichiesta(sc, s, dest, nr, kit, nomeFormato);
+    const tratti = t.segmenti.map((x) => kit.tracciato([x]));
+    const gettone = V.gettone, fondo = V.gettoneFondo, f = V.f;
+    fondo.style.setProperty("fill", C("azione"));
+    R.posiziona(gettone, tratti[0].inizio);
+    gettone.setAttribute("opacity", "1");
+    if (!(await R.pulsa(V.fumettoFondo, { scala: 1.04 }))) return false;
+    const nota = (p, testo, ruoloNota) => R.nota(V.note, { x: p.x, y: p.y, testo, ruolo: ruoloNota, max: 200, ancora: p.x > f.vb.w / 2 ? "end" : "start", grassetto: true, maxRighe: 2 });
+    const va = (k, o = {}) => R.viaggia(gettone, tratti[k], { durata: o.durata ?? kit.durataViaggio(tratti[k].lunghezza), da: o.indietro ? 1 : 0, a: o.indietro ? 0 : 1 });
+    if (t.verso === "giro") {
+      // nessuna presa adatta: la richiesta prova le tre prese una dopo l'altra, poi torna indietro
+      for (let k = 0; k < tratti.length; k++) {
+        if (!(await va(k, { durata: D.viaggio * 0.6 }))) return false;
+        await R.scuoti(V.sv[SERVER_ID[k]].presa, { ampiezza: 3 });
       }
-      ridisegna();
-    };
-    if (ridotto) { fine(); return; }
-    fase = 0;
-    ridisegna();
-    [1, 2].forEach((f, k) => dopo(dopoMs + (k + 1) * MS.fase, () => { fase = f; disegnaScena(); disegnaDestra(); }));
-    dopo(dopoMs + 3 * MS.fase, fine);
+      fondo.style.setProperty("fill", C("errore", "testo"));
+      for (let k = tratti.length - 1; k >= 0; k--) if (!(await va(k, { indietro: true, durata: D.viaggio * 0.4 }))) return false;
+      return true;
+    }
+    const sv = V.sv[dest.server];
+    if (t.verso === "presa") {
+      return R.rimbalza(gettone, tratti[0], { fino: 1, suUrto: () => { fondo.style.setProperty("fill", C("errore", "testo")); R.scuoti(sv.presa); nota({ x: f.presa.x + f.presa.w + 10, y: centroPresa(sv.i, nomeFormato) - 24 }, T.breve_scollegato, "errore"); } });
+    }
+    // fino al server: il cavo scorre, il server si accende, le sue righe di configurazione pure
+    if (!(await va(0))) return false;
+    const flusso = R.nastro(sv.cavo, { tratteggio: [10, 6] });
+    let ok = await va(1, { durata: D.viaggio * 0.6 });
+    flusso.ferma();
+    if (!ok) return false;
+    evidenziaRighe(dest.server);
+    R.evidenzia([sv.g], tuttiServer());
+    const chip = sv.chip[dest.strumento];
+    if (t.verso === "strumento") {
+      ok = await R.rimbalza(gettone, tratti[2], { fino: 1, suUrto: () => { fondo.style.setProperty("fill", C("errore", "testo")); R.scuoti(chip.g); nota({ x: chip.c.x + chip.c.w, y: chip.c.y - 10 }, T.breve_sconosciuto, "errore"); } });
+      if (!ok) return false;
+      return (await va(1, { indietro: true, durata: D.viaggio * 0.5 })) && va(0, { indietro: true });
+    }
+    if (!(await va(2))) return false;
+    chip.fondo.style.setProperty("fill", C(ruolo(dest.server), "testo"));
+    chip.t.style.setProperty("fill", C("carta"));
+    await R.pulsa(chip.g, { scala: 1.08 });
+    fondo.style.setProperty("fill", C(dest.avviso ? "avviso" : "ok", "testo"));
+    if (!(await va(2, { indietro: true }))) return false;
+    const flussoRitorno = R.nastro(sv.cavo, { tratteggio: [10, 6], inverso: true });
+    ok = await va(1, { indietro: true, durata: D.viaggio * 0.6 });
+    flussoRitorno.ferma();
+    return ok && va(0, { indietro: true });
   }
-  function manda(annota) {
-    fermaTimer();
-    righeVisibili = Infinity;
-    viaggia(0, annota);
+  function finisciViaggio() {
+    V.gettone.setAttribute("opacity", "0");
+    evidenziaRighe(null);
+    R.ripristina(tuttiServer());
+    for (const srv of sc.server) disegnaServer(srv);
   }
-  function cambia(diff, rimanda) {
-    fermaTimer();
-    righePrima = righeConfig(sc, s);
+  async function manda(annota) {
+    R.annulla();
+    disegnaFermo();
+    const r = richiesta(sc, s.richiesta);
+    const e = instrada(sc, s, s.richiesta);
+    ultimoEsito = null;
+    rigaChiamata.textContent = "";
+    disegnaDestra();
+    const ok = await viaggio({ server: r.server, strumento: r.strumento, vista: "banco", avviso: e.tipo === "avviso_memoria" }, r.testo);
+    if (!ok) return false;
+    finisciViaggio();
+    ultimoEsito = e;
+    scriviBreve(e.breve, e.classe);
+    rigaChiamata.textContent = e.chiamata ? `${E.chiamata}: ${e.chiamata}` : "";
+    if (annota) diario = [{ testo: r.testo, breve: e.breve, classe: e.classe }, ...diario].slice(0, 5);
+    disegnaDestra();
+    return true;
+  }
+  async function controlla() {
+    s.verificato = true;
+    R.annulla();
+    disegnaFermo();
+    disegnaDestra();
+    const v = verifica(sc, s);
+    for (let i = 0; i < sc.casi.length; i++) {
+      const c = sc.casi[i];
+      const carta = elencoCasi.children[i];
+      [...elencoCasi.children].forEach((x) => x.classList.toggle("tp-corrente", x === carta));
+      elencoCasi.scrollTop = carta.offsetTop - elencoCasi.offsetTop - 4;
+      const giusta = sc.risposte_gioco.find((x) => x.id === c.migliore);
+      const ok = await viaggio({ server: giusta.server, strumento: giusta.strumento, vista: "decidi" }, riempi(E.caso_corrente, { n: i + 1, totale: sc.casi.length }));
+      if (!ok) return false;
+      finisciViaggio();
+      carta.classList.remove("tp-corrente");
+      carta.classList.add(v.righe[i].esito);
+      const verdetto = h("div", { class: "tp-verdetto" }, v.righe[i].testo);
+      carta.append(verdetto);
+      if (!(await R.anima(verdetto, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
+    }
+    return true;
+  }
+
+  // primo piano di un server: tutti i suoi strumenti, quelli che scrivono marcati, quelli tolti barrati
+  function apriServer(srv) {
+    if (primoPiano) { const p = primoPiano; primoPiano = null; p.chiudi(); return; }
+    const v = V.sv[srv.id];
+    const f = V.f;
+    const offerti = strumentiOfferti(sc, s, srv.id);
+    const a = { x: 24, y: 24, w: f.vb.w - 48, h: f.vb.h - 48 };
+    primoPiano = R.primoPiano(V.S.sopra, {
+      da: { x: f.srv.x, y: v.y, w: f.srv.w, h: f.srv.h }, a, ruolo: ruolo(srv.id), sfondo: [V.cam],
+      costruisci: (g, box) => {
+        g.append(tx({ x: box.x + 20, y: box.y + 34, "font-size": kit.TIPO.titolo, "font-weight": 800, fill: C(ruolo(srv.id), "testo") }, riempi(E.tutti_strumenti, { nome: srv.nome })));
+        g.append(tx({ x: box.x + box.w - 20, y: box.y + 34, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, conteggio(srv)));
+        [["legge", "dato"], ["scrive", "azione"]].forEach(([k, r], j) => {
+          const lx = box.x + 20 + j * 120;
+          g.append(s_("circle", { cx: lx + 5, cy: box.y + 56, r: 5, fill: C(r) }), tx({ x: lx + 16, y: box.y + 61, "font-size": PX.testo, fill: C("tenue") }, E[k]));
+        });
+        const colonne = box.w > 700 ? 3 : 2;
+        const larg = (box.w - 40) / colonne;
+        const righePerColonna = Math.ceil(srv.strumenti.length / colonne);
+        srv.strumenti.forEach((t, k) => {
+          const cx = box.x + 20 + Math.floor(k / righePerColonna) * larg;
+          const cy = box.y + 92 + (k % righePerColonna) * 22;
+          const tolto = !offerti.includes(t.nome);
+          g.append(s_("circle", { cx: cx + 5, cy: cy - 5, r: 5, fill: C(t.scrive ? "azione" : "dato") }));
+          g.append(tx({ class: "ka-mono", x: cx + 16, y: cy, "font-size": PX.chip, fill: tolto ? C("neutro", "testo") : C("inchiostro") }, t.nome));
+          if (tolto) g.append(s_("line", { x1: cx + 14, x2: cx + 18 + kit.larghezzaStimata(t.nome, PX.chip, { mono: true }), y1: cy - 5, y2: cy - 5, stroke: C("errore", "testo"), "stroke-width": 2 }));
+        });
+        g.append(tx({ x: box.x + box.w - 20, y: box.y + box.h - 14, "text-anchor": "end", "font-size": PX.testo, fill: C("tenue") }, E.chiudi));
+      },
+    });
+    R.cliccabile(primoPiano.g, E.chiudi, () => apriServer(srv));
+  }
+
+  // ------------------------------------------------ comandi -> stato -> animazione
+  async function cambia(diff, rimanda) {
+    R.annulla();
+    const prima = { collegati: { ...s.collegati }, sola_lettura: s.sola_lettura, memoria_file: s.memoria_file };
     Object.assign(s, diff);
     s.verificato = false;
-    righeVisibili = Infinity;
-    if (rimanda && s.vista === "banco") viaggia(0, true);
-    else { fase = 3; ridisegna(); }
+    if (s.vista !== "banco") { disegnaFermo(); return; }
+    if (!righeMostrate.length) disegnaConfig();
+    pannelloBanco.classList.remove("nascosto");
+    pannelloDecidi.classList.add("nascosto");
+    // le spine si staccano o si riattaccano, la configurazione cambia riga per riga, il contatore conta
+    const spine = sc.server.filter((x) => prima.collegati[x.id] !== s.collegati[x.id]);
+    disegnaTitolo();
+    for (const srv of sc.server) disegnaServer(srv);
+    aggiornaComandi();
+    disegnaDestra();
+    const cambiaConfig = spine.length || prima.sola_lettura !== s.sola_lettura || prima.memoria_file !== s.memoria_file;
+    if (cambiaConfig) {
+      const ok = await Promise.all([...spine.map((srv) => animaSpina(srv, s.collegati[srv.id])), aggiornaConfigConDiff(), aggiornaContatore()]);
+      if (!ok.every(Boolean)) return;
+    }
+    if (rimanda) await manda(true);
   }
   function scegli(id, valore) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
-    cambia({ scelte });
+    s.scelte = scelte;
+    s.verificato = false;
+    disegnaCasi({ verdetti: false });
+    disegnaDestra();
   }
   function applica(stato) {
     const ammessi = Object.keys(s);
@@ -461,28 +854,48 @@ export function monta(radice, lez, contesto) {
     if (Object.keys(nuovo.collegati).sort().join() !== [...SERVER_ID].sort().join()) throw new Error(`stato_animazione: collegati deve avere ${SERVER_ID.join(", ")}`);
     for (const [k, v] of Object.entries(nuovo.collegati)) if (typeof v !== "boolean") throw new Error(`stato_animazione: collegati.${k} non booleano`);
     for (const k of ["sola_lettura", "memoria_file", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
-    if (!richiesta(sc, nuovo.richiesta)) throw new Error(`stato_animazione: richiesta sconosciuta «${nuovo.richiesta}»`);
+    richiesta(sc, nuovo.richiesta);
     for (const [id, r] of Object.entries(nuovo.scelte)) {
       if (!sc.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: caso sconosciuto «${id}»`);
       if (!sc.risposte_gioco.some((x) => x.id === r)) throw new Error(`stato_animazione: risposta sconosciuta «${r}»`);
     }
-    fermaTimer();
+    R.annulla();
     Object.assign(s, nuovo);
     diario = [];
-    righePrima = null;
-    if (ridotto || s.vista !== "banco") { righeVisibili = Infinity; fase = 3; ridisegna(); return; }
+    ultimoEsito = null;
+    righeMostrate = [];
+    rigaChiamata.textContent = "";
+    disegnaFermo();
+    if (s.vista !== "banco") return;
     // sequenza: la configurazione si scrive riga per riga, poi la richiesta parte
-    const n = righeConfig(sc, s).length;
-    righeVisibili = 0;
-    fase = -1;
-    ridisegna();
-    for (let k = 1; k <= n; k++) dopo(k * MS.riga, () => { righeVisibili = k; disegnaEsiti(); });
-    dopo(n * MS.riga + MS.fase, () => viaggia(0, false));
+    (async () => { if (await scriviConfigRigaPerRiga()) await manda(false); })();
   }
+
+  // formato della scena secondo lo spazio (carta §4): si misura la zona dell'SVG (scena meno pannello del codice)
+  let osservatore = null;
+  if (typeof ResizeObserver === "function") {
+    osservatore = new ResizeObserver(() => {
+      const w = scena.clientWidth - 4;
+      const pannello = s.vista === "banco" ? pannelloBanco : pannelloDecidi;
+      const hDisp = Math.min(scena.clientHeight || Infinity, window.innerHeight * 0.85) - Math.min(pannello.offsetHeight, PANNELLO_MIN_PX) - 8;
+      if (!(w > 0 && hDisp > 0)) return;
+      const scelto = sceltaFormato(w, hDisp);
+      // l'SVG non supera lo spazio che gli spetta: il pannello del codice resta sempre in vista sotto
+      const limita = () => V.S.svg.style.setProperty("max-height", `${Math.max(Math.round(hDisp), 200)}px`);
+      if (scelto === nomeFormato) { limita(); return; }
+      R.annulla();
+      montaFormato(scelto);
+      limita();
+      disegnaFermo();
+      if (s.vista === "banco") { disegnaConfig(); if (ultimoEsito) scriviBreve(ultimoEsito.breve, ultimoEsito.classe); }
+    });
+    osservatore.observe(scena);
+  }
+
   applica({});
   return {
     applica,
-    distruggi() { fermaTimer(); },
-    _prova: { stato: s, instrada: () => instrada(sc, s, s.richiesta), configurazione: () => configurazione(sc, s), verifica: () => verifica(sc, s), fase: () => fase },
+    distruggi() { R.annulla(); if (osservatore) osservatore.disconnect(); },
+    _prova: { stato: s, instrada: () => instrada(sc, s, s.richiesta), configurazione: () => configurazione(sc, s), verifica: () => verifica(sc, s), regia: R, manda, controlla, formato: () => nomeFormato },
   };
 }

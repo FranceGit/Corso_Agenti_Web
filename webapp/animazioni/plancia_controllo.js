@@ -345,7 +345,7 @@ export function monta(radice, lez, contesto) {
       el("div", {}, riempi(T.conta_lavoro, { n: num(c.lavoro), tot: num(c.tot) })),
       el("div", {}, riempi(T.conta_fermo, { n: num(c.fermo) })),
       el("div", { class: c.problema ? "male" : "" }, riempi(T.conta_problema, { n: num(c.problema) })),
-      c.coda ? el("div", {}, riempi(T.conta_coda, { n: num(c.coda) })) : null);
+      ...(c.coda ? [el("div", {}, riempi(T.conta_coda, { n: num(c.coda) }))] : []));  // replaceChildren(null) scriverebbe «null»
     notaStato.textContent = s.servizio_giu ? (s.guasto === "fail_closed" ? T.nota_closed : T.nota_open) : (s.controllo === "avvio" ? T.nota_avvio : T.nota_ogni);
     const righe = righeRegistro(sc, s);
     if (!righe.some((r) => r.id === s.riga_aperta)) s.riga_aperta = righe[0].id;
@@ -361,7 +361,7 @@ export function monta(radice, lez, contesto) {
       campo(E.campo_ragionamento, r.ragionamento), campo(E.campo_tipo, r.tipo === "lettura" ? E.tipo_lettura : E.tipo_effetti),
       campo(E.campo_identita, sc.identita_agenti[r.agente]), campo(E.campo_versione, sc.versione),
       el("button", { class: "btn", onclick: () => cambia({ perche: !s.perche }, true) }, E.perche),
-      s.perche ? el("div", { class: "perche" }, r.perche) : null,
+      ...(s.perche ? [el("div", { class: "perche" }, r.perche)] : []),
       el("p", { class: "nota" }, T.nota_registro));
     if (!ridotto) scheda.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
     const figli = [el("h3", {}, E.titolo_destra), contatori];

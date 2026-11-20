@@ -37,6 +37,7 @@ const STILE = `
 .lz-commutatore_backend .cb-tabella { display: grid; gap: 4px; font-size: .8rem; margin: 6px 0; }
 .lz-commutatore_backend .cb-tabella div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #dfe4f0; padding-bottom: 3px; }
 .lz-commutatore_backend .cb-tabella b { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.lz-commutatore_backend .cb-tabella span { flex: 0 0 auto; overflow-wrap: normal; }
 .lz-commutatore_backend .cb-nota { font-size: .78rem; color: var(--tenue); margin: 6px 0 0; }
 .lz-commutatore_backend .cb-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid #8b5cf6; background: #f5f3ff; border-radius: 0 10px 10px 0; font-weight: 700; font-size: .84rem; }
 .lz-commutatore_backend .cb-punti { margin: 6px 0 0; padding-left: 18px; font-size: .8rem; }

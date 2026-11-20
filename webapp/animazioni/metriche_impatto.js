@@ -8,7 +8,7 @@
 const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "metriche_impatto";
 const VB = { w: 720, h: 430 };
-const PIRAMIDE = { cx: 240, chipW: 118, chipH: 44, passo: 128, alti: [40, 118, 196, 274], altezza: 70, semi: [[132, 160], [160, 190], [190, 230], [230, 250]] };
+const PIRAMIDE = { cx: 240, chipW: 118, chipH: 44, passo: 128, alti: [40, 118, 196, 274], altezza: 70, semi: [[132, 160], [160, 190], [190, 230], [230, 236]] };  // base <= cx - 4: la piramide resta dentro la scena (prima usciva di 10 unita' a sinistra)
 const LATO = { x: 525, w: 160, h: 44, attivita: [60, 110], rischio: [206, 256], testaAtt: 50, testaRis: 196 };
 const INDICI = { x: 205, y: [352, 378, 404], alt: 16, perUnita: 60, max: 470 };
 const BARRE = { base: 190, alt: 140, w: 90, x: [60, 190, 320] };

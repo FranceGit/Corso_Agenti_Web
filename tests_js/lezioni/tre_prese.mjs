@@ -1,7 +1,8 @@
 // Prove della lezione PO4.1 "Tre prese, tre strumenti" (logica pura, entrambe le lingue).
-import { strumentiOfferti, strumentiVisti, configurazione, righeConfig, instrada, verifica, percorsoGettone, aCapo } from "../../webapp/animazioni/tre_prese.js";
+import { strumentiOfferti, strumentiVisti, configurazione, righeConfig, instrada, verifica, percorsoGettone, tappeRichiesta, vetrina, riquadroChip, geometriaEtichette, riquadroEtichetta, riquadroClient, limiti, FORMATI, sceltaFormato } from "../../webapp/animazioni/tre_prese.js";
 
-export default function ({ prova, risolvi, leggi, lingua, assert }) {
+export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  assert.ok(kit && typeof kit.larghezzaStimata === "function", "tre_prese: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("tre_prese.json"), lingua);
   const sc = L.scenario;
   const base = { ...L.segmenti[0].stato_animazione };
@@ -31,7 +32,8 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     assert.ok(narr("prese").includes("15") && narr("prese").includes("9"));
     assert.equal(strumentiVisti(sc, st({})), 25);
     assert.equal(strumentiVisti(sc, st({ collegati: { fetch: false } })), 24);
-    assert.ok(L.segmenti[0].prova.includes("25") && L.segmenti[0].prova.includes("24"));
+    // regola VALUTA-L2: il «Prova tu» non contiene il risultato (i numeri stanno nella narrazione)
+    assert.ok(!L.segmenti[0].prova.includes("24"));
     assert.equal(strumentiOfferti(sc, st({ sola_lettura: true }), "filesystem").length, 9);
     assert.ok(narr("filesystem").includes("9"));
     assert.equal(sc.max_length_fetch, 5000);
@@ -79,14 +81,45 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     for (const r of sc.richieste.filter((x) => x.server)) assert.ok(sc.server.find((x) => x.id === r.server).strumenti.some((t) => t.nome === r.strumento), r.id);
   });
 
-  prova(`[${lingua}] tre_prese: il gettone si ferma dove la richiesta si ferma`, () => {
-    const ok = percorsoGettone(sc, st({}), "listino");
+  for (const formato of Object.keys(FORMATI)) prova(`[${lingua}] tre_prese (${formato}): la richiesta si ferma dove deve (presa vuota, strumento tolto, nessuna presa) e resta nella scena`, () => {
+    const VB = FORMATI[formato].vb;
+    const ok = percorsoGettone(sc, st({}), "listino", kit, formato);
     assert.deepEqual(ok[3], ok[0], "con esito ok torna al client");
-    const via = percorsoGettone(sc, st({ collegati: { fetch: false } }), "pagina");
+    const via = percorsoGettone(sc, st({ collegati: { fetch: false } }), "pagina", kit, formato);
     assert.deepEqual(via[1], via[3], "presa vuota: resta alla presa");
-    const nessuno = percorsoGettone(sc, st({}), "mail");
-    assert.ok(nessuno.every((p) => p.x < 216), "nessuna presa: non esce dal client");
-    for (const r of sc.richieste) for (const p of percorsoGettone(sc, st({}), r.id)) assert.ok(p.x >= 0 && p.x <= 720 && p.y >= 0 && p.y <= 400);
+    const ro = tappeRichiesta(sc, st({ sola_lettura: true }), { server: "filesystem", strumento: "write_file", vista: "banco" }, 2, kit, formato);
+    assert.equal(ro.verso, "strumento");
+    assert.equal(tappeRichiesta(sc, st({}), { server: null }, 2, kit, formato).verso, "giro");
+    const rc = riquadroClient(formato);
+    for (const p of percorsoGettone(sc, st({}), "mail", kit, formato)) assert.ok(p.x <= rc.x1 + 20, "nessuna presa: non esce dalle prese");
+    const destinazioni = sc.richieste.map((r) => ({ server: r.server, strumento: r.strumento, vista: "banco" }))
+      .concat(sc.risposte_gioco.map((g) => ({ server: g.server, strumento: g.strumento, vista: "decidi" })));
+    for (const d of destinazioni) for (const s of [st({}), st({ collegati: { fetch: false, memory: false }, sola_lettura: true })]) {
+      const t = tappeRichiesta(sc, s, d, 4, kit, formato);
+      for (const seg of t.segmenti) { const tr = kit.tracciato([seg]); for (let k = 0; k <= 20; k++) { const p = tr.punto(k / 20); assert.ok(p.x >= 0 && p.x <= VB.w && p.y >= 0 && p.y <= VB.h, `${JSON.stringify(d)}: fuori scena`); } }
+    }
+  });
+
+  prova(`[${lingua}] tre_prese: il formato scelto rende il testo almeno di 13 px reali nelle zone tipiche`, () => {
+    assert.equal(sceltaFormato(560, 400), "alto");
+    assert.equal(sceltaFormato(611, 296), "compatto");
+    for (const [w, hz] of [[560, 392], [611, 296], [640, 450], [714, 470], [804, 470], [820, 320], [1000, 420], [1000, 700]]) {
+      const vb = FORMATI[sceltaFormato(w, hz)].vb;
+      assert.ok(kit.pxReali(kit.TIPO.min_viewbox, { w, h: hz }, vb) >= kit.TIPO.min_px_reali - 0.05, `zona ${w}x${hz}`);
+    }
+  });
+
+  prova(`[${lingua}] tre_prese: ogni strumento chiamato e' in vetrina (banco e Decidi tu), i colori dei server sono ruoli della palette`, () => {
+    for (const r of sc.richieste.filter((x) => x.server)) assert.ok(vetrina(sc, r.server, "banco").includes(r.strumento), r.id);
+    for (const g of sc.risposte_gioco) {
+      if (!g.server) { assert.equal(g.id, "nessuno"); continue; }
+      assert.ok(vetrina(sc, g.server, "decidi").includes(g.strumento), g.id);
+      assert.equal(typeof g.nome === "string" ? g.nome : "", `${g.server} · ${g.strumento}`);
+    }
+    for (const srv of sc.server) {
+      assert.ok(kit.PALETTE[srv.colore], `colore ${srv.colore} non e' un ruolo della palette`);
+      for (const v of ["banco", "decidi"]) for (const n of vetrina(sc, srv.id, v)) assert.ok(srv.strumenti.some((t) => t.nome === n), `${srv.id}: ${n}`);
+    }
   });
 
   prova(`[${lingua}] tre_prese: Decidi tu, risposte coerenti con i server e riscontro completo`, () => {
@@ -110,28 +143,58 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     assert.equal(quasi.righe[4].esito, "sbagliato");
   });
 
-  prova(`[${lingua}] tre_prese: nessun segnaposto aperto, nessun testo vuoto, testi della scena dentro i riquadri`, () => {
+  prova(`[${lingua}] tre_prese: nessun segnaposto aperto, nessun testo vuoto`, () => {
     const testi = [];
     const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
     raccogli(L.segmenti);
     raccogli(sc.etichette);
     raccogli(sc.casi);
-    for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t), `segnaposto in «${t}»`); }
+    for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t) || /\{(nome|n|totale)\}/.test(t), `segnaposto in «${t}»`); }
     for (const seg of L.segmenti) for (const r of sc.richieste) {
       const e = instrada(sc, { ...seg.stato_animazione, sola_lettura: true, memoria_file: false }, r.id);
       for (const t of [e.testo, e.breve]) assert.ok(t && !/\{\w+\}|undefined|NaN/.test(t), t);
     }
-    // richieste nel fumetto del client: al massimo 4 righe da 26 caratteri; etichette brevi in 2 righe da 24
-    for (const r of sc.richieste) {
-      assert.ok(aCapo(r.testo, 26).length <= 4, r.testo);
-      assert.ok(aCapo(r.testo, 26).every((x) => x.length <= 26), r.testo);
+  });
+
+  for (const formato of Object.keys(FORMATI)) for (const vista of ["banco", "decidi"]) prova(`[${lingua}] tre_prese (${formato}, ${vista}): testo in scena >= ${kit.TIPO.min_viewbox} unità, dentro i riquadri, senza sovrapposizioni`, () => {
+    const VIEWBOX = FORMATI[formato].vb;
+    const LIMITI = limiti(formato);
+    const et = geometriaEtichette(sc, kit, vista, formato);
+    const riq = et.map((e) => ({ e, b: riquadroEtichetta(e, kit) }));
+    for (const { e, b } of riq) {
+      assert.ok(e.px >= kit.TIPO.min_viewbox, `«${e.testo}» a ${e.px}`);
+      assert.ok(b.x0 >= 2 && b.x1 <= VIEWBOX.w - 2 && b.y0 >= 0 && b.y1 <= VIEWBOX.h, `«${e.testo}» fuori`);
+      if (e.riquadro) assert.ok(b.x0 >= e.riquadro.x0 + 4 && b.x1 <= e.riquadro.x1 - 4 && b.y0 >= e.riquadro.y0 && b.y1 <= e.riquadro.y1, `«${e.testo}» esce dal suo riquadro`);
     }
+    for (let i = 0; i < riq.length; i++) for (let j = i + 1; j < riq.length; j++) {
+      const a = riq[i].b, c = riq[j].b;
+      assert.ok(!(a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1), `«${riq[i].e.testo}» tocca «${riq[j].e.testo}»`);
+    }
+    // intestazione del server: nome + conteggio piu' lungo nella stessa riga
+    const conteggi = [sc.testi.n_scollegato, kit.riempi(sc.testi.n_strumenti_lettura, { n: 9 }), kit.riempi(sc.testi.n_strumenti, { n: 15 }), sc.testi.n_strumento];
+    for (const srv of sc.server) for (const c of conteggi) {
+      const w = kit.larghezzaStimata(srv.nome, 15, { grassetto: true }) + 16 + kit.larghezzaStimata(c, 14, { grassetto: true });
+      assert.ok(w <= LIMITI.conteggio.max, `${srv.nome} + «${c}»`);
+    }
+  });
+
+  for (const formato of Object.keys(FORMATI)) prova(`[${lingua}] tre_prese (${formato}): fumetto (4 righe), esito breve (2 righe), contatore e gettoni stanno al loro posto`, () => {
+    const LIMITI = limiti(formato);
+    const F = LIMITI.fumetto, B = LIMITI.breve;
+    for (const r of sc.richieste) assert.ok(kit.aCapoPx(r.testo, F.px, F.max).length <= F.righe, `fumetto: «${r.testo}»`);
+    for (let n = 1; n <= sc.casi.length; n++) assert.ok(kit.aCapoPx(kit.riempi(sc.etichette.caso_corrente, { n, totale: sc.casi.length }), F.px, F.max).length <= F.righe);
     for (const k of Object.keys(sc.testi).filter((x) => x.startsWith("breve_"))) {
-      const t = sc.testi[k].replace("{strumento}", "list_allowed_directories");
-      assert.ok(aCapo(t, 24).length <= 2, t);
+      const t = kit.riempi(sc.testi[k], { strumento: "read_text_file", server: "filesystem" });
+      assert.ok(kit.aCapoPx(t, B.px, B.max, { grassetto: true }).length <= B.righe, `breve: «${t}»`);
+      assert.ok(kit.aCapoPx(t, 14, 200, { grassetto: true }).length <= 2, `nota: «${t}»`);
     }
-    for (const c of sc.casi) assert.ok(aCapo(c.testo, 100).length <= 2, c.testo);
-    // nomi degli strumenti in vetrina: stanno nel loro gettone (monospace 8,5 px, circa 5,1 px a carattere, gettone 136 px)
-    for (const srv of sc.server) for (const n of srv.vetrina) { assert.ok(n.length * 5.1 + 12 <= 136, n); assert.ok(srv.strumenti.some((t) => t.nome === n)); }
+    const [prima, dopo] = sc.testi.strumenti_visti.split("{n}");
+    assert.ok(prima.trim() && dopo.trim(), "il contatore ha un testo prima e dopo il numero");
+    assert.ok(kit.aCapoPx(prima.trim(), 14, LIMITI.contatore.max).length <= 2, prima);
+    assert.ok(kit.larghezzaStimata("25", 30, { grassetto: true }) + 8 + kit.larghezzaStimata(dopo.trim(), 14, { grassetto: true }) <= LIMITI.contatore.max, dopo);
+    for (const srv of sc.server) for (const v of ["banco", "decidi"]) for (const n of vetrina(sc, srv.id, v)) {
+      const c = riquadroChip(sc, srv.id, n, v, kit, formato);
+      assert.ok(c && c.x + c.w <= FORMATI[formato].srv.x + FORMATI[formato].srv.w - 8, `${formato}/${v}: il gettone ${n} esce dal server`);
+    }
   });
 }

@@ -306,6 +306,12 @@ export function monta(radice, lez, contesto) {
         gg.style.transform = `translate(${p.x}px, ${y}px)`;
         gg.setAttribute("transform", `translate(${p.x},${y})`);
       });
+      // i gettoni non usati (trasparenti) restano sul primo gettone, non nell'origine 0,0 fuori dal riquadro della scena
+      const primo = G.childNodes[0];
+      if (ids.length && primo.getAttribute("transform")) for (const gg of [...G.childNodes].slice(ids.length)) {
+        gg.setAttribute("transform", primo.getAttribute("transform"));
+        gg.style.transform = primo.style.transform;
+      }
       // icona della pausa umana sul tratto finale
       const vecchia = PAN[i].extra.querySelector(".umano");
       if (vecchia) vecchia.remove();

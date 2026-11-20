@@ -3,7 +3,7 @@
 Regole di protezione:
   - i contenuti (pillole, lezioni, domande) escono SOLO dalle API, dopo l'accesso, con intestazioni no-store;
   - dati/ non e' mai servita come cartella statica; della webapp sono pubblici solo i file della shell
-    (index.html, app.js, app.css): i moduli delle animazioni si caricano da /protetto/ con la sessione.
+    (index.html, app.js, app.css): i moduli delle animazioni e il kit si caricano da /protetto/ con la sessione.
 """
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ from .officina import Cancello, config_officina, vista_livelli
 from .stato import Archivio
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
+# Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
+# shell carica una volta e passa alle lezioni in contesto.kit (carta di stile: docs/CARTA_STILE_ANIMAZIONI.md).
+FILE_KIT = {"kit_animazioni.js": "text/javascript"}
 
 
 class Accesso(BaseModel):
@@ -200,6 +203,12 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         return risposta
 
     # ------------------------------------------------------------ contenuti protetti
+
+    @app.get("/protetto/kit/{nome}")
+    def kit_webapp(nome: str, email: str = Depends(studente)):
+        if nome not in FILE_KIT:
+            raise ErroreNonTrovato(f"modulo del kit '{nome}' inesistente")
+        return FileResponse(cartella_webapp / nome, media_type=FILE_KIT[nome])
 
     @app.get("/protetto/animazioni/{nome}.js")
     def animazione(nome: str, email: str = Depends(studente)):

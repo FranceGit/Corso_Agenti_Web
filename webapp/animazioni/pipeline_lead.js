@@ -328,7 +328,7 @@ export function monta(radice, lez, contesto) {
       el("div", { class: "etichetta" }, E.riceve), el("ul", {}, st.ingresso.map((id) => voce(id, !viaggio.tutorial))),
       el("div", { class: "etichetta" }, E.consegna), el("ul", {}, st.uscita.map((id) => voce(id, false))),
       el("div", { class: "etichetta" }, E.senza_stazione), el("div", {}, viaggio.tutorial ? st.danno_tutorial || st.danno : st.danno),
-      x.stato === "mancante" ? el("div", { class: "esito-scheda male" }, el("div", {}, E.stato_mancante)) : null);
+      ...(x.stato === "mancante" ? [el("div", { class: "esito-scheda male" }, el("div", {}, E.stato_mancante))] : []));  // replaceChildren(null) scriverebbe «null»
     contratto.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: durata(260) });
   }
 

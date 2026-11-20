@@ -76,6 +76,8 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     assert.equal(valutaIpotesi(sc, "", "adr"), "libera");
     assert.equal(valutaIpotesi(sc, "broker", ""), null);
     assert.throws(() => valutaIpotesi(sc, "inventata", "adr"));
+    // ogni esito possibile ha il suo testo (mancava «ipotesi_libera»: clic su una stanza senza domanda = errore JS)
+    for (const g of ["giusta", "vicina", "lontana", "libera"]) assert.ok(sc.testi[`ipotesi_${g}`] && sc.testi[`ipotesi_${g}`].includes("{stanza}"), `testo ipotesi_${g}`);
     // il percorso della regola sul broker scende di livello: principio, meccanismo, regola puntuale
     assert.deepEqual(percorso(sc, "broker").map((x) => x.stanza), ["bp_autorizzazione", "adr", "sicurezza"]);
     for (const d of sc.domande) {

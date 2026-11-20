@@ -283,12 +283,13 @@ export function monta(radice, lez, contesto) {
   svg.append(fumetto);
 
   // busta e risposta
-  const busta = svgEl("g", { opacity: 0, filter: "url(#sa-bagliore)" });
+  // busta e risposta nascono gia' sul cancello (non nell'origine 0,0, dove sporgerebbero dal riquadro della scena)
+  const busta = svgEl("g", { opacity: 0, filter: "url(#sa-bagliore)", transform: `translate(${GATE.x},${GATE.y})` });
   busta.append(svgEl("rect", { x: -15, y: -10, width: 30, height: 20, rx: 4, fill: "#fff", stroke: "#4f46e5", "stroke-width": 2.2 }),
     svgEl("path", { d: "M-13,-8 L0,2 L13,-8", fill: "none", stroke: "#4f46e5", "stroke-width": 2.2, "stroke-linejoin": "round" }));
   const etichettaBusta = svgEl("text", { y: -18, "text-anchor": "middle", "font-size": 10.5, "font-family": "Consolas, monospace", "font-weight": 700, fill: "#3730a3" });
   busta.append(etichettaBusta);
-  const risposta = svgEl("g", { opacity: 0, filter: "url(#sa-bagliore)" });
+  const risposta = svgEl("g", { opacity: 0, filter: "url(#sa-bagliore)", transform: `translate(${GATE.x},${GATE.y})` });
   const rispostaBox = svgEl("rect", { x: -16, y: -11, width: 32, height: 22, rx: 11 });
   const rispostaSegno = svgEl("path", { fill: "none", stroke: "#fff", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" });
   risposta.append(rispostaBox, rispostaSegno);

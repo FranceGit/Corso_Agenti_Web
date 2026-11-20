@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { pianifica as pianificaCiclo, calcolaPunteggio } from "../webapp/animazioni/ciclo_agente.js";
 import { pianifica as pianificaStrumenti } from "../webapp/animazioni/strumenti_agente.js";
+// Kit delle animazioni (webapp/kit_animazioni.js): la shell lo passa alle lezioni in contesto.kit; qui arriva alle prove
+// di ogni lezione nel contesto ({ ..., kit }). Le lezioni che non lo usano lo ignorano.
+import * as kit from "../webapp/kit_animazioni.js";
 
 const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // Le lezioni stanno in due cartelle: livello 1 (percorsi_file.cartella_lezioni) e Officina (officina.cartella_lezioni),
@@ -112,6 +115,6 @@ for (const comp of componentiConLezione) {
 }
 for (const f of fileLezioni) {
   const mod = await import(new URL(`./lezioni/${f}`, import.meta.url));
-  for (const lingua of ["it", "en"]) mod.default({ prova, risolvi, leggi, lingua, assert });
+  for (const lingua of ["it", "en"]) mod.default({ prova, risolvi, leggi, lingua, assert, kit });
 }
 console.log(`\n${prove} prove superate`);

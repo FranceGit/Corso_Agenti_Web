@@ -281,7 +281,7 @@ export function monta(radice, lez) {
     probs.forEach((p, i) => { BARRE[i].etichetta.textContent = p.parola; });
     tween(durata(tempi.ms_barre), (x) => {
       probs.forEach((p, i) => {
-        const v = da[i] + (p.p - da[i]) * x;
+        const v = Math.max(0, da[i] + (p.p - da[i]) * x);  // arrotondamenti dell'interpolazione: mai una larghezza negativa (errore SVG)
         BARRE[i].barra.setAttribute("width", String(360 * v));
         BARRE[i].perc.textContent = `${Math.round(v * 100)}%`;
       });

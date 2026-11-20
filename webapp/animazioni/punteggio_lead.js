@@ -227,7 +227,7 @@ export function monta(radice, lez, contesto) {
   const notaModo = el("p", { class: "nota" });
   comandi.append(
     el("h3", {}, E.titolo_comandi),
-    el("h4", {}, E.pesi), cursori.map((c) => c.nodo),
+    el("h4", {}, E.pesi), ...cursori.map((c) => c.nodo),  // append(array) scriverebbe «[object HTMLDivElement]»
     el("h4", {}, E.soglie), cAlta.nodo, cMedia.nodo,
     el("h4", {}, E.modello), segLlm, btnCinque, notaLlm,
     el("h4", {}, E.modalita), segModo, notaModo);
@@ -414,7 +414,7 @@ export function monta(radice, lez, contesto) {
     const D = calc.distribuzione;
     riepilogo.replaceChildren(
       el("div", {}, el("b", {}, E.distribuzione_regole), " ", riempi(T.distribuzione, D.regole)),
-      D.modello ? el("div", {}, el("b", {}, E.distribuzione_modello), " ", riempi(T.distribuzione, D.modello)) : null);
+      ...(D.modello ? [el("div", {}, el("b", {}, E.distribuzione_modello), " ", riempi(T.distribuzione, D.modello))] : []));
   }
 
   function aggiornaComandi() {
