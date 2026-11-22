@@ -145,16 +145,16 @@ git push https://FranceGit:$($env:GH_TOKEN)@github.com/FranceGit/Corso_Agenti_We
 4. Numeri illustrativi dichiarati nelle lezioni (costi del canarino, soglie, finestre di tempo, crediti dei minuti CI…).
 5. PO8.2 parte solo quando lo studente preme «Avvia 30 minuti» (prima partiva da sola).
 6. O10: contatori «0/N» prima della prova, «—/N» nel «Decidi tu»; scena allineata in alto.
-7. PO2.3 usa il lead vero «Sarah Chen» di `leads.csv`; nel test `monkeypatch.setenv` con chiave finta.
+7. **Deciso da France il 22/11/2026**: nomi inventati. Nella copia di patowari (`leads.csv`, `campaign_summary.md`, dichiarato in `PROVENIENZA.md`) e in lezioni, domande e log ricostruito i 5 lead sono Sofia Bianchi, Davide Ferraris, Chiara Pozzi, Pietro Gatti, Noemi Galbiati (email `.example`, aziende di fantasia). PO2.3: nel test `monkeypatch.setenv` con chiave finta.
 8. PO3.x: `activity:create` dichiarata azione del CRM dell'Officina (non è nell'estratto di Nebula).
 9. Avviso «continua ↓» nella colonna ①; guida dopo un comando che non cita mai la finestra dei comandi.
 10. Rapporti completi con le altre scelte minori: `C:\Claude_desktop\Game_Development\_scambio_corso\` (nel bundle di consegna, cartella `rapporti`).
 
 ## 9. Decisioni aperte (da chiedere a France)
 
-0. Revisione a contesto fresco fatta il 20-22/11/2026: 9 difetti corretti (server MCP di riferimento di O4 coperto al 99%, date con fuso, token in bytes, `description` obbligatoria, testi delle tappe in `esercizi\config\officina.json`, soglia di tappa validata all'avvio, misure dell'avviso di lettura in CSS). Restano da decidere: il correttore dell'esercizio 10 non controlla `description` (il server di riferimento sì); `LEGGIMI.md` di O4 non spiega la regola delle date con e senza fuso.
+0. Revisione a contesto fresco fatta il 20-22/11/2026: 9 difetti corretti (server MCP di riferimento di O4 coperto al 99%, date con fuso, token in bytes, `description` obbligatoria, testi delle tappe in `esercizi\config\officina.json`, soglia di tappa validata all'avvio, misure dell'avviso di lettura in CSS). **Decisi da France il 22/11/2026 e applicati**: l'esercizio 10 (versione 2.1) controlla `description` come il server di riferimento; `LEGGIMI.md` di O4 spiega le date con e senza fuso.
 
-1. Togliere da `esercizi\config\officina.json` la voce `parametri_esercizi.11` (modelli llama e `url_groq`), che nessun codice legge più.
+1. **Fatto il 22/11/2026** (decisione di France): tolta da `esercizi\config\officina.json` la voce `parametri_esercizi.11` (resta `"11": {}`).
 2. Esito del collaudo del Livello 2 e perimetro dei ritocchi.
 3. Ordine dei prossimi cantieri (§7.4-7.5).
 

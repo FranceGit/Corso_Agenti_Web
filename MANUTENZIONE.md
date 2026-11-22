@@ -65,6 +65,33 @@ Per il **livello 2** non c'è estrattore: le 10 unità (O1-O10, 4 pillole ciascu
 
 Per il **testo di una lezione**: direttamente in `dati/lezioni/<componente>.json` o `dati/officina/lezioni/<componente>.json` (sono file di origine), poi le prove Node della lezione e `misura_testi`.
 
+Per la **cornice dell'Officina** (promesse, ganci, consegne, pezzi del progetto, ganci delle pillole): direttamente in `dati/officina/cornice_officina.json` (file di origine, IT ed EN). Regole e limiti di parole in `CONTRATTO_CONTENUTI_OFFICINA.md` §2.1. Durate, conteggi e tappe non si scrivono: li calcola `corso/cornice.py`. Poi:
+```powershell
+python -m pytest -p no:cacheprovider tests/test_contenuti_officina_v3.py tests/test_cornice_api.py
+```
+Se si aggiunge, toglie o sposta un'unità o una pillola in `corso_officina.json`, la cornice va cambiata nello stesso momento: altrimenti il server non parte e l'errore nomina l'elemento.
+
+Per un **nome di persona nuovo** in una lezione o in una domanda dell'Officina: prima lo si aggiunge a `dati/officina/cast_officina.json` (nome completo unico, cognome non usato da altri personaggi, `ruolo`, `descrizione` IT/EN ≤ 15 parole), poi lo si usa. Un nome preso da un file reale va in `nomi_vietati`. Regole in `CONTRATTO_CONTENUTI_OFFICINA.md` §2.2.
+
+Per i **titoli** di unità, pillole ed esercizi: unità e pillole in `corso_officina.json`, esercizi nella stringa `titolo` di `esercizi/catalogo/eNN_*.py`. Poi `grep` del titolo vecchio in lezioni, lotti, cornice, `esercizi/officina/materiale/*/LEGGIMI.md`, `strumenti/codespaces/README.md`, `dati/bibliografia.json`, `_why` delle config e documenti; rigenera il kit (§6) e lancia `tests/test_contenuti_officina_v3.py` (controlla che i titoli d'esercizio citati siano quelli del catalogo).
+
+## 3-bis. Cambiare un parametro del percorso, della presentazione o dell'anti-memorizzazione
+
+Tutti in `config/piattaforma.json`, ognuno con il suo `_why`; un valore non ammesso ferma l'avvio con un errore che nomina la chiave e i valori ammessi.
+
+| Che cosa | Chiave | Default | Valori |
+|---|---|---|---|
+| Domanda del ripasso | `ripasso.politica_domanda` | `stesso_concetto_altra_domanda` | `stessa_domanda`, `stesso_concetto_altra_domanda` |
+| Nuovo tentativo con domande non viste | `percorso.nuovo_tentativo_preferisce_non_viste` | `true` | `true`, `false` |
+| Che cosa si vede dopo un errore | `domande.riscontro_dopo_errore` | `opzione_e_perche` | `opzione_e_perche`, `solo_perche` |
+| Collaudo con i bot | `verifica_robustezza` | `semi` 200, `tentativi_massimi` 6, `quota_massima_bot_casuale` 0.01, `quota_massima_bot_memoria` 0.05, `ore_simulate_fra_tentativi` 24 | numeri (`ore_simulate_fra_tentativi` ≥ 0; 0 = orologio fermo) |
+| Colori, coriandoli, icone, interruttori della shell | `presentazione` | valori di prima di OFFICINA-V3; `briefing_ingresso.attivo`, `cornice.attiva`, `chiusura_unita.attiva`, `ponte_esercizio.attivo`, `celebrazione.su_spicchio`, `celebrazione.su_unita` = `true` | 10 chiavi obbligatorie; colori `#rgb`/`#rrggbb` controllati all'avvio |
+| Parametri diversi solo per l'Officina | `officina.override_config` | `{}` | sezioni `percorso`, `aiuti`, `ripasso`; solo chiavi che esistono nella config base, stesso tipo (un intero resta intero; un decimale accetta un intero); chiavi `_why…` ammesse e ignorate |
+
+I primi tre valgono per **entrambi** i livelli (il motore è condiviso). Per cambiarli solo nell'Officina: `officina.override_config`, per esempio `{"ripasso": {"politica_domanda": "stessa_domanda"}}` oppure `{"percorso": {"politica_sblocco": "sequenziale"}}`. Per far rivedere il briefing d'ingresso a tutti: cambiare la versione in `presentazione.briefing_ingresso.chiave_memoria_locale` (es. `officina_briefing_visto_v2`).
+
+Dopo un cambio che tocca percorso, ripasso o riscontro, rimisurare la robustezza (§7, punto 8).
+
 ## 4. Aggiungere una lezione con la sua animazione
 
 Una lezione = tre file con lo stesso nome di componente (`^[a-z_]+$`: solo minuscole e trattino basso, unico nei due livelli).
@@ -112,6 +139,7 @@ Lavora con JSON e JS **insieme**: una lezione JSON senza il suo modulo JS nella 
 ## 6. Aggiornare il repo dello studente (FranceGit/corso-officina)
 
 1. Modifica **le fonti**, mai `codespaces_modello/`: `strumenti/codespaces/` (devcontainer, README, requirements, `.gitignore`, pytest, `pacchetto.py`), `esercizi/assistente/`, `esercizi/officina/materiale/` (O1-O10) e le librerie condivise `esercizi/officina/banco_classificatore.py`, `agentops.py`, `simulatore_recinto.py`.
+   La copia del repo adottato (`esercizi/officina/materiale/o2/crm_adottato/`) è già modificata (5 lead con nomi inventati, decisione di France del 22/11/2026): ogni altra modifica a quella copia si dichiara in `esercizi/officina/materiale/o2/PROVENIENZA.md`, senza ripetere lì i valori originali.
    Modello Groq e limiti del piano gratuito si cambiano **solo** in `esercizi/assistente/assistente.json` (`groq.modello`, `groq.modelli_free`, `groq.limiti_free_indicativi`, `verifica_documentazione`): il codice e il correttore dell'esercizio 11 li leggono da lì; poi si riverificano le lezioni (una prova fallisce se citano limiti diversi) e `parametri_esercizi.13.modelli_ammessi` in `esercizi/config/officina.json`.
 2. Rigenera e verifica:
    ```powershell
@@ -129,24 +157,25 @@ Lavora con JSON e JS **insieme**: una lezione JSON senza il suo modulo JS nella 
 
 ## 7. Collaudo completo
 
-Su Windows, il collaudo rapido è `collaudo.ps1` (pytest completo con copertura, rapporto di erogabilità, `prova_animazioni`). Prima di un commit che tocca contenuti o codice serve la sequenza completa qui sotto. Nella sandbox dei comandi (limite di tempo per comando, disco di rete lento) pytest si esegue **a lotti**; i numeri qui sotto sono misurati il 20/11/2026 alla chiusura di OFFICINA-V2 (pytest completo: 658 superati, 1 saltato).
+Su Windows, il collaudo rapido è `collaudo.ps1` (pytest completo con copertura, rapporto di erogabilità, `prova_animazioni`). Prima di un commit che tocca contenuti o codice serve la sequenza completa qui sotto. Nella sandbox dei comandi (limite di tempo per comando, disco di rete lento) pytest si esegue **a lotti**; i numeri qui sotto sono misurati il 22/11/2026 alla chiusura di OFFICINA-V3 (pytest completo: 784 superati, 1 saltato, 1 xfail, 111 s; alla chiusura di OFFICINA-V2 erano 658 superati, 1 saltato).
 
-**1) pytest `tests` a lotti** — totale atteso **230 superati, 1 saltato** (il saltato è la riproducibilità dell'estrazione; con `CORSO_BENCHMARK_MD=<DOCUMENTO>` passa anche quello):
+**1) pytest `tests` a lotti** — totale atteso **351 superati, 1 saltato, 1 xfail** (lo xfail è l'obiettivo del bot memoria, §7 punto 8) (il saltato è la riproducibilità dell'estrazione; con `CORSO_BENCHMARK_MD=<DOCUMENTO>` passa anche quello):
 
 | Lotto | File | Esito atteso | Tempo indicativo |
 |---|---|---|---|
-| 1 rapido | `tests/test_modello.py tests/test_salute_regole.py tests/test_percorsi.py` | 42 | 10 s |
-| 2 contenuti | `tests/test_catalogo.py tests/test_estrazione.py tests/test_upgrade_domande.py tests/test_domande_autori.py` | 71 + 1 saltato | 30 s |
-| 3 server | `tests/test_motore.py tests/test_app.py tests/test_alpha_fix.py` | 53 | 65 s |
+| 1 rapido | `tests/test_modello.py tests/test_salute_regole.py tests/test_percorsi.py` | 42 | 3 s |
+| 2 contenuti | `tests/test_catalogo.py tests/test_estrazione.py tests/test_upgrade_domande.py tests/test_domande_autori.py` | 71 + 1 saltato | 5 s |
+| 3 server | `tests/test_motore.py tests/test_app.py tests/test_alpha_fix.py tests/test_anti_memorizzazione.py tests/test_override_officina.py` | 95 | 25 s |
 | 4 lezioni L1 | `tests/test_lezioni.py tests/test_lezioni_m4_m5.py tests/test_lezioni_m6_m8.py tests/test_laboratorio.py` | 33 | 20 s |
-| 5 Officina (10 unità, 40 lezioni) | `tests/test_officina.py tests/test_lezioni_officina.py` | 31 | 6 s |
+| 5 Officina (10 unità, 40 lezioni) | `tests/test_officina.py tests/test_lezioni_officina.py tests/test_contenuti_officina_v3.py tests/test_cornice_api.py` | 98 | 18 s |
+| 6 bot | `tests/test_anti_gaming.py` | 12 + 1 xfail | 4 s |
 
 ```powershell
 python -m pytest -p no:cacheprovider tests/test_modello.py tests/test_salute_regole.py tests/test_percorsi.py
 ```
 (e così per gli altri lotti).
 
-**2) pytest `esercizi/tests`** — atteso **428 superati** (con `test_officina_v2.py` e `test_assistente_estesi.py`; ~40 s); nella sandbox a lotti per file (es. `test_officina.py test_officina_kit.py test_assistente.py`, poi gli altri).
+**2) pytest `esercizi/tests`** — atteso **433 superati** (con `test_officina_v2.py` e `test_assistente_estesi.py`; ~45 s); nella sandbox a lotti per file (es. `test_officina.py test_officina_kit.py test_assistente.py`, poi gli altri).
 
 **3) Strumenti in sola verifica**:
 ```powershell
@@ -160,24 +189,32 @@ python strumenti/inserisci_domande.py --verifica strumenti/domande_autori/lotto_
 node tests_js/prova_animazioni.mjs        # atteso: 1430 prove superate
 $env:JSDOM_DIR = "<cartella locale con node_modules/jsdom>"
 node tests_js/misura_testi.mjs            # atteso: 358 prove superate
+node tests_js/kit_animazioni.mjs          # atteso: 30 prove superate (con JSDOM_DIR)
+node tests_js/shell_config.mjs            # atteso: 9 prove superate (niente colori, coriandoli o emoji in app.js; testi e interruttori)
 ```
 jsdom si installa con `npm install --no-save jsdom` in una cartella su disco locale (dal disco di rete il solo caricamento supera i 100 secondi).
 
 **5) Browser simulato contro il server vero** (server e client nello stesso comando o in due finestre):
 ```powershell
 python esercizi/collaudo/server_collaudo.py 8799 C:\temp\collaudo_corso
-node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799   # atteso: 66 passi, 0 errori (unità e pillole le ricava dal corso)
+node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799   # atteso: 119 passi, 0 errori (unità, pillole e cornice le ricava dai file)
 node esercizi/collaudo/flusso_browser.mjs  http://127.0.0.1:8799   # livello 1, esercizi: 182 passi, 0 errori
 ```
-Il server usa uno stato temporaneo nella cartella indicata: cancellala alla fine. Gli script che percorrono tutte le lezioni passo per passo in IT e EN sono rimasti fuori dal repo, nelle cartelle `outputs\…\collaudo\` dei singoli cantieri (vedi `PROGRESSI.md`).
+I passi di `flusso_officina` aggiunti in OFFICINA-V3 provano briefing (con il focus sul titolo), seconda entrata senza briefing, legenda con le promesse ed «Esercizio 7…16», testata di PO2.2 con gancio e ponte verso l'esercizio 8, chiusura di O1 con concetti, barre e testo visibile, ponte «superato» dopo l'esercizio 7 a 100, e gli stessi elementi in inglese. Il server usa uno stato temporaneo nella cartella indicata: cancellala alla fine. Gli script che percorrono tutte le lezioni passo per passo in IT e EN sono rimasti fuori dal repo, nelle cartelle `outputs\…\collaudo\` dei singoli cantieri (vedi `PROGRESSI.md`).
 
-**6) Disposizione delle lezioni su Chrome vero** (`tests_js/layout_chrome.mjs`; serve `puppeteer-core` in una cartella locale indicata da `JSDOM_DIR`; non gira nella sandbox senza Chrome). Opzioni: `--porta`, `--python`, `--chrome`, `--uscita`, `--livelli 1,2`, `--solo P1.3,PO4.1`, `--senza-foto`. Avvia da solo `server_collaudo.py`, prova ogni lezione interattiva di entrambi i livelli a quattro risoluzioni, scrive `esito_layout.txt` in `--uscita`; codice d'uscita 0 (verde), 1 (difetti), 2 (errore di avvio):
+**6) Disposizione delle lezioni su Chrome vero** (`tests_js/layout_chrome.mjs`; serve `puppeteer-core` in una cartella locale indicata da `JSDOM_DIR`; non gira nella sandbox senza Chrome). Opzioni: `--porta`, `--python`, `--chrome`, `--uscita`, `--livelli 1,2`, `--solo P1.3,PO4.1`, `--senza-foto`, `--lingua it|en` (lingua in cui si apre l'interfaccia, default `it`; passata alla pagina come la sceglie `app.js`, con la preferenza `corso_lingua` del browser; il controllo dei testi prova comunque tutte le lingue). Avvia da solo `server_collaudo.py` e lo spegne sempre alla fine (anche su errore, Ctrl+C o SIGTERM), prova ogni lezione interattiva di entrambi i livelli a quattro risoluzioni, scrive `esito_layout.txt` in `--uscita`; codice d'uscita 0 (verde), 1 (difetti), 2 (errore di avvio). Atteso: tutte le lezioni dei due livelli, 0 difetti (OFFICINA-V2: 81 lezioni; OFFICINA-V3: IT 81 lezioni a 4 risoluzioni, 0 difetti, EN 81 lezioni a 4 risoluzioni: 1 difetto trovato (P3.2, intestazione «CUSTOMER?» fuori dal riquadro), corretto e riprovato in IT ed EN: 0 difetti):
 ```powershell
 $env:JSDOM_DIR = "<cartella locale con node_modules/puppeteer-core>"
 node tests_js/layout_chrome.mjs --porta 8811 --python <python del venv> --chrome <eseguibile di Chrome> --uscita C:\temp\layout_corso
 ```
 
 **7) Verifica a occhio** su un browser vero (non disponibile nella sandbox): almeno le lezioni toccate, in IT e EN, a 1280 px e più.
+**8) Robustezza con i bot** (facoltativa, lenta: 173 s con 50 semi nella sandbox il 22/11/2026; scrive solo fuori da `dati/`):
+```powershell
+python strumenti/misura_gaming.py --semi 50 --uscita C:\temp\misura_gaming
+```
+Stampa, per ogni combinazione dei tre parametri dell'anti-memorizzazione, la quota di spicchi superati da un bot casuale e da un bot che ricorda le risposte rivelate; scrive `misura_gaming.json`. Fra un tentativo e l'altro l'orologio simulato avanza di `verifica_robustezza.ore_simulate_fra_tentativi` ore (24), così i ripassi a scadenza vengono fatti. Numeri del 22/11/2026 in `ARCHITETTURA.md` §4: bot casuale 0,05-0,45%; bot memoria 100% con `opzione_e_perche`, 49,75-67,55% con `solo_perche`. Nella suite, `tests/test_anti_gaming.py` usa 3 semi; la prova del bot memoria sotto soglia è `xfail(strict=True)` finché l'obiettivo non è raggiunto: quando diventa rossa («XPASS strict»), l'obiettivo è raggiunto e il marcatore va tolto. Mai abbassare la soglia per farla passare.
+
 
 ## 8. Cosa NON fare
 
@@ -200,6 +237,7 @@ Ogni voce è un errore già commesso nella storia del progetto.
 
 **Testi**
 - Niente aziende citate come autorità («Google dice…», «Secondo OpenAI…»): formula neutra e sigla della bibliografia.
+- Niente nomi di persona fuori dal cast nell'Officina, niente nomi presi da file reali (`nomi_vietati` di `dati/officina/cast_officina.json`): «Sarah Chen» veniva dal `leads.csv` di patowari; «Marco Bianchi» e «Laura Bianchi» avevano il cognome della lead d'esempio.
 - Niente note d'autore nei testi per lo studente («confrontare con il testo scaricato», «non verificato a fondo»).
 - Niente numeri inventati presentati come fonte: illustrativi dichiarati a schermo, [EXP] dove è esperienza.
 - Niente domande aperte; la corretta non deve essere l'opzione più lunga; mai l'italiano al posto dell'inglese.
@@ -214,6 +252,7 @@ Ogni voce è un errore già commesso nella storia del progetto.
 
 **Test e collaudo**
 - Non adattare un test al codice in silenzio: ogni test cambiato va dichiarato in `PROGRESSI.md` con il motivo.
+- Non abbassare una soglia di `verifica_robustezza` per far passare `tests/test_anti_gaming.py`: la soglia la decide France.
 - Non lanciare tutta la suite in un solo comando nella sandbox: a lotti (§7). Non caricare jsdom dal disco di rete.
 - Disciplina disco: un cantiere si è bloccato per disco pieno. Lotti piccoli, temporanei fuori dal repo e cancellati a fine lavoro.
 - Non dichiarare «verificato» ciò che è stato visto solo nel DOM simulato: la verifica su browser vero va scritta come da fare.

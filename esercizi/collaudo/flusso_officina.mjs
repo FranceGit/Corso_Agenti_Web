@@ -21,6 +21,22 @@ const numeriInOrdine = (numeri, origine) => {
 const ESERCIZI_L2 = numeriInOrdine(Object.entries(CONFIG.officina.esercizi_per_unita).filter(([k]) => !k.startsWith("_")).map(([, n]) => n), "config/piattaforma.json officina.esercizi_per_unita");
 const ESERCIZI_L1 = numeriInOrdine(JSON.parse(fs.readFileSync(path.join(RADICE, CONFIG.esercizi.file_laboratorio), "utf8")).esercizi.attivi.map((e) => e.numero), CONFIG.esercizi.file_laboratorio);
 const [PRIMO_L2, ULTIMO_L2] = [ESERCIZI_L2[0], ESERCIZI_L2[ESERCIZI_L2.length - 1]];
+// OFFICINA-V3 (cornice, briefing, ponte, chiusura d'unita'): attese ricavate dai file, mai scritte qui
+const CORNICE = JSON.parse(fs.readFileSync(path.join(RADICE, CONFIG.officina.file_cornice), "utf8"));
+const INTERFACCIA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "interfaccia.json"), "utf8"));
+const testo = (chiave, lingua, valori = {}) => INTERFACCIA[chiave][lingua].replace(/\{(\w+)\}/g, (_, k) => String(valori[k]));
+const DURATA_L2 = CORSO_L2.moduli.reduce((s, m) => s + m.pillole.reduce((x, p) => x + p.durata_min, 0), 0);
+const PILLOLE_DI = Object.fromEntries(CORSO_L2.moduli.map((m) => [m.id, m.pillole]));
+const UNITA_DI = Object.fromEntries(CORSO_L2.moduli.flatMap((m) => m.pillole.map((p) => [p.id, m.id])));
+const UNITA_FINALE = CONFIG.officina.unita_progetto_finale;
+// tappe del progetto finale: le pillole dell'unita' finale; ogni unita' contribuisce alla prima tappa che la cita nei prerequisiti
+const TAPPA_DI = {};
+PILLOLE_DI[UNITA_FINALE].forEach((p, i) => { for (const pre of p.prerequisiti) { const u = UNITA_DI[pre]; if (u !== UNITA_FINALE && !(u in TAPPA_DI)) TAPPA_DI[u] = i + 1; } });
+const CONCETTI_DI = (u) => [...new Set(PILLOLE_DI[u].flatMap((p) => p.concetti))];
+const ESERCIZIO_DI = (u) => CONFIG.officina.esercizi_per_unita[u];
+const PRIMA_UNITA = CORSO_L2.moduli[0].id;
+const UNITA_PONTE = UNITA_DI["PO2.2"];  // la pillola del gancio d'esempio del piano (PO2.2, unita' O2)
+const ganciDi = (pid, l) => CORNICE.unita.flatMap((u) => u.pillole).find((p) => p.id === pid).gancio[l];
 const [PRIMO_L1, ULTIMO_L1] = [ESERCIZI_L1[0], ESERCIZI_L1[ESERCIZI_L1.length - 1]];
 // NON ricavati dai dati: i conteggi per esercizio (file, voci di materiale, scelte, tappe degli esercizi 8, 13-16) stanno
 // nelle classi Python del catalogo (FILE, MATERIALE, TAPPE in esercizi/catalogo/eNN_*.py), non in un file di dati leggibile da qui.
@@ -80,8 +96,18 @@ const dom = new JSDOM(html, { url: BASE, pretendToBeVisual: true, virtualConsole
 const w = dom.window;
 w.Element.prototype.scrollIntoView = function () {};
 w.confirm = () => true;
-for (const k of ["window", "document", "Node", "HTMLElement", "Event", "localStorage", "requestAnimationFrame", "cancelAnimationFrame", "getComputedStyle"]) {
-  globalThis[k] = k === "window" ? w : (typeof w[k] === "function" && k !== "Node" && k !== "HTMLElement" && k !== "Event" ? w[k].bind(w) : w[k]);
+// OFFICINA-V3: le lezioni si aprono (testata della pillola): stessi sostituti di tests_js/misura_testi.mjs parte 3; meno moto
+// richiesto, cosi' i coriandoli (canvas, assente in jsdom) non partono
+w.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+w.Element.prototype.animate = function () { return { cancel() {}, finished: Promise.resolve(), onfinish: null }; };
+w.Element.prototype.getAnimations = function () { return []; };
+w.SVGElement.prototype.getTotalLength = function () { return 100; };
+w.SVGElement.prototype.getPointAtLength = function (d) { return { x: d, y: d }; };
+w.SVGElement.prototype.getBBox = function () { return { x: 0, y: 0, width: 10, height: 10 }; };
+w.HTMLCanvasElement.prototype.getContext = function () { return null; };
+w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+for (const k of ["window", "document", "Node", "HTMLElement", "Event", "localStorage", "requestAnimationFrame", "cancelAnimationFrame", "getComputedStyle", "SVGElement", "Element", "MouseEvent", "KeyboardEvent", "CustomEvent", "ResizeObserver", "MutationObserver", "NodeFilter", "HTMLInputElement", "HTMLSelectElement"]) {
+  globalThis[k] = k === "window" ? w : (typeof w[k] === "function" && /^[a-z]/.test(k) ? w[k].bind(w) : w[k]);
 }
 globalThis.fetch = fetchConCookie;
 w.fetch = fetchConCookie;
@@ -98,11 +124,17 @@ async function scegliEAttendi(sid, valore) {
   r.dispatchEvent(new w.Event("change", { bubbles: true }));
   await aspetta(() => $(sel) !== r && $(sel).checked, `scelta ${sid} salvata dal server`, 6000);
 }
+const S_pid = () => (($("#principale .pillola-testa .sopratitolo")?.textContent || "").split(" · ")[0]);
 const vai = (sel) => { const el = $(sel); if (!el) throw new Error(`manca ${sel}`); el.click(); };
 const CLASSIFICATORE_FIX = (testo) => testo.replace(
   '            if "Interested" in status_str:\n                status = EmailStatus.INTERESTED\n            elif "Not Interested" in status_str:\n                status = EmailStatus.NOT_INTERESTED',
   '            etichetta = str(status_str).strip().lower()\n            if "not interested" in etichetta:\n                status = EmailStatus.NOT_INTERESTED\n            elif "interested" in etichetta:\n                status = EmailStatus.INTERESTED');
 
+// jsdom non scarica i fogli di stile: app.css (servito dal server) va nella pagina a mano, perche' la shell legge da li'
+// le sue misure (custom property di :root) e si ferma con un errore esplicito se mancano
+const stile = d.createElement("style");
+stile.textContent = await (await fetchConCookie("/shell/app.css")).text();
+d.head.append(stile);
 await importa("/shell/app.js");
 
 try {
@@ -122,6 +154,86 @@ await aspetta(() => $("#voce-livello-1") && $(".sottotitolo")?.textContent.start
 controlla($$(".laterale .gruppo-anello:not(.gruppo-livelli)").length === N_UNITA, `livello 2: ${N_UNITA} anelli, uno per unita'`);
 controlla($$(".laterale .voce .sigla").map((s) => s.textContent).every((x) => x.startsWith("PO")), "livello 2: solo pillole PO");
 controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce .sigla").filter((s) => s.textContent.startsWith("PO")).length === N_PILLOLE, `livello 2: ${N_PILLOLE} spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)`);
+
+// ---------------------------------------------------------------- OFFICINA-V3: briefing d'ingresso (prima e seconda entrata)
+await aspetta(() => $("#briefing") && $$("#briefing-unita li").length === N_UNITA, `(a) prima entrata: briefing con le ${N_UNITA} unita'`);
+controlla($("#briefing-durata")?.textContent.includes(testo("briefing_durata", "it", { minuti: DURATA_L2, unita: N_UNITA, pillole: N_PILLOLE })),
+  `(a) briefing: durata calcolata dai dati (${DURATA_L2} minuti, ${N_UNITA} unita', ${N_PILLOLE} pillole)`);
+controlla($$("#briefing-unita li").map((li) => li.dataset.unita).join(",") === CORNICE.unita.map((u) => u.id).join(",")
+  && $$("#briefing-unita .briefing-unita-esercizio").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => testo("esercizio_n", "it", { n: ESERCIZIO_DI(u.id) })).join("|"),
+  "(a) briefing: unita' nell'ordine della cornice, ciascuna con il suo esercizio");
+controlla($$("#briefing-progetto li").length === PILLOLE_DI[UNITA_FINALE].length && $("#briefing").textContent.includes(CORNICE.livello.promessa.it),
+  `(a) briefing: promessa del livello e ${PILLOLE_DI[UNITA_FINALE].length} tappe del progetto finale`);
+controlla($("#briefing-inizia")?.textContent.includes(testo("briefing_inizia", "it", { unita: PRIMA_UNITA })), `(a) briefing: pulsante «Inizia da ${PRIMA_UNITA}»`);
+controlla(d.activeElement && d.activeElement.id === "briefing-titolo", "(a) briefing: il focus e' sul titolo della vista");
+vai("#briefing-mappa");
+await aspetta(() => !$("#briefing") && $(".legenda-anelli.con-cornice"), "(a) «Vai alla mappa» chiude il briefing");
+vai("#voce-livello-1");
+await aspetta(() => $("#voce-livello-2") && !$(".legenda-anelli.con-cornice"), "(b) di nuovo al livello 1: niente cornice sulla mappa");
+vai("#voce-livello-2");
+await aspetta(() => $("#voce-livello-1") && $(".legenda-anelli.con-cornice"), "(b) seconda entrata nell'Officina: subito la mappa", 10000);
+controlla(!$("#briefing"), "(b) seconda entrata: il briefing non c'e'");
+vai("#voce-briefing");
+await aspetta(() => $("#briefing") && $$("#briefing-unita li").length === N_UNITA, "(b) «Come funziona l'Officina» riapre il briefing");
+vai("#briefing-mappa");
+
+// ---------------------------------------------------------------- OFFICINA-V3: cornice nella legenda della mappa
+await aspetta(() => $$(".voce-cornice-promessa").length === N_UNITA, `(c) legenda: ${N_UNITA} promesse`);
+controlla($$(".voce-cornice-promessa").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => u.promessa.it).join("|"), "(c) legenda: le promesse sono quelle della cornice, in ordine");
+await aspetta(() => $$(".voce-cornice .distintivo-esercizio").map((x) => x.textContent).join("|") === ESERCIZI_L2.map((n) => testo("esercizio_n", "it", { n })).join("|"),
+  `(c) legenda: distintivi «Esercizio ${PRIMO_L2}…${ULTIMO_L2}»`);
+vai(`.voce-cornice[data-unita="${UNITA_PONTE}"]`);
+await aspetta(() => $(".modale .cornice-riquadro"), `(c) clic sulla legenda: riquadro dell'unita' ${UNITA_PONTE}`);
+const unitaPonte = CORNICE.unita.find((u) => u.id === UNITA_PONTE);
+controlla([unitaPonte.promessa.it, unitaPonte.gancio.it, unitaPonte.consegna.it, unitaPonte.pezzo_progetto.it].every((x) => $(".modale").textContent.includes(x)) && $("#riquadro-ponte"),
+  "(c) riquadro: promessa, gancio, consegna, pezzo del progetto e pulsante dell'esercizio");
+$(".modale-testa button").click();
+
+// ---------------------------------------------------------------- OFFICINA-V3: testata della pillola e ponte verso l'esercizio
+const apriVoce = (pid) => { const b = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === pid); if (!b) throw new Error(`voce ${pid} assente`); b.click(); };
+apriVoce("PO2.2");
+await aspetta(() => $("#gancio-pillola") && $("#ponte-pillola") && $("#area-scheda .narrazione h2"), "(d) PO2.2: testata con gancio e pulsante dell'esercizio, lezione montata", 10000);
+controlla($("#gancio-pillola").textContent === ganciDi("PO2.2", "it"), "(d) PO2.2: il gancio e' quello della cornice");
+controlla($("#ponte-pillola").textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(UNITA_PONTE) })), `(d) PO2.2: «Mettilo in pratica: Esercizio ${ESERCIZIO_DI(UNITA_PONTE)}»`);
+controlla($$(".aula > .targa").length === 4, "(d) PO2.2: le quattro finestre della lezione restano numerate");
+vai("#ponte-pillola");
+await aspetta(() => $(`[data-scheda="${ESERCIZIO_DI(UNITA_PONTE)}"]`), `(d) il pulsante apre direttamente la scheda dell'esercizio ${ESERCIZIO_DI(UNITA_PONTE)}`, 8000);
+
+// ---------------------------------------------------------------- OFFICINA-V3: chiusura d'unita' (strumento alpha «Assumi superato»)
+for (const p of PILLOLE_DI[PRIMA_UNITA]) {
+  apriVoce(p.id);
+  await aspetta(() => $("#assumi-superato") && !$("#assumi-superato").disabled && S_pid() === p.id, `(e) ${p.id}: «Assumi superato» disponibile`, 10000);
+  vai("#assumi-superato");
+  await aspetta(() => $("#conferma-assumi"), `(e) ${p.id}: conferma`);
+  vai("#conferma-assumi");
+  await aspetta(() => [...d.querySelectorAll("#avvisi .avviso")].some((a) => a.textContent.includes(p.id)), `(e) ${p.id} superato`, 8000);
+  // la shell apre da sola lo spicchio successivo (o la chiusura d'unita'): si aspetta che abbia finito prima del clic dopo
+  await aspetta(() => $("#chiusura-unita") || $("#principale .legenda-anelli") || (S_pid() && S_pid() !== p.id && $("#area-scheda")), `(e) dopo ${p.id} la shell ha aperto la vista successiva`, 10000);
+}
+await aspetta(() => $(`#chiusura-unita[data-unita="${PRIMA_UNITA}"]`), `(e) scheda di chiusura dell'unita' ${PRIMA_UNITA}`, 10000);
+controlla($$("#chiusura-concetti li").map((x) => x.dataset.concetto).join(",") === CONCETTI_DI(PRIMA_UNITA).join(","), `(e) chiusura: concetti ${CONCETTI_DI(PRIMA_UNITA).join(", ")}`);
+controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "it", { tappa: TAPPA_DI[PRIMA_UNITA] })), `(e) chiusura: pezzo guadagnato per la tappa ${TAPPA_DI[PRIMA_UNITA]}`);
+controlla($("#ponte-chiusura")?.textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(PRIMA_UNITA) })) && $("#chiusura-prossima"), "(e) chiusura: esercizio dell'unita' e pulsante della prossima unita'");
+controlla($("#chiusura-unita h1").textContent === testo("unita_completata", "it", { unita: PRIMA_UNITA }), "(e) chiusura: titolo «Unita' completata»");
+controlla(d.activeElement && d.activeElement.id === "chiusura-titolo", "(e) chiusura: il focus e' sul titolo della vista");
+// con «Assumi superato» non ci sono risposte: ogni concetto dice a vista «non ancora allenato», la barra e' una progressbar a 0
+controlla($$("#chiusura-concetti li").every((li) => li.querySelector(".chiusura-concetto-valore")?.textContent === testo("unita_concetto_non_allenato", "it")
+  && li.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow") === "0"
+  && li.querySelector('[role="progressbar"]')?.getAttribute("aria-valuetext") === testo("unita_concetto_non_allenato", "it")),
+  "(e) chiusura: accanto a ogni barra il testo visibile «non ancora allenato» e gli attributi della progressbar");
+// (f) in inglese gli stessi elementi (chiusura ridisegnata nella lingua nuova, poi mappa, briefing, testata)
+$$(".lingue button").find((b) => b.textContent === "EN").click();
+await aspetta(() => $("#chiusura-unita h1")?.textContent === testo("unita_completata", "en", { unita: PRIMA_UNITA }), "(f) [en] chiusura in inglese", 8000);
+controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "en", { tappa: TAPPA_DI[PRIMA_UNITA] })) && $("#chiusura-unita").textContent.includes(CORNICE.unita[0].promessa.en), "(f) [en] chiusura: pezzo e promessa in inglese");
+vai("#chiusura-mappa");
+await aspetta(() => $$(".voce-cornice-promessa").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => u.promessa.en).join("|"), "(f) [en] legenda con le promesse inglesi");
+controlla($$(".voce-cornice .distintivo-esercizio")[0].textContent === testo("esercizio_n", "en", { n: PRIMO_L2 }), "(f) [en] distintivo «Exercise»");
+vai("#voce-briefing");
+await aspetta(() => $("#briefing")?.textContent.includes(CORNICE.livello.promessa.en) && $("#briefing-durata").textContent.includes(testo("briefing_durata", "en", { minuti: DURATA_L2, unita: N_UNITA, pillole: N_PILLOLE })), "(f) [en] briefing in inglese");
+apriVoce("PO2.2");
+await aspetta(() => $("#gancio-pillola")?.textContent === ganciDi("PO2.2", "en") && $("#ponte-pillola")?.textContent.includes(testo("ponte_esercizio", "en", { n: ESERCIZIO_DI(UNITA_PONTE) })), "(f) [en] PO2.2: gancio e pulsante in inglese", 10000);
+$$(".lingue button").find((b) => b.textContent === "IT").click();
+await aspetta(() => $("#gancio-pillola")?.textContent === ganciDi("PO2.2", "it"), "di nuovo in italiano", 10000);
 
 // ---------------------------------------------------------------- esercizi dell'Officina
 vai("#voce-esercizi");
@@ -176,6 +288,11 @@ for (const [sid, valore] of [["dati_senza_volume", "zero"], ["cambio_codice", "d
 }
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "100", "esercizio 7: voto 100 dal pacchetto importato", 8000);
+// (g) uscendo dagli esercizi lo stato si rilegge: il ponte e il distintivo dell'unita' dicono «superato»
+apriVoce(PILLOLE_DI[PRIMA_UNITA][0].id);
+await aspetta(() => $("#ponte-pillola.fatto"), `(g) dopo la verifica dell'esercizio ${ESERCIZIO_DI(PRIMA_UNITA)} il ponte della pillola lo segna superato`, 10000);
+vai("#ponte-pillola");
+await aspetta(() => $(`[data-scheda="${ESERCIZIO_DI(PRIMA_UNITA)}"]`), "(g) dal ponte di nuovo alla scheda dell'esercizio", 8000);
 
 // ---------------------------------------------------------------- esercizi 13-16 (O7-O10)
 const apri = async (n, prova) => {

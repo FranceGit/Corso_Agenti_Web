@@ -3,6 +3,12 @@
 //   JSDOM_DIR=<cartella con node_modules/puppeteer-core> node tests_js/layout_chrome.mjs --porta 8811 \
 //        --python <python del venv> --chrome <eseguibile di Chrome> --uscita <cartella esiti e foto>
 // Opzioni: --livelli 1,2 (default entrambi)  --solo P1.3,PO4.1 (solo alcune lezioni)  --senza-foto
+//          --lingua it|en (lingua in cui si apre l'interfaccia, default it: LINGUA_PREDEFINITA qui sotto; le lingue
+//          ammesse sono quelle che il server elenca in /api/lingue). La pagina la riceve come la sceglie app.js:
+//          dalla preferenza salvata nel browser (localStorage «corso_lingua»). Il controllo (4) prova sempre tutte le
+//          lingue, partendo da quella scelta.
+// Il server di collaudo avviato dallo script si spegne SEMPRE alla fine: esito verde, difetti, errore, Ctrl+C o
+// SIGTERM (per esempio il tetto di tempo di chi lancia). Non e' staccato dal gruppo di processi dello script.
 //
 // Lo script avvia esercizi/collaudo/server_collaudo.py sulla porta indicata (stato in una cartella temporanea),
 // entra con il codice stub, apre ogni lezione interattiva di entrambi i livelli e, per ogni risoluzione, controlla:
@@ -35,6 +41,9 @@ const MIN_SCENA_VISIBILE_PX = 160; // quanta animazione deve vedersi almeno, dal
 const ATTESA_STABILE_MS = 650;  // animazione d'ingresso .entra (.45s) + primo disegno dei componenti
 const ATTESA_PASSO_MS = 300;    // cambio di passo per il controllo dei testi: basta il ridisegno, non serve la fine dell'animazione
 const TEMPO_AVVIO_SERVER_MS = 60000;
+const TEMPO_SPEGNIMENTO_SERVER_MS = 5000; // dopo SIGTERM uvicorn chiude in meno di un secondo; oltre questo tempo SIGKILL
+const LINGUA_PREDEFINITA = "it";          // lingua dell'interfaccia senza --lingua (la stessa predefinita del corso)
+const CHIAVE_LINGUA = "corso_lingua";     // chiave della preferenza di lingua letta da app.js (CHIAVE_LINGUA in webapp/app.js)
 
 function argomento(nome, obbligatorio = true) {
   const i = process.argv.indexOf(`--${nome}`);
@@ -49,6 +58,7 @@ const USCITA = argomento("uscita");
 const LIVELLI = (argomento("livelli", false) || "1,2").split(",").map(Number);
 const SOLO = argomento("solo", false) ? new Set(argomento("solo", false).split(",")) : null;
 const FOTO = !process.argv.includes("--senza-foto");
+const LINGUA = argomento("lingua", false) || LINGUA_PREDEFINITA;
 if (!process.env.JSDOM_DIR) { console.error("manca JSDOM_DIR (cartella con node_modules/puppeteer-core)"); process.exit(2); }
 const puppeteer = createRequire(path.join(process.env.JSDOM_DIR, "/"))("puppeteer-core");
 fs.mkdirSync(USCITA, { recursive: true });
@@ -68,17 +78,37 @@ try {
   process.exit(2);
 } catch (e) { /* libera: si prosegue */ }
 const cartellaStato = fs.mkdtempSync(path.join(os.tmpdir(), "layout_chrome_"));
+// non staccato (detached: false): resta nel gruppo di processi dello script, cosi' anche chi uccide il gruppo intero
+// (tetto di tempo, Ctrl+C nel terminale) spegne il server; uvicorn senza --workers e' un solo processo.
 const server = spawn(PYTHON, [path.join(RADICE, "esercizi", "collaudo", "server_collaudo.py"), String(PORTA), cartellaStato],
-  { cwd: RADICE, stdio: ["ignore", "ignore", "pipe"], detached: true });
+  { cwd: RADICE, stdio: ["ignore", "ignore", "pipe"], detached: false });
 let erroreServer = "";
 server.stderr.on("data", (d) => { erroreServer += d.toString(); });
+const serverFermo = new Promise((r) => server.once("exit", r));
 let browser = null;
-async function chiudiTutto() {
-  if (browser) { try { await browser.close(); } catch (e) { /* gia' chiuso */ } browser = null; }
-  try { process.kill(-server.pid, "SIGTERM"); } catch (e) { /* gia' spento */ }
-  fs.rmSync(cartellaStato, { recursive: true, force: true });
+let chiusura = null;
+function chiudiTutto() {
+  // una sola chiusura anche se arrivano piu' segnali; ogni passo e' protetto, cosi' un errore non salta i successivi
+  chiusura ??= (async () => {
+    if (browser) { try { await browser.close(); } catch (e) { /* gia' chiuso */ } browser = null; }
+    if (server.exitCode === null && server.signalCode === null) {
+      try { server.kill("SIGTERM"); } catch (e) { /* gia' spento */ }
+      const tempo = await Promise.race([serverFermo.then(() => false), pausa(TEMPO_SPEGNIMENTO_SERVER_MS).then(() => true)]);
+      if (tempo) {
+        console.error(`il server di collaudo non si e' fermato in ${TEMPO_SPEGNIMENTO_SERVER_MS} ms: SIGKILL`);
+        try { server.kill("SIGKILL"); } catch (e) { /* gia' spento */ }
+        await serverFermo;
+      }
+    }
+    fs.rmSync(cartellaStato, { recursive: true, force: true });
+  })();
+  return chiusura;
 }
-process.on("SIGINT", async () => { await chiudiTutto(); process.exit(2); });
+for (const segnale of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(segnale, async () => { console.error(`${segnale}: chiudo browser e server di collaudo`); await chiudiTutto(); process.exit(2); });
+}
+// ultima rete, sincrona: se il processo esce per una strada imprevista il server non resta acceso
+process.on("exit", () => { if (server.exitCode === null && server.signalCode === null) { try { server.kill("SIGKILL"); } catch (e) { /* gia' spento */ } } });
 
 async function aspettaServer() {
   const fine = Date.now() + TEMPO_AVVIO_SERVER_MS;
@@ -299,14 +329,20 @@ try {
   page.on("pageerror", (e) => erroriPagina.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") erroriPagina.push(m.text()); });
   await page.setViewport({ width: 1600, height: 900 });
+  const lingue = (await (await fetch(`${BASE}/api/lingue`)).json()).lingue;
+  if (!lingue.includes(LINGUA)) throw new Error(`--lingua ${LINGUA}: il server ammette solo ${lingue.join(", ")}`);
+  // la lingua arriva alla pagina come la sceglie app.js all'avvio: dalla preferenza salvata nel browser
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await page.evaluate((k, l) => localStorage.setItem(k, l), CHIAVE_LINGUA, LINGUA);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction((l) => document.documentElement.lang === l, { timeout: 10000 }, LINGUA);
   await page.waitForSelector("#email");
   await page.type("#email", ACCESSO.email);
   await page.type("#codice", ACCESSO.codice);
   await page.click("form button[type=submit]");
   await page.waitForSelector(".laterale .voce .sigla", { timeout: 15000 });
   scrivi(`# Prova della disposizione su Chrome vero — ${new Date().toISOString()}`);
-  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}`);
+  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}; lingua: ${LINGUA}`);
   let lezioniProvate = 0;
   for (const livello of LIVELLI) {
     if (livello === 2) {
@@ -330,10 +366,10 @@ try {
         misureColonna2[pid][`${w}x${hgt}`] = { colonna2: await page.evaluate(colonnaDue), finestre: m.finestre };
         if (FOTO && `${w}x${hgt}` === RISOLUZIONE_FOTO) await page.screenshot({ path: path.join(USCITA, `${pid}.png`) });
       }
-      // (4) testi vietati in ogni passo, IT ed EN (a 1600x900)
+      // (4) testi vietati in ogni passo, in tutte le lingue a partire da quella scelta (a 1600x900)
       await page.setViewport({ width: 1600, height: 900 });
-      for (const lingua of ["it", "en"]) {
-        if (lingua === "en") await cambiaLingua(page, "en");
+      for (const lingua of [LINGUA, ...lingue.filter((l) => l !== LINGUA)]) {
+        if (lingua !== LINGUA) await cambiaLingua(page, lingua);
         const ammesse = await frasiAutori(page, livello, voce, lingua);
         await apriLezione(page, voce);
         const n = await passi(page);
@@ -341,7 +377,7 @@ try {
           if (k > 0) await vaiAlPasso(page, k);
           for (const x of await page.evaluate(testiVietatiNellaPagina, { regola: PAROLE_VIETATE.source, ammesse })) problemi.push(`[${lingua} passo ${k + 1}] (4) ${x}`);
         }
-        if (lingua === "en") await cambiaLingua(page, "it");
+        if (lingua !== LINGUA) await cambiaLingua(page, LINGUA);
       }
       for (const e of erroriPagina) problemi.push(`errore nella pagina: ${e.slice(0, 160)}`);
       const unici = [...new Set(problemi)];

@@ -21,6 +21,10 @@ const S = {
   livelli: null,  // da /api/livelli: titoli e stato del cancello dell'Officina
   segnaleLettura: null,  // indicatore «continua ↓» del testo del passo (disposizione a colonne): vedi montaSegnaleLettura
   lettureComplete: new Set(),  // lezioni di cui lo studente ha raggiunto l'ultimo passo (spegne l'avviso di lettura)
+  presentazione: null,  // OFFICINA-V3: valori di presentazione (colori, coriandoli, icone, interruttori) da GET /api/presentazione
+  cornice: null,        // OFFICINA-V3: cornice del livello 2 (promesse, ganci, tappe) da GET /api/officina/cornice, nella lingua attuale
+  eserciziStato: null,  // OFFICINA-V3: { numero: superato } degli esercizi del livello corrente (legenda della mappa, chiusura d'unita')
+  esercizioDaAprire: null,  // numero d'esercizio da aprire direttamente (pulsante «Mettilo in pratica»)
 };
 
 // Livello 2 «Officina»: le API del percorso e degli esercizi sono le stesse del livello 1 sotto /api/officina.
@@ -71,8 +75,8 @@ const ICONE = {
   stella: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z"/></svg>',
   indietro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
   avanti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
-  cuore: '<svg viewBox="0 0 24 24" fill="#f43f5e"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>',
-  coppa: '<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0V4zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
+  cuore: '<svg viewBox="0 0 24 24" style="fill:var(--icona-cuore)"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3.1 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+  coppa: '<svg viewBox="0 0 24 24" fill="none" style="stroke:var(--icona-coppa)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0V4zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
   scudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>',
   orologio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   libro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 012-2h13"/></svg>',
@@ -121,6 +125,93 @@ function errore(r) {
   avvisa(`${t("errore")}: ${msg}`, "male");
 }
 
+// ------------------------------------------------------------------ presentazione e cornice (OFFICINA-V3)
+// Valori di presentazione: config/piattaforma.json -> presentazione, serviti da GET /api/presentazione. Una chiave che manca
+// non ha ripiego: avviso esplicito che la nomina (una volta per chiave) e la parte che ne dipende non si disegna.
+const mancantiSegnalati = new Set();
+function segnalaMancante(chiave) {
+  if (mancantiSegnalati.has(chiave)) return;
+  mancantiSegnalati.add(chiave);
+  console.error("presentazione: chiave mancante", chiave);
+  avvisa(t("presentazione_mancante", { chiave }), "male");
+}
+
+/** Valore di presentazione per percorso puntato («coriandoli.pezzi»); undefined (e avviso) se manca. */
+function pres(percorso) {
+  let v = S.presentazione;
+  if (!v) { segnalaMancante("presentazione"); return undefined; }
+  for (const k of percorso.split(".")) {
+    if (v === null || typeof v !== "object" || !(k in v)) { segnalaMancante(`presentazione.${percorso}`); return undefined; }
+    v = v[k];
+  }
+  if (Array.isArray(v) && !v.length) { segnalaMancante(`presentazione.${percorso}`); return undefined; }
+  return v;
+}
+
+/** Interruttore di presentazione: vero solo se la chiave c'e' ed e' true (se manca: avviso e la parte non si disegna). */
+const acceso = (percorso) => pres(percorso) === true;
+
+async function caricaPresentazione() {
+  const r = await api("GET", "/api/presentazione");
+  if (!r.ok) { S.presentazione = null; errore(r); return false; }
+  S.presentazione = r.dati;
+  return true;
+}
+
+/** Cornice del livello 2 nella lingua attuale; fuori dall'Officina non serve e si azzera. */
+async function caricaCornice() {
+  S.cornice = null;
+  if (S.livello !== 2) return true;
+  const r = await api("GET", conLingua("/api/officina/cornice"));
+  if (!r.ok) { errore(r); return false; }
+  S.cornice = r.dati;
+  return true;
+}
+
+/** Stato degli esercizi del livello corrente (campo superato), per la legenda della mappa e la chiusura d'unita'. */
+async function caricaStatoEsercizi() {
+  const livello = S.livello;
+  const r = await api("GET", conLingua("/api/esercizi"));
+  if (S.livello !== livello) return false;  // risposta arrivata dopo un cambio di livello: non vale piu'
+  if (!r.ok) { errore(r); S.eserciziStato = null; return false; }
+  S.eserciziStato = Object.fromEntries(r.dati.esercizi.map((e) => [e.numero, Boolean(e.superato)]));
+  return true;
+}
+
+/** Unita' della cornice per id (O1..O10); un id che la cornice non conosce e' un errore esplicito. */
+function unitaCornice(id) {
+  if (!S.cornice) return null;
+  const u = S.cornice.unita.find((x) => x.id === id);
+  if (!u) segnalaMancante(`cornice.unita.${id}`);
+  return u || null;
+}
+
+/** Cornice visibile nella legenda della mappa e nella testata della pillola (livello 2, presentazione.cornice.attiva).
+ *  Spenta: legenda e sottotitolo come prima di OFFICINA-V3. Briefing, ponte e chiusura hanno i loro interruttori. */
+function corniceVisibile() {
+  return S.livello === 2 && Boolean(S.cornice) && acceso("cornice.attiva");
+}
+
+/** Unita' e gancio della cornice per una pillola (livello 2), o null fuori dall'Officina. */
+function cornicePillola(pid) {
+  if (S.livello !== 2 || !S.cornice) return null;
+  for (const u of S.cornice.unita) {
+    const p = u.pillole.find((x) => x.id === pid);
+    if (p) return { unita: u, pillola: p };
+  }
+  segnalaMancante(`cornice.pillole.${pid}`);
+  return null;
+}
+
+/** Pulsante «Mettilo in pratica: Esercizio N» (livello 2, se presentazione.ponte_esercizio.attivo). */
+function pulsantePonte(unita, id) {
+  if (!unita || S.livello !== 2 || !acceso("ponte_esercizio.attivo")) return null;
+  const superato = S.eserciziStato ? S.eserciziStato[unita.esercizio] : undefined;
+  return h("button", { class: `btn ponte-esercizio ${superato ? "fatto" : ""}`, id, "data-esercizio": String(unita.esercizio),
+    title: superato ? t("esercizio_stato_superato") : null, onclick: () => apriEsercizi(unita.esercizio) },
+    icona(superato ? "spunta" : "lampo"), t("ponte_esercizio", { n: unita.esercizio }));
+}
+
 function leggiLinguaSalvata() {
   try { return localStorage.getItem(CHIAVE_LINGUA); } catch (e) { return null; }
 }
@@ -150,15 +241,17 @@ async function cambiaLingua(l) {
   await caricaInterfaccia(l);
   if (!S.stato) { mostraAccesso(); return; }
   await aggiornaDati();
+  await caricaCornice();  // la cornice e' nella lingua chiesta: si ricarica a ogni cambio
   if (S.vista === "pillola") await apriPillola(S.pid, { segmento: S.segmento, scheda: S.scheda });
   else if (S.vista === "quiz" && S.quiz && !S.quiz.risposto) await caricaDomandaCorrente();
   else if (S.vista === "riepilogo" && S.pid) await apriRiepilogo(S.pid);
+  else if (S.vista === "chiusura" && S.pid) await disegnaChiusuraUnita(S.pid, S.chiusuraRp, { ridisegno: true });
   else disegnaTutto();
 }
 
 function marchio() {
   return h("div", { class: "marchio", html:
-    '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>' +
+    '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--marchio-1)"/><stop offset=".5" style="stop-color:var(--marchio-2)"/><stop offset="1" style="stop-color:var(--marchio-3)"/></linearGradient></defs>' +
     '<circle cx="20" cy="20" r="17" fill="none" stroke="url(#gm)" stroke-width="3.5" stroke-dasharray="20 6.7"/><circle cx="20" cy="20" r="7" fill="url(#gm)"/></svg>' });
 }
 
@@ -215,8 +308,10 @@ async function cambiaLivello(n) {
   S.livello = n;
   S.pid = null;
   S.quiz = null;
+  S.eserciziStato = null;
   if (!(await aggiornaDati())) { S.livello = prima; await aggiornaDati(); }
-  S.vista = S.stato.convalescenza ? "debriefing" : "mappa";
+  await caricaCornice();
+  S.vista = S.stato.convalescenza ? "debriefing" : (devoMostrareBriefing() ? "briefing" : "mappa");
   disegnaTutto();
   if (S.vista === "debriefing") await apriDebriefing();
 }
@@ -228,6 +323,8 @@ function voceLivelli() {
   if (S.livello === 2) {
     return h("div", { class: "gruppo-anello gruppo-livelli" },
       h("h2", {}, t("livelli")),
+      S.cornice && acceso("briefing_ingresso.attivo") ? h("button", { class: `voce voce-briefing ${S.vista === "briefing" ? "attiva" : ""}`, id: "voce-briefing", onclick: apriBriefing },
+        icona("stella", "icona-stato"), h("span", {}, t("come_funziona_officina"))) : null,
       h("button", { class: "voce voce-livello", id: "voce-livello-1", onclick: () => cambiaLivello(1) },
         icona("libro", "icona-stato"), h("span", {}, t("torna_livello1"))));
   }
@@ -249,6 +346,8 @@ function spicchio(pid) {
 async function avvia() {
   const ok = await aggiornaDati();
   if (!ok) return;
+  await caricaPresentazione();
+  await caricaCornice();
   S.vista = S.stato.convalescenza ? "debriefing" : "mappa";
   disegnaTutto();
   if (S.vista === "debriefing") await apriDebriefing();
@@ -257,6 +356,9 @@ async function avvia() {
 // ------------------------------------------------------------------ shell
 
 function disegnaTutto() {
+  // uscendo dalla pagina degli esercizi lo stato «superato» puo' essere cambiato (verifica fatta li'): si rilegge al bisogno
+  if (S.vistaDisegnata === "esercizi" && S.vista !== "esercizi") S.eserciziStato = null;
+  S.vistaDisegnata = S.vista;
   distruggiModulo();
   radice.replaceChildren(testata(), h("div", { class: "corpo" }, laterale(), h("main", { class: "principale", id: "principale" })));
   disegnaPrincipale();
@@ -304,7 +406,13 @@ async function esci() {
   mostraAccesso();
 }
 
-const COLORI_ANELLO = ["#6366f1", "#7c3aed", "#0891b2", "#0d9488", "#2563eb", "#9333ea", "#db2777", "#ea580c", "#65a30d", "#b45309"];
+/** Colore dell'anello i (ciclico) da presentazione.colori_anelli; undefined se la chiave manca (avviso gia' dato). */
+function coloreAnello(i) {
+  const c = pres("colori_anelli");
+  return c ? c[i % c.length] : undefined;
+}
+
+const STATI_LEGENDA = ["da_iniziare", "in_corso", "superato", "non_superato"];  // stati con un colore in presentazione.colori_stati
 
 /** Nomi delle unita' (moduli) di un anello, nell'ordine in cui compaiono: un anello puo' riunirne piu' d'una. */
 function unitaAnello(a) {
@@ -330,12 +438,12 @@ function laterale() {
   return h("aside", { class: "laterale", id: "laterale" },
     // esercizi pratici (cantiere esercizi/): la pagina e' un modulo a parte, caricato dopo l'accesso
     h("button", { class: `voce voce-esercizi ${S.vista === "esercizi" ? "attiva" : ""}`, id: "voce-esercizi",
-      onclick: apriEsercizi }, icona("lampo", "icona-stato"), h("span", {}, t("esercizi_pratici"))),
+      onclick: () => apriEsercizi() }, icona("lampo", "icona-stato"), h("span", {}, t("esercizi_pratici"))),
     h("button", { class: `voce voce-bibliografia ${S.vista === "bibliografia" ? "attiva" : ""}`, id: "voce-bibliografia",
       onclick: apriBibliografia }, icona("libro", "icona-stato"), h("span", {}, t("bibliografia"))),
     h("h2", {}, t("missioni")),
     S.percorso.anelli.map((a, i) => h("div", { class: "gruppo-anello" },
-      h("h3", {}, h("span", { class: "pallino", style: `background:${COLORI_ANELLO[i % COLORI_ANELLO.length]}` }),
+      h("h3", {}, coloreAnello(i) ? h("span", { class: "pallino", style: `background:${coloreAnello(i)}` }) : null,
         `${t("anello")} ${a.numero}`, h("small", {}, etichettaAnello(a)), !a.sbloccato ? icona("lucchetto", "icona-stato") : null),
       h("div", { class: "unita-anello" }, unitaAnello(a).join(" · ")),
       a.spicchi.map((s) => h("button", {
@@ -353,6 +461,11 @@ function disegnaPrincipale() {
   if (!el) return;
   el.replaceChildren();
   if (S.vista === "mappa") el.append(vistaMappa());
+  if (S.vista === "briefing") {
+    el.append(vistaBriefing());
+    const titolo = document.getElementById("briefing-titolo");
+    if (titolo) titolo.focus({ preventScroll: true });  // accessibilita': il focus parte dal titolo della vista
+  }
   if (S.vista === "esercizi") montaEsercizi(el);
   if (S.vista === "bibliografia") montaBibliografia(el);
 }
@@ -385,16 +498,21 @@ async function montaBibliografia(el) {
 
 // ------------------------------------------------------------------ esercizi pratici (modulo protetto)
 
-function apriEsercizi() {
+/** Pagina degli esercizi; con un numero apre direttamente quella scheda (pulsante «Mettilo in pratica: Esercizio N»). */
+function apriEsercizi(numero) {
+  if (numero !== undefined && !Number.isInteger(numero)) throw new Error(`apriEsercizi: numero d'esercizio non intero («${numero}»)`);
   S.vista = "esercizi";
   S.pid = null;
+  S.esercizioDaAprire = numero === undefined ? null : numero;
   disegnaTutto();
 }
 
 async function montaEsercizi(el) {
   try {
     const mod = await import("/protetto/esercizi/esercizi.js");
-    S.modulo = mod.monta(el, { lingua: S.lingua, livello: S.livello, api, conLingua, avvisa, h });
+    const apri = S.esercizioDaAprire;
+    S.esercizioDaAprire = null;
+    S.modulo = mod.monta(el, { lingua: S.lingua, livello: S.livello, api, conLingua, avvisa, h, apri: apri === null ? undefined : apri });
   } catch (e) {
     el.append(h("div", { class: "scheda" }, `${t("errore")}: ${e.message}`));
   }
@@ -410,7 +528,7 @@ function arco(cx, cy, r1, r2, a1, a2) {
 }
 
 function coloreSpicchio(s, i) {
-  const base = COLORI_ANELLO[i % COLORI_ANELLO.length];
+  const base = coloreAnello(i);
   switch (s.stato) {
     case "superato": return "url(#g-superato)";
     case "in_corso": return "url(#g-in-corso)";
@@ -421,18 +539,29 @@ function coloreSpicchio(s, i) {
 }
 
 function vistaMappa() {
+  // i colori della mappa arrivano tutti da presentazione (anelli, stati): se mancano la mappa non si disegna
+  const anelli = pres("colori_anelli");
+  const stati = pres("colori_stati");
+  const prep = pres("colori_in_preparazione");
+  const mancaStato = stati ? STATI_LEGENDA.find((k) => !(k in stati)) : null;
+  if (mancaStato) segnalaMancante(`presentazione.colori_stati.${mancaStato}`);
+  const mancaPrep = prep ? ["sfondo", "tratto"].find((k) => !(k in prep)) : null;
+  if (mancaPrep) segnalaMancante(`presentazione.colori_in_preparazione.${mancaPrep}`);
+  if (!anelli || !stati || mancaStato || !prep || mancaPrep) return h("div", { class: "scheda mappa-mancante", role: "alert" }, t("presentazione_mancante", { chiave: "presentazione.colori_anelli / colori_stati / colori_in_preparazione" }));
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 600 600");
   svg.setAttribute("class", "mappa-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", t("mappa_titolo"));
+  // gradienti degli stati costruiti dal colore di config: dal colore schiarito (quota in app.css, --mappa-gradiente-chiaro) al colore pieno
+  const gradiente = (id, colore) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${colore} var(--mappa-gradiente-chiaro), var(--superficie))"/><stop offset="1" style="stop-color:${colore}"/></linearGradient>`;
   svg.innerHTML = `<defs>
-    <linearGradient id="g-superato" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient>
-    <linearGradient id="g-in-corso" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
-    <linearGradient id="g-non-superato" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
-    <pattern id="tratteggio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e8ecf5"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d3d9e8" stroke-width="3"/></pattern>
-    <radialGradient id="g-centro"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef0ff"/></radialGradient>
+    ${gradiente("g-superato", stati.superato)}
+    ${gradiente("g-in-corso", stati.in_corso)}
+    ${gradiente("g-non-superato", stati.non_superato)}
+    <pattern id="tratteggio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" style="fill:${prep.sfondo}"/><line x1="0" y1="0" x2="0" y2="8" style="stroke:${prep.tratto}" stroke-width="3"/></pattern>
+    <radialGradient id="g-centro"><stop offset="0" style="stop-color:var(--superficie)"/><stop offset="1" style="stop-color:var(--primario-chiaro)"/></radialGradient>
   </defs>`;
   const cx = 300, cy = 300, rMax = 292, rMin = 58;
   const n = S.percorso.anelli.length;
@@ -450,7 +579,6 @@ function vistaMappa() {
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", arco(cx, cy, r1, r2, a1, a2));
       path.setAttribute("fill", coloreSpicchio(s, i));
-      path.setAttribute("stroke", "#fff");
       path.setAttribute("stroke-width", "1.5");
       path.setAttribute("class", `spicchio ${s.ha_lezione && s.stato === "da_iniziare" ? "attesa" : ""}`);
       path.setAttribute("tabindex", a.sbloccato ? "0" : "-1");
@@ -474,8 +602,7 @@ function vistaMappa() {
         const x = cx + rm * Math.cos(am), y = cy + rm * Math.sin(am);
         stella.setAttribute("d", "M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z");
         stella.setAttribute("transform", `translate(${x},${y})`);
-        stella.setAttribute("fill", "#fff");
-        stella.setAttribute("stroke", "rgba(0,0,0,.25)");
+        stella.setAttribute("class", "stella-lezione");
         stella.setAttribute("stroke-width", ".8");
         stella.setAttribute("pointer-events", "none");
         gruppo.append(stella);
@@ -486,14 +613,14 @@ function vistaMappa() {
     const rNum = Math.min(11, (r2 - r1) / 2 - 1);
     const num = document.createElementNS(NS, "g");
     num.setAttribute("pointer-events", "none");
-    num.innerHTML = `<circle cx="${cx}" cy="${cy - rm}" r="${rNum}" fill="#fff" stroke="${COLORI_ANELLO[i % COLORI_ANELLO.length]}" stroke-width="2"/>
-      <text x="${cx}" y="${cy - rm + rNum * 0.42}" text-anchor="middle" font-size="${(rNum * 1.15).toFixed(1)}" font-weight="800" fill="#17203b">${a.numero}</text>`;
+    num.innerHTML = `<circle cx="${cx}" cy="${cy - rm}" r="${rNum}" class="numero-anello-sfondo" style="stroke:${coloreAnello(i)}" stroke-width="2"/>
+      <text x="${cx}" y="${cy - rm + rNum * 0.42}" text-anchor="middle" font-size="${(rNum * 1.15).toFixed(1)}" font-weight="800" class="mappa-testo">${a.numero}</text>`;
     svg.append(gruppo, num);
   });
   const centro = document.createElementNS(NS, "g");
-  centro.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rMin - 4}" fill="url(#g-centro)" stroke="#dfe3f5"/>
-    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#5b6684">${t("anello")}</text>
-    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="18" font-weight="800" fill="#17203b">1 → ${n}</text>`;
+  centro.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rMin - 4}" fill="url(#g-centro)" class="mappa-centro"/>
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" font-weight="700" class="mappa-testo-tenue">${t("anello")}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="18" font-weight="800" class="mappa-testo">1 → ${n}</text>`;
   svg.append(centro);
 
   const st = S.stato;
@@ -501,15 +628,14 @@ function vistaMappa() {
     h("h1", {}, t("mappa_titolo")),
     h("p", {}, t("mappa_spiega")),
     // legenda delle unita': i nomi si leggono senza passare il mouse (regge 10 anelli e piu' unita' per anello)
-    h("ol", { class: "legenda-anelli", "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => h("li", { class: a.sbloccato ? "" : "bloccato" },
-      h("span", { class: "numero-anello", style: `border-color:${COLORI_ANELLO[i % COLORI_ANELLO.length]}` }, String(a.numero)),
-      h("span", {}, unitaAnello(a).join(" · ")),
-      h("small", {}, t("spicchi_superati", { n: a.spicchi.filter((x) => x.stato === "superato").length, totale: a.spicchi.length }))))),
+    // nel livello 2 ogni voce porta anche la promessa dell'unita' e l'esercizio con il suo stato (cornice), e si apre al clic
+    h("ol", { class: `legenda-anelli ${corniceVisibile() ? "con-cornice" : ""}`, "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => vocelegendaAnello(a, i))),
     h("div", { class: "legenda" },
-      ["da_iniziare", "in_corso", "superato", "non_superato", "in_preparazione"].map((k) => h("div", {},
-        h("i", { style: `background:${{ da_iniziare: "#6366f1", in_corso: "#f59e0b", superato: "#10b981", non_superato: "#e11d48", in_preparazione: "repeating-linear-gradient(45deg,#e8ecf5 0 3px,#d3d9e8 3px 6px)" }[k]}` }),
+      [...STATI_LEGENDA, "in_preparazione"].map((k) => h("div", {},
+        h("i", { class: `campione-stato campione-${k}`, style: k === "in_preparazione"
+          ? `background:repeating-linear-gradient(45deg,${prep.sfondo} 0 3px,${prep.tratto} 3px 6px)` : `background:${stati[k]}` }),
         iconaStato(k), t("stato_" + k))),
-      h("div", {}, h("i", { style: "background:#fff;border:1px solid #ccd;display:grid;place-items:center", html: '<svg viewBox="-8 -8 16 16" width="14" height="14"><path d="M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z" fill="#8b5cf6"/></svg>' }), t("interattiva"))),
+      h("div", {}, h("i", { class: "campione-interattiva", html: '<svg viewBox="-8 -8 16 16" width="14" height="14"><path d="M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z"/></svg>' }), t("interattiva"))),
     st.padronanza.length ? h("div", { class: "scheda" },
       h("h3", { style: "margin:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tenue)" }, t("padronanza")),
       h("div", { class: "padronanza-lista" }, st.padronanza.map((p) => h("div", { class: "riga" },
@@ -521,8 +647,152 @@ function vistaMappa() {
       h("div", { style: "flex:1" }, h("b", {}, t("ripasso_titolo")), " — ", t("ripasso_pronto", { n: st.debriefing.scaduti }), h("div", { style: "font-size:.85rem;color:var(--tenue)" }, t("ripasso_spiega"))),
       h("button", { class: "btn btn-primario", onclick: () => { S.vista = "debriefing"; apriDebriefing(); } }, t("inizia_ripasso"))));
   }
-  contenitore.append(h("div", { class: "mappa entra" }, h("div", {}, svg), lato));
+  contenitore.append(h("div", { class: `mappa entra ${corniceVisibile() ? "con-cornice" : ""}` }, h("div", {}, svg), lato));
+  // stato degli esercizi per i distintivi della legenda (livello 2): arriva dopo, i distintivi si aggiornano al suo arrivo
+  if (corniceVisibile() && !S.eserciziStato) caricaStatoEsercizi().then((ok) => { if (ok && S.cornice && contenitore.isConnected) aggiornaDistintiviEsercizi(contenitore); });
   return contenitore;
+}
+
+/** Moduli (unita') di un anello in ordine, con id e titolo: nel livello 2 un anello = un'unita'. */
+function moduliAnello(a) {
+  const visti = new Map();
+  for (const s of a.spicchi) if (!visti.has(s.modulo)) visti.set(s.modulo, s.titolo_modulo);
+  return [...visti.entries()].map(([id, titolo]) => ({ id, titolo }));
+}
+
+function vocelegendaAnello(a, i) {
+  const superati = a.spicchi.filter((x) => x.stato === "superato").length;
+  const numero = h("span", { class: "numero-anello", style: `border-color:${coloreAnello(i)}` }, String(a.numero));
+  const conteggio = h("small", {}, t("spicchi_superati", { n: superati, totale: a.spicchi.length }));
+  const unita = corniceVisibile() ? moduliAnello(a).map((m) => ({ m, u: unitaCornice(m.id) })).filter((x) => x.u) : [];
+  if (!unita.length) return h("li", { class: a.sbloccato ? "" : "bloccato" }, numero, h("span", {}, unitaAnello(a).join(" · ")), conteggio);
+  // livello 2: titolo, promessa (piccola) e distintivo dell'esercizio; il clic apre il riquadro dell'unita'
+  return h("li", { class: a.sbloccato ? "" : "bloccato" },
+    h("button", { class: "voce-cornice", type: "button", "data-unita": unita.map((x) => x.u.id).join(" "),
+      "aria-label": t("cornice_apri_dettagli", { unita: unita.map((x) => x.m.titolo).join(" · ") }), onclick: () => riquadroUnita(unita[0].u) },
+      numero,
+      h("span", { class: "voce-cornice-testo" },
+        h("span", { class: "voce-cornice-riga" },
+          h("span", { class: "voce-cornice-titolo" }, unita.map((x) => x.m.titolo).join(" · ")),
+          conteggio, unita.map((x) => distintivoEsercizio(x.u))),
+        unita.map((x) => h("span", { class: "voce-cornice-promessa", title: x.u.promessa }, x.u.promessa)))));
+}
+
+/** Distintivo «Esercizio N» con lo stato (superato o no) dell'esercizio dell'unita'. */
+function distintivoEsercizio(u) {
+  const superato = S.eserciziStato ? S.eserciziStato[u.esercizio] : undefined;
+  return h("span", { class: `distintivo-esercizio ${superato ? "fatto" : ""}`, "data-esercizio": String(u.esercizio),
+    title: superato === undefined ? null : t(superato ? "esercizio_stato_superato" : "esercizio_stato_da_fare") },
+    superato ? icona("spunta") : null, t("esercizio_n", { n: u.esercizio }));
+}
+
+function aggiornaDistintiviEsercizi(radiceVista) {
+  for (const el of radiceVista.querySelectorAll(".distintivo-esercizio[data-esercizio]")) {
+    const u = S.cornice.unita.find((x) => String(x.esercizio) === el.dataset.esercizio);
+    if (u) el.replaceWith(distintivoEsercizio(u));
+  }
+}
+
+/** Prima pillola di un'unita' nel percorso dello studente (l'ordine dentro l'anello e' personale). */
+function primaPillolaUnita(idUnita) {
+  for (const a of S.percorso.anelli) for (const s of a.spicchi) if (s.modulo === idUnita) return { pillola: s.pillola, sbloccato: a.sbloccato };
+  return null;
+}
+
+/** Riquadro dell'unita' (clic sulla legenda): promessa, gancio, consegna, pezzo del progetto, esercizio. */
+function riquadroUnita(u) {
+  const prima = primaPillolaUnita(u.id);
+  const m = modale(`${u.id} · ${u.titolo}`,
+    h("div", { class: "cornice-riquadro" },
+      h("p", { class: "cornice-promessa" }, u.promessa),
+      h("dl", { class: "cornice-voci" },
+        h("dt", {}, t("cornice_gancio")), h("dd", {}, u.gancio),
+        h("dt", {}, t("cornice_consegna")), h("dd", {}, u.consegna),
+        u.pezzo_progetto ? [h("dt", {}, u.tappa_progetto ? t("cornice_pezzo_tappa", { tappa: u.tappa_progetto }) : t("cornice_pezzo")), h("dd", {}, u.pezzo_progetto)] : null),
+      h("div", { class: "azioni-quiz" },
+        prima ? h("button", { class: "btn", id: "riquadro-apri-unita", disabled: !prima.sbloccato, onclick: () => { m.chiudi(); apriPillola(prima.pillola); } },
+          icona("avanti"), t("cornice_apri_unita")) : null,
+        (() => { const b = pulsantePonte(u, "riquadro-ponte"); if (b) b.addEventListener("click", () => m.chiudi()); return b; })())));
+}
+
+// ------------------------------------------------------------------ briefing d'ingresso dell'Officina (OFFICINA-V3)
+// Alla prima entrata nel livello 2 (chiave presentazione.briefing_ingresso.chiave_memoria_locale assente nel browser) e se
+// presentazione.briefing_ingresso.attivo: che cosa si costruisce, quanto dura, come si lavora, le unita', il progetto finale.
+
+function chiaveBriefing() {
+  const k = pres("briefing_ingresso.chiave_memoria_locale");
+  return typeof k === "string" && k ? k : null;
+}
+
+function devoMostrareBriefing() {
+  if (S.livello !== 2 || !S.cornice || !acceso("briefing_ingresso.attivo")) return false;
+  const k = chiaveBriefing();
+  if (!k) return false;
+  try { return localStorage.getItem(k) === null; } catch (e) { return true; /* memoria del browser bloccata: il briefing si mostra a ogni entrata */ }
+}
+
+function segnaBriefingVisto() {
+  const k = chiaveBriefing();
+  if (!k) return;
+  try { localStorage.setItem(k, new Date().toISOString()); } catch (e) { /* memoria del browser bloccata: il briefing tornera' alla prossima entrata */ }
+}
+
+function apriBriefing() {
+  distruggiModulo();
+  S.vista = "briefing";
+  S.pid = null;
+  disegnaTutto();
+}
+
+function chiudiBriefing(poi) {
+  segnaBriefingVisto();
+  if (poi) return poi();
+  S.vista = "mappa";
+  disegnaTutto();
+}
+
+function vistaBriefing() {
+  const C = S.cornice;
+  if (!C) return h("div", { class: "scheda", role: "alert" }, t("presentazione_mancante", { chiave: "cornice" }));
+  const L = C.livello;
+  const primo = S.percorso.anelli[0] && S.percorso.anelli[0].spicchi[0];
+  const primaUnita = C.unita[0];
+  const tappe = C.progetto_finale ? C.progetto_finale.tappe : [];
+  const indice = new Map(S.percorso.anelli.flatMap((a, i) => moduliAnello(a).map((m) => [m.id, i])));
+  const sigla = (id) => h("span", { class: "briefing-sigla", style: indice.has(id) && coloreAnello(indice.get(id)) ? `--colore-unita:${coloreAnello(indice.get(id))}` : null }, id);
+  return h("div", { class: "briefing entra", id: "briefing" },
+    h("header", { class: "briefing-testa" },
+      h("div", { class: "briefing-testa-testo" },
+        h("div", { class: "briefing-occhiello" }, t("briefing_titolo")),
+        h("h1", { tabindex: "-1", id: "briefing-titolo" }, L.titolo),
+        h("p", { class: "briefing-promessa" }, L.promessa),
+        h("p", { class: "briefing-durata", id: "briefing-durata" }, icona("orologio"),
+          t("briefing_durata", { minuti: L.durata_lezioni_min, unita: L.numero_unita, pillole: L.numero_pillole }))),
+      h("div", { class: "briefing-azioni" },
+        primo ? h("button", { class: "btn btn-primario", id: "briefing-inizia", onclick: () => chiudiBriefing(() => apriPillola(primo.pillola)) },
+          t("briefing_inizia", { unita: primaUnita ? primaUnita.id : primo.modulo }), icona("avanti")) : null,
+        h("button", { class: "btn", id: "briefing-mappa", onclick: () => chiudiBriefing() }, t("briefing_mappa")))),
+    h("div", { class: "briefing-griglia" },
+      h("div", { class: "briefing-colonna" },
+        h("section", { class: "briefing-blocco" },
+          h("h2", {}, t("briefing_come")),
+          h("ol", { class: "briefing-come" }, L.come_si_lavora.map((v) => h("li", {}, v)))),
+        tappe.length ? h("section", { class: "briefing-blocco briefing-progetto", id: "briefing-progetto" },
+          h("h2", {}, t("briefing_progetto")),
+          h("ol", { class: "briefing-tappe" }, tappe.map((tp) => h("li", { "data-tappa": String(tp.numero) },
+            h("span", { class: "briefing-tappa-numero" }, String(tp.numero)),
+            h("span", { class: "briefing-tappa-testo" }, h("b", {}, tp.titolo),
+              h("span", { class: "briefing-fonti" }, t("briefing_fonti"), " ", tp.unita_fonte.map(sigla))))))) : null),
+      h("section", { class: "briefing-blocco briefing-elenco" },
+        h("h2", {}, t("briefing_unita", { n: C.unita.length })),
+        h("ol", { class: "briefing-unita", id: "briefing-unita" }, C.unita.map((u) => h("li", { "data-unita": u.id },
+          sigla(u.id),
+          h("span", { class: "briefing-unita-testo" }, h("b", {}, u.titolo), h("span", {}, u.promessa)),
+          h("span", { class: "briefing-unita-esercizio" }, t("esercizio_n", { n: u.esercizio }))))))),
+    // in fondo, per chi ha letto tutto: di nuovo l'inizio (stessa azione del pulsante in testa)
+    primo ? h("div", { class: "briefing-piede" },
+      h("button", { class: "btn btn-primario", id: "briefing-inizia-fondo", onclick: () => chiudiBriefing(() => apriPillola(primo.pillola)) },
+        t("briefing_inizia", { unita: primaUnita ? primaUnita.id : primo.modulo }), icona("avanti"))) : null);
 }
 
 // ------------------------------------------------------------------ pillola
@@ -657,7 +927,10 @@ async function assumiSuperato(pid) {
   if (!r.ok) return errore(r);
   distruggiModulo();
   avvisa(t("assunto_fatto", { pid }));
+  const prima = chiusuraUnitaAccesa() ? unitaCompleta(pid) : null;
   await aggiornaDati();
+  const dopo = prima ? unitaCompleta(pid) : null;
+  if (prima && !prima.completa && dopo && dopo.completa) return disegnaChiusuraUnita(pid, null);
   const prossimo = r.dati.prossimo_spicchio;
   if (prossimo) return apriPillola(prossimo);
   avvisa(t("nessun_successivo"));
@@ -687,7 +960,7 @@ async function apriRiepilogo(pid) {
         data ? h("span", { class: "risposta-data" }, L.corretta ? icona("spunta") : icona("croce"), " ", data.testo)
           : h("i", {}, L._l1Sbagliata ? t("non_posta") : t("non_risposta")),
         data && !L.corretta && data.spiegazione ? h("span", { class: "spiega-scelta" }, "→ ", data.spiegazione) : null),
-      h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, L.risposta_giusta)),
+      L.risposta_giusta !== undefined ? h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, L.risposta_giusta)) : null,
       h("p", {}, h("span", { class: "etichetta" }, t("perche")), L.perche));
   };
   el.replaceChildren(h("div", { class: "riepilogo-spicchio entra" },
@@ -730,12 +1003,19 @@ function disegnaPillola(el) {
   // il laboratorio (seconda lezione facoltativa della pillola) ha una scheda tutta sua
   const lab = c.laboratorio;
   const lez = S.scheda === "laboratorio" && lab ? lab : c.lezione;
+  // livello 2 con la cornice: sopratitolo = scena (titolo della lezione), titolo = pillola, sotto il gancio della pillola
+  // (stessa altezza della testata di prima: il gancio prende il posto del sottotitolo, che resta nel title del titolo)
+  const cp = cornicePillola(c.id);
+  const ct = cp && corniceVisibile() ? cp : null;  // testata con la cornice (gancio) solo se presentazione.cornice.attiva
   el.replaceChildren();
   el.append(h("div", { class: "pillola-testa entra" },
     h("div", {},
-      h("div", { class: "sopratitolo" }, `${c.id} · ${info ? info.spicchio.titolo_modulo : ""}`),
-      h("h1", {}, lez ? lez.titolo : c.titolo),
-      h("p", { class: "sottotitolo" }, lez ? lez.sottotitolo : c.obiettivo),
+      ct && lez
+        ? h("div", { class: "sopratitolo" }, `${c.id} · ${lez.titolo}`)
+        : h("div", { class: "sopratitolo" }, `${c.id} · ${info ? info.spicchio.titolo_modulo : ""}`),
+      ct && lez ? h("h1", { title: lez.sottotitolo }, c.titolo) : h("h1", {}, lez ? lez.titolo : c.titolo),
+      ct ? h("p", { class: "sottotitolo gancio-pillola", id: "gancio-pillola" }, ct.pillola.gancio)
+        : h("p", { class: "sottotitolo" }, lez ? lez.sottotitolo : c.obiettivo),
       h("div", { class: "concetti-pill" }, c.concetti.map((k) => h("span", { title: k.id }, k.nome)))),
     h("div", { class: "azioni" },
       // «Missioni»: visibile (CSS) solo quando la lezione ha ritirato la barra laterale per dare spazio al banco
@@ -757,7 +1037,13 @@ function disegnaPillola(el) {
       role: "tab", "aria-selected": String(S.scheda === k), "data-scheda": k,
       onclick: () => { if (S.scheda !== k) S.segmento = 0; distruggiModulo(); S.scheda = k; disegnaPillola(el); },
     }, etichetta))),
-    attrezzi));
+    attrezzi,
+    // ponte verso l'esercizio dell'unita' (livello 2): sulla riga delle schede, in fondo a destra, cosi' la testata non cresce
+    cp ? pulsantePonte(cp.unita, "ponte-pillola") : null));
+  if (cp && !S.eserciziStato && acceso("ponte_esercizio.attivo")) caricaStatoEsercizi().then((ok) => {
+    const b = document.getElementById("ponte-pillola");
+    if (ok && b && S.vista === "pillola" && S.pid === c.id) b.replaceWith(pulsantePonte(cp.unita, "ponte-pillola"));
+  });
   const area = h("div", { id: "area-scheda" });
   el.append(area);
   segnaAula(false);  // la lezione, se c'e', la riaccende quando monta la sua aula
@@ -1177,6 +1463,8 @@ function disegnaDomanda() {
     alpha() && q.contesto === "spicchio" ? h("div", { class: "quiz-strumenti" },
       h("button", { class: "btn", id: "domanda-precedente", disabled: indietro < 0, onclick: () => disegnaRevisione(indietro) }, icona("indietro"), t("domanda_precedente")),
       h("button", { class: "btn", id: "riepilogo-quiz", onclick: () => apriRiepilogo(q.pid) }, icona("libro"), t("apri_riepilogo"))) : null,
+    // ripasso sulla stessa domanda (nessuna alternativa sul concetto, §2.5 del piano): lo si dichiara allo studente
+    q.contesto === "ripasso" && d.stessa_domanda === true ? h("p", { class: "nota-revisione", id: "nota-stessa-domanda", role: "note" }, icona("libro"), " ", t("ripasso_stessa_domanda")) : null,
     h("div", { class: "domanda-scheda" }, h("h2", {}, d.testo), opzioni, riquadroTermini(d.glossario), h("div", { id: "riscontro" }))));
 }
 
@@ -1271,10 +1559,11 @@ function disegnaRiscontro(e) {
   ];
   if (!giusta) {
     parti.push(h("p", {}, h("span", { class: "etichetta" }, t("hai_scelto")), e.scelta.testo, e.scelta.spiegazione ? h("span", { style: "display:block;color:var(--tenue)" }, "→ ", e.scelta.spiegazione) : null));
-    parti.push(h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, e.risposta_corretta.testo)));
+    // con domande.riscontro_dopo_errore = "solo_perche" il server non manda la risposta giusta: la riga non c'e'
+    if (e.risposta_corretta) parti.push(h("p", { id: "riscontro-giusta" }, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, e.risposta_corretta.testo)));
   }
   if (e.prossimo !== "livello2" || !giusta) parti.push(h("p", {}, h("span", { class: "etichetta" }, t("perche")), e.perche));
-  if (e.prossimo === "livello2") parti.push(h("p", { style: "font-weight:600;color:#7e22ce" }, t("ora_il_perche")));
+  if (e.prossimo === "livello2") parti.push(h("p", { class: "ora-il-perche" }, t("ora_il_perche")));
   if (e.striscia_pulita) parti.push(h("p", { style: "color:var(--ok);font-weight:600" }, t("striscia_pulita")));
   if (e.recuperato) parti.push(h("p", { style: "color:var(--ok);font-weight:700" }, t("recuperato", { n: e.recuperato })));
   if (e.aiuto) {
@@ -1306,15 +1595,35 @@ async function continua() {
   avvisa(`${t("errore")}: prossimo passo sconosciuto «${e.prossimo}»`, "male");
 }
 
+/** Unita' (modulo) di uno spicchio e stato «tutti superati» dei suoi spicchi nel percorso caricato. */
+function unitaCompleta(pid) {
+  const info = spicchio(pid);
+  if (!info) return null;
+  const modulo = info.spicchio.modulo;
+  const spicchi = S.percorso.anelli.flatMap((a) => a.spicchi).filter((x) => x.modulo === modulo);
+  return { modulo, spicchi, completa: spicchi.length > 0 && spicchi.every((x) => x.stato === "superato") };
+}
+
+/** Vero se la scheda di chiusura d'unita' e' accesa (livello 2, cornice caricata, presentazione.chiusura_unita.attiva). */
+function chiusuraUnitaAccesa() {
+  return S.livello === 2 && Boolean(S.cornice) && acceso("chiusura_unita.attiva");
+}
+
 function disegnaConclusione(e) {
+  // chiusura d'unita': si guarda lo stato dell'unita' PRIMA della risposta (percorso ancora vecchio) e DOPO aggiornaDati()
+  const prima = chiusuraUnitaAccesa() ? unitaCompleta(e.spicchio.pillola) : null;
   aggiornaDati().then(() => {
     disegnaTutto();
     const el = document.getElementById("principale");
     const sp = e.spicchio;
     const superato = sp.stato === "superato";
     const rp = e.risultato_percorso;
+    const dopo = prima ? unitaCompleta(sp.pillola) : null;
+    if (superato && prima && !prima.completa && dopo && dopo.completa) return disegnaChiusuraUnita(sp.pillola, rp);
+    const cp = cornicePillola(sp.pillola);
+    const icone = pres("icone_esito");
     el.replaceChildren(h("div", { class: "quiz entra" }, h("div", { class: "domanda-scheda conclusione" },
-      h("div", { class: "grande" }, superato ? "🎯" : "🔁"),
+      icone ? h("div", { class: "grande" }, superato ? icone.superato : icone.non_superato) : null,
       h("h2", {}, superato ? t("esito_superato") : t("spicchio_concluso")),
       h("p", {}, t("puliti_su", { puliti: sp.puliti, totale: sp.strisce, soglia: Math.round(sp.soglia * 100) })),
       !superato ? h("p", {}, t("esito_non_superato")) : null,
@@ -1325,11 +1634,94 @@ function disegnaConclusione(e) {
       h("div", { class: "azioni-quiz", style: "justify-content:center" },
         h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
         riepilogoDisponibile(sp) ? h("button", { class: "btn", id: "riepilogo-fine", onclick: () => apriRiepilogo(sp.pillola) }, icona("libro"), t("apri_riepilogo")) : null,
+        cp ? pulsantePonte(cp.unita, "ponte-conclusione") : null,
         !superato ? h("button", { class: "btn", onclick: () => apriPillola(sp.pillola) }, t("scheda_lezione")) : null,
         !superato ? h("button", { class: "btn btn-primario", onclick: () => avviaVerifica(sp.pillola) }, t("ripeti_verifica")) : null,
         rp ? h("button", { class: "btn btn-primario", onclick: ricominciaPercorso }, t("ricomincia_percorso")) : null))));
-    if (superato) coriandoli();
+    if (superato && acceso("celebrazione.su_spicchio")) coriandoli();
   });
+}
+
+/** Scheda di chiusura d'unita' (livello 2): che cosa hai fatto, che cosa sai fare ora, il passo successivo. */
+async function disegnaChiusuraUnita(pid, rp, opzioni) {
+  const ridisegno = Boolean(opzioni && opzioni.ridisegno);  // cambio di lingua: stessa scheda, niente coriandoli nuovi
+  const info = unitaCompleta(pid);
+  const u = info ? unitaCornice(info.modulo) : null;
+  distruggiModulo();
+  S.vista = "chiusura";
+  S.pid = pid;
+  S.chiusuraRp = rp || null;  // risultato del percorso (se la chiusura ha completato tutto): resta anche dopo un cambio di lingua
+  disegnaTutto();
+  if (!u) {
+    // unita' sconosciuta alla cornice o al percorso: errore esplicito, mai una pagina vuota
+    console.error("chiusura d'unita': unita' non trovata per", pid);
+    document.getElementById("principale").replaceChildren(h("div", { class: "scheda", role: "alert", id: "chiusura-errore" },
+      t("chiusura_non_disponibile", { pid }),
+      h("div", { class: "azioni-quiz" }, h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")))));
+    return;
+  }
+  if (!S.eserciziStato) await caricaStatoEsercizi();
+  if (S.vista !== "chiusura") return;
+  const el = document.getElementById("principale");
+  const icone = pres("icone_esito");
+  const puliti = info.spicchi.reduce((n, x) => n + x.puliti, 0);
+  const strisce = info.spicchi.reduce((n, x) => n + x.strisce, 0);
+  const padronanza = new Map(S.stato.padronanza.map((p) => [p.concetto, p]));
+  const i = S.cornice.unita.findIndex((x) => x.id === u.id);
+  const prossima = i >= 0 ? S.cornice.unita[i + 1] : null;
+  const primaProssima = prossima ? primaPillolaUnita(prossima.id) : null;
+  const superato = S.eserciziStato ? S.eserciziStato[u.esercizio] : undefined;
+  el.replaceChildren(h("div", { class: "chiusura-unita entra", id: "chiusura-unita", "data-unita": u.id },
+    h("header", { class: "chiusura-testa" },
+      icone ? h("div", { class: "chiusura-icona", "aria-hidden": "true" }, icone.chiusura_unita) : null,
+      h("div", {},
+        h("h1", { tabindex: "-1", id: "chiusura-titolo" }, t("unita_completata", { unita: u.id })),
+        h("p", { class: "chiusura-titolo-unita" }, u.titolo))),
+    h("div", { class: "chiusura-parti" },
+      h("section", { class: "chiusura-parte", "data-parte": "fatto" },
+        h("h2", {}, h("span", { class: "chiusura-numero" }, "1"), t("unita_fatto")),
+        h("p", { class: "chiusura-cifra" }, t("unita_pillole", { n: info.spicchi.filter((x) => x.stato === "superato").length, totale: info.spicchi.length })),
+        h("p", { class: "chiusura-cifra" }, t("unita_puliti", { puliti, totale: strisce })),
+        h("ul", { class: "chiusura-pillole" }, info.spicchi.map((x) => h("li", {}, icona("spunta"), h("span", {}, h("span", { class: "sigla" }, x.pillola), " ", x.titolo))))),
+      h("section", { class: "chiusura-parte", "data-parte": "sai-fare" },
+        h("h2", {}, h("span", { class: "chiusura-numero" }, "2"), t("unita_sai_fare")),
+        h("p", { class: "chiusura-promessa" }, u.promessa),
+        h("ul", { class: "chiusura-concetti", id: "chiusura-concetti" }, u.concetti.map((k) => {
+          // valore scritto accanto alla barra (passaggi puliti su tentativi) oppure «non ancora allenato» se non ci sono
+          // risposte su quel concetto (succede anche con la scorciatoia alpha «Assumi superato»)
+          const p = padronanza.get(k.id);
+          const allenato = Boolean(p && p.tentativi);
+          const quota = allenato ? Math.round((p.puliti / p.tentativi) * 100) : 0;
+          const valore = allenato ? t("unita_concetto_valore", { puliti: p.puliti, tentativi: p.tentativi }) : t("unita_concetto_non_allenato");
+          const idNome = `concetto-${k.id}`;
+          return h("li", { "data-concetto": k.id, class: allenato ? "" : "non-allenato" },
+            h("span", { class: "chiusura-concetto-nome", id: idNome, title: k.id }, k.nome),
+            h("span", { class: "chiusura-concetto-valore" }, valore),
+            h("div", { class: "mini-barra", role: "progressbar", "aria-labelledby": idNome, "aria-valuemin": "0", "aria-valuemax": "100",
+              "aria-valuenow": String(quota), "aria-valuetext": valore }, h("span", { style: `width:${quota}%` })));
+        }))),
+      h("section", { class: "chiusura-parte", "data-parte": "prossimo" },
+        h("h2", {}, h("span", { class: "chiusura-numero" }, "3"), t("unita_prossimo")),
+        h("div", { class: "chiusura-esercizio" },
+          pulsantePonte(u, "ponte-chiusura"),
+          superato === undefined ? null : h("span", { class: `distintivo-esercizio ${superato ? "fatto" : ""}` }, t(superato ? "esercizio_stato_superato" : "esercizio_stato_da_fare"))),
+        u.pezzo_progetto ? h("p", { class: "chiusura-pezzo", id: "chiusura-pezzo" },
+          h("b", {}, u.tappa_progetto ? t("unita_pezzo", { tappa: u.tappa_progetto }) : t("cornice_pezzo")), " ", u.pezzo_progetto) : null,
+        prossima ? h("div", { class: "chiusura-prossima" },
+          h("p", {}, h("b", {}, `${prossima.id} · ${prossima.titolo}`), h("span", {}, prossima.gancio)),
+          primaProssima ? h("button", { class: "btn btn-primario", id: "chiusura-prossima", disabled: !primaProssima.sbloccato,
+            onclick: () => apriPillola(primaProssima.pillola) }, t("unita_prossima_apri", { unita: prossima.id }), icona("avanti")) : null) : null)),
+    rp ? h("div", { class: "scheda chiusura-percorso" },
+      h("p", {}, h("b", {}, t("percorso_completo"))),
+      rp.nuovo_record ? h("p", { style: "color:var(--avviso);font-weight:800" }, icona("coppa"), " ", t("nuovo_record")) : null,
+      h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale }))) : null,
+    h("div", { class: "azioni-quiz chiusura-piede" },
+      h("button", { class: "btn", id: "chiusura-mappa", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
+      riepilogoDisponibile(spicchio(pid) && spicchio(pid).spicchio) ? h("button", { class: "btn", onclick: () => apriRiepilogo(pid) }, icona("libro"), t("apri_riepilogo")) : null,
+      rp ? h("button", { class: "btn btn-primario", onclick: ricominciaPercorso }, t("ricomincia_percorso")) : null)));
+  // accessibilita': il focus va al titolo della vista nuova (chi usa la tastiera o un lettore di schermo parte da li')
+  document.getElementById("chiusura-titolo").focus({ preventScroll: true });
+  if (!ridisegno && acceso("celebrazione.su_unita")) coriandoli();
 }
 
 async function ricominciaPercorso() {
@@ -1341,13 +1733,17 @@ async function ricominciaPercorso() {
 }
 
 function coriandoli() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia(MEDIA_MENO_MOTO).matches) return;
+  // quantita', durata e colori: presentazione.coriandoli (config); la fisica del lancio resta qui
+  const cfg = pres("coriandoli");
+  if (!cfg) return;
+  for (const k of ["pezzi", "durata_ms", "colori"]) if (!(k in cfg)) { segnalaMancante(`presentazione.coriandoli.${k}`); return; }
   const tela = h("canvas", { class: "coriandoli" });
   document.body.append(tela);
   const ctx = tela.getContext("2d");
   tela.width = innerWidth; tela.height = innerHeight;
-  const colori = ["#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#f43f5e"];
-  const pezzi = Array.from({ length: 140 }, () => ({
+  const colori = cfg.colori;
+  const pezzi = Array.from({ length: cfg.pezzi }, () => ({
     x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight / 3, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4,
     r: Math.random() * 6 + 3, c: colori[Math.floor(Math.random() * colori.length)], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3,
   }));
@@ -1358,7 +1754,7 @@ function coriandoli() {
       p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.a += p.va; p.vx *= 0.99;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
     }
-    if (ora - inizio < 2600) requestAnimationFrame(frame); else tela.remove();
+    if (ora - inizio < cfg.durata_ms) requestAnimationFrame(frame); else tela.remove();
   })(inizio);
 }
 
@@ -1385,8 +1781,9 @@ async function apriDebriefing() {
     return caricaDomandaCorrente();
   }
   if (info.in_corso) return disegnaFineDebriefing();
+  const icone = pres("icone_esito");
   el.replaceChildren(h("div", { class: "quiz entra" }, h("div", { class: "domanda-scheda conclusione" },
-    h("div", { class: "grande" }, conv ? "🛟" : "🧠"),
+    icone ? h("div", { class: "grande" }, conv ? icone.convalescenza : icone.ripasso) : null,
     h("h2", {}, conv ? t("convalescenza_titolo") : t("ripasso_titolo")),
     h("p", {}, conv ? t("convalescenza_spiega") : t("ripasso_spiega")),
     h("p", {}, t("ripasso_pronto", { n: conv ? info.totale : info.scaduti })),
@@ -1397,8 +1794,9 @@ async function apriDebriefing() {
 
 function disegnaFineDebriefing(vuoto) {
   const el = document.getElementById("principale");
+  const icone = pres("icone_esito");
   el.replaceChildren(h("div", { class: "quiz entra" }, h("div", { class: "domanda-scheda conclusione" },
-    h("div", { class: "grande" }, "💚"),
+    icone ? h("div", { class: "grande" }, icone.fine_ripasso) : null,
     h("h2", {}, S.stato.convalescenza ? t("convalescenza_titolo") : t("ripasso_titolo")),
     vuoto ? h("p", {}, t("ripasso_vuoto")) : null,
     h("div", { class: "azioni-quiz", style: "justify-content:center" },

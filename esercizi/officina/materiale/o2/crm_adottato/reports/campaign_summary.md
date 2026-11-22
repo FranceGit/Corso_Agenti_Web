@@ -17,11 +17,11 @@
 ## Top 5 High-Potential Leads
 | Name | Company | Score | Status |
 |------|---------|-------|--------|
-| Sarah Chen | TechVision AI | 92 | Interested |
-| Michael Rodriguez | HealthPlus Systems | 92 | Interested |
-| Emily Watson | RetailHub Pro | 92 | Interested |
-| James Kumar | FinTech Solutions | 92 | Interested |
-| Lisa Anderson | Global Manufacturing Co | 90 | Interested |
+| Sofia Bianchi | Lumetra AI | 92 | Interested |
+| Davide Ferraris | Curalis Systems | 92 | Interested |
+| Chiara Pozzi | Shelfwise Pro | 92 | Interested |
+| Pietro Gatti | Fintora Capital | 92 | Interested |
+| Noemi Galbiati | Ferrobrio Manufacturing | 90 | Interested |
 
 ## Campaign Insights
 Processing complete. Review individual lead outputs for full email drafts and enrichment details.

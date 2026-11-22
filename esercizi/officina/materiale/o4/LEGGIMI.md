@@ -18,6 +18,8 @@ e dell'SDK, consultate il 20/11/2026; licenza della documentazione nel file LICE
 
 - Ogni strumento dichiara `inputSchema` (JSON Schema degli argomenti) e puo' dichiarare `outputSchema`: allora il
   risultato porta anche `structuredContent`, che il client puo' controllare.
+- Ogni strumento ha una `description` non vuota: e' il testo da cui il modello capisce quando usarlo. Senza,
+  `server_crm.py` non parte (e il correttore toglie i punti del controllo «Ogni strumento dice che cosa fa»).
 - Le annotazioni (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) sono indizi per il client,
   non garanzie: devono dire il vero. Uno strumento che scrive non e' «in sola lettura».
 - Errore di uno strumento (argomenti o dati sbagliati): un risultato con `isError` e un messaggio utile al modello.
@@ -27,6 +29,15 @@ e dell'SDK, consultate il 20/11/2026; licenza della documentazione nel file LICE
   token. Il token si legge da una variabile d'ambiente: nel file c'e' solo il suo NOME (`variabile_token`).
   Un token emesso per un altro servizio si rifiuta (401) e non si inoltra.
 - Ambiti: all'inizio il minimo (`crm:leggi`); quelli che scrivono (`crm:scrivi`) si chiedono quando servono.
+
+## Le date di crea_appuntamento
+
+- Formato: ISO 8601, data e ora separate da `T`.
+- Con il fuso: `2026-12-01T10:00:00+01:00` (le 10 a Roma d'inverno). Il server la confronta cosi' com'e'.
+- Senza il fuso: `2026-12-01T10:00:00`. Il server la legge come ora LOCALE della macchina su cui gira: in
+  Codespaces di solito e' UTC, quindi le 10 di Codespaces sono le 11 a Roma d'inverno. Se l'ora conta, scrivi il fuso.
+- Una data nel passato (o adesso) non crea niente: il server risponde con `isError` e un messaggio che dice di usare
+  una data futura in ISO 8601. Lo stesso per una data illeggibile (es. `01/12/2026`).
 
 Prova in Codespaces (dalla radice del repo; serve una volta `pip install mcp==2.3.0`):
 

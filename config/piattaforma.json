@@ -40,7 +40,7 @@
   },
 
   "officina": {
-    "_why": "Livello 2 «Officina» (corso/officina.py), ordinato da France dopo il livello 1 giudicato valido ma basico: 10 unita' O1-O10 da 4 pillole ciascuna (Docker, repo adottato, CRM enterprise, MCP, assistente libero, Codespaces, AgentOps: versionare e rilasciare, AgentOps: sorvegliare, sicurezza dell'agente, progetto finale), approvate da France il 20/11/2026 (OFFICINA-V2). Riusa tutto il meccanismo del livello 1 (pillole, lezioni, domande a due livelli, salute, esercizi con correttore deterministico) su file propri, con stato studente separato: salute, percorso e record dell'Officina non toccano quelli del livello 1. API sotto /api/officina/*; nella barra laterale compare dopo gli 8 moduli.",
+    "_why": "Livello 2 «Officina» (corso/officina.py), ordinato da France dopo il livello 1 giudicato valido ma basico: 10 unita' O1-O10 da 4 pillole ciascuna (Docker da vicino, Adotta un repo, Dentro un CRM enterprise, MCP in pratica, L'assistente su modelli gratuiti, Il laboratorio in cloud, AgentOps 1: rilasciare senza regressioni, AgentOps 2: sorvegliare e diagnosticare, Difendere l'agente, Progetto finale: l'agente CRM completo), approvate da France il 20/11/2026 (OFFICINA-V2); titoli riscritti come promesse in OFFICINA-V3 (AUDIT_CORSO_v01 §4.3, da ratificare). Riusa tutto il meccanismo del livello 1 (pillole, lezioni, domande a due livelli, salute, esercizi con correttore deterministico) su file propri, con stato studente separato: salute, percorso e record dell'Officina non toccano quelli del livello 1. API sotto /api/officina/*; nella barra laterale compare dopo gli 8 moduli.",
     "attiva": true,
     "file_corso": "dati/officina/corso_officina.json",
     "file_knowledge_graph": "dati/officina/knowledge_graph_officina.json",
@@ -55,7 +55,15 @@
     "esercizi_per_unita": {
       "_why": "Esercizio pratico di ogni unita' (numerazione del portale: continua dopo gli esercizi 1-6 del livello 1). Il correttore e' quello deterministico degli esercizi (esercizi/catalogo/e07-e16). O7-O10 aggiunte dal cantiere OFFICINA-V2 (20/11/2026).",
       "O1": 7, "O2": 8, "O3": 9, "O4": 10, "O5": 11, "O6": 12, "O7": 13, "O8": 14, "O9": 15, "O10": 16
-    }
+    },
+    "file_cornice": "dati/officina/cornice_officina.json",
+    "_why_file_cornice": "Cornice del Livello 2 (corso/cornice.py, rotta GET /api/officina/cornice): promessa, gancio, consegna e pezzo del progetto finale di ogni unita', gancio di ogni pillola, promessa del livello. Testi di presentazione separati dal corso perche' corso_officina.json lo riscrive strumenti/inserisci_domande.py. Il file e' obbligatorio con l'Officina attiva: se manca il server non parte (nessun ripiego).",
+    "file_cast": "dati/officina/cast_officina.json",
+    "_why_file_cast": "Personaggi di fantasia ricorrenti dell'Officina (un solo lead d'esempio: Sofia Bianchi) e nomi vietati perche' presi da file reali. Il server lo valida all'avvio (ruoli, un solo lead_esempio, nomi e cognomi non ripetuti); i test (tests/test_contenuti_officina_v3.py) controllano che ogni personaggio compaia in lezioni o domande, che nelle lezioni e nelle domande un cognome del cast non stia accanto a un altro nome, e che nessun nome vietato compaia in dati/officina, webapp/animazioni, strumenti/domande_autori, esercizi/officina/materiale e codespaces_modello. Il materiale degli esercizi non e' vincolato al cast, solo ai nomi vietati.",
+    "unita_progetto_finale": "O10",
+    "_why_unita_progetto_finale": "L'unita' le cui pillole, con i loro prerequisiti, definiscono le tappe del progetto finale e da quali unita' arrivano i pezzi: tappe, unita_fonte e tappa_progetto si derivano dal corso (corso/cornice.py), mai elencate a mano.",
+    "override_config": {},
+    "_why_override_config": "Parametri sostituiti SOLO per l'Officina, sezione per sezione: ammesse percorso, aiuti, ripasso (es. {\"percorso\": {\"politica_sblocco\": \"sequenziale\"}}). Vuoto = stessa config del livello 1. Una chiave che non esiste nella config base, o con tipo diverso, e' un errore all'avvio che la nomina. I valori per la beta li decide France (AUDIT_CORSO_v01 §3.9)."
   },
 
   "lingue": {
@@ -91,6 +99,8 @@
     "tipi_distrattore": ["quasi", "poco", "errata"],
     "l2_dopo_l1_errata": false,
     "_why_l2_dopo_l1_errata": "Come nel corso benchmark: il livello 2 si pone solo se il livello 1 e' corretto (se il livello 1 e' sbagliato si mostra subito la correzione con il perche').",
+    "riscontro_dopo_errore": "opzione_e_perche",
+    "_why_riscontro_dopo_errore": "Che cosa vede lo studente dopo un errore. 'opzione_e_perche' (comportamento storico) = l'opzione giusta, il perche' e la spiegazione della sua scelta. 'solo_perche' = la sua scelta con la spiegazione e il perche', ma NON l'opzione giusta (l'esito non contiene risposta_corretta): la domanda puo' tornare e la risposta non va memorizzata (CAP05 D5 punto 3, D9; visione di France). Scelta di France da prendere con i numeri di strumenti/misura_gaming.py.",
     "budget_lettura": {
       "_why": "Regola di France sul numero di risposte: piu' le opzioni sono lunghe, meno opzioni (il tempo di lettura resta simile). Misura = media dei caratteri delle opzioni nella lingua indicata. Le fasce vanno in ordine crescente; l'ultima ha fino_a_caratteri null = nessun limite superiore.",
       "lingua_misura": "it",
@@ -127,7 +137,20 @@
   "ripasso": {
     "_why": "Ripasso distanziato delle cose da rivedere: dopo un errore l'elemento torna dopo il primo intervallo; ogni ripasso pulito lo sposta all'intervallo successivo; superato l'ultimo, esce dalla lista.",
     "intervalli_ore": [24, 72, 168, 336],
-    "massimo_elementi_per_debriefing": 5
+    "massimo_elementi_per_debriefing": 5,
+    "politica_domanda": "stesso_concetto_altra_domanda",
+    "_why_politica_domanda": "Quale domanda torna in ripasso per una voce da rivedere. 'stesso_concetto_altra_domanda' = un'altra domanda erogabile dello stesso concetto e della stessa pillola, scelta in modo riproducibile dal seme: si ripassa il concetto, non l'opzione gia' vista (CAP05 D5, D12). Se non c'e' alternativa torna la stessa domanda e la vista lo dichiara (stessa_domanda: true). 'stessa_domanda' = comportamento storico. Default nuovo, reversibile, da ratificare."
+  },
+
+  "verifica_robustezza": {
+    "_why": "Collaudo con i bot (strumenti/misura_gaming.py, tests/test_anti_gaming.py; CAP05 D9): quanti spicchi dell'Officina supera chi risponde a caso e chi ricorda le risposte rivelate. Le quote massime sono da tarare con la prima misura; la scelta del default del riscontro resta di France.",
+    "semi": 200,
+    "tentativi_massimi": 6,
+    "_why_tentativi_massimi": "Tentativi per spicchio concessi a ciascun bot (con le convalescenze che arrivano lungo la strada).",
+    "quota_massima_bot_casuale": 0.01,
+    "quota_massima_bot_memoria": 0.05,
+    "ore_simulate_fra_tentativi": 24,
+    "_why_ore_simulate_fra_tentativi": "Ore che l'orologio simulato avanza prima di ogni nuovo tentativo dello stesso spicchio (misura deterministica): cosi' gli errori del tentativo precedente scadono e il bot affronta anche il ripasso a scadenza, come uno studente che torna il giorno dopo. 24 = primo intervallo di ripasso.intervalli_ore; 0 = orologio fermo (solo le convalescenze)."
   },
 
   "percorso": {
@@ -141,7 +164,9 @@
     "peso_base_candidato": 1,
     "_why_peso_base": "Nella scelta del prossimo spicchio ogni candidato ha almeno questo peso, piu' la forza del legame (pesi degli archi del knowledge graph) con lo spicchio precedente: i legami forti sono preferiti ma non obbligati.",
     "politica_sblocco": "libero",
-    "_why_politica_sblocco": "Fase dimostratore: France deve poter aprire subito entrambe le pillole complete. 'sequenziale' = un anello si apre solo quando gli spicchi erogabili dell'anello precedente sono superati (valore previsto in produzione)."
+    "_why_politica_sblocco": "Fase dimostratore: France deve poter aprire subito entrambe le pillole complete. 'sequenziale' = un anello si apre solo quando gli spicchi erogabili dell'anello precedente sono superati (valore previsto in produzione).",
+    "nuovo_tentativo_preferisce_non_viste": true,
+    "_why_nuovo_tentativo_preferisce_non_viste": "Con circa 4 domande per concetto il nuovo tentativo di uno spicchio ripescava quelle appena corrette. true = le domande del tentativo precedente vanno in coda al bacino: si estrae prima fra le non viste e solo se non bastano fra le viste (sempre deterministico per seme e tentativo). false = comportamento storico. Default nuovo, reversibile, da ratificare."
   },
 
   "aiuti": {
@@ -166,5 +191,29 @@
   "record": {
     "_why": "Record personale finale, nessuna classifica: si confronta lo studente solo con se stesso. Criteri in ordine di importanza; il record si aggiorna quando un percorso completo lo migliora.",
     "criteri": ["quota_passaggi_puliti", "salute_finale"]
+  },
+
+  "presentazione": {
+    "_why": "Valori di presentazione della shell (webapp/app.js), per entrambi i livelli, serviti dopo l'accesso da GET /api/presentazione senza le chiavi che iniziano per '_'. Valori iniziali = quelli che la shell aveva scritti nel codice. Una chiave mancante: la shell mostra un errore che la nomina e non disegna la parte che ne dipende (mai un valore di ripiego).",
+    "colori_anelli": ["#6366f1", "#7c3aed", "#0891b2", "#0d9488", "#2563eb", "#9333ea", "#db2777", "#ea580c", "#65a30d", "#b45309"],
+    "_why_colori_anelli": "Un colore per anello della mappa, usato in modo ciclico se gli anelli sono piu' dei colori.",
+    "colori_stati": {"da_iniziare": "#6366f1", "in_corso": "#f59e0b", "superato": "#10b981", "non_superato": "#e11d48"},
+    "_why_colori_stati": "Colori degli stati degli spicchi nella legenda della mappa (e base dei gradienti degli spicchi).",
+    "colori_in_preparazione": {"sfondo": "#e8ecf5", "tratto": "#d3d9e8"},
+    "_why_colori_in_preparazione": "Tratteggio degli spicchi 'in preparazione' (non erogabili): sfondo e tratto. Chiave in piu' rispetto al minimo del contratto (PIANO §2.4), offerta perche' la shell possa togliere anche questi due colori dal codice.",
+    "coriandoli": {"pezzi": 140, "durata_ms": 2600, "colori": ["#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#f43f5e"]},
+    "_why_coriandoli": "Celebrazione: numero di pezzi, durata e colori. La shell rispetta sempre prefers-reduced-motion (niente coriandoli a chi ha chiesto meno movimento).",
+    "celebrazione": {"su_spicchio": true, "su_unita": true},
+    "_why_celebrazione": "Dove si celebra. CAP05 L5/L3: meta-traguardi distanziati; spegnere su_spicchio (coriandoli solo alla chiusura d'unita': 10 traguardi veri invece di 40) riduce l'inflazione. Default = comportamento di oggi (coriandoli a ogni spicchio); spegnerlo e' da ratificare (PIANO §7 punto 5).",
+    "icone_esito": {"superato": "🎯", "non_superato": "🔁", "convalescenza": "🛟", "ripasso": "🧠", "fine_ripasso": "💚", "chiusura_unita": "🏁"},
+    "_why_icone_esito": "Icone delle schermate d'esito (spicchio superato o no, convalescenza, ripasso, fine ripasso, chiusura d'unita').",
+    "briefing_ingresso": {"attivo": true, "chiave_memoria_locale": "officina_briefing_visto_v1"},
+    "_why_briefing_ingresso": "CAP05 O1/O2/O4: alla prima entrata nell'Officina una schermata dice che cosa si costruira', le unita', come si lavora e la durata. La chiave e' dove il browser ricorda che il briefing e' gia' stato visto: cambiando la versione (v2, v3...) si rimostra a tutti.",
+    "chiusura_unita": {"attiva": true},
+    "_why_chiusura_unita": "CAP05 D8, L5: superato il quarto spicchio di un'unita' dell'Officina compare la scheda in tre parti (che cosa hai fatto, che cosa sai fare ora, il passo successivo). false = solo la conclusione dello spicchio, come prima.",
+    "ponte_esercizio": {"attivo": true},
+    "_why_ponte_esercizio": "CAP05 A7, F1: il ciclo lezione -> pratica deve essere a un clic: pulsante 'Mettilo in pratica: Esercizio N' nella testata della pillola e a fine spicchio. N da officina.esercizi_per_unita.",
+    "cornice": {"attiva": true},
+    "_why_cornice": "Cornice delle unita' dell'Officina nella shell (promessa e distintivo dell'esercizio nella legenda della mappa, riquadro dell'unita', gancio nella testata della pillola; AUDIT §3.1, CAP05 A8/B8). false = mappa e testata come prima, senza testi di cornice. La rotta GET /api/officina/cornice resta attiva per briefing e chiusura d'unita', che hanno i loro interruttori."
   }
 }

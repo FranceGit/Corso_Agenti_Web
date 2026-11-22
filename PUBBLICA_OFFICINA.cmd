@@ -43,7 +43,7 @@ set "NOME_REPO=corso-officina"
 set "VISIBILITA=private"
 set "AUTORE_NOME=FranceGit"
 set "AUTORE_EMAIL=FranceGit@users.noreply.github.com"
-set "DESCRIZIONE=Officina del corso agenti AI: esercizi pratici e assistente libero, pronto per GitHub Codespaces"
+set "DESCRIZIONE=Officina del corso agenti AI: esercizi pratici e assistente su modelli gratuiti, pronto per GitHub Codespaces"
 
 rem =====================================================================================
 cd /d "%~dp0"

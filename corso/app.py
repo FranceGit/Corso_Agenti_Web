@@ -23,6 +23,7 @@ from .errori import (
 )
 from .lingua import testi_mancanti
 from .motore import Motore
+from .cornice import Cornice, carica_presentazione
 from .officina import Cancello, config_officina, vista_livelli
 from .stato import Archivio
 
@@ -101,6 +102,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     motore = Motore(catalogo, archivio, orologio)
     sessioni = Sessioni(cfg, orologio)
     interfaccia = carica_interfaccia(cfg)
+    presentazione = carica_presentazione(cfg)
     nome_cookie = cfg.prendi("account", "nome_cookie", tipo=str)
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
     cartella_webapp = cfg.percorso_file("cartella_webapp")
@@ -296,6 +298,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         stato_l2 = cartella_stato.with_name(cartella_stato.name + "_officina") if cartella_stato else RADICE_PROGETTO / cfg.prendi("officina", "cartella_stato", tipo=str)
         motore_l2 = Motore(catalogo_l2, Archivio(stato_l2), orologio)
         cancello = Cancello(cfg, motore)
+        cornice = Cornice(cfg, catalogo_l2)
+        app.state.cornice_officina = cornice
         app.state.catalogo_officina = catalogo_l2
         app.state.motore_officina = motore_l2
         app.state.cancello_officina = cancello
@@ -304,6 +308,14 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             return cancello.verifica(studente(request))
 
         monta_percorso("/api/officina", motore_l2, catalogo_l2, studente_officina)
+
+        @app.get("/api/officina/cornice")
+        def api_cornice(lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
+            return cornice.vista(lingua)
+
+    @app.get("/api/presentazione")
+    def api_presentazione(email: str = Depends(studente)):
+        return presentazione
 
     @app.get("/api/livelli")
     def api_livelli(lingua: str = Depends(lingua_valida), email: str = Depends(studente)):

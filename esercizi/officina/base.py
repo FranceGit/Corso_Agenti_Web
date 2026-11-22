@@ -22,13 +22,14 @@ FORMATO_PACCHETTO = "consegna-officina/1"
 MASSIMO_CARATTERI_FILE = 50000
 MASSIMO_CARATTERI_MATERIALE = 14000
 
-# Il CRM «pronto» dell'Officina: gli stessi 5 contatti in ogni esercizio (nomi inventati, dominio .local).
+# Il CRM «pronto» dell'Officina: gli stessi 5 contatti in ogni esercizio (nomi inventati,
+# domini .local e .example; Pietro Gatti e Noemi Galbiati come nel repo adottato di O2, decisione di France del 22/11/2026).
 CONTATTI = [
     ("Sara", "Conti", "sara.conti@visione-tech.local", "VP Engineering", "Visione Tech", "software", 350),
     ("Marco", "Ruggeri", "m.ruggeri@salute-piu.local", "CTO", "Salute Piu", "sanita", 900),
     ("Elena", "Vitale", "elena.v@bottega-online.local", "Direttrice marketing", "Bottega Online", "ecommerce", 120),
-    ("Gianni", "Kumar", "g.kumar@finanza-agile.local", "CEO", "Finanza Agile", "finanza", 40),
-    ("Lisa", "Andreoli", "lisa.a@manifattura-globale.local", "Responsabile acquisti", "Manifattura Globale", "industria", 2400),
+    ("Pietro", "Gatti", "pietro.gatti@fintora.example", "CEO", "Fintora Capital", "finanza", 40),
+    ("Noemi", "Galbiati", "n.galbiati@ferrobrio.example", "Direttrice operativa", "Ferrobrio Manufacturing", "industria", 2400),
 ]
 
 

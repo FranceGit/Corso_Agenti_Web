@@ -1,4 +1,4 @@
-"""Esercizio 13 — Officina O7 «Versionare e rilasciare»: ricetta con impronta, workflow-cancello, canarino.
+"""Esercizio 13 — Officina O7 «Rilasciare senza regressioni»: ricetta con impronta, workflow-cancello, canarino.
 
 Partenza: ricetta con alias mobile («latest»), temperatura 0.7, versione ferma a 1.3.0, impronta vecchia e una chiave;
 workflow che parte solo sui .py, valutazione con continue-on-error, rilascio che non aspetta la valutazione,
@@ -58,7 +58,7 @@ def esito_cancello(dati: dict, comando: str) -> Esito:
                               "The gate does not close: " + "; ".join(problemi_en) + "."))
 
 
-TITOLO = testo('Officina O7 · Versionare e rilasciare', 'Workshop O7 · Versioning and releasing')
+TITOLO = testo('Officina O7 · Rilasciare senza regressioni', 'Workshop O7 · Releasing without regressions')
 SOTTOTITOLO = testo("La nuova versione dell'agente che risponde ai lead è pronta, ma la ricetta usa un alias mobile, il workflow non blocca nulla e il canarino parte dal 50% senza criteri di arresto. Metti in sicurezza il rilascio.", 'The new version of the agent that replies to leads is ready, but the recipe uses a moving alias, the workflow blocks nothing and the canary starts at 50% with no stop criteria. Make the release safe.')
 CONSEGNA = [
     testo('Leggi il LEGGIMI, la differenza fra le istruzioni 1.3.0 e quelle nuove e il riassunto di GitHub Actions (piano gratuito e rami protetti).', 'Read the LEGGIMI, the difference between the 1.3.0 instructions and the new ones and the GitHub Actions summary (free plan and protected branches).'),

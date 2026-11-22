@@ -74,6 +74,9 @@ class Debriefing(Base):
     elementi: list[str]  # id delle domande da rivedere
     indice: int = 0
     recuperato: int = 0
+    # domanda alternativa presentata per ogni voce (id d'origine -> id presentato): due voci dello stesso concetto
+    # non ricevono la stessa alternativa. Default vuoto: gli stati salvati prima restano leggibili.
+    alternative: dict[str, str] = Field(default_factory=dict)
 
 
 class Record(Base):

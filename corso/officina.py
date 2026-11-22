@@ -21,14 +21,62 @@ from .lingua import risolvi
 from .motore import Motore
 
 POLITICHE = ("libero", "dopo_livello1")
+# Sezioni della config che officina.override_config puo' sostituire per il solo Livello 2 (AUDIT §3.9).
+SEZIONI_OVERRIDE = ("percorso", "aiuti", "ripasso")
+
+
+PREFISSO_DOCUMENTAZIONE = "_why"  # chiavi di documentazione: ammesse nell'override, mai applicate
+
+
+def _stesso_tipo(base, nuovo) -> bool:
+    """bool solo con bool; int solo con int (un decimale dove serve un intero e' un errore); dove la base e'
+    float va bene anche un int; il resto deve avere lo stesso tipo."""
+    if isinstance(base, bool) or isinstance(nuovo, bool):
+        return isinstance(base, bool) and isinstance(nuovo, bool)
+    if isinstance(base, float):
+        return isinstance(nuovo, (int, float))
+    return type(base) is type(nuovo)
+
+
+def _applica_override(base: dict, override: dict, percorso: str) -> None:
+    """Sostituisce in `base` le chiavi di `override` (i dizionari si fondono chiave per chiave, il resto si sostituisce).
+
+    Una chiave assente nella config base o con un tipo diverso e' un errore che la nomina.
+    """
+    for chiave, valore in override.items():
+        if chiave.startswith(PREFISSO_DOCUMENTAZIONE):
+            continue
+        dove = f"{percorso}.{chiave}"
+        if chiave not in base:
+            raise ErroreConfigurazione(f"officina.override_config: la chiave '{dove}' non esiste nella config base")
+        if not _stesso_tipo(base[chiave], valore):
+            raise ErroreConfigurazione(
+                f"officina.override_config: la chiave '{dove}' deve essere di tipo {type(base[chiave]).__name__}, "
+                f"trovato {type(valore).__name__}")
+        if isinstance(valore, dict):
+            _applica_override(base[chiave], valore, dove)
+        else:
+            base[chiave] = copy.deepcopy(valore)
 
 
 def config_officina(cfg: Config) -> Config:
-    """Config del livello 2: identica a quella del portale, con corso, knowledge graph e lezioni dell'Officina."""
+    """Config del livello 2: quella del portale con corso, knowledge graph e lezioni dell'Officina, piu' le
+    sostituzioni di officina.override_config (solo sezioni SEZIONI_OVERRIDE)."""
     dati = copy.deepcopy(cfg._dati)
     for chiave, sorgente in (("corso", "file_corso"), ("knowledge_graph", "file_knowledge_graph"),
                              ("cartella_lezioni", "cartella_lezioni")):
         dati["percorsi_file"][chiave] = cfg.prendi("officina", sorgente, tipo=str)
+    override = cfg.prendi("officina", "override_config", tipo=dict)
+    for sezione, valori in override.items():
+        if sezione.startswith(PREFISSO_DOCUMENTAZIONE):
+            continue
+        if sezione not in SEZIONI_OVERRIDE:
+            raise ErroreConfigurazione(
+                f"officina.override_config: sezione '{sezione}' non ammessa (ammesse {list(SEZIONI_OVERRIDE)})")
+        if not isinstance(valori, dict):
+            raise ErroreConfigurazione(f"officina.override_config.{sezione} deve essere un oggetto")
+        cfg.prendi(sezione, tipo=dict)  # la sezione deve esistere nella config base
+        _applica_override(dati[sezione], valori, sezione)
     return Config(dati, f"{cfg.origine} [officina]")
 
 

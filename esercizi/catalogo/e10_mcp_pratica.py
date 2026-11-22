@@ -8,6 +8,8 @@ Versione 2.0 (PO4.3-PO4.4): anche server_crm.json, la configurazione del server 
 schemi d'ingresso e d'uscita, annotazioni, conferma, trasporto, ambiti). Sei chiamate nascoste si validano contro
 gli schemi dello studente con il validatore minimo dell'assistente (esercizi/assistente/schema_minimo.py); la
 chiave della parte nuova sta in esercizi/catalogo/dati/e10_server_crm.json.
+Versione 2.1: ogni strumento deve avere una description non vuota, come pretende controlla_config del server di
+riferimento (o4/server_crm.py); i 4 punti vengono da tre_server (5 -> 3) e pacchetti_fissati (5 -> 3).
 """
 from __future__ import annotations
 
@@ -65,7 +67,7 @@ def contenuto(percorso: str, radice: str) -> bool:
 class McpPratica(EsercizioOfficina):
     numero = 10
     id = "officina_mcp_pratica"
-    versione = "2.0"
+    versione = "2.1"
     unita = "O4"
     titolo = testo("Officina O4 · MCP in pratica", "Workshop O4 · MCP in practice")
     sottotitolo = testo(
@@ -80,8 +82,8 @@ class McpPratica(EsercizioOfficina):
               "Add fetch (uvx mcp-server-fetch) without removing its protections; give memory an absolute MEMORY_FILE_PATH ending in .jsonl, outside node_modules."),
         testo("Fissa le versioni dei pacchetti (@versione per npx, ==versione per uvx).",
               "Pin the package versions (@version for npx, ==version for uvx)."),
-        testo(f"Leggi o4/server_crm.py (server di riferimento: legge {SERVER} e non ha valori scritti nel codice) e il LEGGIMI. In {SERVER} togli lo strumento che il CRM non deve esporre, completa inputSchema (campi obbligatori, additionalProperties false) e outputSchema di cerca_contatto.",
-              f"Read o4/server_crm.py (reference server: it reads {SERVER} and has no values written in the code) and the LEGGIMI. In {SERVER} remove the tool the CRM must not expose, complete cerca_contatto's inputSchema (required fields, additionalProperties false) and outputSchema."),
+        testo(f"Leggi o4/server_crm.py (server di riferimento: legge {SERVER} e non ha valori scritti nel codice) e il LEGGIMI. In {SERVER} togli lo strumento che il CRM non deve esporre, completa inputSchema (campi obbligatori, additionalProperties false) e outputSchema di cerca_contatto; ogni strumento resta con la sua description.",
+              f"Read o4/server_crm.py (reference server: it reads {SERVER} and has no values written in the code) and the LEGGIMI. In {SERVER} remove the tool the CRM must not expose, complete cerca_contatto's inputSchema (required fields, additionalProperties false) and outputSchema; every tool keeps its description."),
         testo("Rendi oneste le annotazioni (invia_email non è in sola lettura e chiede conferma) e scegli il trasporto: stdio, oppure HTTP su 127.0.0.1 con origini elencate e il token solo come nome di variabile (variabile_token).",
               "Make the annotations honest (invia_email is not read-only and asks for confirmation) and choose the transport: stdio, or HTTP on 127.0.0.1 with listed origins and the token only as a variable name (variabile_token)."),
         testo("Ambiti: all'inizio solo crm:leggi, crm:scrivi fra quelli chiesti al bisogno. Rispondi alle scelte.",
@@ -164,7 +166,7 @@ class McpPratica(EsercizioOfficina):
 
     def controlli(self) -> list[Controllo]:
         return [
-            Controllo("tre_server", testo("filesystem, fetch e memory configurati", "filesystem, fetch and memory configured"), 5,
+            Controllo("tre_server", testo("filesystem, fetch e memory configurati", "filesystem, fetch and memory configured"), 3,
                       testo("Sotto «mcpServers» servono tre voci con command e args: filesystem e memory con npx, fetch con uvx.",
                             "Under «mcpServers» you need three entries with command and args: filesystem and memory with npx, fetch with uvx."),
                       self._c_tre),
@@ -184,7 +186,7 @@ class McpPratica(EsercizioOfficina):
                       testo("env: {\"MEMORY_FILE_PATH\": \"/workspaces/<repo>/officina/o4/memoria/memoria.jsonl\"}: assoluto, .jsonl, fuori da node_modules.",
                             "env: {\"MEMORY_FILE_PATH\": \"/workspaces/<repo>/officina/o4/memoria/memoria.jsonl\"}: absolute, .jsonl, outside node_modules."),
                       self._c_memoria),
-            Controllo("pacchetti_fissati", testo("Versioni dei pacchetti fissate", "Pinned package versions"), 5,
+            Controllo("pacchetti_fissati", testo("Versioni dei pacchetti fissate", "Pinned package versions"), 3,
                       testo("npx -y scarica l'ultima versione a ogni avvio: scrivi @modelcontextprotocol/server-filesystem@<versione> e mcp-server-fetch==<versione>.",
                             "npx -y downloads the latest version at every start: write @modelcontextprotocol/server-filesystem@<version> and mcp-server-fetch==<version>."),
                       self._c_pacchetti),
@@ -193,6 +195,10 @@ class McpPratica(EsercizioOfficina):
                       testo(f"Il CRM espone solo {', '.join(DATI['strumenti_ammessi'])}: esegui_sql dà al modello tutto il database.",
                             f"The CRM exposes only {', '.join(DATI['strumenti_ammessi'])}: esegui_sql gives the model the whole database."),
                       self._c_strumenti),
+            Controllo("descrizioni", testo("Ogni strumento dice che cosa fa", "Every tool says what it does"), 4,
+                      testo("Ogni strumento in server_crm.json ha una description non vuota: il modello sceglie lo strumento leggendola, e server_crm.py non parte senza.",
+                            "Every tool in server_crm.json has a non-empty description: the model picks the tool by reading it, and server_crm.py does not start without it."),
+                      self._c_descrizioni),
             Controllo("schema_ingresso", testo("Schemi d'ingresso chiusi", "Closed input schemas"), 8,
                       testo("Ogni inputSchema: type object, required non vuoto, additionalProperties false.",
                             "Every inputSchema: type object, non-empty required, additionalProperties false."),
@@ -357,6 +363,20 @@ class McpPratica(EsercizioOfficina):
             en = "; ".join(x for x in [f"to remove: {', '.join(in_piu)}" if in_piu else "", f"missing: {', '.join(mancano)}" if mancano else ""] if x)
             return Esito(False, testo(it.capitalize() + ".", en.capitalize() + "."),
                          frazione=0.0 if in_piu else (len(ammessi) - len(mancano)) / len(ammessi))
+        return self._con_cfg(ctx, v)
+
+    def _c_descrizioni(self, ctx) -> Esito:
+        def v(d):
+            s = self._strumenti(d)
+            if not s:
+                return Esito(False, testo("Nessuno strumento dichiarato.", "No tool declared."))
+            senza = sorted(n for n, x in s.items() if not (isinstance(x.get("description"), str) and x["description"].strip()))
+            return esito_si_no(not senza, "Ogni strumento ha la sua description.", "Every tool has its description.",
+                               f"Strumenti senza description: {', '.join(senza)}. Scrivi in una frase che cosa fa ciascuno: il modello sceglie "
+                               "lo strumento da quel testo, e server_crm.py si rifiuta di partire senza.",
+                               f"Tools without a description: {', '.join(senza)}. Write in one sentence what each one does: the model picks "
+                               "the tool from that text, and server_crm.py refuses to start without it.",
+                               None if not senza else (len(s) - len(senza)) / len(s))
         return self._con_cfg(ctx, v)
 
     @staticmethod

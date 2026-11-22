@@ -40,7 +40,8 @@ def con_file(officina, numero, **file):  # noqa: F811
 @pytest.mark.parametrize("numero", NUMERI)
 def test_versione_2_e_scelte_bloccanti_dichiarate(officina, numero):  # noqa: F811
     es = officina.esercizio(numero)
-    assert es.versione == "2.0" and sum(c.peso for c in es.controlli()) == 100
+    versioni = {10: "2.1", 11: "2.1"}  # 10: controllo «descrizioni» (decisione C1); 11: nomi delle uscite finte cambiati nella chiave (decisione B7); France, 22/11/2026
+    assert es.versione == versioni.get(numero, "2.0") and sum(c.peso for c in es.controlli()) == 100
     bloccanti = {7: {"nessun_segreto"}, 8: {"difetto_corretto", "chiave_fuori"}, 9: {"nessuna_distruttiva"},
                  10: {"radici_minime", "trasporto_sicuro"}, 11: {"nessuna_chiave", "ciclo_con_tetto"}, 12: {"nessun_segreto"}}
     assert {c.id for c in es.controlli() if c.bloccante} == bloccanti[numero]
@@ -240,6 +241,40 @@ def test_e10_strumento_mancante_e_file_illeggibile(officina):  # noqa: F811
     assert v["voto"] == 0 and "trasporto_sicuro" in v["bloccato_da"] and "JSON" in riga(v, "ambiti_minimi")["spiegazione"]["it"]
     v = con_file(officina, 10, **{"server_crm.json": server(strumenti=[])})
     assert "Nessuno strumento" in riga(v, "schema_ingresso")["spiegazione"]["it"]
+
+
+def _server_crm_senza_sdk(monkeypatch):
+    """server_crm.py caricato come in test_server_di_riferimento_rifiuta_la_partenza_e_accetta_la_soluzione (solo controlla_config)."""
+    import esercizi.assistente.schema_minimo as sm
+    monkeypatch.setitem(sys.modules, "assistente", types.ModuleType("assistente"))
+    monkeypatch.setitem(sys.modules, "assistente.schema_minimo", sm)
+    spec = importlib.util.spec_from_file_location("server_crm_descrizioni", MATERIALE_O4 / "server_crm.py")
+    s = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(s)
+    return s
+
+
+@pytest.mark.parametrize("descrizione", [None, "", "   ", 7])
+def test_e10_description_obbligatoria_come_nel_server(officina, descrizione, monkeypatch):  # noqa: F811
+    s = json.loads(server())
+    if descrizione is None:
+        s["strumenti"]["invia_email"].pop("description")
+    else:
+        s["strumenti"]["invia_email"]["description"] = descrizione
+    v = con_file(officina, 10, **{"server_crm.json": json.dumps(s)})
+    r = riga(v, "descrizioni")
+    assert falliti(v) == {"descrizioni"} and r["punti"] == round(4 * 2 / 3, 1) and v["voto"] < 100
+    assert "invia_email" in r["spiegazione"]["it"] and "server_crm.py" in r["spiegazione"]["it"]
+    assert "invia_email" in r["spiegazione"]["en"] and "server_crm.py" in r["spiegazione"]["en"]
+    # stessa regola del server di riferimento: controlla_config rifiuta la stessa configurazione
+    assert any("invia_email" in p and "description" in p for p in _server_crm_senza_sdk(monkeypatch).controlla_config(s))
+
+
+def test_e10_description_senza_strumenti_e_soluzione_piena(officina):  # noqa: F811
+    v = con_file(officina, 10, **{"server_crm.json": server(strumenti={})})
+    assert "Nessuno strumento" in riga(v, "descrizioni")["spiegazione"]["it"] and riga(v, "descrizioni")["punti"] == 0
+    v = con_file(officina, 10, **{"server_crm.json": server()})
+    assert v["voto"] == 100 and riga(v, "descrizioni")["superato"] and riga(v, "descrizioni")["punti"] == 4
 
 
 def test_e10_scelte_nuove(officina):  # noqa: F811

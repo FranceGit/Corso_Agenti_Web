@@ -1,4 +1,4 @@
-"""Esercizio 11 — Officina O5 «L'assistente libero»: configurare l'assistente a tre backend senza chiavi nel repo.
+"""Esercizio 11 — Officina O5 «L'assistente su modelli gratuiti»: configurare l'assistente a tre backend senza chiavi nel repo.
 
 Versione 2.0 (PO5.1-PO5.4). Lo studente sistema:
   - assistente.json (partenza: backend groq nel file, una chiave scritta, un modello fuori dal piano gratuito,
@@ -36,9 +36,9 @@ def _o(id_: str, it: str, en: str) -> dict:
 class AssistenteLibero(EsercizioOfficina):
     numero = 11
     id = "officina_assistente_libero"
-    versione = "2.0"
+    versione = "2.1"  # 2.1: nomi delle uscite finte (chiave del correttore) inventati come nel repo adottato, 22/11/2026
     unita = "O5"
-    titolo = testo("Officina O5 · L'assistente libero", "Workshop O5 · The free assistant")
+    titolo = testo("Officina O5 · L'assistente su modelli gratuiti", "Workshop O5 · The assistant on free models")
     sottotitolo = testo(
         "Un assistente, tre motori: finto per i test, Ollama sul tuo PC, Groq gratis in rete. La configurazione di partenza però porta una chiave nel repo.",
         "One assistant, three engines: fake for tests, Ollama on your PC, Groq free over the network. The starting configuration, though, puts a key in the repo.")

@@ -92,7 +92,12 @@ def genera_anelli(catalogo: Catalogo, seme: str) -> list[Anello]:
     return anelli
 
 
-def genera_strisce(catalogo: Catalogo, pid: str, seme: str, tentativo: int) -> Strisce:
+def genera_strisce(catalogo: Catalogo, pid: str, seme: str, tentativo: int,
+                   viste: list[str] | tuple[str, ...] = ()) -> Strisce:
+    """Strisce di un tentativo. `viste` = domande del tentativo precedente da mettere in coda al bacino
+    (config percorso.nuovo_tentativo_preferisce_non_viste, deciso dal motore): per ogni concetto si estrae fra
+    le non viste se bastano per il minimo, altrimenti si prendono tutte le non viste e si completa il minimo
+    fra le viste. Con `viste` vuoto il risultato e' identico a quello storico (stesse estrazioni dal seme)."""
     cfg = catalogo.cfg
     minimo = cfg.prendi("percorso", "strisce_per_concetto", "minimo", tipo=int)
     massimo = cfg.prendi("percorso", "strisce_per_concetto", "massimo", tipo=int)
@@ -107,8 +112,13 @@ def genera_strisce(catalogo: Catalogo, pid: str, seme: str, tentativo: int) -> S
         if len(bacino) < minimo:
             carenze.append(Carenza(concetto=concetto, disponibili=len(bacino), minimo=minimo))
             continue
-        quante = rng.randint(minimo, min(massimo, len(bacino)))
-        scelte.extend(rng.sample(bacino, quante))
+        non_viste = [d for d in bacino if d not in viste]
+        if len(non_viste) >= minimo:
+            quante = rng.randint(minimo, min(massimo, len(non_viste)))
+            scelte.extend(rng.sample(non_viste, quante))
+        else:
+            gia_viste = [d for d in bacino if d in viste]
+            scelte.extend(non_viste + rng.sample(gia_viste, minimo - len(non_viste)))
     if carenze:
         return Strisce(domande=[], carenze=carenze)
     rng.shuffle(scelte)

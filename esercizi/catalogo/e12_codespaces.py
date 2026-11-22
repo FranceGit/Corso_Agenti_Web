@@ -1,4 +1,4 @@
-"""Esercizio 12 — Officina O6 «In cloud gratis»: un devcontainer.json che rispetta il piano gratuito di Codespaces.
+"""Esercizio 12 — Officina O6 «Il laboratorio in cloud»: un devcontainer.json che rispetta il piano gratuito di Codespaces.
 
 Partenza: immagine «latest», hostRequirements con un MINIMO di 8 core (sotto non si crea: le 120 ore-core gratuite
 durano 15 ore), una chiave scritta in
@@ -43,7 +43,7 @@ class Codespaces(EsercizioOfficina):
     id = "officina_codespaces"
     versione = "2.0"
     unita = "O6"
-    titolo = testo("Officina O6 · In cloud gratis", "Workshop O6 · In the cloud for free")
+    titolo = testo("Officina O6 · Il laboratorio in cloud", "Workshop O6 · The lab in the cloud")
     sottotitolo = testo(
         "Il laboratorio in un file: chi apre il repo in Codespaces trova Python, Docker e i requisiti pronti. Ma un minimo di 8 core e una chiave nel file bruciano il piano gratuito e la sicurezza.",
         "The lab in one file: whoever opens the repo in Codespaces finds Python, Docker and the requirements ready. But an 8-core minimum and a key in the file burn the free plan and security.")

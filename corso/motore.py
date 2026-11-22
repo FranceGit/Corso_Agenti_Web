@@ -6,6 +6,7 @@ solo per posizione (1..n) e l'ordine mescolato resta sul server.
 """
 from __future__ import annotations
 
+import random
 from datetime import datetime
 from typing import Callable
 
@@ -23,6 +24,9 @@ from .stato import (
 )
 
 REGOLE_RIEPILOGO_BETA = ("solo_superato", "sempre", "mai")
+# Valori ammessi (schema, non valori di funzionamento: quelli stanno in config, motivati nei _why)
+POLITICHE_DOMANDA_RIPASSO = ("stessa_domanda", "stesso_concetto_altra_domanda")
+RISCONTRI_DOPO_ERRORE = ("opzione_e_perche", "solo_perche")
 
 
 class Motore:
@@ -31,6 +35,16 @@ class Motore:
         self.cfg = catalogo.cfg
         self.archivio = archivio
         self.adesso = orologio
+        # parametri anti-memorizzazione controllati alla costruzione (= all'avvio del server)
+        self.politica_ripasso = self._ammesso(("ripasso", "politica_domanda"), POLITICHE_DOMANDA_RIPASSO)
+        self.riscontro = self._ammesso(("domande", "riscontro_dopo_errore"), RISCONTRI_DOPO_ERRORE)
+        self.preferisci_non_viste = self.cfg.prendi("percorso", "nuovo_tentativo_preferisce_non_viste", tipo=bool)
+
+    def _ammesso(self, chiavi: tuple[str, ...], ammessi: tuple[str, ...]) -> str:
+        valore = self.cfg.prendi(*chiavi, tipo=str)
+        if valore not in ammessi:
+            raise ErroreConfigurazione(f"{'.'.join(chiavi)} '{valore}' non prevista: valori ammessi {list(ammessi)}")
+        return valore
 
     # ------------------------------------------------------------ stato
 
@@ -53,7 +67,15 @@ class Motore:
         return genera_anelli(self.cat, self._seme_giro(st))
 
     def _strisce(self, st: StatoStudente, pid: str, tentativo: int) -> Strisce:
-        return genera_strisce(self.cat, pid, self._seme_giro(st), tentativo)
+        """Strisce del tentativo; con percorso.nuovo_tentativo_preferisce_non_viste le domande del tentativo
+        precedente (lette prima che lo stato dello spicchio venga sovrascritto) vanno in coda al bacino."""
+        return genera_strisce(self.cat, pid, self._seme_giro(st), tentativo, self._viste_precedenti(st, pid, tentativo))
+
+    def _viste_precedenti(self, st: StatoStudente, pid: str, tentativo: int) -> list[str]:
+        sp = st.spicchi.get(pid)
+        if self.preferisci_non_viste and sp is not None and sp.tentativo == tentativo - 1:
+            return sp.strisce
+        return []
 
     def _erogabili(self, st: StatoStudente) -> dict[str, Strisce]:
         """Per ogni pillola, le strisce del prossimo tentativo (dicono anche se lo spicchio e' erogabile)."""
@@ -269,6 +291,8 @@ class Motore:
             "scelta": self._vista_opzione(scelta, lingua),
             "perche": risolvi(liv.perche, lingua),
         })
+        if not r.corretta and self.riscontro == "solo_perche":
+            del vista["posizione_corretta"]  # come nell'esito: dopo un errore l'opzione giusta non si rivela
         return vista
 
     def _riepilogo_disponibile(self, sp: StatoSpicchio | None) -> bool:
@@ -306,14 +330,17 @@ class Motore:
                 liv = self._livello(d, livello)
                 data = next((r for r in reversed(risposte) if r.domanda == did and r.livello == livello), None)
                 scelta = next(o for o in liv.opzioni if o.id == data.scelta) if data else None
-                livelli.append({
+                voce_livello = {
                     "livello": livello,
                     "testo": risolvi(liv.domanda, lingua),
                     "risposta_data": self._vista_opzione(scelta, lingua) if scelta else None,
                     "corretta": data.corretta if data else None,
                     "risposta_giusta": risolvi(liv.corretta().testo, lingua),
                     "perche": risolvi(liv.perche, lingua),
-                })
+                }
+                if self.riscontro == "solo_perche" and not (data and data.corretta):
+                    del voce_livello["risposta_giusta"]  # sbagliata o non risposta: la domanda puo' tornare
+                livelli.append(voce_livello)
             voci.append({"numero": n, "domanda": did, "livelli": livelli, "glossario": self._glossario(d, lingua)})
         return {
             "pillola": pid,
@@ -434,6 +461,9 @@ class Motore:
             "perche": risolvi(liv.perche, lingua),
             "danno": 0,
         }
+        if not scelta.corretta and self.riscontro == "solo_perche":
+            # la domanda puo' tornare: dopo un errore l'opzione giusta non si rivela (ne' testo ne' posizione)
+            del esito["risposta_corretta"], esito["posizione_corretta"]
         if ic.contesto == "spicchio" and ic.pillola in st.spicchi:
             # memoria della risposta per "Domanda precedente" e per il riepilogo (sola lettura, salute esclusa)
             st.spicchi[ic.pillola].risposte.append(RispostaData(
@@ -617,21 +647,65 @@ class Motore:
         if deb.indice >= len(deb.elementi):
             raise ErroreFlusso("debriefing_finito", "elementi del debriefing esauriti: va concluso")
         ic = st.in_corso
+        voce = self._voce_ripasso(st)
+        candidate = self._candidate_ripasso(st, voce)
         if ic is not None and ic.contesto == "ripasso":
             vista = self._vista_domanda(self.cat.domanda(ic.domanda), ic.livello, ic.ordine, lingua)
         else:
-            vista = self._presenta(st, "ripasso", self.cat.domanda(deb.elementi[deb.indice]), 1, lingua)
+            presentata = self._domanda_di_ripasso(st, voce, candidate)
+            if presentata != voce.domanda:
+                deb.alternative[voce.domanda] = presentata
+            vista = self._presenta(st, "ripasso", self.cat.domanda(presentata), 1, lingua)
             self.archivio.salva(st)
         vista["progresso"] = {"striscia": deb.indice + 1, "totale": len(deb.elementi)}
+        # vero = la politica chiedeva un'altra domanda ma sul concetto non ce n'e': ripiego dichiarato, mai taciuto.
+        # Si calcola dall'assenza di candidate (non dall'uguaglianza con la domanda presentata: un ripasso salvato
+        # prima della politica nuova mostra la domanda d'origine pur avendo alternative).
+        vista["stessa_domanda"] = self.politica_ripasso == "stesso_concetto_altra_domanda" and not candidate
         return vista
+
+    def _voce_ripasso(self, st: StatoStudente) -> DaRivedere:
+        """La voce da rivedere dell'elemento corrente del debriefing (identificata dalla sua domanda d'origine)."""
+        did = st.debriefing.elementi[st.debriefing.indice]
+        voce = next((x for x in st.da_rivedere if x.domanda == did), None)
+        if voce is None:
+            raise ErroreDati(f"domanda {did} in ripasso ma assente dalle cose da rivedere")
+        return voce
+
+    def _candidate_ripasso(self, st: StatoStudente, voce: DaRivedere) -> list[str]:
+        """Alternative ammesse per una voce (politica 'stesso_concetto_altra_domanda'): domande erogabili dello
+        stesso concetto e della stessa pillola, diverse da quella della voce, ESCLUSE quelle che lo studente deve
+        ancora affrontare nello spicchio in corso di quella pillola (convalescenza a meta' spicchio) e quelle gia'
+        presentate come alternativa ad altre voci di questo debriefing."""
+        if self.politica_ripasso == "stessa_domanda":
+            return []
+        sp = st.spicchi.get(voce.pillola)
+        da_fare = set(sp.strisce[sp.indice:]) if sp is not None and sp.stato == "in_corso" else set()
+        deb = st.debriefing
+        gia_date = {alt for origine, alt in deb.alternative.items() if origine != voce.domanda} if deb else set()
+        return sorted(d.id for d in self.cat.domande_erogabili(voce.pillola)
+                      if d.concetto_principale == voce.concetto and d.id != voce.domanda
+                      and d.id not in da_fare and d.id not in gia_date)
+
+    def _domanda_di_ripasso(self, st: StatoStudente, voce: DaRivedere, candidate: list[str]) -> str:
+        """Domanda da presentare per una voce: una delle candidate scelta dal seme, preferendo prima quelle fuori
+        dal tentativo corrente dello spicchio, poi quelle che non sono gia' altre voci da rivedere; senza candidate,
+        la domanda della voce."""
+        if not candidate:
+            return voce.domanda
+        sp = st.spicchi.get(voce.pillola)
+        tentativo = set(sp.strisce) if sp is not None else set()
+        altre_voci = {x.domanda for x in st.da_rivedere if x is not voce}
+        rango = {d: (d in tentativo, d in altre_voci) for d in candidate}
+        migliori = [d for d in candidate if rango[d] == min(rango.values())]
+        rng = random.Random(f"{st.seme}:ripasso:{voce.domanda}:{voce.gradino}")
+        return rng.choice(migliori)
 
     def _chiudi_ripasso(self, st: StatoStudente, d: Domanda, pulito: bool) -> dict:
         deb = st.debriefing
         if deb is None:
             raise ErroreDati("risposta di ripasso senza debriefing attivo")
-        voce = next((x for x in st.da_rivedere if x.domanda == d.id), None)
-        if voce is None:
-            raise ErroreDati(f"domanda {d.id} in ripasso ma assente dalle cose da rivedere")
+        voce = self._voce_ripasso(st)  # l'esito di una domanda alternativa aggiorna la voce d'origine
         nuovo = gradino_dopo_ripasso(voce.gradino, pulito, self.cfg)
         if nuovo is None:
             st.da_rivedere.remove(voce)

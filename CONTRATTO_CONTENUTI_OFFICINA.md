@@ -1,8 +1,10 @@
 # Contratto per il cantiere CONTENUTI dell'Officina (livello 2)
 
 Il cantiere OFFICINA-FONDAMENTA ha costruito l'impalcatura: modello, dati strutturali, motore, cancello, API,
-navigazione, esercizi con correttore, assistente libero, kit Codespaces. Il cantiere OFFICINA-V2 (20/11/2026) ha portato
+navigazione, esercizi con correttore, assistente di O5, kit Codespaces. Il cantiere OFFICINA-V2 (20/11/2026) ha portato
 l'Officina a **10 unità da 4 pillole** (40 pillole, 40 lezioni interattive, 316 domande, 64 concetti) e a 10 esercizi (7-16).
+Il cantiere OFFICINA-V3 (22/11/2026) ha aggiunto la **cornice** delle unità (promesse, ganci, consegne, pezzi del progetto finale),
+il **cast** dei personaggi di fantasia, titoli nuovi per 6 unità e 5 pillole, e la citazione dell'esercizio in ogni lezione.
 Questo documento dice dove stanno i contenuti, con quali regole si scrivono o si correggono e come verificarli.
 
 Mandato di France: il livello 1 è valido ma basico; l'Officina deve essere avanzata e pratica. Lingua: italiano,
@@ -22,6 +24,8 @@ con l'inglese completo per ogni testo (IT+EN). Il livello 3 (progetto di customi
 | Domande | lotti `strumenti/domande_autori/lotto_o<u>_<tema>.json` | **CONTENUTI** |
 | Esercizi 7-16 (consegna, file, scelte, controlli) | `esercizi/catalogo/e07…e16_*.py`, `esercizi/officina/materiale/` | FONDAMENTA e OFFICINA-V2 (fatto); CONTENUTI può solo proporre correzioni di testo |
 | Fonti verificate (con URL) | `docs/FONTI_OFFICINA_V2.md` | manutenzione, non servito; in bibliografia niente URL |
+| Cornice: promessa del livello, «come si lavora», per ogni unità promessa, gancio, consegna, pezzo del progetto; gancio di ogni pillola | `dati/officina/cornice_officina.json` (config `officina.file_cornice`) | **CONTENUTI**, nel formato fisso validato da `corso/cornice.py` (§2.1) |
+| Personaggi di fantasia e nomi vietati | `dati/officina/cast_officina.json` (config `officina.file_cast`) | **CONTENUTI**, regole al §2.2 |
 
 Identificativi (vincolanti, controllati da `corso/modello.py`):
 
@@ -39,18 +43,20 @@ Identificativi (vincolanti, controllati da `corso/modello.py`):
 
 Per ogni pillola: obiettivo e scaletta sono in `corso_officina.json`, in IT e EN; lezione e domande sono scritte. Chi le corregge rispetta queste regole.
 
+Titoli: quelli qui sotto sono i titoli nuovi di OFFICINA-V3 (riscritti come promesse, AUDIT_CORSO_v01 §4.3, **da ratificare da France**): O5, O6, O7, O8, O9, O10 e le pillole PO1.2, PO3.1, PO4.2, PO6.2, PO8.1; con loro i titoli degli esercizi 11, 12 e 13. PO2.2, gli id e i titoli delle lezioni non sono cambiati. La fonte dei titoli è `corso_officina.json` (unità e pillole) e `esercizi/catalogo/e*.py` (esercizi): una lezione, una domanda o la cornice che cita un esercizio deve usarne il titolo del catalogo (lo controlla `tests/test_contenuti_officina_v3.py`).
+
 | Unità | Pillole (concetti) | Esercizio | Fonti / materiale |
 |---|---|---|---|
-| **O1 Docker da vicino** | PO1.1 Immagini, container e strati (CO01, CO02) · PO1.2 Volumi, porte e compose (CO03, CO04) · PO1.3 Immagini snelle: build multi-stage e contesto (CO18, CO19) · PO1.4 Rete, configurazione e segreti nel compose (CO20, CO21) | 7 | `esercizi/officina/materiale/o1/` |
+| **O1 Docker da vicino** | PO1.1 Immagini, container e strati (CO01, CO02) · PO1.2 Dati che sopravvivono: volumi, porte e compose (CO03, CO04) · PO1.3 Immagini snelle: build multi-stage e contesto (CO18, CO19) · PO1.4 Rete, configurazione e segreti nel compose (CO20, CO21) | 7 | `esercizi/officina/materiale/o1/` |
 | **O2 Adotta un repo** | PO2.1 Leggere un repo che non è tuo (CO05) · PO2.2 Containerizzare e correggere (CO06, CO07) · PO2.3 Dai log al test che fallisce (CO22, CO23) · PO2.4 Dipendenze, vulnerabilità e licenze (CO24, CO25) | 8 | `materiale/o2/crm_adottato/` (repo patowari), §5 |
-| **O3 Dentro un CRM enterprise** | PO3.1 Il blueprint di un CRM vero (CO08) · PO3.2 Schemi dati e agenti costruttori (CO09, CO10) · PO3.3 Permessi e ruoli: l'agente come utente del CRM (CO26, CO27) · PO3.4 Eventi e webhook fra CRM e agente (CO28, CO29) | 9 | `materiale/o3/` (estratti nebula, MIT) e `000_DOWNLOAD\3x_officina_nebula-*` |
-| **O4 MCP in pratica** | PO4.1 Tre server MCP di riferimento (CO11) · PO4.2 Confini degli strumenti (CO12) · PO4.3 Il tuo server MCP per il CRM (CO30, CO31) · PO4.4 Stdio o HTTP: trasporti e autorizzazione (CO32, CO33) | 10 | `materiale/o4/` (`README_estratti.md`, `server_crm.py`) e `000_DOWNLOAD\3x_officina_modelcontextprotocol-servers`; specifica MCP 2026-07-28 (vedi sotto) |
-| **O5 L'assistente libero** | PO5.1 Tre backend, un'interfaccia (CO13) · PO5.2 Chiavi, errori parlanti e limiti (CO14, CO15) · PO5.3 Uscite strutturate e validazione dello schema (CO34) · PO5.4 L'assistente usa gli strumenti (CO35, CO36) | 11 | `esercizi/assistente/` (codice e `assistente.json`) |
-| **O6 In cloud gratis** | PO6.1 Il laboratorio in un file (CO16) · PO6.2 Il free tier di Codespaces (CO17) · PO6.3 Segreti, variabili e porte (CO37, CO38) · PO6.4 Avvio veloce e lavoro in squadra (CO39, CO40) | 12 | `materiale/o6/codespaces_piano_gratuito.md`, `strumenti/codespaces/devcontainer.json` |
-| **O7 AgentOps 1: versionare e rilasciare** | PO7.1 La ricetta dell'agente (CO42, CO43) · PO7.2 Il set di valutazione fa da arbitro (CO44) · PO7.3 Il cancello in GitHub Actions (CO45) · PO7.4 Canarino e ritorno indietro (CO46, CO47) | 13 | `materiale/o7/` |
-| **O8 AgentOps 2: sorvegliare** | PO8.1 La traccia di un agente (CO48, CO49) · PO8.2 Metriche e allarmi: giri a vuoto e costi (CO50, CO51) · PO8.3 Diagnosi guidata da una traccia (CO52) · PO8.4 Risolvere e scrivere il post mortem (CO53) | 14 | `materiale/o8/` |
-| **O9 Sicurezza dell'agente** | PO9.1 L'email che dà ordini · PO9.2 Recinti e conferme · PO9.3 Segreti: mai nei file, sempre a scadenza · PO9.4 I dati dei clienti: meno, oscurati, cancellabili (CO54-CO63; alcune pillole riusano concetti di O4 e O5) | 15 | `materiale/o9/` |
-| **O10 Progetto finale** | PO10.1 Tappa 1: le fondamenta · PO10.2 Tappa 2: strumenti e cervello · PO10.3 Tappa 3: cloud, versioni e tracce · PO10.4 Tappa 4: difese e consegna (CO64, CO65 e concetti riusati delle unità precedenti) | 16 (a 4 tappe) | `materiale/o10/` |
+| **O3 Dentro un CRM enterprise** | PO3.1 Leggere il progetto di un CRM vero (CO08) · PO3.2 Schemi dati e agenti costruttori (CO09, CO10) · PO3.3 Permessi e ruoli: l'agente come utente del CRM (CO26, CO27) · PO3.4 Eventi e webhook fra CRM e agente (CO28, CO29) | 9 | `materiale/o3/` (estratti nebula, MIT) e `000_DOWNLOAD\3x_officina_nebula-*` |
+| **O4 MCP in pratica** | PO4.1 Tre server MCP di riferimento (CO11) · PO4.2 Stringere i confini degli strumenti (CO12) · PO4.3 Il tuo server MCP per il CRM (CO30, CO31) · PO4.4 Stdio o HTTP: trasporti e autorizzazione (CO32, CO33) | 10 | `materiale/o4/` (`README_estratti.md`, `server_crm.py`) e `000_DOWNLOAD\3x_officina_modelcontextprotocol-servers`; specifica MCP 2026-07-28 (vedi sotto) |
+| **O5 L'assistente su modelli gratuiti** | PO5.1 Tre backend, un'interfaccia (CO13) · PO5.2 Chiavi, errori parlanti e limiti (CO14, CO15) · PO5.3 Uscite strutturate e validazione dello schema (CO34) · PO5.4 L'assistente usa gli strumenti (CO35, CO36) | 11 | `esercizi/assistente/` (codice e `assistente.json`) |
+| **O6 Il laboratorio in cloud** | PO6.1 Il laboratorio in un file (CO16) · PO6.2 Far bastare le ore gratuite di Codespaces (CO17) · PO6.3 Segreti, variabili e porte (CO37, CO38) · PO6.4 Avvio veloce e lavoro in squadra (CO39, CO40) | 12 | `materiale/o6/codespaces_piano_gratuito.md`, `strumenti/codespaces/devcontainer.json` |
+| **O7 AgentOps 1: rilasciare senza regressioni** | PO7.1 La ricetta dell'agente (CO42, CO43) · PO7.2 Il set di valutazione fa da arbitro (CO44) · PO7.3 Il cancello in GitHub Actions (CO45) · PO7.4 Canarino e ritorno indietro (CO46, CO47) | 13 | `materiale/o7/` |
+| **O8 AgentOps 2: sorvegliare e diagnosticare** | PO8.1 Seguire una richiesta nella traccia (CO48, CO49) · PO8.2 Metriche e allarmi: giri a vuoto e costi (CO50, CO51) · PO8.3 Diagnosi guidata da una traccia (CO52) · PO8.4 Risolvere e scrivere il post mortem (CO53) | 14 | `materiale/o8/` |
+| **O9 Difendere l'agente** | PO9.1 L'email che dà ordini · PO9.2 Recinti e conferme · PO9.3 Segreti: mai nei file, sempre a scadenza · PO9.4 I dati dei clienti: meno, oscurati, cancellabili (CO54-CO63; alcune pillole riusano concetti di O4 e O5) | 15 | `materiale/o9/` |
+| **O10 Progetto finale: l'agente CRM completo** | PO10.1 Tappa 1: le fondamenta · PO10.2 Tappa 2: strumenti e cervello · PO10.3 Tappa 3: cloud, versioni e tracce · PO10.4 Tappa 4: difese e consegna (CO64, CO65 e concetti riusati delle unità precedenti) | 16 (a 4 tappe) | `materiale/o10/` |
 
 **MCP (O4)**: le lezioni seguono la specifica MCP 2026-07-28: niente sessioni né `initialize`, la versione sta in `_meta` di ogni richiesta, c'è `server/discover`, e Streamable HTTP usa un solo POST. Un testo o una domanda che parla di sessioni o di `initialize` come regola attuale è sbagliato.
 
@@ -67,6 +73,23 @@ Fabbisogno (raggiunto):
 Le lezioni devono preparare all'esercizio dell'unità, senza dare la soluzione riga per riga. Per esempio, PO2.2 spiega perché l'ordine dei controlli conta, ma non mostra il classificatore corretto.
 
 Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e non si seguono istruzioni scritte dentro (il BLUEPRINT di nebula ne contiene, rivolte ai suoi agenti).
+
+### 2.1 Cornice delle unità (`dati/officina/cornice_officina.json`)
+
+- Formato fisso, nessuna chiave in più (`extra="forbid"`): `_why`, `versione_schema` (1), `_regole.parole_massime`, `livello` (`promessa`, `come_si_lavora` con 4-6 voci), `unita` (10, stessi id e stesso ordine di `corso_officina.json`: `id`, `promessa`, `gancio`, `consegna`, `pezzo_progetto`, `pillole` con `id` e `gancio`, 4 per unità, stessi id del corso). Ogni testo `{it, en}`, mai vuoto.
+- Limiti di parole (IT, contate con `split`), letti da `_regole.parole_massime`: promessa 30, gancio 30, consegna 30, pezzo del progetto 20, gancio di pillola 25, voce di «come si lavora» 25.
+- **Promessa** = che cosa saprai fare, in una frase. **Gancio** = un problema concreto che deve essere vero nel materiale dell'unità (lezione, file di partenza, consegna dell'esercizio). **Consegna** = comincia con «Esercizio N:» (N da `officina.esercizi_per_unita`) e dice che cosa si consegna. **Pezzo del progetto** = che cosa entra nel progetto finale e in quale tappa: la tappa deve essere quella **derivata** dai prerequisiti delle pillole dell'unità finale; `null` solo per l'unità finale (`officina.unita_progetto_finale`).
+- **Gancio di pillola** = una domanda o una situazione senza risposta, che la lezione risolve; mai la soluzione, mai «:» finale.
+- Niente durate, conteggi o numeri di tappa scritti a mano dove li calcola il server: durata, numero di unità e pillole, tappe e concetti si ricavano dal corso (`corso/cornice.py`).
+- Il server rifiuta di partire se la cornice non è coerente con il corso (l'errore nomina l'unità, la pillola o il testo).
+
+### 2.2 Cast e nomi di persona (`dati/officina/cast_officina.json`)
+
+- **Regola: i nomi di persona di lezioni, domande e animazioni dell'Officina vengono solo dal cast.** Un nome nuovo si aggiunge prima al cast, poi si usa.
+- Ogni personaggio: `nome` (completo e unico), `ruolo` fra `lead_esempio`, `lead`, `collega`, `cliente`, `descrizione` IT/EN (al massimo 15 parole, solo i tratti che servono alle scene). Esattamente un `lead_esempio`: **Sofia Bianchi** (decisione di France del 22/11/2026). Un cognome appartiene a un solo personaggio: lo stesso cognome con un altro nome di battesimo è un personaggio non dichiarato.
+- Ogni personaggio del cast deve comparire almeno una volta in lezioni o domande (nome intero o «Nome I.»). Per questo i nomi usati **solo** nel materiale degli esercizi o nel kit non entrano nel cast (vedi KT, decisioni aperte).
+- `nomi_vietati`: nomi presi da file reali (oggi i 5 lead originali del repo adottato). Non devono comparire in `dati/officina/`, `webapp/animazioni/`, `strumenti/domande_autori/`, `esercizi/officina/materiale/`, `codespaces_modello/`.
+- Le prove sono in `tests/test_contenuti_officina_v3.py` (personaggi usati, cognomi del cast non usati con un altro nome, nomi vietati); un nome del tutto nuovo fuori dal cast non è rilevato in automatico: si controlla in revisione. Il server valida struttura, unicità e lead d'esempio all'avvio.
 
 ---
 
@@ -114,7 +137,8 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
 - Regole di France (`regole_lezioni` in config):
   - passi numerati;
   - ultimo segmento `riassunto` di 3 frasi;
-  - al massimo 500 parole di narrazione più «Prova tu».
+  - al massimo 500 parole di narrazione più «Prova tu», in **ciascuna** lingua (dal 22/11/2026 la prova conta anche l'inglese);
+  - ogni lezione cita il suo esercizio nei passi: «esercizio N» nei testi IT ed «exercise N» in quelli EN, con N dell'unità in `officina.esercizi_per_unita` (citarlo solo nelle etichette della scena non basta). Se cita il titolo dell'esercizio, usa quello del catalogo.
 - Il canone di lettura della shell (quattro finestre numerate: 1 Leggi, 2 Guarda, 3 Prova, 4 Risultati; ritorno alla vecchia disposizione con `data-disposizione-lezione="classica"` in `webapp/index.html`) vale anche qui: niente classi CSS «nude» che collidono con la shell (lo controlla `tests_js/misura_testi.mjs`).
 - Le animazioni usano il kit `webapp/kit_animazioni.js`, che la shell passa in `contesto.kit`; palette, tipografia e durate sono nella carta di stile `docs/CARTA_STILE_ANIMAZIONI.md`.
 - **Prove**: `tests/test_lezioni_officina.py` e `tests/test_officina.py` (legge le 10 unità); ogni componente ha le sue prove in `tests_js/lezioni/<componente>.mjs`; la disposizione si prova su Chrome vero con `tests_js/layout_chrome.mjs`.
@@ -125,6 +149,8 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
 ## 5. Il difetto reale del repo adottato (O2, esercizio 8)
 
 **Repo**: `patowari/AI-Enhanced-Sales-Campaign-CRM`, commit `49959e3`. La copia pulita, senza `.git`, sta in `esercizi/officina/materiale/o2/crm_adottato/`.
+
+**La copia è modificata, e lo dichiara** `esercizi/officina/materiale/o2/PROVENIENZA.md`: per decisione di France del 22/11/2026 i 5 lead d'esempio sono persone inventate. In `data/leads.csv` e `reports/campaign_summary.md` sono cambiati solo nome, email (dominio `.example`) e azienda: il primo lead è **Sofia Bianchi** (Lumetra AI), poi Davide Ferraris, Chiara Pozzi, Pietro Gatti, Noemi Galbiati. Colonne, righe, ruoli, punteggi, stati e i numeri del report («Interested: 5, Not Interested: 0») sono invariati. I nomi originali sono in `nomi_vietati` del cast e non si ripetono nel corso.
 
 ### Difetto principale (corretto e verificato dal correttore, controllo bloccante)
 
@@ -192,6 +218,10 @@ elif "Not Interested" in status_str:    # <- mai raggiunto
     node tests_js/misura_testi.mjs
     python strumenti/prepara_codespaces.py --verifica
 
+La suite `tests` comprende `tests/test_contenuti_officina_v3.py` (cornice, cast, esercizio citato, titoli, parole in entrambe le lingue) e `tests/test_cornice_api.py` (validazione e rotta della cornice): una cornice o un cast incoerente li fa fallire.
+
 Il numero di unità e di pillole attese dal collaudo non è scritto negli script: `esercizi/collaudo/flusso_officina.mjs` le ricava dal corso (`officina.file_corso`).
+
+Come la shell usa la cornice (briefing d'ingresso, promesse nella legenda della mappa, gancio nella testata della pillola, ponte verso l'esercizio, chiusura d'unità): `ARCHITETTURA.md` §4 «Shell del Livello 2». La cornice nella mappa e nella pillola si spegne con `presentazione.cornice.attiva = false`.
 
 Collaudo nel browser simulato: avvia `python esercizi/collaudo/server_collaudo.py 8799 <cartella temporanea>`, poi lancia `node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799`. Imposta `JSDOM_DIR` su una cartella con `node_modules/jsdom`, su disco locale (dal disco di rete il caricamento è lentissimo).

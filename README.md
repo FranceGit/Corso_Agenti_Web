@@ -11,6 +11,7 @@ Documenti del progetto:
 | `MANUTENZIONE.md` | ricette passo-passo (domande, testi, lezioni, esercizi, repo studente, collaudo) e cosa non fare |
 | `CONTRATTO_CONTENUTI_OFFICINA.md` | regole vincolanti per scrivere lezioni e domande del livello 2 |
 | `PROGRESSI.md` | storia del lavoro, cantiere per cantiere, con esiti dei test e punti aperti |
+| `KT_CORSO_v03.md` | documento di passaggio più recente (stato, comandi pronti, decisioni da prendere); `KT_CORSO_v02.md` e `KT_CORSO_v01.md` restano come storia |
 
 ## Che cos'è
 
@@ -24,9 +25,10 @@ Documenti del progetto:
   | Livello | Contenuto | Numeri |
   |---|---|---|
   | 1 | 8 moduli M1-M8 (dall'agente alla produzione e governance) + esercizi pratici 1-6 | 40 pillole, 39 lezioni + 2 laboratori, 309 domande erogabili (298 in `corso_v1.json` + 11 nelle due lezioni del dimostratore), 79 concetti |
-  | 2 «Officina» | 10 unità O1-O10 da 4 pillole (Docker, repo adottato, CRM enterprise, MCP in pratica, assistente libero, Codespaces, AgentOps 1 «versionare e rilasciare», AgentOps 2 «sorvegliare», sicurezza dell'agente, progetto finale) + esercizi 7-16 (uno per unità) | 40 pillole, 40 lezioni, 316 domande, 64 concetti |
+  | 2 «Officina» | 10 unità O1-O10 da 4 pillole (Docker da vicino, Adotta un repo, Dentro un CRM enterprise, MCP in pratica, L'assistente su modelli gratuiti, Il laboratorio in cloud, AgentOps 1: rilasciare senza regressioni, AgentOps 2: sorvegliare e diagnosticare, Difendere l'agente, Progetto finale: l'agente CRM completo) + esercizi 7-16 (uno per unità); ogni unità ha la sua cornice (promessa, gancio, consegna, pezzo del progetto finale) | 40 pillole, 40 lezioni, 316 domande, 64 concetti, 20 personaggi di fantasia |
 
-  L'Officina si apre dopo il livello 1 (in modalità alpha è aperta per il collaudo e lo dichiara).
+  L'Officina si apre dopo il livello 1 (in modalità alpha è aperta per il collaudo e lo dichiara). Alla prima entrata un briefing presenta il livello, le unità e il progetto finale; ogni pillola porta all'esercizio della sua unità e la fine di un'unità ha una scheda di chiusura con i concetti imparati e il passo successivo. Ogni parte si spegne da `config/piattaforma.json` → `presentazione` (dettagli in `ARCHITETTURA.md` §4).
+- **Contro la memorizzazione delle risposte**: il ripasso usa un'altra domanda dello stesso concetto, il nuovo tentativo preferisce domande non viste, e si può nascondere l'opzione giusta dopo un errore (`domande.riscontro_dopo_errore`). La robustezza si misura con `strumenti/misura_gaming.py` (bot casuale e bot che ricorda le risposte).
 
 ## Avvio rapido (Windows, PowerShell)
 
@@ -74,8 +76,9 @@ Corso_Agenti_Web/
 │   ├── motore.py                 motore dello studente: quiz a due livelli, salute, ripasso, aiuti, record
 │   ├── salute.py                 funzioni pure della salute e del ripasso
 │   ├── stato.py                  stato dello studente su file (nome = impronta SHA-256 dell'email)
-│   ├── officina.py               livello 2: config derivata, cancello di sblocco
-│   ├── app.py                    rotte HTTP (/api, /api/officina, /protetto), protezione dei contenuti
+│   ├── officina.py               livello 2: config derivata (con officina.override_config), cancello di sblocco
+│   ├── cornice.py                livello 2: cornice delle unità e cast, validati all'avvio; tappe e durate calcolate
+│   ├── app.py                    rotte HTTP (/api, /api/officina, /api/presentazione, /protetto), protezione dei contenuti
 │   ├── account.py                accesso stub (email + codice, sessioni in memoria)
 │   ├── config.py, errori.py      config ad accesso stretto, errori espliciti
 │   ├── lingua.py                 risoluzione IT/EN senza ripiego sull'altra lingua
@@ -89,6 +92,8 @@ Corso_Agenti_Web/
 │   ├── fabbisogno_strisce.json   GENERATO da strumenti/fabbisogno_strisce.py
 │   └── officina/                 livello 2, separato
 │       ├── corso_officina.json   unità, pillole, domande dell'Officina
+│       ├── cornice_officina.json promesse, ganci, consegne e pezzi del progetto (testi di presentazione)
+│       ├── cast_officina.json    personaggi di fantasia e nomi vietati (nomi di persona solo da qui)
 │       ├── knowledge_graph_officina.json
 │       └── lezioni/*.json
 │
@@ -100,6 +105,7 @@ Corso_Agenti_Web/
 │   ├── esporta_schema.py         modello → schema/
 │   ├── fabbisogno_strisce.py     quante domande mancano per concetto
 │   ├── prepara_codespaces.py     fonti → codespaces_modello/ (--verifica per il solo controllo)
+│   ├── misura_gaming.py          collaudo con i bot: quanti spicchi supera chi non studia (JSON fuori da dati/)
 │   ├── domande_autori/lotto_*.json   FONTE delle domande d'autore (m* livello 1, o* Officina)
 │   ├── traduzioni_en_pillole.json    FONTE dell'inglese dei testi lunghi delle pillole
 │   ├── titoli_en.json                FONTE dell'inglese di titoli, concetti e note degli archi
@@ -114,7 +120,7 @@ Corso_Agenti_Web/
 │   ├── motore/                   contratto dell'esercizio, CRM SQLite, posta, registro LLM, portale, CLI
 │   ├── catalogo/e01…e16_*.py     un modulo per esercizio
 │   ├── officina/                 area «officina» (e07-e16): analisi dei file, banco isolato di e08, librerie di O7-O9, esercizio a tappe e16, materiale O1-O10
-│   ├── assistente/               assistente libero O5 (backend finto / ollama / groq)
+│   ├── assistente/               assistente di O5, su modelli gratuiti (backend finto / ollama / groq)
 │   ├── finto_llm/                modello finto deterministico
 │   ├── ambiente/                 docker-compose, Dockerfile, script del laboratorio (.ps1 e .sh)
 │   ├── config/                   laboratorio.json (e01-e06), officina.json (e07-e16), testi
@@ -125,7 +131,7 @@ Corso_Agenti_Web/
 │
 ├── codespaces_modello/           GENERATO: contenuto del repo studente (solo esercizi e assistente, niente corso)
 ├── tests/                        pytest della piattaforma
-├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, kit_animazioni.mjs, layout_chrome.mjs (Chrome vero), lezioni/<componente>.mjs
+├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, kit_animazioni.mjs, shell_config.mjs (niente valori nel codice della shell), layout_chrome.mjs (Chrome vero, --lingua it|en), lezioni/<componente>.mjs
 ├── docs/                         CARTA_STILE_ANIMAZIONI.md (kit delle animazioni), FONTI_OFFICINA_V2.md (URL verificati delle fonti, non serviti)
 │
 ├── stato_studenti/, stato_esercizi/   dati degli studenti a runtime (esclusi da git)
@@ -139,9 +145,9 @@ Fuori dal repo, in `F:\A\CD\Game_Development\000_PROGETTO\`: `CORSO_BENCHMARK_ST
 | Repository | Visibilità | Contenuto | Come si aggiorna |
 |---|---|---|---|
 | `github.com/FranceGit/Corso_Agenti_Web` | privato | **questo**: piattaforma completa (corso, contenuti, esercizi, strumenti, test) | commit e push di France |
-| `github.com/FranceGit/corso-officina` | privato | repo dello studente per GitHub Codespaces: esercizi dell'Officina, materiale, assistente libero, devcontainer. Nessun contenuto del corso | `python strumenti/prepara_codespaces.py`, poi `PUBBLICA_OFFICINA.cmd` (token GitHub da `OFFICINA_GITHUB_TOKEN` o incollato e poi rimosso; mai push forzato) |
+| `github.com/FranceGit/corso-officina` | privato | repo dello studente per GitHub Codespaces: esercizi dell'Officina, materiale, assistente di O5, devcontainer. Nessun contenuto del corso | `python strumenti/prepara_codespaces.py`, poi `PUBBLICA_OFFICINA.cmd` (token GitHub da `OFFICINA_GITHUB_TOKEN` o incollato e poi rimosso; mai push forzato) |
 
-Il repo studente resta privato perché contiene la copia del CRM patowari, che non ha licenza: pubblico solo con il permesso dell'autore o dopo averlo sostituito. Gli studenti si invitano come collaboratori.
+Il repo studente resta privato perché contiene la copia del CRM patowari, che non ha licenza: pubblico solo con il permesso dell'autore o dopo averlo sostituito. La copia è modificata solo nei 5 lead d'esempio (nomi inventati, prima Sofia Bianchi), come dichiara `esercizi/officina/materiale/o2/PROVENIENZA.md`. Gli studenti si invitano come collaboratori.
 
 ## Licenze
 

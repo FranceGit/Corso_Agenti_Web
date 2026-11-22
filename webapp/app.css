@@ -43,6 +43,14 @@
   --lettura-soglia-fondo: 4px;  /* testo ancora da scorrere sotto il quale il passo si considera letto fino in fondo */
   --lettura-margine-prova: 8px; /* spazio attorno al «Prova tu» quando «continua ↓» lo porta in vista */
   --lettura-sfuma-durata: .2s;   /* comparsa/scomparsa della fascia «continua ↓» (annullata da prefers-reduced-motion) */
+  /* OFFICINA-V3 — colori neutri del tema usati da app.js (i colori «di presentazione» stanno in config: presentazione.*) */
+  --icona-cuore: #f43f5e;        /* cuore della salute */
+  --icona-coppa: #d97706;        /* coppa del record */
+  --marchio-1: #0ea5e9; --marchio-2: #8b5cf6; --marchio-3: #10b981;   /* sfumatura del marchio */
+  --mappa-gradiente-chiaro: 55%; /* quota del colore di stato nel punto chiaro del gradiente degli spicchi (il resto e' --superficie) */
+  --ora-il-perche: #7e22ce;      /* «Ora dimostra di aver capito il perché» (livello 2 della domanda) */
+  --cornice-larghezza-briefing: 1180px;  /* larghezza massima del briefing d'ingresso dell'Officina */
+  --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
 }
 
 * { box-sizing: border-box; }
@@ -563,3 +571,149 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   margin: calc(-1 * (var(--targa-alto) / 2 + 10px)) 0 0; border-radius: 0; box-shadow: none;
   background: inherit; pointer-events: none;
 }
+
+
+/* ---------------------------------------------------------------- OFFICINA-V3: valori di presentazione e cornice del livello 2
+   Classi legate a #principale / .mappa / .laterale (mai nude: misura_testi.mjs parte 2). Colori: variabili del tema qui
+   sopra o, per anelli e stati, i valori di config che app.js scrive nello stile in linea. */
+.mappa-svg .spicchio { stroke: var(--superficie); }
+.mappa-svg .stella-lezione { fill: var(--superficie); stroke: rgba(0, 0, 0, .25); }
+.mappa-svg .numero-anello-sfondo { fill: var(--superficie); }
+.mappa-svg .mappa-testo { fill: var(--inchiostro); }
+.mappa-svg .mappa-testo-tenue { fill: var(--tenue); }
+.mappa-svg .mappa-centro { stroke: var(--bordo); }
+.mappa .legenda i.campione-interattiva { background: var(--superficie); border: 1px solid var(--bordo); display: grid; place-items: center; }
+.mappa .legenda i.campione-interattiva svg { fill: var(--ragiona); }
+#principale .mappa-mancante { color: var(--male); }
+#principale .domanda-scheda .ora-il-perche { font-weight: 600; color: var(--ora-il-perche); }
+
+/* legenda delle unita' con la cornice (livello 2): titolo, promessa piccola, conteggio e distintivo dell'esercizio */
+.mappa .legenda-anelli.con-cornice { gap: 4px; }
+.mappa .legenda-anelli.con-cornice li { display: block; }
+.mappa.con-cornice { grid-template-columns: minmax(300px, 540px) minmax(320px, 1fr); }
+.mappa .legenda-anelli .voce-cornice {
+  width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left;
+  border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 6px 8px; font: inherit; color: inherit;
+}
+.mappa .legenda-anelli .voce-cornice:hover { background: var(--superficie); border-color: var(--bordo); box-shadow: var(--ombra); }
+.mappa .legenda-anelli .voce-cornice .numero-anello { margin-top: 1px; }
+.mappa .legenda-anelli .voce-cornice-testo { display: grid; gap: 1px; min-width: 0; }
+.mappa .legenda-anelli .voce-cornice-riga { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.mappa .legenda-anelli .voce-cornice-titolo { font-weight: 700; font-size: .88rem; margin-right: auto; }
+/* promessa su due righe al massimo (testo intero nel title e nel riquadro che si apre al clic) */
+.mappa .legenda-anelli .voce-cornice-promessa {
+  font-weight: 500; font-size: .78rem; line-height: 1.35; color: var(--tenue);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.distintivo-esercizio {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: .72rem; font-weight: 700;
+  padding: .12em .6em; border-radius: 999px; border: 1px solid var(--bordo); background: var(--superficie-2); color: var(--tenue);
+}
+.distintivo-esercizio.fatto { border-color: color-mix(in srgb, var(--ok) 35%, transparent); background: var(--ok-chiaro); color: var(--ok); }
+
+/* riquadro dell'unita' (modale aperto dalla legenda) */
+.modale .cornice-promessa { font-size: 1.02rem; font-weight: 600; margin: 4px 0 12px; }
+.modale .cornice-voci { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0 0 16px; }
+.modale .cornice-voci dt { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); padding-top: .2em; }
+.modale .cornice-voci dd { margin: 0; }
+
+/* testata della pillola: il gancio prende il posto del sottotitolo (stessa riga, stessa altezza) */
+#principale .pillola-testa .gancio-pillola { font-style: italic; color: var(--inchiostro); }
+#principale.con-aula .pillola-testa .gancio-pillola { flex: 0 1 auto; min-width: 0; }
+
+/* «Mettilo in pratica: Esercizio N»: sulla riga delle schede (pillola), nella conclusione e nella chiusura d'unita' */
+.btn.ponte-esercizio { border-color: color-mix(in srgb, var(--agisce) 55%, var(--bordo)); background: var(--avviso-chiaro); color: var(--inchiostro); }
+.btn.ponte-esercizio:hover { border-color: var(--agisce); }
+.btn.ponte-esercizio > span[aria-hidden="true"] { color: var(--avviso); }
+.btn.ponte-esercizio.fatto > span[aria-hidden="true"] { color: var(--ok); }
+.riga-schede > .ponte-esercizio { margin: 0 0 4px auto; padding: .36em .85em; font-size: .86rem; white-space: nowrap; }
+
+/* briefing d'ingresso dell'Officina */
+#principale .briefing { max-width: var(--cornice-larghezza-briefing); margin: 0 auto; }
+#principale .briefing-testa {
+  display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+  background: var(--superficie); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 22px 26px; margin-bottom: 18px;
+  border-left: 5px solid var(--primario);
+}
+#principale .briefing-testa-testo { flex: 1 1 520px; min-width: 0; }
+#principale .briefing-occhiello { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--primario); }
+#principale .briefing h1 { font-family: var(--font-titolo); font-size: 1.7rem; margin: 4px 0 6px; letter-spacing: -.015em; }
+#principale .briefing-promessa { font-size: 1.05rem; margin: 0 0 10px; max-width: 70ch; }
+#principale .briefing-durata { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--tenue); font-weight: 600; font-size: .9rem; }
+#principale .briefing-azioni { display: flex; gap: 10px; flex-wrap: wrap; }
+#principale .briefing-griglia { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+#principale .briefing-colonna { display: grid; gap: 18px; }
+#principale .briefing-blocco { background: var(--superficie); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 16px 20px; }
+#principale .briefing-blocco h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); margin: 0 0 10px; }
+#principale .briefing-come { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: .9rem; }
+#principale .briefing-come li::marker { color: var(--primario); font-weight: 800; }
+#principale .briefing-tappe, #principale .briefing-unita { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#principale .briefing-tappe li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .9rem; }
+#principale .briefing-tappa-numero {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem;
+  background: var(--primario); color: var(--su-primario);
+}
+#principale .briefing-tappa-testo { display: grid; gap: 3px; }
+#principale .briefing-fonti { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .78rem; color: var(--tenue); }
+#principale .briefing-sigla {
+  display: inline-grid; place-items: center; min-width: 2.6em; padding: .05em .45em; border-radius: 6px;
+  font-size: .76rem; font-weight: 800; letter-spacing: .02em; color: var(--inchiostro); background: var(--superficie);
+  border: 1.5px solid var(--colore-unita, var(--bordo));
+}
+#principale .briefing-unita li {
+  display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  padding: 6px 0; border-bottom: 1px solid var(--bordo); font-size: .88rem;
+}
+#principale .briefing-unita li:last-child { border-bottom: 0; }
+#principale .briefing-unita .briefing-sigla { margin-top: 2px; }
+#principale .briefing-unita-testo { display: grid; gap: 1px; min-width: 0; }
+#principale .briefing-unita-testo > span { color: var(--tenue); font-size: .82rem; line-height: 1.35; }
+#principale .briefing-unita-esercizio { font-size: .74rem; font-weight: 700; color: var(--avviso); white-space: nowrap; margin-top: 3px; }
+#principale .briefing-piede { display: flex; justify-content: center; margin: 18px 0 0; }
+.laterale .voce.voce-briefing { color: var(--primario); font-weight: 600; }
+
+/* chiusura d'unita' */
+#principale .chiusura-unita { max-width: var(--cornice-larghezza-chiusura); margin: 0 auto; }
+#principale .chiusura-testa { display: flex; align-items: center; gap: 16px; margin: 4px 0 18px; }
+#principale .chiusura-icona { font-size: 2.6rem; line-height: 1; }
+#principale .chiusura-testa h1 { font-family: var(--font-titolo); font-size: 1.6rem; margin: 0; letter-spacing: -.015em; }
+#principale .chiusura-titolo-unita { margin: 2px 0 0; color: var(--tenue); font-weight: 600; }
+#principale .chiusura-parti { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.05fr) minmax(0, 1.05fr); gap: 16px; align-items: stretch; }
+#principale .chiusura-esercizio .ponte-esercizio { white-space: nowrap; }
+#principale .chiusura-parte { background: var(--superficie); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 16px 18px; min-width: 0; }
+#principale .chiusura-parte h2 { display: flex; align-items: center; gap: 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tenue); margin: 0 0 12px; }
+#principale .chiusura-numero {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800;
+  background: var(--primario); color: var(--su-primario); letter-spacing: 0;
+}
+#principale .chiusura-cifra { margin: 0 0 4px; font-weight: 700; }
+#principale .chiusura-pillole, #principale .chiusura-concetti { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; }
+#principale .chiusura-pillole li { display: flex; gap: 6px; align-items: flex-start; }
+#principale .chiusura-pillole li > span[aria-hidden="true"] { color: var(--ok); }
+#principale .chiusura-pillole .sigla { font-family: var(--mono); font-size: .74rem; color: var(--tenue-2); }
+#principale .chiusura-promessa { margin: 0 0 10px; font-weight: 600; }
+/* concetto: nome e valore sulla prima riga, barra sotto a tutta larghezza (si legge anche nella colonna stretta a 1280 px) */
+#principale .chiusura-concetti li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; }
+#principale .chiusura-concetti .mini-barra { grid-column: 1 / -1; }
+#principale .chiusura-concetto-valore { font-size: .76rem; font-weight: 700; color: var(--tenue); white-space: nowrap; }
+#principale .chiusura-concetti li.non-allenato .chiusura-concetto-valore { font-weight: 600; font-style: italic; }
+/* titoli che ricevono il focus all'apertura della vista: niente anello se il focus non arriva dalla tastiera */
+#principale .chiusura-testa h1:focus:not(:focus-visible), #principale .briefing h1:focus:not(:focus-visible) { outline: none; }
+#principale .chiusura-esercizio { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+#principale .chiusura-pezzo { margin: 0 0 12px; font-size: .88rem; }
+#principale .chiusura-prossima { border-top: 1px solid var(--bordo); padding-top: 12px; display: grid; gap: 10px; }
+#principale .chiusura-prossima p { margin: 0; display: grid; gap: 2px; font-size: .88rem; }
+#principale .chiusura-prossima p > span { color: var(--tenue); font-style: italic; }
+#principale .chiusura-prossima .btn { justify-self: start; }
+#principale .chiusura-percorso { margin: 16px 0 0; }
+#principale .chiusura-piede { justify-content: center; margin-top: 18px; }
+
+@media (max-width: 1099px) {
+  #principale .briefing-griglia, #principale .chiusura-parti { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 960px) {
+  .mappa.con-cornice { grid-template-columns: 1fr; }  /* come .mappa sotto la stessa soglia (sezione «schermi stretti») */
+}
+/* conclusione dello spicchio: con il pulsante dell'esercizio i bottoni possono essere cinque; vanno a capo interi, mai spezzati */
+#principale .conclusione .azioni-quiz { flex-wrap: wrap; }
+#principale .conclusione .azioni-quiz .btn { white-space: nowrap; }

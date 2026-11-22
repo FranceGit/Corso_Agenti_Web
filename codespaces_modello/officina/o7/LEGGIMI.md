@@ -1,4 +1,4 @@
-# O7 — Versionare e rilasciare (esercizio 13)
+# O7 — Rilasciare senza regressioni (esercizio 13)
 
 La nuova versione dello smistatore delle risposte è pronta. Prima di rilasciarla:
 

@@ -1,4 +1,4 @@
-# O5 — L'assistente libero
+# O5 — L'assistente su modelli gratuiti (esercizio 11)
 
 Il pacchetto `assistente/` del repo ha tre backend dietro la stessa funzione `chiedi`:
 `finto` (predefinito: deterministico, per test e correttore), `ollama` (locale), `groq` (piano gratuito).
@@ -14,8 +14,8 @@ Uscite strutturate (PO5.3): il modello risponde nella forma di uno schema e l'as
     python -m assistente --qualifica "Marco Ruggeri"                                       # schema giusto: l'uscita storta si ferma
     python -m assistente --qualifica "Marco Ruggeri" --schema officina/o5/schema_qualifica.json   # il tuo schema
 
-Con il backend finto le uscite sono fisse: tre valide (Sara Conti, Elena Vitale, Lisa Andreoli) e tre storte
-(Marco Ruggeri, Gianni Kumar, Nadia Russo). Uno schema giusto ferma le tre storte con un errore che nomina il campo.
+Con il backend finto le uscite sono fisse: tre valide (Sara Conti, Elena Vitale, Noemi Galbiati) e tre storte
+(Marco Ruggeri, Pietro Gatti, Nadia Russo). Uno schema giusto ferma le tre storte con un errore che nomina il campo.
 
 Ciclo degli strumenti (PO5.4): tetto dei giri, conferma prima di `invia_email`, cache delle letture, ritmo.
 

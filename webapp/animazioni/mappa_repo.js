@@ -3,7 +3,7 @@
 // Configurazione, Flusso e il README. Aprire un file accende la sua zona e la tappa nella barra in alto (saltare una
 // tappa la fa vibrare), e apre la lente: le righe vere con il numero di riga e gli indizi che quel file svela; due indizi
 // chiedono due file e si accendono con un filo fra i due. «Esegui subito» manda il comando da main.py a config.py, dove
-// rimbalza, e apre il terminale con l'errore di Settings(). «Segui un lead» fa viaggiare Sarah Chen nel flusso: a ogni
+// rimbalza, e apre il terminale con l'errore di Settings(). «Segui un lead» fa viaggiare Sofia Bianchi nel flusso: a ogni
 // agente un impulso va e torna da llm_service.py, la scheda mostra il valore nuovo. «Decidi tu»: dopo «Controlla» la
 // scena accende i file di ogni osservazione e il verdetto. Tutti i testi visibili e i dati vengono dallo scenario.
 

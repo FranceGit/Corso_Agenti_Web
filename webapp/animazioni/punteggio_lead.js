@@ -8,7 +8,7 @@
 const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "punteggio_lead";
 const COLORE_FASCIA = { alta: "#16a34a", media: "#d97706", bassa: "#94a3b8" };
-const G = { y0: 46, riga: 40, xNome: 34, xReg: 250, wTraccia: 130, xMod: 452, xCli: 672, larghezza: 720 };
+const G = { y0: 46, riga: 40, xNome: 34, xReg: 250, wTraccia: 130, xMod: 452, xCli: 672, larghezza: 720, margineDestro: 8 };
 
 const STILE = `
 .lz-punteggio_lead .riga-lead { cursor: pointer; }
@@ -238,7 +238,8 @@ export function monta(radice, lez, contesto) {
   const svg = svgEl("svg", { viewBox: `0 0 ${G.larghezza} ${altezza}`, role: "img", "aria-label": E.descrizione_scena });
   const intest = (x, testo, anchor) => testoSvg({ x, y: 26, "font-size": 11.5, "font-weight": 800, fill: "#5b6684", "letter-spacing": ".06em", "text-anchor": anchor || "start" }, testo);
   const tModello = intest(G.xMod, E.col_modello);
-  const tCliente = intest(G.xCli + 18, E.col_cliente, "middle");
+  // allineata al bordo destro della scena: centrata sulla colonna, l'intestazione inglese («CUSTOMER?») usciva dal riquadro
+  const tCliente = intest(G.larghezza - G.margineDestro, E.col_cliente, "end");
   const tRegole = intest(G.xReg, E.col_regole);
   svg.append(intest(G.xNome, E.col_lead), tRegole, tModello, tCliente);
   const gRighe = svgEl("g");

@@ -1,7 +1,7 @@
 # Officina — corso agenti AI (livello 2)
 
 Repo di lavoro dello studente: si apre su **GitHub Codespaces** (piano gratuito) oppure sul proprio PC con Docker.
-Contiene gli esercizi pratici dell'Officina e l'assistente libero; le lezioni e le verifiche stanno nel portale del corso.
+Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gratuiti); le lezioni e le verifiche stanno nel portale del corso.
 
 ## Aprire il laboratorio
 
@@ -18,12 +18,12 @@ Contiene gli esercizi pratici dell'Officina e l'assistente libero; le lezioni e 
 | `officina/o2` | O2 Adotta un repo (CRM con agenti, difetto reale da correggere) | 8 |
 | `officina/o3` | O3 Dentro un CRM enterprise (estratti di nebula) | 9 |
 | `officina/o4` | O4 MCP in pratica | 10 |
-| `officina/o5` + `assistente/` | O5 L'assistente libero | 11 |
-| `officina/o6` + `.devcontainer/` | O6 In cloud gratis | 12 |
-| `officina/o7` + `strumenti/ricetta.py`, `valuta.py`, `canarino.py` | O7 AgentOps 1: versionare e rilasciare | 13 |
-| `officina/o8` | O8 AgentOps 2: sorvegliare l'agente | 14 |
-| `officina/o9` | O9 Il recinto dell'agente (sicurezza) | 15 |
-| `officina/o10/agente_crm` | O10 Progetto finale a 4 tappe | 16 |
+| `officina/o5` + `assistente/` | O5 L'assistente su modelli gratuiti | 11 |
+| `officina/o6` + `.devcontainer/` | O6 Il laboratorio in cloud | 12 |
+| `officina/o7` + `strumenti/ricetta.py`, `valuta.py`, `canarino.py` | O7 AgentOps 1: rilasciare senza regressioni | 13 |
+| `officina/o8` | O8 AgentOps 2: sorvegliare e diagnosticare | 14 |
+| `officina/o9` | O9 Difendere l'agente (il recinto dell'agente) | 15 |
+| `officina/o10/agente_crm` | O10 Progetto finale: l'agente CRM completo (4 tappe) | 16 |
 
 ## Comandi
 

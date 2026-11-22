@@ -35,7 +35,7 @@ def test_modello_e_limiti_groq_letti_dalla_configurazione_con_data_di_verifica()
 def test_uscite_finte_tre_valide_e_tre_storte():
     q = config()["finto"]["qualifiche"]
     valide = sorted(n for n, u in q.items() if not valida_valore(u, SCHEMA))
-    assert len(q) == 6 and valide == ["Elena Vitale", "Lisa Andreoli", "Sara Conti"]
+    assert len(q) == 6 and valide == ["Elena Vitale", "Noemi Galbiati", "Sara Conti"]
     assert problemi_rigoroso(SCHEMA) == [] and errori_schema(SCHEMA) == [] and parole_non_supportate(SCHEMA) == []
 
 
@@ -337,7 +337,7 @@ def test_validatore_nuove_regole(modifica, problema):
 def test_riga_di_comando_qualifica_e_ciclo(capsys, monkeypatch):
     monkeypatch.delenv("ASSISTENTE_BACKEND", raising=False)
     assert cli(["--qualifica", "Sara Conti"]) == 0 and '"categoria": "caldo"' in capsys.readouterr().out
-    assert cli(["--qualifica", "Gianni Kumar"]) == 2 and "categoria: 'bollente'" in capsys.readouterr().err
+    assert cli(["--qualifica", "Pietro Gatti"]) == 2 and "categoria: 'bollente'" in capsys.readouterr().err
     monkeypatch.setattr("esercizi.assistente.ciclo.time.sleep", lambda s: None)
     assert cli(["--ciclo", "Scrivi a Marco Ruggeri"], conferma=lambda n, a: True) == 0
     uscita = capsys.readouterr().out

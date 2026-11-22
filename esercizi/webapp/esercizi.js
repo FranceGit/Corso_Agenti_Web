@@ -2,7 +2,7 @@
 // Servito solo dopo l'accesso da /protetto/esercizi/esercizi.js. Nessun dato di correzione arriva qui:
 // tutto cio' che conta (azioni, voto, verbale) lo decide il server.
 
-let C = null;          // contesto dalla shell: { lingua, livello, api, conLingua, avvisa, h }
+let C = null;          // contesto dalla shell: { lingua, livello, api, conLingua, avvisa, h, apri? }
 let T = {};            // testi dell'interfaccia esercizi
 let radice = null;
 let attesa = null;     // timer del salvataggio dei cursori (esercizi 2 e 6)
@@ -29,10 +29,13 @@ function caricaStile() {
 }
 
 export function monta(el, contesto) {
+  // contesto.apri (facoltativo): numero dell'esercizio da aprire subito dopo l'elenco (pulsante «Mettilo in pratica»
+  // della shell); un numero che il livello non ha riceve l'errore esplicito della rotta /api/esercizi/{n}
+  if (contesto.apri !== undefined && !Number.isInteger(contesto.apri)) throw new Error(`contesto della shell: apri non e' un numero d'esercizio («${contesto.apri}»)`);
   C = contesto;
   radice = el;
   caricaStile();
-  elenco();
+  elenco().then((ok) => { if (ok && contesto.apri !== undefined && radice === el) scheda(contesto.apri); });
   return { distruggi() { clearTimeout(attesa); radice = null; } };
 }
 
@@ -40,9 +43,9 @@ export function monta(el, contesto) {
 
 async function elenco() {
   const r = await C.api("GET", C.conLingua("/api/esercizi"));
-  if (!r.ok) { errore(r); return; }
+  if (!r.ok) { errore(r); return false; }
   T = r.dati.testi;
-  if (!radice) return;
+  if (!radice) return false;
   radice.replaceChildren(h("div", { class: "es-pagina entra" },
     h("h1", { class: "es-titolo" }, t("esercizi_titolo")),
     // introduzione propria del livello: il livello 2 (Officina) lavora su file e pacchetti, non sul CRM di prova
@@ -56,6 +59,7 @@ async function elenco() {
         h("span", {}, e.ultimo_voto === null ? t("mai_verificato") : `${t("ultimo_voto")}: ${e.ultimo_voto}/100`),
         e.superato ? h("span", { class: "es-badge ok" }, t("superato")) : null),
       h("button", { class: "btn btn-primario", onclick: () => scheda(e.numero) }, t("apri")))))));
+  return true;
 }
 
 // ------------------------------------------------------------------ scheda
