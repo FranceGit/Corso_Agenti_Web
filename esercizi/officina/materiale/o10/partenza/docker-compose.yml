@@ -1,0 +1,14 @@
+# Progetto finale, tappa 1: l'agente e il suo CRM (versione di partenza, da sistemare).
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - crm
+  crm:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: crm
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

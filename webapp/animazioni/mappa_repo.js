@@ -1,558 +1,755 @@
-// Lezione interattiva "La mappa del repo" (PO2.1, Officina O2). L'albero dei file del repo adottato
-// (patowari/AI-Enhanced-Sales-Campaign-CRM, copia in esercizi/officina/materiale/o2/crm_adottato): lo studente apre i
-// file e la mappa si colora per tappa (ingresso, dipendenze, configurazione, flusso); aprire un file saltando una
-// tappa da' un avviso. Una lente mostra le righe chiave vere del file aperto; «Esegui subito» mostra che cosa succede
-// a lanciare il repo senza averlo letto; «Segui un lead» fa percorrere a Sarah Chen il repo, da main.py al report,
-// riempiendo la sua scheda. Gli indizi veri (chiave all'import, ripiego silenzioso, sleep in un endpoint async,
-// dipendenze senza versione, README contro codice, ordine dei controlli) si accendono quando si aprono i file giusti.
-// Gioco finale "Decidi tu": sei osservazioni, difetto da segnalare o dettaglio innocuo. Tutti i testi dallo scenario.
+// Lezione interattiva "La mappa del repo" (PO2.1, Officina O2), riscritta con il kit delle animazioni (contesto.kit,
+// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il repo adottato e' una mappa a zone: Ingresso, Dipendenze,
+// Configurazione, Flusso e il README. Aprire un file accende la sua zona e la tappa nella barra in alto (saltare una
+// tappa la fa vibrare), e apre la lente: le righe vere con il numero di riga e gli indizi che quel file svela; due indizi
+// chiedono due file e si accendono con un filo fra i due. «Esegui subito» manda il comando da main.py a config.py, dove
+// rimbalza, e apre il terminale con l'errore di Settings(). «Segui un lead» fa viaggiare Sarah Chen nel flusso: a ogni
+// agente un impulso va e torna da llm_service.py, la scheda mostra il valore nuovo. «Decidi tu»: dopo «Controlla» la
+// scena accende i file di ogni osservazione e il verdetto. Tutti i testi visibili e i dati vengono dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "mappa_repo";
 const VISTE = ["mappa", "decidi"];
-const W = 720, H = 450;
-const ALB = { x: 14, y0: 54, passo: 16, rientro: 14, pista: 266 };
-const LENTE = { x: 292, y: 44, w: 414, h: 196, codice: 54, nota: 66 };
-const TAPPE_UI = { y: 250, h: 30, scarto: 8 };
-const SCHEDA = { y: 290, h: 150, valore: 46 };
-const CASO = { x: 20, y0: 50, passo: 66, w: 680, h: 58, caratteri: 104 };
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const COLORI = { ok: "#16a34a", avviso: "#d97706", male: "#e11d48", tenue: "#5b6684", scuro: "#17203b", bordo: "#cbd2e3" };
+const ZONE = ["ingresso", "dipendenze", "configurazione", "documento"];
+const PX = { titolo: 15, testo: 14, mono: 14, numero: 15 };
+const STATO_BASE = { vista: "mappa", comandi: [], aperti: [], eseguito: false, lead: false, scelte: {}, verificato: false };
 
 const STILE = `
-.lz-mappa_repo .comandi-file { display: grid; gap: 6px; margin: 6px 0 10px; }
-.lz-mappa_repo .comandi-file select { width: 100%; }
-.lz-mappa_repo .fila-btn-mr { display: grid; gap: 6px; }
-.lz-mappa_repo .fila-btn-mr .btn { justify-content: center; }
-.lz-mappa_repo .riga-albero { cursor: pointer; }
-.lz-mappa_repo .riga-albero:focus-visible rect { stroke: #4f46e5; stroke-width: 2; }
-.lz-mappa_repo .esiti-mappa { margin-top: 10px; border-top: 1px solid #dfe4f0; padding: 10px 4px 2px; }
-.lz-mappa_repo .esiti-mappa h4 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); }
-.lz-mappa_repo .esiti-elenco-mr { display: grid; gap: 5px; max-height: 200px; overflow-y: auto; padding-right: 4px; }
-.lz-mappa_repo .esiti-elenco-mr div { font-size: .78rem; padding: 6px 9px; border-radius: 9px; overflow-wrap: anywhere; }
-.lz-mappa_repo .esiti-elenco-mr .ok { background: var(--ok-chiaro); color: #166534; }
-.lz-mappa_repo .esiti-elenco-mr .avviso { background: var(--avviso-chiaro); color: #92400e; }
-.lz-mappa_repo .esiti-elenco-mr .male { background: var(--male-chiaro); color: #9f1239; }
-.lz-mappa_repo .esiti-elenco-mr .neutro { background: #f1f5f9; color: #334155; }
-.lz-mappa_repo .tappe-mr { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 4px; font-size: .84rem; }
-.lz-mappa_repo .tappe-mr li { display: flex; gap: 8px; align-items: baseline; }
-.lz-mappa_repo .tappe-mr .segno-mr { width: 1.1em; font-weight: 800; flex: 0 0 auto; }
-.lz-mappa_repo .tappe-mr .fatta .segno-mr { color: var(--ok); }
-.lz-mappa_repo .indizi-mr { display: grid; gap: 5px; margin: 4px 0 10px; }
-.lz-mappa_repo .indizi-mr div { font-size: .8rem; padding: 6px 9px; border-radius: 9px; background: var(--avviso-chiaro); color: #92400e; }
-.lz-mappa_repo .contatore-mr { font-weight: 700; font-size: .86rem; margin: 6px 0 2px; }
-.lz-mappa_repo .nota-mr { font-size: .8rem; color: var(--tenue); margin: 4px 0; }
-.lz-mappa_repo .regola-mr { margin-top: 10px; padding: 8px 10px; border-left: 4px solid #4f46e5; background: #eef2ff; border-radius: 0 10px 10px 0; font-weight: 700; font-size: .84rem; }
-.lz-mappa_repo .scelta-mr { display: grid; gap: 3px; margin: 8px 0; font-size: .82rem; }
+.lz-${COMPONENTE} .scena { display: flex; flex-direction: column; }
+.lz-${COMPONENTE} .mr-gruppo { margin-bottom: 8px; }
+.lz-${COMPONENTE} .mr-gruppo h4 { margin: 8px 0 4px; }
+.lz-${COMPONENTE} .mr-vuoto { font-size: 14px; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .mr-azione { width: 100%; justify-content: center; margin-top: 6px; }
+.lz-${COMPONENTE} .mr-caso { display: grid; gap: 4px; margin: 8px 0; font-size: 14px; }
+.lz-${COMPONENTE} .mr-caso b { color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .mr-scheda { border: 2px solid var(--ka-identita-3); border-radius: 12px; padding: 8px 10px; margin: 6px 0; background: var(--ka-carta); }
+.lz-${COMPONENTE} .mr-scheda div { font-size: 14px; display: flex; gap: 6px; padding: 2px 0; }
+.lz-${COMPONENTE} .mr-scheda div b { min-width: 7.5em; color: var(--ka-identita-3-testo); }
+.lz-${COMPONENTE} .mr-scheda .mr-nuova { background: var(--ka-azione-chiaro); border-radius: 6px; }
+.lz-${COMPONENTE} .mr-righe { display: grid; gap: 4px; margin: 6px 0; }
+.lz-${COMPONENTE} .mr-righe div { font-size: 14px; padding: 5px 8px; border-radius: 8px; overflow-wrap: anywhere; }
+.lz-${COMPONENTE} .mr-righe .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .mr-righe .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .mr-righe .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .mr-righe .neutro { background: var(--ka-fondo); color: var(--ka-inchiostro); }
+.lz-${COMPONENTE} .mr-esercizio { margin-top: 10px; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--ka-agente-chiaro); color: var(--ka-agente-testo); font-weight: 700; }
+.lz-${COMPONENTE} .mr-regola { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 `;
-
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  return e;
-}
-function testoSvg(attr, testo) {
-  const t = svgEl("text", attr);
-  t.textContent = testo;
-  return t;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-export function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
-/** Spezza un testo in righe di al massimo n caratteri (a parole; una parola piu' lunga di n viene spezzata). */
-export function aCapo(testo, n) {
-  const righe = [];
-  let riga = "";
-  for (let p of String(testo).split(" ")) {
-    while (p.length > n) { if (riga) { righe.push(riga); riga = ""; } righe.push(p.slice(0, n)); p = p.slice(n); }
-    if (riga && (riga + " " + p).length > n) { righe.push(riga); riga = p; } else riga = riga ? `${riga} ${p}` : p;
-  }
-  if (riga) righe.push(riga);
-  return righe;
-}
 
 // ------------------------------------------------------------------ logica (pura)
 
+export function riempi(modello, valori = {}) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
+}
+export function conNumero(testi, chiave, valori) {
+  const k1 = `${chiave}_1`;
+  return riempi(valori.n === 1 && testi[k1] ? testi[k1] : testi[chiave], valori);
+}
 export function fileDi(sc, id) {
   const f = sc.file.find((x) => x.id === id);
-  if (!f) throw new Error(`file sconosciuto «${id}»`);
+  if (!f) throw new Error(`file sconosciuto: ${id}`);
   return f;
 }
 export function tappaDi(sc, id) {
-  return sc.tappe.find((t) => t.id === id);
+  const t = sc.tappe.find((x) => x.id === id);
+  if (!t) throw new Error(`tappa sconosciuta: ${id}`);
+  return t;
 }
-/** Rango di lettura del file: 0 documento, 1 ingresso, 2 dipendenze, 3 configurazione, 4 flusso. */
-export function rangoFile(sc, id) {
-  return tappaDi(sc, fileDi(sc, id).tappa).rango;
+/** Le quattro tappe di lettura (rango 1-4) in ordine. */
+export function tappeLettura(sc) {
+  return sc.tappe.filter((t) => t.rango > 0).sort((a, b) => a.rango - b.rango);
 }
-/** Le tappe di codice (rango >= 1), in ordine. */
-export function tappeCodice(sc) {
-  return sc.tappe.filter((t) => t.rango >= 1).sort((a, b) => a.rango - b.rango);
-}
-/** Esito dell'apertura di un file dopo i file gia' aperti: ok, documento, salto (con le tappe mancanti) o ripasso. */
-export function esitoApertura(sc, precedenti, id) {
-  if (precedenti.includes(id)) return { tipo: "ripasso", mancanti: [] };
-  const r = rangoFile(sc, id);
-  if (r === 0) return { tipo: "documento", mancanti: [] };
-  const coperti = new Set(precedenti.map((p) => rangoFile(sc, p)));
-  const mancanti = tappeCodice(sc).filter((t) => t.rango < r && !coperti.has(t.rango)).map((t) => t.id);
-  return { tipo: mancanti.length ? "salto" : "ok", mancanti };
-}
-/** Tappe di codice coperte dai file aperti. */
-export function tappeCoperte(sc, aperti) {
-  const ranghi = new Set(aperti.map((id) => rangoFile(sc, id)));
-  return tappeCodice(sc).filter((t) => ranghi.has(t.rango)).map((t) => t.id);
-}
-/** Quanti file sono stati aperti saltando una tappa. */
-export function salti(sc, aperti) {
-  return aperti.filter((id, i) => esitoApertura(sc, aperti.slice(0, i), id).tipo === "salto").length;
-}
-/** Indizi trovati: quelli di cui sono aperti tutti i file richiesti. */
-export function indiziTrovati(sc, aperti) {
-  return sc.indizi.filter((d) => d.richiede.every((f) => aperti.includes(f))).map((d) => d.id);
-}
-/** «Esegui subito»: errore se non hai letto la configurazione, avviso (stesso errore, ma sai perche') se l'hai letta. */
-export function esitoEsecuzione(sc, aperti) {
-  return aperti.includes(sc.file_configurazione) ? "avviso" : "errore";
-}
-/** Mappa completa: tutte le tappe di codice coperte, senza salti. */
-export function mappaCompleta(sc, aperti) {
-  return tappeCoperte(sc, aperti).length === tappeCodice(sc).length && salti(sc, aperti) === 0;
-}
-/** Righe dell'albero con la loro y. */
-export function righeAlbero(sc) {
-  return sc.albero.map((r, i) => ({ ...r, y: ALB.y0 + i * ALB.passo }));
-}
-/** Le tappe del lead con la y della riga del file nell'albero (per la pista disegnata a destra dell'albero). */
-export function percorsoLead(sc) {
-  const righe = righeAlbero(sc);
-  return sc.lead.tappe.map((t) => {
-    const r = righe.find((x) => x.file === t.file);
-    if (!r) throw new Error(`tappa del lead su un file fuori dall'albero: ${t.file}`);
-    return { ...t, y: r.y };
-  });
-}
-/** Eventi (esiti) prodotti dall'apertura di un file: l'esito della tappa e gli eventuali indizi nuovi. */
-export function eventiApertura(sc, precedenti, id) {
-  const T = sc.testi;
-  const f = fileDi(sc, id);
-  const e = esitoApertura(sc, precedenti, id);
-  if (e.tipo === "ripasso") return [];
-  const tappa = tappaDi(sc, f.tappa).nome;
-  const out = [];
-  if (e.tipo === "ok") out.push({ tipo: "ok", testo: riempi(T.apri_ok, { percorso: f.percorso, tappa }) });
-  else if (e.tipo === "documento") out.push({ tipo: "neutro", testo: riempi(T.apri_documento, { percorso: f.percorso }) });
-  else out.push({ tipo: "avviso", testo: riempi(T.apri_salto, { percorso: f.percorso, mancanti: e.mancanti.map((m) => tappaDi(sc, m).nome).join(", ") }) });
-  const prima = new Set(indiziTrovati(sc, precedenti));
-  for (const d of sc.indizi) if (!prima.has(d.id) && d.richiede.every((x) => [...precedenti, id].includes(x))) out.push({ tipo: "avviso", testo: riempi(T.indizio_nuovo, { testo: d.testo }) });
-  return out;
-}
-export function eventoEsecuzione(sc, aperti) {
-  const tipo = esitoEsecuzione(sc, aperti);
-  return { tipo: tipo === "errore" ? "male" : "avviso", testo: sc.testi[`esegui_${tipo}`] };
-}
-/** Tutti gli eventi di uno stato, nell'ordine della sequenza animata: aperture, esecuzione, lead. */
-export function eventi(sc, s) {
-  const out = [];
-  s.aperti.forEach((id, i) => out.push(...eventiApertura(sc, s.aperti.slice(0, i), id)));
-  if (s.eseguito) out.push(eventoEsecuzione(sc, s.aperti));
-  if (s.lead) {
-    out.push({ tipo: "neutro", testo: riempi(sc.testi.lead_partito, { nome: sc.lead.nome, n: sc.lead.tappe.length }) });
-    out.push({ tipo: "avviso", testo: riempi(sc.testi.lead_fine, { nome: sc.lead.nome }) });
+/**
+ * Apre i file in sequenza: per ognuno dice la tappa, le tappe saltate (quelle di rango inferiore mai visitate) e
+ * l'esito; alla fine l'elenco dei ranghi visitati e dei salti.
+ */
+export function apertura(sc, aperti) {
+  const visitate = new Set();
+  const passi = [];
+  let salti = 0;
+  for (const id of aperti) {
+    const f = fileDi(sc, id);
+    const t = tappaDi(sc, f.tappa);
+    const saltate = t.rango > 0 ? tappeLettura(sc).filter((x) => x.rango < t.rango && !visitate.has(x.rango)) : [];
+    if (t.rango > 0) visitate.add(t.rango);
+    if (saltate.length) salti += 1;
+    passi.push({ id, tappa: t, saltate, documento: t.rango === 0 });
   }
-  return out;
+  return { passi, visitate: [...visitate].sort(), salti, completa: visitate.size === 4 && salti === 0 };
 }
-/** Riscontro del gioco "Decidi tu". */
+export function esitoApertura(sc, passo) {
+  const T = sc.testi;
+  const f = fileDi(sc, passo.id);
+  if (passo.documento) return { classe: "neutro", testo: riempi(T.apri_documento, { percorso: f.percorso }) };
+  if (passo.saltate.length) return { classe: "avviso", testo: riempi(T.apri_salto, { percorso: f.percorso, saltata: passo.saltate[0].nome }) };
+  return { classe: "ok", testo: riempi(T.apri_ok, { percorso: f.percorso, tappa: passo.tappa.nome }) };
+}
+/** Indizi svelati dai file aperti (un indizio a due file si accende solo con entrambi). */
+export function indiziTrovati(sc, aperti) {
+  const a = new Set(aperti);
+  return sc.indizi.filter((i) => i.richiede.every((f) => a.has(f)));
+}
+/** Chiamate a llm_service durante il viaggio del lead. */
+export function chiamateLlm(sc) {
+  return sc.lead.tappe.filter((t) => t.chiama_llm).length;
+}
+/** Riscontro del «Decidi tu». */
 export function verifica(sc, s) {
   const T = sc.testi;
   const nome = (id) => sc.risposte_gioco.find((r) => r.id === id).nome;
   const righe = sc.casi.map((c, i) => {
     const scelta = s.scelte[c.id] || "";
-    const esito = !scelta ? "vuoto" : scelta === c.migliore ? "giusto" : c.quasi.includes(scelta) ? "quasi" : "sbagliato";
-    return { id: c.id, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: nome(c.migliore), spiega: c.spiega }) };
+    const esito = !scelta ? "vuoto" : scelta === c.migliore ? "giusto" : "sbagliato";
+    return { id: c.id, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: nome(c.migliore).toLowerCase(), spiega: c.spiega }), breve: T[`breve_${esito}`] };
   });
   const giuste = righe.filter((r) => r.esito === "giusto").length;
-  return { righe, giuste, totali: righe.length, sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
+  const sintesi = giuste === righe.length ? T.ver_tutto_giusto : giuste === 1 ? riempi(T.ver_punteggio_1, { totali: righe.length }) : riempi(T.ver_punteggio, { giuste, totali: righe.length });
+  return { righe, giuste, totali: righe.length, sintesi };
+}
+
+// ------------------------------------------------------------------ geometria (pura)
+
+/** Due composizioni (carta §4): «alto» 640x460 e «compatto» 640x350 (finestra «Guarda» a 1280x800). */
+export const FORMATI = {
+  alto: { vb: { w: 640, h: 460 }, banda: { y: 8, h: 30 }, y0: 46, sx: 8, sw: 236, gap: 8, testa: 24, passo_z: 32, chip_h: 26, piede: 6, fx: 252, fw: 380, f_testa: 26, passo_f: 52, lato_x: 478 },
+  compatto: { vb: { w: 640, h: 350 }, banda: { y: 6, h: 26 }, y0: 38, sx: 8, sw: 236, gap: 4, testa: 22, passo_z: 26, chip_h: 23, piede: 4, fx: 252, fw: 380, f_testa: 24, passo_f: 40, lato_x: 478 },
+};
+export const VIEWBOX = FORMATI.alto.vb;
+function formato(nome) {
+  const f = FORMATI[nome];
+  if (!f) throw new Error(`formato della scena sconosciuto: ${nome}`);
+  return f;
+}
+const MIN_SCALA = 13 / 14; // 14 unita' di viewBox = 13 px reali
+export function sceltaFormato(larghezza, altezza) {
+  const scala = (n) => Math.min(larghezza / FORMATI[n].vb.w, altezza / FORMATI[n].vb.h);
+  const sa = scala("alto"), sk = scala("compatto");
+  // «alto» usa meglio l'altezza: lo si tiene se il testo resta >= 13 px reali (14 unita') e perde al massimo il 4%
+  if (sa >= MIN_SCALA && sa * 1.04 >= sk) return "alto";
+  return sk > sa ? "compatto" : "alto";
+}
+const fileZona = (sc, z) => sc.file.filter((f) => f.tappa === z).map((f) => f.id);
+/** Riquadri delle zone (le quattro piccole a sinistra, il Flusso a destra) e della barra delle tappe. */
+export function zone(sc, nome) {
+  const f = formato(nome);
+  const out = {};
+  let y = f.y0;
+  for (const z of ZONE) {
+    const n = fileZona(sc, z).length;
+    const h = f.testa + n * f.passo_z + f.piede;
+    out[z] = { x: f.sx, y, w: f.sw, h };
+    y += h + f.gap;
+  }
+  out.flusso = { x: f.fx, y: f.y0, w: f.fw, h: f.vb.h - f.y0 - 8 };
+  out.banda = { x: 8, y: f.banda.y, w: f.vb.w - 16, h: f.banda.h };
+  return out;
+}
+/** Riquadro del gettone (chip) di un file. */
+export function riquadroChip(sc, kit, id, nome) {
+  const f = formato(nome);
+  const file = fileDi(sc, id);
+  const w = Math.ceil(kit.larghezzaStimata(file.nome, PX.mono, { mono: true }) + 16);
+  const Z = zone(sc, nome);
+  if (file.tappa !== "flusso") {
+    const k = fileZona(sc, file.tappa).indexOf(id);
+    const z = Z[file.tappa];
+    return { x: z.x + 8, y: z.y + f.testa + k * f.passo_z, w, h: f.chip_h };
+  }
+  const zf = Z.flusso;
+  const yRiga = (i) => zf.y + f.f_testa + i * f.passo_f;
+  const iCol = sc.colonna_flusso.indexOf(id);
+  if (iCol >= 0) return { x: zf.x + 8, y: yRiga(iCol), w, h: f.chip_h };
+  const iLato = sc.lato_flusso.indexOf(id);
+  if (iLato < 0) throw new Error(`file del flusso senza posto: ${id}`);
+  // llm_service a meta' fra il primo e l'ultimo agente che lo chiamano; models in alto a destra
+  if (id === "llm") {
+    const chiamanti = sc.lead.tappe.filter((t) => t.chiama_llm).map((t) => sc.colonna_flusso.indexOf(t.file));
+    const yc = (yRiga(Math.min(...chiamanti)) + yRiga(Math.max(...chiamanti))) / 2;
+    return { x: f.lato_x, y: Math.round(yc), w, h: f.chip_h };
+  }
+  return { x: f.lato_x, y: yRiga(0), w, h: f.chip_h };
+}
+/** La scheda del lead in scena: in basso a destra nel Flusso, sulle ultime due righe. */
+export function riquadroScheda(sc, nome) {
+  const f = formato(nome);
+  const zf = zone(sc, nome).flusso;
+  const n = sc.colonna_flusso.length;
+  const y = zf.y + f.f_testa + (n - 2) * f.passo_f - 4;
+  return { x: f.lato_x, y, w: zf.x + zf.w - 8 - f.lato_x, h: zf.y + zf.h - 6 - y };
+}
+const centroSinistro = (r) => ({ x: r.x, y: r.y + r.h / 2 });
+const postoLead = (r) => ({ x: r.x - 14, y: r.y + r.h / 2 });
+const centroDestro = (r) => ({ x: r.x + r.w, y: r.y + r.h / 2 });
+/** Il viaggio del lead: da main.py a leads.csv, poi giu' per la colonna del flusso. Segmenti per kit.tracciato. */
+export function percorsoLead(sc, kit, nome) {
+  const main = riquadroChip(sc, kit, "main", nome);
+  const tappe = sc.lead.tappe.map((t) => riquadroChip(sc, kit, t.file, nome));
+  const tratti = [];
+  let da = centroDestro(main);
+  tappe.forEach((r, i) => {
+    const a = postoLead(r);
+    tratti.push(i === 0 ? [{ cubica: [da, { x: da.x + 40, y: da.y }, { x: a.x - 40, y: a.y }, a] }] : [{ linea: [da, a] }]);
+    da = a;
+  });
+  return { partenza: centroDestro(main), tratti, fermate: tappe.map(postoLead) };
+}
+/** Il filo di un agente verso llm_service (andata). */
+export function filoLlm(sc, kit, id, nome) {
+  const a = centroDestro(riquadroChip(sc, kit, id, nome));
+  const b = centroSinistro(riquadroChip(sc, kit, "llm", nome));
+  return [{ cubica: [a, { x: a.x + 30, y: a.y }, { x: b.x - 30, y: b.y }, b] }];
+}
+/** Il filo fra i due file di un indizio a due file. */
+export function filoIndizio(sc, kit, indizio, nome) {
+  const f = formato(nome);
+  const [p, q] = indizio.richiede.map((id) => riquadroChip(sc, kit, id, nome));
+  const a = { x: p.x + p.w, y: p.y + p.h / 2 }, b = { x: q.x + q.w, y: q.y + q.h / 2 };
+  const stessaColonna = Math.abs(p.x - q.x) < 1;
+  if (stessaColonna) {
+    const dx = Math.max(a.x, b.x) + 24;
+    return [{ cubica: [a, { x: dx, y: a.y }, { x: dx, y: b.y }, b] }];
+  }
+  // file in zone diverse: il filo scende nel varco fra le zone, corre sul margine basso e risale sul margine destro,
+  // senza passare sopra i nomi dei file
+  const varco = f.fx - (f.fx - f.sx - f.sw) / 2;
+  const basso = f.vb.h - 4;
+  const destra = f.vb.w - 8;
+  const [da, aa] = p.x < q.x ? [a, b] : [b, a];
+  return [{ linea: [da, { x: varco, y: da.y }] }, { linea: [{ x: varco, y: da.y }, { x: varco, y: basso }] }, { linea: [{ x: varco, y: basso }, { x: destra, y: basso }] },
+    { linea: [{ x: destra, y: basso }, { x: destra, y: aa.y }] }, { linea: [{ x: destra, y: aa.y }, aa] }];
+}
+/** Il comando di «Esegui subito»: da main.py a config.py. */
+export function percorsoEsegui(sc, kit, nome) {
+  const a = { x: riquadroChip(sc, kit, "main", nome).x + 20, y: riquadroChip(sc, kit, "main", nome).y + formato(nome).chip_h };
+  const c = riquadroChip(sc, kit, sc.file_configurazione, nome);
+  const b = { x: c.x + 20, y: c.y };
+  return [{ cubica: [a, { x: a.x - 6, y: a.y + 40 }, { x: b.x - 6, y: b.y - 40 }, b] }];
+}
+/** Riquadri dei quattro distintivi delle tappe nella barra in alto. */
+export function riquadroDistintivo(sc, i, nome) {
+  const b = zone(sc, nome).banda;
+  const w = (b.w - 12) / 4;
+  return { x: b.x + i * (w + 4), y: b.y, w, h: b.h };
+}
+
+/** Etichette fisse (disegno e prove dei bordi). */
+export function geometriaEtichette(sc, kit, nome, vista = "mappa") {
+  const f = formato(nome);
+  const E = sc.etichette;
+  const Z = zone(sc, nome);
+  const out = [];
+  if (vista === "mappa") tappeLettura(sc).forEach((t, i) => {
+    const r = riquadroDistintivo(sc, i, nome);
+    out.push({ id: `tappa_${t.id}`, x: r.x + 34, y: r.y + r.h / 2 + 5, anchor: "start", testo: t.nome, px: PX.testo, grassetto: true, riquadro: { x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h } });
+  });
+  for (const z of [...ZONE, "flusso"]) {
+    const r = Z[z];
+    const t = tappaDi(sc, z);
+    out.push({ id: `zona_${z}`, x: r.x + (t.rango > 0 ? 32 : 10), y: r.y + 18, anchor: "start", testo: t.nome, px: PX.titolo, grassetto: true, riquadro: { x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h } });
+  }
+  out.push({ id: "indizi", x: Z.documento.x + Z.documento.w - 10, y: Z.documento.y + 18, anchor: "end", testo: `${E.indizi} ${riempi(sc.testi.indizi_contatore, { n: sc.indizi.length, totale: sc.indizi.length })}`, px: PX.titolo, grassetto: true });
+  out.push({ id: "attesa", x: Z.ingresso.x + Z.ingresso.w - 10, y: Z.ingresso.y + 18, anchor: "end", testo: `${E.attesa} ${riempi(sc.testi.secondi, { n: sc.attesa_lead_secondi })}`, px: PX.testo, grassetto: true });
+  for (const file of sc.file) {
+    const c = riquadroChip(sc, kit, file.id, nome);
+    out.push({ id: `chip_${file.id}`, x: c.x + 8, y: c.y + c.h / 2 + 5, anchor: "start", testo: file.nome, px: PX.mono, mono: true, riquadro: { x0: c.x, x1: c.x + c.w, y0: c.y, y1: c.y + c.h } });
+  }
+  return out;
+}
+/** Spazi dei testi dinamici (prove). */
+export function limiti(sc, nome) {
+  const s = riquadroScheda(sc, nome);
+  const f = formato(nome);
+  return {
+    scheda: { max: s.w - 16, righe_valore: 2, h: s.h, interlinea: 17 },
+    banda: { max: zone(sc, nome).banda.w - 20 },
+    lente: { max: f.vb.w - 48 - 40, h: f.vb.h - 48 },
+  };
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+/** Righe della lente di un file (titolo, righe di codice, nota a capo, indizi a capo) con l'altezza totale. */
+export function righeLente(sc, kit, id, aperti, larghezza) {
+  const f = fileDi(sc, id);
+  const nota = kit.aCapoPx(f.nota, PX.testo, larghezza);
+  const nuovi = indiziTrovati(sc, aperti).filter((i) => i.richiede.includes(id));
+  const indizi = nuovi.flatMap((i) => kit.aCapoPx(`${sc.etichette.indizio}: ${i.testo}`, PX.testo, larghezza, { grassetto: true }));
+  const codice = f.righe.map((r) => r.codice);
+  const numeri = f.righe.map((r) => String(r.n));
+  return { titolo: f.percorso, codice, numeri, nota, indizi, altezza: 40 + codice.length * 24 + 8 + nota.length * 18 + 8 + indizi.length * 18 + 28 };
 }
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
-  const E = sc.etichette;
-  const T = sc.testi;
-  if (!contesto || !contesto.lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
+  const E = sc.etichette, T = sc.testi;
+  const R = kit.regia();
+  const C = kit.C, D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const GRUPPI = sc.gruppi_comandi;
+  for (const t of sc.tappe) C(t.ruolo);
 
-  const s = { vista: VISTE[0], aperti: [], eseguito: false, lead: false, scelte: {}, verificato: false };
-  // stato della sequenza animata (non fa parte dello stato del passo)
-  let visibili = 0;        // quanti file aperti sono gia' comparsi
-  let tappaLead = -1;      // -1 = lead non partito; 0..n-1 = tappa corrente; n = arrivato
-  let lente = null;        // { tipo: "file", id } | { tipo: "esegui" } | { tipo: "lead" }
-  let diario = [];
-  let generazione = 0;
-  let timer = [];
-  const ferma = () => { generazione += 1; timer.forEach(clearTimeout); timer = []; };
-  const nTappe = sc.lead.tappe.length;
+  const s = { ...STATO_BASE, comandi: [], aperti: [], scelte: {} };
+  let nomeFormato = "alto";
+  let V = null;
+  let lente = null;
+  let ultimoEsito = null;
+  let schedaFatta = 0; // tappe del lead gia' scritte nella scheda
+  let terminaleAperto = false;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const segVista = el("div", { class: "segmentato", role: "group", "aria-label": E.vista },
-    ...VISTE.map((v) => el("button", { "data-v": v, onclick: () => cambiaVista(v) }, E[`vista_${v}`])));
-  const selFile = el("select", { "aria-label": E.apri, onchange: (e) => { const id = e.target.value; e.target.value = ""; if (id) apri(id); } },
-    el("option", { value: "" }, E.scegli_file), ...sc.file.map((f) => el("option", { value: f.id }, f.percorso)));
-  const btnEsegui = el("button", { class: "btn", onclick: esegui }, E.esegui);
-  const btnSegui = el("button", { class: "btn btn-primario", onclick: segui }, E.segui);
-  const btnRicomincia = el("button", { class: "btn btn-fantasma", onclick: ricomincia }, E.ricomincia);
-  const zonaMappa = el("div", {}, el("h4", {}, E.apri), el("div", { class: "comandi-file" }, selFile),
-    el("div", { class: "fila-btn-mr" }, btnEsegui, btnSegui, btnRicomincia));
+  // ------------------------------------------------ comandi (finestra ③)
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = {};
+  gruppi.esegui = h("button", { class: "btn btn-primario mr-azione", onclick: () => esegui() }, E.esegui);
+  const selFile = h("select", { class: "scelta", "aria-label": E.apri, onchange: (e) => { const v = e.target.value; e.target.value = ""; if (v) apri(v); } },
+    h("option", { value: "" }, E.scegli_file), ...sc.file.map((f) => h("option", { value: f.id }, f.percorso)));
+  gruppi.apri = h("div", { class: "mr-gruppo" }, h("h4", {}, E.apri), selFile);
+  gruppi.ricomincia = h("button", { class: "btn mr-azione", onclick: () => ricomincia() }, E.ricomincia);
+  gruppi.segui = h("button", { class: "btn btn-primario mr-azione", onclick: () => segui() }, E.segui);
   const tendine = {};
-  const zonaDecidi = el("div", {}, el("p", { class: "nota-mr" }, E.decidi_intro));
+  gruppi.decidi = h("div", { class: "mr-gruppo" });
   sc.casi.forEach((c, i) => {
-    const sel = el("select", { "aria-label": riempi(T.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
-      el("option", { value: "" }, E.scegli), ...sc.risposte_gioco.map((r) => el("option", { value: r.id }, r.nome)));
+    const sel = h("select", { class: "scelta", "aria-label": riempi(T.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
+      h("option", { value: "" }, E.scegli), ...sc.risposte_gioco.map((r) => h("option", { value: r.id }, r.nome)));
     tendine[c.id] = sel;
-    zonaDecidi.append(el("label", { class: "scelta-mr" }, el("span", {}, riempi(T.caso, { n: i + 1 })), sel));
+    gruppi.decidi.append(h("label", { class: "mr-caso" }, h("b", {}, riempi(T.caso, { n: i + 1 })), h("span", {}, c.testo), sel));
   });
-  zonaDecidi.append(el("button", { class: "btn btn-primario", style: "margin-top:8px;width:100%;justify-content:center", onclick: () => { s.verificato = true; ridisegna(); } }, E.controlla));
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaMappa, zonaDecidi);
+  gruppi.decidi.append(h("button", { class: "btn btn-primario mr-azione", onclick: () => controlla() }, E.controlla));
+  for (const g of GRUPPI) if (!gruppi[g]) throw new Error(`gruppo di comandi sconosciuto: ${g}`);
+  const nessuno = h("p", { class: "mr-vuoto" }, E.comandi_nessuno);
+  comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": E.descrizione_scena });
-  const titolo = testoSvg({ x: W / 2, y: 24, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: COLORI.tenue, "letter-spacing": ".06em" }, "");
-  const gScena = svgEl("g");
-  svg.append(titolo, gScena);
-  const esiti = el("section", { class: "esiti-mappa", "aria-live": "polite", "aria-label": E.esiti });
-  scena.append(svg, esiti);
-  const destra = el("aside", { class: "pannello destra" });
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}${ridotto ? " ridotto" : ""}` }, comandi, scena, destra));
+  const scena = h("div", { class: "scena" });
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
-  const apertiVisibili = () => s.aperti.slice(0, visibili);
+  const ruoloTappa = (id) => tappaDi(sc, id).ruolo;
+  const etichetta = (e, attr = {}) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, class: e.mono ? "ka-mono" : null, fill: C("inchiostro"), ...attr }, e.testo);
 
-  function disegnaAlbero(g) {
-    const aperti = apertiVisibili();
-    const ordine = Object.fromEntries(aperti.map((id, i) => [id, i]));
-    const percorso = tappaLead >= 0 ? percorsoLead(sc) : [];
-    const fileLead = new Set(percorso.slice(0, Math.min(tappaLead + 1, nTappe)).map((t) => t.file));
-    for (const r of righeAlbero(sc)) {
-      const x = ALB.x + r.livello * ALB.rientro;
-      if (!r.file) {
-        g.append(testoSvg({ x, y: r.y + 4, "font-size": 10.5, "font-weight": 800, fill: COLORI.tenue, "font-family": MONO }, r.nome));
-        continue;
+  // ------------------------------------------------ costruzione della mappa
+  function costruisci() {
+    const f = FORMATI[nomeFormato];
+    const S = R.scena({ viewBox: f.vb, etichetta: E.descrizione_scena });
+    const v = { f, S, cam: S.camera, Z: zone(sc, nomeFormato), geo: geometriaEtichette(sc, kit, nomeFormato, s.vista), chip: {}, distintivi: [] };
+    const trova = (id) => v.geo.find((e) => e.id === id);
+    // barra delle tappe (vista mappa) o del verdetto (vista decidi)
+    v.banda = s_("g", {});
+    if (s.vista === "mappa") {
+      tappeLettura(sc).forEach((t, i) => {
+        const r = riquadroDistintivo(sc, i, nomeFormato);
+        const fondo = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: r.h / 2, fill: C("carta"), stroke: C(t.ruolo), "stroke-width": 2 });
+        const cerchio = s_("circle", { cx: r.x + 17, cy: r.y + r.h / 2, r: r.h / 2 - 4, fill: C("carta"), stroke: C(t.ruolo), "stroke-width": 2 });
+        const num = tx({ x: r.x + 17, y: r.y + r.h / 2 + 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C(t.ruolo, "testo") }, String(t.rango));
+        const nomeT = etichetta(trova(`tappa_${t.id}`), { fill: C(t.ruolo, "testo") });
+        const g = s_("g", {}, fondo, cerchio, num, nomeT);
+        v.banda.append(g);
+        v.distintivi.push({ g, fondo, cerchio, num, nomeT, t });
+      });
+    } else {
+      const b = v.Z.banda;
+      v.bandaFondo = s_("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: b.h / 2, fill: C("carta"), stroke: C("agente"), "stroke-width": 2 });
+      v.bandaTesto = tx({ x: b.x + 14, y: b.y + b.h / 2 + 5, "font-size": PX.testo, "font-weight": 800, fill: C("agente", "testo") }, " ");
+      v.banda.append(v.bandaFondo, v.bandaTesto);
+    }
+    v.cam.append(v.banda);
+    // zone
+    v.zone = {};
+    for (const z of [...ZONE, "flusso"]) {
+      const r = v.Z[z];
+      const t = tappaDi(sc, z);
+      const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C(t.ruolo, "chiaro"), "fill-opacity": 0.35, stroke: C(t.ruolo), "stroke-width": 1.5, "stroke-dasharray": "5 4" });
+      const g = s_("g", {}, box);
+      if (t.rango > 0) {
+        g.append(s_("circle", { cx: r.x + 18, cy: r.y + 13, r: 9, fill: C(t.ruolo, "testo") }), tx({ x: r.x + 18, y: r.y + 18, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, String(t.rango)));
       }
-      const f = fileDi(sc, r.file);
-      const tappa = tappaDi(sc, f.tappa);
-      const aperto = r.file in ordine;
-      const esito = aperto ? esitoApertura(sc, aperti.slice(0, ordine[r.file]), r.file) : null;
-      const attivo = lente && lente.tipo === "file" && lente.id === r.file;
-      const gr = svgEl("g", { class: "riga-albero", role: "button", tabindex: "0", "aria-label": `${E.apri}: ${f.percorso}` });
-      gr.addEventListener("click", () => apri(r.file));
-      gr.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); apri(r.file); } });
-      gr.append(svgEl("rect", { x: x - 4, y: r.y - 8, width: ALB.pista - x - 2, height: 15, rx: 4,
-        fill: attivo ? "#eef2ff" : fileLead.has(r.file) ? "#f0fdf4" : "transparent", stroke: attivo ? "#4f46e5" : "none" }));
-      gr.append(svgEl("circle", { cx: x + 3, cy: r.y - 1, r: 4.5, fill: aperto ? tappa.colore : "#fff", stroke: esito && esito.tipo === "salto" ? COLORI.male : tappa.colore, "stroke-width": esito && esito.tipo === "salto" ? 2.2 : 1.4 }));
-      gr.append(testoSvg({ x: x + 12, y: r.y + 3, "font-size": 10.5, "font-family": MONO, "font-weight": aperto ? 700 : 400, fill: aperto ? COLORI.scuro : COLORI.tenue }, r.nome));
-      if (aperto) gr.append(testoSvg({ x: ALB.pista - 26, y: r.y + 3, "text-anchor": "end", "font-size": 9, "font-weight": 800, fill: esito.tipo === "salto" ? COLORI.male : tappa.colore }, String(ordine[r.file] + 1)));
-      g.append(gr);
+      g.append(etichetta(trova(`zona_${z}`), { fill: C(t.ruolo, "testo") }));
+      v.cam.append(g);
+      v.zone[z] = { g, box, r };
     }
-    // pista del lead
-    if (percorso.length) {
-      const ys = percorso.map((t) => t.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      g.append(svgEl("line", { x1: ALB.pista - 10, y1: y0, x2: ALB.pista - 10, y2: y1, stroke: "#bbf7d0", "stroke-width": 4, "stroke-linecap": "round" }));
-      percorso.forEach((t, k) => g.append(svgEl("circle", { cx: ALB.pista - 10, cy: t.y - 1, r: 4, fill: k <= tappaLead ? COLORI.ok : "#fff", stroke: COLORI.ok, "stroke-width": 1.5 })));
-      const k = Math.min(tappaLead, nTappe - 1);
-      const gettone = svgEl("circle", { cx: ALB.pista - 10, cy: percorso[k].y - 1, r: 7, fill: "#4f46e5", stroke: "#fff", "stroke-width": 2 });
-      g.append(gettone);
-      if (!ridotto && k > 0 && tappaLead < nTappe && gettone.animate) {
-        gettone.animate([{ transform: `translateY(${percorso[k - 1].y - percorso[k].y}px)` }, { transform: "translateY(0)" }], { duration: sc.ms.tappa_lead * 0.6, easing: "ease-in-out" });
-      }
+    v.attesa = etichetta(trova("attesa"), { fill: C("tenue") });
+    v.indizi = etichetta(trova("indizi"), { fill: C("avviso", "testo") });
+    v.cam.append(v.attesa, v.indizi);
+    // fili verso llm_service (si accendono durante il viaggio del lead) e fili degli indizi a due file
+    v.fili = {};
+    for (const t of sc.lead.tappe.filter((x) => x.chiama_llm)) {
+      const tr = kit.tracciato(filoLlm(sc, kit, t.file, nomeFormato));
+      const p = s_("path", { d: tr.d, fill: "none", stroke: C("linea"), "stroke-width": 2, "stroke-dasharray": "4 4" });
+      v.cam.append(p);
+      v.fili[t.file] = { p, tr };
     }
+    v.filiIndizi = s_("g", {});
+    v.cam.append(v.filiIndizi);
+    // gettoni dei file
+    for (const file of sc.file) {
+      const c = riquadroChip(sc, kit, file.id, nomeFormato);
+      const fondo = s_("rect", { class: "ka-bordo-fuoco", x: c.x, y: c.y, width: c.w, height: c.h, rx: 7, fill: C("carta"), stroke: C("neutro"), "stroke-width": 1.5 });
+      const testo = etichetta(trova(`chip_${file.id}`));
+      const g = s_("g", { "data-file": file.id }, fondo, testo);
+      R.cliccabile(g, riempi(E.apri_file, { nome: file.percorso }), () => apri(file.id));
+      v.cam.append(g);
+      v.chip[file.id] = { g, fondo, testo, c };
+    }
+    // scheda del lead in scena
+    const rs = riquadroScheda(sc, nomeFormato);
+    v.scheda = s_("g", { opacity: 0 });
+    v.schedaFondo = s_("rect", { x: rs.x, y: rs.y, width: rs.w, height: rs.h, rx: 10, fill: C("carta"), stroke: C("identita_3"), "stroke-width": 2 });
+    v.schedaTesti = s_("g", {});
+    v.scheda.append(v.schedaFondo, v.schedaTesti);
+    v.cam.append(v.scheda);
+    // oggetti che viaggiano: il lead, l'impulso verso llm, il comando di «Esegui subito»
+    v.lead = s_("g", { opacity: 0 });
+    v.lead.append(s_("circle", { cx: 0, cy: 0, r: 13, fill: C("identita_3", "testo"), stroke: C("carta"), "stroke-width": 2 }), tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, sc.lead.sigla));
+    R.posiziona(v.lead, percorsoLead(sc, kit, nomeFormato).partenza);
+    v.impulso = s_("g", { opacity: 0 });
+    v.impulso.append(s_("circle", { cx: 0, cy: 0, r: 6, fill: C("azione") }));
+    R.posiziona(v.impulso, centroSinistro(riquadroChip(sc, kit, "llm", nomeFormato)));
+    v.comando = s_("g", { opacity: 0 });
+    v.comando.append(s_("rect", { x: -11, y: -9, width: 22, height: 18, rx: 5, fill: C("azione"), stroke: C("carta"), "stroke-width": 2 }), s_("path", { d: "M-3,-5 L4,0 L-3,5 Z", fill: C("carta") }));
+    R.posiziona(v.comando, kit.tracciato(percorsoEsegui(sc, kit, nomeFormato)).inizio);
+    v.cam.append(v.lead, v.impulso, v.comando);
+    const vecchio = V;
+    V = v;
+    lente = null; terminaleAperto = false;
+    if (vecchio) vecchio.S.svg.replaceWith(v.S.svg); else scena.prepend(v.S.svg);
+    limitaAltezza();
   }
 
-  function disegnaLente(g) {
-    const L = LENTE;
-    g.append(svgEl("rect", { x: L.x, y: L.y, width: L.w, height: L.h, rx: 12, fill: "#fff", stroke: COLORI.bordo, "stroke-width": 1.5 }));
-    let y = L.y + 20;
-    const scrivi = (righe, attr, passo) => righe.forEach((riga) => { g.append(testoSvg({ x: L.x + 12, y, ...attr }, riga)); y += passo; });
-    if (!lente) {
-      g.append(testoSvg({ x: L.x + 12, y, "font-size": 10, "font-weight": 800, fill: COLORI.tenue, "letter-spacing": ".06em" }, E.lente.toUpperCase()));
-      y += 22;
-      scrivi(aCapo(E.lente_vuota, L.nota), { "font-size": 10.5, fill: COLORI.tenue }, 14);
-      return;
+  // ------------------------------------------------ disegno dello stato (senza movimento)
+  function disegnaFile() {
+    const aperti = new Set(s.aperti);
+    for (const file of sc.file) {
+      const c = V.chip[file.id];
+      const on = aperti.has(file.id);
+      const r = ruoloTappa(file.tappa);
+      c.fondo.style.setProperty("fill", on ? C(r, "chiaro") : C("carta"));
+      c.fondo.style.setProperty("stroke", on ? C(r) : C("neutro"));
+      c.fondo.style.setProperty("stroke-width", on ? "2.5" : "1.5");
     }
-    if (lente.tipo === "esegui") {
-      g.append(svgEl("rect", { x: L.x + 8, y: L.y + 8, width: L.w - 16, height: 92, rx: 8, fill: "#0f172a" }));
-      g.append(testoSvg({ x: L.x + 18, y: L.y + 26, "font-size": 9.5, "font-weight": 800, fill: "#94a3b8", "letter-spacing": ".06em" }, E.terminale.toUpperCase()));
-      g.append(testoSvg({ x: L.x + 18, y: L.y + 46, "font-size": 10.5, "font-family": MONO, fill: "#e2e8f0" }, `$ ${sc.comando_avvio}`));
-      aCapo(sc.errore_avvio, 54).forEach((riga, k) => g.append(testoSvg({ x: L.x + 18, y: L.y + 64 + k * 14, "font-size": 10.5, "font-family": MONO, fill: "#fda4af" }, riga)));
-      const ev = eventoEsecuzione(sc, s.aperti);
-      y = L.y + 120;
-      scrivi(aCapo(ev.testo, L.nota).slice(0, 5), { "font-size": 10.5, "font-weight": 700, fill: ev.tipo === "male" ? COLORI.male : COLORI.avviso }, 14);
-      return;
+    const ap = apertura(sc, s.aperti);
+    if (s.vista === "mappa") for (const d of V.distintivi) {
+      const vista = ap.visitate.includes(d.t.rango);
+      d.fondo.style.setProperty("fill", vista ? C(d.t.ruolo, "chiaro") : C("carta"));
+      d.cerchio.style.setProperty("fill", vista ? C(d.t.ruolo, "testo") : C("carta"));
+      d.num.style.setProperty("fill", vista ? C("carta") : C(d.t.ruolo, "testo"));
     }
-    if (lente.tipo === "lead") {
-      const k = Math.min(Math.max(tappaLead, 0), nTappe - 1);
-      const t = sc.lead.tappe[k];
-      const f = fileDi(sc, t.file);
-      g.append(testoSvg({ x: L.x + 12, y, "font-size": 10, "font-weight": 800, fill: COLORI.ok, "letter-spacing": ".04em" }, riempi(T.tappa_lead, { n: k + 1, totale: nTappe, percorso: f.percorso })));
-      y += 22;
-      g.append(testoSvg({ x: L.x + 12, y, "font-size": 9.5, fill: COLORI.tenue }, `app/main.py · ${riempi(T.riga, { n: t.riga })}`));
-      y += 15;
-      scrivi(aCapo(t.codice, L.codice).slice(0, 3), { "font-size": 10.5, "font-family": MONO, fill: "#3730a3" }, 14);
-      y += 6;
-      scrivi(aCapo(t.spiega, L.nota).slice(0, 3), { "font-size": 10.5, fill: COLORI.scuro }, 14);
-      y += 4;
-      scrivi(aCapo(riempi(T.attesa, { n: sc.attesa_lead_secondi }), L.nota).slice(0, 2), { "font-size": 10, "font-style": "italic", fill: COLORI.avviso }, 13);
-      return;
+    for (const z of [...ZONE, "flusso"]) {
+      const on = sc.file.some((x) => x.tappa === z && aperti.has(x.id));
+      V.zone[z].box.style.setProperty("fill-opacity", on ? "0.9" : "0.35");
+      V.zone[z].box.style.setProperty("stroke-dasharray", on ? "none" : "5 4");
     }
-    const f = fileDi(sc, lente.id);
-    const tappa = tappaDi(sc, f.tappa);
-    g.append(testoSvg({ x: L.x + 12, y, "font-size": 11, "font-weight": 800, "font-family": MONO, fill: COLORI.scuro }, f.percorso));
-    g.append(svgEl("rect", { x: L.x + L.w - 112, y: y - 12, width: 100, height: 17, rx: 8, fill: tappa.colore }));
-    g.append(testoSvg({ x: L.x + L.w - 62, y: y + 0.5, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#fff" }, tappa.nome));
-    y += 20;
-    for (const r of f.righe) {
-      const righe = aCapo(r.codice, L.codice).slice(0, 2);
-      g.append(testoSvg({ x: L.x + 12, y, "font-size": 9, fill: COLORI.tenue }, riempi(T.riga, { n: r.n })));
-      righe.forEach((riga, k) => g.append(testoSvg({ x: L.x + 58, y: y + k * 13, "font-size": 10.5, "font-family": MONO, fill: "#3730a3" }, riga)));
-      y += righe.length * 13 + 4;
-    }
-    y += 6;
-    scrivi(aCapo(f.nota, L.nota).slice(0, 3), { "font-size": 10.5, fill: COLORI.scuro }, 14);
-    const nuovi = sc.indizi.filter((d) => d.richiede.includes(f.id) && indiziTrovati(sc, apertiVisibili()).includes(d.id));
-    if (nuovi.length) {
-      y += 2;
-      scrivi(aCapo(`⚑ ${nuovi[0].testo}`, L.nota).slice(0, 2), { "font-size": 10, "font-weight": 700, fill: COLORI.avviso }, 13);
-    }
+    const ind = indiziTrovati(sc, s.aperti);
+    V.indizi.textContent = `${E.indizi} ${riempi(T.indizi_contatore, { n: ind.length, totale: sc.indizi.length })}`;
+    V.filiIndizi.replaceChildren(...ind.filter((i) => i.richiede.length > 1).map((i) => s_("path", { d: kit.tracciato(filoIndizio(sc, kit, i, nomeFormato)).d, fill: "none", stroke: C("avviso"), "stroke-width": 2.5 })));
   }
-
-  function disegnaTappe(g) {
-    const coperte = new Set(tappeCoperte(sc, apertiVisibili()));
-    const tappe = tappeCodice(sc);
-    const w = (LENTE.w - TAPPE_UI.scarto * (tappe.length - 1)) / tappe.length;
-    tappe.forEach((t, i) => {
-      const x = LENTE.x + i * (w + TAPPE_UI.scarto);
-      const fatta = coperte.has(t.id);
-      g.append(svgEl("rect", { x, y: TAPPE_UI.y, width: w, height: TAPPE_UI.h, rx: 9, fill: fatta ? t.colore : "#fff", stroke: t.colore, "stroke-width": 1.5 }));
-      g.append(testoSvg({ x: x + w / 2, y: TAPPE_UI.y + 19.5, "text-anchor": "middle", "font-size": 9, "font-weight": 800, fill: fatta ? "#fff" : t.colore }, `${t.rango}. ${t.nome}`));
-    });
+  function scriviScheda(k) {
+    const t = sc.lead.tappe[k];
+    const rs = riquadroScheda(sc, nomeFormato);
+    const L = limiti(sc, nomeFormato).scheda;
+    const valore = kit.aCapoPx(t.valore, PX.testo, L.max, { grassetto: true });
+    if (valore.length > L.righe_valore) throw new Error(`valore della scheda troppo lungo: ${t.valore}`);
+    V.schedaTesti.replaceChildren(
+      tx({ x: rs.x + 8, y: rs.y + 18, "font-size": PX.testo, "font-weight": 800, fill: C("identita_3", "testo") }, sc.lead.nome),
+      tx({ x: rs.x + 8, y: rs.y + 18 + L.interlinea, "font-size": PX.testo, fill: C("tenue") }, t.campo),
+      tx({ x: rs.x + 8, y: rs.y + 18 + 2 * L.interlinea, "font-size": PX.testo, "font-weight": 800, fill: C("inchiostro") }, valore));
+    V.scheda.setAttribute("opacity", "1");
   }
-
-  function disegnaScheda(g) {
-    const x = LENTE.x, y = SCHEDA.y;
-    g.append(svgEl("rect", { x, y, width: LENTE.w, height: SCHEDA.h, rx: 12, fill: tappaLead >= 0 ? "#f0fdf4" : "#f8fafc", stroke: tappaLead >= 0 ? "#86efac" : COLORI.bordo, "stroke-width": 1.5 }));
-    g.append(testoSvg({ x: x + 12, y: y + 18, "font-size": 10, "font-weight": 800, fill: COLORI.tenue, "letter-spacing": ".06em" }, `${E.scheda_lead.toUpperCase()} · ${sc.lead.nome}`));
-    sc.lead.tappe.forEach((t, k) => {
-      const ry = y + 36 + k * 16;
-      const fatto = k <= tappaLead;
-      const ultima = k === nTappe - 1;
-      g.append(testoSvg({ x: x + 12, y: ry, "font-size": 10, "font-weight": 700, fill: fatto ? COLORI.scuro : "#94a3b8" }, t.campo));
-      g.append(testoSvg({ x: x + 140, y: ry, "font-size": 10, fill: fatto ? (ultima ? COLORI.male : COLORI.scuro) : "#cbd5e1", "font-weight": ultima && fatto ? 800 : 400 },
-        fatto ? aCapo(t.valore, SCHEDA.valore)[0] : "…"));
-    });
+  function aggiornaComandi() {
+    for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    nessuno.classList.toggle("nascosto", s.comandi.length > 0);
+    for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
   }
-
-  function disegnaDecidi(g) {
-    sc.casi.forEach((c, i) => {
-      const y = CASO.y0 + i * CASO.passo;
-      const scelta = s.scelte[c.id];
-      const v = s.verificato ? verifica(sc, s).righe[i].esito : null;
-      const bordo = v === "giusto" ? COLORI.ok : v ? COLORI.male : scelta ? "#4f46e5" : COLORI.bordo;
-      g.append(svgEl("rect", { x: CASO.x, y, width: CASO.w, height: CASO.h, rx: 12, fill: "#fff", stroke: bordo, "stroke-width": v ? 2.2 : 1.5 }),
-        testoSvg({ x: CASO.x + 12, y: y + 18, "font-size": 10.5, "font-weight": 800, fill: "#4f46e5" }, riempi(T.caso, { n: i + 1 })));
-      aCapo(c.testo, CASO.caratteri).slice(0, 2).forEach((r, k) => g.append(testoSvg({ x: CASO.x + 12, y: y + 34 + k * 14, "font-size": 10.5, fill: COLORI.scuro }, r)));
-      if (scelta) g.append(testoSvg({ x: CASO.x + CASO.w - 12, y: y + 18, "text-anchor": "end", "font-size": 10, "font-weight": 800, fill: bordo }, `${v === "giusto" ? "✓ " : v ? "✗ " : ""}${sc.risposte_gioco.find((r) => r.id === scelta).nome}`));
-    });
-  }
-
-  function disegnaScena() {
-    titolo.textContent = E[`titolo_${s.vista}`];
-    gScena.replaceChildren();
-    if (s.vista === "decidi") disegnaDecidi(gScena);
-    else { disegnaAlbero(gScena); disegnaLente(gScena); disegnaTappe(gScena); disegnaScheda(gScena); }
-  }
-
-  function disegnaEsiti() {
-    const righe = s.vista === "decidi"
-      ? (s.verificato ? verifica(sc, s).righe.map((r) => ({ tipo: r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "male", testo: r.testo })) : [])
-      : [...diario].reverse();
-    const vuoto = s.vista === "decidi" ? E.decidi_intro : T.nessuna_azione;
-    esiti.replaceChildren(el("h4", {}, E.esiti), el("div", { class: "esiti-elenco-mr" },
-      ...(righe.length ? righe.map((r) => el("div", { class: r.tipo }, r.testo)) : [el("div", { class: "neutro" }, vuoto)])));
-  }
-
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
-      figli.push(el("h3", {}, E.titolo_decidi), el("p", { class: "nota-mr" }, E.decidi_intro));
+      figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(el("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, el("div", {}, v.sintesi)));
-      }
+        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
+        figli.push(h("div", { class: "mr-righe" }, ...v.righe.map((r) => h("div", { class: r.esito === "giusto" ? "ok" : "male" }, r.testo))));
+      } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
-      const aperti = apertiVisibili();
-      const coperte = new Set(tappeCoperte(sc, aperti));
-      const tappe = tappeCodice(sc);
-      figli.push(el("h3", {}, E.tappe),
-        el("ul", { class: "tappe-mr" }, ...tappe.map((t) => el("li", { class: coperte.has(t.id) ? "fatta" : "" }, el("span", { class: "segno-mr" }, coperte.has(t.id) ? "✓" : "○"), el("span", {}, `${t.rango}. ${t.nome}`)))),
-        el("p", { class: "contatore-mr" }, riempi(T.tappe_contatore, { n: coperte.size, totale: tappe.length })),
-        el("p", { class: "nota-mr" }, riempi(T.salti, { n: salti(sc, aperti) })));
-      if (mappaCompleta(sc, aperti)) figli.push(el("div", { class: "esito-scheda ok" }, el("div", {}, T.mappa_completa)));
-      const trovati = indiziTrovati(sc, aperti);
-      figli.push(el("h3", {}, E.indizi), el("p", { class: "contatore-mr" }, riempi(T.indizi_contatore, { n: trovati.length, totale: sc.indizi.length })),
-        el("div", { class: "indizi-mr" }, ...(trovati.length ? sc.indizi.filter((d) => trovati.includes(d.id)).map((d) => el("div", {}, d.testo)) : [el("p", { class: "nota-mr" }, E.nessun_indizio)])));
-      const doppi = sc.indizi.filter((d) => d.richiede.length === 2 && !trovati.includes(d.id) && d.richiede.some((f) => aperti.includes(f)));
-      for (const d of doppi) figli.push(el("p", { class: "nota-mr" }, riempi(T.richiede_due, { a: fileDi(sc, d.richiede[0]).percorso, b: fileDi(sc, d.richiede[1]).percorso })));
+      figli.push(h("h3", {}, E.titolo_destra));
+      const e = ultimoEsito || { classe: "neutro", testo: T.nessuna_azione };
+      figli.push(h("div", { class: `esito-scheda ${e.classe}`, "aria-live": "polite" }, h("div", {}, e.testo)));
+      const ap = apertura(sc, s.aperti);
+      figli.push(h("div", { class: "mr-righe" },
+        h("div", { class: ap.completa ? "ok" : "neutro" }, ap.completa ? T.mappa_completa : conNumero(T, "tappe_fatte", { n: ap.visitate.length })),
+        ap.salti ? h("div", { class: "avviso" }, conNumero(T, "salti", { n: ap.salti })) : null));
+      if (schedaFatta > 0) {
+        figli.push(h("h4", {}, riempi(E.scheda_lead, { nome: sc.lead.nome })), h("div", { class: "mr-scheda" },
+          ...sc.lead.tappe.slice(0, schedaFatta).map((t, k) => h("div", { class: k === schedaFatta - 1 && schedaFatta < sc.lead.tappe.length ? "mr-nuova" : null }, h("b", {}, t.campo), h("span", {}, t.valore)))));
+      }
+      const ind = indiziTrovati(sc, s.aperti);
+      figli.push(h("h4", {}, E.titolo_indizi), ind.length ? h("div", { class: "mr-righe" }, ...ind.map((i) => h("div", { class: "avviso" }, i.richiede.length > 1 ? `${i.testo} (${riempi(T.richiede_due, { a: fileDi(sc, i.richiede[0]).nome, b: fileDi(sc, i.richiede[1]).nome })})` : i.testo)))
+        : h("p", { class: "mr-vuoto" }, E.nessun_indizio));
     }
-    figli.push(el("div", { class: "regola-mr" }, E.regola));
+    figli.push(h("div", { class: "mr-esercizio" }, riempi(E.esercizio, { numero: sc.esercizio.numero, titolo: sc.esercizio.titolo })));
+    figli.push(h("div", { class: "mr-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
 
-  function aggiornaComandi() {
-    segVista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.vista)));
-    zonaMappa.classList.toggle("nascosto", s.vista !== "mappa");
-    zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
-    for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+  // ------------------------------------------------ la lente e il terminale (primi piani)
+  async function chiudiLente() {
+    if (!lente) return true;
+    const l = lente; lente = null; terminaleAperto = false;
+    await l.chiudi();
+    return true;
   }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaEsiti(); disegnaDestra(); }
+  function apriLente(id) {
+    const f = V.f, c = V.chip[id].c;
+    const a = { x: 24, y: 24, w: f.vb.w - 48, h: f.vb.h - 48 };
+    const larg = a.w - 40;
+    const L = righeLente(sc, kit, id, s.aperti, larg);
+    const file = fileDi(sc, id);
+    const r = ruoloTappa(file.tappa);
+    lente = R.primoPiano(V.S.sopra, {
+      da: c, a, ruolo: r, sfondo: [V.cam],
+      costruisci: (g, box) => {
+        let y = box.y + 30;
+        g.append(tx({ class: "ka-mono", x: box.x + 20, y, "font-size": PX.titolo, "font-weight": 800, fill: C(r, "testo") }, L.titolo));
+        g.append(tx({ x: box.x + box.w - 20, y, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("tenue") }, tappaDi(sc, file.tappa).nome));
+        y += 16;
+        g.append(s_("rect", { x: box.x + 16, y, width: box.w - 32, height: L.codice.length * 24 + 8, rx: 8, fill: C("inchiostro") }));
+        L.codice.forEach((riga, k) => {
+          g.append(tx({ class: "ka-mono", x: box.x + 54, y: y + 20 + k * 24, "text-anchor": "end", "font-size": PX.mono, fill: C("neutro") }, L.numeri[k]));
+          g.append(tx({ class: "ka-mono", x: box.x + 66, y: y + 20 + k * 24, "font-size": PX.mono, fill: C("carta") }, riga));
+        });
+        y += L.codice.length * 24 + 8 + 22;
+        g.append(tx({ x: box.x + 20, y, "font-size": PX.testo, fill: C("inchiostro") }, L.nota));
+        y += L.nota.length * 18 + 8;
+        if (L.indizi.length) g.append(tx({ x: box.x + 20, y, "font-size": PX.testo, "font-weight": 800, fill: C("avviso", "testo") }, L.indizi));
+        g.append(tx({ x: box.x + box.w - 20, y: box.y + box.h - 12, "text-anchor": "end", "font-size": PX.testo, fill: C("tenue") }, E.chiudi));
+      },
+    });
+    R.cliccabile(lente.g, E.chiudi, () => chiudiLente());
+    return lente.aperto;
+  }
+  function apriTerminale(sapere) {
+    const f = V.f, c = V.chip[sc.file_configurazione].c;
+    const a = { x: 24, y: 24, w: f.vb.w - 48, h: f.vb.h - 48 };
+    lente = R.primoPiano(V.S.sopra, {
+      da: c, a, ruolo: "errore", sfondo: [V.cam],
+      costruisci: (g, box) => {
+        g.append(s_("rect", { x: box.x + 12, y: box.y + 12, width: box.w - 24, height: box.h - 44, rx: 10, fill: C("inchiostro") }));
+        g.append(tx({ x: box.x + 26, y: box.y + 36, "font-size": PX.testo, "font-weight": 700, fill: C("linea") }, E.terminale));
+        g.append(tx({ class: "ka-mono", x: box.x + 26, y: box.y + 64, "font-size": PX.mono, fill: C("carta") }, `$ ${sc.comando_avvio}`));
+        sc.errore_avvio.forEach((riga, k) => g.append(tx({ class: "ka-mono", x: box.x + 26, y: box.y + 92 + k * 22, "font-size": PX.mono, fill: C("errore", "chiaro") }, riga)));
+        if (sapere) {
+          const cfg = fileDi(sc, sc.file_configurazione);
+          const riga = cfg.righe.find((x) => x.codice.includes("GROQ_API_KEY"));
+          g.append(tx({ class: "ka-mono", x: box.x + 26, y: box.y + 100 + sc.errore_avvio.length * 22, "font-size": PX.mono, "font-weight": 800, fill: C("azione", "chiaro") }, `→ ${cfg.percorso}:${riga.n}  ${riga.codice}`));
+        }
+        g.append(tx({ x: box.x + box.w - 20, y: box.y + box.h - 12, "text-anchor": "end", "font-size": PX.testo, fill: C("tenue") }, E.chiudi));
+      },
+    });
+    terminaleAperto = true;
+    R.cliccabile(lente.g, E.chiudi, () => chiudiLente());
+    return lente.aperto;
+  }
 
   // ------------------------------------------------ azioni
-  function completaSequenza() {
-    // porta subito la sequenza in corso alla fine (prima di una nuova azione dello studente)
-    if (visibili < s.aperti.length || (s.lead && tappaLead < nTappe)) {
-      ferma();
-      visibili = s.aperti.length;
-      if (s.lead) tappaLead = nTappe;
-      diario = eventi(sc, s);
-    }
-  }
-  function apri(id) {
-    completaSequenza();
-    if (s.vista !== "mappa") s.vista = "mappa";
-    const nuovi = eventiApertura(sc, s.aperti, id);
+  async function apri(id) {
+    if (s.vista !== "mappa") return;
+    R.annulla();
+    await chiudiLente();
+    const prima = indiziTrovati(sc, s.aperti).length;
     if (!s.aperti.includes(id)) s.aperti = [...s.aperti, id];
-    visibili = s.aperti.length;
-    diario.push(...nuovi);
-    lente = { tipo: "file", id };
-    ridisegna();
+    const ap = apertura(sc, s.aperti);
+    const passo = ap.passi.find((p) => p.id === id);
+    ultimoEsito = esitoApertura(sc, passo);
+    disegnaFile();
+    disegnaDestra();
+    const chip = V.chip[id];
+    if (passo.saltate.length) {
+      // tappa saltata: la tappa vibra e diventa arancione, il file pure
+      const d = V.distintivi.find((x) => x.t.rango === passo.saltate[0].rango);
+      d.fondo.style.setProperty("stroke", C("avviso"));
+      d.fondo.style.setProperty("fill", C("avviso", "chiaro"));
+      await Promise.all([R.scuoti(d.g), R.scuoti(chip.g)]);
+    } else if (!passo.documento) {
+      const d = V.distintivi.find((x) => x.t.rango === passo.tappa.rango);
+      await R.pulsa(d.g, { scala: 1.06 });
+    }
+    await R.pulsa(chip.g, { scala: 1.1 });
+    const dopo = indiziTrovati(sc, s.aperti).length;
+    if (dopo > prima) {
+      await R.contatore({ set textContent(x) { V.indizi.textContent = `${E.indizi} ${riempi(T.indizi_contatore, { n: x, totale: sc.indizi.length })}`; } }, prima, dopo, { durata: D.media });
+      R.pulsa(V.indizi, { scala: 1.15 });
+      for (const p of V.filiIndizi.children) await R.traccia(p, 400, { durata: D.media });
+    }
+    await apriLente(id);
   }
-  function esegui() {
-    completaSequenza();
+  async function esegui() {
+    R.annulla();
+    await chiudiLente();
     s.eseguito = true;
-    diario.push(eventoEsecuzione(sc, s.aperti));
-    lente = { tipo: "esegui" };
-    ridisegna();
+    const sapere = s.aperti.includes(sc.file_configurazione);
+    ultimoEsito = { classe: sapere ? "avviso" : "male", testo: sapere ? T.esegui_avviso : T.esegui_errore };
+    disegnaDestra();
+    const tr = kit.tracciato(percorsoEsegui(sc, kit, nomeFormato));
+    V.comando.setAttribute("opacity", "1");
+    const cfg = V.chip[sc.file_configurazione];
+    const ok = await R.rimbalza(V.comando, tr, { fino: 1, suUrto: () => { cfg.fondo.style.setProperty("stroke", C("errore")); R.scuoti(cfg.g); } });
+    V.comando.setAttribute("opacity", "0");
+    if (!ok) return false;
+    await apriTerminale(sapere);
+    return true;
   }
-  function segui() {
-    completaSequenza();
+  async function segui() {
+    R.annulla();
+    await chiudiLente();
+    s.lead = false;
+    schedaFatta = 0;
+    disegnaDestra();
+    const p = percorsoLead(sc, kit, nomeFormato);
+    V.scheda.setAttribute("opacity", "0");
+    R.posiziona(V.lead, p.partenza);
+    V.lead.setAttribute("opacity", "1");
+    // l'attesa di time.sleep(6) prima del lead: il contatore conta i secondi
+    V.attesa.style.setProperty("fill", C("avviso", "testo"));
+    if (!(await R.contatore({ set textContent(x) { V.attesa.textContent = `${E.attesa} ${riempi(T.secondi, { n: x })}`; } }, 0, sc.attesa_lead_secondi, { durata: D.lunga * 1.5 }))) return false;
+    V.attesa.style.setProperty("fill", C("tenue"));
+    for (let k = 0; k < sc.lead.tappe.length; k++) {
+      const t = sc.lead.tappe[k];
+      const tr = kit.tracciato(p.tratti[k]);
+      if (!(await R.viaggia(V.lead, tr))) return false;
+      const chip = V.chip[t.file];
+      chip.fondo.style.setProperty("fill", C("identita_3", "chiaro"));
+      chip.fondo.style.setProperty("stroke", C("identita_3"));
+      if (t.chiama_llm) {
+        // la chiamata a Groq: un impulso va a llm_service.py e torna
+        const filo = V.fili[t.file];
+        filo.p.style.setProperty("stroke", C("azione"));
+        V.impulso.setAttribute("opacity", "1");
+        if (!(await R.viaggia(V.impulso, filo.tr, { durata: D.viaggio * 0.5 }))) return false;
+        await R.pulsa(V.chip.llm.g, { scala: 1.1, durata: D.breve * 2 });
+        if (!(await R.viaggia(V.impulso, filo.tr, { da: 1, a: 0, durata: D.viaggio * 0.5 }))) return false;
+        V.impulso.setAttribute("opacity", "0");
+        filo.p.style.setProperty("stroke", C("linea"));
+      }
+      schedaFatta = k + 1;
+      scriviScheda(k);
+      await R.anima(V.schedaTesti, [{ opacity: 0.2 }, { opacity: 1 }], { durata: D.media });
+      disegnaDestra();
+      if (!(await R.attendi(D.pausa))) return false;
+    }
     s.lead = true;
-    diario.push({ tipo: "neutro", testo: riempi(T.lead_partito, { nome: sc.lead.nome, n: nTappe }) });
-    corriLead(generazione);
+    ultimoEsito = { classe: "avviso", testo: riempi(T.lead_fine, { n: sc.numero_lead, secondi: sc.attesa_lead_secondi }) };
+    await R.pulsa(V.chip.summary.g, { scala: 1.15 });
+    if (!(await R.attendi(D.pausa * 2))) return false;
+    await R.anima(V.scheda, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
+    V.lead.setAttribute("opacity", "0");
+    disegnaDestra();
+    return true;
   }
-  function corriLead(gen) {
-    lente = { tipo: "lead" };
-    if (ridotto) { tappaLead = nTappe; diario.push({ tipo: "avviso", testo: riempi(T.lead_fine, { nome: sc.lead.nome }) }); ridisegna(); return; }
-    tappaLead = 0;
-    ridisegna();
-    const passo = () => {
-      if (gen !== generazione) return;
-      tappaLead += 1;
-      if (tappaLead >= nTappe) { tappaLead = nTappe; diario.push({ tipo: "avviso", testo: riempi(T.lead_fine, { nome: sc.lead.nome }) }); ridisegna(); return; }
-      ridisegna();
-      timer.push(setTimeout(passo, sc.ms.tappa_lead));
-    };
-    timer.push(setTimeout(passo, sc.ms.tappa_lead));
-  }
-  function ricomincia() {
-    ferma();
-    Object.assign(s, { aperti: [], eseguito: false, lead: false });
-    visibili = 0; tappaLead = -1; lente = null; diario = [];
-    ridisegna();
-  }
-  function cambiaVista(v) {
-    completaSequenza();
-    s.vista = v;
-    s.verificato = false;
-    ridisegna();
+  async function ricomincia() {
+    R.annulla();
+    await chiudiLente();
+    s.aperti = [];
+    ultimoEsito = null;
+    disegnaFile();
+    disegnaDestra();
+    return intro();
   }
   function scegli(id, valore) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
-    ridisegna();
+    disegnaDestra();
+  }
+  async function controlla() {
+    if (s.vista !== "decidi") return false;
+    R.annulla();
+    s.verificato = true;
+    const v = verifica(sc, s);
+    disegnaDestra();
+    const tutti = Object.values(V.chip).map((c) => c.g);
+    for (let i = 0; i < sc.casi.length; i++) {
+      const c = sc.casi[i], r = v.righe[i];
+      const ruolo = r.esito === "giusto" ? "ok" : "errore";
+      V.bandaTesto.textContent = `${riempi(T.caso, { n: i + 1 })} · ${sc.risposte_gioco.find((x) => x.id === c.migliore).nome} · ${r.breve}`;
+      V.bandaTesto.setAttribute("fill", C(ruolo, "testo"));
+      V.bandaFondo.style.setProperty("stroke", C(ruolo));
+      const fuoco = c.file.map((id) => V.chip[id].g);
+      if (!(await R.evidenzia(fuoco, tutti, { opacita: 0.3 }))) return false;
+      for (const id of c.file) { V.chip[id].fondo.style.setProperty("stroke", C(ruolo)); V.chip[id].fondo.style.setProperty("stroke-width", "3"); }
+      await Promise.all(fuoco.map((g) => R.pulsa(g, { scala: 1.12 })));
+      if (!(await R.attendi(D.pausa * 1.8))) return false;
+      for (const id of c.file) { V.chip[id].fondo.style.setProperty("stroke", C("neutro")); V.chip[id].fondo.style.setProperty("stroke-width", "1.5"); }
+    }
+    await R.ripristina(tutti);
+    V.bandaTesto.textContent = v.sintesi;
+    V.bandaTesto.setAttribute("fill", C(v.giuste === v.totali ? "ok" : "avviso", "testo"));
+    return true;
+  }
+  async function intro() {
+    // stato iniziale: le quattro tappe si accendono in ordine, come si legge un repo
+    if (s.vista !== "mappa") return true;
+    for (const d of V.distintivi) if (!(await R.pulsa(d.g, { scala: 1.08, durata: D.media }))) return false;
+    return true;
   }
 
-  // ------------------------------------------------ applica (sequenza rilanciabile)
   function applica(stato) {
-    const ammessi = Object.keys(s);
+    const ammessi = Object.keys(STATO_BASE);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const nuovo = { ...s, ...(stato || {}) };
+    const nuovo = { ...STATO_BASE, ...(stato || {}) };
     if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
-    if (!Array.isArray(nuovo.aperti)) throw new Error("stato_animazione: aperti deve essere una lista");
+    for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
     for (const id of nuovo.aperti) fileDi(sc, id);
-    if (new Set(nuovo.aperti).size !== nuovo.aperti.length) throw new Error("stato_animazione: file aperti ripetuti");
-    for (const k of ["eseguito", "lead", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} deve essere vero/falso`);
-    nuovo.scelte = { ...(nuovo.scelte || {}) };
+    for (const k of ["eseguito", "lead", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
     for (const [id, r] of Object.entries(nuovo.scelte)) {
-      if (!sc.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: osservazione sconosciuta «${id}»`);
+      if (!sc.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: caso sconosciuto «${id}»`);
       if (!sc.risposte_gioco.some((x) => x.id === r)) throw new Error(`stato_animazione: risposta sconosciuta «${r}»`);
     }
-    ferma();
-    Object.assign(s, nuovo, { aperti: [...nuovo.aperti] });
-    const gen = generazione;
-    const finale = () => {
-      visibili = s.aperti.length;
-      lente = s.lead ? { tipo: "lead" } : s.eseguito ? { tipo: "esegui" } : s.aperti.length ? { tipo: "file", id: s.aperti.at(-1) } : null;
-    };
-    if (ridotto || s.vista !== "mappa") {
-      finale();
-      tappaLead = s.lead ? nTappe : -1;
-      diario = eventi(sc, s);
-      ridisegna();
-      return;
-    }
-    visibili = 0; tappaLead = -1; lente = null; diario = [];
-    ridisegna();
-    const passi = s.aperti.map((id, i) => () => {
-      diario.push(...eventiApertura(sc, s.aperti.slice(0, i), id));
-      visibili = i + 1;
-      lente = { tipo: "file", id };
-      ridisegna();
-    });
-    if (s.eseguito) passi.push(() => { diario.push(eventoEsecuzione(sc, s.aperti)); lente = { tipo: "esegui" }; ridisegna(); });
-    const avanti = () => {
-      if (gen !== generazione) return;
-      const p = passi.shift();
-      if (p) { p(); timer.push(setTimeout(avanti, sc.ms.apertura)); return; }
-      if (s.lead) { diario.push({ tipo: "neutro", testo: riempi(T.lead_partito, { nome: sc.lead.nome, n: nTappe }) }); corriLead(gen); }
-    };
-    timer.push(setTimeout(avanti, sc.ms.apertura));
+    R.annulla();
+    Object.assign(s, nuovo, { comandi: [...nuovo.comandi], aperti: [...nuovo.aperti], scelte: { ...nuovo.scelte } });
+    ultimoEsito = null;
+    schedaFatta = s.lead ? sc.lead.tappe.length : 0;
+    costruisci();
+    disegnaFile();
+    if (s.vista === "decidi") V.bandaTesto.textContent = E.consegna_decidi;
+    aggiornaComandi();
+    disegnaDestra();
+    if (s.eseguito) esegui(); else intro();
   }
+
+  function altezzaDisponibile() {
+    const hScena = scena.clientHeight || 0;
+    return hScena ? Math.min(hScena, window.innerHeight * 0.85) - 4 : 0;
+  }
+  function limitaAltezza() {
+    if (!V || typeof window === "undefined") return;
+    const hd = altezzaDisponibile();
+    if (hd > 0) V.S.svg.style.setProperty("max-height", `${Math.max(Math.round(hd), 200)}px`);
+  }
+  let osservatore = null;
+  if (typeof ResizeObserver === "function") {
+    osservatore = new ResizeObserver(() => {
+      const w = scena.clientWidth - 4, hd = altezzaDisponibile();
+      if (!(w > 0 && hd > 0)) return;
+      const scelto = sceltaFormato(w, hd);
+      if (scelto === nomeFormato) { limitaAltezza(); return; }
+      nomeFormato = scelto;
+      applica({ ...s, comandi: [...s.comandi], aperti: [...s.aperti], scelte: { ...s.scelte } });
+    });
+    osservatore.observe(scena);
+  }
+
   applica({});
   return {
     applica,
-    distruggi() { ferma(); },
-    _prova: {
-      stato: s,
-      apri, esegui, segui, ricomincia, completaSequenza,
-      lente: () => lente, tappaLead: () => tappaLead, visibili: () => visibili, diario: () => diario.slice(),
-    },
+    distruggi() { R.annulla(); if (osservatore) osservatore.disconnect(); },
+    _prova: { stato: s, regia: R, apri, esegui, segui, controlla, formato: () => nomeFormato },
   };
 }

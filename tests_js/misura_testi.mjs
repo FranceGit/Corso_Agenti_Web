@@ -278,6 +278,8 @@ await prova("disposizione «colonne»: la riga-guida del passo e i messaggi di c
   for (const chiave of ["guida_una", "guida_piu"]) for (const l of ["it", "en"]) for (const seg of ["{cosa}", "{n}"]) assert.ok(interfaccia[chiave][l].includes(seg), `${chiave}.${l} senza ${seg}`);
   for (const l of ["it", "en"]) for (const seg of ["{n}", "{nome}"]) assert.ok(interfaccia.finestra_rif[l].includes(seg), `finestra_rif.${l} senza ${seg}`);
   assert.match(appJs, /t\(seg\.prova \? "guida_passo" : "guida_passo_senza_prova"/);
+  // dopo un comando la guida non manda mai alla finestra dei comandi; la scena resta citata anche se il comando sta nella scena
+  assert.match(appJs, /ruoloDi\(n\) !== "comandi" && \(n !== origine \|\| ruoloDi\(n\) === "scena"\)/);
 });
 await prova("disposizione «colonne»: il banco sta nello schermo (altezza legata alla finestra, colonne che scorrono, testata compatta)", () => {
   assert.match(regolaCss("#principale.con-aula") || "", /height:\s*calc\(100vh - var\(--alto-testata\)\)/);
@@ -293,6 +295,113 @@ await prova("disposizione «colonne»: la barra laterale si ritira durante la le
   assert.match(css, /\.btn-missioni \{ display: none; \}/);
   assert.match(appJs, /id: "apri-missioni"/);
   assert.match(appJs, /classList\.toggle\("laterale-aperta"\)/);
+});
+// segnale «continua ↓» della colonna ① (testo del passo che scorre): il «Prova tu» tagliato in fondo non deve passare inosservato
+await prova("disposizione «colonne»: fascia «continua ↓» sul testo del passo che scorre (CSS, JS, testi IT/EN)", () => {
+  for (const v of ["--narr-spazio", "--lettura-sfuma-alto", "--lettura-sfuma-durata", "--su-primario"]) assert.match(css, new RegExp(`${v}:\\s*[^;]+;`), `custom property ${v} assente`);
+  const fascia = regolaCss("#aula > .narrazione .narr-segnale") || "";
+  assert.match(fascia, /height:\s*var\(--lettura-sfuma-alto\)/);
+  assert.match(fascia, /margin-top:\s*calc\(-1 \* \(var\(--lettura-sfuma-alto\) \+ var\(--narr-spazio\)\)\)/, "la fascia deve sovrapporsi al testo senza occupare spazio");
+  assert.match(fascia, /pointer-events:\s*none/);
+  assert.match(fascia, /linear-gradient\(/);
+  assert.match(fascia, /visibility:\s*hidden/);
+  assert.match(fascia, /transition:[^;]*var\(--lettura-sfuma-durata\)/);
+  assert.match(regolaCss("#aula > .narrazione .narr-segnale.visibile") || "", /visibility:\s*visible/);
+  assert.match(regolaCss("#aula > .narrazione .narr-continua") || "", /pointer-events:\s*auto/);
+  assert.match(regolaCss("#aula > .narrazione .narr-continua:hover") || "", /color:\s*var\(--su-primario\)/, "colore al passaggio dal tema, non cablato");
+  for (const v of ["--lettura-soglia-fondo", "--lettura-margine-prova"]) assert.match(css, new RegExp(`${v}:\\s*\\d+(\\.\\d+)?px;`), `custom property ${v} assente o non in px`);
+  assert.match(regolaCss("#aula > .narrazione") || "", /gap:\s*var\(--narr-spazio\)/);
+  // ricalcolo al cambio passo, allo scorrimento, al ridimensionamento; clic verso il «Prova tu»; meno moto se richiesto
+  assert.doesNotMatch(appJs, /const (SOGLIA_FONDO_PX|MARGINE_PROVA_PX) = \d/, "soglie del segnale cablate in app.js");
+  assert.match(appJs, /misuraCssPx\("--lettura-soglia-fondo"\)/);
+  assert.match(appJs, /misuraCssPx\("--lettura-margine-prova"\)/);
+  assert.match(appJs, /const MEDIA_MENO_MOTO = "\(prefers-reduced-motion: reduce\)";/);
+  assert.match(appJs, /corpo\.addEventListener\("scroll", aggiorna/);
+  assert.match(appJs, /new ResizeObserver\(aggiorna\)/);
+  assert.match(appJs, /S\.segnaleLettura\.osserva\(contenuto, Boolean\(seg\.prova\)\)/);
+  assert.match(appJs, /corpo\.querySelector\("\.prova-tu"\)/);
+  assert.match(appJs, /matchMedia\(MEDIA_MENO_MOTO\)\.matches \? "auto" : "smooth"/);
+  assert.match(appJs, /function distruggiModulo\(\) \{\s*if \(S\.segnaleLettura\) S\.segnaleLettura\.distruggi\(\);/);
+  for (const chiave of ["continua_lettura", "continua_lettura_prova", "continua_lettura_fondo"]) for (const l of ["it", "en"]) {
+    const testo = interfaccia[chiave] && interfaccia[chiave][l];
+    assert.ok(testo && testo.trim().length > 0, `${chiave}.${l} assente`);
+    assert.match(appJs, new RegExp(`"${chiave}"`), `${chiave} non usata da app.js`);
+  }
+  for (const l of ["it", "en"]) assert.ok(interfaccia.continua_lettura[l].includes("↓") && interfaccia.continua_lettura[l].length <= 14, `continua_lettura.${l}: indicatore breve con la freccia`);
+});
+await prova("disposizione «colonne»: DOM della fascia «continua ↓» (compare con testo nascosto, sparisce in fondo, il clic porta al «Prova tu»)", async () => {
+  if (!JSDOM) { console.log("  (jsdom assente: solo la parte statica)"); return; }
+  const pezzo = appJs.match(/\/\/ SEGNALE-LETTURA inizio\n([\s\S]*?)\/\/ SEGNALE-LETTURA fine/);
+  assert.ok(pezzo, "blocco SEGNALE-LETTURA assente in app.js");
+  const misuraCss = (v) => { const m = css.match(new RegExp(`${v}:\\s*([^;]+);`)); assert.ok(m, `${v} assente in app.css`); return m[1].trim(); };
+  const radiceCss = ["--lettura-soglia-fondo", "--lettura-margine-prova"].map((v) => `${v}: ${misuraCss(v)};`).join(" ");
+  const d = new JSDOM(`<!doctype html><html style="${radiceCss}"><body><div class="narr-corpo"><div><h2>x</h2><p>y</p><div class="prova-tu">z</div></div></div><div class="narr-segnale"><button class="narr-continua"></button></div></body></html>`, { pretendToBeVisual: true });
+  const dw = d.window;
+  let riduci = false;
+  dw.matchMedia = (q) => ({ matches: q.includes("reduce") && riduci });
+  const osservati = [];
+  class ROFinto { constructor(cb) { this.cb = cb; } observe(el) { osservati.push(el); } disconnect() { osservati.length = 0; } }
+  const testi = Object.fromEntries(Object.entries(interfaccia).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, v.it]));
+  const crea = new Function("window", "ResizeObserver", "t", `${pezzo[1]}; return { montaSegnaleLettura, misuraCssPx };`);
+  const api = crea(dw, ROFinto, (k) => { assert.ok(k in testi, `testo ${k} assente`); return testi[k]; });
+  api.SOGLIA_FONDO_PX = api.misuraCssPx("--lettura-soglia-fondo");
+  api.MARGINE_PROVA_PX = api.misuraCssPx("--lettura-margine-prova");
+  assert.equal(`${api.SOGLIA_FONDO_PX}px`, misuraCss("--lettura-soglia-fondo"), "la soglia letta da JS e' quella di app.css");
+  const corpo = dw.document.querySelector(".narr-corpo");
+  const segnale = dw.document.querySelector(".narr-segnale");
+  const prova = corpo.querySelector(".prova-tu");
+  // geometria finta: riquadro di lettura alto 300 px, testo alto 500 px, «Prova tu» fra 420 e 480 px del testo
+  const ALTO = 300; let TESTO = 500; let PROVA = [420, 480];
+  let scorri = 0; let chiesto = null;
+  Object.defineProperty(corpo, "clientHeight", { get: () => ALTO });
+  Object.defineProperty(corpo, "scrollHeight", { get: () => TESTO });
+  Object.defineProperty(corpo, "scrollTop", { get: () => scorri, set: (v) => { scorri = v; } });
+  corpo.getBoundingClientRect = () => ({ top: 100, bottom: 100 + ALTO });
+  prova.getBoundingClientRect = () => ({ top: 100 + PROVA[0] - scorri, bottom: 100 + PROVA[1] - scorri });
+  corpo.scrollTo = (o) => { chiesto = o; scorri = o.top; corpo.dispatchEvent(new dw.Event("scroll")); };
+  const s = api.montaSegnaleLettura(corpo, segnale);
+  s.osserva(corpo.firstElementChild, true);
+  assert.ok(segnale.classList.contains("visibile"), "con testo nascosto sotto la fascia deve vedersi");
+  assert.equal(segnale.getAttribute("aria-hidden"), "false");
+  assert.equal(segnale.querySelector("button").getAttribute("aria-label"), testi.continua_lettura_prova);
+  assert.ok(osservati.includes(corpo) && osservati.includes(corpo.firstElementChild), "misure del riquadro e del testo osservate");
+  segnale.querySelector("button").click();
+  assert.equal(chiesto.behavior, "smooth");
+  assert.equal(chiesto.top, PROVA[1] - ALTO + api.MARGINE_PROVA_PX, "il clic porta il «Prova tu» intero in vista");
+  scorri = TESTO - ALTO - api.SOGLIA_FONDO_PX; corpo.dispatchEvent(new dw.Event("scroll"));
+  assert.ok(!segnale.classList.contains("visibile"), "in fondo al testo la fascia sparisce");
+  assert.equal(segnale.getAttribute("aria-hidden"), "true");
+  scorri = 0; corpo.dispatchEvent(new dw.Event("scroll"));
+  assert.ok(segnale.classList.contains("visibile"), "risalendo torna");
+  riduci = true; prova.remove(); s.osserva(corpo.firstElementChild, false);
+  assert.equal(segnale.querySelector("button").getAttribute("aria-label"), testi.continua_lettura_fondo);
+  segnale.querySelector("button").click();
+  assert.deepEqual(chiesto, { top: TESTO - ALTO, behavior: "auto" }, "senza «Prova tu» va in fondo, senza animazione se richiesto meno moto");
+  // «Prova tu» piu' alto del riquadro e gia' scorso a meta' (cima sopra la vista): ogni clic scorre in GIU' e si arriva in fondo
+  riduci = false; corpo.firstElementChild.appendChild(prova); s.osserva(corpo.firstElementChild, true);
+  TESTO = 1100; PROVA = [150, 1000]; scorri = 200; corpo.dispatchEvent(new dw.Event("scroll"));
+  assert.ok(segnale.classList.contains("visibile"), "premessa: sotto c'e' altro testo, la fascia si vede");
+  assert.ok(100 + PROVA[0] - scorri < 100, "premessa: cima del «Prova tu» sopra la vista");
+  const tappe = [];
+  for (let i = 0; i < 10 && segnale.classList.contains("visibile"); i++) {
+    const prima = scorri;
+    segnale.querySelector("button").click();
+    assert.ok(chiesto.top > prima, `clic ${i + 1}: deve scorrere verso il basso (da ${prima} a ${chiesto.top})`);
+    assert.ok(chiesto.top - prima <= ALTO, `clic ${i + 1}: al massimo una schermata`);
+    tappe.push(chiesto.top);
+  }
+  assert.equal(scorri, TESTO - ALTO, `col bottone si arriva in fondo (tappe ${tappe.join(", ")})`);
+  assert.ok(!segnale.classList.contains("visibile"), "arrivati in fondo la fascia sparisce");
+  // «Prova tu» tutto sotto la vista: il clic ne porta la cima in alto (col margine) se e' piu' alto del riquadro
+  scorri = 0; corpo.dispatchEvent(new dw.Event("scroll"));
+  TESTO = 1100; PROVA = [500, 1000];
+  segnale.querySelector("button").click();
+  assert.equal(chiesto.top, PROVA[0] - api.MARGINE_PROVA_PX, "«Prova tu» sotto la vista: il clic ne porta la cima in vista");
+  // custom property mancante: errore esplicito, nessun ripiego
+  dw.document.documentElement.style.removeProperty("--lettura-margine-prova");
+  assert.throws(() => api.montaSegnaleLettura(corpo, segnale), /--lettura-margine-prova/);
+  s.distruggi();
+  assert.equal(osservati.length, 0);
 });
 await prova("barre di riproduzione: l'etichetta del cursore «Velocità» non si spezza a meta' parola", () => {
   assert.match(regolaCss(".barra-riproduzione .velocita") || "", /white-space:\s*nowrap/);

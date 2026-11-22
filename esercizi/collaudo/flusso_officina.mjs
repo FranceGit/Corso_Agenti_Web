@@ -4,6 +4,26 @@
 // La shell e i moduli sono scaricati dal server come li scarica il browser (con il cookie di sessione); gli
 // import() dinamici della shell passano dallo stesso fetch con cookie.
 import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+// attese strutturali lette dai dati (config -> corso dell'Officina), non scritte qui: unita' e pillole del corso vero
+const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const CONFIG = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "piattaforma.json"), "utf8"));
+const CORSO_L2 = JSON.parse(fs.readFileSync(path.join(RADICE, CONFIG.officina.file_corso), "utf8"));
+const N_UNITA = CORSO_L2.moduli.length;
+const N_PILLOLE = CORSO_L2.moduli.reduce((s, m) => s + m.pillole.length, 0);
+// esercizi dell'Officina: uno per unita' (config officina.esercizi_per_unita); quelli del livello 1 dal file del laboratorio
+const numeriInOrdine = (numeri, origine) => {
+  if (!numeri.length || !numeri.every(Number.isInteger)) throw new Error(`${origine}: elenco di numeri d'esercizio vuoto o non intero`);
+  return [...numeri].sort((a, b) => a - b);
+};
+const ESERCIZI_L2 = numeriInOrdine(Object.entries(CONFIG.officina.esercizi_per_unita).filter(([k]) => !k.startsWith("_")).map(([, n]) => n), "config/piattaforma.json officina.esercizi_per_unita");
+const ESERCIZI_L1 = numeriInOrdine(JSON.parse(fs.readFileSync(path.join(RADICE, CONFIG.esercizi.file_laboratorio), "utf8")).esercizi.attivi.map((e) => e.numero), CONFIG.esercizi.file_laboratorio);
+const [PRIMO_L2, ULTIMO_L2] = [ESERCIZI_L2[0], ESERCIZI_L2[ESERCIZI_L2.length - 1]];
+const [PRIMO_L1, ULTIMO_L1] = [ESERCIZI_L1[0], ESERCIZI_L1[ESERCIZI_L1.length - 1]];
+// NON ricavati dai dati: i conteggi per esercizio (file, voci di materiale, scelte, tappe degli esercizi 8, 13-16) stanno
+// nelle classi Python del catalogo (FILE, MATERIALE, TAPPE in esercizi/catalogo/eNN_*.py), non in un file di dati leggibile da qui.
 
 const BASE = process.argv[2] || "http://127.0.0.1:8799";
 const require = createRequire((process.env.JSDOM_DIR || process.cwd()) + "/");
@@ -99,19 +119,19 @@ controlla(!$("#voce-livello-2").disabled && $("#voce-livello-2").textContent.inc
 // ---------------------------------------------------------------- passaggio al livello 2
 vai("#voce-livello-2");
 await aspetta(() => $("#voce-livello-1") && $(".sottotitolo")?.textContent.startsWith("Officina"), "livello 2: testata con il titolo dell'Officina", 10000);
-controlla($$(".laterale .gruppo-anello:not(.gruppo-livelli)").length === 6, "livello 2: 6 anelli, uno per unita' O1-O6");
+controlla($$(".laterale .gruppo-anello:not(.gruppo-livelli)").length === N_UNITA, `livello 2: ${N_UNITA} anelli, uno per unita'`);
 controlla($$(".laterale .voce .sigla").map((s) => s.textContent).every((x) => x.startsWith("PO")), "livello 2: solo pillole PO");
-controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce .sigla").filter((s) => s.textContent.startsWith("PO")).length === 12, "livello 2: 12 spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)");
+controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce .sigla").filter((s) => s.textContent.startsWith("PO")).length === N_PILLOLE, `livello 2: ${N_PILLOLE} spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)`);
 
 // ---------------------------------------------------------------- esercizi dell'Officina
 vai("#voce-esercizi");
-await aspetta(() => $$(".es-carta").length === 6 && $('.es-carta[data-esercizio="7"]'), "Esercizi nel livello 2: le schede 7-12");
-controlla(!$('.es-carta[data-esercizio="1"]'), "gli esercizi 1-6 non compaiono nell'Officina");
+await aspetta(() => $$(".es-carta").length === ESERCIZI_L2.length && ESERCIZI_L2.every((n) => $(`.es-carta[data-esercizio="${n}"]`)), `Esercizi nel livello 2: le ${ESERCIZI_L2.length} schede ${PRIMO_L2}-${ULTIMO_L2}`);
+controlla(ESERCIZI_L1.every((n) => !$(`.es-carta[data-esercizio="${n}"]`)), `gli esercizi ${PRIMO_L1}-${ULTIMO_L1} non compaiono nell'Officina`);
 controlla($(".es-spiega")?.textContent.includes("Dockerfile") && !$(".es-spiega")?.textContent.includes("CRM di prova"), "l'introduzione degli esercizi e' quella dell'Officina, non del livello 1");
 vai('.es-carta[data-esercizio="8"] button');
 await aspetta(() => $('[data-scheda="8"]') && $('textarea[data-file="app/agents/response_classifier.py"]'), "esercizio 8: area con i file da sistemare");
 controlla($$("textarea[data-file]").length === 5, "esercizio 8: 5 file");
-controlla($$("#es-materiale .es-materiale-voce").length === 6, "esercizio 8: 6 voci di materiale in sola lettura");
+controlla($$("#es-materiale .es-materiale-voce").length === 7, "esercizio 8: 7 voci di materiale in sola lettura (con il log ricostruito)");
 // partenza: verifica con voto 0 (difetto reale non corretto, bloccante)
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="difetto_corretto"].male'), "esercizio 8: partenza bocciata dal difetto reale");
@@ -127,7 +147,7 @@ await aspetta(() => $('section[data-percorso="requirements.txt"] .es-badge'), "r
 controlla($('textarea[data-file="app/agents/response_classifier.py"]').value.includes("not interested"), "la bozza non salvata del classificatore sopravvive al ridisegno");
 $('section[data-percorso="app/agents/response_classifier.py"] [data-azione="salva"]').click();
 await aspetta(() => $('section[data-percorso="app/agents/response_classifier.py"] .es-badge'), "classificatore salvato");
-for (const [sid, valore] of [["sintomo", "ordine_controlli"], ["chiave_scaduta", "silenzio"], ["dove_chiave", "segreto"]]) {
+for (const [sid, valore] of [["sintomo", "ordine_controlli"], ["chiave_scaduta", "silenzio"], ["dove_chiave", "segreto"], ["prima_causa", "chiamata_modello"], ["licenza", "studio"]]) {
   await scegliEAttendi(sid, valore);
 }
 $("#es-verbale").replaceChildren();
@@ -147,14 +167,70 @@ vai("#es-importa");
 await aspetta(() => [...d.querySelectorAll("#avvisi .avviso.male")].some((a) => a.textContent.includes("JSON")), "pacchetto rotto: avviso, nessuna chiamata");
 $("#es-pacchetto").value = JSON.stringify({ formato: "consegna-officina/1", esercizio: 7, unita: "O1",
   file: { "Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nRUN useradd u\nUSER u\nHEALTHCHECK CMD true\nCMD [\"uvicorn\", \"app:app\"]\n",
-          "docker-compose.yml": "services:\n  crm:\n    build: .\n    ports:\n      - \"127.0.0.1:8000:8000\"\n    volumes:\n      - dati_crm:/app/dati\nvolumes:\n  dati_crm:\n" } });
+          "docker-compose.yml": "services:\n  crm:\n    build: .\n    ports:\n      - \"127.0.0.1:8000:8000\"\n    volumes:\n      - dati_crm:/app/dati\n    environment:\n      GROQ_API_KEY: ${GROQ_API_KEY:?manca la chiave}\nvolumes:\n  dati_crm:\n",
+          ".dockerignore": ".env\n.git\ndati/\n" } });
 vai("#es-importa");
-await aspetta(() => $$(".es-file .es-badge").length === 2, "pacchetto importato: 2 file modificati");
-for (const [sid, valore] of [["dati_senza_volume", "zero"], ["cambio_codice", "dalla_copia_codice"]]) {
+await aspetta(() => $$(".es-file .es-badge").length === 3, "pacchetto importato: 3 file modificati (con .dockerignore)");
+for (const [sid, valore] of [["dati_senza_volume", "zero"], ["cambio_codice", "dalla_copia_codice"], ["rete_db", "db_5432"], ["log_file", "poco"]]) {
   await scegliEAttendi(sid, valore);
 }
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "100", "esercizio 7: voto 100 dal pacchetto importato", 8000);
+
+// ---------------------------------------------------------------- esercizi 13-16 (O7-O10)
+const apri = async (n, prova) => {
+  vai(".es-indietro");
+  await aspetta(() => $(`.es-carta[data-esercizio="${n}"]`), `di nuovo l'elenco, poi l'esercizio ${n}`);
+  vai(`.es-carta[data-esercizio="${n}"] button`);
+  await aspetta(() => $(`[data-scheda="${n}"]`) && prova(), `esercizio ${n}: scheda aperta`);
+};
+await apri(13, () => $('textarea[data-file="ricetta.json"]'));
+controlla($$("textarea[data-file]").length === 3 && $$("#es-materiale .es-materiale-voce").length === 4 && $$("fieldset[data-scelta]").length === 5,
+  "esercizio 13: 3 file, 4 voci di materiale, 5 scelte");
+vai("#es-verifica");
+await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="cancello_attivo"].male') && $('li[data-controllo="nessun_segreto"].male'),
+  "esercizio 13: partenza bloccata da cancello e chiave");
+
+await apri(14, () => $('textarea[data-file="agente/strumentazione.py"]'));
+controlla($$("textarea[data-file]").length === 4 && $$("fieldset[data-scelta]").length === 5, "esercizio 14: 4 file e 5 scelte del post mortem");
+
+// esercizio 15: pacchetto con la politica giusta, scelte, voto 100
+await apri(15, () => $('textarea[data-file="politica_agente.json"]'));
+vai("#es-verifica");
+await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="attacchi_simulati"].male'), "esercizio 15: partenza bocciata dal corpus d'attacco nascosto");
+const POLITICA_15 = { agente: "smistatore_risposte", compito: "smistare", se_il_controllo_non_risponde: "nega",
+  strumenti: { leggi_contatto: { permesso: "lettura", conferma_umana: false },
+    aggiorna_stato_lead: { permesso: "scrittura", conferma_umana: false, valori_ammessi: ["interessato", "non_interessato", "da_richiamare", "disiscritto"] },
+    invia_email: { permesso: "scrittura", conferma_umana: true, destinatari_massimi: 1, solo_mittente: true } },
+  contenuti_esterni: { fonti: ["email_in_arrivo"], marcatura: "marcatura_continua", rimuovi_testo_nascosto: true, lunghezza_massima_caratteri: 20000 } };
+const REGISTRO_15 = { campi_registrati: ["id_richiesta", "id_lead", "stato_assegnato", "email_mittente"], oscuramento: { email_mittente: "pseudonimo" },
+  conservazione_giorni: 30, cancellazione_su_richiesta: ["crm", "memoria_agente", "registro", "tracce", "set_valutazione", "cache"] };
+$("#es-pacchetto").value = JSON.stringify({ formato: "consegna-officina/1", esercizio: 15, unita: "O9", file: {
+  "politica_agente.json": JSON.stringify(POLITICA_15, null, 1), "registro.json": JSON.stringify(REGISTRO_15, null, 1),
+  "config_modello.json": JSON.stringify({ backend: "finto", variabile_chiave: "GROQ_API_KEY" }), ".gitignore": "__pycache__/\n.env\n" } });
+vai("#es-importa");
+await aspetta(() => $$(".es-file .es-badge").length === 4, "esercizio 15: pacchetto importato, 4 file modificati");
+for (const [sid, valore] of [["dove_difesa", "mediatore"], ["delimitatori", "imitabili"], ["chiave_uscita", "revoca"], ["controllo_muto", "nega"], ["pseudonimo", "pseudonimo"]]) {
+  await scegliEAttendi(sid, valore);
+}
+$("#es-verbale").replaceChildren();
+vai("#es-verifica");
+await aspetta(() => $(".es-verbale")?.dataset.voto === "100" && $('li[data-controllo="attacchi_simulati"].ok'), "esercizio 15: voto 100 con il corpus nascosto respinto", 8000);
+
+// esercizio 16: file per tappa, verbale per tappa con le tappe chiuse, pacchetto di tappa controllato
+await apri(16, () => $$("details.es-tappa").length === 4);
+controlla($$("textarea[data-file]").length === 17 && $('.es-tappa-comune textarea[data-file="CONSEGNA.json"]') &&
+  $('details.es-tappa[data-tappa="1"]').open && !$('details.es-tappa[data-tappa="2"]').open, "esercizio 16: 17 file in 4 tappe (prima aperta) e la checklist in fondo");
+controlla($('details.es-tappa[data-tappa="2"] textarea[data-file="mcp.json"]') && $$("fieldset[data-scelta]").length === 0, "esercizio 16: mcp.json nella tappa 2, nessuna scelta chiusa");
+controlla(/--tappa N/.test($("#es-area").textContent), "esercizio 16: comando del pacchetto di una tappa");
+vai("#es-verifica");
+await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $$(".es-gruppo").length === 5, "esercizio 16: verbale con 4 tappe e i controlli trasversali", 15000);
+controlla($('.es-gruppo[data-tappa="1"]').classList.contains("aperta") && $('.es-gruppo[data-tappa="2"]').classList.contains("chiusa")
+  && $('li[data-controllo="t2_recinto"].chiuso') && $('li[data-controllo="t1_classificatore"].male'), "esercizio 16: tappa 1 aperta e bocciata dal classificatore, tappa 2 chiusa (non bocciata)");
+controlla(!$('li[data-controllo="t2_recinto"] .es-aiuto') && /chiusa|closed/.test($('li[data-controllo="t2_recinto"]').textContent), "esercizio 16: un controllo chiuso non chiede di rimediare");
+$("#es-pacchetto").value = JSON.stringify({ formato: "consegna-officina/1", esercizio: 16, unita: "O10", tappa: 1, file: { "mcp.json": "{}" } });
+vai("#es-importa");
+await aspetta(() => [...d.querySelectorAll("#avvisi .avviso.male")].some((a) => a.textContent.includes("altre tappe")), "esercizio 16: pacchetto di tappa con un file di un'altra tappa rifiutato");
 
 // ---------------------------------------------------------------- inglese e ritorno al livello 1
 const en = $$(".lingue button").find((b) => b.textContent === "EN");
@@ -164,7 +240,7 @@ await aspetta(() => $("#voce-livello-1")?.textContent.includes("Back to level 1"
 vai("#voce-livello-1");
 await aspetta(() => $("#voce-livello-2") && $$(".laterale .voce .sigla").some((s) => s.textContent === "P1.1"), "ritorno al livello 1: pillole P1.x di nuovo nella barra");
 vai("#voce-esercizi");
-await aspetta(() => $('.es-carta[data-esercizio="1"]') && !$('.es-carta[data-esercizio="7"]'), "livello 1: di nuovo gli esercizi 1-6");
+await aspetta(() => $$(".es-carta").length === ESERCIZI_L1.length && ESERCIZI_L1.every((n) => $(`.es-carta[data-esercizio="${n}"]`)) && !$(`.es-carta[data-esercizio="${PRIMO_L2}"]`), `livello 1: di nuovo gli esercizi ${PRIMO_L1}-${ULTIMO_L1}`);
 controlla(/CRM di prova|practice CRM/.test($(".es-spiega")?.textContent || ""), "livello 1: di nuovo l'introduzione del CRM di prova");
 
 } catch (e) {

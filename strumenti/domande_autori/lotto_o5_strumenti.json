@@ -1,0 +1,1432 @@
+[
+ {
+  "id": "DO5.4-1",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO35"
+  ],
+  "concetto_principale": "CO35",
+  "segmento_aiuto": "il_giro",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Nel ciclo degli strumenti, che cosa fa il nostro codice quando il modello risponde con tool_calls?",
+    "en": "In the tool loop, what does our code do when the model answers with tool_calls?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Rimanda la stessa domanda al modello finché non risponde con del testo",
+      "en": "Sends the same question back to the model until it answers with text"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il modello non risponde con testo finché non riceve il risultato dello strumento.",
+      "en": "The model does not answer with text until it receives the tool's result."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Valida gli argomenti, esegue e rimanda il risultato come tool",
+      "en": "Validates the arguments, runs it and returns the result as tool"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è il giro; poi il modello chiama ancora o risponde.",
+      "en": "Right: that is the round; then the model calls again or answers."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Mostra le tool_calls all'utente, che esegue lo strumento a mano",
+      "en": "Shows the tool_calls to the user, who runs the tool by hand"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Solo gli strumenti che scrivono aspettano una persona, e anche lì la persona conferma, non esegue.",
+      "en": "Only writing tools wait for a person, and even there the person confirms, not runs."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Lascia che il modello esegua lo strumento direttamente sul CRM",
+      "en": "Lets the model run the tool directly on the CRM"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello non esegue nulla: chiede, il nostro codice esegue.",
+      "en": "The model runs nothing: it asks, our code runs."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Salva le tool_calls nel CRM come promemoria per dopo",
+      "en": "Saves the tool_calls in the CRM as a reminder for later"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le tool_calls si eseguono subito, nel giro.",
+      "en": "The tool_calls are run at once, in the round."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il modello chiede, il nostro codice valida ed esegue, il risultato torna come messaggio tool: ogni giro è una nuova chiamata al modello.",
+    "en": "The model asks, our code validates and runs, the result comes back as a tool message: every round is a new call to the model."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché a eseguire è il nostro codice e non il modello?",
+    "en": "Why is it our code that runs and not the model?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché il modello non sa scrivere JSON corretto",
+      "en": "Because the model cannot write correct JSON"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Può sbagliare, ma il punto è il controllo, non la sintassi.",
+      "en": "It can make mistakes, but the point is control, not syntax."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché solo chi esegue può mettere i freni",
+      "en": "Because only whoever runs can apply the brakes"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: i freni stanno dove si esegue.",
+      "en": "Right: the brakes sit where things are run."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché il modello costa di più se esegue lui",
+      "en": "Because the model costs more if it runs things itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello non esegue strumenti in nessun caso.",
+      "en": "The model does not run tools in any case."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché il CRM accetta richieste solo da Python",
+      "en": "Because the CRM accepts requests only from Python"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il linguaggio non c'entra.",
+      "en": "The language has nothing to do with it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il modello vedrebbe dati che non deve vedere",
+      "en": "Because the model would see data it must not see"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il modello vede comunque i risultati che gli rimandi: la ragione è poter controllare ogni azione.",
+      "en": "The model sees the results you send back anyway: the reason is being able to control every action."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Chi esegue decide: validare gli argomenti, fermare il giro a vuoto e chiedere conferma per ciò che scrive si può solo nel codice che esegue.",
+    "en": "Whoever runs decides: validating arguments, stopping the idle loop and asking confirmation for what writes can only be done in the code that runs."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "tool_calls",
+    "it": "La parte della risposta del modello che chiede di eseguire uno strumento: nome e argomenti.",
+    "en": "The part of the model's answer that asks to run a tool: name and arguments."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-2",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO35"
+  ],
+  "concetto_principale": "CO35",
+  "segmento_aiuto": "argomenti",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Groq risponde con tool_calls: \"arguments\": \"{\\\"nome\\\": \\\"Elena Vitale\\\"}\". Che cosa fa il codice prima di chiamare cerca_contatto?",
+    "en": "Groq answers with tool_calls: \"arguments\": \"{\\\"nome\\\": \\\"Elena Vitale\\\"}\". What does the code do before calling cerca_contatto?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "La legge con json.loads e valida nome contro lo schema",
+      "en": "Parses it with json.loads and validates nome against the schema"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: con Groq gli argomenti sono una stringa JSON da leggere e validare.",
+      "en": "Right: with Groq the arguments are a JSON string to parse and validate."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Passa la stringa così com'è a cerca_contatto, che la capisce",
+      "en": "Passes the string as it is to cerca_contatto, which understands it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Lo strumento vuole un oggetto con il campo nome, non una stringa.",
+      "en": "The tool wants an object with the nome field, not a string."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Usa l'oggetto arguments direttamente, come con Ollama",
+      "en": "Uses the arguments object directly, as with Ollama"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Con Ollama arriva un oggetto; con Groq è una stringa.",
+      "en": "With Ollama an object arrives; with Groq it is a string."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Chiede al modello di riscrivere gli argomenti in un altro formato",
+      "en": "Asks the model to rewrite the arguments in another format"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non serve un giro in più: basta leggere la stringa.",
+      "en": "No extra round is needed: parsing the string is enough."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Ignora gli argomenti e legge l'ultimo contatto aperto",
+      "en": "Ignores the arguments and reads the last open contact"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Sarebbe un'azione su un lead scelto a caso.",
+      "en": "It would be an action on a randomly chosen lead."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con Groq gli argomenti arrivano come stringa JSON, con Ollama come oggetto: in entrambi i casi si validano prima di eseguire.",
+    "en": "With Groq the arguments arrive as a JSON string, with Ollama as an object: in both cases they are validated before running."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Il nome letto è «Elena Vitali», che nel CRM non esiste. Che cosa rimanda il codice al modello?",
+    "en": "The parsed name is «Elena Vitali», which does not exist in the CRM. What does the code send back to the model?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Un messaggio tool: contatto inesistente",
+      "en": "A tool message: contact not found"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: l'errore torna al modello, che può correggersi; nessuna azione parte.",
+      "en": "Right: the error goes back to the model, which can correct itself; no action starts."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Il contatto più simile, Elena Vitale, senza dirlo",
+      "en": "The most similar contact, Elena Vitale, without saying so"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È un ripiego silenzioso: forse è lei, forse no, e nessuno lo sa.",
+      "en": "It is a silent fallback: maybe it is her, maybe not, and nobody knows."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Una risposta vuota, per non fermare il ciclo",
+      "en": "An empty answer, so as not to stop the loop"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il modello non saprebbe che cosa è andato storto.",
+      "en": "The model would not know what went wrong."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Niente: il codice crea il contatto nuovo",
+      "en": "Nothing: the code creates the new contact"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Una lettura non può creare dati.",
+      "en": "A read cannot create data."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Un 429, così il modello rallenta",
+      "en": "A 429, so the model slows down"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il 429 è del servizio del modello, non del nostro codice.",
+      "en": "The 429 belongs to the model's service, not to our code."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Argomenti non validi diventano un errore rimandato al modello come messaggio tool: mai un'azione su dati inventati.",
+    "en": "Invalid arguments become an error sent back to the model as a tool message: never an action on invented data."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "tool_calls",
+    "it": "La parte della risposta del modello che chiede di eseguire uno strumento: nome e argomenti.",
+    "en": "The part of the model's answer that asks to run a tool: name and arguments."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-3",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO35"
+  ],
+  "concetto_principale": "CO35",
+  "segmento_aiuto": "tetto_conferma",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste configurazioni del ciclo NON protegge il CRM?",
+    "en": "Which of these loop configurations does NOT protect the CRM?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Tetto di 6 giri e conferma per invia_email",
+      "en": "A cap of 6 rounds and confirmation for invia_email"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Protegge: il giro a vuoto si ferma e l'email aspetta una persona.",
+      "en": "It protects: the idle loop stops and the email waits for a person."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Tetto di 4 giri e conferma per gli strumenti che scrivono",
+      "en": "A cap of 4 rounds and confirmation for writing tools"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Protegge: è la forma raccomandata.",
+      "en": "It protects: it is the recommended form."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Nessun tetto, con la cache delle letture accesa",
+      "en": "No cap, with the read cache switched on"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: la cache toglie letture al CRM, non chiamate al modello; il giro a vuoto continua fino al 429.",
+      "en": "Right: the cache removes CRM reads, not model calls; the idle loop goes on until the 429."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Tetto di 4 giri e conferma, cache spenta",
+      "en": "A cap of 4 rounds and confirmation, cache off"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Protegge: la cache riguarda il carico, non la sicurezza.",
+      "en": "It protects: the cache is about load, not safety."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Tetto di 2 giri e conferma per tutto",
+      "en": "A cap of 2 rounds and confirmation for everything"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Protegge fin troppo: il compito si ferma prima di finire, ma nulla parte senza controllo.",
+      "en": "It protects even too much: the task stops before finishing, but nothing goes out unchecked."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il giro a vuoto si ferma solo con un tetto di giri; la cache riduce le letture al CRM ma ogni giro resta una chiamata al modello.",
+    "en": "The idle loop stops only with a round cap; the cache reduces CRM reads but every round is still a call to the model."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Perché la cache non sostituisce il tetto?",
+    "en": "Why does the cache not replace the cap?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché il modello è chiamato a ogni giro, cache o no",
+      "en": "Because the model is called every round, cache or not"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: la barra dei token del minuto cresce lo stesso.",
+      "en": "Right: the per-minute token bar grows anyway."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché la cache si svuota dopo il primo giro",
+      "en": "Because the cache empties after the first round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La cache tiene le letture ripetute: è proprio il suo scopo.",
+      "en": "The cache keeps repeated reads: that is its purpose."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché la cache vale solo per invia_email",
+      "en": "Because the cache applies only to invia_email"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La cache è per le letture; invia_email scrive.",
+      "en": "The cache is for reads; invia_email writes."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché la cache rende le letture più lente",
+      "en": "Because the cache makes reads slower"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le rende più rapide: non è questo il punto.",
+      "en": "It makes them faster: that is not the point."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché con la cache il modello riceve dati vecchi e richiede ancora",
+      "en": "Because with the cache the model gets stale data and asks again"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il giro a vuoto avviene anche con dati freschi: serve un limite ai giri.",
+      "en": "The idle loop happens with fresh data too: a limit on rounds is needed."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Cache e tetto agiscono su cose diverse: la prima sulle chiamate al CRM, il secondo sulle chiamate al modello.",
+    "en": "Cache and cap act on different things: the first on CRM calls, the second on model calls."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "tetto di giri",
+    "it": "Numero massimo di chiamate al modello in un ciclo di strumenti; oltre, il ciclo si ferma con un errore parlante.",
+    "en": "Maximum number of model calls in a tool loop; beyond it, the loop stops with a talking error."
+   },
+   {
+    "termine": "conferma con anteprima",
+    "it": "Una persona approva un'azione rischiosa vedendo prima operazione, destinatario e testo; la risposta può andare solo a chi ha scritto.",
+    "en": "A person approves a risky action after seeing operation, recipient and text; the reply can only go to whoever wrote."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-4",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO35"
+  ],
+  "concetto_principale": "CO35",
+  "segmento_aiuto": "tetto_conferma",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Il ciclo si ferma con «tetto di 4 giri raggiunto: il modello ripeteva cerca_contatto». Che cosa è successo?",
+    "en": "The loop stops with «cap of 4 rounds reached: the model kept repeating cerca_contatto». What happened?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un giro a vuoto, fermato dal tetto",
+      "en": "An idle loop, stopped by the cap"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è il guasto del giro a vuoto, fermato con un errore che lo dice.",
+      "en": "Right: it is the idle loop failure, stopped with an error that says so."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il CRM era spento e cerca_contatto falliva a ogni giro",
+      "en": "The CRM was off and cerca_contatto failed at every round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un CRM spento darebbe un errore dello strumento, rimandato al modello: il messaggio parlerebbe del CRM.",
+      "en": "An off CRM would give a tool error, sent back to the model: the message would talk about the CRM."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Groq ha risposto 429 dopo quattro chiamate",
+      "en": "Groq answered 429 after four calls"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il 429 arriva dal servizio con retry-after; qui si è fermato il nostro tetto prima.",
+      "en": "The 429 comes from the service with retry-after; here our cap stopped it first."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "La conferma per invia_email non è stata data",
+      "en": "Confirmation for invia_email was not given"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La perla sarebbe ferma davanti ad «approva?», non al tetto.",
+      "en": "The bead would be waiting at «approve?», not at the cap."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La cache era spenta e il modello non vedeva i dati",
+      "en": "The cache was off and the model did not see the data"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello riceve i risultati a ogni giro, cache o no.",
+      "en": "The model receives the results at every round, cache or not."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un tetto raggiunto con la stessa chiamata ripetuta è il segno del giro a vuoto: l'errore parlante dice quale strumento si ripeteva.",
+    "en": "A cap reached with the same call repeated is the sign of the idle loop: the talking error says which tool was repeated."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Che cosa fai dopo aver letto il messaggio?",
+    "en": "What do you do after reading the message?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Alzo il tetto a 20, così il modello ha più tempo",
+      "en": "I raise the cap to 20, so the model has more time"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un giro a vuoto non finisce con più giri: consuma solo più chiamate.",
+      "en": "An idle loop does not end with more rounds: it only uses more calls."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Cerco perché ripete la stessa chiamata",
+      "en": "I look for why it repeats the same call"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il tetto ferma il danno, la causa sta in ciò che il modello riceve.",
+      "en": "Right: the cap stops the damage, the cause is in what the model receives."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Tolgo il tetto e accendo la cache",
+      "en": "I remove the cap and switch on the cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Così il giro a vuoto arriva fino al 429.",
+      "en": "That way the idle loop goes on until the 429."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Passo al backend finto in silenzio",
+      "en": "I silently switch to the fake backend"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È un ripiego, e non spiega il problema.",
+      "en": "It is a fallback, and it does not explain the problem."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Spengo la conferma, così il ciclo non si blocca più",
+      "en": "I switch off confirmation, so the loop no longer gets stuck"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La conferma non c'entra con il giro a vuoto, e serve a ciò che scrive.",
+      "en": "Confirmation has nothing to do with the idle loop, and it protects what writes."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il tetto è un freno, non una cura: dopo lo stop si cerca perché il modello ripete la stessa chiamata.",
+    "en": "The cap is a brake, not a cure: after the stop you look for why the model repeats the same call."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "tetto di giri",
+    "it": "Numero massimo di chiamate al modello in un ciclo di strumenti; oltre, il ciclo si ferma con un errore parlante.",
+    "en": "Maximum number of model calls in a tool loop; beyond it, the loop stops with a talking error."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-5",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO36"
+  ],
+  "concetto_principale": "CO36",
+  "segmento_aiuto": "bilancio",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa vuol dire «bilancio delle chiamate» per un assistente con strumenti sul piano gratuito di Groq?",
+    "en": "What does «call budget» mean for an assistant with tools on Groq's free plan?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Contare chiamate e token al minuto, sotto i limiti del piano",
+      "en": "Counting calls and tokens per minute, under the plan's limits"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ogni giro è una chiamata, con token che crescono.",
+      "en": "Right: every round is a call, with growing tokens."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Contare quante email partono in un giorno",
+      "en": "Counting how many emails go out in a day"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le email sono un effetto; il bilancio riguarda le chiamate al modello.",
+      "en": "Emails are an effect; the budget concerns model calls."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Pagare in anticipo le chiamate che si prevede di fare",
+      "en": "Paying in advance for the calls you expect to make"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il piano è gratuito: il bilancio serve a non superarne i limiti.",
+      "en": "The plan is free: the budget serves not to exceed its limits."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Contare solo le richieste al minuto, perché i token non hanno limite",
+      "en": "Counting only requests per minute, because tokens have no limit"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Anche i token hanno un limite al minuto, e spesso scatta prima.",
+      "en": "Tokens have a per-minute limit too, and it often triggers first."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Ridurre le chiamate al CRM con la cache",
+      "en": "Reducing CRM calls with the cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È una parte, ma non riguarda le chiamate al modello, che sono il costo principale.",
+      "en": "It is one part, but it does not concern model calls, which are the main cost."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il bilancio conta le chiamate al modello e i loro token contro i limiti al minuto e al giorno, numeri da riverificare.",
+    "en": "The budget counts model calls and their tokens against the per-minute and per-day limits, numbers to be checked again."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché i token di un ciclo crescono a ogni giro?",
+    "en": "Why do a loop's tokens grow at every round?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Ogni chiamata rimanda tutta la conversazione",
+      "en": "Every call resends the whole conversation"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: la storia si allunga a ogni giro.",
+      "en": "Right: the history gets longer at every round."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché il modello risponde con testi sempre più lunghi",
+      "en": "Because the model answers with longer and longer texts"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Può succedere, ma la crescita sicura viene dalla conversazione rimandata.",
+      "en": "It can happen, but the certain growth comes from the resent conversation."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché Groq aumenta il prezzo per token a ogni giro",
+      "en": "Because Groq raises the price per token at every round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il prezzo non cambia: crescono i token.",
+      "en": "The price does not change: the tokens grow."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché la cache aggiunge copie dei risultati",
+      "en": "Because the cache adds copies of the results"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La cache non manda nulla al modello.",
+      "en": "The cache sends nothing to the model."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il tetto di giri moltiplica i token",
+      "en": "Because the round cap multiplies the tokens"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il tetto limita i giri, non moltiplica i token.",
+      "en": "The cap limits rounds, it does not multiply tokens."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni giro rimanda al modello domanda, chiamate e risultati precedenti: per questo il limite dei token al minuto arriva prima di quello delle richieste.",
+    "en": "Every round sends the model the question, calls and previous results again: that is why the per-minute token limit arrives before the requests one."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "HTTP 429",
+    "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
+    "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+   },
+   {
+    "termine": "tetto di giri",
+    "it": "Numero massimo di chiamate al modello in un ciclo di strumenti; oltre, il ciclo si ferma con un errore parlante.",
+    "en": "Maximum number of model calls in a tool loop; beyond it, the loop stops with a talking error."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-6",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO36"
+  ],
+  "concetto_principale": "CO36",
+  "segmento_aiuto": "bilancio",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Ciclo da 4 giri, 10 lead da qualificare, piano gratuito con 30 richieste al minuto. Quante chiamate al modello, senza cache?",
+    "en": "A 4-round loop, 10 leads to qualify, a free plan with 30 requests per minute. How many model calls, without cache?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "10",
+      "en": "10"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe una chiamata per lead: ogni giro è una chiamata.",
+      "en": "That would be one call per lead: every round is a call."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "4",
+      "en": "4"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sono i giri di un solo lead.",
+      "en": "Those are the rounds of a single lead."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "40",
+      "en": "40"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: 10 lead × 4 giri, più del limite di 30 al minuto se partono tutte insieme.",
+      "en": "Right: 10 leads × 4 rounds, more than the 30-per-minute limit if they all start together."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "14",
+      "en": "14"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Somma lead e giri: le chiamate si moltiplicano.",
+      "en": "It adds leads and rounds: calls multiply."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "30",
+      "en": "30"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È il limite al minuto, non il numero di chiamate.",
+      "en": "It is the per-minute limit, not the number of calls."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "1",
+      "en": "1"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Ogni lead fa il suo ciclo.",
+      "en": "Each lead runs its own loop."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "400",
+      "en": "400"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Moltiplica due volte per 10.",
+      "en": "It multiplies by 10 twice."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni giro di ogni lead è una chiamata al modello: 10 × 4 = 40, e la cache delle letture non cambia questo numero.",
+    "en": "Every round of every lead is a model call: 10 × 4 = 40, and the read cache does not change this number."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Che cosa fai per non prendere un 429?",
+    "en": "What do you do to avoid a 429?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Regolo il ritmo delle chiamate nei minuti",
+      "en": "I pace the calls over the minutes"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: e se un 429 arriva comunque si aspetta il retry-after.",
+      "en": "Right: and if a 429 arrives anyway you wait for retry-after."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Accendo la cache: le chiamate al modello scendono",
+      "en": "I switch on the cache: model calls go down"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La cache toglie letture al CRM, non chiamate al modello.",
+      "en": "The cache removes CRM reads, not model calls."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Riprovo subito ogni chiamata rifiutata",
+      "en": "I retry every rejected call at once"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Insistere peggiora il limite: serve attendere.",
+      "en": "Insisting makes the limit worse: you need to wait."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Passo a un modello a pagamento più capiente",
+      "en": "I switch to a bigger paid model"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nel corso solo piani gratuiti.",
+      "en": "In the course only free plans."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Tolgo il tetto di giri, così il ciclo finisce prima",
+      "en": "I remove the round cap, so the loop finishes sooner"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il tetto non rallenta nulla: protegge dal giro a vuoto.",
+      "en": "The cap slows nothing down: it protects from the idle loop."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il ritmo regolato distribuisce le chiamate nei minuti senza toglierle; al 429 si aspetta il tempo di retry-after invece di insistere.",
+    "en": "A steady pace spreads calls over the minutes without removing them; on a 429 you wait for the retry-after time instead of insisting."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "HTTP 429",
+    "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
+    "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+   },
+   {
+    "termine": "retry-after",
+    "it": "Intestazione della risposta 429 che dice fra quanti secondi riprovare.",
+    "en": "Header of the 429 response that says in how many seconds to retry."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-7",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO36"
+  ],
+  "concetto_principale": "CO36",
+  "segmento_aiuto": "bilancio",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste mosse NON riduce le chiamate al CRM?",
+    "en": "Which of these moves does NOT reduce the calls to the CRM?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Tenere in cache il listino, uguale per tutti i lead",
+      "en": "Keeping the price list, the same for every lead, in cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Le riduce: il listino si legge una volta.",
+      "en": "It reduces them: the price list is read once."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Regolare il ritmo delle chiamate al modello",
+      "en": "Setting a steady pace for model calls"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il ritmo sposta le chiamate nel tempo, non ne toglie nessuna.",
+      "en": "Right: pace moves calls in time, it removes none."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Non rileggere lo stesso lead due volte nello stesso giro",
+      "en": "Not reading the same lead twice in the same round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Le riduce: è una cache delle letture ripetute.",
+      "en": "It reduces them: it is a cache of repeated reads."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Passare al modello i dati del lead già nel primo messaggio",
+      "en": "Passing the lead's data to the model already in the first message"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le riduce: il modello non deve chiedere la lettura.",
+      "en": "It reduces them: the model does not need to ask for the read."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Fermare il giro a vuoto con un tetto",
+      "en": "Stopping the idle loop with a cap"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le riduce: meno giri, meno letture ripetute.",
+      "en": "It reduces them: fewer rounds, fewer repeated reads."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il ritmo distribuisce le chiamate al modello nei minuti; cache, dati nel primo messaggio e tetto tolgono letture.",
+    "en": "Pace spreads model calls over the minutes; cache, data in the first message and the cap remove reads."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Allora a che cosa serve il ritmo?",
+    "en": "Then what is pace for?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "A stare sotto i limiti al minuto, finendo dopo",
+      "en": "To stay under the per-minute limits, finishing later"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: stesso numero di chiamate, distribuite.",
+      "en": "Right: same number of calls, spread out."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "A ridurre i token di ogni chiamata al modello, giro dopo giro",
+      "en": "To reduce the tokens of each model call, round after round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "I token per chiamata restano uguali.",
+      "en": "Tokens per call stay the same."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "A evitare la conferma per invia_email",
+      "en": "To avoid confirmation for invia_email"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La conferma non dipende dal ritmo.",
+      "en": "Confirmation does not depend on pace."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "A risparmiare spazio nella cache",
+      "en": "To save space in the cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La cache non c'entra.",
+      "en": "The cache has nothing to do with it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "A finire prima la campagna",
+      "en": "To finish the campaign sooner"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Al contrario: finisce dopo, ma senza 429.",
+      "en": "On the contrary: it finishes later, but with no 429."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il ritmo baratta tempo con affidabilità: la campagna dura qualche minuto in più e non riceve 429.",
+    "en": "Pace trades time for reliability: the campaign lasts a few more minutes and gets no 429."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "retry-after",
+    "it": "Intestazione della risposta 429 che dice fra quanti secondi riprovare.",
+    "en": "Header of the 429 response that says in how many seconds to retry."
+   }
+  ]
+ },
+ {
+  "id": "DO5.4-8",
+  "origine": "autori",
+  "pillola": "PO5.4",
+  "concetti": [
+   "CO36"
+  ],
+  "concetto_principale": "CO36",
+  "segmento_aiuto": "bilancio",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Sui 10 lead arriva un 429 all'ottava chiamata, nel primo minuto, con 30 richieste ammesse. Qual è la causa più probabile?",
+    "en": "Over the 10 leads a 429 arrives at the eighth call, in the first minute, with 30 requests allowed. What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il limite dei token al minuto, con conversazioni più lunghe",
+      "en": "The per-minute token limit, with longer conversations"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: 8 chiamate sono poche richieste ma tanti token.",
+      "en": "Right: 8 calls are few requests but many tokens."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il limite delle richieste al minuto, superato dalle 8 chiamate",
+      "en": "The per-minute requests limit, exceeded by the 8 calls"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "8 chiamate sono sotto le 30 richieste: a mordere è il limite dei token.",
+      "en": "8 calls are under the 30 requests: the token limit bites."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "La cache spenta, che fa crescere le chiamate al CRM",
+      "en": "The cache being off, which increases CRM calls"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le chiamate al CRM non contano nei limiti del modello.",
+      "en": "CRM calls do not count in the model's limits."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il limite giornaliero delle richieste, già finito",
+      "en": "The daily requests limit, already used up"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il limite al giorno è molto più alto: qui siamo nel primo minuto.",
+      "en": "The daily limit is much higher: here we are in the first minute."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La conferma per invia_email non data in tempo",
+      "en": "Confirmation for invia_email not given in time"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La conferma ferma l'email, non produce un 429.",
+      "en": "Confirmation holds the email, it does not produce a 429."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con pochi giri e conversazioni che crescono, il limite dei token al minuto scatta prima di quello delle richieste: si regola il ritmo e si legge retry-after.",
+    "en": "With few rounds and growing conversations, the per-minute token limit triggers before the requests one: you set the pace and read retry-after."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Dove leggi fra quanto riprovare?",
+    "en": "Where do you read when to retry?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Nell'intestazione retry-after del 429",
+      "en": "In the retry-after header of the 429"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: c'è solo sul 429.",
+      "en": "Right: it is there only on the 429."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Nel corpo della risposta, alla voce wait",
+      "en": "In the response body, under wait"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il tempo d'attesa sta nell'intestazione retry-after.",
+      "en": "The waiting time is in the retry-after header."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Nella console di Groq, a mano",
+      "en": "In the Groq console, by hand"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il codice lo legge dalla risposta, senza passaggi a mano.",
+      "en": "The code reads it from the response, with no manual step."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "In assistente.json, alla voce timeout_secondi",
+      "en": "In assistente.json, under timeout_secondi"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È il tempo massimo di una chiamata, non l'attesa dopo un 429.",
+      "en": "It is the maximum time of a call, not the wait after a 429."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Nel limite giornaliero, diviso per i minuti",
+      "en": "In the daily limit, divided by the minutes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non si calcola: il servizio lo dice.",
+      "en": "It is not calculated: the service says it."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il 429 porta con sé retry-after, i secondi da aspettare: l'assistente lo legge e lo dice, invece di insistere.",
+    "en": "The 429 carries retry-after, the seconds to wait: the assistant reads it and says it, instead of insisting."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "HTTP 429",
+    "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
+    "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+   },
+   {
+    "termine": "retry-after",
+    "it": "Intestazione della risposta 429 che dice fra quanti secondi riprovare.",
+    "en": "Header of the 429 response that says in how many seconds to retry."
+   }
+  ]
+ }
+]

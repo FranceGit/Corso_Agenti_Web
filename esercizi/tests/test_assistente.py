@@ -80,7 +80,7 @@ def test_groq_con_chiave_manda_bearer_e_non_la_stampa():
     assert a.chiedi("ciao") == "risposta"
     url, intestazioni, corpo, _ = t.richieste[0]
     assert url.startswith("https://api.groq.com/") and intestazioni["Authorization"] == "Bearer chiave-di-prova"
-    assert corpo["model"] == "llama-3.1-8b-instant" and corpo["max_tokens"] == 512
+    assert corpo["model"] == config()["groq"]["modello"] and corpo["max_tokens"] == config()["max_token"]  # dalla configurazione
 
 
 @pytest.mark.parametrize("stato, intestazioni, attesa", [

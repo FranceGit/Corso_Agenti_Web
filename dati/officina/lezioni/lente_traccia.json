@@ -1,0 +1,1002 @@
+{
+ "id": "L_lente_traccia",
+ "pillola": "PO8.3",
+ "componente": "lente_traccia",
+ "titolo": {
+  "it": "L'investigatore della traccia",
+  "en": "The trace detective"
+ },
+ "sottotitolo": {
+  "it": "La spia «giro_a_vuoto» è rossa. Filtri le tracce, apri la più lunga, passi la lente sugli span ripetuti, appendi i cartellini di sintomo e cause e confermi la radice con un caso che la riproduce.",
+  "en": "The «giro_a_vuoto» light is red. You filter the traces, open the longest, pass the magnifier over the repeated spans, hang the symptom and cause tags and confirm the root with a case that reproduces it."
+ },
+ "segmenti": [
+  {
+   "id": "filtri",
+   "titolo": {
+    "it": "Dall'allarme alla traccia",
+    "en": "From the alert to the trace"
+   },
+   "narrazione": [
+    {
+     "it": "L'allarme dice che qualcosa non va, non dove. Prima si restringe: centinaia di tracce, una da aprire. Si filtra per:",
+     "en": "The alert says something is wrong, not where. First you narrow down: hundreds of traces, one to open. You filter by:"
+    },
+    {
+     "it": "• versione della ricetta (l'attributo ricetta.versione);",
+     "en": "• recipe version (the ricetta.versione attribute);"
+    },
+    {
+     "it": "• intervallo dell'allarme;",
+     "en": "• alert interval;"
+    },
+    {
+     "it": "• invocazioni con molte chiamate a strumenti.",
+     "en": "• invocations with many tool calls."
+    },
+    {
+     "it": "Fra quelle che restano si apre la più lunga. Numeri e tracce della scena sono illustrativi.",
+     "en": "Among those left you open the longest. Scene numbers and traces are illustrative."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 accendi i tre filtri uno alla volta e guarda nella finestra 2 il contatore e le tracce che si spengono: quale traccia resta?",
+    "en": "In window 3 switch on the three filters one at a time and watch the counter and the fading traces in window 2: which trace is left?"
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "elenco",
+    "filtri": {
+     "versione": false,
+     "tempo": false,
+     "chiamate": false
+    },
+    "lente": false,
+    "eccezione": false,
+    "catena": {},
+    "affianca": false,
+    "caso": "con_email",
+    "comandi": [
+     "filtri"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "albero",
+   "titolo": {
+    "it": "Leggere l'albero dall'alto",
+    "en": "Read the tree from the top"
+   },
+   "narrazione": [
+    {
+     "it": "Aperta la traccia, si legge dall'alto con tre domande:",
+     "en": "With the trace open, you read it from the top with three questions:"
+    },
+    {
+     "it": "1. dove si allunga il tempo;",
+     "en": "1. where time stretches;"
+    },
+    {
+     "it": "2. quale span si ripete;",
+     "en": "2. which span repeats;"
+    },
+    {
+     "it": "3. qual è il primo span rosso e che cosa dice la sua eccezione.",
+     "en": "3. which is the first red span and what its exception says."
+    },
+    {
+     "it": "Anche la radice invoke_agent è rossa, ma per colpa di un figlio: il guasto nasce nel primo span rosso, non nel più lungo.",
+     "en": "The invoke_agent root is red too, but because of a child: the failure starts in the first red span, not in the longest."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 accendi «Lente sugli span ripetuti», poi «Apri il primo span rosso»: che cosa dice l'evento?",
+    "en": "In window 3 switch on «Magnifier on repeated spans», then «Open the first red span»: what does the event say?"
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "albero",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": false,
+    "eccezione": false,
+    "catena": {},
+    "affianca": false,
+    "caso": "con_email",
+    "comandi": [
+     "lente",
+     "eccezione"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "catena",
+   "titolo": {
+    "it": "Sintomo, causa vicina, causa radice",
+    "en": "Symptom, proximate cause, root cause"
+   },
+   "narrazione": [
+    {
+     "it": "Tre anelli della stessa catena, da non confondere:",
+     "en": "Three links of the same chain, not to be confused:"
+    },
+    {
+     "it": "• sintomo: ciò che l'allarme ha visto;",
+     "en": "• symptom: what the alert saw;"
+    },
+    {
+     "it": "• causa vicina: l'errore che lo provoca subito;",
+     "en": "• proximate cause: the error that triggers it right away;"
+    },
+    {
+     "it": "• causa radice: ciò che è cambiato (ricetta, dati o strumento) e senza cui l'errore non porterebbe al guasto.",
+     "en": "• root cause: what changed (recipe, data or tool), without which the error would not cause the failure."
+    },
+    {
+     "it": "Correggere solo il sintomo, per esempio abbassando il tetto di passi, nasconde il guasto senza toglierlo.",
+     "en": "Fixing only the symptom, for example by lowering the step cap, hides the failure without removing it."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 assegna i tre cartellini e premi «Appendi i cartellini»: guarda nella finestra 2 che cosa succede alla catena.",
+    "en": "In window 3 assign the three tags and press «Hang the tags»: watch in window 2 what happens to the chain."
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "catena",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": true,
+    "eccezione": true,
+    "catena": {},
+    "affianca": false,
+    "caso": "con_email",
+    "comandi": [
+     "catena"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "confronto",
+   "titolo": {
+    "it": "Confronto fra versioni",
+    "en": "Comparison between versions"
+   },
+   "narrazione": [
+    {
+     "it": "La stessa richiesta con la ricetta stabile dà una traccia corta e verde: la differenza fra le due ricette restringe la ricerca a poche righe.",
+     "en": "The same request with the stable recipe gives a short green trace: the difference between the recipes narrows the search to a few lines."
+    },
+    {
+     "it": "Per questo versione e impronta della ricetta stanno su ogni traccia: senza, non sapresti con che cosa confrontare.",
+     "en": "That is why recipe version and fingerprint sit on every trace: without them, you would not know what to compare with."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 accendi «Affianca la ricetta 1.3.0»: confronta lunghezza e colore delle due tracce, poi leggi la riga che si illumina sotto.",
+    "en": "In window 3 switch on «Show recipe 1.3.0 alongside»: compare length and colour of the two traces, then read the line that lights up below."
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "confronto",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": true,
+    "eccezione": true,
+    "catena": {},
+    "affianca": false,
+    "caso": "con_email",
+    "comandi": [
+     "affianca"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "conferma",
+   "titolo": {
+    "it": "Confermare riproducendo",
+    "en": "Confirm by reproducing"
+   },
+   "narrazione": [
+    {
+     "it": "Finché non la riproduci, la causa è un'ipotesi. La prova è un caso nel set di valutazione che fallisce con la ricetta difettosa e passa con quella giusta.",
+     "en": "Until you reproduce it, the cause is a hypothesis. The proof is an evaluation-set case that fails with the faulty recipe and passes with the right one."
+    },
+    {
+     "it": "Quel caso resta nel set: se la regola sparisce di nuovo, il cancello di O7 lo vede prima della produzione. Si pratica nell'esercizio 14 «Officina O8 · Sorvegliare l'agente», in valutazione/casi.jsonl.",
+     "en": "That case stays in the set: if the rule disappears again, the O7 gate catches it before production. Practised in exercise 14 «Workshop O8 · Monitoring the agent», in valutazione/casi.jsonl."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 aggiungi prima il caso «lead con email», poi il caso «lead senza email»: in quale corsa le due ricette danno esiti diversi?",
+    "en": "In window 3 add the «lead with email» case first, then «lead without email»: in which run do the two recipes disagree?"
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "conferma",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": true,
+    "eccezione": true,
+    "catena": {},
+    "affianca": true,
+    "caso": "con_email",
+    "comandi": [
+     "caso"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_radice",
+   "titolo": {
+    "it": "Decidi tu: dov'è la radice?",
+    "en": "You decide: where is the root?"
+   },
+   "narrazione": [
+    {
+     "it": "Tre tracce di tre incidenti. Per ognuna scegli lo span da cui parte il guasto: il primo rosso, non la radice né l'ultimo.",
+     "en": "Three traces from three incidents. For each, choose the span where the failure starts: the first red one, neither the root nor the last."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli uno span per ogni traccia e premi «Controlla»: nella finestra 2 la lente scende lungo ogni traccia.",
+    "en": "In window 3 choose a span for each trace and press «Check»: in window 2 the magnifier moves down each one."
+   },
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "fase": "elenco",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": false,
+    "eccezione": false,
+    "catena": {},
+    "affianca": false,
+    "caso": "con_email",
+    "comandi": [
+     "decidi"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Dall'allarme si arriva alla traccia filtrando per versione, intervallo e numero di chiamate, e si apre la più lunga.",
+     "en": "From the alert you reach the trace by filtering by version, interval and number of calls, and you open the longest."
+    },
+    {
+     "it": "Si legge l'albero dall'alto fino al primo span rosso, distinguendo il sintomo, la causa vicina e la causa radice, che sta in ciò che è cambiato.",
+     "en": "You read the tree from the top down to the first red span, telling apart the symptom, the proximate cause and the root cause, which lies in what changed."
+    },
+    {
+     "it": "Il confronto con la ricetta stabile restringe la ricerca, e solo un caso che riproduce il guasto trasforma l'ipotesi in causa.",
+     "en": "Comparing with the stable recipe narrows the search, and only a case that reproduces the failure turns the hypothesis into a cause."
+    }
+   ],
+   "concetti": [
+    "CO52"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "fase": "conferma",
+    "filtri": {
+     "versione": true,
+     "tempo": true,
+     "chiamate": true
+    },
+    "lente": true,
+    "eccezione": true,
+    "catena": {},
+    "affianca": true,
+    "caso": "senza_email",
+    "comandi": [
+     "caso"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "allarme": "giro_a_vuoto",
+  "versione_difettosa": "1.4.0",
+  "versione_stabile": "1.3.0",
+  "lead_incidente": "L-0457",
+  "ripetizioni": {
+   "strumento": 23,
+   "modello": 24
+  },
+  "span_totali": 49,
+  "filtri": [
+   {
+    "id": "versione",
+    "campo": "versione",
+    "uguale": "1.4.0"
+   },
+   {
+    "id": "tempo",
+    "campo": "minuti_fa",
+    "al_massimo": 30
+   },
+   {
+    "id": "chiamate",
+    "campo": "chiamate",
+    "oltre": 8
+   }
+  ],
+  "conteggi": {
+   "": 240,
+   "versione": 96,
+   "tempo": 58,
+   "chiamate": 9,
+   "versione+tempo": 24,
+   "versione+chiamate": 5,
+   "tempo+chiamate": 2,
+   "versione+tempo+chiamate": 1
+  },
+  "tracce": [
+   {
+    "id": "t1",
+    "versione": "1.3.0",
+    "minuti_fa": 52,
+    "chiamate": 2,
+    "durata_s": 2.1
+   },
+   {
+    "id": "t2",
+    "versione": "1.4.0",
+    "minuti_fa": 44,
+    "chiamate": 2,
+    "durata_s": 2.4
+   },
+   {
+    "id": "t3",
+    "versione": "1.4.0",
+    "minuti_fa": 25,
+    "chiamate": 2,
+    "durata_s": 2.2
+   },
+   {
+    "id": "t4",
+    "versione": "1.3.0",
+    "minuti_fa": 18,
+    "chiamate": 9,
+    "durata_s": 6.8
+   },
+   {
+    "id": "t5",
+    "versione": "1.4.0",
+    "minuti_fa": 12,
+    "chiamate": 23,
+    "durata_s": 41
+   },
+   {
+    "id": "t6",
+    "versione": "1.4.0",
+    "minuti_fa": 9,
+    "chiamate": 3,
+    "durata_s": 3
+   },
+   {
+    "id": "t7",
+    "versione": "1.4.0",
+    "minuti_fa": 47,
+    "chiamate": 12,
+    "durata_s": 9.5
+   },
+   {
+    "id": "t8",
+    "versione": "1.3.0",
+    "minuti_fa": 4,
+    "chiamate": 2,
+    "durata_s": 1.9
+   }
+  ],
+  "traccia_incidente": "t5",
+  "albero": [
+   {
+    "nome": "invoke_agent agente_lead",
+    "tipo": "agente",
+    "rosso": true,
+    "inizio": 0,
+    "fine": 41
+   },
+   {
+    "nome": "chat qwen2.5:3b",
+    "tipo": "modello",
+    "rosso": false,
+    "inizio": 0.2,
+    "fine": 1.1,
+    "ripete": "modello"
+   },
+   {
+    "nome": "execute_tool cerca_lead",
+    "tipo": "strumento",
+    "rosso": true,
+    "inizio": 1.2,
+    "fine": 1.6,
+    "ripete": "strumento",
+    "primo_rosso": true
+   },
+   {
+    "nome": "chat qwen2.5:3b",
+    "tipo": "modello",
+    "rosso": false,
+    "inizio": 1.7,
+    "fine": 2.6,
+    "ripete": "modello"
+   },
+   {
+    "nome": "execute_tool cerca_lead",
+    "tipo": "strumento",
+    "rosso": true,
+    "inizio": 2.7,
+    "fine": 3.1,
+    "ripete": "strumento"
+   }
+  ],
+  "eccezione": {
+   "tipo": "ValueError",
+   "messaggio": {
+    "it": "campo email mancante",
+    "en": "email field missing"
+   }
+  },
+  "voci_catena": [
+   {
+    "id": "giro",
+    "testo": {
+     "it": "giro a vuoto: 23 chiamate a cerca_lead",
+     "en": "loop: 23 calls to cerca_lead"
+    }
+   },
+   {
+    "id": "errore",
+    "testo": {
+     "it": "errore «campo email mancante»",
+     "en": "«email field missing» error"
+    }
+   },
+   {
+    "id": "regola",
+    "testo": {
+     "it": "regola tolta dalla ricetta 1.4.0",
+     "en": "rule removed from recipe 1.4.0"
+    }
+   }
+  ],
+  "posti_catena": [
+   {
+    "id": "sintomo",
+    "giusta": "giro",
+    "nome": {
+     "it": "sintomo",
+     "en": "symptom"
+    }
+   },
+   {
+    "id": "vicina",
+    "giusta": "errore",
+    "nome": {
+     "it": "causa vicina",
+     "en": "proximate cause"
+    }
+   },
+   {
+    "id": "radice",
+    "giusta": "regola",
+    "nome": {
+     "it": "causa radice",
+     "en": "root cause"
+    }
+   }
+  ],
+  "regola_tolta": {
+   "it": "Se manca l'email: Needs Follow-up e fermati.",
+   "en": "If the email is missing: Needs Follow-up and stop."
+  },
+  "traccia_stabile": [
+   {
+    "nome": "invoke_agent agente_lead",
+    "tipo": "agente",
+    "inizio": 0,
+    "fine": 2.3
+   },
+   {
+    "nome": "chat qwen2.5:3b",
+    "tipo": "modello",
+    "inizio": 0.2,
+    "fine": 1.1
+   },
+   {
+    "nome": "execute_tool aggiorna_lead",
+    "tipo": "strumento",
+    "inizio": 1.2,
+    "fine": 1.5
+   },
+   {
+    "nome": "chat qwen2.5:3b",
+    "tipo": "modello",
+    "inizio": 1.6,
+    "fine": 2.2
+   }
+  ],
+  "casi_valutazione": [
+   {
+    "id": "con_email",
+    "nome": {
+     "it": "Lead con email",
+     "en": "Lead with email"
+    },
+    "gettone": {
+     "it": "lead con email → Qualified",
+     "en": "lead with email → Qualified"
+    },
+    "difettosa_passa": true,
+    "stabile_passa": true
+   },
+   {
+    "id": "senza_email",
+    "nome": {
+     "it": "Lead senza email (L-0457)",
+     "en": "Lead without email (L-0457)"
+    },
+    "gettone": {
+     "it": "L-0457 senza email → Needs Follow-up",
+     "en": "L-0457 without email → Needs Follow-up"
+    },
+    "difettosa_passa": false,
+    "stabile_passa": true
+   }
+  ],
+  "casi": [
+   {
+    "id": "d1",
+    "righe": [
+     {
+      "nome": "invoke_agent agente_lead",
+      "rosso": true
+     },
+     {
+      "nome": "chat (1)",
+      "rosso": false
+     },
+     {
+      "nome": "execute_tool cerca_lead",
+      "rosso": true,
+      "eccezione": "ValueError: email"
+     },
+     {
+      "nome": "chat (2)",
+      "rosso": true,
+      "eccezione": "ValueError: email"
+     },
+     {
+      "nome": "execute_tool crea_bozza",
+      "rosso": false
+     }
+    ],
+    "spiega": {
+     "it": "Il primo rosso è execute_tool cerca_lead: il chat che segue fallisce perché riceve il suo errore, e la radice è rossa per i figli.",
+     "en": "The first red one is execute_tool cerca_lead: the chat that follows fails because it receives its error, and the root is red because of its children."
+    }
+   },
+   {
+    "id": "d2",
+    "righe": [
+     {
+      "nome": "invoke_agent agente_lead",
+      "rosso": true
+     },
+     {
+      "nome": "chat (1)",
+      "rosso": false
+     },
+     {
+      "nome": "execute_tool cerca_lead",
+      "rosso": false
+     },
+     {
+      "nome": "chat (2)",
+      "rosso": true,
+      "eccezione": "TimeoutError"
+     },
+     {
+      "nome": "execute_tool crea_bozza",
+      "rosso": true,
+      "eccezione": "MissingDraft"
+     }
+    ],
+    "spiega": {
+     "it": "cerca_lead ha funzionato; il guasto nasce nel secondo chat, che va in timeout: crea_bozza fallisce dopo, perché non riceve nessuna bozza.",
+     "en": "cerca_lead worked; the failure starts in the second chat, which times out: crea_bozza fails afterwards, because it receives no draft."
+    }
+   },
+   {
+    "id": "d3",
+    "righe": [
+     {
+      "nome": "invoke_agent agente_lead",
+      "rosso": true
+     },
+     {
+      "nome": "chat (1)",
+      "rosso": true,
+      "eccezione": "RateLimitError"
+     },
+     {
+      "nome": "execute_tool cerca_lead",
+      "rosso": false
+     },
+     {
+      "nome": "chat (2)",
+      "rosso": true,
+      "eccezione": "RateLimitError"
+     },
+     {
+      "nome": "execute_tool crea_bozza",
+      "rosso": false
+     }
+    ],
+    "spiega": {
+     "it": "Già il primo chat è rosso per un limite di richieste del servizio: è lì che parte il guasto, anche se lo span più lungo è un altro.",
+     "en": "The very first chat is red because of a service request limit: that is where the failure starts, even though the longest span is another one."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Controls"
+   },
+   "filtri": {
+    "it": "Filtri sulle tracce",
+    "en": "Trace filters"
+   },
+   "filtro_versione": {
+    "it": "versione 1.4.0",
+    "en": "version 1.4.0"
+   },
+   "filtro_tempo": {
+    "it": "ultimi 30 min",
+    "en": "last 30 min"
+   },
+   "filtro_chiamate": {
+    "it": "più di 8 chiamate",
+    "en": "over 8 calls"
+   },
+   "lente": {
+    "it": "Lente sugli span ripetuti",
+    "en": "Magnifier on repeated spans"
+   },
+   "eccezione": {
+    "it": "Apri il primo span rosso",
+    "en": "Open the first red span"
+   },
+   "catena": {
+    "it": "Cartellini della catena",
+    "en": "Chain tags"
+   },
+   "appendi": {
+    "it": "Appendi i cartellini",
+    "en": "Hang the tags"
+   },
+   "affianca": {
+    "it": "Affianca la ricetta 1.3.0",
+    "en": "Show recipe 1.3.0 alongside"
+   },
+   "caso": {
+    "it": "Caso da aggiungere al set",
+    "en": "Case to add to the set"
+   },
+   "aggiungi": {
+    "it": "Aggiungi il caso al set",
+    "en": "Add the case to the set"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "illustrativi": {
+    "it": "Tracce, conteggi e tempi sono valori illustrativi.",
+    "en": "Traces, counts and times are illustrative values."
+   },
+   "regola_finale": {
+    "it": "Dal primo span rosso alla causa radice: il sintomo si vede, la causa vicina si legge, la radice si conferma riproducendola.",
+    "en": "From the first red span to the root cause: the symptom is seen, the proximate cause is read, the root is confirmed by reproducing it."
+   },
+   "esercizio": {
+    "it": "In pratica: esercizio 14 «Officina O8 · Sorvegliare l'agente» (scelte primo_span e causa_radice, valutazione/casi.jsonl).",
+    "en": "In practice: exercise 14 «Workshop O8 · Monitoring the agent» (choices primo_span and causa_radice, valutazione/casi.jsonl)."
+   },
+   "descrizione_scena": {
+    "it": "La spia dell'allarme, i filtri sulle tracce e, sotto, il banco dell'investigatore: elenco delle tracce, albero con la lente, catena dei cartellini, confronto fra ricette e set di valutazione.",
+    "en": "The alert light, the trace filters and, below, the detective's bench: list of traces, tree with the magnifier, chain of tags, comparison between recipes and evaluation set."
+   },
+   "allarme_stato": {
+    "it": "attivo",
+    "en": "firing"
+   },
+   "ricetta": {
+    "it": "ricetta {v}",
+    "en": "recipe {v}"
+   },
+   "evento": {
+    "it": "evento exception",
+    "en": "exception event"
+   },
+   "altri_span": {
+    "it": "… altri {n} span",
+    "en": "… {n} more spans"
+   },
+   "diff_assente": {
+    "it": "assente nella 1.4.0",
+    "en": "missing in 1.4.0"
+   },
+   "passa": {
+    "it": "passa",
+    "en": "passes"
+   },
+   "fallisce": {
+    "it": "fallisce",
+    "en": "fails"
+   },
+   "set": {
+    "it": "set di valutazione",
+    "en": "evaluation set"
+   },
+   "titolo_decidi": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "consegna_decidi": {
+    "it": "Scegli nella finestra 3 lo span da cui parte il guasto in ogni traccia, poi premi «Controlla».",
+    "en": "Choose in window 3 the span where the failure starts in each trace, then press «Check»."
+   },
+   "caso_corrente": {
+    "it": "Traccia {n} di {totale}",
+    "en": "Trace {n} of {totale}"
+   },
+   "chip_versione": {
+    "it": "1.4.0",
+    "en": "1.4.0"
+   },
+   "chip_tempo": {
+    "it": "ultimi 30 min",
+    "en": "last 30 min"
+   },
+   "chip_chiamate": {
+    "it": ">8 chiamate",
+    "en": ">8 calls"
+   }
+  },
+  "testi": {
+   "trovate": {
+    "it": "{n} tracce trovate",
+    "en": "{n} traces found"
+   },
+   "trovate_1": {
+    "it": "1 traccia trovata",
+    "en": "1 trace found"
+   },
+   "riga_traccia": {
+    "it": "{v} · {m} min fa · {c} chiamate",
+    "en": "{v} · {m} min ago · {c} calls"
+   },
+   "durata": {
+    "it": "{s} s",
+    "en": "{s} s"
+   },
+   "ripetuto": {
+    "it": "{nome} ×{n}",
+    "en": "{nome} ×{n}"
+   },
+   "esito_elenco": {
+    "it": "Restano {n} tracce su {tot}: con un filtro in più si arriva a quella da aprire.",
+    "en": "{n} traces out of {tot} are left: one more filter gets you to the one to open."
+   },
+   "esito_trovata": {
+    "it": "Resta 1 traccia: ricetta {v}, {m} minuti fa, {c} chiamate a strumenti, {s} secondi. È lei da aprire.",
+    "en": "1 trace is left: recipe {v}, {m} minutes ago, {c} tool calls, {s} seconds. That is the one to open."
+   },
+   "esito_lunga": {
+    "it": "Una traccia lunga {n} span: le righe si somigliano tutte. Serve un modo per vedere che cosa si ripete.",
+    "en": "A trace {n} spans long: all the rows look alike. You need a way to see what repeats."
+   },
+   "esito_pila": {
+    "it": "La lente impila gli span uguali: execute_tool cerca_lead ×{s} e chat ×{m}. È il giro a vuoto che l'allarme ha visto.",
+    "en": "The magnifier stacks the identical spans: execute_tool cerca_lead ×{s} and chat ×{m}. That is the loop the alert saw."
+   },
+   "esito_eccezione": {
+    "it": "Il primo span rosso è execute_tool cerca_lead: {e} sul lead {l}. Da qui parte ogni giro successivo.",
+    "en": "The first red span is execute_tool cerca_lead: {e} on lead {l}. Every later run starts from here."
+   },
+   "esito_incompleta": {
+    "it": "Mancano cartellini: assegna sintomo, causa vicina e causa radice prima di appenderli.",
+    "en": "Tags are missing: assign symptom, proximate cause and root cause before hanging them."
+   },
+   "esito_regge": {
+    "it": "La catena regge: il giro a vuoto è il sintomo, l'errore dello strumento la causa vicina, la regola tolta nella 1.4.0 la causa radice.",
+    "en": "The chain holds: the loop is the symptom, the tool error the proximate cause, the rule removed in 1.4.0 the root cause."
+   },
+   "esito_spezzata": {
+    "it": "La catena si spezza al posto «{posto}»: {perche}",
+    "en": "The chain breaks at the «{posto}» slot: {perche}"
+   },
+   "perche_sintomo": {
+    "it": "il sintomo è ciò che l'allarme ha visto, cioè il giro a vuoto.",
+    "en": "the symptom is what the alert saw, that is the loop."
+   },
+   "perche_vicina": {
+    "it": "la causa vicina è l'errore che scatena subito i giri: «campo email mancante».",
+    "en": "the proximate cause is the error that immediately triggers the laps: «email field missing»."
+   },
+   "perche_radice": {
+    "it": "la radice è ciò che è cambiato: senza la regola tolta, l'errore porterebbe a Needs Follow-up e non a un giro.",
+    "en": "the root is what changed: without the removed rule, the error would lead to Needs Follow-up, not to a loop."
+   },
+   "esito_sola": {
+    "it": "Solo la traccia della 1.4.0: lunga e rossa. Con che cosa la confronti?",
+    "en": "Only the 1.4.0 trace: long and red. What do you compare it with?"
+   },
+   "esito_differenza": {
+    "it": "Con la {vs} la stessa richiesta dura {d} secondi ed è verde: l'agente segna Needs Follow-up e si ferma. Fra le ricette cambia una regola: «{r}»",
+    "en": "With {vs} the same request lasts {d} seconds and is green: the agent marks Needs Follow-up and stops. Between the recipes one rule changes: «{r}»"
+   },
+   "esito_ipotesi": {
+    "it": "Il caso del lead con email passa con tutte e due le ricette: non riproduce il guasto, e la causa resta un'ipotesi.",
+    "en": "The lead-with-email case passes with both recipes: it does not reproduce the failure, and the cause remains a hypothesis."
+   },
+   "esito_confermata": {
+    "it": "Il caso di {l} senza email fallisce con la 1.4.0 e passa con la 1.3.0: la causa radice è confermata e il caso resta nel set.",
+    "en": "The case of {l} without email fails with 1.4.0 and passes with 1.3.0: the root cause is confirmed and the case stays in the set."
+   },
+   "breve_elenco": {
+    "it": "ancora troppe tracce",
+    "en": "still too many traces"
+   },
+   "breve_trovata": {
+    "it": "trovata la traccia da aprire",
+    "en": "found the trace to open"
+   },
+   "breve_lunga": {
+    "it": "righe tutte uguali: serve la lente",
+    "en": "all rows alike: the magnifier is needed"
+   },
+   "breve_pila": {
+    "it": "span ripetuti impilati: il giro a vuoto",
+    "en": "repeated spans stacked: the loop"
+   },
+   "breve_eccezione": {
+    "it": "primo span rosso aperto: ecco l'eccezione",
+    "en": "first red span open: here is the exception"
+   },
+   "breve_incompleta": {
+    "it": "cartellini mancanti",
+    "en": "tags missing"
+   },
+   "breve_regge": {
+    "it": "la catena regge",
+    "en": "the chain holds"
+   },
+   "breve_spezzata": {
+    "it": "la catena si spezza",
+    "en": "the chain breaks"
+   },
+   "breve_sola": {
+    "it": "una traccia sola, niente confronto",
+    "en": "one trace only, no comparison"
+   },
+   "breve_differenza": {
+    "it": "le ricette differiscono per una regola",
+    "en": "the recipes differ by one rule"
+   },
+   "breve_ipotesi": {
+    "it": "non riproduce: resta un'ipotesi",
+    "en": "does not reproduce: still a hypothesis"
+   },
+   "breve_confermata": {
+    "it": "riprodotto: causa confermata",
+    "en": "reproduced: cause confirmed"
+   },
+   "caso": {
+    "it": "Traccia {n}",
+    "en": "Trace {n}"
+   },
+   "scegli_per": {
+    "it": "Span da cui parte il guasto nella traccia {n}",
+    "en": "Span where the failure starts in trace {n}"
+   },
+   "scegli_posto": {
+    "it": "Cartellino per «{posto}»",
+    "en": "Tag for «{posto}»"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto. {spiega}",
+    "en": "{n}. Right. {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: parte da «{migliore}». {spiega}",
+    "en": "{n}. No: it starts at «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: parte da «{migliore}». {spiega}",
+    "en": "{n}. No answer: it starts at «{migliore}». {spiega}"
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: sai trovare dove nasce un guasto in una traccia.",
+    "en": "All right: you can find where a failure starts in a trace."
+   },
+   "ver_punteggio": {
+    "it": "{giuste} su {totali} giuste. Leggi il perché nella finestra 4.",
+    "en": "{giuste} out of {totali} right. Read the reason in window 4."
+   },
+   "ver_punteggio_1": {
+    "it": "1 su {totali} giusta. Leggi il perché nella finestra 4.",
+    "en": "1 out of {totali} right. Read the reason in window 4."
+   },
+   "decimale": {
+    "it": ",",
+    "en": "."
+   }
+  }
+ },
+ "domande": []
+}

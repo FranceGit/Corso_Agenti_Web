@@ -1,0 +1,1134 @@
+{
+ "id": "L_linea_partenza",
+ "pillola": "PO6.4",
+ "componente": "linea_partenza",
+ "titolo": {
+  "it": "La linea di partenza",
+  "en": "The starting line"
+ },
+ "sottotitolo": {
+  "it": "Il codespace nasce su un nastro che attraversa le fasi del ciclo di vita; poi tre persone, tre codespace e tre rami che corrono verso main.",
+  "en": "The codespace is born on a conveyor crossing the lifecycle phases; then three people, three codespaces and three branches running towards main."
+ },
+ "segmenti": [
+  {
+   "id": "fasi",
+   "titolo": {
+    "it": "Ogni comando nella sua fase",
+    "en": "Every command in its phase"
+   },
+   "narrazione": [
+    {
+     "it": "Il devcontainer.json ha cinque momenti per i comandi [CODESPACES-DOC]:",
+     "en": "The devcontainer.json has five moments for commands [CODESPACES-DOC]:"
+    },
+    {
+     "it": "• onCreateCommand, updateContentCommand e postCreateCommand: una volta, alla creazione;",
+     "en": "• onCreateCommand, updateContentCommand and postCreateCommand: once, on creation;"
+    },
+    {
+     "it": "• postStartCommand: a ogni avvio;",
+     "en": "• postStartCommand: at every start;"
+    },
+    {
+     "it": "• postAttachCommand: a ogni collegamento.",
+     "en": "• postAttachCommand: at every attach."
+    },
+    {
+     "it": "Un comando nella fase sbagliata si ripete quando non serve o non parte quando serve: i container del CRM, per esempio, si fermano con il codespace.",
+     "en": "A command in the wrong phase repeats when not needed or does not run when needed: the CRM containers, for example, stop with the codespace."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 (Prova) metti «avvia il CRM» in postCreateCommand, crea il codespace e poi premi «Riavvia»: che cosa succede al CRM nella finestra 2 (Guarda)?",
+    "en": "In window 3 (Try) put «start the CRM» in postCreateCommand, create the codespace and then press «Restart»: what happens to the CRM in window 2 (Watch)?"
+   },
+   "concetti": [
+    "CO39"
+   ],
+   "stato_animazione": {
+    "vista": "nastro",
+    "comandi": [
+     "crm",
+     "crea",
+     "riavvia"
+    ],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "fallimento",
+   "titolo": {
+    "it": "Se un comando fallisce",
+    "en": "If a command fails"
+   },
+   "narrazione": [
+    {
+     "it": "Se un comando del ciclo di vita fallisce, quelli dopo non partono: un postCreateCommand rosso spegne anche postStartCommand e postAttachCommand.",
+     "en": "If a lifecycle command fails, the ones after it do not run: a red postCreateCommand also switches off postStartCommand and postAttachCommand."
+    },
+    {
+     "it": "Per questo i comandi lunghi e fragili vanno presto, e ognuno deve fallire con un messaggio chiaro.",
+     "en": "That is why long, fragile commands go early, and each one must fail with a clear message."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 fai fallire «installa requisiti» e crea il codespace: fin dove arriva il nastro?",
+    "en": "In window 3 make «install packages» fail and create the codespace: how far does the conveyor get?"
+   },
+   "concetti": [
+    "CO39"
+   ],
+   "stato_animazione": {
+    "vista": "nastro",
+    "comandi": [
+     "requisiti",
+     "fallisce",
+     "crea"
+    ],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "prebuild",
+   "titolo": {
+    "it": "La prebuild: conviene?",
+    "en": "The prebuild: is it worth it?"
+   },
+   "narrazione": [
+    {
+     "it": "Una prebuild prepara il codespace in anticipo con un flusso di GitHub Actions, fino a updateContentCommand compreso; postCreateCommand gira alla creazione.",
+     "en": "A prebuild prepares the codespace in advance with a GitHub Actions workflow, up to and including updateContentCommand; postCreateCommand runs on creation."
+    },
+    {
+     "it": "Costa minuti di Actions e spazio della quota. Conviene se la creazione supera un paio di minuti: per un repo piccolo come quello dell'Officina di solito no, e prima si misura. I secondi qui sono illustrativi.",
+     "en": "It costs Actions minutes and quota storage. It pays off if creation takes more than a couple of minutes: for a small repo like the Workshop's usually not, and you measure first. The seconds here are illustrative."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 accendi la prebuild con il repo piccolo, poi con quello grande: confronta cronometro e contatori nella finestra 2.",
+    "en": "In window 3 turn on the prebuild with the small repo, then with the large one: compare stopwatch and counters in window 2."
+   },
+   "concetti": [
+    "CO39"
+   ],
+   "stato_animazione": {
+    "vista": "nastro",
+    "comandi": [
+     "prebuild",
+     "repo",
+     "crea"
+    ],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "squadra",
+   "titolo": {
+    "it": "In squadra sullo stesso repo",
+    "en": "As a team on the same repo"
+   },
+   "narrazione": [
+    {
+     "it": "Ognuno apre il proprio codespace dallo stesso repo: un ramo per persona e una pull request per unire. Il devcontainer.json è il contratto comune, i segreti restano personali.",
+     "en": "Everyone opens their own codespace from the same repo: one branch per person and a pull request to merge. The devcontainer.json is the shared contract, secrets stay personal."
+    },
+    {
+     "it": "Live Share serve a lavorare insieme dal vivo nello stesso codespace: solo con persone fidate, e la sessione finisce quando chi ospita la chiude.",
+     "en": "Live Share is for working together live in the same codespace: only with trusted people, and the session ends when the host closes it."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 passa da «un ramo a testa» a «tutti su main», poi accendi Live Share e premi «Ada chiude»: segui i binari nella finestra 2.",
+    "en": "In window 3 switch from «one branch each» to «everyone on main», then turn on Live Share and press «Ada closes»: follow the tracks in window 2."
+   },
+   "concetti": [
+    "CO40"
+   ],
+   "stato_animazione": {
+    "vista": "squadra",
+    "comandi": [
+     "modo",
+     "live_share",
+     "chiude"
+    ],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_partenza",
+   "titolo": {
+    "it": "Decidi tu: quale fase, quale strada?",
+    "en": "You decide: which phase, which way?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque situazioni: per ognuna scegli la fase del comando, se attivare la prebuild o come lavorare in squadra.",
+     "en": "Five situations: for each one choose the command's phase, whether to turn on the prebuild or how to work as a team."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli una risposta per ogni situazione e premi «Controlla»: la finestra 2 ripercorre ogni situazione.",
+    "en": "In window 3 choose an answer for each situation and press «Check»: window 2 replays each situation."
+   },
+   "concetti": [
+    "CO39",
+    "CO40"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "comandi": [],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Ogni comando ha la sua fase: una volta alla creazione, a ogni avvio o a ogni collegamento; se un comando fallisce, quelli dopo non partono.",
+     "en": "Every command has its phase: once on creation, at every start or at every attach; if a command fails, the ones after it do not run."
+    },
+    {
+     "it": "La prebuild anticipa la creazione fino a updateContentCommand, ma consuma minuti di Actions e spazio: prima si misura.",
+     "en": "The prebuild runs creation ahead up to updateContentCommand, but uses Actions minutes and storage: you measure first."
+    },
+    {
+     "it": "In squadra ognuno ha il suo codespace e il suo ramo, si unisce con le pull request e si usa Live Share solo con persone fidate.",
+     "en": "As a team everyone has their own codespace and branch, merges with pull requests and uses Live Share only with trusted people."
+    }
+   ],
+   "concetti": [
+    "CO39",
+    "CO40"
+   ],
+   "stato_animazione": {
+    "vista": "nastro",
+    "comandi": [
+     "crea",
+     "riavvia"
+    ],
+    "requisiti": "updateContentCommand",
+    "crm": "postStartCommand",
+    "dati": "postCreateCommand",
+    "benvenuto": "postAttachCommand",
+    "fallisce": false,
+    "prebuild": false,
+    "repo": "piccolo",
+    "modo": "rami",
+    "live_share": false,
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "piano_gratuito": {
+   "ore_core": 120,
+   "gb_mese": 15,
+   "inattivita_min": 30,
+   "conservazione_giorni": 30,
+   "macchine": [
+    {
+     "core": 2,
+     "molt": 2
+    },
+    {
+     "core": 4,
+     "molt": 4
+    },
+    {
+     "core": 8,
+     "molt": 8
+    }
+   ],
+   "verificato_il": {
+    "it": "20/11/2026",
+    "en": "20 Nov 2026"
+   },
+   "fonte": "CODESPACES-DOC",
+   "_why": "Quota mensile gratuita GitHub Free per account personale: 120 ore di calcolo contate in ore-core (moltiplicatore 2 per 2 core, 4 per 4, 8 per 8), 15 GB-mese di spazio, arresto per inattivita' predefinito 30 minuti, conservazione predefinita 30 giorni. Letti il 20/11/2026 su docs.github.com (billing/concepts/product-billing/github-codespaces; codespaces/troubleshooting/troubleshooting-included-usage). Cambiano: si riverificano e si correggono qui, mai nel JS."
+  },
+  "esercizio": {
+   "numero": 12,
+   "titolo": {
+    "it": "Officina O6 · In cloud gratis",
+    "en": "Workshop O6 · In the cloud for free"
+   }
+  },
+  "riferimento": {
+   "requisiti": "updateContentCommand",
+   "crm": "postStartCommand",
+   "dati": "postCreateCommand",
+   "benvenuto": "postAttachCommand",
+   "fallisce": false,
+   "prebuild": false,
+   "repo": "piccolo",
+   "modo": "rami",
+   "live_share": false
+  },
+  "fasi": [
+   {
+    "id": "onCreateCommand",
+    "quando": "creazione",
+    "riga": 0,
+    "colonna": 0,
+    "prebuild": true
+   },
+   {
+    "id": "updateContentCommand",
+    "quando": "creazione",
+    "riga": 0,
+    "colonna": 1,
+    "prebuild": true
+   },
+   {
+    "id": "postCreateCommand",
+    "quando": "creazione",
+    "riga": 0,
+    "colonna": 2,
+    "prebuild": false
+   },
+   {
+    "id": "postStartCommand",
+    "quando": "avvio",
+    "riga": 1,
+    "colonna": 1,
+    "prebuild": false
+   },
+   {
+    "id": "postAttachCommand",
+    "quando": "collegamento",
+    "riga": 1,
+    "colonna": 0,
+    "prebuild": false
+   }
+  ],
+  "lavori": [
+   {
+    "id": "requisiti",
+    "nome": {
+     "it": "installa requisiti",
+     "en": "install packages"
+    },
+    "secondi": {
+     "piccolo": 25,
+     "grande": 240
+    },
+    "fasi": {
+     "onCreateCommand": [
+      "ok",
+      {
+       "it": "Una volta alla creazione, ed entra nella prebuild.",
+       "en": "Once on creation, and it goes into the prebuild."
+      }
+     ],
+     "updateContentCommand": [
+      "ok",
+      {
+       "it": "Una volta alla creazione e quando il contenuto cambia: entra nella prebuild.",
+       "en": "Once on creation and when content changes: it goes into the prebuild."
+      }
+     ],
+     "postCreateCommand": [
+      "avviso",
+      {
+       "it": "Funziona, ma resta fuori dalla prebuild: si aspetta a ogni creazione.",
+       "en": "It works, but stays out of the prebuild: you wait at every creation."
+      }
+     ],
+     "postStartCommand": [
+      "avviso",
+      {
+       "it": "Reinstalla i requisiti a ogni avvio: tempo perso ogni volta.",
+       "en": "It reinstalls the requirements at every start: time lost every time."
+      }
+     ],
+     "postAttachCommand": [
+      "avviso",
+      {
+       "it": "Reinstalla i requisiti a ogni collegamento: ancora più spesso.",
+       "en": "It reinstalls the requirements at every attach: even more often."
+      }
+     ]
+    }
+   },
+   {
+    "id": "crm",
+    "nome": {
+     "it": "avvia il CRM",
+     "en": "start the CRM"
+    },
+    "secondi": {
+     "piccolo": 12,
+     "grande": 20
+    },
+    "fasi": {
+     "onCreateCommand": [
+      "errore",
+      {
+       "it": "Il CRM parte solo alla creazione: dopo un riavvio i container sono fermi.",
+       "en": "The CRM starts only on creation: after a restart the containers are stopped."
+      }
+     ],
+     "updateContentCommand": [
+      "errore",
+      {
+       "it": "Il CRM parte solo alla creazione: dopo un riavvio i container sono fermi.",
+       "en": "The CRM starts only on creation: after a restart the containers are stopped."
+      }
+     ],
+     "postCreateCommand": [
+      "errore",
+      {
+       "it": "Il CRM parte solo alla creazione: dopo un riavvio i container sono fermi.",
+       "en": "The CRM starts only on creation: after a restart the containers are stopped."
+      }
+     ],
+     "postStartCommand": [
+      "ok",
+      {
+       "it": "Il CRM riparte a ogni avvio del codespace.",
+       "en": "The CRM restarts at every codespace start."
+      }
+     ],
+     "postAttachCommand": [
+      "avviso",
+      {
+       "it": "Riparte a ogni collegamento, anche quando è già acceso.",
+       "en": "It restarts at every attach, even when already running."
+      }
+     ]
+    }
+   },
+   {
+    "id": "dati",
+    "nome": {
+     "it": "dati di prova",
+     "en": "test data"
+    },
+    "secondi": {
+     "piccolo": 6,
+     "grande": 15
+    },
+    "fasi": {
+     "onCreateCommand": [
+      "ok",
+      {
+       "it": "I dati di prova si caricano una volta.",
+       "en": "The test data load once."
+      }
+     ],
+     "updateContentCommand": [
+      "ok",
+      {
+       "it": "I dati di prova si caricano una volta, prebuild compresa.",
+       "en": "The test data load once, prebuild included."
+      }
+     ],
+     "postCreateCommand": [
+      "ok",
+      {
+       "it": "I dati di prova si caricano una volta, alla creazione.",
+       "en": "The test data load once, on creation."
+      }
+     ],
+     "postStartCommand": [
+      "avviso",
+      {
+       "it": "A ogni avvio i dati di prova sovrascrivono le tue prove.",
+       "en": "At every start the test data overwrite your trials."
+      }
+     ],
+     "postAttachCommand": [
+      "avviso",
+      {
+       "it": "A ogni collegamento i dati di prova sovrascrivono le tue prove.",
+       "en": "At every attach the test data overwrite your trials."
+      }
+     ]
+    }
+   },
+   {
+    "id": "benvenuto",
+    "nome": {
+     "it": "benvenuto",
+     "en": "welcome"
+    },
+    "secondi": {
+     "piccolo": 1,
+     "grande": 1
+    },
+    "fasi": {
+     "onCreateCommand": [
+      "avviso",
+      {
+       "it": "Il benvenuto compare una volta sola, e magari nessuno lo vede.",
+       "en": "The welcome shows only once, and maybe nobody sees it."
+      }
+     ],
+     "updateContentCommand": [
+      "avviso",
+      {
+       "it": "Il benvenuto compare una volta sola, e magari nessuno lo vede.",
+       "en": "The welcome shows only once, and maybe nobody sees it."
+      }
+     ],
+     "postCreateCommand": [
+      "avviso",
+      {
+       "it": "Il benvenuto compare una volta sola, e magari nessuno lo vede.",
+       "en": "The welcome shows only once, and maybe nobody sees it."
+      }
+     ],
+     "postStartCommand": [
+      "avviso",
+      {
+       "it": "Compare a ogni avvio, ma non quando ti ricolleghi.",
+       "en": "It shows at every start, but not when you reconnect."
+      }
+     ],
+     "postAttachCommand": [
+      "ok",
+      {
+       "it": "Il benvenuto compare a ogni collegamento.",
+       "en": "The welcome shows at every attach."
+      }
+     ]
+    }
+   }
+  ],
+  "tempi": {
+   "secondi_base": 30,
+   "secondi_base_prebuild": 10,
+   "secondi_riavvio": 8,
+   "minuti_actions": {
+    "piccolo": 2,
+    "grande": 6
+   },
+   "gb_mese": {
+    "piccolo": 1,
+    "grande": 3
+   },
+   "soglia_secondi": 120,
+   "_why": "Numeri illustrativi (non da fonte): avvio del container (alla creazione, con prebuild, al riavvio), minuti di Actions e spazio di una prebuild per un repo piccolo o grande. soglia_secondi: la documentazione suggerisce la prebuild quando la creazione supera 2 minuti."
+  },
+  "persone": [
+   {
+    "id": "ada",
+    "nome": "Ada"
+   },
+   {
+    "id": "bruno",
+    "nome": "Bruno"
+   },
+   {
+    "id": "carla",
+    "nome": "Carla"
+   }
+  ],
+  "comandi": [
+   {
+    "id": "crea",
+    "tipo": "azione",
+    "etichetta": {
+     "it": "Crea il codespace",
+     "en": "Create the codespace"
+    }
+   },
+   {
+    "id": "riavvia",
+    "tipo": "azione",
+    "etichetta": {
+     "it": "Riavvia",
+     "en": "Restart"
+    }
+   },
+   {
+    "id": "requisiti",
+    "tipo": "fase",
+    "campo": "requisiti",
+    "etichetta": {
+     "it": "Fase di «installa requisiti»",
+     "en": "Phase of «install packages»"
+    }
+   },
+   {
+    "id": "crm",
+    "tipo": "fase",
+    "campo": "crm",
+    "etichetta": {
+     "it": "Fase di «avvia il CRM»",
+     "en": "Phase of «start the CRM»"
+    }
+   },
+   {
+    "id": "dati",
+    "tipo": "fase",
+    "campo": "dati",
+    "etichetta": {
+     "it": "Fase di «dati di prova»",
+     "en": "Phase of «test data»"
+    }
+   },
+   {
+    "id": "benvenuto",
+    "tipo": "fase",
+    "campo": "benvenuto",
+    "etichetta": {
+     "it": "Fase di «benvenuto»",
+     "en": "Phase of «welcome»"
+    }
+   },
+   {
+    "id": "fallisce",
+    "tipo": "scelta",
+    "campo": "fallisce",
+    "etichetta": {
+     "it": "«installa requisiti»",
+     "en": "«install packages»"
+    },
+    "valori": [
+     {
+      "v": false,
+      "testo": {
+       "it": "riesce",
+       "en": "succeeds"
+      }
+     },
+     {
+      "v": true,
+      "testo": {
+       "it": "fallisce",
+       "en": "fails"
+      }
+     }
+    ]
+   },
+   {
+    "id": "prebuild",
+    "tipo": "scelta",
+    "campo": "prebuild",
+    "etichetta": {
+     "it": "Prebuild",
+     "en": "Prebuild"
+    },
+    "valori": [
+     {
+      "v": false,
+      "testo": {
+       "it": "spenta",
+       "en": "off"
+      }
+     },
+     {
+      "v": true,
+      "testo": {
+       "it": "accesa",
+       "en": "on"
+      }
+     }
+    ]
+   },
+   {
+    "id": "repo",
+    "tipo": "scelta",
+    "campo": "repo",
+    "etichetta": {
+     "it": "Repo",
+     "en": "Repo"
+    },
+    "valori": [
+     {
+      "v": "piccolo",
+      "testo": {
+       "it": "piccolo (Officina)",
+       "en": "small (Workshop)"
+      }
+     },
+     {
+      "v": "grande",
+      "testo": {
+       "it": "grande",
+       "en": "large"
+      }
+     }
+    ]
+   },
+   {
+    "id": "modo",
+    "tipo": "scelta",
+    "campo": "modo",
+    "etichetta": {
+     "it": "Come lavora la squadra",
+     "en": "How the team works"
+    },
+    "valori": [
+     {
+      "v": "rami",
+      "testo": {
+       "it": "un ramo a testa",
+       "en": "one branch each"
+      }
+     },
+     {
+      "v": "main",
+      "testo": {
+       "it": "tutti su main",
+       "en": "everyone on main"
+      }
+     }
+    ]
+   },
+   {
+    "id": "live_share",
+    "tipo": "scelta",
+    "campo": "live_share",
+    "etichetta": {
+     "it": "Live Share fra Ada e Bruno",
+     "en": "Live Share between Ada and Bruno"
+    },
+    "valori": [
+     {
+      "v": false,
+      "testo": {
+       "it": "spento",
+       "en": "off"
+      }
+     },
+     {
+      "v": true,
+      "testo": {
+       "it": "acceso",
+       "en": "on"
+      }
+     }
+    ]
+   },
+   {
+    "id": "chiude",
+    "tipo": "azione",
+    "etichetta": {
+     "it": "Ada chiude la sessione",
+     "en": "Ada closes the session"
+    }
+   }
+  ],
+  "risposte": [
+   {
+    "id": "onCreateCommand",
+    "nome": {
+     "it": "onCreateCommand",
+     "en": "onCreateCommand"
+    }
+   },
+   {
+    "id": "updateContentCommand",
+    "nome": {
+     "it": "updateContentCommand",
+     "en": "updateContentCommand"
+    }
+   },
+   {
+    "id": "postCreateCommand",
+    "nome": {
+     "it": "postCreateCommand",
+     "en": "postCreateCommand"
+    }
+   },
+   {
+    "id": "postStartCommand",
+    "nome": {
+     "it": "postStartCommand",
+     "en": "postStartCommand"
+    }
+   },
+   {
+    "id": "postAttachCommand",
+    "nome": {
+     "it": "postAttachCommand",
+     "en": "postAttachCommand"
+    }
+   },
+   {
+    "id": "prebuild_si",
+    "nome": {
+     "it": "attivare la prebuild",
+     "en": "turn on the prebuild"
+    }
+   },
+   {
+    "id": "prebuild_no",
+    "nome": {
+     "it": "niente prebuild: prima misura",
+     "en": "no prebuild: measure first"
+    }
+   },
+   {
+    "id": "ramo_pr",
+    "nome": {
+     "it": "un ramo e una pull request a testa",
+     "en": "a branch and a pull request each"
+    }
+   },
+   {
+    "id": "live_share",
+    "nome": {
+     "it": "Live Share con una persona fidata",
+     "en": "Live Share with a trusted person"
+    }
+   }
+  ],
+  "casi": [
+   {
+    "id": "k1",
+    "testo": {
+     "it": "I container del CRM devono ripartire ogni volta che riapri il codespace.",
+     "en": "The CRM containers must restart every time you reopen the codespace."
+    },
+    "migliore": "postStartCommand",
+    "quasi": [
+     "postAttachCommand"
+    ],
+    "vista": "nastro",
+    "dopo": {
+     "crm": "postStartCommand"
+    },
+    "riavvio": true,
+    "spiega": {
+     "it": "postStartCommand gira a ogni avvio; postAttachCommand anche a ogni ricollegamento, più del necessario.",
+     "en": "postStartCommand runs at every start; postAttachCommand also at every reconnection, more than needed."
+    }
+   },
+   {
+    "id": "k2",
+    "testo": {
+     "it": "Il repo dell'Officina si crea in poco più di un minuto e ti chiedono se attivare le prebuild.",
+     "en": "The Workshop repo is created in just over a minute and you are asked whether to turn on prebuilds."
+    },
+    "migliore": "prebuild_no",
+    "quasi": [],
+    "vista": "nastro",
+    "dopo": {
+     "prebuild": false,
+     "repo": "piccolo"
+    },
+    "riavvio": false,
+    "spiega": {
+     "it": "Sotto un paio di minuti la prebuild fa risparmiare pochi secondi e costa minuti di Actions e spazio.",
+     "en": "Under a couple of minutes the prebuild saves a few seconds and costs Actions minutes and storage."
+    }
+   },
+   {
+    "id": "k3",
+    "testo": {
+     "it": "Tre persone devono cambiare lo stesso devcontainer.json nella stessa settimana.",
+     "en": "Three people must change the same devcontainer.json in the same week."
+    },
+    "migliore": "ramo_pr",
+    "quasi": [
+     "live_share"
+    ],
+    "vista": "squadra",
+    "dopo": {
+     "modo": "rami",
+     "live_share": false
+    },
+    "riavvio": false,
+    "spiega": {
+     "it": "Ognuno nel suo ramo, e le pull request uniscono le modifiche una per volta, con la revisione.",
+     "en": "Each in their own branch, and pull requests merge the changes one at a time, with review."
+    }
+   },
+   {
+    "id": "k4",
+    "testo": {
+     "it": "Un messaggio di benvenuto deve comparire ogni volta che ti colleghi al codespace.",
+     "en": "A welcome message must appear every time you connect to the codespace."
+    },
+    "migliore": "postAttachCommand",
+    "quasi": [
+     "postStartCommand"
+    ],
+    "vista": "nastro",
+    "dopo": {
+     "benvenuto": "postAttachCommand"
+    },
+    "riavvio": true,
+    "spiega": {
+     "it": "postAttachCommand gira a ogni collegamento; postStartCommand solo all'avvio.",
+     "en": "postAttachCommand runs at every attach; postStartCommand only at start."
+    }
+   },
+   {
+    "id": "k5",
+    "testo": {
+     "it": "Vuoi mostrare dal vivo a una collega fidata un errore nel tuo codespace e correggerlo insieme.",
+     "en": "You want to show a trusted colleague an error in your codespace live and fix it together."
+    },
+    "migliore": "live_share",
+    "quasi": [
+     "ramo_pr"
+    ],
+    "vista": "squadra",
+    "dopo": {
+     "modo": "rami",
+     "live_share": true
+    },
+    "riavvio": false,
+    "spiega": {
+     "it": "Live Share vi mette nello stesso codespace finché chi ospita non chiude: solo con persone fidate.",
+     "en": "Live Share puts you in the same codespace until the host closes it: only with trusted people."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi del passo",
+    "en": "Step controls"
+   },
+   "titolo_decidi": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "creazione": {
+    "it": "Creazione del codespace",
+    "en": "Codespace creation"
+   },
+   "una_volta": {
+    "it": "una volta",
+    "en": "once"
+   },
+   "ogni_avvio": {
+    "it": "a ogni avvio",
+    "en": "at every start"
+   },
+   "ogni_collegamento": {
+    "it": "a ogni collegamento",
+    "en": "at every attach"
+   },
+   "main": {
+    "it": "main",
+    "en": "main"
+   },
+   "codespace": {
+    "it": "codespace",
+    "en": "codespace"
+   },
+   "pr": {
+    "it": "PR",
+    "en": "PR"
+   },
+   "conflitto": {
+    "it": "conflitto!",
+    "en": "conflict!"
+   },
+   "live_share": {
+    "it": "Live Share",
+    "en": "Live Share"
+   },
+   "descrizione_scena": {
+    "it": "Un nastro che attraversa le cinque fasi del ciclo di vita con i comandi sopra, un cronometro e i contatori della prebuild; nella seconda vista tre persone con i loro codespace e i rami che corrono verso main.",
+    "en": "A conveyor crossing the five lifecycle phases with the commands on it, a stopwatch and the prebuild counters; in the second view three people with their codespaces and the branches running towards main."
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "consegna_decidi": {
+    "it": "Scegli nella finestra 3 una risposta per ogni situazione, poi premi «Controlla».",
+    "en": "In window 3 choose an answer for each situation, then press «Check»."
+   },
+   "illustrativi": {
+    "it": "Secondi, minuti di Actions e GB-mese della prebuild sono illustrativi; la soglia dei due minuti viene dalla documentazione [CODESPACES-DOC].",
+    "en": "Seconds, Actions minutes and prebuild GB-months are illustrative; the two-minute threshold comes from the documentation [CODESPACES-DOC]."
+   },
+   "regola": {
+    "it": "Una volta alla creazione, a ogni avvio, a ogni collegamento: il comando giusto nella fase giusta; e in squadra un codespace e un ramo a testa.",
+    "en": "Once on creation, at every start, at every attach: the right command in the right phase; and as a team one codespace and one branch each."
+   },
+   "esercizio_titolo": {
+    "it": "Mettilo in pratica",
+    "en": "Put it into practice"
+   },
+   "esercizio_punti": [
+    {
+     "it": "Nell'esercizio installa requirements.txt alla creazione e non avviare servizi in postCreateCommand.",
+     "en": "In the exercise install packages.txt on creation and do not start services in postCreateCommand."
+    },
+    {
+     "it": "Nel Codespace: misura quanto ci mette a crearsi prima di pensare alle prebuild; lavora su un tuo ramo e apri una pull request.",
+     "en": "In the Codespace: measure how long it takes to create before thinking about prebuilds; work on your own branch and open a pull request."
+    }
+   ]
+  },
+  "testi": {
+   "esercizio": {
+    "it": "Esercizio {n} · {titolo}",
+    "en": "Exercise {n} · {titolo}"
+   },
+   "cronometro_crea": {
+    "it": "pronto in {s} s",
+    "en": "ready in {s} s"
+   },
+   "cronometro_riavvio": {
+    "it": "riaperto in {s} s",
+    "en": "reopened in {s} s"
+   },
+   "situazione": {
+    "it": "Situazione {n} di {totale}",
+    "en": "Situation {n} of {totale}"
+   },
+   "situazione_breve": {
+    "it": "Situazione {n}",
+    "en": "Situation {n}"
+   },
+   "scegli_per": {
+    "it": "Risposta per la situazione {n}",
+    "en": "Answer for situation {n}"
+   },
+   "contatori": {
+    "it": "prebuild: {minuti} min di Actions · {gb} GB-mese · {risparmio} s risparmiati",
+    "en": "prebuild: {minuti} Actions min · {gb} GB-months · {risparmio} s saved"
+   },
+   "contatori_spenta": {
+    "it": "prebuild spenta: nessun minuto di Actions, nessuno spazio in più",
+    "en": "prebuild off: no Actions minutes, no extra storage"
+   },
+   "riga_lavoro": {
+    "it": "{nome} in {fase}: {perche}",
+    "en": "{nome} in {fase}: {perche}"
+   },
+   "esito_creato": {
+    "it": "Codespace pronto in {s} secondi (illustrativi).",
+    "en": "Codespace ready in {s} seconds (illustrative)."
+   },
+   "esito_fallito": {
+    "it": "«{nome}» fallisce in {fase}: le fasi dopo non partono e il codespace resta a metà.",
+    "en": "«{nome}» fails in {fase}: the following phases do not run and the codespace stays half-done."
+   },
+   "esito_riavvio": {
+    "it": "Riavvio: ripartono solo postStartCommand e postAttachCommand, in {s} secondi.",
+    "en": "Restart: only postStartCommand and postAttachCommand run again, in {s} seconds."
+   },
+   "esito_prebuild_conviene": {
+    "it": "Con la prebuild la creazione passa da {senza} a {con} secondi: oltre la soglia di {soglia}, conviene.",
+    "en": "With the prebuild creation goes from {senza} to {con} seconds: above the {soglia} threshold, it pays off."
+   },
+   "esito_prebuild_no": {
+    "it": "Con la prebuild la creazione passa da {senza} a {con} secondi: sotto la soglia di {soglia}, non vale minuti di Actions e spazio.",
+    "en": "With the prebuild creation goes from {senza} to {con} seconds: below the {soglia} threshold, it is not worth Actions minutes and storage."
+   },
+   "esito_rami": {
+    "it": "Tre codespace, tre rami, tre pull request: le modifiche entrano in main una per volta.",
+    "en": "Three codespaces, three branches, three pull requests: changes enter main one at a time."
+   },
+   "esito_main": {
+    "it": "Tutti scrivono su main lo stesso devcontainer.json: le modifiche si scontrano.",
+    "en": "Everyone writes the same devcontainer.json on main: the changes clash."
+   },
+   "esito_live": {
+    "it": "Live Share: Bruno lavora nel codespace di Ada, dal vivo, finché Ada non chiude.",
+    "en": "Live Share: Bruno works in Ada's codespace, live, until Ada closes."
+   },
+   "esito_chiusa": {
+    "it": "Ada ha chiuso: la sessione finisce e Bruno torna nel suo codespace.",
+    "en": "Ada closed: the session ends and Bruno goes back to his codespace."
+   },
+   "pr_unite": {
+    "it": "pull request unite: {n}",
+    "en": "pull requests merged: {n}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto. {spiega}",
+    "en": "{n}. Right. {spiega}"
+   },
+   "ver_quasi": {
+    "it": "{n}. Quasi: la risposta migliore è «{migliore}». {spiega}",
+    "en": "{n}. Almost: the best answer is «{migliore}». {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: la risposta migliore è «{migliore}». {spiega}",
+    "en": "{n}. No: the best answer is «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: la risposta migliore è «{migliore}». {spiega}",
+    "en": "{n}. No answer: the best answer is «{migliore}». {spiega}"
+   },
+   "ver_punteggio": {
+    "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna.",
+    "en": "{giuste} out of {totali} right. Read the reason for each."
+   },
+   "ver_punteggio_1": {
+    "it": "1 su {totali} giusta. Leggi il perché di ciascuna.",
+    "en": "1 out of {totali} right. Read the reason for each."
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: sai mettere ogni comando nella sua fase e lavorare in squadra.",
+    "en": "All right: you can put every command in its phase and work as a team."
+   }
+  }
+ },
+ "domande": []
+}

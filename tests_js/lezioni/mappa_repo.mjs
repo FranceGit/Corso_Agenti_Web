@@ -1,136 +1,139 @@
-// Prove della lezione PO2.1 "La mappa del repo" (Officina O2; logica pura, entrambe le lingue).
+// Prove della lezione PO2.1 "La mappa del repo" (logica e geometria pure, entrambe le lingue).
 import {
-  esitoApertura, tappeCoperte, salti, indiziTrovati, esitoEsecuzione, mappaCompleta, percorsoLead, righeAlbero,
-  eventi, eventiApertura, verifica, aCapo, rangoFile, fileDi,
+  apertura, esitoApertura, indiziTrovati, chiamateLlm, verifica, tappeLettura, fileDi, FORMATI, sceltaFormato, zone, riquadroChip, riquadroScheda,
+  percorsoLead, filoLlm, filoIndizio, percorsoEsegui, geometriaEtichette, riquadroEtichetta, limiti, righeLente, conNumero,
 } from "../../webapp/animazioni/mappa_repo.js";
 
-export default function ({ prova, risolvi, leggi, lingua, assert }) {
-  const grezza = leggi("mappa_repo.json");
-  const L = risolvi(grezza, lingua);
+export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  assert.ok(kit && typeof kit.larghezzaStimata === "function", "mappa_repo: le prove richiedono il kit nel contesto");
+  const L = risolvi(leggi("mappa_repo.json"), lingua);
   const sc = L.scenario;
+  const T = sc.testi, E = sc.etichette;
   const base = { ...L.segmenti[0].stato_animazione };
-  const st = (d) => ({ ...base, ...d });
   const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
-  const ORDINE_GIUSTO = ["main", "requirements", "config", "scoring"];
+  const W = (t, px, o = {}) => kit.larghezzaStimata(t, px, o);
 
-  prova(`[${lingua}] mappa_repo: segmenti validi, stesse chiavi, riassunto in 3 frasi senza prova`, () => {
+  prova(`[${lingua}] mappa_repo: segmenti validi, stesse chiavi, comandi noti, riassunto in 3 frasi, id delle domande presenti`, () => {
     const chiavi = Object.keys(base).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
+      for (const g of seg.stato_animazione.comandi) assert.ok(sc.gruppi_comandi.includes(g), `${seg.id}: comando ${g}`);
       for (const id of seg.stato_animazione.aperti) fileDi(sc, id);
-      assert.ok(eventi(sc, seg.stato_animazione).every((e) => e.testo && !/\{\w+\}/.test(e.testo)), seg.id);
-      assert.deepEqual(seg.concetti, ["CO05"]);
+      if (seg.id !== "riassunto") { assert.ok(seg.prova && /(finestra|window) [1-4]/.test(seg.prova), `${seg.id}: prova con le finestre`); assert.ok(seg.stato_animazione.comandi.length > 0); }
     }
-    const ultimo = L.segmenti.at(-1);
-    assert.equal(ultimo.id, "riassunto");
-    assert.equal(ultimo.narrazione.length, 3);
-    assert.ok(!ultimo.prova);
-    assert.ok(L.segmenti.length - 1 >= 4 && L.segmenti.length - 1 <= 6);
+    const r = L.segmenti.at(-1);
+    assert.equal(r.id, "riassunto"); assert.equal(r.narrazione.length, 3); assert.ok(!r.prova);
+    for (const id of ["mappa", "decidi_sintomo", "leggi_prima"]) assert.ok(L.segmenti.some((x) => x.id === id), id);
+    assert.ok(narr("decidi_sintomo").includes(String(sc.esercizio.numero)));
   });
 
-  prova(`[${lingua}] mappa_repo: i numeri del testo coincidono con i dati dello scenario`, () => {
-    assert.ok(narr("lead").includes(String(sc.attesa_lead_secondi)), "6 secondi di sleep");
-    assert.ok(narr("lead").includes("92"), "punteggio di Sarah");
-    assert.ok(sc.lead.tappe.find((t) => t.file === "scoring").valore.includes("92"));
-    assert.ok(narr("lead").includes("56"), "il commento alla riga 56");
-    assert.equal(sc.lead.tappe.length, 7);
-    const parole = { it: ["sei", "dieci", "tre"], en: ["six", "ten", "three"] }[lingua];
-    for (const p of parole) assert.ok(narr("indizi").includes(p), p);
-    assert.equal(sc.indizi.length, 6);
-    assert.ok(narr("decidi_sintomo").includes(`${sc.numero_lead}`));
-    const req = fileDi(sc, "requirements");
-    assert.ok(req.nota.includes("10"));
-    assert.equal(sc.casi.length, 6);
-    assert.ok(narr("decidi_sintomo").includes({ it: "sei", en: "six" }[lingua]));
+  prova(`[${lingua}] mappa_repo: tappe in ordine, salti riconosciuti, indizi a due file, chiamate a llm`, () => {
+    assert.deepEqual(tappeLettura(sc).map((t) => t.id), ["ingresso", "dipendenze", "configurazione", "flusso"]);
+    const ordinata = apertura(sc, ["main", "requirements", "config", "scoring"]);
+    assert.equal(ordinata.salti, 0); assert.ok(ordinata.completa);
+    const salto = apertura(sc, ["scoring"]);
+    assert.equal(salto.salti, 1); assert.equal(salto.passi[0].saltate[0].id, "ingresso");
+    assert.equal(esitoApertura(sc, salto.passi[0]).classe, "avviso");
+    assert.equal(esitoApertura(sc, apertura(sc, ["readme"]).passi[0]).classe, "neutro");
+    assert.equal(indiziTrovati(sc, ["readme"]).length, 0, "un indizio a due file non si accende con un file solo");
+    assert.ok(indiziTrovati(sc, ["readme", "llm"]).some((i) => i.id === "modello"));
+    assert.equal(indiziTrovati(sc, L.segmenti.at(-1).stato_animazione.aperti).length, sc.indizi.length);
+    assert.equal(indiziTrovati(sc, ["main", "requirements", "config"]).length, 3);
+    assert.equal(sc.indizi.filter((i) => i.richiede.length === 2).length, 2);
+    assert.equal(chiamateLlm(sc), 4);
+    assert.ok(narr("indizi").split("•").length - 1 === sc.indizi.length);
+    assert.equal(sc.attesa_lead_secondi, 6); assert.ok(narr("lead").includes("6"));
   });
 
-  prova(`[${lingua}] mappa_repo: ordine di lettura (ingresso, dipendenze, configurazione, flusso) e salti`, () => {
-    assert.equal(esitoApertura(sc, [], "main").tipo, "ok");
-    assert.equal(esitoApertura(sc, [], "readme").tipo, "documento");
-    const salto = esitoApertura(sc, [], "classifier");
-    assert.equal(salto.tipo, "salto");
-    assert.deepEqual(salto.mancanti, ["ingresso", "dipendenze", "configurazione"]);
-    assert.deepEqual(esitoApertura(sc, ["main"], "config").mancanti, ["dipendenze"]);
-    assert.equal(esitoApertura(sc, ["main"], "main").tipo, "ripasso");
-    assert.ok(mappaCompleta(sc, ORDINE_GIUSTO));
-    assert.equal(salti(sc, ORDINE_GIUSTO), 0);
-    assert.ok(!mappaCompleta(sc, ["scoring", "main", "requirements", "config"]), "con un salto la mappa non e' completa");
-    assert.equal(salti(sc, ["scoring", "main", "config"]), 2);
-    assert.deepEqual(tappeCoperte(sc, ["readme"]), []);
-    for (const f of sc.file) assert.ok(rangoFile(sc, f.id) >= 0 && rangoFile(sc, f.id) <= 4, f.id);
+  prova(`[${lingua}] mappa_repo: le righe citate sono quelle del repo (main.py, config.py, classificatore)`, () => {
+    const riga = (id, n) => fileDi(sc, id).righe.find((r) => r.n === n);
+    assert.ok(riga("main", 47).codice.includes("time.sleep(6)"));
+    assert.ok(riga("config", 13).codice.includes("Settings()"));
+    assert.ok(riga("classifier", 19).codice.includes('"Interested" in'));
+    assert.ok(riga("classifier", 21).codice.includes('"Not Interested" in'));
+    assert.ok(riga("llm", 33).codice.includes('return ""'));
+    assert.ok(narr("lead").includes("56"));
   });
 
-  prova(`[${lingua}] mappa_repo: gli indizi si accendono con i file giusti (due chiedono due file)`, () => {
-    assert.deepEqual(indiziTrovati(sc, []), []);
-    assert.deepEqual(indiziTrovati(sc, ["config"]), ["chiave_import"]);
-    assert.ok(!indiziTrovati(sc, ["llm"]).includes("modello"), "il modello del README chiede anche il README");
-    assert.ok(indiziTrovati(sc, ["llm", "readme"]).includes("modello"));
-    assert.ok(!indiziTrovati(sc, ["classifier"]).includes("ordine"));
-    assert.ok(indiziTrovati(sc, ["classifier", "summary"]).includes("ordine"));
-    assert.equal(sc.indizi.filter((d) => d.richiede.length === 2).length, 2);
-    assert.equal(indiziTrovati(sc, sc.file.map((f) => f.id)).length, sc.indizi.length);
-    const ev = eventiApertura(sc, ["classifier"], "summary");
-    assert.ok(ev.some((e) => e.testo.includes(sc.indizi.find((d) => d.id === "ordine").testo)));
+  prova(`[${lingua}] mappa_repo: Decidi tu, risposte non indovinabili e riscontro completo`, () => {
+    const ids = sc.risposte_gioco.map((r) => r.id);
+    const sequenza = sc.casi.map((c) => c.migliore);
+    for (const m of sequenza) assert.ok(ids.includes(m));
+    assert.ok(new Set(sequenza).size > 1, "non sempre la stessa risposta");
+    const alterna = sequenza.every((m, i) => i === 0 || m !== sequenza[i - 1]);
+    assert.ok(!alterna, "non un'alternanza perfetta");
+    for (const r of ids) { const n = sequenza.filter((x) => x === r).length; assert.ok(n < sequenza.length - 1, `«${r}» per (quasi) tutte fa troppi punti`); }
+    for (const c of sc.casi) for (const f of c.file) fileDi(sc, f);
+    const tutte = Object.fromEntries(sc.casi.map((c) => [c.id, c.migliore]));
+    assert.equal(verifica(sc, { scelte: tutte }).giuste, sc.casi.length);
+    assert.ok(verifica(sc, { scelte: {} }).righe.every((r) => r.esito === "vuoto"));
+    const una = verifica(sc, { scelte: { k1: "difetto" } });
+    assert.equal(una.sintesi, kit.riempi(T.ver_punteggio_1, { totali: sc.casi.length }));
   });
 
-  prova(`[${lingua}] mappa_repo: «Esegui subito» senza leggere e' un errore, dopo config.py un avviso`, () => {
-    assert.equal(esitoEsecuzione(sc, []), "errore");
-    assert.equal(esitoEsecuzione(sc, ["main", "config"]), "avviso");
-    const e1 = eventi(sc, st({ eseguito: true })), e2 = eventi(sc, st({ eseguito: true, aperti: ["config"] }));
-    assert.equal(e1.at(-1).tipo, "male");
-    assert.equal(e2.at(-1).tipo, "avviso");
-    assert.notEqual(e1.at(-1).testo, e2.at(-1).testo);
-    assert.ok(sc.errore_avvio.includes("GROQ_API_KEY"));
+  prova(`[${lingua}] mappa_repo: il formato scelto rende il testo almeno di 13 px reali`, () => {
+    assert.equal(sceltaFormato(611, 424), "compatto");
+    assert.equal(sceltaFormato(804, 602), "alto");
+    for (const [w, hz] of [[611, 424], [611, 523], [714, 602], [804, 602], [788, 782], [1000, 680]]) {
+      const vb = FORMATI[sceltaFormato(w, hz)].vb;
+      assert.ok(kit.pxReali(kit.TIPO.min_viewbox, { w, h: hz }, vb) >= kit.TIPO.min_px_reali - 0.05, `zona ${w}x${hz}`);
+    }
   });
 
-  prova(`[${lingua}] mappa_repo: il lead percorre l'albero da main.py al report, dentro la scena`, () => {
-    const p = percorsoLead(sc);
-    assert.equal(p[0].file, "leads");
-    assert.equal(p.at(-1).file, "summary");
-    assert.ok(p.at(-1).valore.includes("Not Interested: 0"));
-    const righe = righeAlbero(sc);
-    assert.ok(righe.at(-1).y < 450 - 8, "l'albero sta nella scena");
-    for (const r of righe) assert.ok(aCapo(r.nome, 30).length === 1, r.nome);
-    for (const t of p) assert.ok(aCapo(t.codice, 54).length <= 3 && aCapo(t.spiega, 66).length <= 3, t.file);
-    assert.ok(eventi(sc, st({ lead: true })).length === 2);
+  for (const formato of Object.keys(FORMATI)) for (const vista of ["mappa", "decidi"]) prova(`[${lingua}] mappa_repo (${formato}, ${vista}): testo >= ${kit.TIPO.min_viewbox} unità, dentro i riquadri, senza sovrapposizioni`, () => {
+    const VB = FORMATI[formato].vb;
+    const riq = geometriaEtichette(sc, kit, formato, vista).map((e) => ({ e, b: riquadroEtichetta(e, kit) }));
+    for (const { e, b } of riq) {
+      assert.ok(e.px >= kit.TIPO.min_viewbox);
+      assert.ok(b.x0 >= 2 && b.x1 <= VB.w - 2 && b.y0 >= 0 && b.y1 <= VB.h, `«${e.testo}» fuori`);
+      if (e.riquadro) assert.ok(b.x0 >= e.riquadro.x0 + 4 && b.x1 <= e.riquadro.x1 - 4 && b.y0 >= e.riquadro.y0 && b.y1 <= e.riquadro.y1, `«${e.testo}» esce dal suo riquadro`);
+    }
+    for (let i = 0; i < riq.length; i++) for (let j = i + 1; j < riq.length; j++) {
+      const a = riq[i].b, c = riq[j].b;
+      assert.ok(!(a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1), `«${riq[i].e.testo}» tocca «${riq[j].e.testo}»`);
+    }
+    // zone e gettoni dentro la scena, gettoni dentro la loro zona, nessun gettone sopra un altro
+    const Z = zone(sc, formato);
+    for (const z of Object.values(Z)) assert.ok(z.x >= 0 && z.y >= 0 && z.x + z.w <= VB.w && z.y + z.h <= VB.h, JSON.stringify(z));
+    const chips = sc.file.map((f) => ({ f, c: riquadroChip(sc, kit, f.id, formato) }));
+    for (const { f, c } of chips) { const z = Z[f.tappa]; assert.ok(c.x >= z.x + 4 && c.x + c.w <= z.x + z.w - 4 && c.y >= z.y && c.y + c.h <= z.y + z.h, `${f.id} esce dalla zona`); }
+    for (let i = 0; i < chips.length; i++) for (let j = i + 1; j < chips.length; j++) {
+      const a = chips[i].c, b = chips[j].c;
+      assert.ok(!(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h), `${chips[i].f.id} tocca ${chips[j].f.id}`);
+    }
+    const rs = riquadroScheda(sc, formato);
+    for (const { f, c } of chips) assert.ok(!(c.x < rs.x + rs.w && rs.x < c.x + c.w && c.y < rs.y + rs.h && rs.y < c.y + c.h), `la scheda copre ${f.id}`);
   });
 
-  prova(`[${lingua}] mappa_repo: i testi della lente stanno nei loro riquadri`, () => {
+  for (const formato of Object.keys(FORMATI)) prova(`[${lingua}] mappa_repo (${formato}): scheda, banda, lente e percorsi dentro la scena`, () => {
+    const VB = FORMATI[formato].vb;
+    const LM = limiti(sc, formato);
+    for (const t of sc.lead.tappe) {
+      assert.ok(kit.aCapoPx(t.valore, 14, LM.scheda.max, { grassetto: true }).length <= LM.scheda.righe_valore, `scheda: «${t.valore}»`);
+      assert.ok(W(t.campo, 14) <= LM.scheda.max && W(sc.lead.nome, 14, { grassetto: true }) <= LM.scheda.max);
+    }
+    assert.ok(18 + 2 * LM.scheda.interlinea + LM.scheda.interlinea * (LM.scheda.righe_valore - 1) + 4 <= LM.scheda.h, "scheda troppo bassa");
+    for (let i = 0; i < sc.casi.length; i++) for (const r of sc.risposte_gioco) for (const b of ["breve_giusto", "breve_sbagliato", "breve_vuoto"])
+      assert.ok(W(`${kit.riempi(T.caso, { n: i + 1 })} · ${r.nome} · ${T[b]}`, 14, { grassetto: true }) <= LM.banda.max, "banda del verdetto");
+    assert.ok(W(E.consegna_decidi, 14, { grassetto: true }) <= LM.banda.max);
+    assert.ok(W(kit.riempi(T.ver_punteggio, { giuste: 5, totali: 6 }), 14, { grassetto: true }) <= LM.banda.max && W(T.ver_tutto_giusto, 14, { grassetto: true }) <= LM.banda.max);
     for (const f of sc.file) {
-      assert.ok(f.righe.length >= 1 && f.righe.length <= 3, f.id);
-      for (const r of f.righe) assert.ok(aCapo(r.codice, 54).length <= 2, `${f.id} riga ${r.n}`);
-      assert.ok(aCapo(f.nota, 66).length <= 3, `nota di ${f.id}: ${f.nota}`);
+      const lente = righeLente(sc, kit, f.id, sc.file.map((x) => x.id), LM.lente.max);
+      for (const r of lente.codice) assert.ok(W(r, 14, { mono: true }) + 50 <= LM.lente.max + 8, `lente ${f.id}: «${r}»`);
+      assert.ok(W(lente.titolo, 15, { mono: true, grassetto: true }) + 140 <= LM.lente.max + 40, f.id);
+      assert.ok(lente.altezza <= LM.lente.h, `lente ${f.id} troppo alta (${lente.altezza} > ${LM.lente.h})`);
     }
-    for (const d of sc.indizi) assert.ok(aCapo(`⚑ ${d.testo}`, 66).length <= 2, d.id);
-    for (const c of sc.casi) assert.ok(aCapo(c.testo, 104).length <= 2, c.id);
-    for (const t of sc.lead.tappe) assert.ok(aCapo(t.valore, 46).length === 1, t.valore);
-    for (const t of sc.tappe) assert.ok(`${t.rango}. ${t.nome}`.length <= 17, t.nome);
-    assert.ok(aCapo(sc.testi.esegui_errore, 66).length <= 5 && aCapo(sc.testi.esegui_avviso, 66).length <= 5);
+    for (const r of [sc.comando_avvio, ...sc.errore_avvio]) assert.ok(W(`$ ${r}`, 14, { mono: true }) <= LM.lente.max);
+    const percorsi = [...percorsoLead(sc, kit, formato).tratti.flat(), ...sc.lead.tappe.filter((t) => t.chiama_llm).flatMap((t) => filoLlm(sc, kit, t.file, formato)),
+      ...sc.indizi.filter((i) => i.richiede.length > 1).flatMap((i) => filoIndizio(sc, kit, i, formato)), ...percorsoEsegui(sc, kit, formato)];
+    for (const seg of percorsi) { const tr = kit.tracciato([seg]); for (let k = 0; k <= 20; k++) { const p = tr.punto(k / 20); assert.ok(p.x >= 4 && p.x <= VB.w - 4 && p.y >= 4 && p.y <= VB.h - 4, `percorso fuori: ${JSON.stringify(p)}`); } }
   });
 
-  prova(`[${lingua}] mappa_repo: gioco «Decidi tu» con riscontro spiegato, il report e' un sintomo`, () => {
-    const vuoto = verifica(sc, st({ vista: "decidi" }));
-    assert.ok(vuoto.righe.every((r) => r.esito === "vuoto"));
-    const migliori = Object.fromEntries(sc.casi.map((c) => [c.id, c.migliore]));
-    assert.equal(verifica(sc, st({ vista: "decidi", scelte: migliori })).giuste, sc.casi.length);
-    assert.equal(migliori.k1, "difetto");
-    assert.equal(migliori.k2, "innocuo");
-    const misto = verifica(sc, st({ vista: "decidi", scelte: { ...migliori, k1: "innocuo" } }));
-    assert.equal(misto.righe[0].esito, "sbagliato");
-    assert.equal(misto.giuste, sc.casi.length - 1);
-    for (const r of [...vuoto.righe, ...misto.righe]) assert.ok(!/\{\w+\}/.test(r.testo) && r.testo.length > 10, r.testo);
-  });
-
-  prova(`[${lingua}] mappa_repo: nessun testo vuoto o segnaposto rimasto nello scenario (IT e EN)`, () => {
-    const visita = (x, via) => {
-      if (x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).sort().join() === "en,it") {
-        for (const l of ["it", "en"]) assert.ok(typeof x[l] === "string" && x[l].trim(), `${via} vuoto in ${l}`);
-        return;
-      }
-      if (Array.isArray(x)) x.forEach((v, i) => visita(v, `${via}[${i}]`));
-      else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) visita(v, `${via}.${k}`);
-    };
-    visita(grezza, "lezione");
-    for (const seg of L.segmenti) for (const t of [...seg.narrazione, seg.prova || ""]) assert.ok(!/\{\w+\}/.test(t) && !/undefined|NaN/.test(t), t);
+  prova(`[${lingua}] mappa_repo: nessun segnaposto aperto, plurali corretti`, () => {
+    for (const k of ["tappe_fatte", "salti"]) { assert.ok(!/\b1 tappe\b|\b1 steps\b/.test(conNumero(T, k, { n: 1 })), k); }
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(L.segmenti); raccogli(sc.casi); raccogli(sc.indizi);
+    for (const t of testi) assert.ok(t.trim() && !/\{\w+\}/.test(t), t);
   });
 }

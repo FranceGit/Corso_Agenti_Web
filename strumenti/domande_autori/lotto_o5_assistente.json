@@ -1319,8 +1319,8 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "La campagna del repo adottato: 5 lead, 4 chiamate per lead, circa 600 token a chiamata, pausa di 6 secondi. Con il limite indicativo di 6000 token al minuto, che cosa succede?",
-    "en": "The adopted repo's campaign: 5 leads, 4 calls per lead, about 600 tokens per call, a 6-second pause. With the indicative limit of 6000 tokens per minute, what happens?"
+    "it": "La campagna del repo adottato: 5 lead, 4 chiamate per lead, circa 600 token a chiamata, pausa di 6 secondi. Con il limite di 8000 token al minuto del piano gratuito (letto il 20/11/2026, da riverificare), che cosa succede?",
+    "en": "The adopted repo's campaign: 5 leads, 4 calls per lead, about 600 tokens per call, a 6-second pause. With the free plan's limit of 8000 tokens per minute (read on 20/11/2026, to be checked again), what happens?"
    },
    "opzioni": [
     {
@@ -1339,14 +1339,14 @@
     {
      "id": "B",
      "testo": {
-      "it": "Dall'undicesima chiamata Groq risponde 429, e il repo la trasforma in valori di ripiego",
-      "en": "From the eleventh call Groq answers 429, and the repo turns it into fallback values"
+      "it": "Dalla quattordicesima chiamata Groq risponde 429, e il repo la trasforma in valori di ripiego",
+      "en": "From the fourteenth call Groq answers 429, and the repo turns it into fallback values"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: 10 × 600 = 6000 token; dall'undicesima arrivano 429 che diventano 50 «Medium» ed email vuote.",
-      "en": "Right: 10 × 600 = 6000 tokens; from the eleventh, 429s arrive and become 50 «Medium» and empty emails."
+      "it": "Giusto: 13 × 600 = 7800 token; la quattordicesima supera 8000 e i 429 diventano 50 «Medium» ed email vuote.",
+      "en": "Right: 13 × 600 = 7800 tokens; the fourteenth exceeds 8000 and the 429s become 50 «Medium» and empty emails."
      }
     },
     {
@@ -1384,8 +1384,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il limite è al minuto e scatta già sul terzo lead.",
-      "en": "The limit is per minute and triggers already on the third lead."
+      "it": "Il limite è al minuto e scatta già sul quarto lead.",
+      "en": "The limit is per minute and triggers already on the fourth lead."
      }
     }
    ],
@@ -1626,6 +1626,540 @@
     "termine": "HTTP 429",
     "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
     "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+   }
+  ]
+ },
+ {
+  "id": "DO5.1-4",
+  "origine": "autori",
+  "pillola": "PO5.1",
+  "concetti": [
+   "CO13"
+  ],
+  "concetto_principale": "CO13",
+  "segmento_aiuto": "configurazione",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Nel codespace lanci ASSISTENTE_BACKEND=Groq python -m assistente \"ciao\" e l'assistente si ferma subito, prima di chiamare qualunque servizio. Qual è la causa?",
+    "en": "In the codespace you run ASSISTENTE_BACKEND=Groq python -m assistente \"ciao\" and the assistant stops at once, before calling any service. What is the cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Manca il segreto GROQ_API_KEY, quindi il backend groq non parte",
+      "en": "The GROQ_API_KEY secret is missing, so the groq backend does not start"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe un altro errore, che nomina la chiave: qui il valore della variabile non è nemmeno fra gli ammessi.",
+      "en": "That would be another error, naming the key: here the variable's value is not even among the allowed ones."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il valore non è fra gli ammessi: finto, ollama e groq vanno in minuscolo",
+      "en": "The value is not among the allowed ones: finto, ollama and groq are lowercase"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il commutatore accetta solo i valori di backend_ammessi e si ferma con l'elenco.",
+      "en": "Right: the switch accepts only the values in backend_ammessi and stops with the list."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il file assistente.json dice ancora backend finto, che vince sulla variabile",
+      "en": "The assistente.json file still says backend finto, which wins over the variable"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È il contrario: vince la variabile, il file vale solo quando lei non è impostata.",
+      "en": "It is the opposite: the variable wins, the file applies only when it is not set."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Groq ha ritirato durante la notte il modello del piano gratuito",
+      "en": "Groq withdrew the free-plan model overnight"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Darebbe un 404 da Groq, dopo la chiamata; qui ci si ferma prima.",
+      "en": "It would give a 404 from Groq, after the call; here it stops before."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il chiamante deve importare il backend groq prima di chiedere",
+      "en": "The caller must import the groq backend before asking"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il chiamante non conosce i backend: chiama solo assistente.chiedi.",
+      "en": "The caller does not know the backends: it only calls assistente.chiedi."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il commutatore accetta solo i valori di backend_ammessi e si ferma con un errore che li elenca: un valore scritto male non sceglie un altro backend in silenzio.",
+    "en": "The switch accepts only the values in backend_ammessi and stops with an error listing them: a misspelt value does not silently pick another backend."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché è giusto che si fermi invece di usare il backend scritto nel file?",
+    "en": "Why is it right that it stops instead of using the backend written in the file?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché quando la variabile esiste il commutatore non legge proprio il file",
+      "en": "Because when the variable exists the switch does not read the file at all"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Che vinca la variabile è vero, ma il punto è non ripiegare in silenzio su un'altra scelta.",
+      "en": "That the variable wins is true, but the point is not to silently fall back on another choice."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Per non consumare il piano gratuito con un backend non voluto",
+      "en": "So as not to use up the free plan with an unwanted backend"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il file dice finto, che non consuma nulla: non è questa la ragione.",
+      "en": "The file says finto, which uses nothing: that is not the reason."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Un errore fermato subito si corregge; un ripiego lo nasconderebbe",
+      "en": "An error stopped at once gets fixed; a fallback would hide it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: chi ha scritto «Groq» crederebbe di usare Groq mentre risponde il finto.",
+      "en": "Right: whoever wrote «Groq» would believe they use Groq while the fake one answers."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché Python non distingue maiuscole e minuscole nelle variabili",
+      "en": "Because Python does not distinguish upper and lower case in variables"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le distingue, ed è per questo che «Groq» non è «groq».",
+      "en": "It does, and that is why «Groq» is not «groq»."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il backend finto non risponde ai comandi da terminale",
+      "en": "Because the fake backend does not answer terminal commands"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il finto risponde benissimo da terminale.",
+      "en": "The fake one answers terminal commands just fine."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un ripiego silenzioso trasformerebbe un errore di battitura in una risposta del backend sbagliato: fermarsi con l'elenco degli ammessi lo rende visibile e correggibile.",
+    "en": "A silent fallback would turn a typo into an answer from the wrong backend: stopping with the list of allowed values makes it visible and fixable."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "commutatore",
+    "it": "La parte (crea_assistente) che legge configurazione e variabile e sceglie quale backend usare.",
+    "en": "The part (crea_assistente) that reads configuration and variable and chooses which backend to use."
+   },
+   {
+    "termine": "variabile d'ambiente",
+    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
+    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+   }
+  ]
+ },
+ {
+  "id": "DO5.2-7",
+  "origine": "autori",
+  "pillola": "PO5.2",
+  "concetti": [
+   "CO14"
+  ],
+  "concetto_principale": "CO14",
+  "segmento_aiuto": "dove_chiave",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste abitudini NON tiene la chiave di Groq fuori dal repo?",
+    "en": "Which of these habits does NOT keep the Groq key out of the repo?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un segreto di Codespaces abilitato solo per il repo dell'Officina",
+      "en": "A Codespaces secret enabled only for the Workshop repo"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Tiene la chiave fuori: il valore arriva come variabile d'ambiente.",
+      "en": "It keeps the key out: the value arrives as an environment variable."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "export GROQ_API_KEY=... nel terminale prima di lanciare l'assistente",
+      "en": "export GROQ_API_KEY=... in the terminal before starting the assistant"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Tiene la chiave fuori: vale solo per quel terminale.",
+      "en": "It keeps the key out: it applies only to that terminal."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un .env.example con GROQ_API_KEY= vuoto, committato come modello",
+      "en": "A .env.example with an empty GROQ_API_KEY=, committed as a template"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Contiene solo il nome, senza valore: è un modello utile, non un'esposizione.",
+      "en": "It contains only the name, no value: a useful template, not an exposure."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "La chiave in assistente.json, in un campo che il codice non legge",
+      "en": "The key in assistente.json, in a field the code does not read"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: che il codice la usi o no, il valore sta in un file versionato e il validatore lo rifiuta.",
+      "en": "Right: whether the code uses it or not, the value sits in a versioned file and the validator rejects it."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Solo il nome della variabile in assistente.json, alla voce variabile_chiave",
+      "en": "Only the variable name in assistente.json, under variabile_chiave"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È proprio la forma giusta: il file nomina la variabile, non contiene la chiave.",
+      "en": "It is exactly the right form: the file names the variable, it does not contain the key."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Conta dove sta il valore, non se il codice lo usa: in un file versionato lo leggono tutti quelli che hanno il repo, per sempre.",
+    "en": "What matters is where the value sits, not whether the code uses it: in a versioned file everyone with the repo reads it, forever."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Un collega dice: «Il campo non lo usa nessuno, quindi non è un problema». Perché sbaglia?",
+    "en": "A colleague says: «Nobody uses that field, so it is not a problem». Why is he wrong?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché resta nella cronologia e nelle copie, usato o no",
+      "en": "Because it stays in the history and copies, used or not"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: l'esposizione dipende dal file, non dal codice.",
+      "en": "Right: exposure depends on the file, not on the code."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché prima o poi qualcuno lo userà e allora diventerà un problema",
+      "en": "Because sooner or later someone will use it and then it becomes a problem"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il problema c'è già ora: la chiave è leggibile da chi ha il repo.",
+      "en": "The problem is already here: the key is readable by anyone with the repo."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché il validatore cancella il file quando trova una chiave",
+      "en": "Because the validator deletes the file when it finds a key"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il validatore rifiuta la configurazione, non cancella nulla.",
+      "en": "The validator rejects the configuration, it deletes nothing."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché Groq blocca le chiavi che compaiono in un file JSON",
+      "en": "Because Groq blocks keys that appear in a JSON file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Groq non legge il tuo repo: il rischio è chi lo legge.",
+      "en": "Groq does not read your repo: the risk is who reads it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il campo rallenta l'avvio dell'assistente",
+      "en": "Because the field slows down the assistant's start-up"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non c'entra la velocità: c'entra chi vede la chiave.",
+      "en": "Speed has nothing to do with it: who sees the key does."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Una chiave in un file versionato è esposta nel momento del commit: la cronologia, i fork e le copie la conservano anche se nessun codice la legge.",
+    "en": "A key in a versioned file is exposed at the moment of the commit: history, forks and copies keep it even if no code reads it."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "segreto di Codespaces",
+    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+   },
+   {
+    "termine": "variabile d'ambiente",
+    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
+    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+   }
+  ]
+ },
+ {
+  "id": "DO5.2-8",
+  "origine": "autori",
+  "pillola": "PO5.2",
+  "concetti": [
+   "CO15"
+  ],
+  "concetto_principale": "CO15",
+  "segmento_aiuto": "campagna_falsa",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste reazioni a un guasto NON è un ripiego silenzioso?",
+    "en": "Which of these reactions to a failure is NOT a silent fallback?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Su HTTP 401 restituire una stringa vuota e scrivere l'errore nella console",
+      "en": "On HTTP 401 return an empty string and write the error to the console"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È il ripiego del repo adottato: la console non la legge nessuno e la campagna prosegue.",
+      "en": "It is the adopted repo's fallback: nobody reads the console and the campaign goes on."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Su HTTP 429 passare al backend finto senza dirlo",
+      "en": "On HTTP 429 switch to the fake backend without saying so"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Dati finti presentati come veri: è un ripiego silenzioso.",
+      "en": "Fake data presented as real: it is a silent fallback."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Su HTTP 429 fermarsi e dire fra quanti secondi riprovare",
+      "en": "On HTTP 429 stop and say in how many seconds to retry"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è un errore parlante, chi ha lanciato sa che cosa è successo e che cosa fare.",
+      "en": "Right: it is a talking error, whoever launched it knows what happened and what to do."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Se manca il punteggio, salvare 50 «Medium» per non bloccare la lista",
+      "en": "If the score is missing, save 50 «Medium» so as not to block the list"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un valore inventato al posto di uno mancante: il CRM ordina lead finti.",
+      "en": "An invented value in place of a missing one: the CRM sorts fake leads."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Se il modello non risponde, rispondere «Unknown» e continuare",
+      "en": "If the model does not answer, answer «Unknown» and carry on"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È il ripiego della persona d'acquisto nel repo adottato.",
+      "en": "It is the buyer persona fallback in the adopted repo."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un errore parlante dice che cosa è successo e come rimediare; un ripiego silenzioso trasforma il guasto in un valore plausibile e lascia proseguire il lavoro come se niente fosse.",
+    "en": "A talking error says what happened and how to fix it; a silent fallback turns the failure into a plausible value and lets the work go on as if nothing happened."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Perché scrivere l'errore nella console non basta a renderlo «parlante»?",
+    "en": "Why is writing the error to the console not enough to make it «talking»?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché chi usa il risultato non legge la console",
+      "en": "Because whoever uses the result does not read the console"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il report dice «successo» e la console resta muta per chi decide.",
+      "en": "Right: the report says «success» and the console stays silent for whoever decides."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché la console cancella i messaggi dopo un minuto",
+      "en": "Because the console deletes messages after a minute"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non è questione di durata: è questione di chi la vede.",
+      "en": "It is not a matter of duration: it is a matter of who sees it."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché il messaggio nella console è in inglese",
+      "en": "Because the message in the console is in English"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La lingua non c'entra: il risultato resta falso.",
+      "en": "The language has nothing to do with it: the result stays false."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché la console va bene solo per gli errori di rete",
+      "en": "Because the console is fine only for network errors"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Nessun guasto diventa parlante se il flusso prosegue con valori finti.",
+      "en": "No failure becomes talking if the flow goes on with fake values."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché la campagna andrebbe comunque rifatta da capo",
+      "en": "Because the campaign would have to be redone anyway"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vero, ma lo scopre solo chi si accorge del problema: l'errore deve fermare il flusso e farsi vedere.",
+      "en": "True, but only whoever notices the problem finds out: the error must stop the flow and show itself."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Parlante vuol dire che il guasto arriva a chi usa il risultato e ferma il flusso: un messaggio in console con un risultato «riuscito» resta un ripiego silenzioso.",
+    "en": "Talking means the failure reaches whoever uses the result and stops the flow: a console message with a «successful» result is still a silent fallback."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ripiego silenzioso",
+    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
+    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
+   },
+   {
+    "termine": "errore che parla",
+    "it": "Un errore che dice che cosa manca e come rimediare (per esempio «GROQ_API_KEY mancante»), invece di una risposta vuota.",
+    "en": "An error that says what is missing and how to fix it (for example «GROQ_API_KEY missing»), instead of an empty answer."
    }
   ]
  }

@@ -4,6 +4,10 @@
     Basta a far girare TUTTI i test e il correttore.
   - BackendOllama: modello locale via HTTP (/api/chat). Gratis, sul tuo PC.
   - BackendGroq: piano gratuito di Groq (API compatibile OpenAI), chiave SOLO da variabile d'ambiente.
+Ogni backend sa anche (PO5.3-PO5.4):
+  - `rispondi_strutturato(messaggi, schema, nome_schema, chiave)` -> testo JSON (format di Ollama, response_format
+    json_schema di Groq, uscite fisse del finto): la validazione la fa sempre il chiamante, dal nostro lato;
+  - `scegli(messaggi, strumenti)` -> {"strumento", "argomenti" (stringa JSON)} oppure {"risposta"}: un giro del ciclo.
 Nessun ripiego silenzioso: se un backend non puo' rispondere solleva ErroreAssistente con il motivo e il rimedio.
 Solo libreria standard (urllib): niente dipendenze da installare.
 """
@@ -52,12 +56,36 @@ class BackendFinto:
         self.tabella = {_normalizza(k): v for k, v in sezione["risposte"].items()}
         self.predefinita = sezione["risposta_predefinita"]
 
+        # facoltative (servono solo a --qualifica e --ciclo): se mancano, l'errore lo dice quando servono
+        self.qualifiche = {_normalizza(k): v for k, v in sezione["qualifiche"].items()} if "qualifiche" in sezione else None
+        self.copioni = {_normalizza(k): v for k, v in sezione["copioni_strumenti"].items()} if "copioni_strumenti" in sezione else {}
+
     def rispondi(self, messaggi: list[dict]) -> str:
         domanda = ultimo_utente(messaggi)
         if _normalizza(domanda) in self.tabella:
             return self.tabella[_normalizza(domanda)]
         impronta = hashlib.sha256(json.dumps(messaggi, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:8]
         return self.predefinita.format(domanda=domanda[:80], impronta=impronta)
+
+    def rispondi_strutturato(self, messaggi: list[dict], schema: dict, nome_schema: str, chiave: str) -> str:
+        """Uscita FISSA dalla tabella finto.qualifiche (anche storta, apposta): la valida il chiamante."""
+        if self.qualifiche is None:
+            raise ErroreAssistente("il backend finto non ha 'finto.qualifiche' in assistente.json: senza uscite fisse non puo' qualificare")
+        if _normalizza(chiave) not in self.qualifiche:
+            raise ErroreAssistente(f"il backend finto non ha un'uscita fissa per «{chiave}»: aggiungila in finto.qualifiche "
+                                   f"(disponibili: {', '.join(sorted(self.qualifiche))})")
+        return json.dumps(self.qualifiche[_normalizza(chiave)], ensure_ascii=False)
+
+    def scegli(self, messaggi: list[dict], strumenti: list[dict]) -> dict:
+        """Giro del ciclo dal copione: il passo e' il numero di risultati di strumenti gia' ricevuti."""
+        domanda = next((m.get("content", "") for m in messaggi if m.get("role") == "user"), "")
+        copione = self.copioni.get(_normalizza(domanda))
+        if copione is None:
+            return {"risposta": self.rispondi(messaggi)}
+        passo = sum(1 for m in messaggi if m.get("role") == "tool")
+        if passo >= len(copione):
+            raise ErroreAssistente(f"il copione finto per «{domanda}» ha solo {len(copione)} passi")
+        return dict(copione[passo])
 
 
 class BackendOllama:
@@ -72,6 +100,9 @@ class BackendOllama:
 
     def rispondi(self, messaggi: list[dict]) -> str:
         corpo = {"model": self.modello, "messages": messaggi, "stream": False, "options": self.opzioni}
+        return self._messaggio(self._chiama(corpo))["content"].strip()
+
+    def _chiama(self, corpo: dict) -> str:
         try:
             stato, _, testo = self.trasporto(self.url, {}, corpo, self.timeout)
         except ConnectionError as e:
@@ -81,10 +112,28 @@ class BackendOllama:
             raise ErroreAssistente(f"Ollama non conosce il modello '{self.modello}': scaricalo con «ollama pull {self.modello}».")
         if stato != 200:
             raise ErroreAssistente(f"Ollama ha risposto HTTP {stato}: {testo[:200]}")
+        return testo
+
+    @staticmethod
+    def _messaggio(testo: str) -> dict:
         try:
-            return json.loads(testo)["message"]["content"].strip()
+            m = json.loads(testo)["message"]
+            if not isinstance(m, dict) or not isinstance(m.get("content", ""), str):
+                raise TypeError("message")
+            return m
         except (ValueError, KeyError, TypeError) as e:
             raise ErroreAssistente(f"risposta di Ollama non leggibile: {testo[:200]}") from e
+
+    def rispondi_strutturato(self, messaggi: list[dict], schema: dict, nome_schema: str, chiave: str) -> str:
+        """Ollama: il campo format accetta uno schema JSON."""
+        corpo = {"model": self.modello, "messages": messaggi, "stream": False, "options": self.opzioni, "format": schema}
+        return self._messaggio(self._chiama(corpo))["content"].strip()
+
+    def scegli(self, messaggi: list[dict], strumenti: list[dict]) -> dict:
+        """Ollama: tools in /api/chat; gli argomenti arrivano come OGGETTO e qui diventano stringa JSON come per Groq."""
+        corpo = {"model": self.modello, "messages": messaggi, "stream": False, "options": self.opzioni, "tools": strumenti}
+        m = self._messaggio(self._chiama(corpo))
+        return _decisione(m, argomenti_oggetto=True, chi="Ollama")
 
 
 class BackendGroq:
@@ -95,6 +144,7 @@ class BackendGroq:
         self.url = sezione["url"]
         self.modello = sezione["modello"]
         self.variabile = sezione["variabile_chiave"]
+        self.rigorose = sezione.get("uscite_rigorose")  # facoltativo: serve solo alle uscite strutturate
         self.temperatura, self.max_token, self.timeout = temperatura, max_token, timeout
         self.ambiente = os.environ if ambiente is None else ambiente
         self.trasporto = trasporto or trasporto_urllib
@@ -113,6 +163,35 @@ class BackendGroq:
 
     def rispondi(self, messaggi: list[dict]) -> str:
         corpo = {"model": self.modello, "messages": messaggi, "temperature": self.temperatura, "max_tokens": self.max_token}
+        return self._messaggio(self._chiama(corpo))["content"].strip()
+
+    def rispondi_strutturato(self, messaggi: list[dict], schema: dict, nome_schema: str, chiave: str) -> str:
+        """Groq: response_format json_schema; strict secondo groq.uscite_rigorose (modello che la supporta)."""
+        if not isinstance(self.rigorose, bool):
+            raise ErroreAssistente("per le uscite strutturate con Groq serve 'groq.uscite_rigorose' (true se il modello "
+                                   "supporta la modalita' rigorosa, false altrimenti) in assistente.json")
+        corpo = {"model": self.modello, "messages": messaggi, "temperature": self.temperatura, "max_tokens": self.max_token,
+                 "response_format": {"type": "json_schema",
+                                     "json_schema": {"name": nome_schema, "strict": self.rigorose, "schema": schema}}}
+        return self._messaggio(self._chiama(corpo))["content"].strip()
+
+    def scegli(self, messaggi: list[dict], strumenti: list[dict]) -> dict:
+        """Groq: tools in formato OpenAI; tool_calls[].function.arguments e' una STRINGA JSON da leggere e validare."""
+        corpo = {"model": self.modello, "messages": messaggi, "temperature": self.temperatura, "max_tokens": self.max_token,
+                 "tools": strumenti}
+        return _decisione(self._messaggio(self._chiama(corpo)), argomenti_oggetto=False, chi="Groq")
+
+    @staticmethod
+    def _messaggio(testo: str) -> dict:
+        try:
+            m = json.loads(testo)["choices"][0]["message"]
+            if not isinstance(m, dict) or not isinstance(m.get("content") or "", str):
+                raise TypeError("message")
+            return {**m, "content": m.get("content") or ""}
+        except (ValueError, KeyError, IndexError, TypeError) as e:
+            raise ErroreAssistente(f"risposta di Groq non leggibile: {testo[:200]}") from e
+
+    def _chiama(self, corpo: dict) -> str:
         try:
             stato, intestazioni, testo = self.trasporto(self.url, {"Authorization": f"Bearer {self.chiave()}"}, corpo, self.timeout)
         except ConnectionError as e:
@@ -128,7 +207,24 @@ class BackendGroq:
             raise ErroreAssistente(f"Groq non conosce il modello '{self.modello}': controlla l'elenco dei modelli gratuiti e aggiorna assistente.json.")
         if stato != 200:
             raise ErroreAssistente(f"Groq ha risposto HTTP {stato}: {testo[:200]}")
-        try:
-            return json.loads(testo)["choices"][0]["message"]["content"].strip()
-        except (ValueError, KeyError, IndexError, TypeError) as e:
-            raise ErroreAssistente(f"risposta di Groq non leggibile: {testo[:200]}") from e
+        return testo
+
+
+def _decisione(messaggio: dict, argomenti_oggetto: bool, chi: str) -> dict:
+    """Dal messaggio del modello alla decisione del giro: il primo strumento chiesto, oppure la risposta."""
+    chiamate = messaggio.get("tool_calls") or []
+    if not chiamate:
+        testo = (messaggio.get("content") or "").strip()
+        if not testo:
+            raise ErroreAssistente(f"{chi} non ha chiesto strumenti e non ha risposto (risposta vuota, nessun ripiego)")
+        return {"risposta": testo}
+    try:
+        f = chiamate[0]["function"]
+        nome, argomenti = f["name"], f.get("arguments", "{}")
+    except (KeyError, IndexError, TypeError) as e:
+        raise ErroreAssistente(f"{chi}: chiamata di strumento non leggibile: {str(chiamate)[:200]}") from e
+    if argomenti_oggetto and isinstance(argomenti, dict):
+        argomenti = json.dumps(argomenti, ensure_ascii=False)
+    if not isinstance(argomenti, str):
+        raise ErroreAssistente(f"{chi}: gli argomenti di '{nome}' non sono una stringa JSON")
+    return {"strumento": nome, "argomenti": argomenti}

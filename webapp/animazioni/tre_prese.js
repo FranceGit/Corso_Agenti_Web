@@ -345,6 +345,23 @@ export function limiti(nome = "alto") {
     riga_chip: { max: f.srv.w - 12 },
   };
 }
+/**
+ * Posto della nota «strumento sconosciuto» (rimbalzo su uno strumento tolto): nell'intestazione del server, allineata
+ * a destra al posto del conteggio (che si nasconde mentre la nota c'e'), sopra la prima fila di gettoni e a destra del
+ * nome del server. Restituisce x (ancora "end"), y (linea di base) e il riquadro della nota come la disegna kit.nota.
+ */
+export function riquadroNotaRifiuto(sc, kit, testo, idServer, nomeFormato = "alto") {
+  const f = formato(nomeFormato);
+  const i = SERVER_ID.indexOf(idServer);
+  if (i < 0) throw new Error(`server sconosciuto: ${idServer}`);
+  const y0 = f.srv.y0 + i * f.srv.passo;
+  const x = f.srv.x + f.srv.w - 6;
+  const y = y0 + Math.min(22, f.chip.dy0 - 11);
+  const righe = kit.aCapoPx(testo, PX.testo, 200, { grassetto: true });
+  const larghezza = Math.max(...righe.map((r) => kit.larghezzaStimata(r, PX.testo, { grassetto: true }))) + 16;
+  const altezza = righe.length * PX.testo * kit.TIPO.interlinea + 10;
+  return { x, y, righe: righe.length, x0: x - larghezza, x1: x, y0: y - PX.testo - 4, y1: y - PX.testo - 4 + altezza };
+}
 /** Riquadro (x0, y0, x1, y1) stimato di un'etichetta della geometria. */
 export function riquadroEtichetta(e, kit) {
   const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
@@ -517,6 +534,7 @@ export function monta(radice, lez, contesto) {
     const offerti = strumentiOfferti(sc, s, srv.id);
     v.conta.textContent = conteggio(srv);
     v.conta.setAttribute("fill", on ? C("inchiostro") : C("neutro", "testo"));
+    v.conta.style.setProperty("opacity", v.notaSopra ? "0" : "1"); // nascosto mentre la nota del rifiuto sta al suo posto
     v.box.style.setProperty("stroke", on ? C(ruolo(srv.id)) : C("neutro"));
     v.box.style.setProperty("stroke-dasharray", on ? "none" : "6 5");
     v.box.style.setProperty("fill", on ? C("carta") : C("neutro", "chiaro"));
@@ -660,13 +678,18 @@ export function monta(radice, lez, contesto) {
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
   }
+  /** Toglie le note della scena e rimette i conteggi che una nota di rifiuto aveva nascosto. */
+  function togliNote() {
+    V.note.replaceChildren();
+    for (const v of Object.values(V.sv)) { v.notaSopra = false; v.conta.style.setProperty("opacity", "1"); }
+  }
   function disegnaFermo() {
     disegnaTitolo();
     for (const srv of sc.server) { disegnaServer(srv); disegnaSpina(srv, s.collegati[srv.id]); }
     pannelloBanco.classList.toggle("nascosto", s.vista !== "banco");
     pannelloDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     V.gettone.setAttribute("opacity", "0");
-    V.note.replaceChildren();
+    togliNote();
     if (primoPiano) { primoPiano.g.remove(); primoPiano = null; }
     V.cam.style.removeProperty("opacity");
     scriviBreve(null);
@@ -683,7 +706,7 @@ export function monta(radice, lez, contesto) {
   const tuttiServer = () => sc.server.map((x) => V.sv[x.id].g);
   async function viaggio(dest, testoFumetto) {
     const nr = scriviFumetto(testoFumetto);
-    V.note.replaceChildren();
+    togliNote();
     const t = tappeRichiesta(sc, s, dest, nr, kit, nomeFormato);
     const tratti = t.segmenti.map((x) => kit.tracciato([x]));
     const gettone = V.gettone, fondo = V.gettoneFondo, f = V.f;
@@ -717,7 +740,15 @@ export function monta(radice, lez, contesto) {
     R.evidenzia([sv.g], tuttiServer());
     const chip = sv.chip[dest.strumento];
     if (t.verso === "strumento") {
-      ok = await R.rimbalza(gettone, tratti[2], { fino: 1, suUrto: () => { fondo.style.setProperty("fill", C("errore", "testo")); R.scuoti(chip.g); nota({ x: chip.c.x + chip.c.w, y: chip.c.y - 10 }, T.breve_sconosciuto, "errore"); } });
+      // la nota prende il posto del conteggio nell'intestazione del server: non copre il nome ne' i gettoni
+      ok = await R.rimbalza(gettone, tratti[2], { fino: 1, suUrto: () => {
+        fondo.style.setProperty("fill", C("errore", "testo"));
+        R.scuoti(chip.g);
+        const p = riquadroNotaRifiuto(sc, kit, T.breve_sconosciuto, dest.server, nomeFormato);
+        sv.notaSopra = true;
+        sv.conta.style.setProperty("opacity", "0");
+        R.nota(V.note, { x: p.x, y: p.y, testo: T.breve_sconosciuto, ruolo: "errore", max: 200, ancora: "end", grassetto: true, maxRighe: 1 });
+      } });
       if (!ok) return false;
       return (await va(1, { indietro: true, durata: D.viaggio * 0.5 })) && va(0, { indietro: true });
     }

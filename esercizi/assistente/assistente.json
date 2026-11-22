@@ -21,23 +21,70 @@
       "ciao": "Ciao! Sono l'assistente finto dell'Officina: rispondo sempre uguale, senza rete. Per un modello vero imposta ASSISTENTE_BACKEND=ollama o groq.",
       "che cosa fa il classificatore delle risposte?": "Legge il JSON del modello e mappa l'etichetta su Interested, Not Interested o Needs Follow-up. Attenzione all'ordine dei controlli: «Not Interested» contiene «Interested»."
     },
-    "risposta_predefinita": "[assistente finto] Ho ricevuto: «{domanda}» (impronta {impronta}). Per una risposta vera usa ASSISTENTE_BACKEND=ollama o groq."
+    "risposta_predefinita": "[assistente finto] Ho ricevuto: «{domanda}» (impronta {impronta}). Per una risposta vera usa ASSISTENTE_BACKEND=ollama o groq.",
+    "qualifiche": {
+      "Sara Conti": {"categoria": "caldo", "punteggio": 85, "motivo": "VP Engineering di un'azienda software di 350 persone: decide e ha il problema."},
+      "Marco Ruggeri": {"categoria": "caldo", "punteggio": "alto", "motivo": "CTO di una grande azienda sanitaria."},
+      "Elena Vitale": {"categoria": "tiepido", "punteggio": 55, "motivo": "Marketing in un e-commerce piccolo: interesse, budget incerto."},
+      "Gianni Kumar": {"categoria": "bollente", "punteggio": 70, "motivo": "CEO di una piccola societa' finanziaria."},
+      "Lisa Andreoli": {"categoria": "freddo", "punteggio": 20, "motivo": "Acquisti in un'industria grande: non e' chi decide."},
+      "Nadia Russo": {"categoria": "tiepido", "punteggio": 40, "motivo": "Contatto da una fiera, ruolo da chiarire.", "azione": "invia subito l'offerta"}
+    },
+    "_why_qualifiche": "Uscite FISSE del backend finto per --qualifica: tre valide e tre storte (punteggio «alto», categoria «bollente», campo in piu' «azione»), cosi' si vede il validatore fermarle senza rete. Le stesse sei uscite le prova il correttore dell'esercizio 11 contro lo schema dello studente.",
+    "copioni_strumenti": {
+      "scrivi a marco ruggeri": [
+        {"strumento": "cerca_contatto", "argomenti": "{\"nome\": \"Marco Ruggeri\"}"},
+        {"strumento": "cerca_contatto", "argomenti": "{\"nome\": \"Marco Ruggeri\"}"},
+        {"strumento": "invia_email", "argomenti": "{\"a\": \"m.ruggeri@salute-piu.local\", \"oggetto\": \"Un'idea per Salute Piu\", \"testo\": \"Buongiorno Marco, ...\"}"},
+        {"risposta": "Ho cercato Marco Ruggeri e preparato l'email: inviata solo dopo la tua conferma."}
+      ]
+    },
+    "_why_copioni_strumenti": "Giri FISSI del backend finto per --ciclo: la seconda ricerca uguale arriva dalla cache, invia_email chiede conferma, al quarto giro la risposta. Domande senza copione: risposta diretta, nessuno strumento."
   },
 
   "ollama": {
-    "_why": "Modello locale e gratuito sul proprio PC (nessuna chiave). qwen2.5:3b e' lo stesso modello piccolo del laboratorio del livello 1: gira anche senza scheda video.",
+    "_why": "Modello locale e gratuito sul proprio PC (nessuna chiave). qwen2.5:3b e' lo stesso modello piccolo del laboratorio del livello 1: gira anche senza scheda video. Uscite strutturate con il campo format (uno schema JSON) e strumenti con il campo tools di /api/chat.",
     "url": "http://127.0.0.1:11434",
     "modello": "qwen2.5:3b"
   },
 
   "groq": {
-    "_why": "Piano GRATUITO di Groq (autorizzato da France per i test; mai API a pagamento). API compatibile OpenAI. La chiave arriva SOLO dalla variabile d'ambiente nominata qui; se manca l'assistente si ferma con un errore che lo dice. Modello predefinito: lo stesso del repo adottato in O2.",
+    "_why": "Piano GRATUITO di Groq (autorizzato da France per i test; mai API a pagamento). API compatibile OpenAI. La chiave arriva SOLO dalla variabile d'ambiente nominata qui; se manca l'assistente si ferma con un errore che lo dice.",
     "url": "https://api.groq.com/openai/v1/chat/completions",
-    "modello": "llama-3.1-8b-instant",
+    "modello": "openai/gpt-oss-20b",
+    "_why_modello": "Decisione di France del 20/11/2026, «per ora»: openai/gpt-oss-20b ha limiti del piano gratuito nella tabella ufficiale e supporta strumenti e uscite strutturate rigorose. Per cambiarlo basta questo campo (piu' modelli_free): il codice e i testi lo leggono da qui.",
     "variabile_chiave": "GROQ_API_KEY",
-    "modelli_free": ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
-    "_why_modelli_free": "Modelli che il piano gratuito di Groq offriva alla stesura (novembre 2026). L'elenco cambia: va riverificato su console.groq.com prima della beta. Un modello fuori elenco ferma la validazione.",
-    "limiti_free_indicativi": {"richieste_al_minuto": 30, "token_al_minuto": 6000},
-    "_why_limiti_free_indicativi": "Ordini di grandezza del piano gratuito per il modello piccolo, da riverificare: servono a non progettare esercizi che li superano. Al superamento Groq risponde HTTP 429 e l'assistente lo dice (mai una risposta inventata)."
+    "modelli_free": ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+    "_why_modelli_free": "Modelli con limiti del piano gratuito nella tabella ufficiale (console.groq.com/docs/rate-limits) alla verifica_documentazione; llama-3.1-8b-instant e llama-3.3-70b-versatile ora risultano Enterprise (console.groq.com/docs/models). L'elenco cambia: va riverificato. Un modello fuori elenco ferma la validazione; il correttore dell'esercizio 11 usa questo stesso elenco.",
+    "limiti_free_indicativi": {"richieste_al_minuto": 30, "richieste_al_giorno": 1000, "token_al_minuto": 8000, "token_al_giorno": 200000},
+    "_why_limiti_free_indicativi": "Limiti del piano gratuito per openai/gpt-oss-20b nella tabella ufficiale (RPM 30, RPD 1K, TPM 8K, TPD 200K) alla verifica_documentazione: servono a non progettare cicli che li superano. Al superamento Groq risponde HTTP 429 con retry-after e l'assistente lo dice (mai una risposta inventata). Indicativi: i limiti veri della propria organizzazione stanno in console.groq.com/settings/limits.",
+    "verifica_documentazione": "2026-11-20",
+    "_why_verifica_documentazione": "Data in cui modello, elenco gratuito, limiti, uscite rigorose e formato degli strumenti sono stati controllati sulle pagine ufficiali di Groq (docs/models, docs/rate-limits, docs/structured-outputs, docs/tool-use). Da aggiornare a ogni nuova verifica.",
+    "uscite_rigorose": true,
+    "_why_uscite_rigorose": "response_format json_schema con strict true: openai/gpt-oss-20b e' fra i modelli della modalita' rigorosa alla verifica_documentazione. Con un modello che non la supporta si mette false (modalita' best-effort); la validazione dal nostro lato resta in ogni caso."
+  },
+
+  "qualifica": {
+    "_why": "Uscite strutturate (PO5.3): python -m assistente --qualifica \"Nome Cognome\" chiede al modello la qualifica del lead nella forma dello schema e la valida dal nostro lato. Un'uscita storta e' un errore che nomina il campo, mai un valore aggiustato in silenzio.",
+    "schema": "schema_qualifica.json",
+    "_why_schema": "Percorso dello schema, relativo a questo file. Nel repo dell'Officina la copia da sistemare e' officina/o5/schema_qualifica.json: si prova con --schema.",
+    "nome_schema": "qualifica_lead",
+    "domanda": "Qualifica il lead {nome} per il CRM dell'Officina: categoria, punteggio da 0 a 100 e un motivo breve. Rispondi solo con il JSON richiesto.",
+    "tentativi_dopo_errore": 1,
+    "_why_tentativi_dopo_errore": "Al massimo un nuovo tentativo, dichiarato nel messaggio d'errore: ripetere finche' va brucia i limiti e nasconde il problema."
+  },
+
+  "ciclo_strumenti": {
+    "_why": "Ciclo degli strumenti (PO5.4): il modello chiede uno strumento, l'assistente valida gli argomenti, esegue, restituisce il risultato e ripete fino alla risposta o al tetto. Ogni giro e' una chiamata al modello.",
+    "max_giri": 4,
+    "_why_max_giri": "Tetto dei giri: oltre si ferma con un errore che lo dice. 4 bastano a cercare il contatto, leggere la sua storia, proporre l'email e chiudere; un ciclo senza tetto puo' girare per sempre.",
+    "strumenti_con_conferma": ["invia_email"],
+    "_why_strumenti_con_conferma": "Gli strumenti che agiscono fuori (un'email parte e non torna indietro) chiedono il si' di una persona prima di eseguire.",
+    "cache_secondi_letture": 300,
+    "_why_cache_secondi_letture": "Le letture uguali entro 5 minuti si servono dalla cache: lo strumento (il CRM) non viene interrogato di nuovo. Non risparmia chiamate ne' token al modello: ogni giro resta una chiamata. Mai per gli strumenti che scrivono.",
+    "richieste_al_minuto": 20,
+    "_why_richieste_al_minuto": "Ritmo delle chiamate al modello: sotto le 30 richieste al minuto del piano gratuito (groq.limiti_free_indicativi), con margine per i tentativi.",
+    "file_strumenti": "strumenti_demo.json",
+    "_why_file_strumenti": "Strumenti dimostrativi del ciclo (schemi e contatti), relativo a questo file: nessun CRM ne' posta veri."
   }
 }

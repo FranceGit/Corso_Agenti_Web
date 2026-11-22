@@ -1,129 +1,94 @@
-// Prove della lezione PO3.1 "Il CRM in pianta" (logica pura, entrambe le lingue).
-import { valutaIpotesi, percorso, verifica, posizioniStanze, posizioniModuli, aCapo, riempi, DIMENSIONI } from "../../webapp/animazioni/pianta_crm.js";
+// Prove della lezione PO3.1 "Il CRM in pianta" (logica pura e geometria, entrambe le lingue).
+import { valutaIpotesi, percorso, verifica, plurale, riquadroStanza, cammino, riquadroModulo, riquadroCarta, riquadroCassetto, etichetteScena, riquadroEtichetta, GEO } from "../../webapp/animazioni/pianta_crm.js";
 
-export default function ({ prova, risolvi, leggi, lingua, assert }) {
+export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  assert.ok(kit && typeof kit.larghezzaStimata === "function", "pianta_crm: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("pianta_crm.json"), lingua);
   const sc = L.scenario;
-  const ids = (xs) => xs.map((x) => x.id);
-  const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
-  const testi = [];
-  const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (k !== "stato_animazione") raccogli(v); };
-  raccogli(L);
+  const T = sc.testi;
 
-  prova(`[${lingua}] pianta_crm: segmenti validi, stesse chiavi di stato, riassunto in 3 frasi senza prova`, () => {
+  prova(`[${lingua}] pianta_crm: passi validi, stesse chiavi, riassunto in 3 frasi, prove con le finestre per numero e senza esito, esercizio 9`, () => {
     const chiavi = Object.keys(L.segmenti[0].stato_animazione).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
-      const st = seg.stato_animazione;
-      if (st.domanda) assert.ok(sc.domande.some((d) => d.id === st.domanda), seg.id);
-      if (st.ipotesi) assert.ok(sc.stanze.some((x) => x.id === st.ipotesi), seg.id);
-      assert.ok(sc.moduli.some((m) => m.id === st.modulo_aperto), seg.id);
-      assert.deepEqual(seg.concetti, ["CO08"]);
-      if (seg.id !== "riassunto") assert.ok(seg.prova && seg.prova.length > 10, `${seg.id}: manca «Prova tu»`);
+      if (seg.id === "riassunto") continue;
+      assert.match(seg.prova, lingua === "it" ? /finestra \d|Scegli/ : /window \d|Choose/, seg.id);
+      assert.ok(!/a destra|on the right/.test(seg.prova), `${seg.id}: «a destra» non e' una finestra`);
+      for (const k of ["breve_giusta", "breve_vicina", "breve_lontana"]) assert.ok(!seg.prova.toLowerCase().includes(` ${T[k].toLowerCase()} `), `${seg.id}: la prova anticipa l'esito`);
     }
-    const ultimo = L.segmenti.at(-1);
-    assert.equal(ultimo.id, "riassunto");
-    assert.equal(ultimo.narrazione.length, 3);
-    assert.ok(!ultimo.prova);
-    assert.ok(L.segmenti.length - 1 >= 4 && L.segmenti.length - 1 <= 6);
+    assert.equal(L.segmenti.at(-1).narrazione.length, 3);
+    assert.ok((JSON.stringify(L.segmenti) + sc.etichette.esercizio).includes(lingua === "it" ? "esercizio 9" : "exercise 9"));
   });
 
-  prova(`[${lingua}] pianta_crm: nessuna stringa vuota, nessun segnaposto o undefined nei testi`, () => {
-    for (const x of testi) {
-      assert.ok(x.trim().length > 0, "stringa vuota");
-      assert.ok(!/undefined|NaN/.test(x), x);
-    }
-    for (const x of [...L.segmenti.flatMap((s) => [...s.narrazione, s.prova || ""]), ...Object.values(sc.etichette)]) assert.ok(!/\{\w+\}/.test(x), `segnaposto nel testo: ${x}`);
-  });
-
-  prova(`[${lingua}] pianta_crm: i numeri del testo coincidono con i dati dello scenario`, () => {
-    assert.ok(narr("pianta").includes("980"));
-    assert.ok(narr("moduli").includes("12"));
-    const dashboard = sc.moduli.find((m) => m.id === "dashboard");
-    assert.equal(dashboard.entita.length, 0, "Dashboard non possiede entita'");
-    assert.equal(dashboard.legge.length, 5);
-    assert.ok(/cinque|five/.test(narr("moduli")));
-    assert.ok(narr("decisioni").includes("39"));
-    assert.ok(sc.stanze.find((x) => x.id === "adr").contiene.includes("39"));
-    assert.ok(sc.stanze.find((x) => x.id === "schemi").contiene.includes("182"));
-    assert.ok(sc.stanze.find((x) => x.id === "bp_contesto").contiene.includes("12"));
-    assert.equal(sc.frasi.length, 8);
-    assert.ok(/Otto|Eight/.test(narr("classifica")));
-    for (const m of sc.moduli) for (const id of m.legge) assert.ok(sc.moduli.some((x) => x.id === id), `${m.id} legge da ${id}`);
-  });
-
-  prova(`[${lingua}] pianta_crm: ogni domanda ha una risposta, vicine distinte e un percorso che finisce sulla risposta`, () => {
-    const stanze = new Set(ids(sc.stanze));
-    for (const d of sc.domande) {
-      assert.ok(stanze.has(d.risposta), d.id);
-      assert.ok(!d.vicine.includes(d.risposta), d.id);
-      for (const v of d.vicine) assert.ok(stanze.has(v), `${d.id}: ${v}`);
-      const tp = percorso(sc, d.id);
-      assert.ok(tp.length >= 2, `${d.id}: percorso troppo corto`);
-      assert.equal(tp.at(-1).stanza, d.risposta, d.id);
-      for (const x of tp) assert.ok(stanze.has(x.stanza) && x.nota, d.id);
-    }
-    assert.deepEqual(percorso(sc, ""), []);
-  });
-
-  prova(`[${lingua}] pianta_crm: la stanza cliccata cambia l'esito (giusta, vicina, lontana, libera)`, () => {
-    assert.equal(valutaIpotesi(sc, "broker", "sicurezza"), "giusta");
-    assert.equal(valutaIpotesi(sc, "broker", "adr"), "vicina");
-    assert.equal(valutaIpotesi(sc, "broker", "bp_autorizzazione"), "vicina");
-    assert.equal(valutaIpotesi(sc, "broker", "codice"), "lontana");
-    assert.equal(valutaIpotesi(sc, "authentik", "bp_piattaforma"), "vicina");
-    assert.equal(valutaIpotesi(sc, "authentik", "adr"), "giusta");
-    assert.equal(valutaIpotesi(sc, "", "adr"), "libera");
-    assert.equal(valutaIpotesi(sc, "broker", ""), null);
-    assert.throws(() => valutaIpotesi(sc, "inventata", "adr"));
-    // ogni esito possibile ha il suo testo (mancava «ipotesi_libera»: clic su una stanza senza domanda = errore JS)
-    for (const g of ["giusta", "vicina", "lontana", "libera"]) assert.ok(sc.testi[`ipotesi_${g}`] && sc.testi[`ipotesi_${g}`].includes("{stanza}"), `testo ipotesi_${g}`);
-    // il percorso della regola sul broker scende di livello: principio, meccanismo, regola puntuale
-    assert.deepEqual(percorso(sc, "broker").map((x) => x.stanza), ["bp_autorizzazione", "adr", "sicurezza"]);
-    for (const d of sc.domande) {
-      const esiti = new Set(sc.stanze.map((x) => valutaIpotesi(sc, d.id, x.id)));
-      assert.ok(esiti.has("giusta") && esiti.has("lontana"), d.id);
-    }
-  });
-
-  prova(`[${lingua}] pianta_crm: gioco «Decidi tu» con riscontro spiegato`, () => {
-    const vuoto = verifica(sc, {});
-    assert.ok(vuoto.righe.every((r) => r.esito === "vuoto"));
-    const migliori = Object.fromEntries(sc.frasi.map((f) => [f.id, f.migliore]));
-    assert.equal(verifica(sc, migliori).giuste, sc.frasi.length);
-    const usate = new Set(sc.frasi.map((f) => f.migliore));
-    assert.equal(usate.size, sc.categorie.length, "ogni categoria ha almeno una frase");
-    const misto = verifica(sc, { ...migliori, f2: "blueprint", f4: "decisione" });
-    assert.equal(misto.righe.find((r) => r.id === "f2").esito, "quasi");
-    assert.equal(misto.righe.find((r) => r.id === "f4").esito, "sbagliato");
-    assert.equal(misto.giuste, sc.frasi.length - 2);
-    for (const r of [...vuoto.righe, ...misto.righe]) assert.ok(!/\{\w+\}/.test(r.testo), r.testo);
-    for (const f of sc.frasi) for (const q of f.quasi) assert.ok(q !== f.migliore && sc.categorie.some((c) => c.id === q), f.id);
-  });
-
-  prova(`[${lingua}] pianta_crm: geometria, ogni testo SVG sta nel suo riquadro`, () => {
-    const pos = posizioniStanze(sc);
-    const r = Object.values(pos);
-    for (const p of r) assert.ok(p.x >= 0 && p.y >= 30 && p.x + p.w <= DIMENSIONI.w && p.y + p.h <= 380, JSON.stringify(p));
-    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
-      const a = r[i], b = r[j];
-      assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, "stanze sovrapposte");
-    }
-    const larg = (s, px, mono) => s.length * px * (mono ? 0.6 : 0.58);
+  prova(`[${lingua}] pianta_crm: ogni clic su una stanza ha un esito con il suo testo (anche senza domanda: il difetto VALUTA-L2 PO3.1-1)`, () => {
     for (const st of sc.stanze) {
-      assert.equal(aCapo(st.nome, sc.a_capo.nome_stanza).length, 1, st.nome);
-      assert.ok(larg(st.nome, 11) < pos[st.id].w - 44, `nome lungo: ${st.nome}`);
-      assert.ok(larg(st.file, 9.5, true) < pos[st.id].w - 44, `file lungo: ${st.file}`);
+      const libera = valutaIpotesi(sc, "", st.id);
+      assert.equal(libera.esito, "libera");
+      assert.ok(libera.testo.includes(st.nome));
+      for (const d of sc.domande) { const v = valutaIpotesi(sc, d.id, st.id); assert.ok(v.testo && !/\{\w+\}/.test(v.testo), `${d.id}/${st.id}`); }
     }
-    const pm = posizioniModuli(sc);
-    for (const m of sc.moduli) {
-      assert.ok(aCapo(m.nome, sc.a_capo.nome_modulo).length <= 2);
-      assert.ok(aCapo(m.entita.join(", "), sc.a_capo.entita).length <= 5);
-      assert.ok(pm[m.id].x + pm[m.id].w <= 706 && pm[m.id].y + pm[m.id].h <= 412);
-      for (const riga of aCapo(m.entita.join(", "), sc.a_capo.entita)) assert.ok(larg(riga, 10) <= pm[m.id].w - 16, riga);
+    for (const d of sc.domande) {
+      assert.equal(valutaIpotesi(sc, d.id, d.risposta).esito, "giusta");
+      for (const v of d.vicine) assert.equal(valutaIpotesi(sc, d.id, v).esito, "vicina");
+      const t = percorso(sc, d.id);
+      assert.equal(t.at(-1).stanza, d.risposta, `${d.id}: il percorso finisce nella stanza della risposta`);
+      for (const x of t) assert.ok(kit.aCapoPx(x.breve, 14, GEO.banda.w - 44, { grassetto: true }).length <= 2, `tappa troppo lunga per la banda: ${x.breve}`);
     }
-    for (const f of sc.frasi) assert.ok(aCapo(f.testo, sc.a_capo.frase).length <= 2, `frase ${f.id} troppo lunga`);
-    for (const d of sc.domande) assert.ok(aCapo(d.testo, 110).length <= 3);
-    assert.ok(larg(riempi(sc.testi.tappa, { n: 1, stanza: "x", nota: "y" }), 10) > 0);
+    const broker = percorso(sc, "broker").map((x) => x.stanza);
+    assert.deepEqual(broker, ["bp_autorizzazione", "adr", "sicurezza"], "principio, meccanismo, regola puntuale");
+  });
+
+  prova(`[${lingua}] pianta_crm: «Decidi tu» senza sequenze indovinabili e con i plurali giusti`, () => {
+    const risposte = sc.frasi.map((f) => f.migliore);
+    const cat = sc.categorie.map((c) => c.id);
+    for (const c of cat) assert.ok(risposte.filter((r) => r === c).length >= 1, `nessuna frase per ${c}`);
+    for (const c of cat) assert.ok(verifica(sc, Object.fromEntries(sc.frasi.map((f) => [f.id, c]))).giuste <= 2, `sempre «${c}» fa troppi punti`);
+    // ogni ciclo delle quattro categorie (24 ordini) ripetuto non supera meta' delle frasi
+    const perm = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+    for (const p of perm(cat)) assert.ok(verifica(sc, Object.fromEntries(sc.frasi.map((f, i) => [f.id, p[i % 4]]))).giuste <= sc.frasi.length / 2, `ciclo ${p.join(",")}`);
+    for (let i = 1; i < risposte.length; i++) assert.ok(!(risposte[i] === risposte[i - 1]), "due risposte uguali di fila");
+    const tutte = verifica(sc, Object.fromEntries(sc.frasi.map((f) => [f.id, f.migliore])));
+    assert.equal(tutte.sintesi, T.ver_tutto_giusto);
+    const una = verifica(sc, { [sc.frasi[0].id]: sc.frasi[0].migliore });
+    assert.equal(una.giuste, 1);
+    assert.equal(una.sintesi, kit.riempi(T.ver_punteggio_1, { totali: sc.frasi.length }));
+    assert.equal(plurale(T, "scelte_fatte", 1, { tot: 8 }), kit.riempi(T.scelte_fatte_1, { tot: 8 }));
+  });
+
+  prova(`[${lingua}] pianta_crm: geometria (stanze, corridoi, moduli, cassetti) dentro la scena e senza sovrapposizioni`, () => {
+    const VB = GEO.vb;
+    const dentro = (r, c, nome) => assert.ok(r.x >= c.x - 0.5 && r.y >= c.y - 0.5 && r.x + r.w <= c.x + c.w + 0.5 && r.y + r.h <= c.y + c.h + 0.5, nome);
+    const ed = GEO.edificio;
+    const rs = sc.stanze.map((st) => ({ id: st.id, r: riquadroStanza(sc, st.id) }));
+    for (const { id, r } of rs) dentro(r, ed, id);
+    const sov = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) assert.ok(!sov(rs[i].r, rs[j].r), `${rs[i].id} e ${rs[j].id}`);
+    for (const st of sc.stanze) for (const da of ["ingresso", ...sc.stanze.map((x) => x.id)]) {
+      const tr = kit.tracciato(cammino(sc, da, st.id));
+      for (let k = 0; k <= 24; k++) { const p = tr.punto(k / 24); assert.ok(p.x >= ed.x && p.x <= ed.x + ed.w && p.y >= ed.y && p.y <= ed.y + ed.h + 1, `cammino ${da}→${st.id} fuori dall'edificio`); }
+    }
+    const rm = sc.moduli.map((m) => ({ id: m.id, r: riquadroModulo(sc, m.id) }));
+    for (const { id, r } of rm) dentro(r, { x: 0, y: 30, w: VB.w, h: GEO.banda.y - 30 }, id);
+    for (let i = 0; i < rm.length; i++) for (let j = i + 1; j < rm.length; j++) assert.ok(!sov(rm[i].r, rm[j].r), `${rm[i].id} e ${rm[j].id}`);
+    for (let i = 0; i < 8; i++) for (let k = 0; k < 4; k++) assert.ok(!sov(riquadroCarta(i), riquadroCassetto(k)), "carta sopra un cassetto");
+  });
+
+  prova(`[${lingua}] pianta_crm: etichette nei loro riquadri, nel viewBox, >= 14 unita', nessuna sovrapposizione`, () => {
+    const VB = GEO.vb;
+    for (const vista of ["pianta", "moduli", "classifica"]) {
+      const box = etichetteScena(sc, kit, vista).map((e) => ({ e, r: riquadroEtichetta(e, kit) }));
+      for (const { e, r } of box) {
+        assert.ok(e.px >= kit.TIPO.min_viewbox, e.id);
+        assert.ok(r.x0 >= 0 && r.x1 <= VB.w && r.y0 >= 0 && r.y1 <= VB.h, `${vista}/${e.id}: fuori scena`);
+        if (e.riquadro) assert.ok(r.x0 >= e.riquadro.x0 - 0.5 && r.x1 <= e.riquadro.x1 + 0.5 && r.y0 >= e.riquadro.y0 - 2 && r.y1 <= e.riquadro.y1 + 2, `${vista}/${e.id}: «${e.testo}» esce dal riquadro (${Math.round(r.x1)} > ${e.riquadro.x1})`);
+      }
+      for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) {
+        const A = box[i], B = box[j];
+        if (A.e.alternativa && A.e.alternativa === B.e.alternativa) continue;
+        const a = A.r, b = B.r;
+        assert.ok(!(a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1), `${vista}: «${A.e.testo}» e «${B.e.testo}» si sovrappongono`);
+      }
+    }
+    for (const [w, hz] of [[611, 384], [804, 600], [788, 780]]) assert.ok(kit.pxReali(kit.TIPO.min_viewbox, { w, h: hz }, VB) >= kit.TIPO.min_px_reali - 0.05, `zona ${w}x${hz}`);
   });
 }

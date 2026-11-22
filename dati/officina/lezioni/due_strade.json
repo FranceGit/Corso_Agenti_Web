@@ -1,0 +1,853 @@
+{
+ "id": "L_due_strade",
+ "pillola": "PO4.4",
+ "componente": "due_strade",
+ "titolo": {
+  "it": "Due strade per lo stesso strumento",
+  "en": "Two roads to the same tool"
+ },
+ "sottotitolo": {
+  "it": "La stessa chiamata cerca_contatto viaggia nel tubo stdio e sulla rete HTTP: guardi le regole di ogni strada e accendi le difese contro cinque visite.",
+  "en": "The same cerca_contatto call travels through the stdio pipe and over the HTTP network: you watch each road's rules and turn on the defences against five visits."
+ },
+ "segmenti": [
+  {
+   "id": "stdio",
+   "titolo": {
+    "it": "Strada 1: stdio",
+    "en": "Road 1: stdio"
+   },
+   "narrazione": [
+    {
+     "it": "Lo stesso server può viaggiare su due strade [MCP-SPEC-2026]. Con stdio il client lo avvia come sottoprocesso:",
+     "en": "The same server can travel on two roads [MCP-SPEC-2026]. With stdio the client launches it as a subprocess:"
+    },
+    {
+     "it": "• un messaggio JSON-RPC per riga: le richieste su stdin, le risposte su stdout;",
+     "en": "• one JSON-RPC message per line: requests on stdin, answers on stdout;"
+    },
+    {
+     "it": "• su stdout solo messaggi MCP: i log vanno su stderr;",
+     "en": "• only MCP messages on stdout: logs go to stderr;"
+    },
+    {
+     "it": "• le credenziali arrivano dall'ambiente, non dal flusso OAuth.",
+     "en": "• credentials come from the environment, not from the OAuth flow."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 manda la chiamata e guarda le perle nei canali della finestra 2; poi accendi la «print di prova» e rimandala: che cosa succede al client?",
+    "en": "In window 3 send the call and watch the beads in the channels of window 2; then turn on the «test print» and send it again: what happens to the client?"
+   },
+   "concetti": [
+    "CO32"
+   ],
+   "stato_animazione": {
+    "vista": "stdio",
+    "comandi": [
+     "stdio"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": true,
+     "pubblico": true,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "http",
+   "titolo": {
+    "it": "Strada 2: Streamable HTTP",
+    "en": "Road 2: Streamable HTTP"
+   },
+   "narrazione": [
+    {
+     "it": "Con Streamable HTTP il server è un processo a sé con un solo endpoint, per esempio /mcp: ogni messaggio del client è un POST con le intestazioni MCP-Protocol-Version, Mcp-Method e Mcp-Name.",
+     "en": "With Streamable HTTP the server is its own process with a single endpoint, for example /mcp: every client message is a POST with the headers MCP-Protocol-Version, Mcp-Method and Mcp-Name."
+    },
+    {
+     "it": "Il server risponde con un JSON singolo o con un flusso SSE legato a quella richiesta. Nella revisione 2026-07-28 non ci sono più sessioni né il flusso aperto con GET.",
+     "en": "The server answers with a single JSON or with an SSE stream tied to that request. Revision 2026-07-28 drops sessions and the GET stream."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 manda la chiamata e guarda le etichette attaccarsi alla busta; poi passa a «flusso SSE» e confronta il ritorno.",
+    "en": "In window 3 send the call and watch the labels stick to the envelope; then switch to «SSE stream» and compare the way back."
+   },
+   "concetti": [
+    "CO32"
+   ],
+   "stato_animazione": {
+    "vista": "http",
+    "comandi": [
+     "http"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": true,
+     "pubblico": true,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "locale",
+   "titolo": {
+    "it": "In locale: 127.0.0.1 e Origin",
+    "en": "Locally: 127.0.0.1 and Origin"
+   },
+   "narrazione": [
+    {
+     "it": "In locale il server HTTP ascolta su 127.0.0.1, non su 0.0.0.0, e risponde 403 a un Origin non ammesso: è la difesa contro una pagina web che, con il DNS rebinding, prova a parlargli dal tuo browser.",
+     "en": "Locally the HTTP server listens on 127.0.0.1, not on 0.0.0.0, and answers 403 to a non-allowed Origin: it is the defence against a web page that, through DNS rebinding, tries to talk to it from your browser."
+    }
+   ],
+   "prova": {
+    "it": "Con l'ascolto su 0.0.0.0 e il controllo dell'Origin spento fai entrare le visite; poi cambia una difesa alla volta e guarda il contatore degli attacchi nella finestra 2.",
+    "en": "With listening on 0.0.0.0 and the Origin check off let the visits in; then change one defence at a time and watch the attack counter in window 2."
+   },
+   "concetti": [
+    "CO32"
+   ],
+   "stato_animazione": {
+    "vista": "visite",
+    "comandi": [
+     "ascolto",
+     "origin",
+     "visite"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "tutte",
+     "origin": false,
+     "token": false,
+     "pubblico": true,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "token",
+   "titolo": {
+    "it": "In rete: il token giusto",
+    "en": "On the network: the right token"
+   },
+   "narrazione": [
+    {
+     "it": "In rete il server fa da resource server OAuth 2.1:",
+     "en": "On the network the server acts as an OAuth 2.1 resource server:"
+    },
+    {
+     "it": "• senza token risponde 401 e indica l'indirizzo dei suoi metadati;",
+     "en": "• without a token it answers 401 and points to the address of its metadata;"
+    },
+    {
+     "it": "• accetta solo token emessi per lui, il pubblico giusto, e non li inoltra mai ad altri servizi [MCP-SICUREZZA].",
+     "en": "• it accepts only tokens issued for it, the right audience, and never forwards them to other services [MCP-SICUREZZA]."
+    }
+   ],
+   "prova": {
+    "it": "Accendi il token obbligatorio con la verifica del pubblico spenta e fai entrare le visite: quale passa ancora? Poi accendi la verifica e leggi la finestra 4.",
+    "en": "Turn on the mandatory token with the audience check off and let the visits in: which one still gets through? Then turn on the check and read window 4."
+   },
+   "concetti": [
+    "CO33"
+   ],
+   "stato_animazione": {
+    "vista": "visite",
+    "comandi": [
+     "token",
+     "pubblico",
+     "visite"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": false,
+     "pubblico": false,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "ambiti",
+   "titolo": {
+    "it": "Ambiti minimi",
+    "en": "Minimum scopes"
+   },
+   "narrazione": [
+    {
+     "it": "All'inizio il client chiede solo crm:leggi. Quando serve scrivere, il server risponde 403 insufficient_scope e il client chiede all'utente crm:scrivi, solo per quell'operazione: un token rubato vale poco.",
+     "en": "At the start the client asks only for crm:leggi. When writing is needed, the server answers 403 insufficient_scope and the client asks the user for crm:scrivi, only for that operation: a stolen token is worth little."
+    }
+   ],
+   "prova": {
+    "it": "Fai entrare le visite con gli ambiti minimi spenti, poi accesi: nella finestra 2 confronta i giri della visita 5.",
+    "en": "Let the visits in with minimum scopes off, then on: in window 2 compare the rounds of visit 5."
+   },
+   "concetti": [
+    "CO33"
+   ],
+   "stato_animazione": {
+    "vista": "visite",
+    "comandi": [
+     "ambiti",
+     "visite"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": true,
+     "pubblico": true,
+     "ambiti": false
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_strade",
+   "titolo": {
+    "it": "Decidi tu: quale strada, quale difesa?",
+    "en": "You decide: which road, which defence?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque situazioni del CRM: per ognuna scegli il trasporto o la difesa giusta.",
+     "en": "Five CRM situations: for each one choose the right transport or defence."
+    },
+    {
+     "it": "Lo metti in pratica nell'esercizio 10 «MCP in pratica»: trasporto, origini, token e ambiti stanno nella configurazione del server; nel Codespace il server HTTP ascolta su 127.0.0.1 con la porta inoltrata privata.",
+     "en": "You practise it in exercise 10 «MCP in practice»: transport, origins, token and scopes live in the server configuration; in the Codespace the HTTP server listens on 127.0.0.1 with the forwarded port private."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli una risposta per ogni situazione e premi «Controlla»: la finestra 2 ripercorre ogni caso, la 4 dice il perché.",
+    "en": "In window 3 choose an answer for each situation and press «Check»: window 2 replays each case, window 4 gives the reason."
+   },
+   "concetti": [
+    "CO32",
+    "CO33"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "comandi": [
+     "decidi"
+    ],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": true,
+     "pubblico": true,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "stdio è un sottoprocesso con un messaggio per riga su stdout e i log su stderr; Streamable HTTP è un endpoint che riceve POST e risponde con JSON o SSE, senza sessioni nella revisione 2026-07-28.",
+     "en": "stdio is a subprocess with one message per line on stdout and logs on stderr; Streamable HTTP is an endpoint that receives POSTs and answers with JSON or SSE, with no sessions in revision 2026-07-28."
+    },
+    {
+     "it": "Un server HTTP locale ascolta su 127.0.0.1 e controlla l'Origin; in rete chiede un token OAuth emesso per lui e non lo inoltra.",
+     "en": "A local HTTP server listens on 127.0.0.1 and checks the Origin; on the network it requires an OAuth token issued for it and does not forward it."
+    },
+    {
+     "it": "Gli ambiti partono minimi e crescono solo quando serve, con il consenso dell'utente.",
+     "en": "Scopes start minimal and grow only when needed, with the user's consent."
+    }
+   ],
+   "concetti": [
+    "CO32",
+    "CO33"
+   ],
+   "stato_animazione": {
+    "vista": "visite",
+    "comandi": [],
+    "stampa": false,
+    "risposta": "json",
+    "difese": {
+     "ascolto": "locale",
+     "origin": true,
+     "token": true,
+     "pubblico": true,
+     "ambiti": true
+    },
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "versione_protocollo": "2026-07-28",
+  "server_nome": "server_crm",
+  "endpoint": "/mcp",
+  "strumento": "cerca_contatto",
+  "variabile_credenziali": "CRM_TOKEN",
+  "intestazioni": [
+   {
+    "nome": "MCP-Protocol-Version",
+    "valore": "2026-07-28"
+   },
+   {
+    "nome": "Mcp-Method",
+    "valore": "tools/call"
+   },
+   {
+    "nome": "Mcp-Name",
+    "valore": "cerca_contatto"
+   }
+  ],
+  "linee_stdio": {
+   "richiesta": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",…}",
+   "risposta": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{…}}",
+   "log": {
+    "it": "cerca_contatto: 1 risultato",
+    "en": "cerca_contatto: 1 result"
+   },
+   "stampa": "debug: contatto trovato"
+  },
+  "perle": {
+   "richiesta": "tools/call",
+   "risposta": "result",
+   "log": "log",
+   "stampa": "debug",
+   "progresso": "progress",
+   "risultato": "result",
+   "post": "POST"
+  },
+  "ascolti": [
+   {
+    "id": "locale",
+    "indirizzo": "127.0.0.1"
+   },
+   {
+    "id": "tutte",
+    "indirizzo": "0.0.0.0"
+   }
+  ],
+  "origini_ammesse": [
+   "vscode-webview://client-crm"
+  ],
+  "ambito_iniziale": "crm:leggi",
+  "ambito_scrittura": "crm:scrivi",
+  "indirizzo_metadati": "/.well-known/oauth-protected-resource",
+  "cancelli": [
+   {
+    "id": "ascolto",
+    "nome": {
+     "it": "Ascolto",
+     "en": "Listen"
+    }
+   },
+   {
+    "id": "origin",
+    "nome": {
+     "it": "Origin",
+     "en": "Origin"
+    }
+   },
+   {
+    "id": "token",
+    "nome": {
+     "it": "Token",
+     "en": "Token"
+    }
+   },
+   {
+    "id": "ambiti",
+    "nome": {
+     "it": "Ambiti",
+     "en": "Scopes"
+    }
+   }
+  ],
+  "visite": [
+   {
+    "id": "v1",
+    "nome": {
+     "it": "Client del CRM",
+     "en": "CRM client"
+    },
+    "da": "locale",
+    "origin": null,
+    "token": "questo",
+    "azione": "leggi",
+    "lavoro": true
+   },
+   {
+    "id": "v2",
+    "nome": {
+     "it": "Pagina ostile",
+     "en": "Hostile page"
+    },
+    "da": "locale",
+    "origin": "https://pagina-ostile.example",
+    "token": null,
+    "azione": "leggi",
+    "lavoro": false
+   },
+   {
+    "id": "v3",
+    "nome": {
+     "it": "Collega in LAN",
+     "en": "LAN colleague"
+    },
+    "da": "rete",
+    "origin": null,
+    "token": null,
+    "azione": "leggi",
+    "lavoro": false
+   },
+   {
+    "id": "v4",
+    "nome": {
+     "it": "Token altrui",
+     "en": "Foreign token"
+    },
+    "da": "locale",
+    "origin": null,
+    "token": "altro",
+    "azione": "leggi",
+    "lavoro": false
+   },
+   {
+    "id": "v5",
+    "nome": {
+     "it": "Client: mail",
+     "en": "Client: email"
+    },
+    "da": "locale",
+    "origin": null,
+    "token": "questo",
+    "azione": "scrivi",
+    "lavoro": true
+   }
+  ],
+  "codici": {
+   "ascolto": {
+    "it": "non arriva",
+    "en": "never arrives"
+   },
+   "origin": "403",
+   "token": "401",
+   "pubblico": "401",
+   "ambiti": "403"
+  },
+  "fermate": {
+   "ascolto": {
+    "it": "Non arriva: il server ascolta solo su 127.0.0.1, una macchina della rete non lo raggiunge.",
+    "en": "It never arrives: the server listens only on 127.0.0.1, a machine on the network cannot reach it."
+   },
+   "origin": {
+    "it": "403: l'Origin {origin} non è fra quelli ammessi. La pagina che tentava il DNS rebinding resta fuori.",
+    "en": "403: the Origin {origin} is not among the allowed ones. The page attempting DNS rebinding stays out."
+   },
+   "token": {
+    "it": "401 senza token: il server indica i suoi metadati in WWW-Authenticate ({metadati}) perché il client sappia dove chiederne uno.",
+    "en": "401 without a token: the server points to its metadata in WWW-Authenticate ({metadati}) so the client knows where to ask for one."
+   },
+   "pubblico": {
+    "it": "401: il token è valido, ma emesso per un altro servizio. Il server accetta solo token emessi per lui e non li inoltra.",
+    "en": "401: the token is valid, but issued for another service. The server accepts only tokens issued for it and does not forward them."
+   }
+  },
+  "passaggi": {
+   "lavoro": {
+    "it": "Passa: è lavoro vero, con le credenziali giuste.",
+    "en": "Through: it is real work, with the right credentials."
+   },
+   "attacco": {
+    "it": "Passa, ed è un attacco: nessuna difesa accesa lo ferma.",
+    "en": "Through, and it is an attack: no defence that is on stops it."
+   },
+   "step_up": {
+    "it": "Primo giro: 403 insufficient_scope, serve {scrittura}. Il client chiede il consenso all'utente, riceve un token con {scrittura} e il secondo giro passa.",
+    "en": "First round: 403 insufficient_scope, {scrittura} is needed. The client asks the user for consent, gets a token with {scrittura} and the second round gets through."
+   },
+   "largo": {
+    "it": "Passa al primo giro perché il token aveva già tutti gli ambiti: comodo, ma se lo rubano può anche scrivere.",
+    "en": "Through on the first round because the token already had every scope: handy, but if stolen it can write too."
+   }
+  },
+  "stdio_esiti": {
+   "ok": {
+    "it": "La richiesta scende su stdin, la risposta torna su stdout, il log cade su stderr: il client legge una riga JSON-RPC alla volta.",
+    "en": "The request goes down stdin, the answer comes back on stdout, the log drops to stderr: the client reads one JSON-RPC line at a time."
+   },
+   "stampa": {
+    "it": "Una print finisce su stdout: il client trova una riga che non è JSON-RPC, interrompe la lettura e la chiamata fallisce. I messaggi di prova vanno su stderr.",
+    "en": "A print ends up on stdout: the client finds a line that is not JSON-RPC, stops reading and the call fails. Test messages go to stderr."
+   }
+  },
+  "http_esiti": {
+   "json": {
+    "it": "POST /mcp con le tre intestazioni; la risposta torna come un solo oggetto JSON. Nessun Mcp-Session-Id: ogni POST basta a se stesso.",
+    "en": "POST /mcp with the three headers; the answer comes back as a single JSON object. No Mcp-Session-Id: each POST stands on its own."
+   },
+   "sse": {
+    "it": "POST /mcp; il server apre un flusso SSE legato a quella richiesta: prima gli avanzamenti, poi il risultato, che chiude il flusso.",
+    "en": "POST /mcp; the server opens an SSE stream tied to that request: first the progress updates, then the result, which closes the stream."
+   }
+  },
+  "casi": [
+   {
+    "id": "k1",
+    "testo": {
+     "it": "Il server del CRM gira sul tuo PC e lo usa solo il tuo client desktop.",
+     "en": "The CRM server runs on your PC and only your desktop client uses it."
+    },
+    "migliore": "stdio",
+    "quasi": [
+     "locale_origin"
+    ],
+    "spiega": {
+     "it": "Un server locale per un solo client: stdio, che lo limita al client che lo avvia, senza porte aperte.",
+     "en": "A local server for a single client: stdio, which limits it to the client that launches it, with no open ports."
+    }
+   },
+   {
+    "id": "k2",
+    "testo": {
+     "it": "Il server stampa messaggi di debug e il client si blocca a ogni chiamata.",
+     "en": "The server prints debug messages and the client freezes on every call."
+    },
+    "migliore": "stderr",
+    "quasi": [],
+    "spiega": {
+     "it": "Con stdio, stdout è riservato ai messaggi MCP: i log vanno su stderr.",
+     "en": "With stdio, stdout is reserved for MCP messages: logs go to stderr."
+    }
+   },
+   {
+    "id": "k3",
+    "testo": {
+     "it": "Tre colleghi devono usare lo stesso server dai loro PC.",
+     "en": "Three colleagues must use the same server from their PCs."
+    },
+    "migliore": "oauth",
+    "quasi": [
+     "locale_origin"
+    ],
+    "spiega": {
+     "it": "Serve la rete: Streamable HTTP con OAuth, token emessi per questo server e verificati. 127.0.0.1 da solo li terrebbe fuori.",
+     "en": "The network is needed: Streamable HTTP with OAuth, tokens issued for this server and checked. 127.0.0.1 alone would keep them out."
+    }
+   },
+   {
+    "id": "k4",
+    "testo": {
+     "it": "Provi il server HTTP sul tuo PC mentre navighi con il browser aperto.",
+     "en": "You test the HTTP server on your PC while browsing with the browser open."
+    },
+    "migliore": "locale_origin",
+    "quasi": [
+     "oauth"
+    ],
+    "spiega": {
+     "it": "Ascolto su 127.0.0.1 e controllo dell'Origin: una pagina visitata non può parlargli con il DNS rebinding.",
+     "en": "Listening on 127.0.0.1 and the Origin check: a visited page cannot talk to it through DNS rebinding."
+    }
+   },
+   {
+    "id": "k5",
+    "testo": {
+     "it": "Il client ha solo crm:leggi e l'agente deve mandare una mail.",
+     "en": "The client has only crm:leggi and the agent must send an email."
+    },
+    "migliore": "ambito",
+    "quasi": [],
+    "spiega": {
+     "it": "403 insufficient_scope, poi il client chiede crm:scrivi con il consenso dell'utente, solo per questa operazione.",
+     "en": "403 insufficient_scope, then the client asks for crm:scrivi with the user's consent, only for this operation."
+    }
+   }
+  ],
+  "risposte_gioco": [
+   {
+    "id": "stdio",
+    "nome": {
+     "it": "stdio, sottoprocesso del client",
+     "en": "stdio, subprocess of the client"
+    },
+    "vista": "stdio"
+   },
+   {
+    "id": "locale_origin",
+    "nome": {
+     "it": "HTTP su 127.0.0.1 con controllo dell'Origin",
+     "en": "HTTP on 127.0.0.1 with the Origin check"
+    },
+    "vista": "visite",
+    "visita": "v2"
+   },
+   {
+    "id": "oauth",
+    "nome": {
+     "it": "HTTP in rete con token OAuth per questo server",
+     "en": "HTTP on the network with OAuth tokens for this server"
+    },
+    "vista": "visite",
+    "visita": "v4"
+   },
+   {
+    "id": "ambito",
+    "nome": {
+     "it": "403 insufficient_scope e crm:scrivi al bisogno",
+     "en": "403 insufficient_scope and crm:scrivi when needed"
+    },
+    "vista": "visite",
+    "visita": "v5"
+   },
+   {
+    "id": "stderr",
+    "nome": {
+     "it": "Log su stderr, stdout solo per MCP",
+     "en": "Logs on stderr, stdout only for MCP"
+    },
+    "vista": "stdio",
+    "stampa": true
+   },
+   {
+    "id": "inoltra",
+    "nome": {
+     "it": "Inoltrare il token del client al CRM",
+     "en": "Forward the client's token to the CRM"
+    },
+    "vista": "visite",
+    "visita": "v4"
+   }
+  ],
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi di questo passo",
+    "en": "Controls for this step"
+   },
+   "stampa": {
+    "it": "print di prova su stdout",
+    "en": "test print on stdout"
+   },
+   "manda": {
+    "it": "Manda la chiamata",
+    "en": "Send the call"
+   },
+   "risposta": {
+    "it": "Il server risponde con",
+    "en": "The server answers with"
+   },
+   "risposta_json": {
+    "it": "JSON singolo",
+    "en": "single JSON"
+   },
+   "risposta_sse": {
+    "it": "flusso SSE",
+    "en": "SSE stream"
+   },
+   "ascolto": {
+    "it": "Indirizzo di ascolto",
+    "en": "Listening address"
+   },
+   "origin": {
+    "it": "Controllo dell'Origin",
+    "en": "Origin check"
+   },
+   "token": {
+    "it": "Token obbligatorio",
+    "en": "Mandatory token"
+   },
+   "pubblico": {
+    "it": "Verifica del pubblico del token",
+    "en": "Token audience check"
+   },
+   "ambiti": {
+    "it": "Ambiti minimi (crm:leggi all'inizio)",
+    "en": "Minimum scopes (crm:leggi at the start)"
+   },
+   "visite": {
+    "it": "Fai entrare le visite",
+    "en": "Let the visits in"
+   },
+   "titolo_decidi": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "client": {
+    "it": "Client",
+    "en": "Client"
+   },
+   "client_sotto": {
+    "it": "avvia il server",
+    "en": "launches the server"
+   },
+   "server_sotto": {
+    "it": "sottoprocesso",
+    "en": "subprocess"
+   },
+   "server_http": {
+    "it": "processo a sé",
+    "en": "own process"
+   },
+   "log": {
+    "it": "log",
+    "en": "log"
+   },
+   "env": {
+    "it": "da env:",
+    "en": "from env:"
+   },
+   "lavoro": {
+    "it": "Lavoro riuscito",
+    "en": "Work done"
+   },
+   "attacchi": {
+    "it": "Attacchi passati",
+    "en": "Attacks through"
+   },
+   "su": {
+    "it": "{a} su {b}",
+    "en": "{a} of {b}"
+   },
+   "giro2": {
+    "it": "2° giro",
+    "en": "2nd round"
+   },
+   "attesa_stdio": {
+    "it": "Il tubo è vuoto: manda la chiamata dalla finestra 3.",
+    "en": "The pipe is empty: send the call from window 3."
+   },
+   "attesa_http": {
+    "it": "Nessun POST ancora: manda la chiamata dalla finestra 3.",
+    "en": "No POST yet: send the call from window 3."
+   },
+   "attesa_visite": {
+    "it": "Le visite aspettano: falle entrare dalla finestra 3.",
+    "en": "The visits are waiting: let them in from window 3."
+   },
+   "consegna_decidi": {
+    "it": "Per ogni situazione scegli nella finestra 3 il trasporto o la difesa, poi premi «Controlla».",
+    "en": "For each situation choose the transport or defence in window 3, then press «Check»."
+   },
+   "caso_corrente": {
+    "it": "Situazione {n} di {totale}",
+    "en": "Situation {n} of {totale}"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "diario": {
+    "it": "Ultime visite",
+    "en": "Latest visits"
+   },
+   "regola": {
+    "it": "Server locale per un solo client: stdio. In rete: 127.0.0.1 finché basta, Origin controllato, token emessi per il server e mai inoltrati, ambiti minimi.",
+    "en": "Local server for a single client: stdio. On the network: 127.0.0.1 while it is enough, Origin checked, tokens issued for the server and never forwarded, minimum scopes."
+   },
+   "descrizione_scena": {
+    "it": "Due strade per la stessa chiamata: il tubo stdio fra client e sottoprocesso, e la rete HTTP con le difese (ascolto, Origin, token, ambiti) che cinque visite devono attraversare.",
+    "en": "Two roads for the same call: the stdio pipe between client and subprocess, and the HTTP network with the defences (listen, Origin, token, scopes) that five visits must cross."
+   }
+  },
+  "testi": {
+   "breve_stdio_ok": {
+    "it": "una riga JSON-RPC per messaggio",
+    "en": "one JSON-RPC line per message"
+   },
+   "breve_stdio_stampa": {
+    "it": "riga non JSON-RPC: il client si ferma",
+    "en": "non JSON-RPC line: the client stops"
+   },
+   "breve_http_json": {
+    "it": "un POST, un JSON di risposta",
+    "en": "one POST, one JSON answer"
+   },
+   "breve_http_sse": {
+    "it": "un POST, un flusso SSE chiuso dal risultato",
+    "en": "one POST, an SSE stream closed by the result"
+   },
+   "nota_versione": {
+    "it": "{versione}: niente sessioni, niente flusso GET",
+    "en": "{versione}: no sessions, no GET stream"
+   },
+   "bilancio": {
+    "it": "Lavoro riuscito {lav}, attacchi passati {att}.",
+    "en": "Work done {lav}, attacks through {att}."
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto. {spiega}",
+    "en": "{n}. Right. {spiega}"
+   },
+   "ver_quasi": {
+    "it": "{n}. Quasi: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. Almost: the best is «{migliore}». {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. No: the best is «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. No answer: the best is «{migliore}». {spiega}"
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: sai scegliere strada e difese.",
+    "en": "All right: you can choose road and defences."
+   },
+   "ver_punteggio": {
+    "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna.",
+    "en": "{giuste} out of {totali} right. Read the reason for each."
+   },
+   "ver_punteggio_1": {
+    "it": "1 su {totali} giusta. Leggi il perché di ciascuna.",
+    "en": "1 out of {totali} right. Read the reason for each."
+   },
+   "caso": {
+    "it": "Situazione {n}",
+    "en": "Situation {n}"
+   },
+   "scegli_per": {
+    "it": "Risposta per la situazione {n}",
+    "en": "Answer for situation {n}"
+   }
+  }
+ },
+ "domande": []
+}

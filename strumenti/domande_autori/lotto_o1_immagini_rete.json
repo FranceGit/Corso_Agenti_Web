@@ -1,0 +1,2906 @@
+[
+ {
+  "id": "DO1.3-1",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO18"
+  ],
+  "concetto_principale": "CO18",
+  "segmento_aiuto": "stadi",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "In un Dockerfile multi-stage, che cosa finisce nell'immagine finale?",
+    "en": "In a multi-stage Dockerfile, what ends up in the final image?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Tutti gli stadi, uno sopra l'altro, ma compressi",
+      "en": "All the stages, stacked, but compressed"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Degli stadi precedenti arriva solo ciò che copi esplicitamente.",
+      "en": "From the earlier stages only what you copy explicitly arrives."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il primo stadio, perché è quello con il nome",
+      "en": "The first stage, because it is the named one"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vale l'ultimo, o quello scelto con --target.",
+      "en": "The last one applies, or the one chosen with --target."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "L'ultimo stadio, più ciò che copia con COPY --from",
+      "en": "The last stage, plus what it copies with COPY --from"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il resto resta nel builder.",
+      "en": "Right: the rest stays in the builder."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Solo i file elencati in .dockerignore",
+      "en": "Only the files listed in .dockerignore"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": ".dockerignore elenca ciò che resta fuori dal contesto, non ciò che entra.",
+      "en": ".dockerignore lists what stays out of the context, not what goes in."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessuno: gli stadi servono solo a dividere il log della build",
+      "en": "None: stages only serve to split the build log"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Gli stadi sono immagini intermedie vere.",
+      "en": "Stages are real intermediate images."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni FROM apre uno stadio; l'immagine è l'ultimo (o quello di --target), e degli altri resta solo ciò che si copia.",
+    "en": "Each FROM opens a stage; the image is the last one (or the --target one), and of the others only what is copied remains."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché la cache di pip dello stadio di costruzione non arriva nell'immagine finale?",
+    "en": "Why does the build stage's pip cache not reach the final image?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché pip la cancella da solo alla fine dell'installazione",
+      "en": "Because pip deletes it by itself at the end of the install"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "pip la tiene, salvo --no-cache-dir: è il multi-stage a lasciarla fuori.",
+      "en": "pip keeps it, unless --no-cache-dir: it is multi-stage that leaves it out."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché COPY --from copia solo /opt/venv, non la cache",
+      "en": "Because COPY --from copies only /opt/venv, not the cache"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: arriva solo il percorso copiato.",
+      "en": "Right: only the copied path arrives."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché la base slim non ha spazio per la cache",
+      "en": "Because the slim base has no room for the cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Lo spazio non c'entra: la cache non viene copiata.",
+      "en": "Space has nothing to do with it: the cache is not copied."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché .dockerignore esclude sempre le cache",
+      "en": "Because .dockerignore always excludes caches"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": ".dockerignore filtra il contesto, non i file creati durante la build.",
+      "en": ".dockerignore filters the context, not files created during the build."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché lo stadio di costruzione gira dopo quello finale",
+      "en": "Because the build stage runs after the final one"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Gira prima: il finale copia da lui.",
+      "en": "It runs first: the final stage copies from it."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Nello stadio finale entra solo ciò che COPY --from nomina: cache e strumenti restano nello stadio di costruzione.",
+    "en": "Only what COPY --from names enters the final stage: caches and tools stay in the build stage."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "multi-stage",
+    "it": "Dockerfile con più FROM: si costruisce in uno stadio e si consegna l'ultimo, che copia solo ciò che serve.",
+    "en": "Dockerfile with several FROM lines: you build in one stage and ship the last, which copies only what it needs."
+   },
+   {
+    "termine": "COPY --from",
+    "it": "Istruzione che copia file da un altro stadio (o da un'altra immagine) invece che dal contesto.",
+    "en": "Instruction that copies files from another stage (or another image) instead of from the context."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-2",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO18"
+  ],
+  "concetto_principale": "CO18",
+  "segmento_aiuto": "stadi",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "L'immagine del CRM non deve contenere i compilatori usati per installare un pacchetto con estensioni in C. Quale Dockerfile scegli?",
+    "en": "The CRM image must not contain the compilers used to install a package with C extensions. Which Dockerfile do you choose?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Uno stadio solo su python:3.12-slim, con apt-get install gcc e, nella stessa riga, la rimozione di gcc a fine installazione",
+      "en": "A single stage on python:3.12-slim, with apt-get install gcc and, in the same line, removing gcc after the install"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Si può fare, ma è fragile e lascia residui: il multi-stage separa in modo pulito.",
+      "en": "It can be done, but it is fragile and leaves leftovers: multi-stage separates cleanly."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Due stadi: si installa in quello con i compilatori, e l'ultimo, slim, copia solo /opt/venv con COPY --from",
+      "en": "Two stages: install in the one with compilers, and the last one, slim, copies only /opt/venv with COPY --from"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: i compilatori restano nello stadio che non si consegna.",
+      "en": "Right: the compilers stay in the stage that is not shipped."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Uno stadio solo su python:3.12 completa, con --no-cache-dir: la cache di pip è il vero peso",
+      "en": "A single stage on the full python:3.12, with --no-cache-dir: the pip cache is the real weight"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Toglie la cache, ma compilatori e base completa restano nell'immagine.",
+      "en": "It removes the cache, but compilers and the full base stay in the image."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Uno stadio solo e un .dockerignore che elenca gcc e i compilatori, così non entrano",
+      "en": "A single stage and a .dockerignore listing gcc and the compilers, so they stay out"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": ".dockerignore filtra i file della cartella, non i pacchetti installati.",
+      "en": ".dockerignore filters the folder's files, not installed packages."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il multi-stage lascia gli strumenti di costruzione nello stadio che non si consegna: nell'immagine arriva solo l'ambiente pronto.",
+    "en": "Multi-stage leaves the build tools in the stage that is not shipped: only the ready environment reaches the image."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Nello stadio finale scrivi «COPY --from=costruzione /opt/venv /opt/venv». Che cosa serve perché uvicorn parta dal venv?",
+    "en": "In the final stage you write «COPY --from=build /opt/venv /opt/venv». What is needed for uvicorn to start from the venv?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "ENV PATH=/opt/venv/bin:$PATH, o il percorso completo nel CMD",
+      "en": "ENV PATH=/opt/venv/bin:$PATH, or the full path in CMD"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: così il comando uvicorn si trova nel venv copiato.",
+      "en": "Right: this way the uvicorn command is found in the copied venv."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "RUN pip install -r requirements.txt anche nello stadio finale",
+      "en": "RUN pip install -r requirements.txt in the final stage too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Funziona, ma reinstalla tutto e annulla il guadagno.",
+      "en": "It works, but reinstalls everything and cancels the gain."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Un secondo COPY --from per la cache di pip",
+      "en": "A second COPY --from for the pip cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La cache non serve per eseguire.",
+      "en": "The cache is not needed to run."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "USER root, perché il venv appartiene a root",
+      "en": "USER root, because the venv belongs to root"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il proprietario non impedisce di eseguirlo; e root è proprio da evitare.",
+      "en": "The owner does not prevent running it; and root is exactly what to avoid."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Niente: COPY --from attiva il venv da solo",
+      "en": "Nothing: COPY --from activates the venv by itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Copia file, non cambia le variabili d'ambiente.",
+      "en": "It copies files, it does not change environment variables."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un venv copiato va reso trovabile: PATH che punta a /opt/venv/bin o percorso completo dell'eseguibile.",
+    "en": "A copied venv must be made findable: PATH pointing to /opt/venv/bin or the executable's full path."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "multi-stage",
+    "it": "Dockerfile con più FROM: si costruisce in uno stadio e si consegna l'ultimo, che copia solo ciò che serve.",
+    "en": "Dockerfile with several FROM lines: you build in one stage and ship the last, which copies only what it needs."
+   },
+   {
+    "termine": "stadio",
+    "it": "Una parte del Dockerfile che comincia con FROM; può avere un nome (AS) ed essere usata da un altro stadio.",
+    "en": "A part of the Dockerfile that starts with FROM; it can have a name (AS) and be used by another stage."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-3",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO18"
+  ],
+  "concetto_principale": "CO18",
+  "segmento_aiuto": "bersaglio",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Stadi: costruzione, test (FROM costruzione) e finale (COPY --from=costruzione). Con BuildKit lanci «docker build -t crm .». Quale stadio NON viene costruito?",
+    "en": "Stages: build, test (FROM build) and final (COPY --from=build). With BuildKit you run «docker build -t crm .». Which stage is NOT built?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Nessuno: li costruisce tutti",
+      "en": "None: it builds them all"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Era così con il builder di una volta; BuildKit salta ciò che non serve.",
+      "en": "That was the old builder; BuildKit skips what is not needed."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "costruzione",
+      "en": "build"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Serve al finale, che copia da lui.",
+      "en": "The final stage needs it, as it copies from it."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "test",
+      "en": "test"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: nessuno stadio del bersaglio lo usa.",
+      "en": "Right: no stage of the target uses it."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "finale",
+      "en": "final"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Senza --target il bersaglio è proprio l'ultimo stadio.",
+      "en": "Without --target the target is the last stage itself."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "test e costruzione",
+      "en": "test and build"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "costruzione serve al finale.",
+      "en": "build is needed by the final stage."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Dipende dall'ordine alfabetico",
+      "en": "It depends on alphabetical order"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Conta l'ordine nel file e le dipendenze, non l'alfabeto.",
+      "en": "File order and dependencies count, not the alphabet."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Tutti: senza --target non parte",
+      "en": "All: without --target it does not start"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Senza --target vale l'ultimo stadio.",
+      "en": "Without --target the last stage applies."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Senza --target il bersaglio è l'ultimo stadio: BuildKit costruisce ciò da cui dipende e salta test.",
+    "en": "Without --target the target is the last stage: BuildKit builds what it depends on and skips test."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "In quale caso lo stadio test viene invece eseguito?",
+    "en": "In which case is the test stage run instead?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Con docker build --no-cache, che rifà ogni stadio",
+      "en": "With docker build --no-cache, which redoes every stage"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "--no-cache ignora la cache, non cambia gli stadi da costruire.",
+      "en": "--no-cache ignores the cache, it does not change the stages to build."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Se i test passano: altrimenti BuildKit lo salta",
+      "en": "If the tests pass: otherwise BuildKit skips it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Lo stadio si esegue o no prima di sapere l'esito.",
+      "en": "The stage runs or not before the result is known."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Con docker build --target test",
+      "en": "With docker build --target test"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il bersaglio diventa test, e si costruisce con ciò che gli serve.",
+      "en": "Right: the target becomes test, and it is built with what it needs."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Con docker compose up al posto di docker build",
+      "en": "With docker compose up instead of docker build"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Compose costruisce lo stesso bersaglio, salvo target nel file.",
+      "en": "Compose builds the same target, unless target is set in the file."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Mai: uno stadio con FROM costruzione non si esegue",
+      "en": "Never: a stage with FROM build cannot run"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Si esegue eccome, se è il bersaglio o serve al bersaglio.",
+      "en": "It runs indeed, if it is the target or the target needs it."
+     }
+    }
+   ],
+   "perche": {
+    "it": "--target sceglie lo stadio da costruire: è il modo di far girare i test senza metterli nell'immagine da rilasciare.",
+    "en": "--target picks the stage to build: it is the way to run tests without putting them in the image you release."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "BuildKit",
+    "it": "Il motore di build predefinito di Docker: costruisce in parallelo e solo gli stadi che servono al bersaglio.",
+    "en": "Docker's default build engine: it builds in parallel and only the stages the target needs."
+   },
+   {
+    "termine": "--target",
+    "it": "Opzione di docker build che sceglie lo stadio a cui fermarsi, invece dell'ultimo.",
+    "en": "docker build option that picks the stage to stop at, instead of the last one."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-4",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO18"
+  ],
+  "concetto_principale": "CO18",
+  "segmento_aiuto": "stadi",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Dopo il passaggio al multi-stage docker image ls mostra ancora più di 1 GB. L'ultimo stadio comincia con «FROM python:3.12». Qual è la causa più probabile?",
+    "en": "After switching to multi-stage docker image ls still shows over 1 GB. The last stage starts with «FROM python:3.12». What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "COPY --from copia anche la cache di pip",
+      "en": "COPY --from copies the pip cache too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Copia solo ciò che nomini; e la cache non vale un giga.",
+      "en": "It copies only what you name; and the cache is not worth a gigabyte."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "L'ultimo stadio parte dalla base completa, non dalla slim",
+      "en": "The last stage starts from the full base, not the slim one"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il peso è la base dell'ultimo stadio.",
+      "en": "Right: the weight is the last stage's base."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Manca --target finale nel comando di build",
+      "en": "--target final is missing from the build command"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Senza --target si costruisce già l'ultimo stadio.",
+      "en": "Without --target the last stage is already built."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il .dockerignore è vuoto: .git e i dati di prova pesano più della base",
+      "en": "The .dockerignore is empty: .git and the test data weigh more than the base"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Pesano qualche decina di MB, non un giga.",
+      "en": "They weigh a few tens of MB, not a gigabyte."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "docker image ls somma anche gli stadi intermedi",
+      "en": "docker image ls adds up the intermediate stages too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Mostra la dimensione dell'immagine finale.",
+      "en": "It shows the size of the final image."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con FROM python:3.12 l'ultimo stadio riporta nell'immagine tutta la base completa: va sostituita con la slim.",
+    "en": "With FROM python:3.12 the last stage brings the whole full base back into the image: it must be replaced with the slim one."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Con quale comando confermi da quale strato arriva il peso?",
+    "en": "With which command do you confirm which layer the weight comes from?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "docker image ls -a, che elenca anche le immagini intermedie",
+      "en": "docker image ls -a, which also lists intermediate images"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Elenca immagini, non il peso dei singoli strati.",
+      "en": "It lists images, not the weight of single layers."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "docker ps -s, che mostra la dimensione dei container",
+      "en": "docker ps -s, which shows the size of containers"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Misura lo strato scrivibile dei container, non l'immagine.",
+      "en": "It measures the containers' writable layer, not the image."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "docker history crm, strato per strato",
+      "en": "docker history crm, layer by layer"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ogni riga ha la dimensione del suo strato.",
+      "en": "Right: each line has its layer's size."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "docker compose logs crm durante la build",
+      "en": "docker compose logs crm during the build"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Sono i log del servizio, non le dimensioni.",
+      "en": "Those are the service logs, not sizes."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "pip list dentro il container avviato",
+      "en": "pip list inside the running container"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Elenca pacchetti Python, non strati.",
+      "en": "It lists Python packages, not layers."
+     }
+    }
+   ],
+   "perche": {
+    "it": "docker history mostra ogni strato con la sua dimensione: lo strato della base salta subito all'occhio.",
+    "en": "docker history shows each layer with its size: the base layer stands out at once."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "immagine base",
+    "it": "L'immagine da cui parte un Dockerfile (riga FROM), per esempio python:3.12-slim.",
+    "en": "The image a Dockerfile starts from (FROM line), for example python:3.12-slim."
+   },
+   {
+    "termine": "stadio",
+    "it": "Una parte del Dockerfile che comincia con FROM; può avere un nome (AS) ed essere usata da un altro stadio.",
+    "en": "A part of the Dockerfile that starts with FROM; it can have a name (AS) and be used by another stage."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-5",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO19"
+  ],
+  "concetto_principale": "CO19",
+  "segmento_aiuto": "contesto",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cos'è il contesto di build in «docker build -t crm .»?",
+    "en": "What is the build context in «docker build -t crm .»?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Solo i file citati nelle righe COPY del Dockerfile",
+      "en": "Only the files named in the Dockerfile's COPY lines"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il builder riceve tutta la cartella, prima di leggere i COPY.",
+      "en": "The builder receives the whole folder, before reading the COPY lines."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "La cartella indicata dal punto, inviata al builder",
+      "en": "The folder given by the dot, sent to the builder"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: salvo ciò che .dockerignore esclude.",
+      "en": "Right: except what .dockerignore excludes."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "La cartella WORKDIR dentro l'immagine",
+      "en": "The WORKDIR folder inside the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "WORKDIR è la cartella di lavoro nel container, non il contesto.",
+      "en": "WORKDIR is the working folder in the container, not the context."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Gli strati in cache dell'ultima build",
+      "en": "The cached layers of the last build"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La cache è un'altra cosa.",
+      "en": "The cache is another thing."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Le variabili d'ambiente del terminale da cui lanci il comando",
+      "en": "The environment variables of the terminal you run the command from"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il contesto è fatto di file.",
+      "en": "The context is made of files."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il builder riceve tutta la cartella del contesto, salvo ciò che .dockerignore esclude, prima di eseguire il Dockerfile.",
+    "en": "The builder receives the whole context folder, except what .dockerignore excludes, before running the Dockerfile."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché un .env nel contesto è un rischio anche se il Dockerfile non lo nomina mai?",
+    "en": "Why is a .env in the context a risk even if the Dockerfile never names it?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché «COPY . .» copia tutto ciò che è arrivato, .env compreso",
+      "en": "Because «COPY . .» copies everything that arrived, .env included"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il punto prende tutto il contesto.",
+      "en": "Right: the dot takes the whole context."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché Docker legge sempre .env e lo mette nelle variabili dell'immagine",
+      "en": "Because Docker always reads .env and puts it in the image variables"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "docker build non legge .env da solo: il rischio è la copia.",
+      "en": "docker build does not read .env by itself: the risk is the copy."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché il builder lo stampa nel log della build",
+      "en": "Because the builder prints it in the build log"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non lo stampa; lo copia, se COPY . . lo prende.",
+      "en": "It does not print it; it copies it, if COPY . . takes it."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché un .env rallenta l'invio del contesto",
+      "en": "Because a .env slows down sending the context"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Pesa pochi byte: il problema è la chiave.",
+      "en": "It weighs a few bytes: the problem is the key."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Non lo è: un file nascosto non entra mai nell'immagine",
+      "en": "It is not: a hidden file never enters the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il punto iniziale non lo esclude da COPY . .",
+      "en": "The leading dot does not exclude it from COPY . ."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ciò che arriva al builder può finire nell'immagine con COPY . .: un segreto va tenuto fuori dal contesto.",
+    "en": "Whatever reaches the builder can end up in the image with COPY . .: a secret must be kept out of the context."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "contesto di build",
+    "it": "La cartella che docker build invia al builder; .dockerignore ne esclude dei file.",
+    "en": "The folder docker build sends to the builder; .dockerignore excludes files from it."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-6",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO19"
+  ],
+  "concetto_principale": "CO19",
+  "segmento_aiuto": "dockerignore",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Nella cartella del CRM ci sono app.py, requirements.txt, .env, .git/ e dati/lead.json. Quali voci di .dockerignore tengono fuori segreto, storia e dati di prova?",
+    "en": "The CRM folder holds app.py, requirements.txt, .env, .git/ and dati/lead.json. Which .dockerignore entries keep out the secret, the history and the test data?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": ".env e .git",
+      "en": ".env and .git"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Restano dentro i lead di prova di dati/.",
+      "en": "The test leads in dati/ stay in."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": ".git e dati/",
+      "en": ".git and dati/"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Resta dentro la chiave.",
+      "en": "The key stays in."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": ".env, .git e dati/",
+      "en": ".env, .git and dati/"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: segreto, storia e dati di prova.",
+      "en": "Right: secret, history and test data."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "app.py e requirements.txt",
+      "en": "app.py and requirements.txt"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Sono proprio i file che servono.",
+      "en": "Those are exactly the files that are needed."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "*.py",
+      "en": "*.py"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Toglierebbe il codice del CRM.",
+      "en": "It would remove the CRM's code."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Dockerfile",
+      "en": "Dockerfile"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non protegge niente di ciò che si chiede.",
+      "en": "It protects none of what is asked."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Nessuna voce: basta il .gitignore",
+      "en": "No entry: the .gitignore is enough"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "docker build non legge il .gitignore.",
+      "en": "docker build does not read the .gitignore."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni voce di .dockerignore esclude dal contesto: .env porta la chiave, .git la storia, dati/ i lead di prova.",
+    "en": "Each .dockerignore entry excludes from the context: .env carries the key, .git the history, dati/ the test leads."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Aggiungi «*.md» a .dockerignore. Che effetto ha su «COPY README.md .» nel Dockerfile?",
+    "en": "You add «*.md» to .dockerignore. What effect does it have on «COPY README.md .» in the Dockerfile?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "README.md viene copiato lo stesso, perché è citato per nome",
+      "en": "README.md is copied anyway, because it is named explicitly"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il nome non basta: il file non è arrivato al builder.",
+      "en": "The name is not enough: the file did not reach the builder."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "La build fallisce: README.md non è nel contesto",
+      "en": "The build fails: README.md is not in the context"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: COPY non trova il file escluso.",
+      "en": "Right: COPY cannot find the excluded file."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "README.md viene copiato vuoto",
+      "en": "README.md is copied empty"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non c'è niente da copiare, nemmeno vuoto.",
+      "en": "There is nothing to copy, not even empty."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "La build salta la riga COPY e prosegue senza errori",
+      "en": "The build skips the COPY line and carries on without errors"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un COPY senza file è un errore.",
+      "en": "A COPY without its file is an error."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "*.md vale solo per le immagini di documentazione",
+      "en": "*.md applies only to documentation images"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Vale per ogni build con quel contesto.",
+      "en": "It applies to every build with that context."
+     }
+    }
+   ],
+   "perche": {
+    "it": ".dockerignore agisce prima del Dockerfile: un file escluso non c'è, e COPY che lo nomina fallisce.",
+    "en": ".dockerignore acts before the Dockerfile: an excluded file is not there, and a COPY naming it fails."
+   }
+  },
+  "glossario": [
+   {
+    "termine": ".dockerignore",
+    "it": "File che elenca ciò che COPY non deve portare nell'immagine (per esempio .env).",
+    "en": "File listing what COPY must not bring into the image (for example .env)."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-7",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO19"
+  ],
+  "concetto_principale": "CO19",
+  "segmento_aiuto": "dockerignore",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste NON è una ragione valida per scrivere una voce in .dockerignore?",
+    "en": "Which of these is NOT a valid reason to write an entry in .dockerignore?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Rendere più leggero il contesto inviato al builder",
+      "en": "Making the context sent to the builder lighter"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È una ragione valida: meno byte da inviare.",
+      "en": "It is a valid reason: fewer bytes to send."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Evitare che una modifica in .git invalidi la cache di COPY . .",
+      "en": "Avoiding that a change in .git invalidates the COPY . . cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Valida: senza .git nel contesto, un commit non rifà quello strato.",
+      "en": "Valid: without .git in the context, a commit does not rebuild that layer."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Saltare un pacchetto di requirements.txt senza modificarlo",
+      "en": "Skipping a package in requirements.txt without editing it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: .dockerignore esclude file interi, non righe dentro i file.",
+      "en": "Right: .dockerignore excludes whole files, not lines inside files."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Tenere fuori dall'immagine il .env con la chiave",
+      "en": "Keeping the .env with the key out of the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È la ragione più importante.",
+      "en": "It is the most important reason."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Non copiare nell'immagine i lead di prova di dati/",
+      "en": "Not copying the test leads in dati/ into the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Valida: i dati non stanno nell'immagine.",
+      "en": "Valid: data does not belong in the image."
+     }
+    }
+   ],
+   "perche": {
+    "it": ".dockerignore decide quali file arrivano al builder; non cambia il contenuto dei file.",
+    "en": ".dockerignore decides which files reach the builder; it does not change the files' content."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Hai messo .env in .dockerignore. Perché la chiave può finire lo stesso nell'immagine?",
+    "en": "You put .env in .dockerignore. Why can the key still end up in the image?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché .dockerignore vale solo per le build senza cache",
+      "en": "Because .dockerignore applies only to builds without cache"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vale per ogni build.",
+      "en": "It applies to every build."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché docker history recupera anche i file esclusi",
+      "en": "Because docker history recovers excluded files too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "history mostra gli strati che ci sono; i file esclusi non ci sono mai entrati.",
+      "en": "history shows the layers that exist; excluded files never got in."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché è scritta anche in una riga ENV o ARG",
+      "en": "Because it is also written in an ENV or ARG line"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: quella riga la mette in uno strato.",
+      "en": "Right: that line puts it in a layer."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché .dockerignore esclude i file da COPY ma non da ADD",
+      "en": "Because .dockerignore excludes files from COPY but not from ADD"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vale per entrambe: il file non è nel contesto.",
+      "en": "It applies to both: the file is not in the context."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché COPY . . ignora .dockerignore quando c'è il punto",
+      "en": "Because COPY . . ignores .dockerignore when there is a dot"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il punto è il contesto già filtrato.",
+      "en": "The dot is the already filtered context."
+     }
+    }
+   ],
+   "perche": {
+    "it": ".dockerignore protegge solo dalla copia: una chiave scritta nel Dockerfile entra comunque in uno strato.",
+    "en": ".dockerignore only protects against copying: a key written in the Dockerfile still enters a layer."
+   }
+  },
+  "glossario": [
+   {
+    "termine": ".dockerignore",
+    "it": "File che elenca ciò che COPY non deve portare nell'immagine (per esempio .env).",
+    "en": "File listing what COPY must not bring into the image (for example .env)."
+   },
+   {
+    "termine": "contesto di build",
+    "it": "La cartella che docker build invia al builder; .dockerignore ne esclude dei file.",
+    "en": "The folder docker build sends to the builder; .dockerignore excludes files from it."
+   }
+  ]
+ },
+ {
+  "id": "DO1.3-8",
+  "origine": "autori",
+  "pillola": "PO1.3",
+  "concetti": [
+   "CO19"
+  ],
+  "concetto_principale": "CO19",
+  "segmento_aiuto": "contesto",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "«docker build .» resta diversi secondi su «transferring context: 45MB», anche se il CRM è piccolo. Che cosa controlli per primo?",
+    "en": "«docker build .» sits for several seconds on «transferring context: 45MB», even though the CRM is small. What do you check first?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Se l'immagine di base è slim: una base completa rallenta anche l'invio del contesto",
+      "en": "Whether the base image is slim: a full base also slows down sending the context"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La base si scarica a parte: il contesto sono i tuoi file.",
+      "en": "The base is pulled separately: the context is your files."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Che cosa c'è nella cartella e se .dockerignore tiene fuori .git e dati/",
+      "en": "What is in the folder and whether .dockerignore keeps out .git and dati/"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: storia e dati di prova sono i soliti pesi.",
+      "en": "Right: history and test data are the usual weights."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Se la cache di build è stata svuotata",
+      "en": "Whether the build cache was emptied"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La cache non cambia ciò che si invia.",
+      "en": "The cache does not change what is sent."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Se requirements.txt ha le versioni fissate",
+      "en": "Whether requirements.txt has pinned versions"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le versioni non pesano sul contesto.",
+      "en": "Versions do not weigh on the context."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Se il CRM pubblica la porta su 127.0.0.1",
+      "en": "Whether the CRM publishes the port on 127.0.0.1"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le porte non c'entrano con la build.",
+      "en": "Ports have nothing to do with the build."
+     }
+    }
+   ],
+   "perche": {
+    "it": "L'invio del contesto dipende solo dai file della cartella: storia .git e dati di prova sono i colpevoli abituali.",
+    "en": "Sending the context depends only on the folder's files: .git history and test data are the usual culprits."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Come verifichi che dopo la correzione il .env non sia più nell'immagine?",
+    "en": "How do you check that after the fix the .env is no longer in the image?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Con docker history crm: la riga COPY . . non deve più nominare .env",
+      "en": "With docker history crm: the COPY . . line must no longer name .env"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "history non elenca i file copiati da COPY.",
+      "en": "history does not list the files copied by COPY."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Controllando che .env sia nel .gitignore",
+      "en": "By checking that .env is in the .gitignore"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Protegge il repo, non dice niente dell'immagine.",
+      "en": "It protects the repo, it says nothing about the image."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Con docker run --rm crm ls -a /app",
+      "en": "With docker run --rm crm ls -a /app"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: elenca i file dell'immagine, nascosti compresi.",
+      "en": "Right: it lists the image's files, hidden ones included."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Con docker image ls: la dimensione deve scendere",
+      "en": "With docker image ls: the size must drop"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": ".env pesa pochi byte: la dimensione non lo rivela.",
+      "en": ".env weighs a few bytes: the size does not reveal it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Riavviando Docker: i file esclusi spariscono",
+      "en": "By restarting Docker: excluded files disappear"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il riavvio non cambia le immagini.",
+      "en": "A restart does not change images."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Si guarda dentro l'immagine: un container usa e getta che elenca /app dice se il file c'è.",
+    "en": "You look inside the image: a throwaway container listing /app tells whether the file is there."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "contesto di build",
+    "it": "La cartella che docker build invia al builder; .dockerignore ne esclude dei file.",
+    "en": "The folder docker build sends to the builder; .dockerignore excludes files from it."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-1",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO20"
+  ],
+  "concetto_principale": "CO20",
+  "segmento_aiuto": "per_nome",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Nel compose del CRM, che cosa vuol dire che i servizi «si trovano per nome»?",
+    "en": "In the CRM compose file, what does it mean that services «find each other by name»?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il nome del servizio va scritto nel file hosts del tuo computer prima di avviare compose",
+      "en": "The service name must be written in your computer's hosts file before starting compose"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non serve: la rete del progetto risolve i nomi da sola.",
+      "en": "Not needed: the project network resolves names by itself."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Ogni servizio pubblica una porta con il suo nome",
+      "en": "Each service publishes a port with its name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il nome non c'entra con le porte pubblicate.",
+      "en": "The name has nothing to do with published ports."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Sulla rete del progetto il nome «db» diventa l'indirizzo del servizio",
+      "en": "On the project network the name «db» becomes the service's address"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il nome è risolto in un indirizzo interno.",
+      "en": "Right: the name is resolved to an internal address."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "I container hanno lo stesso nome dell'immagine",
+      "en": "Containers have the same name as the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il nome del servizio non è quello dell'immagine.",
+      "en": "The service name is not the image's."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il nome serve solo nei log di docker compose",
+      "en": "The name is used only in docker compose logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Serve proprio per collegarsi.",
+      "en": "It is used precisely to connect."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Compose crea una rete del progetto in cui ogni servizio si raggiunge con il suo nome.",
+    "en": "Compose creates a project network where each service is reached by its name."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché nel DATABASE_URL del CRM si scrive db:5432 e non localhost:5432?",
+    "en": "Why does the CRM's DATABASE_URL say db:5432 and not localhost:5432?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché localhost funziona solo su Windows",
+      "en": "Because localhost only works on Windows"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "localhost esiste ovunque: dentro il container indica il container.",
+      "en": "localhost exists everywhere: inside the container it means the container."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché dentro il container del CRM localhost è il CRM stesso",
+      "en": "Because inside the CRM container localhost is the CRM itself"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: Postgres sta in un altro container.",
+      "en": "Right: Postgres is in another container."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché 5432 è pubblicata solo per db",
+      "en": "Because 5432 is published only for db"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Fra servizi non serve pubblicare.",
+      "en": "Between services no publishing is needed."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché Postgres, per sicurezza, rifiuta sempre le connessioni che arrivano da localhost",
+      "en": "Because Postgres, for safety, always refuses connections coming from localhost"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non è così; e comunque il db non è su quel localhost.",
+      "en": "Not so; and anyway the db is not on that localhost."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché localhost è un nome riservato a compose",
+      "en": "Because localhost is a name reserved for compose"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "localhost non appartiene a compose.",
+      "en": "localhost does not belong to compose."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni container ha il suo localhost: per raggiungere un altro servizio si usa il suo nome.",
+    "en": "Each container has its own localhost: to reach another service you use its name."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "rete del progetto",
+    "it": "La rete che compose crea per i servizi di un file (es. o1_default): dentro, ogni servizio si raggiunge per nome.",
+    "en": "The network compose creates for a file's services (e.g. o1_default): inside it, each service is reached by name."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-2",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO20"
+  ],
+  "concetto_principale": "CO20",
+  "segmento_aiuto": "per_nome",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Il db pubblica «127.0.0.1:15432:5432». Quale indirizzo usa il CRM, dal suo container, per raggiungerlo?",
+    "en": "The db publishes «127.0.0.1:15432:5432». Which address does the CRM use, from its container, to reach it?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "db:15432",
+      "en": "db:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "15432 è la porta del computer, non quella del container.",
+      "en": "15432 is the computer's port, not the container's."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "localhost:15432",
+      "en": "localhost:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Dentro il container localhost è il CRM.",
+      "en": "Inside the container localhost is the CRM."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "db:5432",
+      "en": "db:5432"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: nome del servizio e porta del container.",
+      "en": "Right: service name and container port."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "localhost:5432",
+      "en": "localhost:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Porta giusta, ma localhost è il CRM.",
+      "en": "Right port, but localhost is the CRM."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "127.0.0.1:5432",
+      "en": "127.0.0.1:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "127.0.0.1 nel container è il container stesso.",
+      "en": "127.0.0.1 in the container is the container itself."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "crm:5432",
+      "en": "crm:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "crm è il CRM stesso.",
+      "en": "crm is the CRM itself."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "0.0.0.0:15432",
+      "en": "0.0.0.0:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "0.0.0.0 non è un indirizzo a cui collegarsi.",
+      "en": "0.0.0.0 is not an address to connect to."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Fra servizi: nome del servizio e porta del container. La porta pubblicata serve a chi sta fuori.",
+    "en": "Between services: service name and container port. The published port is for whoever is outside."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "E il tuo client SQL, aperto sul computer fuori da Docker, quale indirizzo usa?",
+    "en": "And your SQL client, open on the computer outside Docker, which address does it use?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "localhost:5432",
+      "en": "localhost:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sul computer è pubblicata la 15432.",
+      "en": "On the computer port 15432 is published."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "db:15432",
+      "en": "db:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il nome db esiste solo nella rete del progetto.",
+      "en": "The name db exists only inside the project network."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "127.0.0.1:15432",
+      "en": "127.0.0.1:15432"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: la porta pubblicata, sul computer stesso.",
+      "en": "Right: the published port, on the computer itself."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "db:5432",
+      "en": "db:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Dal computer il nome db non si risolve.",
+      "en": "From the computer the name db does not resolve."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "0.0.0.0:5432",
+      "en": "0.0.0.0:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non è un indirizzo a cui collegarsi.",
+      "en": "It is not an address to connect to."
+     }
+    },
+    {
+     "id": "f",
+     "testo": {
+      "it": "crm:15432",
+      "en": "crm:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "crm non è il database.",
+      "en": "crm is not the database."
+     }
+    },
+    {
+     "id": "g",
+     "testo": {
+      "it": "172.18.0.3:15432",
+      "en": "172.18.0.3:15432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "IP interno e porta del computer non vanno insieme.",
+      "en": "The internal IP and the computer's port do not go together."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Da fuori si passa dalla porta pubblicata: 127.0.0.1:15432.",
+    "en": "From outside you go through the published port: 127.0.0.1:15432."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "127.0.0.1",
+    "it": "Indirizzo del computer stesso (localhost): solo chi sta su quel computer può collegarsi.",
+    "en": "Address of the computer itself (localhost): only whoever is on that computer can connect."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-3",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO20"
+  ],
+  "concetto_principale": "CO20",
+  "segmento_aiuto": "reti",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "CRM su fronte e dati, mailer solo su fronte, db solo su dati (internal: true). Quale collegamento NON funziona?",
+    "en": "CRM on fronte and dati, mailer only on fronte, db only on dati (internal: true). Which connection does NOT work?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il CRM che si collega a db:5432",
+      "en": "The CRM connecting to db:5432"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Funziona: hanno la rete dati in comune.",
+      "en": "It works: they share the dati network."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il CRM che chiama il mailer per nome",
+      "en": "The CRM calling the mailer by name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Funziona: hanno la rete fronte in comune.",
+      "en": "It works: they share the fronte network."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il mailer che si collega a db:5432",
+      "en": "The mailer connecting to db:5432"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: nessuna rete in comune.",
+      "en": "Right: no shared network."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il browser che apre il CRM sulla porta pubblicata",
+      "en": "The browser opening the CRM on the published port"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Funziona: passa dalla porta del CRM.",
+      "en": "It works: it goes through the CRM's port."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il db che risponde al CRM",
+      "en": "The db answering the CRM"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La risposta segue la connessione del CRM.",
+      "en": "The answer follows the CRM's connection."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Due servizi si parlano solo se hanno una rete in comune: mailer e db non ne hanno.",
+    "en": "Two services talk only if they share a network: mailer and db share none."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Con il db solo sulla rete dati internal: true, quale di queste azioni resta possibile?",
+    "en": "With the db only on the internal: true dati network, which of these actions is still possible?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il db che scarica un aggiornamento da Internet",
+      "en": "The db downloading an update from the Internet"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La rete interna non esce verso Internet.",
+      "en": "The internal network does not go out to the Internet."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Il mailer che interroga il db per gli indirizzi",
+      "en": "The mailer querying the db for addresses"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non hanno reti in comune.",
+      "en": "They share no network."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Il CRM che legge e scrive i lead nel db",
+      "en": "The CRM reading and writing leads in the db"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il CRM è anche sulla rete dati.",
+      "en": "Right: the CRM is on the dati network too."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Un PC della rete di casa che si collega al db",
+      "en": "A PC on the home network connecting to the db"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il db non pubblica porte e la sua rete è isolata.",
+      "en": "The db publishes no port and its network is isolated."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Il db che invia email da solo ai clienti",
+      "en": "The db sending email to customers by itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non è un compito del db, e non esce.",
+      "en": "That is not the db's job, and it cannot get out."
+     }
+    }
+   ],
+   "perche": {
+    "it": "internal: true isola la rete dall'esterno, non dai servizi collegati: il CRM continua a lavorare.",
+    "en": "internal: true isolates the network from the outside, not from the connected services: the CRM keeps working."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "internal: true",
+    "it": "Opzione di una rete del compose che la isola dall'esterno: chi sta solo lì non raggiunge Internet.",
+    "en": "Option of a compose network that isolates it from the outside: whoever is only there cannot reach the Internet."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-4",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO20"
+  ],
+  "concetto_principale": "CO20",
+  "segmento_aiuto": "reti",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Dopo aver spostato il db su una rete con internal: true, il CRM non raggiunge più db:5432. Che cosa manca?",
+    "en": "After moving the db to a network with internal: true, the CRM can no longer reach db:5432. What is missing?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "La porta 5432 del db va pubblicata sul computer",
+      "en": "The db's port 5432 must be published on the computer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Pubblicare serve a chi sta fuori, non al CRM.",
+      "en": "Publishing is for outsiders, not for the CRM."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Serve internal: false per i collegamenti fra servizi",
+      "en": "internal: false is needed for connections between services"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "internal non blocca i servizi collegati alla rete.",
+      "en": "internal does not block the services attached to the network."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il CRM non è collegato alla rete interna: va aggiunta ai suoi networks",
+      "en": "The CRM is not attached to the internal network: add it to its networks"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: senza una rete in comune il nome db non si raggiunge.",
+      "en": "Right: without a shared network the name db cannot be reached."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il nome db va sostituito con l'IP del container, che sulle reti interne non cambia mai",
+      "en": "The name db must be replaced with the container IP, which never changes on internal networks"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Gli IP possono cambiare; e il problema è la rete, non il nome.",
+      "en": "IPs can change; and the problem is the network, not the name."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Bisogna riavviare il computer",
+      "en": "You must restart the computer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non cambia le reti dei servizi.",
+      "en": "It does not change the services' networks."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il CRM deve stare anche sulla rete del db: internal: true isola dall'esterno, non dai servizi collegati.",
+    "en": "The CRM must also sit on the db's network: internal: true isolates from the outside, not from attached services."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Con quale comando vedi a quali reti è collegato il container del CRM?",
+    "en": "With which command do you see which networks the CRM container is attached to?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "docker compose ps, che nella colonna PORTS mostra le reti",
+      "en": "docker compose ps, whose PORTS column shows the networks"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "PORTS mostra le porte pubblicate.",
+      "en": "PORTS shows the published ports."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "docker network ls, che elenca le reti del computer",
+      "en": "docker network ls, which lists the computer's networks"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Elenca le reti, non chi ci è collegato.",
+      "en": "It lists the networks, not who is attached."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "docker inspect sul container del CRM, voce Networks",
+      "en": "docker inspect on the CRM container, Networks entry"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: elenca le reti del container.",
+      "en": "Right: it lists the container's networks."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "docker compose logs crm, che stampa le reti all'avvio",
+      "en": "docker compose logs crm, which prints the networks at start-up"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "I log sono dell'app, non della rete.",
+      "en": "The logs belong to the app, not the network."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "docker image ls, che mostra le reti di ogni immagine",
+      "en": "docker image ls, which shows each image's networks"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le immagini non hanno reti.",
+      "en": "Images have no networks."
+     }
+    }
+   ],
+   "perche": {
+    "it": "docker inspect mostra la configurazione del container, reti comprese.",
+    "en": "docker inspect shows the container's configuration, networks included."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "internal: true",
+    "it": "Opzione di una rete del compose che la isola dall'esterno: chi sta solo lì non raggiunge Internet.",
+    "en": "Option of a compose network that isolates it from the outside: whoever is only there cannot reach the Internet."
+   },
+   {
+    "termine": "rete del progetto",
+    "it": "La rete che compose crea per i servizi di un file (es. o1_default): dentro, ogni servizio si raggiunge per nome.",
+    "en": "The network compose creates for a file's services (e.g. o1_default): inside it, each service is reached by name."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-5",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO21"
+  ],
+  "concetto_principale": "CO21",
+  "segmento_aiuto": "chiave",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa fa ${GROQ_API_KEY:?manca la chiave} nel docker-compose.yml?",
+    "en": "What does ${GROQ_API_KEY:?key missing} do in docker-compose.yml?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Usa «manca la chiave» come valore se la variabile non c'è",
+      "en": "Uses «key missing» as the value if the variable is not there"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Quello sarebbe :- con un valore predefinito.",
+      "en": "That would be :- with a default value."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Chiede di digitare la chiave nel terminale all'avvio, senza mostrarla a schermo",
+      "en": "Asks you to type the key in the terminal at start-up, without showing it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "compose non chiede niente: si ferma.",
+      "en": "compose asks nothing: it stops."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Ferma compose con quel messaggio se la variabile manca o è vuota",
+      "en": "Stops compose with that message if the variable is missing or empty"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: errore esplicito invece di un CRM senza chiave.",
+      "en": "Right: an explicit error instead of a CRM without a key."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Cifra la chiave prima di passarla al container",
+      "en": "Encrypts the key before passing it to the container"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'interpolazione non cifra.",
+      "en": "Interpolation does not encrypt."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Scrive la chiave nel file .env se manca",
+      "en": "Writes the key into the .env file if it is missing"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "compose non scrive il .env.",
+      "en": "compose does not write the .env."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con :? compose si ferma subito e dice che cosa manca, invece di avviare un CRM senza chiave.",
+    "en": "With :? compose stops at once and says what is missing, instead of starting a CRM without a key."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché ${GROQ_API_KEY:-} è una scelta sbagliata per una chiave?",
+    "en": "Why is ${GROQ_API_KEY:-} a wrong choice for a key?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché :- scrive la chiave nel file versionato",
+      "en": "Because :- writes the key into the versioned file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non scrive niente: sostituisce un valore.",
+      "en": "It writes nothing: it substitutes a value."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché :- non legge il file .env",
+      "en": "Because :- does not read the .env file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Lo legge: il problema è quando la chiave manca.",
+      "en": "It reads it: the problem is when the key is missing."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché se la chiave manca il CRM parte lo stesso e fallisce dopo",
+      "en": "Because if the key is missing the CRM starts anyway and fails later"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un ripiego silenzioso, l'errore arriva tardi.",
+      "en": "Right: a silent fallback, the error comes late."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché :- rende la chiave visibile a tutti i servizi del compose, anche al mailer",
+      "en": "Because :- makes the key visible to every service in the compose file, the mailer too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Arriva solo dove la scrivi.",
+      "en": "It arrives only where you write it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché :- funziona solo con le porte",
+      "en": "Because :- only works with ports"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Vale per qualunque valore.",
+      "en": "It works for any value."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un valore vuoto al posto della chiave fa partire un CRM rotto: per i segreti serve :?",
+    "en": "An empty value instead of the key starts a broken CRM: secrets need :?"
+   }
+  },
+  "glossario": [
+   {
+    "termine": "interpolazione",
+    "it": "Sostituzione delle variabili ${…} del docker-compose.yml con i valori del terminale o del file .env accanto.",
+    "en": "Substitution of the ${…} variables in docker-compose.yml with values from the terminal or the .env file next to it."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-6",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO21"
+  ],
+  "concetto_principale": "CO21",
+  "segmento_aiuto": "chiave",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Solo il servizio crm deve avere la chiave Groq, il mailer no, e non deve comparire fra le variabili d'ambiente. Che cosa scrivi?",
+    "en": "Only the crm service must have the Groq key, the mailer must not, and it must not appear among the environment variables. What do you write?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "GROQ_API_KEY: ${GROQ_API_KEY:?…} nell'environment del solo crm",
+      "en": "GROQ_API_KEY: ${GROQ_API_KEY:?…} in the crm environment only"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Solo crm, sì, ma come variabile d'ambiente.",
+      "en": "Only crm, yes, but as an environment variable."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Un segreto groq_key in secrets:, concesso solo a crm",
+      "en": "A groq_key secret in secrets:, granted only to crm"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: arriva come file in /run/secrets solo dove lo concedi.",
+      "en": "Right: it arrives as a file in /run/secrets only where you grant it."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "env_file: .env su crm e su mailer",
+      "en": "env_file: .env on crm and on mailer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Arriva anche al mailer, come variabile.",
+      "en": "It reaches the mailer too, as a variable."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "ARG GROQ_API_KEY nel Dockerfile del CRM",
+      "en": "ARG GROQ_API_KEY in the CRM Dockerfile"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Finisce negli strati dell'immagine.",
+      "en": "It ends up in the image layers."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La chiave scritta in chiaro in un commento del compose, che i container non leggono",
+      "en": "The key written in clear text in a compose comment, which containers do not read"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Finisce nel repository.",
+      "en": "It ends up in the repository."
+     }
+    }
+   ],
+   "perche": {
+    "it": "secrets: si concede servizio per servizio e arriva come file in /run/secrets/<nome>.",
+    "en": "secrets: is granted service by service and arrives as a file in /run/secrets/<name>."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Il CRM legge la chiave con os.environ['GROQ_API_KEY']. Che cosa cambi passando a secrets:?",
+    "en": "The CRM reads the key with os.environ['GROQ_API_KEY']. What do you change when moving to secrets:?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Niente: compose trasforma il segreto in variabile da solo",
+      "en": "Nothing: compose turns the secret into a variable by itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il segreto arriva come file.",
+      "en": "The secret arrives as a file."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Aggiungere GROQ_API_KEY anche al mailer",
+      "en": "Adding GROQ_API_KEY to the mailer too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È il contrario di ciò che si voleva.",
+      "en": "It is the opposite of what was wanted."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Leggere il file /run/secrets/groq_key",
+      "en": "Reading the file /run/secrets/groq_key"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il codice legge il file del segreto.",
+      "en": "Right: the code reads the secret file."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Pubblicare una porta per il segreto",
+      "en": "Publishing a port for the secret"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "I segreti non passano dalle porte.",
+      "en": "Secrets do not travel through ports."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Rinominare il servizio crm in secrets",
+      "en": "Renaming the crm service to secrets"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il nome del servizio non c'entra.",
+      "en": "The service name has nothing to do with it."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con secrets: la chiave è un file: il codice lo legge al posto della variabile.",
+    "en": "With secrets: the key is a file: the code reads it instead of the variable."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "variabile d'ambiente",
+    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
+    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+   },
+   {
+    "termine": "secrets",
+    "it": "Voce del compose che consegna un valore riservato come file in /run/secrets/<nome>, solo ai servizi a cui è concesso.",
+    "en": "Compose entry that delivers a confidential value as a file in /run/secrets/<name>, only to the services it is granted to."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-7",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO21"
+  ],
+  "concetto_principale": "CO21",
+  "segmento_aiuto": "log",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di questi CRM NON mostra i suoi messaggi con «docker compose logs -f crm»?",
+    "en": "Which of these CRMs does NOT show its messages with «docker compose logs -f crm»?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Uno che usa print() senza nessun file",
+      "en": "One that uses print() with no file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "print scrive su stdout: compare.",
+      "en": "print writes to stdout: it shows."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Uno che scrive gli errori su stderr",
+      "en": "One that writes errors to stderr"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "stderr è raccolto anche lui.",
+      "en": "stderr is collected too."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Uno che scrive con logging in /app/log/crm.log",
+      "en": "One that logs with logging to /app/log/crm.log"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il file resta dentro il container.",
+      "en": "Right: the file stays inside the container."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Uno con logging.StreamHandler() verso stdout",
+      "en": "One with logging.StreamHandler() to stdout"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "StreamHandler su stdout compare.",
+      "en": "StreamHandler to stdout shows."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "uvicorn con i suoi log di accesso predefiniti, senza configurazione",
+      "en": "uvicorn with its default access logs, with no configuration"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "uvicorn scrive sui suoi flussi standard: compare.",
+      "en": "uvicorn writes to its standard streams: it shows."
+     }
+    }
+   ],
+   "perche": {
+    "it": "docker compose logs raccoglie stdout e stderr del servizio: un file dentro il container non ci passa.",
+    "en": "docker compose logs collects the service's stdout and stderr: a file inside the container does not go through it."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Che cosa succede a /app/log/crm.log con docker compose down e up -d, senza volume?",
+    "en": "What happens to /app/log/crm.log with docker compose down and up -d, without a volume?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Resta, perché Docker salva i log dei container",
+      "en": "It stays, because Docker saves container logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Docker conserva stdout e stderr, non i file dell'app.",
+      "en": "Docker keeps stdout and stderr, not the app's files."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Viene spostato in docker compose logs",
+      "en": "It is moved into docker compose logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Nessuno lo sposta.",
+      "en": "Nobody moves it."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Sparisce con il container, insieme ai log",
+      "en": "It disappears with the container, logs included"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: vive nello strato scrivibile.",
+      "en": "Right: it lives in the writable layer."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Viene compresso dentro l'immagine",
+      "en": "It is compressed into the image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'immagine non cambia.",
+      "en": "The image does not change."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Diventa un volume anonimo",
+      "en": "It becomes an anonymous volume"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un volume va dichiarato.",
+      "en": "A volume must be declared."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un file di log nel container ha la vita del container: con down se ne va.",
+    "en": "A log file in the container lives as long as the container: with down it is gone."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "stderr",
+    "it": "Il canale degli errori e dei log di un processo, separato da stdout.",
+    "en": "A process's channel for errors and logs, separate from stdout."
+   },
+   {
+    "termine": "strato scrivibile",
+    "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
+    "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
+   }
+  ]
+ },
+ {
+  "id": "DO1.4-8",
+  "origine": "autori",
+  "pillola": "PO1.4",
+  "concetti": [
+   "CO21"
+  ],
+  "concetto_principale": "CO21",
+  "segmento_aiuto": "log",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Il CRM del compose risponde 500 a ogni richiesta, ma docker compose logs -f crm mostra solo le righe di avvio di uvicorn. Qual è la causa più probabile?",
+    "en": "The compose CRM answers 500 to every request, but docker compose logs -f crm shows only uvicorn's start-up lines. What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "docker compose logs mostra solo le righe di uvicorn, mai quelle dell'applicazione Python",
+      "en": "docker compose logs shows only uvicorn's lines, never those of the Python application"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Mostra tutto ciò che va su stdout e stderr.",
+      "en": "It shows everything that goes to stdout and stderr."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Gli errori 500 non producono mai log",
+      "en": "500 errors never produce logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Di solito li producono: qui finiscono altrove.",
+      "en": "They usually do: here they go elsewhere."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "L'app scrive gli errori in un suo file, non su stdout",
+      "en": "The app writes errors to its own file, not to stdout"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: i log ci sono, ma nel file.",
+      "en": "Right: the logs exist, but in the file."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il db non pubblica porte sul computer",
+      "en": "The db publishes no port on the computer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non serve al CRM e non toglie i log.",
+      "en": "The CRM does not need it and it does not remove logs."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La porta 8000 è su 127.0.0.1",
+      "en": "Port 8000 is on 127.0.0.1"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Riguarda chi raggiunge il CRM, non i log.",
+      "en": "It is about who reaches the CRM, not logs."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Se gli errori non vanno su stdout o stderr, docker compose logs non li vede: vanno cercati nel file nel container.",
+    "en": "If errors do not go to stdout or stderr, docker compose logs cannot see them: look for them in the file in the container."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Come confermi il sospetto senza cambiare il codice?",
+    "en": "How do you confirm the suspicion without changing the code?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Con docker compose logs --tail 1000 crm",
+      "en": "With docker compose logs --tail 1000 crm"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Più righe dello stesso flusso: il file resta fuori.",
+      "en": "More lines of the same stream: the file stays out."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Con docker compose restart crm e un nuovo tentativo",
+      "en": "With docker compose restart crm and another attempt"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il file resta dov'è e i log uguali.",
+      "en": "The file stays where it is and the logs the same."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Leggendo il file con docker compose exec crm",
+      "en": "Reading the file with docker compose exec crm"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: per esempio exec crm cat /app/log/crm.log.",
+      "en": "Right: for example exec crm cat /app/log/crm.log."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Con docker history crm",
+      "en": "With docker history crm"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Mostra gli strati dell'immagine, non i log.",
+      "en": "It shows the image layers, not logs."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Pubblicando la porta del db su 0.0.0.0",
+      "en": "Publishing the db port on 0.0.0.0"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non c'entra, ed espone il db.",
+      "en": "Unrelated, and it exposes the db."
+     }
+    }
+   ],
+   "perche": {
+    "it": "docker compose exec esegue un comando nel container in funzione: si legge il file senza toccare il codice.",
+    "en": "docker compose exec runs a command in the running container: you read the file without touching the code."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "stderr",
+    "it": "Il canale degli errori e dei log di un processo, separato da stdout.",
+    "en": "A process's channel for errors and logs, separate from stdout."
+   },
+   {
+    "termine": "docker exec",
+    "it": "Comando che esegue un programma dentro un container già in esecuzione.",
+    "en": "Command that runs a program inside an already running container."
+   }
+  ]
+ }
+]

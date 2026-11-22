@@ -1,412 +1,624 @@
-// Lezione interattiva "Il CRM in pianta" (PO3.1, Officina O3). La pianta di nebula-insurance-crm come planimetria:
-// l'ala del BLUEPRINT (contesto, piattaforma, moduli e flussi, autorizzazione, API), l'ala delle cartelle accanto
-// (decisioni ADR, matrice di autorizzazione, schemi JSON) e il cantiere del codice. Lo studente sceglie una domanda
-// concreta, clicca la stanza dove pensa sia la risposta (giusta / vicina / lontana) e poi fa scorrere il percorso:
-// le stanze si accendono una dopo l'altra (principio -> meccanismo -> regola puntuale). Vista "moduli": il monolite
-// modulare con le entita' possedute da ciascun modulo e chi legge da chi. Vista "Decidi tu": otto frasi da
-// classificare in blueprint / architettura / decisione / codice, con il perche'. Tutti i testi vengono dallo scenario.
+// Lezione interattiva "Il CRM in pianta" (PO3.1), riscritta con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). Vista «pianta»: la pianta di nebula-insurance-crm si costruisce stanza per stanza
+// (ala del BLUEPRINT, cartelle di planning-mds, cantiere del codice); un visitatore entra dall'ingresso e cammina lungo i
+// corridoi fino alla stanza cliccata, che si accende giusta, vicina o lontana rispetto alla domanda; «Mostra il
+// percorso» lo porta di tappa in tappa (1, 2, 3) e disegna il filo fra le stanze. Vista «moduli»: il monolite modulare,
+// con Dashboard al centro; un clic su un modulo fa uscire le sue entità e scorrere i dati lungo le sue letture.
+// Vista «classifica» («Decidi tu»): otto frasi da mettere in quattro cassetti; dopo «Controlla» ogni frase vola nel
+// cassetto giusto, colorata secondo la risposta, e il contatore delle giuste conta. Testi e dati dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "pianta_crm";
 const VISTE = ["pianta", "moduli", "classifica"];
-const W = 720, H = 440;
-const ALI = {
-  blueprint: { x: 14, y: 40, w: 336, h: 330, sx: 26, sw: 312, sh: 50, y0: 66, passo: 60 },
-  cartelle: { x: 366, y: 40, w: 340, h: 222, sx: 378, sw: 316, sh: 54, y0: 66, passo: 64 },
-  codice: { x: 366, y: 278, w: 340, h: 92, sx: 378, sw: 316, sh: 54, y0: 304, passo: 64 },
+const GRUPPI = { vista: "tutte", stanze: "pianta", domanda: "pianta", percorso: "pianta", moduli: "moduli", frasi: "classifica", controlla: "classifica" };
+const PX = { titolo: 14, nome: 15, testo: 14, numero: 26 };
+
+/** Geometria (unità di viewBox): una composizione 640x400, testo >= 13 px dalla colonna più stretta misurata (611 px). */
+export const GEO = {
+  vb: { w: 640, h: 400 },
+  titolo: { x: 12, y: 22 },
+  edificio: { x: 8, y: 32, w: 624, h: 272 },
+  ali: {
+    blueprint: { x: 16, w: 220, y0: 60, passo: 46, h: 42 },
+    cartelle: { x: 252, w: 200, y: [60, 136, 212], h: 70 },
+    codice: { x: 468, w: 156, y: 60, h: 228 },
+  },
+  intestazione_y: 50,
+  corridoio: { y: 296, x_ab: 244, x_bc: 460 },
+  ingresso: { x: 320, y: 304 },
+  banda: { x: 12, y: 312, w: 616, h: 84 },
+  moduli: { cx: 320, cy: 176, rx: 230, ry: 118, w: 168, h: 50 },
+  cassetti: { y: 228, h: 76, w: 146, x0: 16, passo: 154 },
+  carte: { y: [50, 102], h: 46, w: 146, x0: 16, passo: 154 },
 };
-const MOD = { x0: 28, passoX: 170, y0: 72, passoY: 166, w: 158, h: 150 };
-const FRASE = { x: 20, y0: 44, passo: 46, w: 680, h: 40 };
-const COLORE = { giusta: "#16a34a", vicina: "#d97706", lontana: "#dc2626", libera: "#4f46e5" };
 
 const STILE = `
-.lz-pianta_crm .stanza, .lz-pianta_crm .modulo { cursor: pointer; }
-.lz-pianta_crm .stanza:focus-visible rect, .lz-pianta_crm .modulo:focus-visible rect { stroke: #4f46e5; stroke-width: 3.5; }
-.lz-pianta_crm .lettore { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.lz-pianta_crm.ferma .lettore { transition: none; }
-.lz-pianta_crm .nota-pc { font-size: .78rem; color: var(--tenue); margin: 6px 0 0; }
-.lz-pianta_crm .domanda-pc { display: grid; gap: 4px; margin: 6px 0; font-size: .82rem; }
-.lz-pianta_crm .domanda-pc select { width: 100%; }
-.lz-pianta_crm .scelta-pc { display: grid; gap: 3px; margin: 6px 0; font-size: .8rem; }
-.lz-pianta_crm .scheda-pc { font-size: .84rem; display: grid; gap: 6px; }
-.lz-pianta_crm .scheda-pc code { font-size: .76rem; color: #3730a3; overflow-wrap: anywhere; }
-.lz-pianta_crm .regola-pc { margin-top: 10px; padding: 8px 10px; border-left: 4px solid #4f46e5; background: #eef2ff; border-radius: 0 10px 10px 0; font-weight: 700; font-size: .82rem; }
-.lz-pianta_crm .esiti-pianta { margin-top: 10px; border-top: 1px solid #dfe4f0; padding: 10px 4px 2px; }
-.lz-pianta_crm .esiti-pianta h4 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); }
-.lz-pianta_crm .esiti-righe { display: grid; gap: 5px; margin-top: 6px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
-.lz-pianta_crm .esiti-righe div { font-size: .78rem; padding: 6px 9px; border-radius: 9px; overflow-wrap: anywhere; background: #f4f6fb; }
-.lz-pianta_crm .esiti-righe .giusto { background: var(--ok-chiaro); color: #166534; }
-.lz-pianta_crm .esiti-righe .quasi { background: var(--avviso-chiaro); color: #92400e; }
-.lz-pianta_crm .esiti-righe .sbagliato, .lz-pianta_crm .esiti-righe .vuoto { background: var(--male-chiaro); color: #9f1239; }
-.lz-pianta_crm .esiti-righe .tappa-pc { background: #eef2ff; color: #3730a3; }
-.lz-pianta_crm .esiti-righe .dove-pc { background: var(--ok-chiaro); color: #166534; font-weight: 700; }
+.lz-${COMPONENTE} .pc-gruppo { margin: 6px 0 10px; }
+.lz-${COMPONENTE} .pc-gruppo.pc-azione { position: sticky; bottom: 0; z-index: 1; background: var(--ka-carta); padding: 6px 0 2px; margin-bottom: 0; }
+.lz-${COMPONENTE} .pc-gruppo h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .pc-altri { margin-top: 10px; border-top: 1px dashed var(--ka-linea); padding-top: 6px; }
+.lz-${COMPONENTE} .pc-altri summary { cursor: pointer; font-size: 14px; color: var(--ka-tenue); font-weight: 600; }
+.lz-${COMPONENTE} .pc-altri .pc-gruppo { opacity: .8; }
+.lz-${COMPONENTE} .pc-bottone { margin-top: 4px; width: 100%; justify-content: center; }
+.lz-${COMPONENTE} .pc-suggerimento { font-size: 14px; color: var(--ka-tenue); margin: 2px 0; }
+.lz-${COMPONENTE} .pc-frase { border: 2px solid var(--ka-linea); border-radius: 12px; padding: 8px; margin: 6px 0; background: var(--ka-carta); font-size: 14px; }
+.lz-${COMPONENTE} .pc-frase b { color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .pc-frase .segmentato { margin-top: 6px; }
+.lz-${COMPONENTE} .pc-frase.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
+.lz-${COMPONENTE} .pc-frase.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
+.lz-${COMPONENTE} .pc-frase.sbagliato, .lz-${COMPONENTE} .pc-frase.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .pc-diario { display: grid; gap: 5px; margin: 6px 0; }
+.lz-${COMPONENTE} .pc-diario div { font-size: 14px; padding: 5px 8px; border-radius: 8px; }
+.lz-${COMPONENTE} .pc-diario .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .pc-diario .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .pc-diario .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .pc-diario .vuoto { color: var(--ka-tenue); }
+.lz-${COMPONENTE} .pc-verdetti { display: grid; gap: 5px; margin: 6px 0; font-size: 14px; }
+.lz-${COMPONENTE} .pc-glossario { margin: 6px 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.lz-${COMPONENTE} .pc-glossario b { color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .pc-esercizio { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-azione); background: var(--ka-azione-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
+.lz-${COMPONENTE} .pc-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 `;
-
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  return e;
-}
-function t(attr, testo) {
-  const x = svgEl("text", attr);
-  x.textContent = testo;
-  return x;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
 
 // ------------------------------------------------------------------ logica (pura)
 
-export function riempi(modello, valori) {
+export function riempi(modello, valori = {}) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
   return modello.replace(/\{(\w+)\}/g, (_, k) => {
     if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
+    return String(valori[k]);
   });
 }
-/** Spezza un testo in righe di al massimo n caratteri (a parole). */
-export function aCapo(testo, n) {
-  const righe = [];
-  let riga = "";
-  for (const p of String(testo).split(" ")) {
-    if (riga && (riga + " " + p).length > n) { righe.push(riga); riga = p; } else riga = riga ? `${riga} ${p}` : p;
-  }
-  if (riga) righe.push(riga);
-  return righe;
+export function plurale(T, chiave, n, valori = {}) {
+  const k = n === 1 && T[`${chiave}_1`] ? `${chiave}_1` : chiave;
+  return riempi(T[k], { n, ...valori });
 }
-/** Posizione e dimensioni di ogni stanza nella pianta (ala per ala, nell'ordine dello scenario). */
-export function posizioniStanze(sc) {
-  const conta = { blueprint: 0, cartelle: 0, codice: 0 };
-  const pos = {};
-  for (const st of sc.stanze) {
-    const a = ALI[st.ala];
-    if (!a) throw new Error(`stanza ${st.id}: ala sconosciuta «${st.ala}»`);
-    const i = conta[st.ala]++;
-    pos[st.id] = { x: a.sx, y: a.y0 + i * a.passo, w: a.sw, h: a.sh };
-  }
-  return pos;
-}
-/** Posizione di ogni modulo nella griglia 4 x 2 del monolite. */
-export function posizioniModuli(sc) {
-  return Object.fromEntries(sc.moduli.map((m, i) => [m.id, { x: MOD.x0 + (i % 4) * MOD.passoX, y: MOD.y0 + Math.floor(i / 4) * MOD.passoY, w: MOD.w, h: MOD.h }]));
-}
-/** Giudizio sulla stanza scelta come risposta: giusta, vicina (ne parla ma non e' la regola precisa), lontana; libera senza domanda. */
+const trova = (lista, id, cosa) => { const x = lista.find((v) => v.id === id); if (!x) throw new Error(`${cosa} sconosciuto: ${id}`); return x; };
+
+/** Esito di un'ipotesi: libera (nessuna domanda), giusta, vicina o lontana, con il testo. */
 export function valutaIpotesi(sc, domandaId, stanzaId) {
-  if (!stanzaId) return null;
-  if (!domandaId) return "libera";
-  const d = sc.domande.find((x) => x.id === domandaId);
-  if (!d) throw new Error(`domanda sconosciuta «${domandaId}»`);
-  return stanzaId === d.risposta ? "giusta" : d.vicine.includes(stanzaId) ? "vicina" : "lontana";
+  const T = sc.testi;
+  const stanza = trova(sc.stanze, stanzaId, "stanza");
+  if (!domandaId) return { esito: "libera", classe: "neutro", testo: riempi(T.ipotesi_libera, { stanza: stanza.nome }), breve: T.breve_libera };
+  const d = trova(sc.domande, domandaId, "domanda");
+  const esito = stanzaId === d.risposta ? "giusta" : d.vicine.includes(stanzaId) ? "vicina" : "lontana";
+  return { esito, classe: { giusta: "ok", vicina: "avviso", lontana: "male" }[esito], testo: riempi(T[`ipotesi_${esito}`], { stanza: stanza.nome }), breve: T[`breve_${esito}`] };
 }
-/** Le tappe del percorso di lettura di una domanda (l'ultima e' sempre la stanza della risposta). */
+/** Le tappe del percorso di una domanda, con il testo di ciascuna. */
 export function percorso(sc, domandaId) {
-  const d = sc.domande.find((x) => x.id === domandaId);
-  return d ? d.tappe : [];
+  const d = trova(sc.domande, domandaId, "domanda");
+  return d.tappe.map((t, i) => {
+    const st = trova(sc.stanze, t.stanza, "stanza");
+    return { stanza: t.stanza, n: i + 1, testo: riempi(sc.testi.tappa, { n: i + 1, stanza: st.nome, nota: t.nota }), breve: riempi(sc.testi.tappa, { n: i + 1, stanza: st.breve, nota: t.nota }) };
+  });
 }
-/** Riscontro del gioco "Decidi tu". */
+/** Riscontro del «Decidi tu»: verdetto per frase, giuste, sintesi (con il plurale giusto). */
 export function verifica(sc, scelte) {
   const T = sc.testi;
-  const nome = (id) => sc.categorie.find((c) => c.id === id).nome;
+  const nome = (id) => trova(sc.categorie, id, "categoria").nome;
   const righe = sc.frasi.map((f, i) => {
-    const scelta = scelte[f.id] || "";
-    const esito = !scelta ? "vuoto" : scelta === f.migliore ? "giusto" : f.quasi.includes(scelta) ? "quasi" : "sbagliato";
-    return { id: f.id, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: nome(f.migliore), spiega: f.spiega }) };
+    const s = scelte[f.id] || "";
+    const esito = !s ? "vuoto" : s === f.migliore ? "giusto" : f.quasi.includes(s) ? "quasi" : "sbagliato";
+    return { id: f.id, esito, migliore: f.migliore, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: nome(f.migliore), spiega: f.spiega }) };
   });
   const giuste = righe.filter((r) => r.esito === "giusto").length;
-  return { righe, giuste, totali: righe.length, sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
+  const sintesi = giuste === righe.length ? T.ver_tutto_giusto : plurale(T, "ver_punteggio", giuste, { giuste, totali: righe.length });
+  return { righe, giuste, totali: righe.length, sintesi };
 }
-/** Segmento fra i centri di due riquadri, tagliato sui loro bordi (con un piccolo margine). */
-export function freccia(a, b) {
-  const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
-  const dx = bx - ax, dy = by - ay;
-  const taglio = (r) => Math.min(dx ? (r.w / 2 + 4) / Math.abs(dx) : Infinity, dy ? (r.h / 2 + 4) / Math.abs(dy) : Infinity);
-  const ta = taglio(a), tb = taglio(b);
-  return [ax + dx * ta, ay + dy * ta, bx - dx * tb, by - dy * tb];
+
+// ------------------------------------------------------------------ geometria (pura)
+
+/** Riquadro di una stanza della pianta. */
+export function riquadroStanza(sc, id) {
+  const st = trova(sc.stanze, id, "stanza");
+  const A = GEO.ali;
+  if (st.ala === "blueprint") { const k = sc.stanze.filter((x) => x.ala === "blueprint").indexOf(st); return { x: A.blueprint.x, y: A.blueprint.y0 + k * A.blueprint.passo, w: A.blueprint.w, h: A.blueprint.h }; }
+  if (st.ala === "cartelle") { const k = sc.stanze.filter((x) => x.ala === "cartelle").indexOf(st); return { x: A.cartelle.x, y: A.cartelle.y[k], w: A.cartelle.w, h: A.cartelle.h }; }
+  return { x: A.codice.x, y: A.codice.y, w: A.codice.w, h: A.codice.h };
 }
-export const DIMENSIONI = { w: W, h: H, ali: ALI, frase: FRASE };
+/** Porta di una stanza: sul corridoio verticale più vicino. */
+export function portaStanza(sc, id) {
+  const r = riquadroStanza(sc, id);
+  const st = trova(sc.stanze, id, "stanza");
+  const c = GEO.corridoio;
+  const cy = r.y + r.h / 2;
+  if (st.ala === "blueprint") return { porta: { x: r.x + r.w, y: cy }, corridoio: c.x_ab };
+  if (st.ala === "cartelle") return { porta: { x: r.x, y: cy }, corridoio: c.x_ab };
+  return { porta: { x: r.x, y: cy }, corridoio: c.x_bc };
+}
+/** Segmenti (kit.tracciato) del cammino del visitatore da un punto (ingresso o porta di una stanza) a una stanza. */
+export function cammino(sc, da, aId) {
+  const g = GEO;
+  const p = portaStanza(sc, aId);
+  const r = riquadroStanza(sc, aId);
+  const st = trova(sc.stanze, aId, "stanza");
+  // il visitatore si ferma accanto alla porta, senza coprire il nome della stanza
+  const dentro = st.ala === "blueprint" ? { x: r.x + r.w - 14, y: r.y + r.h / 2 } : { x: r.x + r.w - 18, y: r.y + r.h - 16 };
+  const punti = [];
+  if (da === "ingresso") punti.push({ x: g.ingresso.x, y: g.ingresso.y }, { x: g.ingresso.x, y: g.corridoio.y });
+  else { const q = portaStanza(sc, da); const rq = riquadroStanza(sc, da); const sq = trova(sc.stanze, da, "stanza"); punti.push(sq.ala === "blueprint" ? { x: rq.x + rq.w - 14, y: rq.y + rq.h / 2 } : { x: rq.x + rq.w - 18, y: rq.y + rq.h - 16 }, q.porta, { x: q.corridoio, y: q.porta.y }, { x: q.corridoio, y: g.corridoio.y }); }
+  punti.push({ x: p.corridoio, y: g.corridoio.y }, { x: p.corridoio, y: p.porta.y }, p.porta, dentro);
+  const segmenti = [];
+  for (let i = 1; i < punti.length; i++) if (Math.hypot(punti[i].x - punti[i - 1].x, punti[i].y - punti[i - 1].y) > 0.5) segmenti.push({ linea: [punti[i - 1], punti[i]] });
+  return segmenti;
+}
+/** Centro e riquadro dell'isola di un modulo: Dashboard al centro, gli altri sull'ellisse. */
+export function riquadroModulo(sc, id) {
+  const m = GEO.moduli;
+  const altri = sc.moduli.filter((x) => x.id !== "dashboard");
+  let c;
+  if (id === "dashboard") c = { x: m.cx, y: m.cy };
+  else {
+    const k = altri.findIndex((x) => x.id === id);
+    if (k < 0) throw new Error(`modulo sconosciuto: ${id}`);
+    const a = (-90 + (360 * k) / altri.length) * Math.PI / 180;
+    c = { x: m.cx + m.rx * Math.cos(a), y: m.cy + m.ry * Math.sin(a) };
+  }
+  return { cx: c.x, cy: c.y, x: c.x - m.w / 2, y: c.y - m.h / 2, w: m.w, h: m.h };
+}
+export const riquadroCassetto = (k) => { const c = GEO.cassetti; return { x: c.x0 + k * c.passo, y: c.y, w: c.w, h: c.h }; };
+export const riquadroCarta = (i) => { const c = GEO.carte; return { x: c.x0 + (i % 4) * c.passo, y: c.y[Math.floor(i / 4)], w: c.w, h: c.h }; };
+/** Etichette fisse delle tre viste (per il disegno e le prove dei bordi in IT e EN). */
+export function etichetteScena(sc, kit, vista) {
+  const E = sc.etichette;
+  const g = GEO;
+  const box = (r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h });
+  const out = [{ id: "titolo", x: g.titolo.x, y: g.titolo.y, testo: E[`titolo_${vista}`], px: PX.titolo, grassetto: true, riquadro: { x0: 0, x1: g.vb.w, y0: 0, y1: 30 } }];
+  if (vista === "pianta") {
+    for (const [ala, k] of [["blueprint", "ala_blueprint"], ["cartelle", "ala_cartelle"], ["codice", "ala_codice"]]) out.push({ id: k, x: g.ali[ala].x, y: g.intestazione_y, testo: E[k], px: PX.testo, grassetto: true, riquadro: { x0: g.ali[ala].x, x1: g.ali[ala].x + g.ali[ala].w, y0: 34, y1: 58 } });
+    for (const st of sc.stanze) {
+      const r = riquadroStanza(sc, st.id);
+      const due = !!st.riga2;
+      out.push({ id: `stanza_${st.id}`, x: r.x + 10, y: r.y + (due ? r.h / 2 - 2 : r.h / 2 + 5), testo: st.breve, px: PX.testo, grassetto: true, riquadro: box(r) });
+      if (due) out.push({ id: `stanza2_${st.id}`, x: r.x + 10, y: r.y + r.h / 2 + 16, testo: st.riga2, px: PX.testo, riquadro: box(r) });
+    }
+  } else if (vista === "moduli") {
+    for (const m of sc.moduli) {
+      const r = riquadroModulo(sc, m.id);
+      const righe = m.righe_nome || [m.nome];
+      righe.forEach((t, k) => out.push({ id: `modulo_${m.id}_${k}`, x: r.cx, y: r.cy + (righe.length === 1 ? -3 : -4 + k * 17), anchor: "middle", testo: t, px: PX.testo, grassetto: true, riquadro: box(r) }));
+      if (righe.length === 1) out.push({ id: `modulo_${m.id}_n`, x: r.cx, y: r.cy + 15, anchor: "middle", testo: m.entita.length ? `${m.entita.length} · ${E.possiede}` : E.nessuna_entita, px: PX.testo, riquadro: box(r) });
+    }
+  } else {
+    sc.categorie.forEach((c, k) => { const r = riquadroCassetto(k); out.push({ id: `cassetto_${c.id}`, x: r.x + r.w / 2, y: r.y + 22, anchor: "middle", testo: c.nome, px: PX.testo, grassetto: true, riquadro: box(r) }); });
+    sc.frasi.forEach((f, i) => { const r = riquadroCarta(i); out.push({ id: `carta_${i}`, x: r.x + 10, y: r.y + 19, testo: riempi(sc.testi.frase, { n: i + 1 }), px: PX.testo, grassetto: true, riquadro: box(r) }); });
+    sc.categorie.forEach((c) => out.push({ id: `scelta_${c.id}`, x: GEO.carte.x0 + 10, y: GEO.carte.y[0] + 38, testo: c.nome, px: PX.testo, riquadro: box(riquadroCarta(0)), alternativa: "scelta" }));
+    sc.frasi.forEach((f, i) => out.push({ id: `vuota_${i}`, x: riquadroCarta(i).x + 10, y: riquadroCarta(i).y + 38, testo: E.scelta_vuota, px: PX.testo, riquadro: box(riquadroCarta(i)), alternativa: i === 0 ? "scelta" : null }));
+  }
+  return out;
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
   const E = sc.etichette;
   const T = sc.testi;
-  const lingua = contesto && contesto.lingua;
-  if (!lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
-  const stanza = Object.fromEntries(sc.stanze.map((x) => [x.id, x]));
-  const modulo = Object.fromEntries(sc.moduli.map((x) => [x.id, x]));
-  const domanda = (id) => sc.domande.find((x) => x.id === id);
-  const POS = posizioniStanze(sc);
-  const PM = posizioniModuli(sc);
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const g = GEO;
 
-  const s = { vista: "pianta", domanda: "", ipotesi: "", percorso: false, modulo_aperto: sc.moduli[0].id, scelte: {}, verificato: false };
-  let rivelate = Infinity; // elementi della scena gia' comparsi nella sequenza di costruzione
-  let tappeAccese = 0; // tappe del percorso gia' illuminate
-  let timer = [];
-  const pulisci = () => { timer.forEach((x) => clearTimeout(x)); timer = []; };
-  const dopo = (ms, fn) => { timer.push(setTimeout(fn, ms)); };
+  const s = { vista: "pianta", domanda: "", ipotesi: "", percorso: false, modulo_aperto: "dashboard", scelte: {}, verificato: false, comandi: [], segmento: "" };
+  let dove = "ingresso";
+  let diario = [];
+  let ultimo = null;
+  let costruita = false;
 
-  // ------------------------------------------------ comandi
-  const segVista = el("div", { class: "segmentato", role: "group", "aria-label": E.vista },
-    ...VISTE.map((v) => el("button", { "data-v": v, onclick: () => cambia({ vista: v }) }, E[`vista_${v}`])));
-  const selDomanda = el("select", { "aria-label": E.domanda, onchange: (e) => cambia({ domanda: e.target.value, ipotesi: "", percorso: false }) },
-    el("option", { value: "" }, E.nessuna_domanda), ...sc.domande.map((d) => el("option", { value: d.id }, d.testo)));
-  const btnPercorso = el("button", { class: "btn btn-primario", style: "width:100%;justify-content:center;margin-top:6px", onclick: () => mostraPercorso() }, E.mostra_percorso);
-  const zonaPianta = el("div", {}, el("label", { class: "domanda-pc" }, el("span", {}, E.domanda), selDomanda), btnPercorso, el("p", { class: "nota-pc" }, E.nota_pianta));
-  const zonaModuli = el("div", {}, el("p", { class: "nota-pc" }, E.nota_moduli));
-  const tendine = {};
-  const zonaClassifica = el("div", {});
+  // ------------------------------------------------ comandi (finestra 3)
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = {};
+  const gruppo = (id, titolo, ...figli) => { gruppi[id] = h("div", { class: ["percorso", "controlla"].includes(id) ? "pc-gruppo pc-azione" : "pc-gruppo", "data-gruppo": id }, titolo ? h("h4", {}, titolo) : null, ...figli); return gruppi[id]; };
+  gruppo("vista", E.vista, h("div", { class: "segmentato", role: "group", "aria-label": E.vista }, ...VISTE.map((v) => h("button", { "data-v": v, onclick: () => cambia({ vista: v }) }, E[`vista_${v}`]))));
+  gruppo("stanze", E.stanze, h("p", { class: "pc-suggerimento" }, E.nota_pianta));
+  const segDomande = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.domanda },
+    h("button", { "data-v": "", onclick: () => cambia({ domanda: "", ipotesi: "", percorso: false }) }, E.nessuna_domanda),
+    ...sc.domande.map((d) => h("button", { "data-v": d.id, onclick: () => cambia({ domanda: d.id, ipotesi: "", percorso: false }) }, d.testo)));
+  gruppo("domanda", E.domanda, segDomande);
+  const btnPercorso = h("button", { class: "btn btn-primario pc-bottone", onclick: () => mostraPercorso(true) }, E.mostra_percorso);
+  gruppo("percorso", null, btnPercorso);
+  gruppo("moduli", E.moduli, h("p", { class: "pc-suggerimento" }, E.nota_moduli));
+  const zonaFrasi = h("div", {});
+  const segFrasi = {};
   sc.frasi.forEach((f, i) => {
-    const sel = el("select", { "aria-label": riempi(T.scegli_per, { n: i + 1 }), onchange: (e) => scegli(f.id, e.target.value) },
-      el("option", { value: "" }, E.scegli), ...sc.categorie.map((c) => el("option", { value: c.id }, c.nome)));
-    tendine[f.id] = sel;
-    zonaClassifica.append(el("label", { class: "scelta-pc" }, el("span", {}, riempi(T.frase, { n: i + 1 })), sel));
+    const seg = h("div", { class: "segmentato", role: "group", "aria-label": riempi(T.scegli_per, { n: i + 1 }) },
+      ...sc.categorie.map((c) => h("button", { "data-v": c.id, onclick: () => scegli(f.id, c.id) }, c.nome)));
+    segFrasi[f.id] = seg;
+    zonaFrasi.append(h("div", { class: "pc-frase", "data-frase": f.id }, h("b", {}, riempi(T.frase, { n: i + 1 })), " ", f.testo, seg));
   });
-  zonaClassifica.append(el("button", { class: "btn btn-primario", style: "width:100%;justify-content:center;margin-top:6px", onclick: () => cambia({ verificato: true }) }, E.controlla));
-  const comandi = el("aside", { class: "pannello" }, el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaPianta, zonaModuli, zonaClassifica);
+  gruppo("frasi", E.frasi, zonaFrasi);
+  gruppo("controlla", null, h("button", { class: "btn btn-primario pc-bottone", onclick: () => controlla() }, E.controlla));
+  const zonaPasso = h("div", {});
+  const zonaAltri = h("div", {});
+  comandi.append(h("h3", {}, E.titolo_comandi), zonaPasso, h("details", { class: "pc-altri" }, h("summary", {}, E.altri_comandi), zonaAltri));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": E.descrizione_scena });
-  svg.innerHTML = `<defs><marker id="pc-punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#16a34a"/></marker></defs>`;
-  const titolo = t({ x: W / 2, y: 24, "text-anchor": "middle", "font-size": 11.5, "font-weight": 800, fill: "#5b6684", "letter-spacing": ".05em" }, "");
-  const gScena = svgEl("g");
-  svg.append(titolo, gScena);
-  const esiti = el("section", { class: "esiti-pianta", "aria-live": "polite", "aria-label": E.titolo_esiti });
-  scena.append(svg, esiti);
-  const destra = el("aside", { class: "pannello destra", "aria-live": "polite" });
-  const banco = el("div", { class: `banco lz-${COMPONENTE}${ridotto ? " ferma" : ""}` }, comandi, scena, destra);
-  radice.replaceChildren(banco);
+  // ------------------------------------------------ scena (finestra 2)
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: g.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const titolo = tx({ x: g.titolo.x, y: g.titolo.y, "font-size": PX.titolo, "font-weight": 800, fill: C("tenue") }, " ");
+  cam.append(titolo);
 
-  function bottone(g, etichetta, azione) {
-    g.setAttribute("tabindex", "0");
-    g.setAttribute("role", "button");
-    g.setAttribute("aria-label", etichetta);
-    g.addEventListener("click", azione);
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); azione(); } });
+  // --- pianta
+  const gP = s_("g", {});
+  cam.append(gP);
+  gP.append(s_("rect", { x: g.edificio.x, y: g.edificio.y, width: g.edificio.w, height: g.edificio.h, rx: 6, fill: C("carta"), stroke: C("inchiostro"), "stroke-width": 3 }));
+  // corridoi (pavimento tratteggiato) e ingresso
+  const corridoi = s_("path", { d: `M${g.ingresso.x},${g.ingresso.y} V${g.corridoio.y} M${g.corridoio.x_ab},${g.corridoio.y} H${g.corridoio.x_bc} M${g.corridoio.x_ab},${g.corridoio.y} V${g.ali.blueprint.y0} M${g.corridoio.x_bc},${g.corridoio.y} V${g.ali.codice.y}`, fill: "none", stroke: C("linea"), "stroke-width": 6, "stroke-linecap": "round" });
+  gP.append(corridoi);
+  gP.append(s_("rect", { x: g.ingresso.x - 18, y: g.edificio.y + g.edificio.h - 3, width: 36, height: 6, fill: C("carta") }));
+  for (const [ala, k] of [["blueprint", "ala_blueprint"], ["cartelle", "ala_cartelle"], ["codice", "ala_codice"]])
+    gP.append(tx({ x: g.ali[ala].x, y: g.intestazione_y, "font-size": PX.testo, "font-weight": 800, fill: C(ala === "blueprint" ? "agente" : ala === "cartelle" ? "ragiona" : "tenue", "testo") }, E[k]));
+  const stanze = {};
+  const ruoloAla = { blueprint: "agente", cartelle: "ragiona", codice: "neutro" };
+  for (const st of sc.stanze) {
+    const r = riquadroStanza(sc, st.id);
+    const ruolo = ruoloAla[st.ala];
+    const gS = s_("g", { "data-stanza": st.id });
+    const fondo = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 8, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 });
+    gS.append(fondo);
+    if (st.ala === "codice") for (let y = r.y + 14; y < r.y + r.h; y += 18) gS.append(s_("line", { x1: r.x + 4, y1: y, x2: r.x + 22, y2: y - 12, stroke: C("neutro"), "stroke-width": 1.5 }));
+    const due = !!st.riga2;
+    gS.append(tx({ x: r.x + 10, y: r.y + (due ? r.h / 2 - 2 : r.h / 2 + 5), "font-size": PX.testo, "font-weight": 800, fill: C(ruolo === "neutro" ? "inchiostro" : ruolo, "testo") }, st.breve));
+    if (due) gS.append(tx({ x: r.x + 10, y: r.y + r.h / 2 + 16, "font-size": PX.testo, fill: C("tenue") }, st.riga2));
+    R.cliccabile(gS, riempi(T.apri_stanza, { nome: st.nome }), () => entra(st.id, true));
+    gP.append(gS);
+    stanze[st.id] = { g: gS, fondo, ruolo, r };
   }
+  const filo = s_("path", { d: "M0,0", fill: "none", stroke: C("azione"), "stroke-width": 4, "stroke-linecap": "round", "stroke-dasharray": "2 8", opacity: 0 });
+  const gBadge = s_("g", {});
+  gP.append(filo, gBadge);
+  const visitatore = s_("g", {}, s_("circle", { r: 11, fill: C("azione"), stroke: C("carta"), "stroke-width": 2.5 }), tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: C("carta") }, "?"));
+  R.posiziona(visitatore, g.ingresso);
+  gP.append(visitatore);
 
-  function disegnaPianta(g) {
-    const tappe = percorso(sc, s.domanda);
-    const accese = s.percorso ? tappe.slice(0, tappeAccese) : [];
-    const giudizio = valutaIpotesi(sc, s.domanda, s.ipotesi);
-    for (const [id, a] of Object.entries(ALI)) {
-      g.append(svgEl("rect", { x: a.x, y: a.y, width: a.w, height: a.h, rx: 14, fill: id === "codice" ? "#fff7ed" : "#f5f3ff", stroke: id === "codice" ? "#fdba74" : "#c7d2fe", "stroke-width": 1.5, "stroke-dasharray": id === "codice" ? "6 4" : "none" }),
-        t({ x: a.x + 12, y: a.y + 16, "font-size": 9.5, "font-weight": 800, fill: id === "codice" ? "#9a3412" : "#3730a3", "font-family": "monospace" }, E[`ala_${id}`]));
-    }
-    sc.stanze.forEach((st, k) => {
-      const p = POS[st.id];
-      const n = accese.findIndex((x) => x.stanza === st.id);
-      const finale = n >= 0 && n === tappe.length - 1;
-      const aperta = st.id === s.ipotesi;
-      const gs = svgEl("g", { class: "stanza", opacity: k < rivelate ? 1 : 0 });
-      const bordo = aperta ? COLORE[giudizio] : finale ? COLORE.giusta : n >= 0 ? "#4f46e5" : "#cbd2e3";
-      gs.append(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 10, fill: finale ? "#ecfdf5" : n >= 0 ? "#eef2ff" : "#fff", stroke: bordo, "stroke-width": aperta || n >= 0 ? 3 : 1.5 }));
-      aCapo(st.nome, sc.a_capo.nome_stanza).slice(0, 1).forEach((r) => gs.append(t({ x: p.x + 12, y: p.y + 20, "font-size": 11, "font-weight": 800, fill: "#17203b" }, r)));
-      gs.append(t({ x: p.x + 12, y: p.y + 37, "font-size": 9.5, fill: "#5b6684", "font-family": "monospace" }, st.file));
-      if (n >= 0) {
-        gs.append(svgEl("circle", { cx: p.x + p.w - 20, cy: p.y + p.h / 2, r: 11, fill: finale ? COLORE.giusta : "#4f46e5" }),
-          t({ x: p.x + p.w - 20, y: p.y + p.h / 2 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#fff" }, finale ? "✓" : String(n + 1)));
-      } else if (aperta) {
-        gs.append(svgEl("circle", { cx: p.x + p.w - 20, cy: p.y + p.h / 2, r: 7, fill: COLORE[giudizio] }));
-      }
-      bottone(gs, riempi(T.apri_stanza, { nome: st.nome }), () => cambia({ ipotesi: st.id }, true));
-      g.append(gs);
-    });
-    // il lettore che percorre le tappe
-    if (accese.length) {
-      const p = POS[accese.at(-1).stanza];
-      const lettore = svgEl("g", { class: "lettore" });
-      lettore.style.transform = `translate(${p.x + p.w - 46}px, ${p.y + p.h / 2}px)`;
-      lettore.setAttribute("transform", `translate(${p.x + p.w - 46},${p.y + p.h / 2})`);
-      lettore.append(svgEl("circle", { r: 6, fill: "#f59e0b", stroke: "#fff", "stroke-width": 2 }));
-      g.append(lettore);
-    }
-    // la domanda in fondo alla pianta
-    const testo = s.domanda ? domanda(s.domanda).testo : T.nessuna;
-    aCapo(testo, 110).slice(0, 3).forEach((r, k) => g.append(t({ x: 20, y: 392 + k * 14, "font-size": 10.5, "font-weight": s.domanda ? 700 : 400, fill: s.domanda ? "#17203b" : "#5b6684", "font-style": s.domanda ? "normal" : "italic" }, r)));
+  // --- moduli
+  const gM = s_("g", {});
+  cam.append(gM);
+  gM.append(s_("ellipse", { cx: g.moduli.cx, cy: g.moduli.cy, rx: g.moduli.rx + 8, ry: g.moduli.ry + 30, fill: "none", stroke: C("linea"), "stroke-width": 2, "stroke-dasharray": "8 6" }));
+  const frecce = {};
+  for (const m of sc.moduli) for (const da of m.legge) {
+    const a = riquadroModulo(sc, da), b = riquadroModulo(sc, m.id);
+    const tr = kit.tracciato([{ linea: [{ x: a.cx, y: a.cy }, { x: b.cx, y: b.cy }] }]);
+    const p = s_("path", { d: tr.d, fill: "none", stroke: C("linea"), "stroke-width": 3 });
+    gM.append(p);
+    frecce[`${da}>${m.id}`] = { p, tr, da, a: m.id };
   }
+  const isole = {};
+  for (const m of sc.moduli) {
+    const r = riquadroModulo(sc, m.id);
+    const gI = s_("g", { "data-modulo": m.id });
+    const ruolo = m.id === "dashboard" ? "agente" : "dato";
+    const fondo = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 });
+    gI.append(fondo);
+    const righe = m.righe_nome || [m.nome];
+    righe.forEach((t, k) => gI.append(tx({ x: r.cx, y: r.cy + (righe.length === 1 ? -3 : -4 + k * 17), "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, t)));
+    if (righe.length === 1) gI.append(tx({ x: r.cx, y: r.cy + 15, "text-anchor": "middle", "font-size": PX.testo, fill: C("tenue") }, m.entita.length ? `${m.entita.length} · ${E.possiede}` : E.nessuna_entita));
+    R.cliccabile(gI, riempi(T.apri_modulo, { nome: m.nome }), () => apriModulo(m.id, true));
+    gM.append(gI);
+    isole[m.id] = { g: gI, fondo, ruolo, r };
+  }
+  const gEntita = s_("g", {});
+  gM.append(gEntita);
 
-  function disegnaModuli(g) {
-    g.append(svgEl("rect", { x: 14, y: 40, width: 692, height: 372, rx: 16, fill: "#f8fafc", stroke: "#94a3b8", "stroke-width": 1.5 }),
-      t({ x: 26, y: 58, "font-size": 9.5, "font-weight": 800, fill: "#334155" }, E.monolite));
-    const aperto = modulo[s.modulo_aperto];
-    sc.moduli.forEach((m, k) => {
-      const p = PM[m.id];
-      const letto = aperto.legge.includes(m.id);
-      const gm = svgEl("g", { class: "modulo", opacity: k < rivelate ? 1 : 0 });
-      gm.append(svgEl("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: 12, fill: m.id === aperto.id ? "#eef2ff" : letto ? "#f0fdf4" : "#fff", stroke: m.id === aperto.id ? "#4f46e5" : letto ? "#16a34a" : "#cbd2e3", "stroke-width": m.id === aperto.id || letto ? 2.5 : 1.5 }));
-      aCapo(m.nome, sc.a_capo.nome_modulo).slice(0, 2).forEach((r, i) => gm.append(t({ x: p.x + 10, y: p.y + 20 + i * 13, "font-size": 10.5, "font-weight": 800, fill: "#17203b" }, r)));
-      gm.append(t({ x: p.x + 10, y: p.y + 54, "font-size": 9, "font-weight": 700, fill: "#5b6684", "letter-spacing": ".04em" }, E.possiede));
-      const righe = m.entita.length ? aCapo(m.entita.join(", "), sc.a_capo.entita) : [E.nessuna_entita];
-      righe.slice(0, 5).forEach((r, i) => gm.append(t({ x: p.x + 10, y: p.y + 70 + i * 14, "font-size": 10, fill: m.entita.length ? "#3730a3" : "#94a3b8", "font-style": m.entita.length ? "normal" : "italic" }, r)));
-      bottone(gm, riempi(T.apri_modulo, { nome: m.nome }), () => cambia({ modulo_aperto: m.id }, true));
-      g.append(gm);
-    });
-    // frecce di lettura (dal modulo letto a chi legge), da bordo a bordo, sopra i riquadri
-    if (rivelate >= sc.moduli.length) for (const id of aperto.legge) {
-      const [x1, y1, x2, y2] = freccia(PM[id], PM[aperto.id]);
-      g.append(svgEl("line", { x1, y1, x2, y2, stroke: "#16a34a", "stroke-width": 2.5, "marker-end": "url(#pc-punta)" }));
+  // --- classifica
+  const gK = s_("g", {});
+  cam.append(gK);
+  const cassetti = {};
+  sc.categorie.forEach((c, k) => {
+    const r = riquadroCassetto(k);
+    const gC = s_("g", {}, s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("fondo"), stroke: C("ragiona"), "stroke-width": 2 }),
+      s_("rect", { x: r.x + r.w / 2 - 18, y: r.y + r.h - 12, width: 36, height: 6, rx: 3, fill: C("ragiona") }),
+      tx({ x: r.x + r.w / 2, y: r.y + 22, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("ragiona", "testo") }, c.nome));
+    gK.append(gC);
+    cassetti[c.id] = { g: gC, r, n: 0 };
+  });
+  const gCarte = s_("g", {});
+  gK.append(gCarte);
+  const contatore = tx({ x: g.vb.w - 12, y: g.titolo.y, "text-anchor": "end", "font-size": PX.testo, "font-weight": 800, fill: C("agente", "testo") }, " ");
+  gK.append(contatore);
+
+  // --- banda delle didascalie e note
+  const note = s_("g", {});
+  cam.append(note);
+
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
+
+  // ------------------------------------------------ disegno dello stato
+  function coloraStanze(evid = {}) {
+    for (const [id, x] of Object.entries(stanze)) {
+      const r = evid[id] || x.ruolo;
+      x.fondo.style.setProperty("fill", C(r, "chiaro"));
+      x.fondo.style.setProperty("stroke", C(r));
+      x.fondo.style.setProperty("stroke-width", evid[id] ? "3.5" : "2");
     }
   }
-
-  function disegnaClassifica(g) {
-    const v = s.verificato ? verifica(sc, s.scelte) : null;
-    const colore = { giusto: "#16a34a", quasi: "#d97706", sbagliato: "#dc2626", vuoto: "#dc2626" };
+  function disegnaCarte(opz = {}) {
+    gCarte.replaceChildren();
+    for (const c of Object.values(cassetti)) c.n = 0;
+    const v = opz.verdetti ? verifica(sc, s.scelte) : null;
     sc.frasi.forEach((f, i) => {
-      const y = FRASE.y0 + i * FRASE.passo;
+      const r = riquadroCarta(i);
       const scelta = s.scelte[f.id];
-      const esito = v ? v.righe[i].esito : null;
-      const gf = svgEl("g", { opacity: i < rivelate ? 1 : 0 });
-      gf.append(svgEl("rect", { x: FRASE.x, y, width: FRASE.w, height: FRASE.h, rx: 10, fill: "#fff", stroke: esito ? colore[esito] : scelta ? "#4f46e5" : "#cbd2e3", "stroke-width": esito ? 2.5 : 1.5 }),
-        t({ x: FRASE.x + 16, y: y + 25, "text-anchor": "middle", "font-size": 12, "font-weight": 900, fill: "#4f46e5" }, String(i + 1)));
-      aCapo(f.testo, sc.a_capo.frase).slice(0, 2).forEach((r, k) => gf.append(t({ x: FRASE.x + 32, y: y + 16 + k * 14, "font-size": 10, fill: "#17203b" }, r)));
-      if (scelta) gf.append(t({ x: FRASE.x + FRASE.w - 10, y: y + 16, "text-anchor": "end", "font-size": 9.5, "font-weight": 800, fill: esito ? colore[esito] : "#4f46e5" }, sc.categorie.find((c) => c.id === scelta).nome));
-      if (esito) gf.append(t({ x: FRASE.x + FRASE.w - 10, y: y + 31, "text-anchor": "end", "font-size": 11, "font-weight": 900, fill: colore[esito] }, esito === "giusto" ? "✓" : esito === "quasi" ? "~" : "✗"));
-      g.append(gf);
+      const gC = s_("g", { "data-carta": f.id });
+      gC.append(s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 8, fill: C("carta"), stroke: scelta ? C("agente") : C("linea"), "stroke-width": 2 }),
+        tx({ x: r.x + 10, y: r.y + 19, "font-size": PX.testo, "font-weight": 800, fill: C("inchiostro") }, riempi(T.frase, { n: i + 1 })),
+        tx({ x: r.x + 10, y: r.y + 38, "font-size": PX.testo, fill: scelta ? C("agente", "testo") : C("tenue") }, scelta ? trova(sc.categorie, scelta, "categoria").nome : E.scelta_vuota));
+      gCarte.append(gC);
+      if (v) gC.dataset.esito = v.righe[i].esito;
     });
   }
-
-  function disegnaScena() {
+  function disegnaFermo() {
     titolo.textContent = E[`titolo_${s.vista}`];
-    gScena.replaceChildren();
-    ({ pianta: disegnaPianta, moduli: disegnaModuli, classifica: disegnaClassifica })[s.vista](gScena);
+    gP.style.setProperty("display", s.vista === "pianta" ? "inline" : "none");
+    gM.style.setProperty("display", s.vista === "moduli" ? "inline" : "none");
+    gK.style.setProperty("display", s.vista === "classifica" ? "inline" : "none");
+    note.replaceChildren();
+    coloraStanze();
+    filo.setAttribute("opacity", "0");
+    gBadge.replaceChildren();
+    R.posiziona(visitatore, g.ingresso);
+    dove = "ingresso";
+    for (const f of Object.values(frecce)) { f.p.style.setProperty("stroke", C("linea")); f.p.style.setProperty("stroke-width", "3"); }
+    for (const x of Object.values(isole)) { x.g.style.setProperty("opacity", "1"); x.fondo.style.setProperty("stroke-width", "2"); }
+    gEntita.replaceChildren();
+    contatore.textContent = " ";
+    disegnaCarte();
+    aggiornaComandi();
+    disegnaDestra();
   }
-
-  function disegnaEsiti() {
-    const figli = [el("h4", {}, E.titolo_esiti)];
-    if (s.vista === "pianta") {
-      const giudizio = valutaIpotesi(sc, s.domanda, s.ipotesi);
-      const classe = { giusta: "ok", vicina: "avviso", lontana: "male", libera: "neutro" };
-      if (!s.ipotesi) figli.push(el("div", { class: "esito-scheda neutro" }, el("div", {}, s.domanda ? T.in_attesa : T.nessuna)));
-      else figli.push(el("div", { class: `esito-scheda ${classe[giudizio]}` }, el("div", {}, riempi(T[`ipotesi_${giudizio}`], { stanza: stanza[s.ipotesi].nome }))));
-      if (s.percorso) {
-        const tappe = percorso(sc, s.domanda);
-        const righe = tappe.slice(0, tappeAccese).map((x, i) => el("div", { class: "tappa-pc" }, riempi(T.tappa, { n: i + 1, stanza: stanza[x.stanza].nome, nota: x.nota })));
-        if (tappeAccese >= tappe.length) righe.push(el("div", { class: "dove-pc" }, riempi(T.dove, { dove: domanda(s.domanda).dove })));
-        figli.push(el("div", { class: "esiti-righe" }, righe));
-      }
-    } else if (s.vista === "moduli") {
-      const m = modulo[s.modulo_aperto];
-      figli.push(el("div", { class: "esito-scheda neutro" }, el("div", {}, m.entita.length ? riempi(T.modulo_aperto, { nome: m.nome, entita: m.entita.join(", ") }) : riempi(T.modulo_vuoto, { nome: m.nome }))));
-      if (m.legge.length) figli.push(el("div", { class: "esiti-righe" }, el("div", { class: "tappa-pc" }, riempi(T.modulo_legge, { moduli: m.legge.map((id) => modulo[id].nome).join(", ") }))));
-    } else if (!s.verificato) {
-      figli.push(el("p", { class: "nota-pc" }, T.non_verificato), el("div", { class: "esito-scheda neutro" }, el("div", {}, riempi(T.scelte_fatte, { n: Object.keys(s.scelte).length, tot: sc.frasi.length }))));
-    } else {
-      const v = verifica(sc, s.scelte);
-      figli.push(el("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}` }, el("div", {}, v.sintesi)),
-        el("div", { class: "esiti-righe" }, v.righe.map((r) => el("div", { class: r.esito }, r.testo))));
-    }
-    esiti.replaceChildren(...figli);
-  }
-
-  function disegnaDestra() {
-    const figli = [el("h3", {}, s.vista === "classifica" ? E.titolo_categorie : E.titolo_destra)];
-    if (s.vista === "pianta") {
-      const tappe = s.percorso ? percorso(sc, s.domanda).slice(0, tappeAccese) : [];
-      const id = s.ipotesi || (tappe.length ? tappe.at(-1).stanza : "");
-      if (id) {
-        const st = stanza[id];
-        figli.push(el("div", { class: "scheda-pc" }, el("b", {}, st.nome), el("code", {}, st.file), el("div", {}, st.contiene)));
-      } else figli.push(el("p", { class: "nota-pc" }, E.nota_pianta));
-    } else if (s.vista === "moduli") {
-      const m = modulo[s.modulo_aperto];
-      figli.push(el("div", { class: "scheda-pc" }, el("b", {}, m.nome), el("div", {}, m.nota)));
-    } else {
-      figli.push(el("div", { class: "scheda-pc" }, sc.categorie.map((c) => el("div", {}, el("b", {}, c.nome), ` — ${c.spiega}`))));
-    }
-    figli.push(el("div", { class: "regola-pc" }, E.regola));
+  function disegnaDestra(extra) {
+    const figli = [h("h3", {}, E.titolo_destra)];
+    figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : s.vista === "pianta" ? (s.domanda ? T.in_attesa : T.nessuna) : s.vista === "moduli" ? E.nota_moduli : plurale(T, "scelte_fatte", Object.keys(s.scelte).length, { tot: sc.frasi.length }))));
+    if (ultimo && ultimo.dettagli) figli.push(...ultimo.dettagli.map((t) => h("p", {}, t)));
+    if (extra) figli.push(extra);
+    if (s.vista === "classifica") figli.push(h("h4", {}, E.titolo_categorie), h("div", { class: "pc-verdetti" }, ...sc.categorie.map((c) => h("div", {}, h("b", {}, c.nome), " — ", c.spiega))));
+    figli.push(h("h4", {}, E.diario), h("div", { class: "pc-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
+    const voci = sc.glossario.filter((v) => v.passi.includes(s.segmento));
+    if (voci.length) figli.push(h("h4", {}, E.glossario), h("ul", { class: "pc-glossario" }, ...voci.map((v) => h("li", {}, h("b", {}, v.termine), " — ", v[contesto.lingua]))));
+    figli.push(h("div", { class: "pc-esercizio" }, E.esercizio), h("div", { class: "pc-regola" }, E.regola));
     destra.replaceChildren(...figli);
-    if (!ridotto && destra.animate) destra.animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 200 });
   }
-
   function aggiornaComandi() {
-    segVista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.vista)));
-    selDomanda.value = s.domanda;
-    btnPercorso.disabled = !s.domanda;
-    zonaPianta.classList.toggle("nascosto", s.vista !== "pianta");
-    zonaModuli.classList.toggle("nascosto", s.vista !== "moduli");
-    zonaClassifica.classList.toggle("nascosto", s.vista !== "classifica");
-    for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
-  }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaEsiti(); disegnaDestra(); }
-
-  // ------------------------------------------------ sequenze animate
-  function quanti() { return s.vista === "pianta" ? sc.stanze.length : s.vista === "moduli" ? sc.moduli.length : sc.frasi.length; }
-  function avviaPercorso(ritardo) {
-    const n = percorso(sc, s.domanda).length;
-    if (ridotto) { tappeAccese = n; ridisegna(); return; }
-    tappeAccese = 0;
-    ridisegna();
-    for (let i = 1; i <= n; i++) dopo(ritardo + i * sc.ms_tappa, () => { tappeAccese = i; ridisegna(); });
-  }
-  /** Riparte dallo stato corrente: la scena si ricostruisce pezzo per pezzo, poi (se chiesto) si percorrono le tappe. */
-  function costruisci() {
-    pulisci();
-    const n = quanti();
-    if (ridotto) { rivelate = Infinity; tappeAccese = s.percorso ? percorso(sc, s.domanda).length : 0; ridisegna(); return; }
-    rivelate = 0;
-    tappeAccese = 0;
-    ridisegna();
-    for (let k = 1; k <= n; k++) dopo(k * sc.ms_stanza, () => { rivelate = k === n ? Infinity : k; ridisegna(); });
-    if (s.percorso) avviaPercorso(n * sc.ms_stanza);
-  }
-  function mostraPercorso() {
-    if (!s.domanda) return;
-    pulisci();
-    s.percorso = true;
-    rivelate = Infinity;
-    avviaPercorso(0);
-  }
-
-  // ------------------------------------------------ interazioni
-  function cambia(diff, senzaSequenza) {
-    const cambiaVista = diff.vista !== undefined && diff.vista !== s.vista;
-    if (diff.domanda !== undefined && diff.domanda !== s.domanda) { s.percorso = false; tappeAccese = 0; }
-    Object.assign(s, diff);
-    if (diff.scelte) s.verificato = false;
-    if (cambiaVista && !senzaSequenza) { costruisci(); return; }
-    if (!s.percorso) { pulisci(); tappeAccese = 0; rivelate = Infinity; }
-    ridisegna();
-  }
-  function scegli(id, valore) {
-    const scelte = { ...s.scelte };
-    if (valore) scelte[id] = valore; else delete scelte[id];
-    cambia({ scelte });
-  }
-  function applica(stato) {
-    const ammessi = Object.keys(s);
-    for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const n = { ...s, ...(stato || {}) };
-    n.scelte = { ...(n.scelte || {}) };
-    if (!VISTE.includes(n.vista)) throw new Error(`stato_animazione: vista sconosciuta «${n.vista}»`);
-    if (n.domanda && !domanda(n.domanda)) throw new Error(`stato_animazione: domanda sconosciuta «${n.domanda}»`);
-    if (n.ipotesi && !stanza[n.ipotesi]) throw new Error(`stato_animazione: stanza sconosciuta «${n.ipotesi}»`);
-    if (typeof n.percorso !== "boolean" || typeof n.verificato !== "boolean") throw new Error("stato_animazione: percorso e verificato sono booleani");
-    if (n.percorso && !n.domanda) throw new Error("stato_animazione: il percorso richiede una domanda");
-    if (!modulo[n.modulo_aperto]) throw new Error(`stato_animazione: modulo sconosciuto «${n.modulo_aperto}»`);
-    for (const [id, c] of Object.entries(n.scelte)) {
-      if (!sc.frasi.some((f) => f.id === id)) throw new Error(`stato_animazione: frase sconosciuta «${id}»`);
-      if (!sc.categorie.some((x) => x.id === c)) throw new Error(`stato_animazione: categoria sconosciuta «${c}»`);
+    for (const [id, nodo] of Object.entries(gruppi)) {
+      const pertinente = GRUPPI[id] === "tutte" || GRUPPI[id] === s.vista;
+      nodo.classList.toggle("nascosto", !pertinente);
+      const posto = s.comandi.includes(id) && pertinente ? zonaPasso : zonaAltri;
+      if (nodo.parentNode !== posto) posto.append(nodo);
     }
-    Object.assign(s, n);
-    costruisci();
+    // i comandi del passo nell'ordine dichiarato dal passo (si riordina solo se serve)
+    const ordine = s.comandi.filter((id) => gruppi[id] && gruppi[id].parentNode === zonaPasso).map((id) => gruppi[id]);
+    if (ordine.some((n, i) => zonaPasso.children[i] !== n)) for (const n of ordine) zonaPasso.append(n);
+    gruppi.vista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.vista)));
+    segDomande.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.domanda)));
+    btnPercorso.disabled = !s.domanda;
+    const v = s.verificato ? verifica(sc, s.scelte) : null;
+    sc.frasi.forEach((f, i) => {
+      segFrasi[f.id].querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.scelte[f.id])));
+      const carta = zonaFrasi.children[i];
+      carta.className = `pc-frase${v ? ` ${v.righe[i].esito}` : ""}`;
+    });
+  }
+  const annota = (classe, testo) => { diario = [{ classe, testo }, ...diario].slice(0, 4); };
+  const notaBanda = (testo, ruolo) => R.nota(note, { x: g.banda.x + 6, y: g.banda.y + 24, testo, ruolo, max: g.banda.w - 28, grassetto: true, maxRighe: 2 });
+
+  // ------------------------------------------------ animazioni
+  async function costruisci() {
+    // la pianta si costruisce stanza per stanza
+    const tutte = Object.values(stanze).map((x) => x.g);
+    for (const el of tutte) el.style.setProperty("opacity", "0");
+    for (const el of tutte) {
+      el.style.setProperty("transform-box", "fill-box");
+      el.style.setProperty("transform-origin", "center");
+      if (!(await R.anima(el, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "scale(1)" }], { durata: D.media, curva: kit.CURVE.rimbalzo }))) { for (const x of tutte) { x.style.setProperty("opacity", "1"); x.style.setProperty("transform", "none"); } return false; }
+    }
+    costruita = true;
+    return true;
+  }
+  let ultimoCammino = [];
+  async function cammina(aId) {
+    ultimoCammino = cammino(sc, dove, aId);
+    const tr = kit.tracciato(ultimoCammino);
+    const ok = await R.viaggia(visitatore, tr, { durata: Math.min(1800, kit.durataViaggio(tr.lunghezza) * 1.3) });
+    if (ok) dove = aId;
+    return ok;
+  }
+  async function entra(id, conDiario) {
+    if (s.vista !== "pianta") return false;
+    R.annulla();
+    note.replaceChildren();
+    coloraStanze();
+    filo.setAttribute("opacity", "0");
+    gBadge.replaceChildren();
+    s.ipotesi = id;
+    const st = trova(sc.stanze, id, "stanza");
+    const v = valutaIpotesi(sc, s.domanda, id);
+    if (!(await cammina(id))) return false;
+    const ruolo = { giusta: "ok", vicina: "avviso", lontana: "errore", libera: "dato" }[v.esito];
+    coloraStanze({ [id]: ruolo });
+    await R.pulsa(stanze[id].g, { scala: 1.04 });
+    notaBanda(`${st.file} · ${v.breve}`, ruolo === "dato" ? "dato" : ruolo);
+    ultimo = { classe: v.classe, testo: v.testo, dettagli: [st.contiene] };
+    if (conDiario) annota(v.classe, `${st.nome} → ${v.breve}`);
+    disegnaDestra();
+    return true;
+  }
+  async function mostraPercorso(conDiario) {
+    if (!s.domanda) return false;
+    s.vista = "pianta";
+    R.annulla();
+    disegnaFermo();
+    s.percorso = true;
+    const tappe = percorso(sc, s.domanda);
+    const d = trova(sc.domande, s.domanda, "domanda");
+    const filoSegmenti = [];
+    const dett = [];
+    for (const t of tappe) {
+      if (!(await cammina(t.stanza))) return false;
+      // il filo segue i corridoi percorsi (non attraversa le stanze ne' i loro nomi)
+      if (t.n > 1) filoSegmenti.push(...ultimoCammino);
+      const r = riquadroStanza(sc, t.stanza);
+      coloraStanze(Object.fromEntries(tappe.slice(0, t.n).map((x) => [x.stanza, x.n === tappe.length ? "ok" : "azione"])));
+      const badge = s_("g", {}, s_("circle", { cx: r.x + r.w - 14, cy: r.y + 14, r: 11, fill: C("azione", "testo") }), tx({ x: r.x + r.w - 14, y: r.y + 19, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: C("carta") }, String(t.n)));
+      gBadge.append(badge);
+      await R.pulsa(badge, { scala: 1.3 });
+      if (filoSegmenti.length) {
+        const tr = kit.tracciato(filoSegmenti);
+        filo.setAttribute("d", tr.d);
+        filo.setAttribute("opacity", "1");
+        await R.traccia(filo, tr.lunghezza, { durata: D.media });
+        filo.style.setProperty("stroke-dasharray", "2 8");
+      }
+      note.replaceChildren();
+      notaBanda(t.breve, t.n === tappe.length ? "ok" : "azione");
+      dett.push(t.testo);
+      if (!(await R.attendi(D.pausa * 3))) return false;
+    }
+    ultimo = { classe: "ok", testo: riempi(T.dove, { dove: d.dove }), dettagli: dett };
+    if (conDiario) annota("ok", `${E.mostra_percorso} → ${tappe.length}`);
+    disegnaDestra();
+    return true;
+  }
+  async function apriModulo(id, conDiario) {
+    if (s.vista !== "moduli") return false;
+    R.annulla();
+    s.modulo_aperto = id;
+    const m = trova(sc.moduli, id, "modulo");
+    for (const f of Object.values(frecce)) { f.p.style.setProperty("stroke", C("linea")); f.p.style.setProperty("stroke-width", "3"); }
+    const coinvolti = new Set([id, ...m.legge, ...sc.moduli.filter((x) => x.legge.includes(id)).map((x) => x.id)]);
+    for (const [k, x] of Object.entries(isole)) { x.g.style.setProperty("opacity", coinvolti.has(k) ? "1" : String(kit.SCENA.sbiadito)); x.fondo.style.setProperty("stroke-width", k === id ? "4" : "2"); }
+    gEntita.replaceChildren();
+    note.replaceChildren();
+    await R.pulsa(isole[id].g, { scala: 1.06 });
+    // le entità escono dall'isola e si posano nella banda in basso
+    const r = riquadroModulo(sc, id);
+    let x = g.banda.x + 8;
+    const yE = g.banda.y + 52;
+    const lab = tx({ x: g.banda.x + 8, y: g.banda.y + 22, "font-size": PX.testo, "font-weight": 800, fill: C("dato", "testo") }, m.entita.length ? `${m.nome} · ${E.possiede}:` : riempi(T.modulo_vuoto, { nome: m.nome }));
+    gEntita.append(lab);
+    for (const en of m.entita) {
+      const w = kit.larghezzaStimata(en, PX.testo, { grassetto: true }) + 18;
+      const chip = s_("g", {}, s_("rect", { x, y: yE - 17, width: w, height: 24, rx: 12, fill: C("dato", "chiaro"), stroke: C("dato"), "stroke-width": 1.5 }), tx({ x: x + 9, y: yE, "font-size": PX.testo, "font-weight": 700, fill: C("dato", "testo") }, en));
+      gEntita.append(chip);
+      const dx = r.cx - (x + w / 2), dy = r.cy - yE;
+      if (!(await R.anima(chip, [{ opacity: 0, translate: `${dx}px ${dy}px` }, { opacity: 1, translate: "0px 0px" }], { durata: D.lunga, curva: kit.CURVE.muove }))) return false;
+      x += w + 8;
+    }
+    // le letture: pacchetti che corrono dal modulo letto verso chi legge
+    const letture = Object.values(frecce).filter((f) => f.a === id || f.da === id);
+    for (const f of letture) { f.p.style.setProperty("stroke", C("azione")); f.p.style.setProperty("stroke-width", "4"); }
+    const pacchetti = letture.map((f) => {
+      const p = s_("circle", { r: 6, fill: C("azione", "testo"), stroke: C("carta"), "stroke-width": 2 });
+      R.posiziona(p, f.tr.inizio);
+      gM.append(p);
+      return { p, f };
+    });
+    await Promise.all(pacchetti.map(({ p, f }) => R.viaggia(p, f.tr, { durata: D.viaggio * 1.2 })));
+    for (const { p } of pacchetti) p.remove();
+    const legge = m.legge.length ? riempi(T.modulo_legge, { moduli: m.legge.map((k) => trova(sc.moduli, k, "modulo").nome).join(", ") }) : "";
+    const testo = `${m.entita.length ? riempi(T.modulo_aperto, { nome: m.nome, entita: m.entita.join(", ") }) : riempi(T.modulo_vuoto, { nome: m.nome })} ${legge}`.trim();
+    ultimo = { classe: "neutro", testo, dettagli: [m.nota] };
+    if (conDiario) annota("ok", m.nome);
+    disegnaDestra();
+    return true;
+  }
+  async function controlla() {
+    R.annulla();
+    s.vista = "classifica";
+    s.verificato = true;
+    disegnaFermo();
+    const v = verifica(sc, s.scelte);
+    let giuste = 0;
+    contatore.textContent = riempi(E.giuste, { n: 0, tot: v.totali });
+    for (let i = 0; i < sc.frasi.length; i++) {
+      const f = sc.frasi[i];
+      const riga = v.righe[i];
+      const carta = gCarte.children[i];
+      const r = riquadroCarta(i);
+      const cas = cassetti[f.migliore];
+      const ruolo = { giusto: "ok", quasi: "avviso", sbagliato: "errore", vuoto: "errore" }[riga.esito];
+      const segno = riga.esito === "giusto" ? "✓" : riga.esito === "quasi" ? "≈" : "✗";
+      note.replaceChildren();
+      notaBanda(f.testo, ruolo);
+      // un gettone «#n ✓/≈/✗» parte dalla carta e vola nel cassetto giusto, colorato secondo la risposta
+      carta.querySelector("rect").style.setProperty("stroke", C(ruolo));
+      carta.querySelector("rect").style.setProperty("fill", C(ruolo, "chiaro"));
+      const dest = { x: cas.r.x + 10 + cas.n * 64, y: cas.r.y + 36 };
+      cas.n += 1;
+      const gettone = s_("g", {}, s_("rect", { x: dest.x, y: dest.y, width: 56, height: 26, rx: 13, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 }),
+        tx({ x: dest.x + 28, y: dest.y + 18, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, `#${i + 1} ${segno}`));
+      gCarte.append(gettone);
+      if (!(await R.anima(gettone, [{ translate: `${r.x + 40 - dest.x}px ${r.y + 10 - dest.y}px`, opacity: 0.4 }, { translate: "0px 0px", opacity: 1 }], { durata: D.lunga, curva: kit.CURVE.muove }))) return false;
+      R.anima(carta, [{ opacity: 1 }, { opacity: 0.35 }], { durata: D.breve });
+      if (riga.esito === "giusto") { giuste += 1; await R.contatore(contatore, giuste - 1, giuste, { durata: D.media, formatta: (n) => riempi(E.giuste, { n, tot: v.totali }) }); }
+      else await R.scuoti(cas.g, { ampiezza: 3 });
+      if (!(await R.attendi(D.pausa))) return false;
+    }
+    note.replaceChildren();
+    notaBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    ultimo = { classe: v.giuste === v.totali ? "ok" : "avviso", testo: v.sintesi, dettagli: v.righe.map((x) => x.testo) };
+    annota(ultimo.classe, v.sintesi);
+    aggiornaComandi();
+    disegnaDestra();
+    return true;
   }
 
-  applica({});
+  // ------------------------------------------------ comandi -> stato
+  function cambia(diff) {
+    R.annulla();
+    Object.assign(s, diff);
+    ultimo = null;
+    disegnaFermo();
+  }
+  function scegli(id, cat) {
+    s.scelte = { ...s.scelte, [id]: cat };
+    s.verificato = false;
+    ultimo = null;
+    R.annulla();
+    disegnaFermo();
+  }
+  function applica(stato, segmentoId) {
+    const ammessi = Object.keys(s).filter((k) => k !== "segmento");
+    for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
+    const nuovo = { ...s, ...(stato || {}), scelte: { ...((stato && stato.scelte) || {}) } };
+    if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
+    if (nuovo.domanda) trova(sc.domande, nuovo.domanda, "domanda");
+    if (nuovo.ipotesi) trova(sc.stanze, nuovo.ipotesi, "stanza");
+    trova(sc.moduli, nuovo.modulo_aperto, "modulo");
+    for (const [f, c] of Object.entries(nuovo.scelte)) { trova(sc.frasi, f, "frase"); trova(sc.categorie, c, "categoria"); }
+    if (!Array.isArray(nuovo.comandi) || nuovo.comandi.some((c) => !(c in GRUPPI))) throw new Error("stato_animazione: comandi non validi");
+    R.annulla();
+    Object.assign(s, nuovo);
+    s.segmento = segmentoId || (lez.segmenti.find((x) => JSON.stringify(x.stato_animazione) === JSON.stringify(stato)) || {}).id || "";
+    diario = [];
+    ultimo = null;
+    disegnaFermo();
+    // apertura del passo: la pianta si costruisce (la prima volta), poi il percorso o il modulo partono da soli
+    (async () => {
+      if (s.vista === "pianta") {
+        if (!costruita && !(await costruisci())) return;
+        if (s.percorso && s.domanda) await mostraPercorso(false);
+        else if (s.ipotesi) await entra(s.ipotesi, false);
+      } else if (s.vista === "moduli") await apriModulo(s.modulo_aperto, false);
+      else if (s.verificato) await controlla();
+    })();
+  }
+
+  applica(lez.segmenti[0].stato_animazione, lez.segmenti[0].id);
   return {
     applica,
-    distruggi() { pulisci(); },
-    _prova: { stato: s, valuta: () => valutaIpotesi(sc, s.domanda, s.ipotesi), verifica: () => verifica(sc, s.scelte), tappeAccese: () => tappeAccese },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, regia: R, entra, mostraPercorso, apriModulo, controlla, verifica: () => verifica(sc, s.scelte) },
   };
 }

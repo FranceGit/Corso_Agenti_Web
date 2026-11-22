@@ -1,0 +1,10 @@
+# Jaeger per vedere l'albero delle tracce nel Codespace (facoltativo, non valutato).
+# Avvio: docker compose -f officina/o8/compose.yml up   ->  interfaccia su http://localhost:16686
+# Le tracce arrivano con OTLP via HTTP sulla porta 4318 (percorso /v1/traces); 4317 e' OTLP via gRPC.
+# Immagine con tag fisso (verificato sul sito di Jaeger il 20/11/2026).
+services:
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"

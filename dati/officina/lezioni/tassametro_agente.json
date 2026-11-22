@@ -1,0 +1,726 @@
+{
+ "id": "L_tassametro_agente",
+ "pillola": "PO8.2",
+ "componente": "tassametro_agente",
+ "titolo": {
+  "it": "Il cruscotto che sente i giri a vuoto",
+  "en": "The dashboard that hears the loops"
+ },
+ "sottotitolo": {
+  "it": "Trenta minuti di richieste al CRM scorrono sul nastro: l'istogramma delle chiamate si riempie, il tassametro del costo sale e la spia dell'allarme decide quando suonare.",
+  "en": "Thirty minutes of CRM requests run along the belt: the calls histogram fills up, the cost taximeter climbs and the alert light decides when to ring."
+ },
+ "segmenti": [
+  {
+   "id": "metriche",
+   "titolo": {
+    "it": "Dalle tracce ai numeri",
+    "en": "From traces to numbers"
+   },
+   "narrazione": [
+    {
+     "it": "Le tracce raccontano una richiesta alla volta; per sorvegliare servono numeri che le riassumono. Per ogni invocazione si contano:",
+     "en": "Traces tell one request at a time; to monitor you need numbers that sum them up. For every invocation you count:"
+    },
+    {
+     "it": "• chiamate al modello e agli strumenti: le convenzioni GenAI propongono gli istogrammi gen_ai.invoke_agent.inference_calls e gen_ai.invoke_agent.tool_calls [OTEL-GENAI];",
+     "en": "• model and tool calls: the GenAI conventions propose the histograms gen_ai.invoke_agent.inference_calls and gen_ai.invoke_agent.tool_calls [OTEL-GENAI];"
+    },
+    {
+     "it": "• token e tempo del giro.",
+     "en": "• tokens and run time."
+    },
+    {
+     "it": "Nell'istogramma quasi tutti i giri usano poche chiamate: la coda a destra è dove si nascondono i problemi.",
+     "en": "In the histogram almost every run uses few calls: the tail on the right is where problems hide."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «Avvia 30 minuti» e segui nella finestra 2 dove cade ogni puntino: in quale colonna finisce la richiesta più lunga?",
+    "en": "In window 3 press «Run 30 minutes» and follow in window 2 where each dot lands: which column does the longest request end up in?"
+   },
+   "concetti": [
+    "CO50"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": false,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 2,
+    "budget": 2,
+    "comandi": [
+     "avvia"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "costo",
+   "titolo": {
+    "it": "Il costo si calcola dai token",
+    "en": "Cost is computed from tokens"
+   },
+   "narrazione": [
+    {
+     "it": "Costo stimato = token × prezzo per token, con il prezzo letto dalla configurazione: i listini cambiano, il codice no.",
+     "en": "Estimated cost = tokens × price per token, with the price read from configuration: price lists change, code does not."
+    },
+    {
+     "it": "Con Ollama locale il denaro è zero, ma i token misurano lo stesso sforzo e latenza: un giro da 15.000 token è lento anche gratis. Il prezzo nella scena è illustrativo.",
+     "en": "With local Ollama money is zero, but tokens still measure effort and latency: a 15,000-token run is slow even for free. The price in the scene is illustrative."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 passa a «Ollama locale» e riavvia: che cosa resta sul tassametro?",
+    "en": "In window 3 switch to «Local Ollama» and run again: what stays on the taximeter?"
+   },
+   "concetti": [
+    "CO50"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": false,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 2,
+    "budget": 2,
+    "comandi": [
+     "avvia",
+     "backend"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "giro",
+   "titolo": {
+    "it": "Il giro a vuoto si vede e si conta",
+    "en": "A loop can be seen and counted"
+   },
+   "narrazione": [
+    {
+     "it": "Un giro a vuoto è lo stesso strumento chiamato con gli stessi argomenti più volte di fila, o un giro oltre il tetto di passi della ricetta.",
+     "en": "A loop is the same tool called with the same arguments several times in a row, or a run beyond the recipe's step cap."
+    },
+    {
+     "it": "Nella traccia è una pila di span uguali; nelle metriche una coda che si allunga e un costo che accelera. Qui uno strumento risponde sempre con un errore e l'agente riprova invece di fermarsi.",
+     "en": "In the trace it is a stack of identical spans; in the metrics a growing tail and a cost that speeds up. Here a tool always answers with an error and the agent retries instead of stopping."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 accendi il difetto e riavvia: segui il puntino che scende sull'anello e conta i suoi giri.",
+    "en": "In window 3 switch on the defect and run again: follow the dot that drops onto the ring and count its laps."
+   },
+   "concetti": [
+    "CO50"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": false,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 2,
+    "budget": 2,
+    "comandi": [
+     "avvia",
+     "difetto"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "allarme",
+   "titolo": {
+    "it": "Allarme = condizione + durata",
+    "en": "Alert = condition + duration"
+   },
+   "narrazione": [
+    {
+     "it": "Un allarme scatta solo se la condizione resta vera per un intervallo: prima «in attesa», poi «attivo» [PROM-ALERT].",
+     "en": "An alert fires only if the condition stays true for an interval: first «pending», then «firing» [PROM-ALERT]."
+    },
+    {
+     "it": "• Durata zero: ogni picco sveglia qualcuno, e dopo tre falsi allarmi nessuno guarda più.",
+     "en": "• Zero duration: every spike wakes someone, and after three false alerts nobody looks any more."
+    },
+    {
+     "it": "• Durata troppo lunga: l'allarme arriva a budget già bruciato.",
+     "en": "• Too long a duration: the alert arrives with the budget already burnt."
+    },
+    {
+     "it": "Soglie e durate qui sono illustrative; nel progetto stanno in allarmi.json.",
+     "en": "Thresholds and durations here are illustrative; in the project they live in allarmi.json."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 prova la durata 0, poi 15, poi 2 minuti: dopo ogni corsa guarda la spia e i contatori in basso nella finestra 2.",
+    "en": "In window 3 try duration 0, then 15, then 2 minutes: after each run watch the light and the counters at the bottom of window 2."
+   },
+   "concetti": [
+    "CO51"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": true,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 0,
+    "budget": 2,
+    "comandi": [
+     "avvia",
+     "per",
+     "tetto"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "pochi_allarmi",
+   "titolo": {
+    "it": "Pochi allarmi, ognuno con un destinatario",
+    "en": "Few alerts, each with a recipient"
+   },
+   "narrazione": [
+    {
+     "it": "Bastano pochi allarmi utili:",
+     "en": "A few useful alerts are enough:"
+    },
+    {
+     "it": "• costo all'ora oltre il budget;",
+     "en": "• cost per hour above budget;"
+    },
+    {
+     "it": "• invocazioni oltre il tetto di chiamate;",
+     "en": "• invocations above the calls cap;"
+    },
+    {
+     "it": "• tasso di errori.",
+     "en": "• error rate."
+    },
+    {
+     "it": "Ognuno dice a chi arriva e il primo passo, così chi lo riceve di notte non indovina. Si pratica nell'esercizio 14 «Officina O8 · Sorvegliare l'agente», file allarmi.json.",
+     "en": "Each one says who gets it and the first step, so whoever receives it at night does not guess. You practise it in exercise 14 «Workshop O8 · Monitoring the agent», file allarmi.json."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 prova i budget 0,5 e 2 €/h: quando suona la sirena, e che cosa dice il cartellino?",
+    "en": "In window 3 try the budgets €0.5 and €2 per hour: when does the siren ring, and what does the tag say?"
+   },
+   "concetti": [
+    "CO51"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": true,
+    "regola": "costo",
+    "tetto": 10,
+    "per": 2,
+    "budget": 10,
+    "comandi": [
+     "avvia",
+     "regola",
+     "budget"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_regola",
+   "titolo": {
+    "it": "Decidi tu: quale regola?",
+    "en": "You decide: which rule?"
+   },
+   "narrazione": [
+    {
+     "it": "Due allarmi, quattro regole candidate ciascuno: scegli quella che coglie il guasto senza falsi allarmi e senza arrivare tardi.",
+     "en": "Two alerts, four candidate rules each: choose the one that catches the failure without false alerts and without arriving late."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli una regola per ogni allarme e premi «Controlla»: la finestra 2 rigioca i 30 minuti.",
+    "en": "In window 3 choose a rule for each alert and press «Check»: window 2 replays the 30 minutes."
+   },
+   "concetti": [
+    "CO50",
+    "CO51"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "backend": "remoto",
+    "difetto": true,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 2,
+    "budget": 2,
+    "comandi": [
+     "decidi"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Dalle tracce si ricavano le metriche: chiamate per invocazione, token, tempo e un costo stimato con il prezzo letto dalla configurazione.",
+     "en": "From traces you derive the metrics: calls per invocation, tokens, time and an estimated cost with the price read from configuration."
+    },
+    {
+     "it": "Il giro a vuoto è una coda dell'istogramma e un costo che accelera, e un allarme lo coglie con una soglia giusta e una durata che filtra i picchi.",
+     "en": "A loop is a histogram tail and a cost that speeds up, and an alert catches it with the right threshold and a duration that filters spikes."
+    },
+    {
+     "it": "Pochi allarmi, ognuno con destinatario e primo passo, valgono più di tanti allarmi che nessuno guarda.",
+     "en": "A few alerts, each with recipient and first step, are worth more than many alerts nobody looks at."
+    }
+   ],
+   "concetti": [
+    "CO50",
+    "CO51"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "backend": "remoto",
+    "difetto": true,
+    "regola": "giri",
+    "tetto": 10,
+    "per": 2,
+    "budget": 2,
+    "comandi": [
+     "avvia",
+     "backend",
+     "difetto",
+     "regola",
+     "tetto",
+     "per",
+     "budget"
+    ],
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "simulazione": {
+   "minuti": 30,
+   "invocazioni_minuto": 10,
+   "chiamate_strumenti_normali": 2,
+   "token_per_chiamata_modello": 650,
+   "picco": {
+    "minuto": 6,
+    "chiamate_strumenti": 12
+   },
+   "difetto": {
+    "da_minuto": 10,
+    "invocazioni_in_giro": 3,
+    "chiamate_strumenti": 23
+   }
+  },
+  "reazione_massima_min": 5,
+  "backend": [
+   {
+    "id": "remoto",
+    "nome": {
+     "it": "Servizio remoto",
+     "en": "Remote service"
+    },
+    "euro_per_mille_token": 0.0008
+   },
+   {
+    "id": "locale",
+    "nome": {
+     "it": "Ollama locale",
+     "en": "Local Ollama"
+    },
+    "euro_per_mille_token": 0
+   }
+  ],
+  "colonne": [
+   {
+    "fino_a": 2,
+    "nome": "≤2"
+   },
+   {
+    "fino_a": 4,
+    "nome": "3-4"
+   },
+   {
+    "fino_a": 8,
+    "nome": "5-8"
+   },
+   {
+    "fino_a": 16,
+    "nome": "9-16"
+   },
+   {
+    "fino_a": null,
+    "nome": "17+"
+   }
+  ],
+  "tetti": [
+   10,
+   128
+  ],
+  "durate": [
+   0,
+   2,
+   15
+  ],
+  "budget": [
+   0.5,
+   2,
+   10
+  ],
+  "destinatario": {
+   "it": "turno CRM",
+   "en": "CRM on call"
+  },
+  "primo_passo": {
+   "it": "aprire le tracce",
+   "en": "open the traces"
+  },
+  "casi": [
+   {
+    "id": "g",
+    "regola": "giri",
+    "testo": {
+     "it": "Allarme sui giri a vuoto",
+     "en": "Loop alert"
+    },
+    "opzioni": [
+     {
+      "id": "g1",
+      "tetto": 10,
+      "per": 0
+     },
+     {
+      "id": "g2",
+      "tetto": 128,
+      "per": 2
+     },
+     {
+      "id": "g3",
+      "tetto": 10,
+      "per": 2
+     },
+     {
+      "id": "g4",
+      "tetto": 10,
+      "per": 15
+     }
+    ],
+    "migliore": "g3",
+    "quasi": [
+     "g4"
+    ],
+    "spiega": {
+     "it": "Con tetto 10 e 2 minuti il picco isolato del minuto 6 resta «in attesa» e il giro a vuoto diventa «attivo» poco dopo l'inizio. Con 0 minuti suona anche il picco; con tetto 128 non suona mai; con 15 minuti arriva tardi.",
+     "en": "With cap 10 and 2 minutes the isolated spike at minute 6 stays «pending» and the loop becomes «firing» soon after it starts. With 0 minutes the spike rings too; with cap 128 it never rings; with 15 minutes it arrives late."
+    }
+   },
+   {
+    "id": "c",
+    "regola": "costo",
+    "testo": {
+     "it": "Allarme sul costo all'ora",
+     "en": "Cost-per-hour alert"
+    },
+    "opzioni": [
+     {
+      "id": "c1",
+      "budget": 0.5,
+      "per": 2
+     },
+     {
+      "id": "c2",
+      "budget": 2,
+      "per": 2
+     },
+     {
+      "id": "c3",
+      "budget": 10,
+      "per": 2
+     },
+     {
+      "id": "c4",
+      "budget": 2,
+      "per": 30
+     }
+    ],
+    "migliore": "c2",
+    "quasi": [
+     "c4"
+    ],
+    "spiega": {
+     "it": "Il traffico normale costa meno di 1 €/h e il giro a vuoto lo porta quasi a 3: il budget di 2 €/h separa i due. Con 0,5 suona sempre, con 10 mai, con 30 minuti dopo la fine della corsa.",
+     "en": "Normal traffic costs less than €1/h and the loop takes it to almost €3: the €2/h budget separates the two. With 0.5 it always rings, with 10 never, with 30 minutes after the run is over."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Controls"
+   },
+   "avvia": {
+    "it": "Avvia 30 minuti",
+    "en": "Run 30 minutes"
+   },
+   "backend": {
+    "it": "Backend",
+    "en": "Backend"
+   },
+   "difetto": {
+    "it": "Difetto: cerca_lead risponde sempre con errore",
+    "en": "Defect: cerca_lead always answers with an error"
+   },
+   "regola": {
+    "it": "Regola dell'allarme",
+    "en": "Alert rule"
+   },
+   "regola_giri": {
+    "it": "Giri a vuoto",
+    "en": "Loops"
+   },
+   "regola_costo": {
+    "it": "Costo all'ora",
+    "en": "Cost per hour"
+   },
+   "tetto": {
+    "it": "Tetto di chiamate a strumenti",
+    "en": "Cap on tool calls"
+   },
+   "per": {
+    "it": "Durata «per» (minuti)",
+    "en": "«for» duration (minutes)"
+   },
+   "budget": {
+    "it": "Budget (€/h)",
+    "en": "Budget (€/h)"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "diario": {
+    "it": "Ultime corse",
+    "en": "Latest runs"
+   },
+   "diario_vuoto": {
+    "it": "Ancora nessuna corsa avviata da te.",
+    "en": "No run started by you yet."
+   },
+   "illustrativi": {
+    "it": "Traffico, prezzi, soglie e durate sono valori illustrativi.",
+    "en": "Traffic, prices, thresholds and durations are illustrative values."
+   },
+   "regola_finale": {
+    "it": "Un allarme utile ha una condizione misurata dalle tracce, una durata che filtra i picchi, un destinatario e un primo passo.",
+    "en": "A useful alert has a condition measured from traces, a duration that filters spikes, a recipient and a first step."
+   },
+   "esercizio": {
+    "it": "In pratica: esercizio 14 «Officina O8 · Sorvegliare l'agente» (allarmi.json).",
+    "en": "In practice: exercise 14 «Workshop O8 · Monitoring the agent» (allarmi.json)."
+   },
+   "descrizione_scena": {
+    "it": "Un cruscotto con il tassametro del costo all'ora, la spia dell'allarme, l'istogramma delle chiamate a strumenti per invocazione e il nastro delle richieste con l'anello dei giri a vuoto.",
+    "en": "A dashboard with the cost-per-hour taximeter, the alert light, the histogram of tool calls per invocation and the request belt with the loop ring."
+   },
+   "tassametro": {
+    "it": "Costo all'ora (stimato)",
+    "en": "Cost per hour (estimated)"
+   },
+   "istogramma": {
+    "it": "Chiamate a strumenti per invocazione",
+    "en": "Tool calls per invocation"
+   },
+   "allarme": {
+    "it": "Allarme",
+    "en": "Alert"
+   },
+   "stato_spento": {
+    "it": "spento",
+    "en": "inactive"
+   },
+   "stato_attesa": {
+    "it": "in attesa",
+    "en": "pending"
+   },
+   "stato_attivo": {
+    "it": "attivo",
+    "en": "firing"
+   },
+   "titolo_decidi": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "consegna_decidi": {
+    "it": "Scegli nella finestra 3 una regola per ogni allarme, poi premi «Controlla».",
+    "en": "Choose in window 3 a rule for each alert, then press «Check»."
+   },
+   "nastro": {
+    "it": "richieste",
+    "en": "requests"
+   }
+  },
+  "testi": {
+   "valuta_ora": {
+    "it": "{v} €/h",
+    "en": "€{v}/h"
+   },
+   "valuta": {
+    "it": "{v} €",
+    "en": "€{v}"
+   },
+   "decimale": {
+    "it": ",",
+    "en": "."
+   },
+   "budget_riga": {
+    "it": "budget {b}",
+    "en": "budget {b}"
+   },
+   "token_minuto": {
+    "it": "{n} token/min",
+    "en": "{n} tokens/min"
+   },
+   "regola_giri": {
+    "it": "chiamate > {t} per {p} min",
+    "en": "calls > {t} for {p} min"
+   },
+   "regola_costo": {
+    "it": "costo > {b} per {p} min",
+    "en": "cost > {b} for {p} min"
+   },
+   "cartellino": {
+    "it": "a {d}: {p}",
+    "en": "to {d}: {p}"
+   },
+   "minuto": {
+    "it": "minuto {m} di {tot}",
+    "en": "minute {m} of {tot}"
+   },
+   "minuto_attesa": {
+    "it": "in attesa · 0 di {tot}",
+    "en": "waiting · 0 of {tot}"
+   },
+   "falsi": {
+    "it": "{n} falsi allarmi",
+    "en": "{n} false alerts"
+   },
+   "falsi_1": {
+    "it": "1 falso allarme",
+    "en": "1 false alert"
+   },
+   "bruciato": {
+    "it": "prima: {v}",
+    "en": "before: {v}"
+   },
+   "giri": {
+    "it": "×{n}",
+    "en": "×{n}"
+   },
+   "esito_quieto": {
+    "it": "Nessun difetto: {inv} invocazioni, quasi tutte con {k} chiamate a strumenti. Costo stimato {c}. {falsi_frase}",
+    "en": "No defect: {inv} invocations, almost all with {k} tool calls. Estimated cost {c}. {falsi_frase}"
+   },
+   "esito_preso": {
+    "it": "Il giro a vuoto parte al minuto {d}; l'allarme passa «in attesa» e diventa «attivo» al minuto {a}, dopo {r} min. Costo in più prima dell'allarme: {v}. {falsi_frase}",
+    "en": "The loop starts at minute {d}; the alert goes «pending» and becomes «firing» at minute {a}, after {r} min. Extra cost before the alert: {v}. {falsi_frase}"
+   },
+   "esito_mancato": {
+    "it": "Il giro a vuoto parte al minuto {d} e l'allarme non diventa mai «attivo»: in 30 minuti il costo in più è {v}, senza che nessuno lo sappia. {falsi_frase}",
+    "en": "The loop starts at minute {d} and the alert never becomes «firing»: in 30 minutes the extra cost is {v}, and nobody knows. {falsi_frase}"
+   },
+   "frase_falsi_0": {
+    "it": "Nessun falso allarme.",
+    "en": "No false alerts."
+   },
+   "frase_falsi": {
+    "it": "Falsi allarmi: {n}, che insegnano a ignorare la sirena.",
+    "en": "False alerts: {n}, which teach people to ignore the siren."
+   },
+   "frase_locale": {
+    "it": "Con Ollama locale il denaro è zero, ma i token restano: {t} al minuto.",
+    "en": "With local Ollama money is zero, but the tokens remain: {t} per minute."
+   },
+   "breve_quieto": {
+    "it": "traffico normale",
+    "en": "normal traffic"
+   },
+   "breve_preso": {
+    "it": "allarme attivo dopo {r} min",
+    "en": "alert firing after {r} min"
+   },
+   "breve_mancato": {
+    "it": "giro a vuoto mai segnalato",
+    "en": "loop never reported"
+   },
+   "breve_falsi": {
+    "it": "e falsi allarmi",
+    "en": "and false alerts"
+   },
+   "caso": {
+    "it": "Allarme {n}",
+    "en": "Alert {n}"
+   },
+   "scegli_per": {
+    "it": "Regola per l'allarme {n}",
+    "en": "Rule for alert {n}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto. {spiega}",
+    "en": "{n}. Right. {spiega}"
+   },
+   "ver_quasi": {
+    "it": "{n}. Quasi: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. Almost: the best is «{migliore}». {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. No: the best is «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: la migliore è «{migliore}». {spiega}",
+    "en": "{n}. No answer: the best is «{migliore}». {spiega}"
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: le tue regole colgono il guasto senza svegliare nessuno per niente.",
+    "en": "All right: your rules catch the failure without waking anyone for nothing."
+   },
+   "ver_punteggio": {
+    "it": "{giuste} su {totali} giuste. Leggi il perché nella finestra 4.",
+    "en": "{giuste} out of {totali} right. Read the reason in window 4."
+   },
+   "ver_punteggio_1": {
+    "it": "1 su {totali} giusta. Leggi il perché nella finestra 4.",
+    "en": "1 out of {totali} right. Read the reason in window 4."
+   }
+  }
+ },
+ "domande": []
+}

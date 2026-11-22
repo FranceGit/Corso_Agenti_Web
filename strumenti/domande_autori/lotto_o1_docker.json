@@ -2149,5 +2149,743 @@
     "en": "Address meaning «every network interface»: anyone on the network can connect."
    }
   ]
+ },
+ {
+  "id": "DO1.1-7",
+  "origine": "autori",
+  "pillola": "PO1.1",
+  "concetti": [
+   "CO01"
+  ],
+  "concetto_principale": "CO01",
+  "segmento_aiuto": "immagine",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Avvii c1 e c2 dalla stessa immagine crm. In c1 salvi 4 lead; c2 risponde a GET /lead con una lista vuota. Che cosa è successo?",
+    "en": "You start c1 and c2 from the same crm image. In c1 you save 4 leads; c2 answers GET /lead with an empty list. What happened?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "c2 ha un'immagine diversa: docker run ricostruisce l'immagine a ogni avvio",
+      "en": "c2 has a different image: docker run rebuilds the image at every start"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "docker run non ricostruisce niente: parte dall'immagine così com'è.",
+      "en": "docker run rebuilds nothing: it starts from the image as it is."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "c1 non ha salvato davvero: i lead finiscono nell'immagine solo dopo un docker commit",
+      "en": "c1 did not really save: leads reach the image only after a docker commit"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "c1 ha salvato nel suo strato scrivibile; l'immagine non deve cambiare.",
+      "en": "c1 saved in its writable layer; the image is not supposed to change."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Ogni container scrive nel suo strato: c2 non vede quello di c1",
+      "en": "Each container writes in its own layer: c2 cannot see c1's"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: lo strato scrivibile è di un solo container.",
+      "en": "Right: the writable layer belongs to one container only."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "c2 è guasto: due container della stessa immagine condividono sempre i file",
+      "en": "c2 is broken: two containers of the same image always share files"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Condividono gli strati dell'immagine, in sola lettura, non ciò che scrivono.",
+      "en": "They share the image layers, read-only, not what they write."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "I lead di c1 arriveranno a c2 al prossimo riavvio di c2",
+      "en": "c1's leads will reach c2 at c2's next restart"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un riavvio non sposta dati fra container.",
+      "en": "A restart moves no data between containers."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Lo strato scrivibile appartiene a un solo container: per condividere i dati serve un volume.",
+    "en": "The writable layer belongs to one container only: sharing data needs a volume."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Che cosa serve perché c1 e c2 vedano gli stessi lead?",
+    "en": "What is needed for c1 and c2 to see the same leads?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Avviare c2 con l'opzione --link c1",
+      "en": "Starting c2 with the --link c1 option"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "--link riguarda la rete, non i file.",
+      "en": "--link is about networking, not files."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Copiare lead.json da c1 a c2 con docker cp a ogni modifica",
+      "en": "Copying lead.json from c1 to c2 with docker cp at every change"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Funziona a mano, ma le copie divergono subito.",
+      "en": "It works by hand, but the copies diverge at once."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Montare lo stesso volume su /app/dati in tutti e due",
+      "en": "Mounting the same volume on /app/dati in both"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il volume vive fuori dai container e tutti e due lo vedono.",
+      "en": "Right: the volume lives outside the containers and both see it."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Ricostruire l'immagine dopo ogni POST /lead",
+      "en": "Rebuilding the image after every POST /lead"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "L'immagine non è un posto per i dati che cambiano.",
+      "en": "The image is no place for changing data."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Riavviare c1 con docker restart prima di leggere da c2",
+      "en": "Restarting c1 with docker restart before reading from c2"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il riavvio lascia i dati dove sono: nello strato di c1.",
+      "en": "The restart leaves the data where it is: in c1's layer."
+     }
+    }
+   ],
+   "perche": {
+    "it": "I dati condivisi stanno in un volume montato da entrambi i container.",
+    "en": "Shared data lives in a volume mounted by both containers."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "strato scrivibile",
+    "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
+    "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
+   },
+   {
+    "termine": "volume",
+    "it": "Spazio di dati gestito da Docker, montato in una cartella del container e separato dal suo ciclo di vita.",
+    "en": "Data space managed by Docker, mounted on a container folder and separate from its life cycle."
+   }
+  ]
+ },
+ {
+  "id": "DO1.1-8",
+  "origine": "autori",
+  "pillola": "PO1.1",
+  "concetti": [
+   "CO02"
+  ],
+  "concetto_principale": "CO02",
+  "segmento_aiuto": "ordine",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Nel Dockerfile con le dipendenze prima del codice cambi solo requirements.txt. Quali strati si rifanno alla build?",
+    "en": "In the Dockerfile with dependencies before code you change only requirements.txt. Which layers are rebuilt at the build?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Solo RUN pip install",
+      "en": "Only RUN pip install"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Si rifà anche COPY requirements.txt, che legge il file, e tutto ciò che sta sopra.",
+      "en": "COPY requirements.txt, which reads the file, is rebuilt too, and everything above."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Da COPY requirements.txt in su",
+      "en": "From COPY requirements.txt up"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il primo strato che legge il file cambiato e tutti quelli sopra.",
+      "en": "Right: the first layer that reads the changed file and all the ones above."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Da RUN pip install in su",
+      "en": "From RUN pip install up"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Manca COPY requirements.txt: è lui a leggere il file.",
+      "en": "COPY requirements.txt is missing: it is the one reading the file."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Solo COPY . .",
+      "en": "Only COPY . ."
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "COPY . . si rifà, ma prima di lui si rifà l'installazione.",
+      "en": "COPY . . is rebuilt, but the install before it is rebuilt first."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessuno: è tutto in cache",
+      "en": "None: it is all cached"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un file letto è cambiato: la cache di quello strato non vale più.",
+      "en": "A file that is read changed: that layer's cache is no longer valid."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Tutti, a partire dall'immagine di base del FROM",
+      "en": "All of them, starting from the FROM base image"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "FROM, WORKDIR e useradd non leggono requirements.txt: restano in cache.",
+      "en": "FROM, WORKDIR and useradd do not read requirements.txt: they stay cached."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Solo CMD",
+      "en": "Only CMD"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "CMD si rifà solo come parte della cascata.",
+      "en": "CMD is rebuilt only as part of the cascade."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Si rifà lo strato che legge il file cambiato, con tutti quelli sopra; quelli sotto restano in cache.",
+    "en": "The layer that reads the changed file is rebuilt, with all the ones above; the ones below stay cached."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Un collega aggiunge «RUN apt-get install -y curl» subito dopo FROM. Che cosa succede alla build successiva?",
+    "en": "A colleague adds «RUN apt-get install -y curl» right after FROM. What happens at the next build?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Si rifà solo lo strato nuovo di curl, gli altri restano in cache",
+      "en": "Only the new curl layer is rebuilt, the others stay cached"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Lo strato nuovo sposta tutti quelli sopra: la cascata parte da lì.",
+      "en": "The new layer shifts all the ones above: the cascade starts there."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Si rifà solo pip install, perché curl è una dipendenza",
+      "en": "Only pip install is rebuilt, because curl is a dependency"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "curl non è in requirements.txt; e la cascata tocca tutti gli strati sopra.",
+      "en": "curl is not in requirements.txt; and the cascade touches every layer above."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Si rifanno tutti gli strati dopo FROM, pip install compreso",
+      "en": "Every layer after FROM is rebuilt, pip install included"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: una riga nuova in basso rifà tutto ciò che sta sopra.",
+      "en": "Right: a new line low down rebuilds everything above it."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Nulla: apt-get non crea strati",
+      "en": "Nothing: apt-get creates no layers"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Ogni RUN crea uno strato.",
+      "en": "Every RUN creates a layer."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Si rifanno solo gli strati che usano curl",
+      "en": "Only the layers that use curl are rebuilt"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La cache non guarda chi usa che cosa: guarda l'ordine delle righe.",
+      "en": "The cache does not look at who uses what: it looks at the order of the lines."
+     }
+    }
+   ],
+   "perche": {
+    "it": "La cache vale per strato nell'ordine del Dockerfile: dal primo strato nuovo o cambiato in su si rifà tutto.",
+    "en": "The cache works per layer in Dockerfile order: from the first new or changed layer up everything is rebuilt."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "cache di build",
+    "it": "Gli strati già costruiti che Docker riusa se la riga e i file letti non sono cambiati.",
+    "en": "The layers already built that Docker reuses if the line and the files read have not changed."
+   },
+   {
+    "termine": "strato",
+    "it": "Il risultato di un'istruzione del Dockerfile, salvato in sola lettura dentro l'immagine.",
+    "en": "The result of one Dockerfile instruction, saved read-only inside the image."
+   }
+  ]
+ },
+ {
+  "id": "DO1.2-7",
+  "origine": "autori",
+  "pillola": "PO1.2",
+  "concetti": [
+   "CO03"
+  ],
+  "concetto_principale": "CO03",
+  "segmento_aiuto": "volume",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste configurazioni NON ritrova i lead quando il container viene ricreato con down e up -d?",
+    "en": "Which of these setups does NOT find the leads again when the container is recreated with down and up -d?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Volume nominato dati_crm:/app/dati, dichiarato in fondo",
+      "en": "Named volume dati_crm:/app/dati, declared at the bottom"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il volume nominato sopravvive a down: questa li ritrova.",
+      "en": "The named volume survives down: this one finds them."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Cartella del computer montata con ./dati:/app/dati",
+      "en": "Computer folder mounted with ./dati:/app/dati"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La cartella sta sul computer: il container nuovo la rimonta.",
+      "en": "The folder lives on the computer: the new container mounts it again."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Volume anonimo «- /app/dati»",
+      "en": "Anonymous volume «- /app/dati»"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il container nuovo riceve un volume anonimo vuoto, il vecchio resta orfano.",
+      "en": "Right: the new container gets an empty anonymous volume, the old one stays orphaned."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Volume nominato, ma con docker compose stop e poi start",
+      "en": "Named volume, but with docker compose stop and then start"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "stop e start non ricreano il container, e il volume resta.",
+      "en": "stop and start do not recreate the container, and the volume stays."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessun volume, ma solo un docker compose restart al posto di down",
+      "en": "No volume, but only a docker compose restart instead of down"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "restart tiene lo stesso container, quindi i lead restano; ma non è la situazione chiesta.",
+      "en": "restart keeps the same container, so the leads stay; but it is not the situation asked about."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un volume anonimo nasce con il container: il nuovo ne riceve uno vuoto, e quello vecchio resta orfano sul disco.",
+    "en": "An anonymous volume is born with the container: the new one gets an empty one, and the old one stays orphaned on the disk."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Dopo il primo up e tre giri di down e up -d con il volume anonimo, che cosa mostra docker volume ls?",
+    "en": "After the first up and three rounds of down and up -d with the anonymous volume, what does docker volume ls show?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Un solo volume, svuotato a ogni up",
+      "en": "A single volume, emptied at every up"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Ogni up crea un volume anonimo nuovo, non svuota il vecchio.",
+      "en": "Each up creates a new anonymous volume, it does not empty the old one."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Tre volumi, uno per ogni giro",
+      "en": "Three volumes, one per round"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Manca quello del primo up: sono quattro.",
+      "en": "The first up's one is missing: there are four."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Quattro volumi: tre orfani e quello in uso",
+      "en": "Four volumes: three orphans and the one in use"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ogni container nuovo riceve il suo, e i vecchi restano finché non li cancelli.",
+      "en": "Right: each new container gets its own, and the old ones stay until you delete them."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Nessun volume: docker compose down cancella sempre anche i volumi",
+      "en": "No volume: docker compose down always deletes the volumes too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Li cancella solo down -v.",
+      "en": "Only down -v deletes them."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Un volume chiamato dati_crm",
+      "en": "A volume called dati_crm"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "dati_crm esiste solo se lo dichiari come volume nominato.",
+      "en": "dati_crm exists only if you declare it as a named volume."
+     }
+    }
+   ],
+   "perche": {
+    "it": "I volumi anonimi si accumulano: ognuno resta sul disco, orfano, con i dati del suo vecchio container.",
+    "en": "Anonymous volumes pile up: each stays on the disk, orphaned, with the data of its old container."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "volume anonimo",
+    "it": "Volume senza nome, creato per un container: un container nuovo ne riceve un altro.",
+    "en": "Nameless volume, created for one container: a new container gets another one."
+   },
+   {
+    "termine": "volume nominato",
+    "it": "Volume con un nome dichiarato nel compose: ogni nuovo container lo ritrova.",
+    "en": "Volume with a name declared in compose: every new container finds it again."
+   }
+  ]
+ },
+ {
+  "id": "DO1.2-8",
+  "origine": "autori",
+  "pillola": "PO1.2",
+  "concetti": [
+   "CO04"
+  ],
+  "concetto_principale": "CO04",
+  "segmento_aiuto": "salute",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa fa «condition: service_healthy» sotto il depends_on del servizio crm?",
+    "en": "What does «condition: service_healthy» under the crm service's depends_on do?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Avvia il CRM subito dopo il container del db, senza aspettare altro",
+      "en": "Starts the CRM right after the db container, waiting for nothing else"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Questo è depends_on da solo.",
+      "en": "That is depends_on alone."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Riavvia il CRM ogni volta che il db diventa unhealthy",
+      "en": "Restarts the CRM whenever the db becomes unhealthy"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Riguarda la partenza, non i riavvii.",
+      "en": "It is about start-up, not restarts."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Avvia il CRM solo quando il db risulta healthy",
+      "en": "Starts the CRM only when the db is healthy"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: compose aspetta l'esito del controllo di salute del db.",
+      "en": "Right: compose waits for the result of the db health check."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Controlla ogni 2 secondi che il CRM risponda su /salute",
+      "en": "Checks every 2 seconds that the CRM answers on /salute"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Quello è l'healthcheck del CRM, un'altra voce.",
+      "en": "That is the CRM's healthcheck, another entry."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Pubblica la porta del db sul computer solo quando è pronto",
+      "en": "Publishes the db port on the computer only when it is ready"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le porte non c'entrano: decide quando parte il CRM.",
+      "en": "Ports have nothing to do with it: it decides when the CRM starts."
+     }
+    }
+   ],
+   "perche": {
+    "it": "depends_on da solo decide l'ordine; con condition: service_healthy compose aspetta che l'healthcheck del db dica healthy.",
+    "en": "depends_on alone decides the order; with condition: service_healthy compose waits until the db healthcheck says healthy."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché senza condition il CRM può fermarsi con «connection refused» anche se il db parte prima?",
+    "en": "Why, without condition, can the CRM stop with «connection refused» even though the db starts first?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché depends_on avvia i servizi in un ordine casuale",
+      "en": "Because depends_on starts the services in a random order"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'ordine c'è: manca l'attesa che il db sia pronto.",
+      "en": "The order is there: what is missing is waiting until the db is ready."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché il CRM usa localhost invece del nome db",
+      "en": "Because the CRM uses localhost instead of the name db"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe un altro difetto; qui il db esiste ma non è ancora pronto.",
+      "en": "That would be another flaw; here the db exists but is not ready yet."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché il container del db è avviato ma Postgres non accetta ancora connessioni",
+      "en": "Because the db container is started but Postgres does not accept connections yet"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: «avviato» non vuol dire «pronto».",
+      "en": "Right: «started» does not mean «ready»."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché la porta 5432 del db non è pubblicata sul computer, e il CRM dal suo container non la vede",
+      "en": "Because the db's port 5432 is not published on the computer, and the CRM cannot see it from its container"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Fra servizi non serve pubblicare: vale la rete del progetto.",
+      "en": "Between services no publishing is needed: the project network applies."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il volume del db è anonimo",
+      "en": "Because the db volume is anonymous"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il tipo di volume non decide quando il db è pronto.",
+      "en": "The kind of volume does not decide when the db is ready."
+     }
+    }
+   ],
+   "perche": {
+    "it": "depends_on aspetta che il container parta, non che il servizio sia pronto: per quello serve l'healthcheck.",
+    "en": "depends_on waits for the container to start, not for the service to be ready: that needs the healthcheck."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "healthcheck",
+    "it": "Comando che Docker ripete a intervalli per sapere se un servizio è pronto (healthy).",
+    "en": "Command Docker repeats at intervals to know whether a service is ready (healthy)."
+   },
+   {
+    "termine": "depends_on",
+    "it": "Voce del compose che stabilisce l'ordine di avvio fra servizi; con condition: service_healthy aspetta anche la salute.",
+    "en": "Compose entry that sets the start order between services; with condition: service_healthy it also waits for health."
+   }
+  ]
  }
 ]

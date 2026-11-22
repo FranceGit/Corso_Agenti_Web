@@ -1706,5 +1706,529 @@
     "en": "Bringing a text to a standard form before comparing it, for example trimming the spaces and putting everything in lower case."
    }
   ]
+ },
+ {
+  "id": "DO2.1-4",
+  "origine": "autori",
+  "pillola": "PO2.1",
+  "concetti": [
+   "CO05"
+  ],
+  "concetto_principale": "CO05",
+  "segmento_aiuto": "lead",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Segui Sarah Chen nel ciclo di process_campaign. In quale file la sua scheda riceve il punteggio «92, High»?",
+    "en": "Follow Sarah Chen through the process_campaign loop. In which file does her record get the score «92, High»?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "app/agents/scoring_agent.py, chiamato da main.py",
+      "en": "app/agents/scoring_agent.py, called by main.py"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: lo ScoringAgent chiede il punteggio a Groq e lo restituisce a main.py.",
+      "en": "Right: the ScoringAgent asks Groq for the score and returns it to main.py."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "app/services/llm_service.py, che parla con Groq",
+      "en": "app/services/llm_service.py, which talks to Groq"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "llm_service.py fa la chiamata, ma il punteggio lo legge e lo restituisce lo ScoringAgent.",
+      "en": "llm_service.py makes the call, but the ScoringAgent reads the score and returns it."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "app/utils/report_generator.py, a fine ciclo",
+      "en": "app/utils/report_generator.py, at the end of the loop"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il report conta i punteggi già assegnati: non li calcola.",
+      "en": "The report counts the scores already assigned: it does not compute them."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "data/leads.csv, dove il lead arriva già con un punteggio",
+      "en": "data/leads.csv, where the lead already arrives with a score"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il CSV ha nome, email, azienda, ruolo, settore e dimensione: nessun punteggio.",
+      "en": "The CSV has name, email, company, title, industry and size: no score."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "app/agents/response_classifier.py, dopo l'email",
+      "en": "app/agents/response_classifier.py, after the email"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il classificatore etichetta la risposta simulata, non il lead.",
+      "en": "The classifier labels the simulated reply, not the lead."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il punteggio lo produce lo ScoringAgent: chiede a Groq tramite llm_service.py, legge il JSON e lo restituisce a main.py, che lo scrive nella scheda.",
+    "en": "The ScoringAgent produces the score: it asks Groq through llm_service.py, reads the JSON and returns it to main.py, which writes it in the record."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché seguire un lead è più utile che leggere i file uno per uno?",
+    "en": "Why is following a lead more useful than reading the files one by one?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Mostra chi chiama chi e dove il dato può rovinarsi",
+      "en": "It shows who calls whom and where the data can get spoiled"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il percorso del dato collega i file nell'ordine in cui lavorano.",
+      "en": "Right: the data's path links the files in the order they work."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Permette di saltare requirements.txt, il Dockerfile e config.py",
+      "en": "It lets you skip requirements.txt, the Dockerfile and config.py"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Dipendenze e configurazione restano tappe da leggere prima del flusso.",
+      "en": "Dependencies and configuration remain steps to read before the flow."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Fa girare il codice anche senza la chiave",
+      "en": "It runs the code even without the key"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Seguire un lead è una lettura, non un'esecuzione.",
+      "en": "Following a lead is reading, not running."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Mostra soltanto i file che contengono difetti",
+      "en": "It shows only the files that contain defects"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Mostra tutti i file del flusso; i difetti li trovi leggendoli.",
+      "en": "It shows all the files in the flow; you find the defects by reading them."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Sostituisce i test automatici del repo",
+      "en": "It replaces the repo's automated tests"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Orienta la lettura; i test restano necessari.",
+      "en": "It guides the reading; tests are still needed."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un dato seguito dall'ingresso al report mostra l'ordine delle chiamate e i punti in cui può rovinarsi.",
+    "en": "Data followed from input to report shows the order of the calls and the points where it can get spoiled."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "punto d'ingresso",
+    "it": "Il file da cui parte il programma (qui app/main.py): crea l'app e chiama gli altri moduli.",
+    "en": "The file the program starts from (here app/main.py): it creates the app and calls the other modules."
+   }
+  ]
+ },
+ {
+  "id": "DO2.2-7",
+  "origine": "autori",
+  "pillola": "PO2.2",
+  "concetti": [
+   "CO06"
+  ],
+  "concetto_principale": "CO06",
+  "segmento_aiuto": "fissate",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Sei mesi dopo, la stessa build del CRM adottato fallisce all'avvio con un errore dentro il client di Groq. Il codice del repo non è cambiato. Qual è la causa più probabile?",
+    "en": "Six months later, the same build of the adopted CRM fails at start-up with an error inside the Groq client. The repo's code has not changed. What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "requirements.txt senza versioni: è arrivata una groq più nuova",
+      "en": "requirements.txt without versions: a newer groq arrived"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: senza ==versione la build prende l'ultima uscita del giorno.",
+      "en": "Right: without ==version the build takes the latest release of the day."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "La chiave di Groq è scaduta",
+      "en": "The Groq key has expired"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Una chiave scaduta dà errori alle chiamate, non un errore all'avvio dentro il client.",
+      "en": "An expired key gives errors on calls, not a start-up error inside the client."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Python 3.9 dell'immagine base ha perso la compatibilità con FastAPI",
+      "en": "The base image's Python 3.9 lost compatibility with FastAPI"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'errore è nel client di Groq, non in FastAPI.",
+      "en": "The error is in the Groq client, not in FastAPI."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il modello finto dei test è cambiato da solo",
+      "en": "The tests' fake model changed by itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello finto è codice del repo: non cambia senza un commit.",
+      "en": "The fake model is repo code: it does not change without a commit."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il file .env è stato copiato nell'immagine con COPY . .",
+      "en": "The .env file was copied into the image with COPY . ."
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Sarebbe un problema di segreti, non un errore del client.",
+      "en": "That would be a secrets problem, not a client error."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Senza ==versione pip installa l'ultima uscita del giorno della build: una groq più nuova può cambiare interfaccia. Con le versioni fissate le due build sono uguali.",
+    "en": "Without ==version pip installs the latest release of the day of the build: a newer groq can change interface. With pinned versions both builds are the same."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Come lo confermi senza toccare il codice?",
+    "en": "How do you confirm it without touching the code?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Confronti pip freeze della build vecchia e di quella nuova",
+      "en": "You compare pip freeze of the old build and the new one"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: pip freeze mostra le versioni esatte installate in ognuna.",
+      "en": "Right: pip freeze shows the exact versions installed in each."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Rilanci la build finché non passa",
+      "en": "You rerun the build until it passes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Senza versioni fissate ogni build installa le stesse ultime uscite: non passa da sola.",
+      "en": "Without pinned versions each build installs the same latest releases: it will not pass by itself."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Cambi la chiave di Groq e riprovi",
+      "en": "You change the Groq key and try again"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La chiave non c'entra con un errore all'avvio del client.",
+      "en": "The key has nothing to do with a client start-up error."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Leggi solo il README del repo",
+      "en": "You read only the repo's README"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il README non dice quali versioni sono state installate.",
+      "en": "The README does not say which versions were installed."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Guardi la versione di Python nel Dockerfile e la porti subito a 3.12",
+      "en": "You look at the Python version in the Dockerfile and move it straight to 3.12"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Va fatto, ma non conferma la causa: l'errore è nel pacchetto groq.",
+      "en": "It should be done, but it does not confirm the cause: the error is in the groq package."
+     }
+    }
+   ],
+   "perche": {
+    "it": "pip freeze elenca le versioni esatte: il confronto mostra quale pacchetto è cambiato fra le due build.",
+    "en": "pip freeze lists the exact versions: the comparison shows which package changed between the two builds."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "versione fissata",
+    "it": "Una dipendenza scritta con ==versione: ogni installazione prende esattamente quella versione.",
+    "en": "A dependency written with ==version: every install takes exactly that version."
+   },
+   {
+    "termine": "pip freeze",
+    "it": "Comando che elenca i pacchetti installati con la loro versione esatta.",
+    "en": "A command that lists the installed packages with their exact version."
+   }
+  ]
+ },
+ {
+  "id": "DO2.2-8",
+  "origine": "autori",
+  "pillola": "PO2.2",
+  "concetti": [
+   "CO07"
+  ],
+  "concetto_principale": "CO07",
+  "segmento_aiuto": "ordine",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Un collega «corregge» il classificatore così: confronta l'etichetta intera (è uguale a, non contiene), ma senza normalizzarla. Quale caso resta rosso?",
+    "en": "A colleague «fixes» the classifier like this: he compares the whole label (equals, not contains), but without normalising it. Which case stays red?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "«␣␣Interested␣», con due spazi davanti e uno dietro",
+      "en": "«␣␣Interested␣», with two spaces before and one after"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: con gli spazi l'etichetta non è uguale a «Interested».",
+      "en": "Right: with the spaces the label does not equal «Interested»."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "«Not Interested», scritto con tutte le maiuscole giuste",
+      "en": "«Not Interested», written with all the right capitals"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Con «è uguale a» questo caso ora è verde: l'ordine non conta più.",
+      "en": "With «equals» this case is now green: the order no longer matters."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "«Interested», scritto esattamente come nel codice",
+      "en": "«Interested», written exactly as in the code"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Uguale all'etichetta attesa: verde.",
+      "en": "Equal to the expected label: green."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Una risposta JSON senza il campo classification",
+      "en": "A JSON reply without the classification field"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Prende il valore predefinito Needs Follow-up, che è quello atteso.",
+      "en": "It takes the default Needs Follow-up, which is the expected one."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Un testo che non è JSON, classificato Unknown",
+      "en": "A text that is not JSON, classified Unknown"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il JSON non si legge: Unknown, come atteso.",
+      "en": "The JSON cannot be read: Unknown, as expected."
+     }
+    }
+   ],
+   "perche": {
+    "it": "«È uguale a» risolve l'ordine, ma senza normalizzare «␣␣Interested␣» non è uguale a «Interested» e finisce in Needs Follow-up; lo stesso vale per «not interested» in minuscolo.",
+    "en": "«Equals» solves the order, but without normalising «␣␣Interested␣» does not equal «Interested» and ends up in Needs Follow-up; the same goes for «not interested» in lower case."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Che cosa manca alla correzione del collega?",
+    "en": "What is missing from the colleague's fix?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Normalizzare l'etichetta (spazi via, minuscole) prima di confrontarla",
+      "en": "Normalising the label (spaces off, lower case) before comparing it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: con le due parti nella stessa forma tutti gli 8 casi tornano verdi.",
+      "en": "Right: with both sides in the same form all 8 cases turn green."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Rimettere il controllo «contiene»",
+      "en": "Putting the «contains» check back"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Con «contiene» torna il problema dell'ordine.",
+      "en": "With «contains» the order problem comes back."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Togliere la pulizia dei ```",
+      "en": "Removing the ``` cleaning"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Romperebbe il caso recintato: una regressione.",
+      "en": "It would break the fenced case: a regression."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Mettere «Interested» prima di «Not Interested»",
+      "en": "Putting «Interested» before «Not Interested»"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Con «è uguale a» l'ordine non è il problema rimasto.",
+      "en": "With «equals» the order is not the remaining problem."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Aggiungere un test con il modello vero, così si vedono più risposte diverse",
+      "en": "Adding a test with the real model, so you see more different replies"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il modello vero rende il test instabile: non corregge il confronto.",
+      "en": "The real model makes the test unstable: it does not fix the comparison."
+     }
+    }
+   ],
+   "perche": {
+    "it": "La correzione completa normalizza l'etichetta e confronta forme uguali; senza normalizzare, scrittura e spazi lasciano casi rossi.",
+    "en": "The complete fix normalises the label and compares equal forms; without normalising, spelling and spaces leave cases red."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "normalizzare",
+    "it": "Portare un testo a una forma standard prima di confrontarlo, per esempio togliendo gli spazi e mettendo tutto in minuscolo.",
+    "en": "Bringing a text to a standard form before comparing it, for example trimming the spaces and putting everything in lower case."
+   }
+  ]
  }
 ]

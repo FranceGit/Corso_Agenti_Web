@@ -1,4 +1,4 @@
-"""Base degli esercizi dell'Officina (7-12): FILE da sistemare + SCELTE chiuse, correttore deterministico.
+"""Base degli esercizi dell'Officina (7-16): FILE da sistemare + SCELTE chiuse, correttore deterministico.
 
 Area di lavoro (tipo_area "officina", disegnata da esercizi/webapp/esercizi.js):
   - materiale in sola lettura (estratti del repo adottato, dei documenti, dei README);
@@ -57,6 +57,18 @@ class EsercizioOfficina(Esercizio):
     def iniziali(self) -> dict:
         return {f["percorso"]: leggi_materiale(f["iniziale"]) for f in self.FILE}
 
+    def file_correnti(self, lab) -> dict:
+        """I file dello studente. Migrazione DICHIARATA fra versioni dell'esercizio: un laboratorio creato con una
+        versione precedente non ha i file aggiunti dopo; li riceve qui, col loro contenuto di partenza, e il salvataggio
+        lo rende permanente (nessun file dello studente viene toccato; i file tolti dall'esercizio restano ignorati)."""
+        file = lab.crm.impostazione("file")
+        mancanti = [f for f in self.FILE if f["percorso"] not in file]
+        if mancanti:
+            for f in mancanti:
+                file[f["percorso"]] = leggi_materiale(f["iniziale"])
+            lab.crm.imposta("file", file)
+        return file
+
     def prepara(self, lab) -> None:
         crm = lab.crm
         for k, (nome, cognome, email, ruolo, azienda, settore, dim) in enumerate(CONTATTI, start=1):
@@ -69,7 +81,7 @@ class EsercizioOfficina(Esercizio):
     # ------------------------------------------------------------ area di lavoro
 
     def area(self, lab, lingua: str) -> dict:
-        file = lab.crm.impostazione("file")
+        file = self.file_correnti(lab)
         scelte = lab.crm.impostazione("scelte")
         iniziali = self.iniziali()
         return {
@@ -93,7 +105,7 @@ class EsercizioOfficina(Esercizio):
                 raise ErroreFlusso("file_sconosciuto", f"il file '{percorso}' non fa parte di questo esercizio")
             if len(contenuto) > MASSIMO_CARATTERI_FILE:
                 raise ErroreFlusso("file_troppo_lungo", f"il file supera {MASSIMO_CARATTERI_FILE} caratteri")
-            file = lab.crm.impostazione("file")
+            file = self.file_correnti(lab)
             file[percorso] = contenuto.replace("\r\n", "\n")
             lab.crm.imposta("file", file)
             return {"fatto": "salvato", "percorso": percorso}
@@ -101,7 +113,7 @@ class EsercizioOfficina(Esercizio):
             percorso = richiedi(parametri, "percorso", str)
             if percorso not in percorsi:
                 raise ErroreFlusso("file_sconosciuto", f"il file '{percorso}' non fa parte di questo esercizio")
-            file = lab.crm.impostazione("file")
+            file = self.file_correnti(lab)
             file[percorso] = self.iniziali()[percorso]
             lab.crm.imposta("file", file)
             return {"fatto": "ripristinato", "percorso": percorso}
@@ -125,7 +137,7 @@ class EsercizioOfficina(Esercizio):
             contenuti = pacchetto.get("file")
             if not isinstance(contenuti, dict):
                 raise ErroreFlusso("pacchetto_non_valido", "nel pacchetto manca l'oggetto 'file'")
-            file = lab.crm.impostazione("file")
+            file = self.file_correnti(lab)
             importati, ignorati = [], []
             for percorso, contenuto in contenuti.items():
                 if percorso in percorsi and isinstance(contenuto, str) and len(contenuto) <= MASSIMO_CARATTERI_FILE:
@@ -144,7 +156,7 @@ class EsercizioOfficina(Esercizio):
         return {}
 
     def fotografa(self, lab) -> dict:
-        file = lab.crm.impostazione("file")
+        file = self.file_correnti(lab)
         return {"file": file, "scelte": lab.crm.impostazione("scelte"), "fatti": self.fatti(file)}
 
     def chiave(self, seme: int) -> dict:

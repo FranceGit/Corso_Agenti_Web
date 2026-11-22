@@ -3,12 +3,12 @@
  "pillola": "PO6.1",
  "componente": "valigia_lab",
  "titolo": {
-  "it": "La valigia del laboratorio",
-  "en": "The lab suitcase"
+  "it": "Il laboratorio in un file",
+  "en": "The lab in one file"
  },
  "sottotitolo": {
-  "it": "Un devcontainer.json si prepara come una valigia: metti e togli gli oggetti, apri il codespace e guarda che cosa trovi, o che cosa manca.",
-  "en": "A devcontainer.json is packed like a suitcase: put objects in and take them out, open the codespace and see what you find, or what is missing."
+  "it": "Una valigia con i sette oggetti del devcontainer.json: la porti nel codespace e guardi il terminale riempirsi, verde, arancione o rosso.",
+  "en": "A suitcase with the seven objects of the devcontainer.json: you carry it into the codespace and watch the terminal fill up, green, orange or red."
  },
  "segmenti": [
   {
@@ -19,54 +19,47 @@
    },
    "narrazione": [
     {
-     "it": "Un codespace è una macchina nel cloud creata dal repo. Come crearla lo dice un file solo, .devcontainer/devcontainer.json, che viaggia con il codice: chi apre il repo trova lo stesso laboratorio [CODESPACES-DOC].",
-     "en": "A codespace is a cloud machine created from the repo. How to create it is said by one file, .devcontainer/devcontainer.json, which travels with the code: whoever opens the repo finds the same lab [CODESPACES-DOC]."
+     "it": "Un codespace è una macchina nel cloud creata dal repo secondo un solo file, .devcontainer/devcontainer.json, che viaggia con il codice: chi apre il repo trova lo stesso laboratorio [CODESPACES-DOC].",
+     "en": "A codespace is a cloud machine created from the repo following a single file, .devcontainer/devcontainer.json, which travels with the code: whoever opens the repo finds the same lab [CODESPACES-DOC]."
     },
     {
      "it": "Nella valigia ci sono sette oggetti:",
-     "en": "There are seven objects in the suitcase:"
+     "en": "The suitcase holds seven objects:"
     },
     {
-     "it": "• image: il sistema di partenza, con Python;",
-     "en": "• image: the starting system, with Python;"
+     "it": "• image e features: il sistema di partenza e i pezzi aggiunti, come Docker;",
+     "en": "• image and features: the starting system and the added pieces, such as Docker;"
     },
     {
-     "it": "• features: pezzi aggiunti, come Docker;",
-     "en": "• features: added pieces, such as Docker;"
-    },
-    {
-     "it": "• hostRequirements: quanti core chiede la macchina;",
-     "en": "• hostRequirements: how many cores the machine asks for;"
+     "it": "• hostRequirements: le risorse minime della macchina;",
+     "en": "• hostRequirements: the machine's minimum resources;"
     },
     {
      "it": "• postCreateCommand: il comando che gira una volta, dopo la creazione;",
      "en": "• postCreateCommand: the command that runs once, after creation;"
     },
     {
-     "it": "• forwardPorts: le porte da aprire, 8000 (CRM) e 8025 (posta finta);",
-     "en": "• forwardPorts: the ports to open, 8000 (CRM) and 8025 (fake mail);"
-    },
-    {
-     "it": "• secrets: i segreti che servono, solo per nome;",
-     "en": "• secrets: the secrets that are needed, by name only;"
-    },
-    {
-     "it": "• customizations: le estensioni dell'editor.",
-     "en": "• customizations: the editor extensions."
+     "it": "• forwardPorts, secrets, customizations: porte, segreti richiesti, estensioni.",
+     "en": "• forwardPorts, secrets, customizations: ports, required secrets, extensions."
     }
    ],
    "prova": {
-    "it": "Togli e rimetti un oggetto alla volta: a destra cambia il file, al centro il codespace si riapre.",
-    "en": "Take out and put back one object at a time: on the right the file changes, in the centre the codespace reopens."
+    "it": "Nella finestra 3 (Prova) premi «Apri il codespace» e segui nella finestra 2 (Guarda) gli oggetti che arrivano nel terminale. Poi togli customizations: quale riga cambia?",
+    "en": "In window 3 (Try) press «Open the codespace» and follow in window 2 (Watch) each object reaching the terminal. Then remove customizations: which line changes?"
    },
    "concetti": [
     "CO16"
    ],
    "stato_animazione": {
     "vista": "valigia",
+    "comandi": [
+     "apri",
+     "estensioni"
+    ],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -83,26 +76,32 @@
    },
    "narrazione": [
     {
-     "it": "Il tag dell'immagine decide se il laboratorio resta uguale: python:1-3.12-bookworm è Python 3.12 su Debian bookworm oggi e fra sei mesi, python:latest segue l'ultima versione e fra sei mesi può essere un'altra.",
-     "en": "The image tag decides whether the lab stays the same: python:1-3.12-bookworm is Python 3.12 on Debian bookworm today and in six months, python:latest follows the newest version and in six months may be another one."
+     "it": "Il tag dell'immagine decide se il laboratorio resta uguale: python:1-3.12-bookworm è Python 3.12 su Debian oggi e fra sei mesi; python:latest segue l'ultima versione e cambia.",
+     "en": "The image tag decides whether the lab stays the same: python:1-3.12-bookworm is Python 3.12 on Debian today and in six months; python:latest follows the newest version and changes."
     },
     {
-     "it": "postCreateCommand installa i requisiti una volta sola: pip install --user -r requirements.txt. Il file fissa pytest==8.3.4, quindi tutti hanno la stessa versione. Senza quel comando, python -m pytest -q si ferma subito.",
-     "en": "postCreateCommand installs the requirements once: pip install --user -r requirements.txt. The file pins pytest==8.3.4, so everyone has the same version. Without that command, python -m pytest -q stops at once."
+     "it": "postCreateCommand installa una volta i requisiti, nelle versioni fissate: pip install --user -r requirements.txt. Senza, python -m pytest -q si ferma subito.",
+     "en": "postCreateCommand installs the requirements once, in the pinned versions: pip install --user -r requirements.txt. Without it, python -m pytest -q stops at once."
     }
    ],
    "prova": {
-    "it": "Metti l'immagine su «latest», poi porta postCreateCommand su «nessuno» e su «solo pytest»: confronta le righe del terminale.",
-    "en": "Set the image to «latest», then set postCreateCommand to «none» and to «pytest only»: compare the terminal lines."
+    "it": "Nella finestra 3 metti l'immagine su «latest», poi postCreateCommand su «nessuno» e «solo pytest»: confronta le righe nella finestra 2.",
+    "en": "In window 3 set the image to «latest», then postCreateCommand to «none» and «pytest only»: compare the lines in window 2."
    },
    "concetti": [
     "CO16"
    ],
    "stato_animazione": {
     "vista": "valigia",
+    "comandi": [
+     "immagine",
+     "post_create",
+     "apri"
+    ],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -114,31 +113,86 @@
   {
    "id": "docker",
    "titolo": {
-    "it": "Docker dentro il codespace",
-    "en": "Docker inside the codespace"
+    "it": "Docker e porte dentro il codespace",
+    "en": "Docker and ports inside the codespace"
    },
    "narrazione": [
     {
-     "it": "Gli esercizi O1 e O2 costruiscono immagini e avviano il CRM con compose: servono i comandi docker dentro il codespace. Li porta la feature ghcr.io/devcontainers/features/docker-in-docker:2, una riga sotto «features».",
-     "en": "Exercises O1 and O2 build images and start the CRM with compose: the docker commands are needed inside the codespace. The feature ghcr.io/devcontainers/features/docker-in-docker:2 brings them, one line under «features»."
+     "it": "Gli esercizi O1 e O2 usano docker e compose: dentro il codespace li porta la feature ghcr.io/devcontainers/features/docker-in-docker:2, una riga sotto «features».",
+     "en": "Exercises O1 and O2 use docker and compose: inside the codespace the ghcr.io/devcontainers/features/docker-in-docker:2 feature brings them, one line under «features»."
     },
     {
-     "it": "Senza la feature il codespace si apre lo stesso, ma docker compose up risponde «command not found». Con forwardPorts il CRM sulla porta 8000 è pronto appena il codespace si apre.",
-     "en": "Without the feature the codespace opens anyway, but docker compose up answers «command not found». With forwardPorts the CRM on port 8000 is ready as soon as the codespace opens."
+     "it": "forwardPorts apre da sola le porte 8000 (CRM) e 8025 (posta finta): senza, il CRM gira ma le porte vanno aperte a mano.",
+     "en": "forwardPorts opens ports 8000 (CRM) and 8025 (fake mail) by itself: without it, the CRM runs but the ports must be opened by hand."
     }
    ],
    "prova": {
-    "it": "Togli Docker e guarda quali righe diventano rosse; poi togli le porte e leggi la differenza fra errore e avviso.",
-    "en": "Remove Docker and see which lines turn red; then remove the ports and read the difference between error and warning."
+    "it": "Nella finestra 3 togli Docker, poi le porte: nella finestra 4 (Risultati) leggi quale assenza è un errore e quale un avviso.",
+    "en": "In window 3 remove Docker, then the ports: in window 4 (Results) read which absence is an error and which a warning."
    },
    "concetti": [
     "CO16"
    ],
    "stato_animazione": {
     "vista": "valigia",
+    "comandi": [
+     "docker",
+     "porte",
+     "apri"
+    ],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
+    "post_create": "requisiti",
+    "porte": "si",
+    "segreto": "dichiarato",
+    "estensioni": "si",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "macchina",
+   "titolo": {
+    "it": "hostRequirements: un minimo, non un tetto",
+    "en": "hostRequirements: a minimum, not a cap"
+   },
+   "narrazione": [
+    {
+     "it": "La macchina si sceglie alla creazione del codespace. hostRequirements fissa solo il minimo: le macchine più piccole spariscono dalla scelta, quelle più grandi restano [CODESPACES-DOC].",
+     "en": "The machine is chosen when the codespace is created. hostRequirements only sets the minimum: smaller machines disappear from the choice, larger ones stay [CODESPACES-DOC]."
+    },
+    {
+     "it": "Le ore gratuite si contano in ore-core (ore × core): la quota di 120 al mese, verificata il 20/11/2026, dura:",
+     "en": "Free hours are counted in core-hours (hours × cores): the quota of 120 a month, checked on 20 Nov 2026, lasts:"
+    },
+    {
+     "it": "• 60 ore su 2 core;",
+     "en": "• 60 hours on 2 cores;"
+    },
+    {
+     "it": "• 30 ore su 4 core, 15 su 8.",
+     "en": "• 30 hours on 4 cores, 15 on 8."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 metti il minimo a 4 core e scegli la macchina da 2; poi minimo 2 e macchina da 8. Che cosa fa la finestra 2?",
+    "en": "In window 3 set the minimum to 4 cores and choose the 2-core machine; then minimum 2 and the 8-core machine. What does window 2 do?"
+   },
+   "concetti": [
+    "CO16"
+   ],
+   "stato_animazione": {
+    "vista": "macchina",
+    "comandi": [
+     "requisito",
+     "macchina"
+    ],
+    "immagine": "fissata",
+    "docker": "si",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -155,30 +209,31 @@
    },
    "narrazione": [
     {
-     "it": "La chiave di Groq non entra mai nel file. Si imposta in Settings → Codespaces → Secrets, si abilita per il repo e arriva nel codespace come variabile d'ambiente.",
-     "en": "The Groq key never goes into the file. It is set in Settings → Codespaces → Secrets, enabled for the repo, and it reaches the codespace as an environment variable."
+     "it": "La chiave di Groq non entra mai nel file: si imposta tra i segreti di Codespaces del profilo, abilitata per il repo, e arriva come variabile d'ambiente.",
+     "en": "The Groq key never goes into the file: you set it among the profile's Codespaces secrets, enabled for the repo, and it arrives as an environment variable."
     },
     {
-     "it": "Nel file resta solo la dichiarazione: «secrets» con il nome GROQ_API_KEY e una descrizione, così Codespaces la chiede all'apertura.",
-     "en": "Only the declaration stays in the file: «secrets» with the name GROQ_API_KEY and a description, so Codespaces asks for it on opening."
-    },
-    {
-     "it": "Scritta in containerEnv, invece, la chiave finisce nel repo e nella sua cronologia: chiunque legga il file la vede. È bloccante.",
-     "en": "Written in containerEnv, instead, the key ends up in the repo and in its history: anyone reading the file sees it. It is blocking."
+     "it": "Nel file resta solo la dichiarazione: «secrets» con il nome GROQ_API_KEY e una descrizione. Scritta in containerEnv, invece, la chiave finisce nel repo e nella sua cronologia: è bloccante.",
+     "en": "Only the declaration stays in the file: «secrets» with the name GROQ_API_KEY and a description. Written in containerEnv, instead, the key ends up in the repo and its history: it is blocking."
     }
    ],
    "prova": {
-    "it": "Passa il segreto da «dichiarato» a «in chiaro» e ad «assente»: confronta l'esito sotto il terminale.",
-    "en": "Switch the secret from «declared» to «in clear» and to «missing»: compare the outcome under the terminal."
+    "it": "Nella finestra 3 passa il segreto a «in chiaro», poi ad «assente»: dove arriva la chiave nella finestra 2?",
+    "en": "In window 3 switch the secret to «in plain text», then to «missing»: where does the key end up in window 2?"
    },
    "concetti": [
     "CO16"
    ],
    "stato_animazione": {
     "vista": "valigia",
+    "comandi": [
+     "segreto",
+     "apri"
+    ],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -190,27 +245,29 @@
   {
    "id": "decidi_valigia",
    "titolo": {
-    "it": "Trova il difetto",
-    "en": "Find the defect"
+    "it": "Decidi tu: quale oggetto sistemare?",
+    "en": "You decide: which object to fix?"
    },
    "narrazione": [
     {
-     "it": "Cinque sintomi di codespace che non funzionano come dovrebbero. Per ognuno scegli l'oggetto della valigia da sistemare.",
-     "en": "Five symptoms of codespaces that do not work as they should. For each one choose the suitcase object to fix."
+     "it": "Cinque sintomi di codespace che non funzionano come dovrebbero: per ognuno scegli l'oggetto della valigia da sistemare.",
+     "en": "Five symptoms of codespaces that misbehave: for each one choose the suitcase object to fix."
     }
    ],
    "prova": {
-    "it": "Scegli un oggetto per ogni sintomo, poi premi «Controlla» e leggi il perché.",
-    "en": "Choose an object for each symptom, then press «Check» and read why."
+    "it": "Nella finestra 3 scegli un oggetto per ogni sintomo e premi «Controlla»: la finestra 2 ripercorre i sintomi uno per uno.",
+    "en": "In window 3 choose an object for each symptom and press «Check»: window 2 replays the symptoms one by one."
    },
    "concetti": [
     "CO16"
    ],
    "stato_animazione": {
     "vista": "decidi",
+    "comandi": [],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -231,12 +288,12 @@
      "en": "devcontainer.json describes the lab in a file that travels with the repo: same file, same environment for whoever opens it."
     },
     {
-     "it": "Immagine con tag fisso, Docker con la feature docker-in-docker, requisiti installati da postCreateCommand e porte dichiarate rendono il codespace pronto all'apertura.",
-     "en": "An image with a pinned tag, Docker through the docker-in-docker feature, requirements installed by postCreateCommand and declared ports make the codespace ready on opening."
+     "it": "Tag fisso, docker-in-docker, requisiti da postCreateCommand e porte dichiarate rendono il codespace pronto all'apertura; hostRequirements fissa solo il minimo della macchina.",
+     "en": "A pinned tag, docker-in-docker, requirements from postCreateCommand and declared ports make the codespace ready on opening; hostRequirements only sets the machine's minimum."
     },
     {
-     "it": "Il segreto si dichiara sotto «secrets» con una descrizione e si imposta nei segreti di Codespaces: il valore non va mai nel file.",
-     "en": "The secret is declared under «secrets» with a description and set in the Codespaces secrets: the value never goes into the file."
+     "it": "Il segreto si dichiara sotto «secrets» e si imposta nei segreti di Codespaces: il valore non va mai nel file.",
+     "en": "The secret is declared under «secrets» and set in the Codespaces secrets: the value never goes into the file."
     }
    ],
    "concetti": [
@@ -244,9 +301,13 @@
    ],
    "stato_animazione": {
     "vista": "valigia",
+    "comandi": [
+     "apri"
+    ],
     "immagine": "fissata",
     "docker": "si",
-    "macchina": "2",
+    "requisito": "assente",
+    "macchina": 2,
     "post_create": "requisiti",
     "porte": "si",
     "segreto": "dichiarato",
@@ -257,93 +318,103 @@
   }
  ],
  "scenario": {
-  "quota_ore_core": 120,
-  "nome_file": "Officina - corso agenti AI",
-  "a_capo_frammento": 52,
-  "a_capo_terminale": 54,
-  "a_capo_sintomo": 92,
-  "ms_riga": 260,
+  "piano_gratuito": {
+   "ore_core": 120,
+   "gb_mese": 15,
+   "inattivita_min": 30,
+   "conservazione_giorni": 30,
+   "macchine": [
+    {
+     "core": 2,
+     "molt": 2
+    },
+    {
+     "core": 4,
+     "molt": 4
+    },
+    {
+     "core": 8,
+     "molt": 8
+    }
+   ],
+   "verificato_il": {
+    "it": "20/11/2026",
+    "en": "20 Nov 2026"
+   },
+   "fonte": "CODESPACES-DOC",
+   "_why": "Quota mensile gratuita GitHub Free per account personale: 120 ore di calcolo contate in ore-core (moltiplicatore 2 per 2 core, 4 per 4, 8 per 8), 15 GB-mese di spazio, arresto per inattivita' predefinito 30 minuti, conservazione predefinita 30 giorni. Letti il 20/11/2026 su docs.github.com (billing/concepts/product-billing/github-codespaces; codespaces/troubleshooting/troubleshooting-included-usage). Cambiano: si riverificano e si correggono qui, mai nel JS."
+  },
+  "esercizio": {
+   "numero": 12,
+   "titolo": {
+    "it": "Officina O6 · In cloud gratis",
+    "en": "Workshop O6 · In the cloud for free"
+   }
+  },
+  "nome_file": ".devcontainer/devcontainer.json",
   "riferimento": {
    "immagine": "fissata",
    "docker": "si",
-   "macchina": "2",
+   "requisito": "assente",
+   "macchina": 2,
    "post_create": "requisiti",
    "porte": "si",
    "segreto": "dichiarato",
    "estensioni": "si"
   },
-  "preset": {
-   "da_sistemare": {
-    "immagine": "latest",
-    "docker": "no",
-    "macchina": "8",
-    "post_create": "nessuno",
-    "porte": "solo_8000",
-    "segreto": "in_chiaro",
-    "estensioni": "no"
-   },
-   "vuota": {
-    "immagine": "latest",
-    "docker": "no",
-    "macchina": "2",
-    "post_create": "nessuno",
-    "porte": "no",
-    "segreto": "assente",
-    "estensioni": "no"
-   }
-  },
   "oggetti": [
    {
     "id": "immagine",
     "chiave": "image",
-    "nome": {
-     "it": "Immagine",
-     "en": "Image"
-    },
-    "comando": {
-     "it": "Anna oggi, Luca fra sei mesi: stessa immagine?",
-     "en": "Anna today, Luca in six months: same image?"
-    },
-    "spiega": {
-     "it": "«image» è il sistema di partenza del codespace. Con un tag fisso (1-3.12-bookworm) chi apre il repo oggi e chi lo apre fra sei mesi parte dallo stesso Python sullo stesso Debian.",
-     "en": "«image» is the codespace's starting system. With a pinned tag (1-3.12-bookworm) whoever opens the repo today and whoever opens it in six months start from the same Python on the same Debian."
-    },
     "valori": [
      {
       "id": "fissata",
-      "nome": {
-       "it": "Tag fisso",
-       "en": "Pinned tag"
+      "corto": {
+       "it": "tag fisso 3.12",
+       "en": "pinned tag 3.12"
       },
-      "frammento": "\"image\": \"…/python:1-3.12-bookworm\"",
+      "livello": "ok",
       "json": {
        "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm"
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "Sì: Python 3.12 su Debian bookworm per tutti, oggi e fra sei mesi.",
-       "en": "Yes: Python 3.12 on Debian bookworm for everyone, today and in six months."
-      },
+      "righe": [
+       {
+        "t": "$ python --version",
+        "tipo": "cmd"
+       },
+       {
+        "t": "Python 3.12 · bookworm",
+        "tipo": "ok"
+       }
+      ],
       "perche": {
-       "it": "Il tag fisso tiene fermo l'ambiente: stesso file, stesso laboratorio.",
-       "en": "The pinned tag keeps the environment still: same file, same lab."
+       "it": "Il tag fisso tiene fermo l'ambiente: stesso file, stesso laboratorio oggi e fra sei mesi.",
+       "en": "The pinned tag keeps the environment still: same file, same lab today and in six months."
       }
      },
      {
       "id": "latest",
-      "nome": {
+      "corto": {
        "it": "latest",
        "en": "latest"
       },
-      "frammento": "\"image\": \"…/python:latest\"",
+      "livello": "avviso",
       "json": {
        "image": "mcr.microsoft.com/devcontainers/python:latest"
       },
-      "livello": "avviso",
-      "terminale": {
-       "it": "Forse no: «latest» si sposta, fra sei mesi l'immagine può essere un'altra.",
-       "en": "Maybe not: «latest» moves, in six months the image may be another one."
-      },
+      "righe": [
+       {
+        "t": "$ python --version",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "latest: fra 6 mesi cambia",
+         "en": "latest: changes in 6 months"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
        "it": "Con «latest» il codespace di domani non è quello di oggi: lo stesso file non garantisce più lo stesso laboratorio.",
        "en": "With «latest» tomorrow's codespace is not today's: the same file no longer guarantees the same lab."
@@ -354,36 +425,32 @@
    {
     "id": "docker",
     "chiave": "features",
-    "nome": {
-     "it": "Docker (feature)",
-     "en": "Docker (feature)"
-    },
-    "comando": {
-     "it": "$ docker compose up -d --build",
-     "en": "$ docker compose up -d --build"
-    },
-    "spiega": {
-     "it": "«features» aggiunge pezzi all'immagine. ghcr.io/devcontainers/features/docker-in-docker:2 porta i comandi docker dentro il codespace: servono a O1 (Dockerfile e compose) e a O2 (il CRM adottato in container).",
-     "en": "«features» adds pieces to the image. ghcr.io/devcontainers/features/docker-in-docker:2 brings the docker commands inside the codespace: O1 (Dockerfile and compose) and O2 (the adopted CRM in a container) need them."
-    },
     "valori": [
      {
       "id": "si",
-      "nome": {
-       "it": "Dentro",
-       "en": "In"
+      "corto": {
+       "it": "docker-in-docker",
+       "en": "docker-in-docker"
       },
-      "frammento": "\"features\": { \"…/docker-in-docker:2\": {} }",
+      "livello": "ok",
       "json": {
        "features": {
         "ghcr.io/devcontainers/features/docker-in-docker:2": {}
        }
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "Il CRM di O1/O2 si costruisce e parte nel codespace.",
-       "en": "The O1/O2 CRM builds and starts in the codespace."
-      },
+      "righe": [
+       {
+        "t": "$ docker compose up -d",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "crm avviato sulla 8000",
+         "en": "crm started on 8000"
+        },
+        "tipo": "ok"
+       }
+      ],
       "perche": {
        "it": "Con la feature docker-in-docker gli esercizi O1 e O2 girano come sul PC.",
        "en": "With the docker-in-docker feature exercises O1 and O2 run as on the PC."
@@ -391,107 +458,95 @@
      },
      {
       "id": "no",
-      "nome": {
-       "it": "Fuori",
-       "en": "Out"
+      "corto": {
+       "it": "nessuna",
+       "en": "none"
       },
-      "frammento": "",
-      "json": null,
       "livello": "errore",
-      "terminale": {
-       "it": "docker: command not found → O1 e O2 non girano.",
-       "en": "docker: command not found → O1 and O2 do not run."
-      },
+      "json": null,
+      "righe": [
+       {
+        "t": "$ docker compose up -d",
+        "tipo": "cmd"
+       },
+       {
+        "t": "docker: command not found",
+        "tipo": "errore"
+       }
+      ],
       "perche": {
        "it": "Senza la feature non c'è Docker nel codespace: niente immagini, niente compose, niente CRM di O1 e O2.",
-       "en": "Without the feature there is no Docker in the codespace: no images, no compose, no O1 and O2 CRM."
+       "en": "Without the feature there is no Docker in the codespace: no images, no compose, no CRM for O1 and O2."
       }
      }
     ]
    },
    {
-    "id": "macchina",
+    "id": "requisito",
     "chiave": "hostRequirements",
-    "nome": {
-     "it": "Macchina (core)",
-     "en": "Machine (cores)"
-    },
-    "comando": {
-     "it": "Macchina da {cpus} core",
-     "en": "{cpus}-core machine"
-    },
-    "spiega": {
-     "it": "«hostRequirements» dice quanti core chiede il codespace. Il piano gratuito conta ore-core: con {quota} ore-core al mese, più core vuol dire meno ore di lavoro.",
-     "en": "«hostRequirements» says how many cores the codespace asks for. The free plan counts core-hours: with {quota} core-hours a month, more cores means fewer working hours."
-    },
     "valori": [
      {
-      "id": "2",
-      "cpus": 2,
-      "nome": {
-       "it": "2 core",
-       "en": "2 cores"
+      "id": "assente",
+      "corto": {
+       "it": "nessun minimo",
+       "en": "no minimum"
       },
-      "frammento": "\"hostRequirements\": { \"cpus\": 2 }",
+      "minimo": null,
+      "json": null,
+      "perche": {
+       "it": "Nessun minimo: alla creazione si può scegliere anche la macchina più piccola.",
+       "en": "No minimum: on creation even the smallest machine can be chosen."
+      }
+     },
+     {
+      "id": "2",
+      "corto": {
+       "it": "minimo 2 core",
+       "en": "minimum 2 cores"
+      },
+      "minimo": 2,
       "json": {
        "hostRequirements": {
         "cpus": 2
        }
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "{quota} ore-core ÷ {cpus} = {ore} ore di lavoro gratuite al mese.",
-       "en": "{quota} core-hours ÷ {cpus} = {ore} free working hours a month."
-      },
       "perche": {
-       "it": "2 core bastano agli esercizi dell'Officina e fanno durare di più le ore gratuite.",
-       "en": "2 cores are enough for the Officina exercises and make the free hours last longer."
+       "it": "Minimo 2 core: tutte le macchine restano selezionabili, anche quelle più grandi.",
+       "en": "Minimum 2 cores: all machines stay selectable, larger ones included."
       }
      },
      {
       "id": "4",
-      "cpus": 4,
-      "nome": {
-       "it": "4 core",
-       "en": "4 cores"
+      "corto": {
+       "it": "minimo 4 core",
+       "en": "minimum 4 cores"
       },
-      "frammento": "\"hostRequirements\": { \"cpus\": 4 }",
+      "minimo": 4,
       "json": {
        "hostRequirements": {
         "cpus": 4
        }
       },
-      "livello": "avviso",
-      "terminale": {
-       "it": "{quota} ore-core ÷ {cpus} = solo {ore} ore di lavoro al mese.",
-       "en": "{quota} core-hours ÷ {cpus} = only {ore} working hours a month."
-      },
       "perche": {
-       "it": "Ogni ora su 4 core consuma il doppio delle ore-core: il mese gratuito finisce a metà.",
-       "en": "Every hour on 4 cores uses twice the core-hours: the free month ends halfway."
+       "it": "Minimo 4 core: la macchina da 2 core sparisce dalla scelta e le ore gratuite si dimezzano.",
+       "en": "Minimum 4 cores: the 2-core machine disappears from the choice and the free hours are halved."
       }
      },
      {
       "id": "8",
-      "cpus": 8,
-      "nome": {
-       "it": "8 core",
-       "en": "8 cores"
+      "corto": {
+       "it": "minimo 8 core",
+       "en": "minimum 8 cores"
       },
-      "frammento": "\"hostRequirements\": { \"cpus\": 8 }",
+      "minimo": 8,
       "json": {
        "hostRequirements": {
         "cpus": 8
        }
       },
-      "livello": "avviso",
-      "terminale": {
-       "it": "{quota} ore-core ÷ {cpus} = solo {ore} ore di lavoro al mese.",
-       "en": "{quota} core-hours ÷ {cpus} = only {ore} working hours a month."
-      },
       "perche": {
-       "it": "Su 8 core le ore gratuite durano un quarto che su 2: per gli esercizi non serve tanta potenza.",
-       "en": "On 8 cores the free hours last a quarter of those on 2: the exercises do not need that much power."
+       "it": "Minimo 8 core: si può creare solo la macchina più grande, e la quota dura un quarto.",
+       "en": "Minimum 8 cores: only the largest machine can be created, and the quota lasts a quarter."
       }
      }
     ]
@@ -499,75 +554,84 @@
    {
     "id": "post_create",
     "chiave": "postCreateCommand",
-    "nome": {
-     "it": "postCreateCommand",
-     "en": "postCreateCommand"
-    },
-    "comando": {
-     "it": "$ python -m pytest -q",
-     "en": "$ python -m pytest -q"
-    },
-    "spiega": {
-     "it": "«postCreateCommand» gira una volta, appena il codespace è creato. Con pip install --user -r requirements.txt installa le versioni fissate nel repo (pytest==8.3.4): chi apre il codespace trova tutto pronto.",
-     "en": "«postCreateCommand» runs once, as soon as the codespace is created. With pip install --user -r requirements.txt it installs the versions pinned in the repo (pytest==8.3.4): whoever opens the codespace finds everything ready."
-    },
     "valori": [
      {
       "id": "requisiti",
-      "nome": {
-       "it": "requirements.txt",
-       "en": "requirements.txt"
+      "corto": {
+       "it": "requisiti",
+       "en": "requirements"
       },
-      "frammento": "\"postCreateCommand\": \"pip install --user -r requirements.txt\"",
+      "livello": "ok",
       "json": {
        "postCreateCommand": "pip install --user -r requirements.txt"
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "pytest==8.3.4 installato all'apertura: i test girano.",
-       "en": "pytest==8.3.4 installed on opening: the tests run."
-      },
+      "righe": [
+       {
+        "t": "$ python -m pytest -q",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "test verdi",
+         "en": "tests green"
+        },
+        "tipo": "ok"
+       }
+      ],
       "perche": {
        "it": "I requisiti del repo si installano da soli, nelle versioni fissate: stessi test per tutti.",
-       "en": "The repo requirements install by themselves, in the pinned versions: the same tests for everyone."
+       "en": "The repo's requirements install themselves, in the pinned versions: the same tests for everyone."
       }
      },
      {
       "id": "solo_pytest",
-      "nome": {
+      "corto": {
        "it": "solo pytest",
        "en": "pytest only"
       },
-      "frammento": "\"postCreateCommand\": \"pip install pytest\"",
+      "livello": "avviso",
       "json": {
        "postCreateCommand": "pip install pytest"
       },
-      "livello": "avviso",
-      "terminale": {
-       "it": "I test girano, ma con un pytest senza versione, non quello di requirements.txt.",
-       "en": "The tests run, but with an unversioned pytest, not the one in requirements.txt."
-      },
+      "righe": [
+       {
+        "t": "$ python -m pytest -q",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "pytest senza versione",
+         "en": "unpinned pytest"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
-       "it": "Il comando ignora requirements.txt: la versione cambia nel tempo e una dipendenza aggiunta domani non verrà installata.",
-       "en": "The command ignores requirements.txt: the version changes over time and a dependency added tomorrow will not be installed."
+       "it": "Il comando ignora requirements.txt: la versione cambia nel tempo e una dipendenza aggiunta domani non arriva.",
+       "en": "The command ignores requirements.txt: the version changes over time and a dependency added tomorrow does not arrive."
       }
      },
      {
       "id": "nessuno",
-      "nome": {
+      "corto": {
        "it": "nessuno",
        "en": "none"
       },
-      "frammento": "",
-      "json": null,
       "livello": "errore",
-      "terminale": {
-       "it": "No module named pytest: requirements.txt non è mai stato installato.",
-       "en": "No module named pytest: requirements.txt was never installed."
-      },
+      "json": null,
+      "righe": [
+       {
+        "t": "$ python -m pytest -q",
+        "tipo": "cmd"
+       },
+       {
+        "t": "No module named pytest",
+        "tipo": "errore"
+       }
+      ],
       "perche": {
-       "it": "Senza postCreateCommand nessuno installa i requisiti: pytest resta rosso finché ognuno non li installa a mano.",
-       "en": "Without postCreateCommand nobody installs the requirements: pytest stays red until everyone installs them by hand."
+       "it": "Senza postCreateCommand nessuno installa i requisiti: i test restano rossi finché ognuno non li installa a mano.",
+       "en": "Without postCreateCommand nobody installs the requirements: tests stay red until each person installs them by hand."
       }
      }
     ]
@@ -575,37 +639,29 @@
    {
     "id": "porte",
     "chiave": "forwardPorts",
-    "nome": {
-     "it": "Porte",
-     "en": "Ports"
-    },
-    "comando": {
-     "it": "Pannello delle porte",
-     "en": "Ports panel"
-    },
-    "spiega": {
-     "it": "«forwardPorts» elenca le porte da inoltrare all'apertura: 8000 per il CRM degli esercizi O1/O2, 8025 per l'interfaccia della posta finta (Mailpit).",
-     "en": "«forwardPorts» lists the ports to forward on opening: 8000 for the CRM of exercises O1/O2, 8025 for the fake mail interface (Mailpit)."
-    },
     "valori": [
      {
       "id": "si",
-      "nome": {
-       "it": "8000, 8025",
-       "en": "8000, 8025"
+      "corto": {
+       "it": "8000 e 8025",
+       "en": "8000 and 8025"
       },
-      "frammento": "\"forwardPorts\": [8000, 8025]",
+      "livello": "ok",
       "json": {
        "forwardPorts": [
         8000,
         8025
        ]
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "8000 (CRM) e 8025 (posta finta) pronte appena il codespace si apre.",
-       "en": "8000 (CRM) and 8025 (fake mail) ready as soon as the codespace opens."
-      },
+      "righe": [
+       {
+        "t": {
+         "it": "porte 8000 e 8025 pronte",
+         "en": "ports 8000 and 8025 ready"
+        },
+        "tipo": "ok"
+       }
+      ],
       "perche": {
        "it": "Le porte dichiarate compaiono da sole: il CRM si apre nel browser senza passaggi a mano.",
        "en": "Declared ports appear by themselves: the CRM opens in the browser with no manual steps."
@@ -613,42 +669,50 @@
      },
      {
       "id": "solo_8000",
-      "nome": {
+      "corto": {
        "it": "solo 8000",
        "en": "8000 only"
       },
-      "frammento": "\"forwardPorts\": [8000]",
+      "livello": "avviso",
       "json": {
        "forwardPorts": [
         8000
        ]
       },
-      "livello": "avviso",
-      "terminale": {
-       "it": "8000 (CRM) pronta; 8025 (posta finta) va aperta a mano.",
-       "en": "8000 (CRM) ready; 8025 (fake mail) must be opened by hand."
-      },
+      "righe": [
+       {
+        "t": {
+         "it": "8025 da aprire a mano",
+         "en": "8025 to open by hand"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
-       "it": "Il CRM si apre, ma l'interfaccia della posta finta sulla 8025 no: manca una porta nella lista.",
-       "en": "The CRM opens, but the fake mail interface on 8025 does not: one port is missing from the list."
+       "it": "Il CRM si apre, ma la posta finta sulla 8025 no: manca una porta nella lista.",
+       "en": "The CRM opens, but the fake mail on 8025 does not: a port is missing from the list."
       }
      },
      {
       "id": "no",
-      "nome": {
-       "it": "Nessuna",
-       "en": "None"
+      "corto": {
+       "it": "nessuna",
+       "en": "none"
       },
-      "frammento": "",
-      "json": null,
       "livello": "avviso",
-      "terminale": {
-       "it": "Nessuna porta dichiarata: il CRM gira, ma la porta va aperta a mano.",
-       "en": "No port declared: the CRM runs, but the port must be opened by hand."
-      },
+      "json": null,
+      "righe": [
+       {
+        "t": {
+         "it": "nessuna porta inoltrata",
+         "en": "no forwarded port"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
-       "it": "Non blocca nulla, ma ognuno deve aggiungere la porta dal pannello: il laboratorio non è pronto all'apertura.",
-       "en": "It blocks nothing, but everyone must add the port from the panel: the lab is not ready on opening."
+       "it": "Non blocca nulla, ma ognuno deve aggiungere la porta a mano: il laboratorio non è pronto all'apertura.",
+       "en": "It blocks nothing, but everyone has to add the port by hand: the lab is not ready on opening."
       }
      }
     ]
@@ -656,84 +720,99 @@
    {
     "id": "segreto",
     "chiave": "secrets",
-    "nome": {
-     "it": "Segreto GROQ_API_KEY",
-     "en": "GROQ_API_KEY secret"
-    },
-    "comando": {
-     "it": "GROQ_API_KEY nel codespace",
-     "en": "GROQ_API_KEY in the codespace"
-    },
-    "spiega": {
-     "it": "«secrets» dichiara che un segreto serve, con una descrizione. Il valore si imposta in Settings → Codespaces → Secrets e arriva come variabile d'ambiente: nel repo non entra mai.",
-     "en": "«secrets» declares that a secret is needed, with a description. The value is set in Settings → Codespaces → Secrets and arrives as an environment variable: it never enters the repo."
-    },
     "valori": [
      {
       "id": "dichiarato",
-      "nome": {
+      "corto": {
        "it": "dichiarato",
        "en": "declared"
       },
-      "frammento": "\"secrets\": { \"GROQ_API_KEY\": { \"description\": … } }",
+      "livello": "ok",
+      "chiave_da": "segreti",
       "json": {
        "secrets": {
         "GROQ_API_KEY": {
          "description": {
-          "it": "Chiave gratuita di Groq: serve solo con ASSISTENTE_BACKEND=groq, senza l'assistente usa il backend finto.",
-          "en": "Free Groq key: needed only with ASSISTENTE_BACKEND=groq, without it the assistant uses the fake backend."
+          "it": "Chiave gratuita di Groq: serve solo con ASSISTENTE_BACKEND=groq.",
+          "en": "Free Groq key: needed only with ASSISTENTE_BACKEND=groq."
          }
         }
        }
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "Arriva dai segreti di Codespaces come variabile d'ambiente; il file dice solo che serve.",
-       "en": "It comes from the Codespaces secrets as an environment variable; the file only says it is needed."
-      },
+      "righe": [
+       {
+        "t": "$ echo $GROQ_API_KEY",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "gsk_•••• (dal segreto)",
+         "en": "gsk_•••• (from the secret)"
+        },
+        "tipo": "ok"
+       }
+      ],
       "perche": {
-       "it": "Il file dichiara il nome e lo scopo, il valore resta nei segreti del profilo.",
-       "en": "The file declares the name and the purpose, the value stays in the profile secrets."
+       "it": "Il file dichiara nome e scopo, il valore resta nei segreti di Codespaces del profilo.",
+       "en": "The file declares name and purpose, the value stays in the profile's Codespaces secrets."
       }
      },
      {
       "id": "in_chiaro",
-      "nome": {
+      "corto": {
        "it": "in chiaro",
-       "en": "in clear"
+       "en": "in plain text"
       },
-      "frammento": "\"containerEnv\": { \"GROQ_API_KEY\": \"<LA_TUA_CHIAVE>\" }",
+      "livello": "bloccante",
+      "chiave_da": "file",
       "json": {
        "containerEnv": {
         "GROQ_API_KEY": "<LA_TUA_CHIAVE>"
        }
       },
-      "livello": "bloccante",
-      "terminale": {
-       "it": "La chiave è scritta nel repo: chiunque legga il file la vede.",
-       "en": "The key is written in the repo: anyone reading the file sees it."
-      },
+      "righe": [
+       {
+        "t": "$ echo $GROQ_API_KEY",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "chiave scritta nel repo!",
+         "en": "key written in the repo!"
+        },
+        "tipo": "errore"
+       }
+      ],
       "perche": {
        "it": "Un valore in containerEnv finisce nel repo e nella sua cronologia: la chiave va revocata e sostituita da una dichiarazione sotto «secrets».",
-       "en": "A value in containerEnv ends up in the repo and in its history: the key must be revoked and replaced by a declaration under «secrets»."
+       "en": "A value in containerEnv ends up in the repo and its history: the key must be revoked and replaced by a declaration under «secrets»."
       }
      },
      {
       "id": "assente",
-      "nome": {
+      "corto": {
        "it": "assente",
        "en": "missing"
       },
-      "frammento": "",
-      "json": null,
       "livello": "avviso",
-      "terminale": {
-       "it": "Nessuno sa che serve: senza segreto l'assistente resta sul backend finto.",
-       "en": "Nobody knows it is needed: without the secret the assistant stays on the fake backend."
-      },
+      "chiave_da": null,
+      "json": null,
+      "righe": [
+       {
+        "t": "$ echo $GROQ_API_KEY",
+        "tipo": "cmd"
+       },
+       {
+        "t": {
+         "it": "(vuota): nessuno la chiede",
+         "en": "(empty): nobody asks for it"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
-       "it": "Non c'è niente di pericoloso, ma Codespaces non chiede il segreto all'apertura: chi vuole usare Groq deve scoprirlo da solo.",
-       "en": "There is nothing dangerous, but Codespaces does not ask for the secret on opening: whoever wants to use Groq must find out alone."
+       "it": "Niente di pericoloso, ma Codespaces non chiede il segreto all'apertura: chi vuole usare Groq deve scoprirlo da solo.",
+       "en": "Nothing dangerous, but Codespaces does not ask for the secret on opening: whoever wants Groq must find out alone."
       }
      }
     ]
@@ -741,26 +820,14 @@
    {
     "id": "estensioni",
     "chiave": "customizations",
-    "nome": {
-     "it": "Estensioni",
-     "en": "Extensions"
-    },
-    "comando": {
-     "it": "Editor all'apertura",
-     "en": "Editor on opening"
-    },
-    "spiega": {
-     "it": "«customizations.vscode.extensions» installa le estensioni dell'editor per tutti: ms-python.python per Python, ms-azuretools.vscode-docker per Docker.",
-     "en": "«customizations.vscode.extensions» installs the editor extensions for everyone: ms-python.python for Python, ms-azuretools.vscode-docker for Docker."
-    },
     "valori": [
      {
       "id": "si",
-      "nome": {
-       "it": "Python + Docker",
-       "en": "Python + Docker"
+      "corto": {
+       "it": "Python e Docker",
+       "en": "Python and Docker"
       },
-      "frammento": "\"extensions\": [\"ms-python.python\", \"ms-azuretools.vscode-docker\"]",
+      "livello": "ok",
       "json": {
        "customizations": {
         "vscode": {
@@ -771,11 +838,15 @@
         }
        }
       },
-      "livello": "ok",
-      "terminale": {
-       "it": "Estensioni Python e Docker installate per tutti.",
-       "en": "Python and Docker extensions installed for everyone."
-      },
+      "righe": [
+       {
+        "t": {
+         "it": "estensioni Python, Docker",
+         "en": "Python, Docker extensions"
+        },
+        "tipo": "ok"
+       }
+      ],
       "perche": {
        "it": "Lo stesso editor per tutti: stessi aiuti, stessa esperienza.",
        "en": "The same editor for everyone: same help, same experience."
@@ -783,20 +854,276 @@
      },
      {
       "id": "no",
-      "nome": {
-       "it": "Nessuna",
-       "en": "None"
+      "corto": {
+       "it": "nessuna",
+       "en": "none"
       },
-      "frammento": "",
-      "json": null,
       "livello": "avviso",
-      "terminale": {
-       "it": "Editor nudo: ognuno installa le sue estensioni a mano.",
-       "en": "Bare editor: everyone installs their own extensions by hand."
-      },
+      "json": null,
+      "righe": [
+       {
+        "t": {
+         "it": "editor senza estensioni",
+         "en": "editor with no extensions"
+        },
+        "tipo": "avviso"
+       }
+      ],
       "perche": {
        "it": "I test girano lo stesso, ma ognuno lavora con un editor diverso.",
-       "en": "The tests run anyway, but everyone works with a different editor."
+       "en": "Tests still run, but everyone works with a different editor."
+      }
+     }
+    ]
+   }
+  ],
+  "comandi": [
+   {
+    "id": "apri",
+    "tipo": "azione",
+    "etichetta": {
+     "it": "Apri il codespace",
+     "en": "Open the codespace"
+    }
+   },
+   {
+    "id": "immagine",
+    "tipo": "scelta",
+    "campo": "immagine",
+    "etichetta": {
+     "it": "image",
+     "en": "image"
+    },
+    "valori": [
+     {
+      "v": "fissata",
+      "testo": {
+       "it": "tag fisso",
+       "en": "pinned tag"
+      }
+     },
+     {
+      "v": "latest",
+      "testo": {
+       "it": "latest",
+       "en": "latest"
+      }
+     }
+    ]
+   },
+   {
+    "id": "docker",
+    "tipo": "scelta",
+    "campo": "docker",
+    "etichetta": {
+     "it": "features: Docker",
+     "en": "features: Docker"
+    },
+    "valori": [
+     {
+      "v": "si",
+      "testo": {
+       "it": "con la feature",
+       "en": "with the feature"
+      }
+     },
+     {
+      "v": "no",
+      "testo": {
+       "it": "senza",
+       "en": "without"
+      }
+     }
+    ]
+   },
+   {
+    "id": "requisito",
+    "tipo": "scelta",
+    "campo": "requisito",
+    "etichetta": {
+     "it": "hostRequirements (minimo)",
+     "en": "hostRequirements (minimum)"
+    },
+    "valori": [
+     {
+      "v": "assente",
+      "testo": {
+       "it": "nessuno",
+       "en": "none"
+      }
+     },
+     {
+      "v": "2",
+      "testo": {
+       "it": "2 core",
+       "en": "2 cores"
+      }
+     },
+     {
+      "v": "4",
+      "testo": {
+       "it": "4 core",
+       "en": "4 cores"
+      }
+     },
+     {
+      "v": "8",
+      "testo": {
+       "it": "8 core",
+       "en": "8 cores"
+      }
+     }
+    ]
+   },
+   {
+    "id": "macchina",
+    "tipo": "scelta",
+    "campo": "macchina",
+    "etichetta": {
+     "it": "Macchina scelta alla creazione",
+     "en": "Machine chosen on creation"
+    },
+    "valori": [
+     {
+      "v": 2,
+      "testo": {
+       "it": "2 core",
+       "en": "2 cores"
+      }
+     },
+     {
+      "v": 4,
+      "testo": {
+       "it": "4 core",
+       "en": "4 cores"
+      }
+     },
+     {
+      "v": 8,
+      "testo": {
+       "it": "8 core",
+       "en": "8 cores"
+      }
+     }
+    ]
+   },
+   {
+    "id": "post_create",
+    "tipo": "scelta",
+    "campo": "post_create",
+    "etichetta": {
+     "it": "postCreateCommand",
+     "en": "postCreateCommand"
+    },
+    "valori": [
+     {
+      "v": "requisiti",
+      "testo": {
+       "it": "requisiti",
+       "en": "requirements"
+      }
+     },
+     {
+      "v": "solo_pytest",
+      "testo": {
+       "it": "solo pytest",
+       "en": "pytest only"
+      }
+     },
+     {
+      "v": "nessuno",
+      "testo": {
+       "it": "nessuno",
+       "en": "none"
+      }
+     }
+    ]
+   },
+   {
+    "id": "porte",
+    "tipo": "scelta",
+    "campo": "porte",
+    "etichetta": {
+     "it": "forwardPorts",
+     "en": "forwardPorts"
+    },
+    "valori": [
+     {
+      "v": "si",
+      "testo": {
+       "it": "8000 e 8025",
+       "en": "8000 and 8025"
+      }
+     },
+     {
+      "v": "solo_8000",
+      "testo": {
+       "it": "solo 8000",
+       "en": "8000 only"
+      }
+     },
+     {
+      "v": "no",
+      "testo": {
+       "it": "nessuna",
+       "en": "none"
+      }
+     }
+    ]
+   },
+   {
+    "id": "segreto",
+    "tipo": "scelta",
+    "campo": "segreto",
+    "etichetta": {
+     "it": "GROQ_API_KEY",
+     "en": "GROQ_API_KEY"
+    },
+    "valori": [
+     {
+      "v": "dichiarato",
+      "testo": {
+       "it": "dichiarato in secrets",
+       "en": "declared in secrets"
+      }
+     },
+     {
+      "v": "in_chiaro",
+      "testo": {
+       "it": "in chiaro in containerEnv",
+       "en": "plain text in containerEnv"
+      }
+     },
+     {
+      "v": "assente",
+      "testo": {
+       "it": "assente",
+       "en": "missing"
+      }
+     }
+    ]
+   },
+   {
+    "id": "estensioni",
+    "tipo": "scelta",
+    "campo": "estensioni",
+    "etichetta": {
+     "it": "customizations",
+     "en": "customizations"
+    },
+    "valori": [
+     {
+      "v": "si",
+      "testo": {
+       "it": "estensioni",
+       "en": "extensions"
+      }
+     },
+     {
+      "v": "no",
+      "testo": {
+       "it": "nessuna",
+       "en": "none"
       }
      }
     ]
@@ -806,26 +1133,32 @@
    {
     "id": "k1",
     "testo": {
-     "it": "All'apertura del codespace python -m pytest -q risponde «No module named pytest».",
-     "en": "On opening the codespace python -m pytest -q answers «No module named pytest»."
+     "it": "Chi legge il repo trova la chiave di Groq scritta nel devcontainer.json.",
+     "en": "Whoever reads the repo finds the Groq key written in the devcontainer.json."
     },
-    "migliore": "post_create",
+    "migliore": "segreto",
     "quasi": [],
+    "correzione": {
+     "segreto": "dichiarato"
+    },
     "spiega": {
-     "it": "Nessuno ha installato requirements.txt: lo fa postCreateCommand, una volta, alla creazione.",
-     "en": "Nobody installed requirements.txt: postCreateCommand does it, once, on creation."
+     "it": "Il valore era in containerEnv: va revocato, tolto e dichiarato sotto «secrets» con una descrizione.",
+     "en": "The value was in containerEnv: it must be revoked, removed and declared under «secrets» with a description."
     }
    },
    {
     "id": "k2",
     "testo": {
-     "it": "Nell'esercizio O2 docker compose up dà «docker: command not found».",
-     "en": "In exercise O2 docker compose up gives «docker: command not found»."
+     "it": "Nell'esercizio O2 docker compose up risponde «docker: command not found».",
+     "en": "In exercise O2 docker compose up answers «docker: command not found»."
     },
     "migliore": "docker",
     "quasi": [
      "immagine"
     ],
+    "correzione": {
+     "docker": "si"
+    },
     "spiega": {
      "it": "L'immagine Python non contiene Docker: lo porta la feature docker-in-docker sotto «features».",
      "en": "The Python image does not contain Docker: the docker-in-docker feature under «features» brings it."
@@ -834,199 +1167,116 @@
    {
     "id": "k3",
     "testo": {
-     "it": "Un collega apre lo stesso repo sei mesi dopo e si trova una versione di Python diversa dalla tua.",
-     "en": "A colleague opens the same repo six months later and finds a Python version different from yours."
+     "it": "All'apertura python -m pytest -q risponde «No module named pytest».",
+     "en": "On opening, python -m pytest -q answers «No module named pytest»."
     },
-    "migliore": "immagine",
+    "migliore": "post_create",
     "quasi": [
-     "post_create"
+     "immagine"
     ],
+    "correzione": {
+     "post_create": "requisiti"
+    },
     "spiega": {
-     "it": "L'immagine usa «latest», che si sposta nel tempo: un tag fisso tiene uguale il laboratorio.",
-     "en": "The image uses «latest», which moves over time: a pinned tag keeps the lab the same."
+     "it": "Nessuno ha installato requirements.txt: lo fa postCreateCommand, una volta, alla creazione.",
+     "en": "Nobody installed requirements.txt: postCreateCommand does it, once, on creation."
     }
    },
    {
     "id": "k4",
     "testo": {
-     "it": "Le ore gratuite del mese finiscono dopo appena 15 ore di lavoro.",
-     "en": "The free hours of the month run out after just 15 working hours."
+     "it": "Alla creazione compaiono solo macchine da 8 core e le ore gratuite finiscono dopo 15 ore.",
+     "en": "On creation only 8-core machines appear and the free hours run out after 15 hours."
     },
-    "migliore": "macchina",
+    "migliore": "requisito",
     "quasi": [],
+    "correzione": {
+     "requisito": "2"
+    },
     "spiega": {
-     "it": "120 ore-core ÷ 15 ore = 8 core: con hostRequirements a 2 core diventano 60 ore.",
-     "en": "120 core-hours ÷ 15 hours = 8 cores: with hostRequirements at 2 cores they become 60 hours."
+     "it": "hostRequirements con «cpus»: 8 esclude le macchine più piccole. Con un minimo di 2 si può scegliere 2 core: 60 ore invece di 15.",
+     "en": "hostRequirements with «cpus»: 8 excludes the smaller machines. With a minimum of 2 you can choose 2 cores: 60 hours instead of 15."
     }
    },
    {
     "id": "k5",
     "testo": {
-     "it": "Chi legge il repo trova la chiave di Groq scritta nel devcontainer.json.",
-     "en": "Whoever reads the repo finds the Groq key written in the devcontainer.json."
+     "it": "Una collega apre lo stesso repo sei mesi dopo e trova un'altra versione di Python.",
+     "en": "A colleague opens the same repo six months later and finds a different Python version."
     },
-    "migliore": "segreto",
-    "quasi": [],
+    "migliore": "immagine",
+    "quasi": [
+     "post_create"
+    ],
+    "correzione": {
+     "immagine": "fissata"
+    },
     "spiega": {
-     "it": "Il valore era in containerEnv: va revocato, tolto e dichiarato sotto «secrets» con una descrizione.",
-     "en": "The value was in containerEnv: it must be revoked, removed and declared under «secrets» with a description."
+     "it": "L'immagine usa «latest», che si sposta nel tempo: un tag fisso tiene uguale il laboratorio.",
+     "en": "The image uses «latest», which moves over time: a pinned tag keeps the lab the same."
     }
    }
   ],
-  "testi": {
-   "verdetto_bloccante": {
-    "it": "Bloccante: il codespace si apre, ma il file mette un segreto nel repo.",
-    "en": "Blocking: the codespace opens, but the file puts a secret in the repo."
-   },
-   "verdetto_errore": {
-    "it": "Il codespace si apre, ma il laboratorio è incompleto: qualche esercizio non gira.",
-    "en": "The codespace opens, but the lab is incomplete: some exercise does not run."
-   },
-   "verdetto_avviso": {
-    "it": "Funziona, con avvisi: non tutti troveranno lo stesso laboratorio pronto.",
-    "en": "It works, with warnings: not everyone will find the same lab ready."
-   },
-   "verdetto_ok": {
-    "it": "Stesso file, stesso laboratorio per tutti: tutto pronto all'apertura.",
-    "en": "Same file, same lab for everyone: everything ready on opening."
-   },
-   "conta": {
-    "it": "{ok} ok · {avvisi} avvisi · {errori} errori · {bloccanti} bloccanti",
-    "en": "{ok} ok · {avvisi} warnings · {errori} errors · {bloccanti} blocking"
-   },
-   "riga_esito": {
-    "it": "{livello} · {nome}: {perche}",
-    "en": "{livello} · {nome}: {perche}"
-   },
-   "nota_file": {
-    "it": "Nel repo il file ha anche i commenti che spiegano ogni scelta: qui si vede solo il JSON.",
-    "en": "In the repo the file also has comments explaining each choice: here you only see the JSON."
-   },
-   "sintomo": {
-    "it": "Sintomo {n}",
-    "en": "Symptom {n}"
-   },
-   "scegli_per": {
-    "it": "Oggetto da sistemare per il sintomo {n}",
-    "en": "Object to fix for symptom {n}"
-   },
-   "ver_giusto": {
-    "it": "Sintomo {n}: giusto. {spiega}",
-    "en": "Symptom {n}: right. {spiega}"
-   },
-   "ver_quasi": {
-    "it": "Sintomo {n}: vicino, ma l'oggetto da sistemare è «{migliore}». {spiega}",
-    "en": "Symptom {n}: close, but the object to fix is «{migliore}». {spiega}"
-   },
-   "ver_sbagliato": {
-    "it": "Sintomo {n}: no, l'oggetto da sistemare è «{migliore}». {spiega}",
-    "en": "Symptom {n}: no, the object to fix is «{migliore}». {spiega}"
-   },
-   "ver_vuoto": {
-    "it": "Sintomo {n}: non hai scelto. L'oggetto da sistemare è «{migliore}». {spiega}",
-    "en": "Symptom {n}: you did not choose. The object to fix is «{migliore}». {spiega}"
-   },
-   "ver_punteggio": {
-    "it": "Oggetti giusti: {giuste} su {totali}.",
-    "en": "Right objects: {giuste} of {totali}."
-   },
-   "ver_tutto_giusto": {
-    "it": "Perfetto: da ogni sintomo sai risalire alla riga del devcontainer.json da sistemare.",
-    "en": "Perfect: from every symptom you can trace back the devcontainer.json line to fix."
-   },
-   "nota_decidi": {
-    "it": "Scegli nel pannello a sinistra, poi premi «Controlla».",
-    "en": "Choose in the left panel, then press «Check»."
-   },
-   "titolo_riga": {
-    "it": "{oggetto} · {valore}",
-    "en": "{oggetto} · {valore}"
-   }
-  },
   "etichette": {
    "titolo_comandi": {
-    "it": "Prepara la valigia",
-    "en": "Pack the suitcase"
-   },
-   "vista": {
-    "it": "Vista",
-    "en": "View"
-   },
-   "vista_valigia": {
-    "it": "Valigia",
-    "en": "Suitcase"
-   },
-   "vista_decidi": {
-    "it": "Trova il difetto",
-    "en": "Find the defect"
-   },
-   "preset": {
-    "it": "File pronti",
-    "en": "Ready files"
-   },
-   "da_sistemare": {
-    "it": "File di partenza dell'esercizio 12",
-    "en": "Starting file of exercise 12"
-   },
-   "vuota": {
-    "it": "Svuota la valigia",
-    "en": "Empty the suitcase"
-   },
-   "riapri": {
-    "it": "Riapri il codespace",
-    "en": "Reopen the codespace"
-   },
-   "titolo_valigia": {
-    "it": "LA VALIGIA: devcontainer.json",
-    "en": "THE SUITCASE: devcontainer.json"
-   },
-   "titolo_terminale": {
-    "it": "IL CODESPACE SI APRE",
-    "en": "THE CODESPACE OPENS"
+    "it": "Comandi del passo",
+    "en": "Step controls"
    },
    "titolo_decidi": {
-    "it": "CINQUE SINTOMI, UN OGGETTO DA SISTEMARE",
-    "en": "FIVE SYMPTOMS, ONE OBJECT TO FIX"
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "valigia": {
+    "it": "devcontainer.json",
+    "en": "devcontainer.json"
+   },
+   "codespace": {
+    "it": "codespace",
+    "en": "codespace"
+   },
+   "segreti": {
+    "it": "segreti",
+    "en": "secrets"
+   },
+   "repo": {
+    "it": "repo",
+    "en": "repo"
+   },
+   "repo_pulito": {
+    "it": "pulito",
+    "en": "clean"
+   },
+   "repo_chiave": {
+    "it": "chiave!",
+    "en": "key!"
+   },
+   "scegli_macchina": {
+    "it": "Crea: scegli la macchina",
+    "en": "Create: choose the machine"
+   },
+   "sotto_minimo": {
+    "it": "sotto il minimo",
+    "en": "below minimum"
+   },
+   "ore_macchina": {
+    "it": "con la macchina scelta:",
+    "en": "with the chosen machine:"
+   },
+   "descrizione_scena": {
+    "it": "Una valigia con i sette oggetti del devcontainer.json; a destra il codespace con il suo terminale, che si riempie riga per riga quando la valigia arriva.",
+    "en": "A suitcase with the seven objects of the devcontainer.json; on the right the codespace with its terminal, which fills line by line when the suitcase arrives."
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
    },
    "titolo_file": {
-    "it": "Il tuo devcontainer.json",
-    "en": "Your devcontainer.json"
+    "it": "Il file composto dalla valigia",
+    "en": "The file composed from the suitcase"
    },
-   "titolo_spiega": {
-    "it": "Che cosa fa «{nome}»",
-    "en": "What «{nome}» does"
-   },
-   "titolo_esiti": {
-    "it": "Che cosa trovi all'apertura",
-    "en": "What you find on opening"
-   },
-   "titolo_verifica": {
-    "it": "Il controllo",
-    "en": "The check"
-   },
-   "vuoto": {
-    "it": "— manca —",
-    "en": "— missing —"
-   },
-   "in_apertura": {
-    "it": "…",
-    "en": "…"
-   },
-   "livello_ok": {
-    "it": "OK",
-    "en": "OK"
-   },
-   "livello_avviso": {
-    "it": "Avviso",
-    "en": "Warning"
-   },
-   "livello_errore": {
-    "it": "Errore",
-    "en": "Error"
-   },
-   "livello_bloccante": {
-    "it": "Bloccante",
-    "en": "Blocking"
+   "nota_file": {
+    "it": "Righe evidenziate: l'ultimo oggetto cambiato.",
+    "en": "Highlighted lines: the last object changed."
    },
    "scegli": {
     "it": "— scegli —",
@@ -1036,13 +1286,209 @@
     "it": "Controlla",
     "en": "Check"
    },
-   "regola": {
-    "it": "Nella valigia va tutto ciò che serve al laboratorio, tranne i valori segreti: quelli si dichiarano.",
-    "en": "Everything the lab needs goes in the suitcase, except secret values: those are declared."
+   "consegna_decidi": {
+    "it": "Scegli nella finestra 3 un oggetto per ogni sintomo, poi premi «Controlla».",
+    "en": "In window 3 choose an object for each symptom, then press «Check»."
    },
-   "descrizione_scena": {
-    "it": "A sinistra la valigia con i sette oggetti del devcontainer.json, a destra il terminale del codespace che si apre e mostra, riga per riga, che cosa funziona e che cosa manca.",
-    "en": "On the left the suitcase with the seven objects of the devcontainer.json, on the right the terminal of the opening codespace showing, line by line, what works and what is missing."
+   "regola": {
+    "it": "Un file, un laboratorio: tutto ciò che serve all'apertura sta nel devcontainer.json, tranne i valori segreti.",
+    "en": "One file, one lab: everything needed on opening is in the devcontainer.json, except secret values."
+   },
+   "esercizio_titolo": {
+    "it": "Mettilo in pratica",
+    "en": "Put it into practice"
+   },
+   "esercizio_punti": [
+    {
+     "it": "Sistema il devcontainer.json di partenza: tag fisso, requisiti, docker-in-docker, segreto dichiarato, nessun minimo oltre 2 core.",
+     "en": "Fix the starting devcontainer.json: pinned tag, requirements, docker-in-docker, declared secret, no minimum above 2 cores."
+    },
+    {
+     "it": "Nel Codespace: Code → Codespaces → Create codespace on main, poi python -m pytest -q nel terminale.",
+     "en": "In the Codespace: Code → Codespaces → Create codespace on main, then python -m pytest -q in the terminal."
+    }
+   ]
+  },
+  "testi": {
+   "esercizio": {
+    "it": "Esercizio {n} · {titolo}",
+    "en": "Exercise {n} · {titolo}"
+   },
+   "chip_core": {
+    "it": "{core} core",
+    "en": "{core}-core"
+   },
+   "riga_macchina": {
+    "it": "macchina: {core} core",
+    "en": "machine: {core} cores"
+   },
+   "riga_ore": {
+    "it": "ore gratuite: {ore}",
+    "en": "free hours: {ore}"
+   },
+   "ore_numero": {
+    "it": "{ore} ore",
+    "en": "{ore} hours"
+   },
+   "ore_card": {
+    "it": "ore gratuite: {ore}",
+    "en": "free hours: {ore}"
+   },
+   "stato_ok": {
+    "it": "✓ pronto per tutti",
+    "en": "✓ ready for everyone"
+   },
+   "stato_avviso": {
+    "it": "! pronto, con avvisi",
+    "en": "! ready, with warnings"
+   },
+   "stato_errore": {
+    "it": "✗ laboratorio incompleto",
+    "en": "✗ incomplete lab"
+   },
+   "stato_bloccante": {
+    "it": "✗ bloccato: chiave nel repo",
+    "en": "✗ blocked: key in the repo"
+   },
+   "verdetto_ok": {
+    "it": "Stesso file, stesso laboratorio per tutti: tutto pronto all'apertura.",
+    "en": "Same file, same lab for everyone: everything ready on opening."
+   },
+   "verdetto_avviso": {
+    "it": "Funziona, con avvisi: non tutti troveranno lo stesso laboratorio pronto.",
+    "en": "It works, with warnings: not everyone will find the same lab ready."
+   },
+   "verdetto_errore": {
+    "it": "Il codespace si apre, ma il laboratorio è incompleto: qualche esercizio non gira.",
+    "en": "The codespace opens, but the lab is incomplete: some exercise does not run."
+   },
+   "verdetto_bloccante": {
+    "it": "Bloccante: il codespace si apre, ma il file mette un segreto nel repo.",
+    "en": "Blocking: the codespace opens, but the file puts a secret in the repo."
+   },
+   "conta_avvisi": {
+    "it": "{n} avvisi",
+    "en": "{n} warnings"
+   },
+   "conta_avvisi_1": {
+    "it": "1 avviso",
+    "en": "1 warning"
+   },
+   "conta_errori": {
+    "it": "{n} errori",
+    "en": "{n} errors"
+   },
+   "conta_errori_1": {
+    "it": "1 errore",
+    "en": "1 error"
+   },
+   "conta_bloccanti": {
+    "it": "{n} bloccanti",
+    "en": "{n} blocking"
+   },
+   "conta_bloccanti_1": {
+    "it": "1 bloccante",
+    "en": "1 blocking"
+   },
+   "conta_nessuno": {
+    "it": "nessun avviso",
+    "en": "no warnings"
+   },
+   "livello_ok": {
+    "it": "ok",
+    "en": "ok"
+   },
+   "livello_avviso": {
+    "it": "avviso",
+    "en": "warning"
+   },
+   "livello_errore": {
+    "it": "errore",
+    "en": "error"
+   },
+   "livello_bloccante": {
+    "it": "bloccante",
+    "en": "blocking"
+   },
+   "riga_esito": {
+    "it": "{livello} · {nome}: {perche}",
+    "en": "{livello} · {nome}: {perche}"
+   },
+   "esito_macchina": {
+    "it": "{requisito} Hai scelto {core} core: {ore} ore di lavoro gratuite al mese.",
+    "en": "{requisito} You chose {core} cores: {ore} free working hours a month."
+   },
+   "esito_rifiutata": {
+    "it": "La macchina da {scelta} core è sotto il minimo di {minimo}: non si può selezionare. Resta quella da {core} core: {ore} ore al mese.",
+    "en": "The {scelta}-core machine is below the minimum of {minimo}: it cannot be selected. The {core}-core one stays: {ore} hours a month."
+   },
+   "sintomo": {
+    "it": "Sintomo {n} di {totale}",
+    "en": "Symptom {n} of {totale}"
+   },
+   "sintomo_breve": {
+    "it": "Sintomo {n}",
+    "en": "Symptom {n}"
+   },
+   "scegli_per": {
+    "it": "Oggetto da sistemare per il sintomo {n}",
+    "en": "Object to fix for symptom {n}"
+   },
+   "tua_scelta": {
+    "it": "scelta: {scelta}",
+    "en": "chosen: {scelta}"
+   },
+   "nessuna_scelta": {
+    "it": "nessuna scelta",
+    "en": "no choice"
+   },
+   "breve_giusto": {
+    "it": "giusto",
+    "en": "right"
+   },
+   "breve_quasi": {
+    "it": "quasi",
+    "en": "almost"
+   },
+   "breve_sbagliato": {
+    "it": "no",
+    "en": "no"
+   },
+   "breve_vuoto": {
+    "it": "senza risposta",
+    "en": "no answer"
+   },
+   "breve_migliore": {
+    "it": "→ {migliore}",
+    "en": "→ {migliore}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto. {spiega}",
+    "en": "{n}. Right. {spiega}"
+   },
+   "ver_quasi": {
+    "it": "{n}. Quasi: l'oggetto da sistemare è «{migliore}». {spiega}",
+    "en": "{n}. Almost: the object to fix is «{migliore}». {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: l'oggetto da sistemare è «{migliore}». {spiega}",
+    "en": "{n}. No: the object to fix is «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: l'oggetto da sistemare è «{migliore}». {spiega}",
+    "en": "{n}. No answer: the object to fix is «{migliore}». {spiega}"
+   },
+   "ver_punteggio": {
+    "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuno.",
+    "en": "{giuste} out of {totali} right. Read the reason for each."
+   },
+   "ver_punteggio_1": {
+    "it": "1 su {totali} giusta. Leggi il perché di ciascuno.",
+    "en": "1 out of {totali} right. Read the reason for each."
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: da ogni sintomo sai risalire alla riga da sistemare.",
+    "en": "All right: from every symptom you can trace back the line to fix."
    }
   }
  },

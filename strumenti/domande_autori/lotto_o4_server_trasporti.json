@@ -1,0 +1,2846 @@
+[
+ {
+  "id": "DO4.3-1",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO30"
+  ],
+  "concetto_principale": "CO30",
+  "segmento_aiuto": "primitive",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Nel protocollo MCP, chi sceglie quando usare uno strumento (tool) di un server?",
+    "en": "In the MCP protocol, who chooses when to use a server's tool?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il modello, durante il compito, quando gli serve",
+      "en": "The model, during the task, when it needs it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: gli strumenti sono controllati dal modello.",
+      "en": "Right: tools are model-controlled."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il client, che lo allega sempre alla conversazione",
+      "en": "The client, which always attaches it to the conversation"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Allegare contesto è il ruolo delle risorse, non degli strumenti.",
+      "en": "Attaching context is the role of resources, not tools."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "L'utente, scegliendolo dal menu dei comandi",
+      "en": "The user, picking it from the command menu"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Dal menu l'utente sceglie i prompt.",
+      "en": "From the menu the user picks prompts."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il server, che lo esegue appena il client si collega",
+      "en": "The server, which runs it as soon as the client connects"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il server esegue uno strumento solo quando arriva una tools/call.",
+      "en": "The server runs a tool only when a tools/call arrives."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessuno: gli strumenti girano tutti a ogni richiesta",
+      "en": "Nobody: all tools run on every request"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Ogni chiamata nomina uno strumento preciso.",
+      "en": "Every call names one specific tool."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Gli strumenti li sceglie il modello; le risorse le gestisce l'applicazione e i prompt li sceglie l'utente.",
+    "en": "The model chooses tools; the application manages resources and the user picks prompts."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché la specifica chiede comunque un essere umano che possa negare una chiamata?",
+    "en": "Why does the specification still ask for a human who can deny a call?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché il modello sceglie da solo e un'azione può avere effetti veri",
+      "en": "Because the model chooses on its own and an action can have real effects"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: una mail o una modifica al CRM non si annullano da sole.",
+      "en": "Right: an email or a CRM change does not undo itself."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché il server non sa validare gli argomenti senza un umano che li legga",
+      "en": "Because the server cannot validate the arguments without a human reading them"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La validazione la fa il codice del server, sempre.",
+      "en": "Validation is done by the server's code, always."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché ogni chiamata costa e l'utente deve approvarne la spesa",
+      "en": "Because every call costs money and the user must approve the expense"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il motivo è la sicurezza delle azioni, non il costo.",
+      "en": "The reason is the safety of actions, not cost."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché gli strumenti funzionano solo con una sessione aperta",
+      "en": "Because tools work only with an open session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nella revisione 2026-07-28 non ci sono sessioni.",
+      "en": "In revision 2026-07-28 there are no sessions."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché lo stato della conversazione lo conserva solo l'utente",
+      "en": "Because only the user keeps the conversation's state"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non c'entra con la conferma delle azioni.",
+      "en": "It has nothing to do with confirming actions."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il modello decide da solo: per le operazioni che toccano il mondo serve una persona che possa dire no.",
+    "en": "The model decides on its own: operations that touch the world need a person who can say no."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "primitiva MCP",
+    "it": "Uno dei tre tipi di cose che un server MCP offre: strumenti (scelti dal modello), risorse (allegate dal client) e prompt (scelti dall'utente).",
+    "en": "One of the three kinds of things an MCP server offers: tools (chosen by the model), resources (attached by the client) and prompts (picked by the user)."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-2",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO30"
+  ],
+  "concetto_principale": "CO30",
+  "segmento_aiuto": "primitive",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Il venditore apre la scheda di un contatto nel CRM e l'app la allega alla conversazione come contesto. Che cosa espone il server per questo?",
+    "en": "The salesperson opens a contact's record in the CRM and the app attaches it to the conversation as context. What does the server expose for this?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Una risorsa con un indirizzo come crm://contatti/42",
+      "en": "A resource with an address such as crm://contatti/42"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: contesto scelto dall'applicazione, letto dal suo indirizzo.",
+      "en": "Right: context chosen by the application, read from its address."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Uno strumento leggi_contatto che il modello chiama sempre",
+      "en": "A leggi_contatto tool that the model always calls"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Uno strumento lo sceglie il modello; qui decide l'app.",
+      "en": "The model chooses a tool; here the app decides."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un prompt «Apri scheda» che l'utente lancia dal menu",
+      "en": "An «Open record» prompt that the user launches from the menu"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un prompt è un comando dell'utente, non contesto allegato dall'app.",
+      "en": "A prompt is a user command, not context attached by the app."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Una variabile d'ambiente con la scheda del contatto",
+      "en": "An environment variable with the contact's record"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le variabili d'ambiente servono alla configurazione, non ai dati dei contatti.",
+      "en": "Environment variables serve configuration, not contact data."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Un secondo server MCP dedicato a ogni contatto",
+      "en": "A second MCP server dedicated to each contact"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un server offre tante risorse; non serve un server per contatto.",
+      "en": "One server offers many resources; there is no need for a server per contact."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il contesto che l'applicazione decide di allegare è una risorsa, letta con resources/read dal suo indirizzo.",
+    "en": "Context the application decides to attach is a resource, read with resources/read from its address."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Quale di questi bisogni NON è una risorsa?",
+    "en": "Which of these needs is NOT a resource?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Aggiornare lo stato di un lead quando l'agente lo decide",
+      "en": "Updating a lead's status when the agent decides to"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un'azione scelta dal modello è uno strumento.",
+      "en": "Right: an action chosen by the model is a tool."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Il listino prezzi aggiornato, da leggere come contesto nella conversazione",
+      "en": "The updated price list, to be read as context in the conversation"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Contenuto da leggere: è una risorsa.",
+      "en": "Content to read: it is a resource."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "La scheda del contatto aperto nell'app",
+      "en": "The record of the contact open in the app"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È contesto allegato dall'app: risorsa.",
+      "en": "It is context attached by the app: resource."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Il regolamento commerciale in un file di testo",
+      "en": "The sales rules in a text file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un documento da leggere è una risorsa.",
+      "en": "A document to read is a resource."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Le note dell'ultima chiamata, da leggere",
+      "en": "The notes of the last call, to read"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Anche queste sono contenuto da leggere.",
+      "en": "These too are content to read."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Leggere contesto è una risorsa; agire su richiesta del modello è uno strumento.",
+    "en": "Reading context is a resource; acting at the model's request is a tool."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "risorsa MCP",
+    "it": "Contenuto offerto da un server MCP con un indirizzo (URI), che il client allega come contesto: lo decide l'applicazione, non il modello.",
+    "en": "Content offered by an MCP server with an address (URI), which the client attaches as context: the application decides, not the model."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-3",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO30"
+  ],
+  "concetto_principale": "CO30",
+  "segmento_aiuto": "decidi_cassetti",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di questi pezzi del CRM NON va esposto come strumento?",
+    "en": "Which of these CRM pieces should NOT be exposed as a tool?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "«Prepara follow-up», scelto dal venditore dal menu",
+      "en": "«Prepare follow-up», picked by the salesperson from the menu"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un comando scelto dall'utente è un prompt.",
+      "en": "Right: a command picked by the user is a prompt."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "cerca_lead, che il modello usa quando cerca contatti caldi",
+      "en": "cerca_lead, which the model uses when looking for hot contacts"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Lo sceglie il modello: è uno strumento.",
+      "en": "The model chooses it: it is a tool."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "aggiorna_stato, che l'agente chiama quando un lead è pronto",
+      "en": "aggiorna_stato, which the agent calls when a lead is ready"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Azione decisa dal modello: strumento.",
+      "en": "Action decided by the model: tool."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "invia_email, con la conferma dell'utente prima dell'invio",
+      "en": "invia_email, with the user's confirmation before sending"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È uno strumento, con la conferma come freno.",
+      "en": "It is a tool, with confirmation as a brake."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "cerca_contatto, che restituisce nome, azienda e stato",
+      "en": "cerca_contatto, which returns name, company and status"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È lo strumento di esempio della lezione.",
+      "en": "It is the lesson's example tool."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un comando scelto dall'utente è un prompt; gli strumenti sono le azioni che il modello sceglie durante il compito.",
+    "en": "A command picked by the user is a prompt; tools are the actions the model chooses during the task."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Come lo descrive allora il server?",
+    "en": "How does the server describe it, then?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Con nome, descrizione e argomenti, come contatto (obbligatorio)",
+      "en": "With a name, a description and arguments, such as contatto (required)"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un prompt ha nome e argomenti.",
+      "en": "Right: a prompt has a name and arguments."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Con un inputSchema e un outputSchema, esattamente come uno strumento del server",
+      "en": "With an inputSchema and an outputSchema, exactly like a server tool"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Gli schemi d'ingresso e d'uscita sono degli strumenti.",
+      "en": "Input and output schemas belong to tools."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Con un indirizzo crm:// da leggere come una risorsa",
+      "en": "With a crm:// address to read like a resource"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Gli indirizzi sono delle risorse.",
+      "en": "Addresses belong to resources."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Non si descrive: il client lo inventa in base al menu",
+      "en": "It is not described: the client invents it from the menu"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il prompt lo offre il server con prompts/list.",
+      "en": "The server offers the prompt with prompts/list."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Con readOnlyHint, che lo nasconde al modello",
+      "en": "With readOnlyHint, which hides it from the model"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "readOnlyHint è un'annotazione degli strumenti.",
+      "en": "readOnlyHint is a tool annotation."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Prompt: nome e argomenti, scelti dall'utente; strumenti: schemi, scelti dal modello.",
+    "en": "Prompt: name and arguments, picked by the user; tools: schemas, chosen by the model."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "prompt MCP",
+    "it": "Modello di messaggio offerto da un server MCP, con nome e argomenti, che l'utente sceglie come comando (per esempio dal menu).",
+    "en": "Message template offered by an MCP server, with a name and arguments, which the user picks as a command (for example from the menu)."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-4",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO30"
+  ],
+  "concetto_principale": "CO30",
+  "segmento_aiuto": "annotazioni",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Il tuo server crea un'offerta con crea_offerta e poi aggiunge righe con aggiungi_riga, tenendo l'offerta «nella connessione». Con la revisione 2026-07-28 le righe finiscono nell'offerta sbagliata. Perché?",
+    "en": "Your server creates a quote with crea_offerta and then adds lines with aggiungi_riga, keeping the quote «in the connection». With revision 2026-07-28 the lines end up in the wrong quote. Why?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Non ci sono sessioni: l'id dell'offerta va restituito e ripassato come argomento",
+      "en": "There are no sessions: the quote id must be returned and passed back as an argument"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: lo stato fra due chiamate passa come identificativo esplicito.",
+      "en": "Right: state between two calls travels as an explicit identifier."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Manca l'intestazione Mcp-Session-Id, che il client deve rimandare a ogni chiamata",
+      "en": "The Mcp-Session-Id header is missing, which the client must send back on every call"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Era il meccanismo fino alla 2025-11-25: nella 2026-07-28 non c'è più.",
+      "en": "It was the mechanism up to 2025-11-25: in 2026-07-28 it is gone."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Le chiamate vanno fatte dentro un'unica richiesta initialize all'inizio",
+      "en": "The calls must be made inside a single initialize request at the start"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "initialize è stato tolto nella 2026-07-28.",
+      "en": "initialize was removed in 2026-07-28."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "aggiungi_riga deve avere readOnlyHint false per ricordare lo stato",
+      "en": "aggiungi_riga must have readOnlyHint false to remember the state"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le annotazioni non conservano stato.",
+      "en": "Annotations keep no state."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il modello deve chiamare i due strumenti in due conversazioni diverse",
+      "en": "The model must call the two tools in two different conversations"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Separare le conversazioni non risolve nulla.",
+      "en": "Separating the conversations solves nothing."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Nella revisione 2026-07-28 il protocollo non ha sessioni: lo stato passa come identificativo creato dal server e ripassato dal modello.",
+    "en": "In revision 2026-07-28 the protocol has no sessions: state travels as an identifier created by the server and passed back by the model."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Che cosa deve fare il server con quell'identificativo?",
+    "en": "What must the server do with that identifier?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Controllare a ogni chiamata che appartenga a chi chiama",
+      "en": "Check on every call that it belongs to the caller"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: possederlo non è un'autenticazione.",
+      "en": "Right: holding it is not authentication."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Considerarlo una prova d'identità: chi lo conosce è il proprietario",
+      "en": "Treat it as proof of identity: whoever knows it is the owner"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Le buone pratiche di sicurezza MCP lo vietano: va legato all'utente verificato.",
+      "en": "MCP security best practices forbid it: it must be bound to the verified user."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Renderlo breve e progressivo, così il modello non sbaglia a copiarlo",
+      "en": "Make it short and sequential, so the model does not miscopy it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un identificativo progressivo si indovina: meglio casuale.",
+      "en": "A sequential identifier is guessable: random is better."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Salvarlo nel client, che lo rimanda come intestazione di sessione",
+      "en": "Store it in the client, which sends it back as a session header"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non esistono intestazioni di sessione nella 2026-07-28.",
+      "en": "There are no session headers in 2026-07-28."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Cancellarlo dopo la prima chiamata, così nessuno può riusarlo",
+      "en": "Delete it after the first call, so nobody can reuse it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Serve proprio per le chiamate successive.",
+      "en": "It is needed precisely for the following calls."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un identificativo esplicito va legato all'utente verificato e reso difficile da indovinare.",
+    "en": "An explicit identifier must be bound to the verified user and made hard to guess."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "sessione MCP",
+    "it": "Stato legato a una connessione, presente nel protocollo fino alla revisione 2025-11-25; dalla 2026-07-28 non c'è più: ogni richiesta porta con sé versione e capacità.",
+    "en": "State tied to a connection, present in the protocol up to revision 2025-11-25; from 2026-07-28 it is gone: every request carries its own version and capabilities."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-5",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO31"
+  ],
+  "concetto_principale": "CO31",
+  "segmento_aiuto": "scheda",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Nell'inputSchema di cerca_contatto, che cosa fa «additionalProperties»: false?",
+    "en": "In cerca_contatto's inputSchema, what does «additionalProperties»: false do?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Rende non validi gli argomenti con campi non elencati in properties",
+      "en": "It makes arguments with fields not listed in properties invalid"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: chiude lo schema.",
+      "en": "Right: it closes the schema."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Rende obbligatori tutti i campi elencati in properties",
+      "en": "It makes all the fields listed in properties required"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Quello lo fa required, campo per campo.",
+      "en": "required does that, field by field."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Vieta al server di aggiungere campi in più alla risposta in structuredContent",
+      "en": "It forbids the server from adding extra fields to the answer in structuredContent"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "inputSchema riguarda gli argomenti, non la risposta.",
+      "en": "inputSchema is about the arguments, not the answer."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Impedisce al modello di chiamare lo strumento più di una volta",
+      "en": "It prevents the model from calling the tool more than once"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non limita il numero di chiamate.",
+      "en": "It does not limit the number of calls."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nasconde lo strumento ai client che non conoscono lo schema",
+      "en": "It hides the tool from clients that do not know the schema"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non nasconde nulla: descrive gli argomenti ammessi.",
+      "en": "It hides nothing: it describes the allowed arguments."
+     }
+    }
+   ],
+   "perche": {
+    "it": "required elenca i campi obbligatori; additionalProperties false chiude lo schema: un campo in più, come cancella_tutto, rende la richiesta non valida.",
+    "en": "required lists the mandatory fields; additionalProperties false closes the schema: an extra field, such as cancella_tutto, makes the request invalid."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Una chiamata arriva con email uguale a 42. Quale regola dello schema la ferma?",
+    "en": "A call arrives with email equal to 42. Which schema rule stops it?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il tipo: properties dice che email è una stringa",
+      "en": "The type: properties says email is a string"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: 42 è un numero.",
+      "en": "Right: 42 is a number."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "required, perché email non è stata scritta",
+      "en": "required, because email was not written"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "email c'è, ma con il tipo sbagliato.",
+      "en": "email is there, but with the wrong type."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "additionalProperties false, perché 42 è un campo in più",
+      "en": "additionalProperties false, because 42 is an extra field"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "42 è un valore, non un campo.",
+      "en": "42 is a value, not a field."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "outputSchema, perché la risposta non avrà il nome",
+      "en": "outputSchema, because the answer will not have the name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "outputSchema riguarda la risposta.",
+      "en": "outputSchema is about the answer."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Nessuna: lo schema guarda solo i nomi dei campi",
+      "en": "None: the schema looks only at field names"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Lo schema controlla anche i tipi.",
+      "en": "The schema checks types too."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Lo schema controlla campi obbligatori, campi ammessi e tipi: ogni violazione torna con isError.",
+    "en": "The schema checks required fields, allowed fields and types: each violation comes back with isError."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "additionalProperties",
+    "it": "Parola di JSON Schema: se vale false, un campo non elencato in properties rende l'oggetto non valido.",
+    "en": "JSON Schema keyword: when false, a field not listed in properties makes the object invalid."
+   },
+   {
+    "termine": "JSON Schema",
+    "it": "Formato che descrive i campi ammessi di un oggetto JSON, i loro tipi e quali sono obbligatori.",
+    "en": "Format that describes the allowed fields of a JSON object, their types and which ones are required."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-6",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO31"
+  ],
+  "concetto_principale": "CO31",
+  "segmento_aiuto": "cancello",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Il modello chiama cerca_contatto senza l'email. Che cosa restituisce un server scritto bene?",
+    "en": "The model calls cerca_contatto without the email. What does a well-written server return?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un risultato con isError true e il messaggio «email: campo obbligatorio»",
+      "en": "A result with isError true and the message «email: required field»"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è un errore di esecuzione che il modello può correggere.",
+      "en": "Right: it is an execution error the model can correct."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Un errore JSON-RPC di protocollo, come per uno strumento sconosciuto",
+      "en": "A JSON-RPC protocol error, as for an unknown tool"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La specifica mette gli errori di validazione fra quelli di esecuzione.",
+      "en": "The specification puts validation errors among execution errors."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un risultato vuoto senza errore, così il modello prova un altro strumento",
+      "en": "An empty result with no error, so the model tries another tool"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe un ripiego silenzioso: il modello non saprebbe che cosa correggere.",
+      "en": "It would be a silent fallback: the model would not know what to correct."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il primo contatto del CRM, scelto al posto dell'email mancante",
+      "en": "The first CRM contact, chosen instead of the missing email"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Inventare un argomento è peggio che fermarsi.",
+      "en": "Inventing an argument is worse than stopping."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Niente: il server chiude la connessione e il client si riavvia",
+      "en": "Nothing: the server closes the connection and the client restarts"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un argomento sbagliato non è un guasto del trasporto.",
+      "en": "A wrong argument is not a transport failure."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Gli errori di validazione degli argomenti sono errori di esecuzione: tornano con isError e un messaggio su cui il modello può correggersi.",
+    "en": "Argument validation errors are execution errors: they come back with isError and a message the model can correct itself on."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché non un errore di protocollo?",
+    "en": "Why not a protocol error?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché il modello deve leggere il messaggio e ritentare con l'email",
+      "en": "Because the model must read the message and retry with the email"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: i client devono passare al modello i risultati con isError.",
+      "en": "Right: clients should pass results with isError to the model."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché gli errori di protocollo il client non li inoltra mai al modello",
+      "en": "Because the client never forwards protocol errors to the model"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Può farlo, ma il modello difficilmente se ne riprende.",
+      "en": "It may, but the model rarely recovers from them."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché gli errori di protocollo esistono solo sul trasporto stdio",
+      "en": "Because protocol errors exist only on the stdio transport"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Esistono su ogni trasporto.",
+      "en": "They exist on every transport."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché isError è più breve da scrivere per chi sviluppa il server",
+      "en": "Because isError is shorter to write for whoever develops the server"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non è una questione di comodità.",
+      "en": "It is not a matter of convenience."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché un errore di protocollo chiude la sessione MCP del client",
+      "en": "Because a protocol error closes the client's MCP session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Nella 2026-07-28 non ci sono sessioni.",
+      "en": "In 2026-07-28 there are no sessions."
+     }
+    }
+   ],
+   "perche": {
+    "it": "isError porta un messaggio azionabile al modello; un errore di protocollo segnala una richiesta che il server non sa trattare.",
+    "en": "isError carries an actionable message to the model; a protocol error signals a request the server cannot handle."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "isError",
+    "it": "Campo del risultato di uno strumento MCP: true dice che l'esecuzione è fallita, con un messaggio che il modello può usare per correggersi.",
+    "en": "Field of an MCP tool result: true says the execution failed, with a message the model can use to correct itself."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-7",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO31"
+  ],
+  "concetto_principale": "CO31",
+  "segmento_aiuto": "annotazioni",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste affermazioni sulle annotazioni come readOnlyHint è FALSA?",
+    "en": "Which of these statements about annotations such as readOnlyHint is FALSE?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Con readOnlyHint true il client può fidarsi: lo strumento non scrive",
+      "en": "With readOnlyHint true the client can trust it: the tool does not write"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto, è falsa: un'annotazione è un indizio, e la mail parte lo stesso.",
+      "en": "Right, it is false: an annotation is a hint, and the email goes out anyway."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Descrivono il comportamento dello strumento al client",
+      "en": "They describe the tool's behaviour to the client"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È vera: è il loro scopo.",
+      "en": "It is true: that is their purpose."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un client deve considerarle non fidate finché non si fida del server che le dichiara",
+      "en": "A client must treat them as untrusted until it trusts the server that declares them"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È vera: lo dice la specifica.",
+      "en": "It is true: the specification says so."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Non sostituiscono la validazione degli ingressi nel server",
+      "en": "They do not replace input validation in the server"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È vera.",
+      "en": "It is true."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Sono indizi: il recinto vero lo fa il codice del server",
+      "en": "They are hints: the real fence is the server's code"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È vera.",
+      "en": "It is true."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Le annotazioni sono indizi non fidati: con readOnlyHint true invia_email manda la mail lo stesso.",
+    "en": "Annotations are untrusted hints: with readOnlyHint true invia_email sends the email anyway."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Allora dove si mette il vincolo «invia_email chiede conferma»?",
+    "en": "So where does the constraint «invia_email asks for confirmation» go?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Nel client, che chiede all'utente prima di eseguire la chiamata",
+      "en": "In the client, which asks the user before running the call"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: la persona nel giro la garantisce il client.",
+      "en": "Right: the client ensures the human in the loop."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "In readOnlyHint false, che il client legge come obbligo di conferma",
+      "en": "In readOnlyHint false, which the client reads as a duty to confirm"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È un indizio, non un obbligo.",
+      "en": "It is a hint, not a duty."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Nell'outputSchema di invia_email, con un campo «confermato»",
+      "en": "In invia_email's outputSchema, with a «confermato» field"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'uscita arriva dopo l'invio.",
+      "en": "The output arrives after sending."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "In un secondo strumento conferma_email esposto al modello",
+      "en": "In a second conferma_email tool exposed to the model"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello confermerebbe da solo.",
+      "en": "The model would confirm by itself."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Nella descrizione dello strumento, in maiuscolo",
+      "en": "In the tool's description, in capital letters"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Una descrizione non è un controllo.",
+      "en": "A description is not a control."
+     }
+    }
+   ],
+   "perche": {
+    "it": "La conferma umana è una funzione del client; le annotazioni la aiutano ma non la sostituiscono.",
+    "en": "Human confirmation is a client function; annotations help it but do not replace it."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "annotazione dello strumento",
+    "it": "Indizio dichiarato dal server su uno strumento (per esempio readOnlyHint): aiuta il client, ma non è affidabile se il server non lo è.",
+    "en": "Hint declared by the server about a tool (for example readOnlyHint): it helps the client, but it is not reliable unless the server is."
+   }
+  ]
+ },
+ {
+  "id": "DO4.3-8",
+  "origine": "autori",
+  "pillola": "PO4.3",
+  "concetti": [
+   "CO31"
+  ],
+  "concetto_principale": "CO31",
+  "segmento_aiuto": "due_errori",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Nel log del client compare error -32602 «Unknown tool: trova_persona» e il modello non riesce a correggersi. Qual è la causa più probabile?",
+    "en": "The client log shows error -32602 «Unknown tool: trova_persona» and the model cannot correct itself. What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il modello chiama uno strumento che il server non espone",
+      "en": "The model calls a tool the server does not expose"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: strumento sconosciuto, errore di protocollo.",
+      "en": "Right: unknown tool, protocol error."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Gli argomenti di trova_persona non rispettano l'inputSchema",
+      "en": "trova_persona's arguments do not match the inputSchema"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un argomento sbagliato darebbe isError, non -32602 «Unknown tool».",
+      "en": "A wrong argument would give isError, not -32602 «Unknown tool»."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il contatto cercato non esiste nel CRM",
+      "en": "The contact being searched does not exist in the CRM"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe un errore di esecuzione del gestore, con isError.",
+      "en": "It would be an execution error from the handler, with isError."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il server ha restituito isError true con un messaggio vago",
+      "en": "The server returned isError true with a vague message"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "-32602 è un errore JSON-RPC, non un risultato.",
+      "en": "-32602 is a JSON-RPC error, not a result."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il token del client è scaduto durante la chiamata",
+      "en": "The client's token expired during the call"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un token scaduto dà 401 sul trasporto HTTP.",
+      "en": "An expired token gives 401 on the HTTP transport."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Strumento sconosciuto = errore di protocollo JSON-RPC: non è un risultato con isError, e il modello difficilmente si riprende.",
+    "en": "Unknown tool = JSON-RPC protocol error: it is not a result with isError, and the model rarely recovers."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Che cosa conviene fare?",
+    "en": "What is the best thing to do?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Controllare i nomi in tools/list e far usare al modello cerca_contatto",
+      "en": "Check the names in tools/list and have the model use cerca_contatto"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il nome deve esistere fra gli strumenti offerti.",
+      "en": "Right: the name must exist among the offered tools."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Far restituire al server isError invece dell'errore -32602",
+      "en": "Have the server return isError instead of error -32602"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Per uno strumento che non esiste la specifica prevede l'errore di protocollo.",
+      "en": "For a tool that does not exist the specification provides the protocol error."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Aumentare il numero di tentativi del modello sullo stesso nome di strumento",
+      "en": "Increase the model's number of retries on the same tool name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Ritentare un nome che non esiste non serve.",
+      "en": "Retrying a name that does not exist does not help."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Aggiungere trova_persona come risorsa crm://trova_persona",
+      "en": "Add trova_persona as a crm://trova_persona resource"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Una risorsa non si chiama come uno strumento.",
+      "en": "A resource is not called like a tool."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Mettere additionalProperties a true per accettare ogni nome",
+      "en": "Set additionalProperties to true to accept every name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "additionalProperties riguarda gli argomenti, non i nomi degli strumenti.",
+      "en": "additionalProperties is about arguments, not tool names."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il rimedio è nel nome dello strumento: deve comparire in tools/list.",
+    "en": "The remedy lies in the tool name: it must appear in tools/list."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "errore di protocollo",
+    "it": "Errore JSON-RPC (per esempio -32602 «Unknown tool») per una richiesta che il server non può trattare: diverso da un risultato con isError.",
+    "en": "JSON-RPC error (for example -32602 «Unknown tool») for a request the server cannot handle: different from a result with isError."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-1",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO32"
+  ],
+  "concetto_principale": "CO32",
+  "segmento_aiuto": "stdio",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Con il trasporto stdio, dove scrive i propri log il server?",
+    "en": "With the stdio transport, where does the server write its logs?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Su stderr",
+      "en": "On stderr"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: stdout è riservato ai messaggi MCP.",
+      "en": "Right: stdout is reserved for MCP messages."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Su stdout, dopo la risposta",
+      "en": "On stdout, after the answer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Su stdout va solo ciò che è un messaggio MCP valido.",
+      "en": "Only valid MCP messages go on stdout."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Su stdout, con il prefisso «log:»",
+      "en": "On stdout, with a «log:» prefix"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Una riga con prefisso resta una riga non MCP.",
+      "en": "A prefixed line is still a non-MCP line."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Su stdin del client",
+      "en": "On the client's stdin"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "stdin è il canale delle richieste verso il server.",
+      "en": "stdin is the channel for requests to the server."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nel campo isError",
+      "en": "In the isError field"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "isError segnala un errore di esecuzione, non i log.",
+      "en": "isError signals an execution error, not logs."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Nell'inputSchema",
+      "en": "In the inputSchema"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Lo schema descrive gli argomenti.",
+      "en": "The schema describes the arguments."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Nel prompt del modello",
+      "en": "In the model's prompt"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il prompt non è un canale di log.",
+      "en": "The prompt is not a log channel."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Su stdout passano solo messaggi MCP, uno per riga; i log vanno su stderr, che il client può raccogliere o ignorare.",
+    "en": "Only MCP messages travel on stdout, one per line; logs go to stderr, which the client may collect or ignore."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché una print su stdout rompe il client?",
+    "en": "Why does a print on stdout break the client?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il client legge stdout come JSON-RPC e trova una riga che non lo è",
+      "en": "The client reads stdout as JSON-RPC and finds a line that is not"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ogni riga di stdout dev'essere un messaggio.",
+      "en": "Right: every stdout line must be a message."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "La print rallenta il server oltre il tempo massimo concesso alla chiamata",
+      "en": "The print slows the server beyond the maximum time allowed for the call"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il problema è il contenuto della riga, non il tempo.",
+      "en": "The problem is the line's content, not time."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Il client chiude la sessione quando riceve due righe di fila",
+      "en": "The client closes the session when it gets two lines in a row"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le righe in fila sono normali; e non ci sono sessioni.",
+      "en": "Lines in a row are normal; and there are no sessions."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "stdout si riempie e cancella le risposte già inviate",
+      "en": "stdout fills up and deletes the answers already sent"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "stdout non cancella nulla.",
+      "en": "stdout deletes nothing."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "La print cambia la versione del protocollo dichiarata nel _meta",
+      "en": "The print changes the protocol version declared in _meta"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La versione sta nei messaggi, non nelle print.",
+      "en": "The version lives in the messages, not in prints."
+     }
+    }
+   ],
+   "perche": {
+    "it": "stdout è il canale dei messaggi: qualunque altra riga lo sporca.",
+    "en": "stdout is the message channel: any other line pollutes it."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "stdio",
+    "it": "Trasporto MCP in cui il client avvia il server come sottoprocesso e i due si scambiano un messaggio JSON-RPC per riga su stdin e stdout.",
+    "en": "MCP transport in which the client launches the server as a subprocess and the two exchange one JSON-RPC message per line on stdin and stdout."
+   },
+   {
+    "termine": "stderr",
+    "it": "Il canale degli errori e dei log di un processo, separato da stdout.",
+    "en": "A process's channel for errors and logs, separate from stdout."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-2",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO32"
+  ],
+  "concetto_principale": "CO32",
+  "segmento_aiuto": "http",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Il client manda tools/call a cerca_contatto su Streamable HTTP, revisione 2026-07-28. Quale richiesta è corretta?",
+    "en": "The client sends tools/call to cerca_contatto over Streamable HTTP, revision 2026-07-28. Which request is correct?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un POST a /mcp con MCP-Protocol-Version, Mcp-Method e Mcp-Name",
+      "en": "A POST to /mcp with MCP-Protocol-Version, Mcp-Method and Mcp-Name"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un endpoint, un POST per messaggio, le intestazioni che ripetono il corpo.",
+      "en": "Right: one endpoint, one POST per message, headers mirroring the body."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Un GET a /mcp con Mcp-Session-Id, poi il POST della chiamata",
+      "en": "A GET to /mcp with Mcp-Session-Id, then the call's POST"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "GET e sessioni appartengono alle revisioni fino alla 2025-11-25.",
+      "en": "GET and sessions belong to revisions up to 2025-11-25."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un POST a /mcp dopo una richiesta initialize che apre la sessione",
+      "en": "A POST to /mcp after an initialize request that opens the session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Nella 2026-07-28 initialize non c'è più.",
+      "en": "In 2026-07-28 initialize is gone."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Un POST a /tools/cerca_contatto senza intestazioni MCP",
+      "en": "A POST to /tools/cerca_contatto with no MCP headers"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'endpoint è uno solo e le intestazioni sono obbligatorie.",
+      "en": "There is a single endpoint and the headers are required."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Una riga JSON-RPC scritta su stdin del server HTTP",
+      "en": "A JSON-RPC line written to the HTTP server's stdin"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Quello è il trasporto stdio.",
+      "en": "That is the stdio transport."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un solo endpoint, ogni messaggio un POST con le intestazioni di versione, metodo e nome; nessuna sessione né initialize nella revisione 2026-07-28.",
+    "en": "A single endpoint, every message a POST with version, method and name headers; no session nor initialize in revision 2026-07-28."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Il server vuole mandare avanzamenti prima del risultato. Come risponde?",
+    "en": "The server wants to send progress updates before the result. How does it answer?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Con un flusso SSE legato a quella richiesta, chiuso dal risultato",
+      "en": "With an SSE stream tied to that request, closed by the result"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: notifiche della richiesta, poi la risposta finale.",
+      "en": "Right: request notifications, then the final answer."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Con un flusso aperto dal client con GET, valido per tutta la sessione",
+      "en": "With a stream opened by the client with GET, valid for the whole session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il flusso GET è stato tolto nella 2026-07-28.",
+      "en": "The GET stream was removed in 2026-07-28."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Con una seconda richiesta POST dal server verso il client",
+      "en": "With a second POST request from the server to the client"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il server non apre richieste verso il client.",
+      "en": "The server opens no requests to the client."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Scrivendo gli avanzamenti su stderr del client",
+      "en": "By writing the progress updates to the client's stderr"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "stderr è del trasporto stdio, e del server.",
+      "en": "stderr belongs to the stdio transport, and to the server."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Con un JSON singolo che contiene tutti gli avanzamenti",
+      "en": "With a single JSON containing all the progress updates"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un JSON singolo arriva tutto alla fine.",
+      "en": "A single JSON arrives all at the end."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Per ogni richiesta il server sceglie: un JSON singolo o un flusso SSE di quella richiesta.",
+    "en": "For each request the server chooses: a single JSON or an SSE stream for that request."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "Streamable HTTP",
+    "it": "Trasporto MCP in rete: un solo endpoint che riceve ogni messaggio come POST e risponde con un JSON singolo o con un flusso SSE.",
+    "en": "MCP network transport: a single endpoint that receives every message as a POST and answers with a single JSON or an SSE stream."
+   },
+   {
+    "termine": "SSE",
+    "it": "Server-Sent Events: risposta HTTP che resta aperta e porta più eventi in fila, dal server al client.",
+    "en": "Server-Sent Events: an HTTP response that stays open and carries several events in a row, from server to client."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-3",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO32"
+  ],
+  "concetto_principale": "CO32",
+  "segmento_aiuto": "locale",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Stai provando il server HTTP sul tuo PC. Quale configurazione NON protegge da una pagina web ostile aperta nel browser?",
+    "en": "You are testing the HTTP server on your PC. Which configuration does NOT protect against a hostile web page open in the browser?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Ascolto su 127.0.0.1 senza controllo dell'Origin né token",
+      "en": "Listening on 127.0.0.1 with no Origin check and no token"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: con il DNS rebinding la pagina arriva da localhost.",
+      "en": "Right: with DNS rebinding the page arrives from localhost."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Ascolto su 127.0.0.1 con il controllo dell'Origin attivo e 403 agli altri",
+      "en": "Listening on 127.0.0.1 with the Origin check on and 403 for the others"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Protegge: l'Origin della pagina non è ammesso.",
+      "en": "It protects: the page's Origin is not allowed."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Ascolto su 127.0.0.1 con token obbligatorio",
+      "en": "Listening on 127.0.0.1 with a mandatory token"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Protegge: la pagina non ha il token.",
+      "en": "It protects: the page has no token."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Trasporto stdio al posto di HTTP",
+      "en": "stdio transport instead of HTTP"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Con stdio non c'è una porta da raggiungere.",
+      "en": "With stdio there is no port to reach."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Server spento quando non lo usi",
+      "en": "Server switched off when not in use"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un server spento non risponde a nessuno.",
+      "en": "A switched-off server answers nobody."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con il DNS rebinding la pagina parla al server dal tuo stesso PC: 127.0.0.1 non basta, servono il controllo dell'Origin (403) o un token.",
+    "en": "With DNS rebinding the page talks to the server from your own PC: 127.0.0.1 is not enough, you need the Origin check (403) or a token."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché 127.0.0.1 da solo non basta in questo caso?",
+    "en": "Why is 127.0.0.1 alone not enough in this case?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "La richiesta parte dal browser sul tuo PC, quindi arriva da localhost",
+      "en": "The request leaves from the browser on your PC, so it comes from localhost"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: l'indirizzo di ascolto ferma la rete, non il tuo browser.",
+      "en": "Right: the listening address stops the network, not your browser."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "127.0.0.1 apre comunque la porta del server a tutta la rete locale dell'ufficio",
+      "en": "127.0.0.1 still opens the server's port to the whole office network"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È il contrario: 127.0.0.1 chiude la rete.",
+      "en": "It is the opposite: 127.0.0.1 shuts out the network."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Il browser cambia l'indirizzo del server in 0.0.0.0",
+      "en": "The browser changes the server's address to 0.0.0.0"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il browser non cambia l'indirizzo di ascolto.",
+      "en": "The browser does not change the listening address."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché i server MCP ignorano l'indirizzo di ascolto",
+      "en": "Because MCP servers ignore the listening address"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La specifica chiede proprio 127.0.0.1 in locale.",
+      "en": "The specification asks precisely for 127.0.0.1 locally."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il token del client resta salvato nella pagina",
+      "en": "Because the client's token stays saved in the page"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il problema c'è anche senza token.",
+      "en": "The problem exists even without a token."
+     }
+    }
+   ],
+   "perche": {
+    "it": "127.0.0.1 tiene fuori la rete; contro le pagine del tuo browser serve il controllo dell'Origin.",
+    "en": "127.0.0.1 keeps out the network; against pages in your browser you need the Origin check."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "127.0.0.1",
+    "it": "Indirizzo del computer stesso (localhost): solo chi sta su quel computer può collegarsi.",
+    "en": "Address of the computer itself (localhost): only whoever is on that computer can connect."
+   },
+   {
+    "termine": "DNS rebinding",
+    "it": "Attacco in cui una pagina web fa risolvere il proprio nome all'indirizzo del tuo PC per parlare con un servizio locale dal browser.",
+    "en": "Attack in which a web page makes its own name resolve to your PC's address to talk to a local service from the browser."
+   },
+   {
+    "termine": "Origin",
+    "it": "Intestazione con cui il browser dice da quale sito parte una richiesta; un server MCP risponde 403 a un Origin non ammesso.",
+    "en": "Header with which the browser says which site a request comes from; an MCP server answers 403 to a non-allowed Origin."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-4",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO32"
+  ],
+  "concetto_principale": "CO32",
+  "segmento_aiuto": "http",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Un client vecchio apre un GET su /mcp e manda Mcp-Session-Id; il tuo server, aggiornato alla revisione 2026-07-28, risponde 405 al GET. Qual è la diagnosi?",
+    "en": "An old client opens a GET on /mcp and sends Mcp-Session-Id; your server, updated to revision 2026-07-28, answers 405 to the GET. What is the diagnosis?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il client usa una revisione precedente: dal 2026-07-28 GET e sessioni non esistono",
+      "en": "The client uses an earlier revision: since 2026-07-28 GET and sessions do not exist"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il server fa ciò che la specifica consiglia; va aggiornato il client.",
+      "en": "Right: the server does what the specification recommends; the client needs updating."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Il server è guasto: deve accettare il GET e rispondere creando una nuova sessione per il client",
+      "en": "The server is broken: it must accept the GET and answer by creating a new session for the client"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Per la 2026-07-28 il server non crea sessioni e risponde 405 al GET.",
+      "en": "For 2026-07-28 the server creates no sessions and answers 405 to GET."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Manca l'intestazione Origin nel GET, quindi il server lo respinge",
+      "en": "The Origin header is missing from the GET, so the server rejects it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un Origin sbagliato darebbe 403, non 405.",
+      "en": "A wrong Origin would give 403, not 405."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il token del client non ha l'ambito crm:scrivi necessario al GET",
+      "en": "The client's token lacks the crm:scrivi scope needed for the GET"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un ambito mancante dà 403 insufficient_scope.",
+      "en": "A missing scope gives 403 insufficient_scope."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il server ascolta su 0.0.0.0 e rifiuta le richieste da localhost",
+      "en": "The server listens on 0.0.0.0 and refuses requests from localhost"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "0.0.0.0 accetta anche localhost.",
+      "en": "0.0.0.0 accepts localhost too."
+     }
+    }
+   ],
+   "perche": {
+    "it": "La revisione 2026-07-28 ha tolto il flusso GET e le sessioni: un server solo nuovo risponde 405 al GET e ignora Mcp-Session-Id.",
+    "en": "Revision 2026-07-28 removed the GET stream and sessions: a modern-only server answers 405 to GET and ignores Mcp-Session-Id."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Come sceglie la versione un client nuovo, senza initialize?",
+    "en": "How does a modern client choose the version, without initialize?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "La dichiara in ogni richiesta, o la chiede prima con server/discover",
+      "en": "It declares it in every request, or asks first with server/discover"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: _meta e MCP-Protocol-Version a ogni richiesta.",
+      "en": "Right: _meta and MCP-Protocol-Version on every request."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "La concorda una volta sola con initialize e poi la conserva nella sessione aperta",
+      "en": "It agrees on it once with initialize and then keeps it in the open session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Era il meccanismo delle revisioni precedenti.",
+      "en": "It was the mechanism of earlier revisions."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "La legge dal nome del server nel file mcpServers",
+      "en": "It reads it from the server name in the mcpServers file"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il nome del server non dice la versione.",
+      "en": "The server name does not say the version."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Il server la cambia a caso fino a quando il client risponde",
+      "en": "The server changes it at random until the client answers"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La negoziazione è dichiarata, non casuale.",
+      "en": "Negotiation is declared, not random."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "La sceglie l'utente dal menu dei prompt",
+      "en": "The user picks it from the prompt menu"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La versione è una questione di protocollo.",
+      "en": "The version is a protocol matter."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni richiesta dichiara la sua versione; server/discover la fa scegliere in anticipo.",
+    "en": "Every request declares its version; server/discover lets you choose it in advance."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "sessione MCP",
+    "it": "Stato legato a una connessione, presente nel protocollo fino alla revisione 2025-11-25; dalla 2026-07-28 non c'è più: ogni richiesta porta con sé versione e capacità.",
+    "en": "State tied to a connection, present in the protocol up to revision 2025-11-25; from 2026-07-28 it is gone: every request carries its own version and capabilities."
+   },
+   {
+    "termine": "server/discover",
+    "it": "Richiesta che ogni server MCP della revisione 2026-07-28 deve offrire: restituisce versioni supportate, capacità e identità.",
+    "en": "Request every MCP server of revision 2026-07-28 must offer: it returns supported versions, capabilities and identity."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-5",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO33"
+  ],
+  "concetto_principale": "CO33",
+  "segmento_aiuto": "token",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Un client chiama il tuo server MCP in rete senza token. Che cosa risponde il server, secondo la specifica?",
+    "en": "A client calls your network MCP server without a token. What does the server answer, according to the specification?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "401 con WWW-Authenticate che indica i suoi metadati",
+      "en": "401 with WWW-Authenticate pointing to its metadata"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: da lì il client scopre dove chiedere il token.",
+      "en": "Right: from there the client discovers where to ask for the token."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "403 insufficient_scope con l'ambito mancante",
+      "en": "403 insufficient_scope with the missing scope"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "403 è per un token con ambiti scarsi, non per un token assente.",
+      "en": "403 is for a token with too few scopes, not for a missing token."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "302 verso la pagina di login dell'utente",
+      "en": "302 to the user's login page"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il server MCP non reindirizza: risponde 401 con i metadati.",
+      "en": "The MCP server does not redirect: it answers 401 with the metadata."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "200 con un risultato isError «token mancante»",
+      "en": "200 with an isError result «token missing»"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'autorizzazione si gestisce sul trasporto, con 401.",
+      "en": "Authorization is handled at the transport, with 401."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessuna risposta: chiude la connessione in silenzio, senza codici",
+      "en": "No answer: it closes the connection silently, with no codes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un rifiuto silenzioso non permette al client di rimediare.",
+      "en": "A silent refusal does not let the client recover."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il server è un resource server OAuth 2.1: senza token risponde 401 con l'indirizzo dei metadati della risorsa protetta.",
+    "en": "The server is an OAuth 2.1 resource server: without a token it answers 401 with the address of the protected resource metadata."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "A che cosa servono quei metadati al client?",
+    "en": "What does the client use that metadata for?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "A scoprire quale server di autorizzazione emette i token per lui",
+      "en": "To discover which authorization server issues tokens for it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: poi chiede il token con il consenso dell'utente.",
+      "en": "Right: then it asks for the token with the user's consent."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "A ricevere direttamente il token, senza passare dall'utente",
+      "en": "To receive the token directly, without going through the user"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il token arriva dal server di autorizzazione, con il consenso.",
+      "en": "The token comes from the authorization server, with consent."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "A scaricare l'elenco degli strumenti prima di accedere",
+      "en": "To download the tool list before accessing"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Gli strumenti si chiedono con tools/list, dopo.",
+      "en": "Tools are requested with tools/list, afterwards."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "A leggere la chiave privata con cui il server firma tutte le risposte",
+      "en": "To read the private key the server signs all its answers with"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Una chiave privata non si pubblica mai.",
+      "en": "A private key is never published."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "A sapere su quale porta ascolta il server",
+      "en": "To know which port the server listens on"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La porta il client la conosce già.",
+      "en": "The client already knows the port."
+     }
+    }
+   ],
+   "perche": {
+    "it": "I metadati della risorsa protetta indicano il server di autorizzazione da usare.",
+    "en": "The protected resource metadata names the authorization server to use."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "OAuth 2.1",
+    "it": "Protocollo con cui un client ottiene, con il consenso dell'utente, un token d'accesso emesso da un server di autorizzazione.",
+    "en": "Protocol through which a client obtains, with the user's consent, an access token issued by an authorization server."
+   },
+   {
+    "termine": "resource server",
+    "it": "Il servizio che accetta i token d'accesso e protegge i dati: qui il server MCP.",
+    "en": "The service that accepts access tokens and protects the data: here, the MCP server."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-6",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO33"
+  ],
+  "concetto_principale": "CO33",
+  "segmento_aiuto": "ambiti",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Il client ha un token con crm:leggi e l'agente deve mandare una mail con invia_email. Che cosa succede in un sistema progettato bene?",
+    "en": "The client has a token with crm:leggi and the agent must send an email with invia_email. What happens in a well-designed system?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "403 insufficient_scope, poi il client chiede crm:scrivi all'utente",
+      "en": "403 insufficient_scope, then the client asks the user for crm:scrivi"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: si chiede l'ambito solo quando serve, con il consenso.",
+      "en": "Right: the scope is requested only when needed, with consent."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "401; il client cancella il token e ricomincia da capo il login",
+      "en": "401; the client deletes the token and starts the login from scratch"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il token è valido: manca solo un ambito, quindi 403.",
+      "en": "The token is valid: only a scope is missing, so 403."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "La mail parte: crm:leggi basta per gli strumenti dello stesso server",
+      "en": "The email goes out: crm:leggi is enough for the same server's tools"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Gli ambiti valgono per operazione, non per server.",
+      "en": "Scopes apply per operation, not per server."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il server chiede la password del CRM direttamente nel risultato",
+      "en": "The server asks for the CRM password directly in the result"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le credenziali non passano dai risultati degli strumenti.",
+      "en": "Credentials do not travel in tool results."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il server inoltra il token a un altro servizio che ha crm:scrivi",
+      "en": "The server forwards the token to another service that has crm:scrivi"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Inoltrare token è vietato.",
+      "en": "Forwarding tokens is forbidden."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ambiti minimi: si parte con crm:leggi e si chiede crm:scrivi solo quando serve, con il consenso.",
+    "en": "Minimum scopes: start with crm:leggi and request crm:scrivi only when needed, with consent."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Nella nuova autorizzazione, quali ambiti chiede il client?",
+    "en": "In the new authorization, which scopes does the client request?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "crm:leggi più crm:scrivi, per non perdere ciò che aveva già",
+      "en": "crm:leggi plus crm:scrivi, so as not to lose what it already had"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: l'unione dei vecchi e dei nuovi.",
+      "en": "Right: the union of old and new."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Solo crm:scrivi, perché crm:leggi ce l'ha già nel vecchio token",
+      "en": "Only crm:scrivi, because it already has crm:leggi in the old token"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il nuovo token sostituisce il vecchio: perderebbe crm:leggi.",
+      "en": "The new token replaces the old one: it would lose crm:leggi."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Tutti gli ambiti del server, così non dovrà più chiedere",
+      "en": "All the server's scopes, so it will never have to ask again"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Va contro gli ambiti minimi.",
+      "en": "It goes against minimum scopes."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Nessuno: il server aggiunge crm:scrivi al token da solo",
+      "en": "None: the server adds crm:scrivi to the token by itself"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "I token li emette il server di autorizzazione.",
+      "en": "Tokens are issued by the authorization server."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "crm:* per coprire anche gli strumenti futuri",
+      "en": "crm:* to cover future tools too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un ambito omnibus è un errore comune.",
+      "en": "An omnibus scope is a common mistake."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il client accumula: unione degli ambiti già chiesti e di quelli indicati dalla sfida.",
+    "en": "The client accumulates: the union of the scopes already requested and those named by the challenge."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ambito",
+    "it": "Permesso dentro un token d'accesso (per esempio crm:leggi): il server esegue solo le operazioni coperte dagli ambiti del token.",
+    "en": "Permission inside an access token (for example crm:leggi): the server runs only the operations covered by the token's scopes."
+   },
+   {
+    "termine": "insufficient_scope",
+    "it": "Errore 403 con cui il server dice che il token non ha l'ambito per quell'operazione e indica quello che serve.",
+    "en": "403 error with which the server says the token lacks the scope for that operation and names the one needed."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-7",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO33"
+  ],
+  "concetto_principale": "CO33",
+  "segmento_aiuto": "token",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di questi comportamenti di un server MCP in rete è VIETATO dalla specifica?",
+    "en": "Which of these behaviours of a network MCP server is FORBIDDEN by the specification?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Accettare un token emesso per un altro servizio e inoltrarlo al CRM",
+      "en": "Accepting a token issued for another service and forwarding it to the CRM"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è il token passthrough.",
+      "en": "Right: it is token passthrough."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Rispondere 401 e indicare i metadati quando il token manca",
+      "en": "Answering 401 and pointing to the metadata when the token is missing"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È proprio ciò che la specifica chiede.",
+      "en": "It is exactly what the specification asks."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Rispondere 403 insufficient_scope a un token che ha ambiti troppo scarsi",
+      "en": "Answering 403 insufficient_scope to a token with too few scopes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È previsto dalla specifica.",
+      "en": "It is provided by the specification."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Mostrare all'utente solo gli strumenti coperti dai suoi ambiti",
+      "en": "Showing the user only the tools covered by their scopes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Ammesso: tools/list può dipendere dall'autorizzazione.",
+      "en": "Allowed: tools/list may depend on the authorization."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Rispondere 403 a una richiesta con un Origin non ammesso",
+      "en": "Answering 403 to a request with a non-allowed Origin"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È obbligatorio.",
+      "en": "It is mandatory."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il server accetta solo token emessi per lui e non li fa passare ad altri servizi.",
+    "en": "The server accepts only tokens issued for it and does not pass them on to other services."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché è pericoloso?",
+    "en": "Why is it dangerous?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il servizio a valle si fida di un token che il server non ha verificato",
+      "en": "The downstream service trusts a token the server has not verified"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: si rompe il confine di fiducia (confused deputy).",
+      "en": "Right: the trust boundary breaks (confused deputy)."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Il token diventa molto più lento perché deve attraversare due servizi diversi",
+      "en": "The token becomes much slower because it must cross two different services"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il problema è la fiducia, non la velocità.",
+      "en": "The problem is trust, not speed."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Il CRM non riconosce i token in formato JSON",
+      "en": "The CRM does not recognise tokens in JSON format"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il formato non c'entra.",
+      "en": "The format is irrelevant."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché il token scade appena lascia il server MCP",
+      "en": "Because the token expires as soon as it leaves the MCP server"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un token non scade per questo.",
+      "en": "A token does not expire because of that."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il client perde la sessione MCP",
+      "en": "Because the client loses the MCP session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non ci sono sessioni.",
+      "en": "There are no sessions."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Senza verifica del pubblico, un token rubato a un servizio apre anche gli altri.",
+    "en": "Without audience checks, a token stolen from one service opens the others too."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "pubblico del token",
+    "it": "Il servizio per cui un token è stato emesso (audience): un server MCP accetta solo i token emessi per lui.",
+    "en": "The service a token was issued for (audience): an MCP server accepts only tokens issued for it."
+   },
+   {
+    "termine": "token passthrough",
+    "it": "Errore di progetto in cui un server accetta token non emessi per lui e li inoltra ad altri servizi; la specifica MCP lo vieta.",
+    "en": "Design error in which a server accepts tokens not issued for it and forwards them to other services; the MCP specification forbids it."
+   }
+  ]
+ },
+ {
+  "id": "DO4.4-8",
+  "origine": "autori",
+  "pillola": "PO4.4",
+  "concetti": [
+   "CO33"
+  ],
+  "concetto_principale": "CO33",
+  "segmento_aiuto": "ambiti",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Hai dato al client un token con crm:* fin dall'inizio, «così non disturba l'utente». Un log mostra quel token usato da un programma sconosciuto che ha cancellato contatti. Qual è il difetto di progetto?",
+    "en": "You gave the client a token with crm:* from the start, «so as not to bother the user». A log shows that token used by an unknown program that deleted contacts. What is the design flaw?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Ambiti troppo larghi: il token rubato poteva anche scrivere e cancellare",
+      "en": "Scopes too broad: the stolen token could also write and delete"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: con ambiti minimi avrebbe potuto solo leggere.",
+      "en": "Right: with minimum scopes it could only have read."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Mancava il controllo dell'Origin, che avrebbe fermato ogni programma esterno al browser",
+      "en": "The Origin check was missing, which would have stopped any program outside the browser"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "L'Origin ferma le pagine del browser, non un programma con il token.",
+      "en": "Origin stops browser pages, not a program holding the token."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il token non era emesso per il server MCP ma per il CRM",
+      "en": "The token was issued for the CRM, not for the MCP server"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il caso dice che era il token del client per questo server.",
+      "en": "The case says it was the client's token for this server."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il token era in formato JWT invece che opaco",
+      "en": "The token was a JWT instead of opaque"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il formato non limita i danni.",
+      "en": "The format does not limit the damage."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il client usava stdio invece di Streamable HTTP",
+      "en": "The client used stdio instead of Streamable HTTP"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Con stdio non ci sarebbe stato un token OAuth.",
+      "en": "With stdio there would have been no OAuth token."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Con ambiti minimi un token rubato vale poco: crm:scrivi si chiede solo quando serve.",
+    "en": "With minimum scopes a stolen token is worth little: crm:scrivi is requested only when needed."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Quali ambiti iniziali avresti dovuto pubblicare in scopes_supported?",
+    "en": "Which initial scopes should you have published in scopes_supported?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Solo crm:leggi: il resto si chiede al bisogno",
+      "en": "Only crm:leggi: the rest is requested when needed"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: scopes_supported è l'insieme minimo per l'uso di base.",
+      "en": "Right: scopes_supported is the minimal set for basic use."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "crm:leggi e crm:scrivi, per evitare la seconda richiesta",
+      "en": "crm:leggi and crm:scrivi, to avoid the second request"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Comodo, ma un token rubato potrebbe scrivere.",
+      "en": "Handy, but a stolen token could write."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Tutti gli ambiti, ma con un token che scade in un'ora",
+      "en": "All scopes, but with a token that expires in an hour"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un'ora basta per molti danni.",
+      "en": "One hour is enough for a lot of damage."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Nessun ambito: il server decide da solo che cosa permettere",
+      "en": "No scope: the server decides by itself what to allow"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Senza ambiti il token non dice nulla dei permessi.",
+      "en": "Without scopes the token says nothing about permissions."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "crm:* solo per gli utenti che lo chiedono",
+      "en": "crm:* only for users who ask for it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Resta un ambito omnibus.",
+      "en": "It is still an omnibus scope."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Pubblicare il minimo e salire con lo step-up: meno danni, consenso più chiaro.",
+    "en": "Publish the minimum and step up: less damage, clearer consent."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ambito",
+    "it": "Permesso dentro un token d'accesso (per esempio crm:leggi): il server esegue solo le operazioni coperte dagli ambiti del token.",
+    "en": "Permission inside an access token (for example crm:leggi): the server runs only the operations covered by the token's scopes."
+   },
+   {
+    "termine": "scopes_supported",
+    "it": "Campo dei metadati del server che elenca gli ambiti minimi per l'uso di base; gli altri si chiedono quando servono.",
+    "en": "Field of the server metadata listing the minimal scopes for basic use; the others are requested when needed."
+   }
+  ]
+ }
+]

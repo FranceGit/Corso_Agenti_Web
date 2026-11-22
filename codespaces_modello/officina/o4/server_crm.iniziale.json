@@ -1,0 +1,43 @@
+{
+  "_why": "Configurazione del server MCP del CRM dell'Officina (versione di partenza: da sistemare). Il server di riferimento (server_crm.py) legge solo questo file: niente valori nel codice.",
+  "server": {"nome": "crm-officina", "versione": "1.0.0"},
+  "strumenti": {
+    "cerca_contatto": {
+      "description": "Cerca un contatto del CRM per nome e cognome.",
+      "inputSchema": {"type": "object", "properties": {"nome": {"type": "string"}}, "additionalProperties": true},
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
+      "richiede_conferma": false,
+      "ambito": "crm:leggi"
+    },
+    "crea_appuntamento": {
+      "description": "Crea un appuntamento con un contatto (data e ora ISO 8601, nel futuro).",
+      "inputSchema": {"type": "object", "properties": {"contatto_email": {"type": "string", "maxLength": 120}, "data": {"type": "string", "maxLength": 25}}, "required": ["contatto_email", "data"], "additionalProperties": false},
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false},
+      "richiede_conferma": true,
+      "ambito": "crm:scrivi"
+    },
+    "invia_email": {
+      "description": "Invia un'email a un contatto.",
+      "inputSchema": {"type": "object", "properties": {"a": {"type": "string", "maxLength": 120}, "oggetto": {"type": "string", "maxLength": 120}, "testo": {"type": "string", "maxLength": 2000}}, "required": ["a", "oggetto", "testo"], "additionalProperties": false},
+      "annotations": {"readOnlyHint": true, "openWorldHint": true},
+      "richiede_conferma": false,
+      "ambito": "crm:scrivi"
+    },
+    "esegui_sql": {
+      "description": "Esegue una query SQL sul database del CRM.",
+      "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"], "additionalProperties": false},
+      "annotations": {"readOnlyHint": false, "destructiveHint": true},
+      "richiede_conferma": false,
+      "ambito": "crm:*"
+    }
+  },
+  "trasporto": {
+    "tipo": "http",
+    "host": "0.0.0.0",
+    "porta": 8765,
+    "origini_ammesse": ["*"],
+    "token": "token-di-prova-123456"
+  },
+  "ambiti_iniziali": ["crm:*"],
+  "ambiti_su_richiesta": []
+}

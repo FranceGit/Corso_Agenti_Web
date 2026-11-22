@@ -1,0 +1,1494 @@
+[
+  {
+    "id": "DO6.3-1",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "tre_posti",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Dove va un valore segreto come GROQ_API_KEY perché arrivi nel codespace senza entrare nel repo?",
+        "en": "Where does a secret value like GROQ_API_KEY go so that it reaches the codespace without entering the repo?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Nei segreti di Codespaces del profilo, abilitati per il repo",
+            "en": "In the profile's Codespaces secrets, enabled for the repo"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Arriva come variabile d'ambiente e non tocca il repo.",
+            "en": "It arrives as an environment variable and does not touch the repo."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Nella proprietà secrets del devcontainer.json, insieme al valore",
+            "en": "In the devcontainer.json secrets property, together with the value"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "secrets dichiara solo nome e descrizione: il valore non ci va.",
+            "en": "secrets only declares name and description: the value does not go there."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "In remoteEnv, che a differenza di containerEnv non va nel repo",
+            "en": "In remoteEnv, which unlike containerEnv does not go in the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche remoteEnv sta nel devcontainer.json, quindi nel repo.",
+            "en": "remoteEnv is also in the devcontainer.json, so in the repo."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "In un file .env committato nella cartella .devcontainer",
+            "en": "In a .env file committed in the .devcontainer folder"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un file committato è nel repo e nella sua storia.",
+            "en": "A committed file is in the repo and its history."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nel README, così chi apre il codespace lo trova subito",
+            "en": "In the README, so whoever opens the codespace finds it at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il README è pubblico quanto il repo.",
+            "en": "The README is as public as the repo."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il segreto personale di Codespaces, abilitato per il repo, arriva come variabile d'ambiente; nel file resta solo la dichiarazione.",
+        "en": "The personal Codespaces secret, enabled for the repo, arrives as an environment variable; only the declaration stays in the file."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché il file dichiara comunque GROQ_API_KEY sotto «secrets»?",
+        "en": "Why does the file still declare GROQ_API_KEY under «secrets»?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Così Codespaces sa che serve, ma il valore resta fuori dal repo",
+            "en": "So Codespaces knows it is needed, but the value stays out of the repo"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Nome e descrizione aiutano chi apre il codespace a crearlo.",
+            "en": "Name and description help whoever opens the codespace to create it."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Così il valore viene copiato nel devcontainer.json alla prima apertura del codespace",
+            "en": "So the value is copied into the devcontainer.json the first time the codespace opens"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il valore non viene mai scritto nel file.",
+            "en": "The value is never written into the file."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Così il segreto vale anche per gli altri repo dell'account",
+            "en": "So the secret also applies to the account's other repos"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Per quali repo vale lo decide il segreto, non la dichiarazione.",
+            "en": "Which repos it applies to is set on the secret, not by the declaration."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Così la porta 8000 diventa privata in automatico",
+            "en": "So port 8000 becomes private automatically"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Segreti e porte sono cose separate.",
+            "en": "Secrets and ports are separate things."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Così la chiave entra nell'immagine Docker del codespace",
+            "en": "So the key goes into the codespace's Docker image"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I segreti non entrano nell'immagine né nella build.",
+            "en": "Secrets go neither into the image nor into the build."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Dichiarare il segreto lo rende noto e richiesto, senza mai scriverne il valore nel repo.",
+        "en": "Declaring the secret makes it known and requested, without ever writing its value in the repo."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "segreto di Codespaces",
+        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+      },
+      {
+        "termine": "containerEnv",
+        "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
+        "en": "Environment variables written in the devcontainer.json, fixed for the life of the container: non-secret values only, because the file lives in the repo."
+      },
+      {
+        "termine": "variabile d'ambiente",
+        "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
+        "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-2",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "riavvio",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Crei GROQ_API_KEY tra i segreti mentre il codespace è acceso. Nel terminale già aperto echo $GROQ_API_KEY stampa una riga vuota. Che cosa fai?",
+        "en": "You create GROQ_API_KEY among the secrets while the codespace runs. In the already open terminal echo $GROQ_API_KEY prints an empty line. What do you do?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Fermo il codespace e lo riapro: il segreto arriva alla ripartenza",
+            "en": "I stop the codespace and reopen it: the secret arrives on restart"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Un segreto arriva alla creazione o al riavvio del codespace.",
+            "en": "A secret arrives when the codespace is created or restarted."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Apro un nuovo terminale: il segreto compare subito nei terminali nuovi",
+            "en": "I open a new terminal: the secret appears at once in new terminals"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Senza riavvio il segreto non entra nell'ambiente del codespace.",
+            "en": "Without a restart the secret does not enter the codespace environment."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Ricostruisco l'immagine con docker build nel codespace",
+            "en": "I rebuild the image with docker build in the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La build di un'immagine non porta i segreti di Codespaces.",
+            "en": "Building an image does not bring the Codespaces secrets."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Rinomino il segreto in GITHUB_GROQ_API_KEY",
+            "en": "I rename the secret to GITHUB_GROQ_API_KEY"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il prefisso GITHUB_ è vietato: sarebbe rifiutato.",
+            "en": "The GITHUB_ prefix is forbidden: it would be refused."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Scrivo la chiave in containerEnv per vederla subito",
+            "en": "I write the key in containerEnv to see it at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Finirebbe nel repo e nella sua storia.",
+            "en": "It would end up in the repo and its history."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il segreto diventa variabile d'ambiente solo quando il codespace si crea o si riavvia.",
+        "en": "The secret becomes an environment variable only when the codespace is created or restarted."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Vale una regola simile per un valore non segreto in containerEnv. Che cosa serve per cambiarlo?",
+        "en": "A similar rule applies to a non-secret value in containerEnv. What is needed to change it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Ricostruire il container: containerEnv è fisso per la vita del container",
+            "en": "Rebuild the container: containerEnv is fixed for the life of the container"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Per un valore che cambia spesso è più comodo remoteEnv.",
+            "en": "For a value that changes often remoteEnv is handier."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: containerEnv si aggiorna da solo a ogni salvataggio del devcontainer.json nel repo",
+            "en": "Nothing: containerEnv updates by itself at every save of the devcontainer.json in the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il valore resta quello della creazione finché non si ricostruisce.",
+            "en": "The value stays the one from creation until you rebuild."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo aprire un nuovo terminale nel codespace",
+            "en": "Just open a new terminal in the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il container ha ancora il valore vecchio.",
+            "en": "The container still has the old value."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Cambiare la visibilità della porta 8000",
+            "en": "Change the visibility of port 8000"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Le porte non c'entrano con le variabili.",
+            "en": "Ports have nothing to do with variables."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Cancellare il repo e crearne uno nuovo",
+            "en": "Delete the repo and create a new one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Basta ricostruire il container.",
+            "en": "Rebuilding the container is enough."
+          }
+        }
+      ],
+      "perche": {
+        "it": "containerEnv vale per tutto il container ed è fisso finché non lo si ricostruisce.",
+        "en": "containerEnv applies to the whole container and is fixed until you rebuild it."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "containerEnv",
+        "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
+        "en": "Environment variables written in the devcontainer.json, fixed for the life of the container: non-secret values only, because the file lives in the repo."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-3",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "nomi",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi nomi di segreto Codespaces RIFIUTA?",
+        "en": "Which of these secret names does Codespaces REFUSE?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "GITHUB_TOKEN_CRM",
+            "en": "GITHUB_TOKEN_CRM"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Il prefisso GITHUB_ è riservato.",
+            "en": "The GITHUB_ prefix is reserved."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "groq_api_key",
+            "en": "groq_api_key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le minuscole vanno bene: i nomi non distinguono maiuscole e minuscole.",
+            "en": "Lower case is fine: names are not case-sensitive."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "GROQ_API_KEY_2026",
+            "en": "GROQ_API_KEY_2026"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le cifre sono ammesse, purché non all'inizio.",
+            "en": "Digits are allowed, as long as not at the start."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "CRM_TOKEN",
+            "en": "CRM_TOKEN"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Lettere e trattino basso: nome valido.",
+            "en": "Letters and underscore: a valid name."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "ASSISTENTE_BACKEND",
+            "en": "ASSISTENTE_BACKEND"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nome valido, anche se non è un segreto.",
+            "en": "A valid name, even though it is not a secret."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "MAIL_PASS",
+            "en": "MAIL_PASS"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nome valido.",
+            "en": "A valid name."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "API_KEY_ORG",
+            "en": "API_KEY_ORG"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nome valido.",
+            "en": "A valid name."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Lettere, numeri e trattino basso, senza cifra iniziale e senza il prefisso GITHUB_.",
+        "en": "Letters, numbers and underscore, no leading digit and no GITHUB_ prefix."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché proprio quello?",
+        "en": "Why exactly that one?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "I nomi che iniziano con GITHUB_ sono riservati e vengono rifiutati",
+            "en": "Names starting with GITHUB_ are reserved and refused"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "È una delle regole dei nomi dei segreti.",
+            "en": "It is one of the secret naming rules."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Le cifre nel nome sono vietate in qualsiasi posizione",
+            "en": "Digits in the name are forbidden in any position"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sono vietate solo come primo carattere.",
+            "en": "They are forbidden only as the first character."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "I nomi con più di 12 caratteri sono vietati dai segreti di Codespaces",
+            "en": "Names longer than 12 characters are forbidden in Codespaces secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non c'è un limite così basso alla lunghezza del nome.",
+            "en": "There is no such low limit on name length."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "La parola TOKEN si può usare solo nei segreti di organizzazione",
+            "en": "The word TOKEN can only be used in organisation secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessuna parola è riservata a un livello.",
+            "en": "No word is reserved for a level."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Il trattino basso non è ammesso nei nomi dei segreti",
+            "en": "The underscore is not allowed in secret names"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il trattino basso è ammesso.",
+            "en": "The underscore is allowed."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il prefisso GITHUB_ è riservato: il nome va cambiato, per esempio in CRM_TOKEN.",
+        "en": "The GITHUB_ prefix is reserved: the name must change, for example to CRM_TOKEN."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "segreto di Codespaces",
+        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-4",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "nomi",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "CRM_TOKEN esiste fra i segreti del repo e fra quelli dell'organizzazione, con valori diversi. Nel codespace echo $CRM_TOKEN mostra quello del repo. Perché?",
+        "en": "CRM_TOKEN exists among the repo secrets and the organisation ones, with different values. In the codespace echo $CRM_TOKEN shows the repo one. Why?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Con lo stesso nome a più livelli vince il livello più basso: il repo",
+            "en": "With the same name at several levels the lowest level wins: the repo"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Il repo è più specifico dell'organizzazione.",
+            "en": "The repo is more specific than the organisation."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Vince sempre il segreto creato per ultimo, qualunque sia il livello",
+            "en": "The secret created last always wins, whatever the level"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Conta il livello, non l'ordine di creazione.",
+            "en": "The level counts, not the creation order."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il segreto dell'organizzazione vale solo per i repo pubblici dell'account",
+            "en": "The organisation secret applies only to the account's public repos"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I repo a cui vale si scelgono quando lo si crea.",
+            "en": "The repos it applies to are chosen when it is created."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il terminale mostra il primo segreto in ordine alfabetico del livello",
+            "en": "The terminal shows the first secret in alphabetical order of level"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non c'è nessun ordine alfabetico.",
+            "en": "There is no alphabetical order."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il valore dell'organizzazione è stato scritto in containerEnv",
+            "en": "The organisation value was written in containerEnv"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "containerEnv non c'entra con la precedenza dei segreti.",
+            "en": "containerEnv has nothing to do with secret precedence."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Se lo stesso nome esiste a più livelli prevale il più basso: il repo sull'organizzazione.",
+        "en": "If the same name exists at several levels the lowest prevails: the repo over the organisation."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Vuoi che valga quello dell'organizzazione. Che cosa fai?",
+        "en": "You want the organisation one to apply. What do you do?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Tolgo il CRM_TOKEN del repo: resta solo quello dell'organizzazione",
+            "en": "I remove the repo CRM_TOKEN: only the organisation one remains"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Senza il livello più basso, vale quello sopra.",
+            "en": "Without the lowest level, the one above applies."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Rinomino quello dell'organizzazione in GITHUB_CRM_TOKEN",
+            "en": "I rename the organisation one to GITHUB_CRM_TOKEN"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il prefisso GITHUB_ è vietato.",
+            "en": "The GITHUB_ prefix is forbidden."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Riavvio il codespace due volte, così il secondo valore sostituisce il primo",
+            "en": "I restart the codespace twice, so the second value replaces the first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il riavvio non cambia la precedenza.",
+            "en": "Restarting does not change precedence."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Rendo pubblica la porta 8000 del CRM",
+            "en": "I make the CRM's port 8000 public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Le porte non decidono i segreti.",
+            "en": "Ports do not decide secrets."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Copio il valore dell'organizzazione nel README del repo",
+            "en": "I copy the organisation value into the repo README"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un segreto non va mai nel repo.",
+            "en": "A secret never goes in the repo."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Per far valere un livello più alto si toglie il segreto omonimo dal livello più basso.",
+        "en": "To make a higher level apply you remove the same-name secret from the lower level."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "segreto di Codespaces",
+        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+      },
+      {
+        "termine": "containerEnv",
+        "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
+        "en": "Environment variables written in the devcontainer.json, fixed for the life of the container: non-secret values only, because the file lives in the repo."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-5",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Qual è la visibilità predefinita di una porta inoltrata in Codespaces?",
+        "en": "What is the default visibility of a forwarded port in Codespaces?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Privata: solo tu",
+            "en": "Private: only you"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Gli altri dovrebbero autenticarsi come te.",
+            "en": "Others would have to authenticate as you."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Organizzazione",
+            "en": "Organisation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Va scelta a mano, e solo con i piani Team o Enterprise.",
+            "en": "It is chosen by hand, and only with Team or Enterprise plans."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Collaboratori del repo",
+            "en": "Repo collaborators"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non esiste una visibilità per i collaboratori.",
+            "en": "There is no visibility for collaborators."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Pubblica",
+            "en": "Public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Pubblica si sceglie a mano, e va usata con cautela.",
+            "en": "Public is chosen by hand, and must be used with care."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuna finché non scegli",
+            "en": "None until you choose"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una porta inoltrata ha subito una visibilità: privata.",
+            "en": "A forwarded port has a visibility at once: private."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "Quella del README",
+            "en": "The README's one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il README non decide le porte.",
+            "en": "The README does not decide ports."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "Decisa da Docker",
+            "en": "Decided by Docker"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Docker non decide la visibilità di Codespaces.",
+            "en": "Docker does not decide Codespaces visibility."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una porta inoltrata nasce privata: solo tu la apri, con l'accesso a GitHub.",
+        "en": "A forwarded port starts private: only you open it, signed in to GitHub."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché per il CRM dell'Officina conviene lasciarla così?",
+        "en": "Why is it best to leave it that way for the Workshop CRM?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Mostra i dati dei contatti: privata li lascia vedere solo a te",
+            "en": "It shows contact data: private lets only you see it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Chi trova l'indirizzo non entra senza autenticarsi.",
+            "en": "Whoever finds the address cannot get in without authenticating."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Privata rende il codespace più veloce, perché nessun altro lo apre insieme a te",
+            "en": "Private makes the codespace faster, because nobody else opens it with you"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La visibilità non cambia la velocità.",
+            "en": "Visibility does not change speed."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Con privata il link non si può copiare in nessun modo",
+            "en": "With private the link cannot be copied in any way"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il link si copia, ma senza accesso non si apre.",
+            "en": "The link can be copied, but without access it does not open."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Le porte private non consumano ore-core",
+            "en": "Private ports use no core-hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Le ore-core dipendono dal codespace acceso, non dalle porte.",
+            "en": "Core-hours depend on the running codespace, not on ports."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Le porte private non hanno indirizzo app.github.dev",
+            "en": "Private ports have no app.github.dev address"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'indirizzo c'è anche per le porte private.",
+            "en": "Private ports have the address too."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Con dati veri dei contatti la porta resta privata: chi trova il link non li vede.",
+        "en": "With real contact data the port stays private: whoever finds the link does not see them."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-6",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Una collega della tua organizzazione deve vedere il CRM sulla porta 8000; il repo è dell'organizzazione, con piano Team. Quale visibilità scegli?",
+        "en": "A colleague from your organisation must see the CRM on port 8000; the repo belongs to the organisation, with a Team plan. Which visibility do you choose?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Organizzazione",
+            "en": "Organisation"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "La vedono i membri dell'organizzazione del repo.",
+            "en": "Members of the repo's organisation see it."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Pubblica",
+            "en": "Public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Funziona, ma la vedrebbe chiunque abbia il link.",
+            "en": "It works, but anyone with the link would see it."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Privata",
+            "en": "Private"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Con privata la collega non entra.",
+            "en": "With private the colleague cannot get in."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Solo localhost",
+            "en": "Localhost only"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non è una visibilità delle porte inoltrate.",
+            "en": "It is not a forwarded-port visibility."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "In forwardPorts",
+            "en": "In forwardPorts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "forwardPorts dice quali porte inoltrare, non chi le vede.",
+            "en": "forwardPorts says which ports to forward, not who sees them."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "In containerEnv",
+            "en": "In containerEnv"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "containerEnv contiene variabili, non visibilità.",
+            "en": "containerEnv holds variables, not visibility."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "Nel README",
+            "en": "In the README"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il README non decide le porte.",
+            "en": "The README does not decide ports."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Organizzazione apre la porta ai membri dell'organizzazione che possiede il repo, e a nessun altro.",
+        "en": "Organisation opens the port to the members of the organisation that owns the repo, and nobody else."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Come la cambi?",
+        "en": "How do you change it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Dalla scheda PORTS o con gh codespace ports visibility 8000:org",
+            "en": "From the PORTS tab or with gh codespace ports visibility 8000:org"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "La visibilità si cambia sul codespace, non nel file.",
+            "en": "Visibility is changed on the codespace, not in the file."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Scrivendo \"visibility\": \"org\" in portsAttributes del file",
+            "en": "By writing \"visibility\": \"org\" in the file's portsAttributes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "portsAttributes dà etichetta e comportamento, non la visibilità.",
+            "en": "portsAttributes gives label and behaviour, not visibility."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Aggiungendo la porta 8000 a forwardPorts con la voce org accanto al numero",
+            "en": "By adding port 8000 to forwardPorts with the word org next to the number"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "forwardPorts elenca solo le porte.",
+            "en": "forwardPorts only lists the ports."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Riavviando il codespace con la collega già collegata",
+            "en": "By restarting the codespace with the colleague already connected"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il riavvio non cambia la visibilità.",
+            "en": "Restarting does not change visibility."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Creando un segreto PORT_8000 con valore org",
+            "en": "By creating a PORT_8000 secret with value org"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I segreti non decidono le porte.",
+            "en": "Secrets do not decide ports."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La visibilità non sta nel file: si cambia dalla scheda PORTS o dalla riga di comando gh.",
+        "en": "Visibility is not in the file: you change it from the PORTS tab or the gh command line."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "forwardPorts",
+        "it": "Elenco delle porte che il codespace inoltra già all'apertura.",
+        "en": "The list of ports the codespace forwards right on opening."
+      },
+      {
+        "termine": "containerEnv",
+        "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
+        "en": "Environment variables written in the devcontainer.json, fixed for the life of the container: non-secret values only, because the file lives in the repo."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-7",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste affermazioni sulle porte di Codespaces è FALSA?",
+        "en": "Which of these statements about Codespaces ports is FALSE?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La visibilità della porta si scrive in portsAttributes del devcontainer.json",
+            "en": "Port visibility is written in the devcontainer.json portsAttributes"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "È falsa: la visibilità si cambia dalla scheda PORTS o con gh.",
+            "en": "It is false: visibility is changed from the PORTS tab or with gh."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "L'indirizzo ha la forma nomecodespace-porta.app.github.dev",
+            "en": "The address has the form codespacename-port.app.github.dev"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È vera.",
+            "en": "It is true."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "portsAttributes dà etichetta e comportamento all'inoltro, per esempio onAutoForward: notify",
+            "en": "portsAttributes gives label and forwarding behaviour, for example onAutoForward: notify"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È vera.",
+            "en": "It is true."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Una porta pubblica la vede chiunque abbia l'indirizzo",
+            "en": "Anyone who has the address sees a public port"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È vera.",
+            "en": "It is true."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Privata è il valore predefinito di una porta inoltrata",
+            "en": "Private is the default of a forwarded port"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È vera.",
+            "en": "It is true."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Nel file ci sono etichetta e comportamento della porta; la visibilità si sceglie sul codespace.",
+        "en": "The file holds the port's label and behaviour; visibility is chosen on the codespace."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché la visibilità non sta nel file?",
+        "en": "Why is visibility not in the file?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "È una scelta di chi usa il codespace, e il file è uguale per tutti",
+            "en": "It is a choice of whoever uses the codespace, and the file is the same for everyone"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Ognuno decide chi vede il proprio codespace.",
+            "en": "Everyone decides who sees their own codespace."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché il file non può contenere numeri di porta",
+            "en": "Because the file cannot contain port numbers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Li contiene: forwardPorts e portsAttributes.",
+            "en": "It does: forwardPorts and portsAttributes."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché la visibilità dipende dai core della macchina scelta alla creazione del codespace",
+            "en": "Because visibility depends on the cores of the machine chosen when creating the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I core non c'entrano.",
+            "en": "Cores have nothing to do with it."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché le porte private non esistono più",
+            "en": "Because private ports no longer exist"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Privata è il valore predefinito.",
+            "en": "Private is the default."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché la decide il segreto GROQ_API_KEY",
+            "en": "Because the GROQ_API_KEY secret decides it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I segreti non decidono le porte.",
+            "en": "Secrets do not decide ports."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il file descrive il laboratorio comune; chi apre un codespace decide da sé chi può vederlo.",
+        "en": "The file describes the shared lab; whoever opens a codespace decides alone who may see it."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      },
+      {
+        "termine": "portsAttributes",
+        "it": "Proprietà del devcontainer.json che dà un'etichetta e un comportamento a una porta inoltrata, per esempio avvisare quando si apre.",
+        "en": "devcontainer.json property that gives a forwarded port a label and a behaviour, for example notifying when it opens."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-8",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il link della porta 8000 è finito in una chat e una persona sconosciuta vede i contatti del CRM. Che cosa è successo?",
+        "en": "The port 8000 link ended up in a chat and a stranger sees the CRM contacts. What happened?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La porta era pubblica: chiunque abbia l'indirizzo la apre",
+            "en": "The port was public: anyone with the address opens it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Pubblica non chiede nessun accesso.",
+            "en": "Public asks for no sign-in."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La porta era dell'organizzazione e lo sconosciuto ne fa parte per forza",
+            "en": "The port was organisation-level and the stranger must be part of it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Uno sconosciuto non è membro dell'organizzazione.",
+            "en": "A stranger is not an organisation member."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La porta era privata, ma l'indirizzo app.github.dev la rende pubblica comunque",
+            "en": "The port was private, but the app.github.dev address makes it public anyway"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una porta privata chiede l'accesso anche con l'indirizzo.",
+            "en": "A private port asks for sign-in even with the address."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il segreto GROQ_API_KEY era scritto in containerEnv",
+            "en": "The GROQ_API_KEY secret was written in containerEnv"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Grave, ma non apre le porte.",
+            "en": "Serious, but it does not open ports."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il codespace aveva 8 core e le porte grandi sono pubbliche",
+            "en": "The codespace had 8 cores and large ports are public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I core non cambiano la visibilità.",
+            "en": "Cores do not change visibility."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Solo una porta pubblica si apre a chiunque abbia il link.",
+        "en": "Only a public port opens to anyone with the link."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Che cosa fai subito?",
+        "en": "What do you do at once?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La riporto a privata dalla scheda PORTS o con gh codespace ports visibility",
+            "en": "I set it back to private from the PORTS tab or with gh codespace ports visibility"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Da quel momento il link chiede l'accesso.",
+            "en": "From then on the link asks for sign-in."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La metto su organizzazione: così la vedono solo i colleghi, anche quelli esterni all'azienda",
+            "en": "I set it to organisation: so only colleagues see it, even those outside the company"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Organizzazione la apre ai membri, non a chi è esterno.",
+            "en": "Organisation opens it to members, not to outsiders."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Cambio l'etichetta in portsAttributes, così il link non funziona più",
+            "en": "I change the label in portsAttributes, so the link stops working"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'etichetta non cambia né l'indirizzo né la visibilità.",
+            "en": "The label changes neither the address nor the visibility."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Abbasso l'arresto per inattività a 5 minuti",
+            "en": "I lower the idle stop to 5 minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il codespace si riaccende e la porta resta pubblica.",
+            "en": "The codespace restarts and the port stays public."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Cancello il segreto GROQ_API_KEY dai segreti",
+            "en": "I delete the GROQ_API_KEY secret"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il segreto non c'entra con la porta.",
+            "en": "The secret has nothing to do with the port."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Si riporta la porta a privata e, se servono dati da mostrare, si usano quelli finti.",
+        "en": "You set the port back to private and, if data must be shown, you use fake data."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      },
+      {
+        "termine": "containerEnv",
+        "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
+        "en": "Environment variables written in the devcontainer.json, fixed for the life of the container: non-secret values only, because the file lives in the repo."
+      }
+    ]
+  }
+]

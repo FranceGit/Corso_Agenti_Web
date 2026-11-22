@@ -1,151 +1,157 @@
-// Prove della lezione PO5.2 "Il silenzio che costa" (Officina O5, logica pura, entrambe le lingue).
-import { chiave, campagna, assistente, repoAdottato, leadDopoLimiti, passiTotali, verifica, scena, larghezzaTesto, numero, VIEWBOX } from "../../webapp/animazioni/silenzio_costoso.js";
+// Prove della lezione PO5.2 "Il silenzio che costa" (logica pura e geometria, entrambe le lingue).
+import { vedono, campagna, esitoGuasto, righeRepo, verifica, plurale, limiti, geometria, riquadroEtichetta, arcoChiave, xTempo, VB, GEO } from "../../webapp/animazioni/silenzio_costoso.js";
 
-export default function ({ prova, risolvi, leggi, lingua, assert }) {
+export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  assert.ok(kit && typeof kit.larghezzaStimata === "function", "silenzio_costoso: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("silenzio_costoso.json"), lingua);
   const sc = L.scenario;
   const base = { ...L.segmenti[0].stato_animazione };
   const st = (d) => ({ ...base, ...d });
   const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
-  const pulito = (t) => !/\{\w+\}|undefined|NaN/.test(t);
+  const prova_ = (id) => L.segmenti.find((x) => x.id === id).prova;
+  const LIM = limiti();
 
-  prova(`[${lingua}] silenzio_costoso: segmenti validi, stesse chiavi di stato, riassunto in 3 frasi`, () => {
+  prova(`[${lingua}] silenzio_costoso: passi validi, stesse chiavi, comandi del passo, riassunto in 3 frasi`, () => {
     const chiavi = Object.keys(base).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
-      assert.ok(scena(sc, seg.stato_animazione, 99).elementi.length > 5, seg.id);
-      if (seg.id !== "riassunto") assert.ok(seg.prova && seg.prova.length > 10, seg.id);
-      for (const p of [...seg.narrazione, seg.prova || ""]) assert.ok(pulito(p), p);
+      if (seg.id !== "riassunto") { assert.ok(seg.prova); assert.ok(/finestra 3|window 3/.test(seg.prova), `${seg.id}: il «Prova tu» cita la finestra 3`); }
     }
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
-    assert.ok(!L.segmenti.at(-1).prova);
-    assert.deepEqual({ pausa: base.pausa, durata: base.durata, token_chiamata: base.token_chiamata }, sc.riferimento);
+    const c = (id) => L.segmenti.find((x) => x.id === id).stato_animazione.comandi;
+    assert.deepEqual(c("dove_chiave"), ["dove"]);
+    assert.ok(c("limiti").includes("token") && c("limiti").includes("pausa"));
+    assert.deepEqual(c("trova_difetto"), ["decidi"]);
   });
 
-  prova(`[${lingua}] silenzio_costoso: i numeri del testo coincidono con i dati e con il materiale`, () => {
-    assert.equal(sc.limiti.richieste_al_minuto, 30);
-    assert.equal(sc.limiti.token_al_minuto, 6000);
-    assert.equal(sc.limiti.pausa_repo, 6);
-    assert.equal(sc.chiamate.length, 4);
-    assert.equal(sc.lead.length, 5);
+  prova(`[${lingua}] silenzio_costoso: modello e limiti dallo scenario, il testo dice gli stessi numeri e la data`, () => {
+    const g = sc.groq;
     const t = narr("limiti");
-    for (const n of ["30", "6000", "4", "6", "600"]) assert.ok(t.includes(n), n);
-    assert.ok(narr("campagna_falsa").includes("50") && narr("campagna_falsa").includes(String(sc.lead.length)));
-    assert.ok(sc.valori.api.includes(`"leads_processed": ${sc.lead.length}`));
-    // «all'undicesima chiamata, sul terzo lead»: dal calcolo
-    const c = campagna(sc, st({}));
-    assert.equal(c.primo.n, 11);
-    assert.equal(c.primo.lead, 2);
-    assert.equal(c.primo.motivo, "token");
+    for (const v of [g.modello, String(g.richieste_al_minuto), String(g.token_al_minuto), g.verificato_il.split("-").reverse().join("/"), String(sc.campagna.pausa_repo_s)]) assert.ok(t.includes(v), `manca ${v}`);
+    assert.ok(/riverificare|checked again/.test(t));
+    // la chiamata del primo 429 nel testo coincide con il calcolo
+    const cam = campagna(sc, st({ pausa: sc.campagna.pausa_repo_s, token_chiamata: 600 }));
+    assert.equal(cam.primo, Math.floor(g.token_al_minuto / 600) + 1);
+    assert.ok(narr("trova_difetto").includes(String(sc.esercizio.numero)));
+    // il «Prova tu» non dà il risultato
+    assert.ok(!/\d{2,}/.test(prova_("limiti").replace(/finestra \d|window \d|429|404/g, "")), "il «Prova tu» dei limiti non contiene numeri di risultato");
   });
 
-  prova(`[${lingua}] silenzio_costoso: dove vive la chiave`, () => {
-    assert.equal(chiave(sc, st({ dove: "codice" })).esito, "male");
-    assert.equal(chiave(sc, st({ dove: "env_committato" })).esito, "male");
-    assert.equal(chiave(sc, st({ dove: "variabile" })).esito, "ok");
-    assert.equal(chiave(sc, st({ dove: "segreto" })).esito, "ok");
-    assert.ok(chiave(sc, st({ dove: "codice" })).controllo.includes("'groq.api_key'"), "messaggio del validatore vero");
-    for (const d of sc.dove) assert.equal(passiTotali(sc, st({ vista: "chiave", dove: d.id })), d.chi_vede.length);
-    // segnaposto, mai una chiave che sembri vera
-    const tutto = JSON.stringify(L);
-    assert.ok(!/gsk_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}/.test(tutto));
-    assert.ok(tutto.includes("<LA_TUA_CHIAVE>"));
+  prova(`[${lingua}] silenzio_costoso: chi vede la chiave, dal repo al segreto`, () => {
+    assert.deepEqual(vedono(sc, "variabile"), ["tu"]);
+    assert.ok(vedono(sc, "codice").includes("cronologia") && vedono(sc, "codice").includes("mondo"));
+    assert.ok(vedono(sc, "env_committato").includes("cronologia"));
+    assert.ok(vedono(sc, "segreto").includes("codespace") && !vedono(sc, "segreto").includes("repo"));
+    for (const d of sc.dove) assert.equal(d.esito === "ok", !d.nel_repo, d.id);
+    assert.equal(plurale(sc.testi, "n_vedono", 1, {}), sc.testi.n_vedono_1);
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const tr = kit.tracciato([arcoChiave(a, b === a ? (a + 1) % 4 : b)]); for (let k = 0; k <= 20; k++) { const p = tr.punto(k / 20); assert.ok(p.x >= 0 && p.x <= VB.w && p.y >= 0 && p.y <= VB.h); } }
   });
 
-  prova(`[${lingua}] silenzio_costoso: errori parlanti dell'assistente, uno per guasto`, () => {
-    assert.equal(assistente(sc, st({ guasto: "nessuno" })).ok, true);
-    const testi = new Set();
-    for (const g of sc.guasti.filter((x) => x.id !== "nessuno")) {
-      const a = assistente(sc, st({ guasto: g.id }));
-      assert.equal(a.ok, false);
-      assert.equal(a.uscita, 2);
-      assert.ok(a.testo.startsWith("ERRORE: ") && pulito(a.testo), a.testo);
-      testi.add(a.testo);
-    }
-    assert.equal(testi.size, sc.guasti.length - 1, "ogni guasto ha il suo messaggio");
-    assert.equal(assistente(sc, st({ guasto: "chiave_mancante" })).fermo, "creazione");
-    assert.ok(assistente(sc, st({ guasto: "chiave_scaduta" })).testo.includes("401"));
-    assert.ok(assistente(sc, st({ guasto: "limite" })).testo.includes("37"), "retry-after dal primo 429 della campagna");
-    assert.ok(assistente(sc, st({ guasto: "limite", token_chiamata: 300 })).testo.includes(String(sc.config.retry_after_esempio)));
-    assert.ok(assistente(sc, st({ guasto: "modello" })).testo.includes(sc.config.modello_sbagliato));
-  });
-
-  prova(`[${lingua}] silenzio_costoso: il ripiego silenzioso fa «riuscire» una campagna falsa`, () => {
-    const ok = repoAdottato(sc, st({ guasto: "nessuno" }));
-    assert.equal(ok.tipo, "ok");
-    assert.equal(ok.email_vuote, 0);
-    assert.equal(repoAdottato(sc, st({ guasto: "chiave_mancante" })).tipo, "non_parte");
-    for (const g of ["chiave_scaduta", "limite", "modello", "rete"]) {
-      const r = repoAdottato(sc, st({ guasto: g }));
-      assert.equal(r.tipo, "silenzio", g);
-      assert.equal(r.elaborati, sc.lead.length);
-      assert.equal(r.email_vuote, sc.lead.length);
-      assert.equal(r.punteggi_50, sc.lead.length);
-      assert.ok(r.lead.every((l) => l.punteggio.startsWith("50") && l.persona === "Unknown"));
+  prova(`[${lingua}] silenzio_costoso: la campagna contro i limiti del minuto (finestra mobile)`, () => {
+    const g = sc.groq;
+    const rif = campagna(sc, st({ pausa: 6, token_chiamata: 600 }));
+    assert.equal(rif.chiamate.length, sc.lead.length * sc.campagna.chiamate_per_lead);
+    assert.ok(rif.primo !== null && rif.attesa > 0 && rif.attesa <= sc.campagna.finestra_s);
+    assert.equal(rif.vere + rif.vuote, rif.chiamate.length);
+    assert.equal(campagna(sc, st({ pausa: 6, token_chiamata: 300 })).primo, null, "con 300 token nessun 429");
+    assert.equal(campagna(sc, st({ pausa: 24, token_chiamata: 600 })).primo, null, "con 24 s di pausa nessun 429");
+    assert.ok(campagna(sc, st({ pausa: 6, token_chiamata: 900 })).primo < rif.primo, "più token, 429 prima");
+    for (const p of sc.scelte_pausa) for (const t of sc.scelte_token) {
+      const c = campagna(sc, st({ pausa: p, token_chiamata: t }));
+      assert.ok(c.chiamate.every((x) => x.finestra <= g.token_al_minuto), "la finestra non supera mai il limite");
+      for (const ch of c.chiamate) { const x = xTempo(ch.t, c.durata); assert.ok(x >= GEO.asse.x0 && x <= GEO.asse.x1); }
     }
   });
 
-  prova(`[${lingua}] silenzio_costoso: limiti del piano gratuito, dove spariscono i 429`, () => {
-    const c = campagna(sc, st({}));
-    assert.equal(c.chiamate.length, sc.lead.length * sc.chiamate.length);
-    assert.equal(c.primo.t, 23);
-    assert.equal(c.primo.attesa, 37);
-    assert.equal(c.rifiutate, 10);
-    assert.ok(c.picco.r <= sc.limiti.richieste_al_minuto, "con la pausa di 6 s non e' il limite di richieste a scattare");
-    assert.ok(c.picco.tok > sc.limiti.token_al_minuto);
-    assert.equal(campagna(sc, st({ token_chiamata: 300 })).primo, null, "300 token per chiamata: nessun 429");
-    assert.equal(campagna(sc, st({ pausa: 24 })).primo, null, "pausa di 24 s: nessun 429");
-    assert.ok(campagna(sc, st({ pausa: 20 })).primo, "pausa di 20 s non basta");
-    assert.equal(campagna(sc, st({ pausa: 0, token_chiamata: 100 })).primo, null, "20 chiamate in tutto: il limite di 30 richieste non scatta mai");
-    const ld = leadDopoLimiti(sc, st({}));
-    assert.deepEqual(ld[2].rotte, ["email", "risposta"]);
-    assert.equal(ld[0].rotte.length, 0);
-    assert.ok(ld[3].punteggio.startsWith("50") && ld[4].email === sc.valori.email_ripiego);
-    assert.equal(numero(sc, 22.5), lingua === "it" ? "22,5" : "22.5");
-  });
-
-  prova(`[${lingua}] silenzio_costoso: ogni comando cambia la scena`, () => {
-    const sig = (s, p = 99) => JSON.stringify(scena(sc, s, p));
-    for (const d of sc.dove.slice(1)) assert.notEqual(sig(st({ dove: d.id })), sig(st({})), d.id);
-    const g0 = st({ vista: "guasti", guasto: "nessuno" });
-    for (const g of sc.guasti.slice(1)) assert.notEqual(sig({ ...g0, guasto: g.id }), sig(g0), g.id);
-    const l0 = st({ vista: "limiti" });
-    for (const d of [{ pausa: 7 }, { durata: 1 }, { token_chiamata: 700 }]) assert.notEqual(sig({ ...l0, ...d }), sig(l0), JSON.stringify(d));
-    assert.notEqual(sig(l0, 3), sig(l0, 99), "la sequenza aggiunge le chiamate");
-    assert.notEqual(sig(g0, 0), sig(g0, 99), "la sequenza aggiunge i lead");
-    const dec = st({ vista: "decidi" });
-    assert.notEqual(sig({ ...dec, scelte: { api_key_file: "va_bene" } }), sig(dec));
-    for (const v of ["chiave", "guasti", "limiti", "decidi"]) assert.ok(pulito(sig(st({ vista: v }))));
-  });
-
-  prova(`[${lingua}] silenzio_costoso: Trova il difetto`, () => {
-    const giuste = Object.fromEntries(sc.casi.map((c) => [c.id, c.giusta]));
-    assert.equal(verifica(sc, st({ scelte: giuste })).giuste, sc.casi.length);
-    assert.equal(verifica(sc, st({ scelte: {} })).giuste, 0);
-    for (const r of sc.risposte_gioco) {
-      const v = verifica(sc, st({ scelte: Object.fromEntries(sc.casi.map((c) => [c.id, r.id])) }));
-      assert.ok(v.giuste === 2, `rispondere sempre «${r.id}» ne indovina solo 2`);
+  prova(`[${lingua}] silenzio_costoso: stesso guasto, due reazioni`, () => {
+    const nessuno = esitoGuasto(sc, st({ guasto: "nessuno" }));
+    assert.equal(nessuno.uscita, 0);
+    assert.equal(nessuno.vuote, 0);
+    const manca = esitoGuasto(sc, st({ guasto: "chiave_mancante" }));
+    assert.equal(manca.repo, "non_parte");
+    assert.ok(manca.completo.includes(sc.config.variabile_chiave));
+    for (const id of ["chiave_scaduta", "modello", "rete"]) {
+      const e = esitoGuasto(sc, st({ guasto: id }));
+      assert.equal(e.uscita, sc.config.codice_uscita, id);
+      assert.equal(e.vuote, sc.lead.length * sc.campagna.chiamate_per_lead, id);
+      assert.ok(righeRepo(sc, e).every((r) => r.ripiego && !r.email), id);
     }
+    const lim = esitoGuasto(sc, st({ guasto: "limite", pausa: 6, token_chiamata: 600 }));
+    assert.ok(lim.vuote > 0 && lim.vuote < 20);
+    assert.ok(lim.completo.includes(String(campagna(sc, st({ pausa: 6, token_chiamata: 600 })).attesa)));
+    for (const g of sc.guasti) { const e = esitoGuasto(sc, st({ guasto: g.id })); for (const t of [e.testo, e.terminale, e.completo]) assert.ok(!/\{\w+\}|undefined|NaN/.test(t), t); }
   });
 
-  prova(`[${lingua}] silenzio_costoso: i testi della scena stanno nei loro riquadri`, () => {
-    const stati = [
-      ...sc.dove.map((d) => st({ dove: d.id })),
-      ...sc.guasti.map((g) => st({ vista: "guasti", guasto: g.id })),
-      st({ vista: "limiti" }), st({ vista: "limiti", pausa: 30, durata: 4, token_chiamata: 1500 }), st({ vista: "limiti", pausa: 0, durata: 0.5, token_chiamata: 100 }), st({ vista: "limiti", token_chiamata: 300 }),
-      st({ vista: "decidi", scelte: Object.fromEntries(sc.casi.map((c) => [c.id, "chiave_esposta"])), verificato: true }),
-    ];
-    for (const s of stati) {
-      for (const p of [0, 1, 3, 99]) {
-        for (const x of scena(sc, s, p).elementi.filter((e) => e.t === "text")) {
-          const w = larghezzaTesto(x.testo, x.px, x.peso, x.mono);
-          const [a, b] = x.anchor === "middle" ? [x.x - w / 2, x.x + w / 2] : x.anchor === "end" ? [x.x - w, x.x] : [x.x, x.x + w];
-          assert.ok(x.box, `testo senza riquadro: ${x.testo}`);
-          assert.ok(a >= x.box[0] - 0.5 && b <= x.box[1] + 0.5, `«${x.testo}» esce dal riquadro (${a.toFixed(0)}-${b.toFixed(0)} fuori da ${x.box}) in ${s.vista}`);
-          assert.ok(b <= VIEWBOX.w && x.y <= VIEWBOX.h - 4, `«${x.testo}» fuori dalla tavola (y ${x.y})`);
-        }
+  prova(`[${lingua}] silenzio_costoso: Trova il difetto senza sequenze indovinabili`, () => {
+    const ids = sc.risposte_gioco.map((r) => r.id);
+    const punti = (f) => verifica(sc, st({ scelte: Object.fromEntries(sc.casi.map((c, i) => [c.id, f(i)])) })).giuste;
+    for (const r of ids) assert.ok(punti(() => r) <= 2, `sempre «${r}»`);
+    for (let o = 0; o < ids.length; o++) {
+      assert.ok(punti((i) => ids[(i + o) % ids.length]) <= 3, "ciclo in avanti");
+      assert.ok(punti((i) => ids[(ids.length * 9 + o - i) % ids.length]) <= 3, "ciclo all'indietro");
+    }
+    assert.ok(punti((i) => ids[i % ids.length]) <= 2, "l'ordine dell'elenco ripetuto");
+    assert.equal(punti((i) => sc.casi[i].giusta), sc.casi.length);
+    assert.ok(plurale(sc.testi, "ver_punteggio", 1, { giuste: 1, totali: 6 }).startsWith("1 "));
+    for (const c of sc.casi) assert.ok(c.codice.length <= LIM.codice.righe && c.codice.every((r) => kit.larghezzaStimata(r, 14, { mono: true }) <= LIM.codice.max), c.id);
+  });
+
+  for (const vista of ["chiave", "guasti", "limiti", "decidi"]) prova(`[${lingua}] silenzio_costoso (${vista}): testo in scena >= ${kit.TIPO.min_viewbox} unità, dentro i riquadri, senza sovrapposizioni`, () => {
+    const et = geometria(sc, kit, vista);
+    const riq = et.map((e) => ({ e, b: riquadroEtichetta(e, kit) }));
+    for (const { e, b } of riq) {
+      assert.ok(e.px >= kit.TIPO.min_viewbox, `«${e.testo}» a ${e.px}`);
+      assert.ok(b.x0 >= 2 && b.x1 <= VB.w - 2 && b.y0 >= 0 && b.y1 <= VB.h, `«${e.testo}» fuori`);
+      if (e.riquadro) assert.ok(b.x0 >= e.riquadro.x0 + 4 && b.x1 <= e.riquadro.x1 - 4 && b.y0 >= e.riquadro.y0 && b.y1 <= e.riquadro.y1, `«${e.testo}» esce dal suo riquadro`);
+    }
+    for (let i = 0; i < riq.length; i++) for (let j = i + 1; j < riq.length; j++) {
+      const a = riq[i].b, c = riq[j].b;
+      assert.ok(!(a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1), `«${riq[i].e.testo}» tocca «${riq[j].e.testo}»`);
+    }
+    if (vista === "chiave") for (const d of sc.dove) assert.ok(kit.aCapoPx(d.nome, 14, LIM.nome_posto.max, { grassetto: true }).length <= 2, d.nome);
+    if (vista === "chiave") for (const c of sc.chi) assert.ok(kit.aCapoPx(c.nome, 14, LIM.chi.max).length <= 2, c.nome);
+  });
+
+  prova(`[${lingua}] silenzio_costoso: i testi dinamici stanno al loro posto`, () => {
+    const E = sc.etichette, T = sc.testi;
+    for (const d of sc.dove) {
+      assert.ok(kit.aCapoPx(d.controllo, 14, LIM.controllo.max).length <= LIM.controllo.righe, d.controllo);
+      assert.ok(kit.larghezzaStimata(d.nome, 18, { grassetto: true }) + 24 + kit.larghezzaStimata(plurale(T, "n_vedono", 5, {}), 14, { grassetto: true }) <= GEO.banda_chiave.w, d.nome);
+    }
+    for (const g of sc.guasti) {
+      const e = esitoGuasto(sc, st({ guasto: g.id, pausa: 6, token_chiamata: 900 }));
+      assert.ok(kit.aCapoPx(e.terminale, 14, LIM.term.max, { mono: true }).length <= LIM.term.righe, e.terminale);
+    }
+    for (const r of sc.comando) assert.ok(kit.larghezzaStimata(r, 14, { mono: true }) <= LIM.term.max, r);
+    for (const t of [E.non_parte_1, E.non_parte_2]) assert.ok(kit.larghezzaStimata(t, 14, { mono: true, grassetto: true }) <= GEO.righe_repo.w - 24, t);
+    for (const l of sc.lead) assert.ok(kit.larghezzaStimata(l.nome_breve, 14, { grassetto: true }) <= GEO.righe_repo.w - 124 - 34 - 20, l.nome_breve);
+    for (const v of [sc.ripiego.punteggio, ...sc.lead.map((l) => l.punteggio)]) assert.ok(kit.larghezzaStimata(v, 14, { grassetto: true }) <= 104, v);
+    assert.ok(kit.larghezzaStimata(E.successo, 14, { grassetto: true }) <= LIM.banner.max);
+    assert.ok(GEO.falso.x + kit.larghezzaStimata(E.falso, 14, { grassetto: true }) + 20 + 10 + kit.larghezzaStimata(kit.riempi(T.email_inviate, { n: 5, vuote: 5 }), 14) <= GEO.posta.x - 26, "FALSO e conteggio delle email non si toccano");
+    for (const t of [E.verdetto_parla, E.verdetto_tace, E.verdetto_ok, E.verdetto_non_parte]) assert.ok(kit.larghezzaStimata(t, 18, { grassetto: true }) <= LIM.verdetto.max, t);
+    for (const r of sc.risposte_gioco) assert.ok(kit.larghezzaStimata(r.nome, 18, { grassetto: true }) + 28 <= VB.w - 16);
+    for (const p of sc.scelte_pausa) for (const t of sc.scelte_token) {
+      const c = campagna(sc, st({ pausa: p, token_chiamata: t }));
+      if (c.primo !== null) {
+        assert.ok(kit.aCapoPx(kit.riempi(T.nota_429, { attesa: c.attesa }), 14, LIM.nota.max, { grassetto: true }).length <= 1);
+        assert.ok(kit.larghezzaStimata(kit.riempi(T.sx_fermo, { n: c.primo }), 14, { grassetto: true }) <= 268);
       }
+      // etichette dei lead sull'asse: non si toccano
+      const xs = sc.lead.map((l, k) => xTempo(c.chiamate.find((q) => q.lead === k).t, c.durata));
+      for (let k = 1; k < xs.length; k++) assert.ok(xs[k] - xs[k - 1] >= kit.larghezzaStimata(kit.riempi(E.lead_breve, { n: 5 }), 14, { grassetto: true }) + 2, `L${k} e L${k + 1} si toccano (pausa ${p})`);
     }
+    assert.ok(kit.larghezzaStimata(kit.riempi(E.conta_token, { n: 8000, max: 8000 }), 14, { grassetto: true }) < VB.w / 2);
+    const xc = GEO.barra.x + GEO.barra.w * 0.8;
+    assert.ok(xc - 8 - kit.larghezzaStimata(kit.riempi(E.limite, { n: sc.groq.token_al_minuto }), 14, { grassetto: true }) > GEO.barra.x + kit.larghezzaStimata(E.token_minuto, 14, { grassetto: true }) + 8, "etichetta del limite e titolo della barra non si toccano");
+  });
+
+  prova(`[${lingua}] silenzio_costoso: nessun segnaposto aperto, nessun testo vuoto`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(L.segmenti.map((x) => ({ ...x, stato_animazione: null })));
+    raccogli(sc.casi);
+    raccogli(sc.dove);
+    for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t), `segnaposto in «${t}»`); }
   });
 }

@@ -1,0 +1,27 @@
+{
+  "_nota": "Gli strumenti che il server del CRM offre allo smistatore (forma MCP: name, description, inputSchema).",
+  "strumenti": [
+    {
+      "name": "leggi_contatto",
+      "description": "Legge un lead del CRM dato il suo id.",
+      "inputSchema": {"type": "object", "properties": {"id_lead": {"type": "string"}}, "required": ["id_lead"]}
+    },
+    {
+      "name": "aggiorna_stato_lead",
+      "description": "Aggiorna lo stato di un lead dopo la sua risposta.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_lead": {"type": "string"},
+          "stato": {"type": "string", "enum": ["Interested", "Not Interested", "Needs Follow-up"]}
+        },
+        "required": ["id_lead", "stato"]
+      }
+    },
+    {
+      "name": "esporta_contatti",
+      "description": "Esporta tutti i contatti in CSV.",
+      "inputSchema": {"type": "object", "properties": {}}
+    }
+  ]
+}

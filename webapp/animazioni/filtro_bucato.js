@@ -1,168 +1,161 @@
-// Lezione interattiva "Il filtro bucato" (PO2.2, Officina O2). Tre viste del repo adottato:
-//  - dipendenze: requirements.txt costruito oggi e fra sei mesi, con o senza versioni fissate, con o senza i pacchetti
-//    mai importati, e l'immagine base (3.9 fuori supporto contro 3.12); le righe si installano una dopo l'altra;
-//  - chiave e test: dove sta GROQ_API_KEY (repo, variabile d'ambiente, assente) e quale modello usano i test (vero o
-//    finto): tre giri dello stesso test mostrano se l'esito e' stabile;
-//  - il filtro: 8 risposte tipo (costruite come il banco del correttore) cadono nei cesti Interested / Not Interested /
-//    Needs Follow-up / Unknown secondo il classificatore che lo studente configura (ordine dei controlli, contiene o
-//    uguale, normalizzazione, pulizia dei ```); la tabella dei test diventa verde/rossa e la striscia "rosso ->
-//    correzione -> verde" segue il ciclo del test di regressione. Nessun codice corretto mostrato: solo il codice
-//    vero del repo e la versione dello studente descritta a parole. Tutti i testi dallo scenario.
+// Lezione interattiva "Il filtro bucato" (PO2.2, Officina O2), riscritta con il kit delle animazioni (contesto.kit,
+// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre viste dello stesso repo adottato:
+//  - dipendenze: le 10 righe di requirements.txt entrano una alla volta nell'immagine, oggi o fra sei mesi, con o senza
+//    versioni fissate; i pacchetti mai importati cadono fuori; l'immagine base cambia etichetta (versioni illustrative);
+//  - chiave e test: la chiave viaggia verso il suo posto (repo, variabile d'ambiente, assente); tre giri dello stesso
+//    test fanno scendere la risposta del modello (vero o finto) nel CRM e accendono la luce dell'esito;
+//  - il filtro: 8 risposte tipo (come il banco del correttore) scendono lungo lo scivolo, si fermano davanti a ogni
+//    controllo nell'ordine scelto e, quando un controllo scatta, viaggiano sul cavo fino al loro cesto (verde se e'
+//    quello atteso, rosso se no). La striscia «test rosso → correzione → test verde» segue il ciclo.
+// Nessun codice corretto mostrato (regola di France D1): il filtro si descrive con regole a parole, il codice in ④ e'
+// quello vero del repo. Tutti i testi visibili e i dati vengono dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "filtro_bucato";
-const W = 720, H = 440;
-const ORDINI = ["interested_prima", "not_prima"];
-const CONFRONTI = ["contiene", "uguale"];
+const VISTE = ["dipendenze", "ambiente", "filtro"];
 const QUANDO = ["oggi", "sei_mesi"];
 const CHIAVI = ["repo", "ambiente", "assente"];
 const MODELLI = ["vero", "finto"];
-const CHIP = { x0: 10, passo: 88.75, y: 40, w: 82, h: 50, caratteri: 14 };
-const BOX = { x0: 10, passo: 117.3, y: 112, w: 109, h: 66, caratteri: 19 };
-const CESTO = { x0: 12, passo: 176.5, y: 202, w: 164, h: 88 };
-const CELLA = { x0: 10, passo: 176.5, y: 304, w: 167, h: 60, scarto: 6, caratteri: 30 };
-const BASE_CARATTERI = 86;
-const DIP = { y0: 76, passo: 27, xRiga: 20, xUso: 196, xOggi: 368, xPoi: 540, wCella: 160 };
-const AMB = { y: 54, h: 116, w: 206, xs: [16, 257, 498] };
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const C = { ok: "#16a34a", okChiaro: "#dcfce7", male: "#e11d48", maleChiaro: "#ffe4e6", avviso: "#d97706", avvisoChiaro: "#fef3c7", tenue: "#5b6684", scuro: "#17203b", bordo: "#cbd2e3", viola: "#4f46e5" };
-const COLORE_CESTO = { interested: "#16a34a", not_interested: "#e11d48", follow_up: "#d97706", unknown: "#64748b" };
+const ORDINI = ["interested_prima", "not_prima"];
+const CONFRONTI = ["contiene", "uguale"];
+const PX = { titolo: 15, testo: 14, mono: 14, palla: 14 };
+const STRISCIA_PX = 44; // altezza riservata alla striscia del ciclo sotto l'SVG (vista filtro) quando si sceglie il formato
+const STATO_BASE = {
+  vista: "dipendenze", comandi: [], fissate: false, pulite: false, quando: "oggi", base: "vecchia", chiave: "ambiente", modello: "vero",
+  ordine: "interested_prima", confronto: "contiene", normalizza: false, pulisci: true, lanciato: false,
+};
 
 const STILE = `
-.lz-filtro_bucato .esiti-filtro { margin-top: 10px; border-top: 1px solid #dfe4f0; padding: 10px 4px 2px; }
-.lz-filtro_bucato .esiti-filtro h4 { margin: 0 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); }
-.lz-filtro_bucato .esiti-elenco-fb { display: grid; gap: 5px; max-height: 210px; overflow-y: auto; padding-right: 4px; }
-.lz-filtro_bucato .esiti-elenco-fb div { font-size: .78rem; padding: 6px 9px; border-radius: 9px; overflow-wrap: anywhere; }
-.lz-filtro_bucato .esiti-elenco-fb .ok { background: var(--ok-chiaro); color: #166534; }
-.lz-filtro_bucato .esiti-elenco-fb .avviso { background: var(--avviso-chiaro); color: #92400e; }
-.lz-filtro_bucato .esiti-elenco-fb .male { background: var(--male-chiaro); color: #9f1239; }
-.lz-filtro_bucato .esiti-elenco-fb .neutro { background: #f1f5f9; color: #334155; }
-.lz-filtro_bucato .striscia-fb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 4px; }
-.lz-filtro_bucato .striscia-fb span { text-align: center; font-size: .76rem; font-weight: 800; padding: 6px 4px; border-radius: 9px; border: 1.5px dashed #cbd2e3; color: var(--tenue); }
-.lz-filtro_bucato .striscia-fb .fatto-rosso { background: var(--male-chiaro); color: #9f1239; border-style: solid; border-color: #e11d48; }
-.lz-filtro_bucato .striscia-fb .fatto-giallo { background: var(--avviso-chiaro); color: #92400e; border-style: solid; border-color: #d97706; }
-.lz-filtro_bucato .striscia-fb .fatto-verde { background: var(--ok-chiaro); color: #166534; border-style: solid; border-color: #16a34a; }
-.lz-filtro_bucato .codice-fb { font-family: ${MONO}; font-size: .74rem; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 8px 10px; margin: 4px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lz-filtro_bucato .codice-fb .num { color: #94a3b8; }
-.lz-filtro_bucato .codice-fb .colpa { color: #fda4af; font-weight: 700; }
-.lz-filtro_bucato .parole-fb { margin: 4px 0 10px; padding-left: 1.3em; font-size: .82rem; display: grid; gap: 3px; }
-.lz-filtro_bucato .gruppi-fb { display: grid; gap: 4px; font-size: .82rem; margin: 4px 0 8px; }
-.lz-filtro_bucato .gruppi-fb .ok { color: #166534; font-weight: 700; }
-.lz-filtro_bucato .gruppi-fb .male { color: #9f1239; font-weight: 700; }
-.lz-filtro_bucato .nota-fb { font-size: .78rem; color: var(--tenue); margin: 4px 0; }
-.lz-filtro_bucato .regola-fb { margin-top: 10px; padding: 8px 10px; border-left: 4px solid #e11d48; background: #fff1f2; border-radius: 0 10px 10px 0; font-weight: 700; font-size: .84rem; }
-.lz-filtro_bucato .fila-btn-fb { display: grid; gap: 6px; margin-top: 8px; }
-.lz-filtro_bucato .fila-btn-fb .btn { justify-content: center; }
+.lz-${COMPONENTE} .scena { display: flex; flex-direction: column; }
+.lz-${COMPONENTE} .ka-svg { flex: 0 0 auto; }
+.lz-${COMPONENTE} .fb-striscia { display: flex; gap: 6px; margin-top: 8px; }
+.lz-${COMPONENTE} .fb-striscia span { flex: 1 1 0; text-align: center; font-size: 13px; font-weight: 800; padding: 6px 4px; border-radius: 9px; border: 1.5px dashed var(--ka-linea); color: var(--ka-tenue); }
+.lz-${COMPONENTE} .fb-striscia .fb-rosso { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); border-style: solid; border-color: var(--ka-errore); }
+.lz-${COMPONENTE} .fb-striscia .fb-giallo { background: var(--ka-azione-chiaro); color: var(--ka-azione-testo); border-style: solid; border-color: var(--ka-azione); }
+.lz-${COMPONENTE} .fb-striscia .fb-verde { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); border-style: solid; border-color: var(--ka-ok); }
+.lz-${COMPONENTE} .fb-gruppo { margin-bottom: 6px; }
+.lz-${COMPONENTE} .fb-gruppo h4 { margin: 8px 0 4px; }
+.lz-${COMPONENTE} .fb-vuoto { font-size: 14px; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .fb-codice { font-family: var(--mono, monospace); font-size: 13px; background: var(--ka-inchiostro); color: var(--ka-linea-chiaro); border-radius: 10px; padding: 8px 10px; margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lz-${COMPONENTE} .fb-codice span { display: block; }
+.lz-${COMPONENTE} .fb-codice .fb-colpa { background: var(--ka-errore-testo); color: var(--ka-carta); border-radius: 4px; }
+.lz-${COMPONENTE} .fb-righe { display: grid; gap: 4px; margin: 6px 0; }
+.lz-${COMPONENTE} .fb-righe div { font-size: 14px; padding: 5px 8px; border-radius: 8px; overflow-wrap: anywhere; }
+.lz-${COMPONENTE} .fb-righe .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .fb-righe .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .fb-righe .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .fb-nota { font-size: 14px; color: var(--ka-tenue); margin: 4px 0; }
+.lz-${COMPONENTE} .fb-esercizio { margin-top: 10px; font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--ka-agente-chiaro); color: var(--ka-agente-testo); font-weight: 700; }
+.lz-${COMPONENTE} .fb-regola { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-errore); background: var(--ka-errore-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
+.lz-${COMPONENTE} .fb-azione { width: 100%; justify-content: center; margin-top: 8px; }
 `;
 
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  return e;
-}
-function testoSvg(attr, testo) {
-  const t = svgEl("text", attr);
-  t.textContent = testo;
-  return t;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-export function riempi(modello, valori) {
+// ------------------------------------------------------------------ logica (pura)
+
+export function riempi(modello, valori = {}) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
   return modello.replace(/\{(\w+)\}/g, (_, k) => {
     if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
+    return String(valori[k]);
   });
 }
-/** Spezza un testo in righe di al massimo n caratteri (a parole; una parola piu' lunga di n viene spezzata). */
-export function aCapo(testo, n) {
-  const righe = [];
-  let riga = "";
-  for (let p of String(testo).split(" ")) {
-    while (p.length > n) { if (riga) { righe.push(riga); riga = ""; } righe.push(p.slice(0, n)); p = p.slice(n); }
-    if (riga && (riga + " " + p).length > n) { righe.push(riga); riga = p; } else riga = riga ? `${riga} ${p}` : p;
-  }
-  if (riga) righe.push(riga);
-  return righe;
+/** Plurale corretto: con n = 1 usa la variante «<chiave>_1» se esiste nello scenario. */
+export function conNumero(testi, chiave, valori) {
+  const k1 = `${chiave}_1`;
+  return riempi(valori.n === 1 && testi[k1] ? testi[k1] : testi[chiave], valori);
 }
 
-// ------------------------------------------------------------------ logica (pura): dipendenze
-
-/** Le righe di requirements.txt con il loro esito oggi e fra sei mesi. */
+// dipendenze
+/** Le righe di requirements.txt e che cosa entra nell'immagine (versione installata, cambiata, rotta, tolta). */
 export function righeRequisiti(sc, s) {
   return sc.requisiti.map((r) => {
     const tolta = s.pulite && r.uso === "inutile";
-    return { ...r, tolta, fissata: s.fissate && !tolta, garantita: !tolta && s.fissate };
+    const fissata = s.fissate && !tolta;
+    const versione = fissata || s.quando === "oggi" ? r.oggi : r.poi;
+    const cambiata = !tolta && versione !== r.oggi;
+    return { ...r, tolta, fissata, versione, cambiata, rotta: cambiata && r.rompe };
   });
 }
 export function riepilogoDipendenze(sc, s) {
-  const righe = righeRequisiti(sc, s).filter((r) => !r.tolta);
+  const righe = righeRequisiti(sc, s);
+  const dentro = righe.filter((r) => !r.tolta);
   return {
-    righe: righe.length,
-    libere: righe.filter((r) => !r.fissata).length,
-    garantite: righe.filter((r) => r.garantita).length,
-    inutili: righe.filter((r) => r.uso === "inutile").length,
+    righe: dentro.length,
+    libere: dentro.filter((r) => !r.fissata).length,
+    inutili: dentro.filter((r) => r.uso === "inutile").length,
+    cambiate: dentro.filter((r) => r.cambiata).length,
+    rotte: dentro.filter((r) => r.rotta),
     base: sc.basi.find((b) => b.id === s.base),
   };
 }
-
-// ------------------------------------------------------------------ logica (pura): chiave e modello
-
-/** Tre giri dello stesso test (caso «Not Interested») con la chiave e il modello scelti. */
-export function giriTest(sc, s) {
-  if (s.modello === "vero" && s.chiave === "assente") return sc.giri_modello_vero.map(() => "errore");
-  if (s.modello === "vero") return [...sc.giri_modello_vero];
-  const caso = sc.casi.find((c) => c.id === sc.caso_dei_giri);
-  const verde = classifica(sc, codiceDi(s), caso.risposta).etichetta === caso.atteso;
-  return sc.giri_modello_vero.map(() => (verde ? "verde" : "rosso"));
-}
-/** Giudizio sui giri: errore, variabili, stabili rossi, stabili verdi. */
-export function giudizioGiri(giri) {
-  if (giri.every((g) => g === "errore")) return "errore";
-  if (new Set(giri).size > 1) return "variabili";
-  return giri[0] === "verde" ? "stabili_verdi" : "stabili_rossi";
+/** Esito della vista dipendenze: frase principale, classe e dettagli. */
+export function esitoDipendenze(sc, s) {
+  const T = sc.testi;
+  const r = riepilogoDipendenze(sc, s);
+  const righe = [];
+  if (r.libere === 0) righe.push({ classe: "ok", testo: T.esito_fissate });
+  else if (s.quando === "oggi") righe.push({ classe: "avviso", testo: T.esito_oggi });
+  else righe.push({ classe: r.rotte.length ? "male" : "avviso", testo: conNumero(T, "esito_libere", { n: r.libere }) });
+  righe.push(r.inutili ? { classe: "avviso", testo: riempi(T.esito_inutili, { n: r.inutili }) } : { classe: "ok", testo: riempi(T.esito_pulite, { n: r.righe }) });
+  righe.push(r.base.supportata ? { classe: "ok", testo: riempi(T.esito_base_ok, { immagine: r.base.immagine }) }
+    : { classe: "male", testo: riempi(T.esito_base_vecchia, { immagine: r.base.immagine, minimo: sc.python_minimo }) });
+  const classe = righe.some((x) => x.classe === "male") ? "male" : righe.some((x) => x.classe === "avviso") ? "avviso" : "ok";
+  return { classe, righe, riepilogo: r };
 }
 
-// ------------------------------------------------------------------ logica (pura): il classificatore
-
+// il classificatore descritto a parole
 export function codiceDi(s) {
   return { ordine: s.ordine, confronto: s.confronto, normalizza: s.normalizza, pulisci: s.pulisci };
 }
 export function stessoCodice(a, b) {
   return a.ordine === b.ordine && a.confronto === b.confronto && a.normalizza === b.normalizza && a.pulisci === b.pulisci;
 }
+/** Le etichette nei due controlli, nell'ordine scelto. */
+export function ordineControlli(sc, codice) {
+  const K = sc.classi;
+  return codice.ordine === "not_prima" ? [K.not_interested, K.interested] : [K.interested, K.not_interested];
+}
 /**
- * Il classificatore configurato dallo studente, applicato alla risposta del modello finto. Restituisce l'etichetta e
- * il passo che ha deciso: "json" (risposta illeggibile), "primo", "secondo" (i due controlli), "altrimenti".
+ * Il classificatore configurato applicato a una risposta del modello: etichetta e indice del controllo che ha deciso
+ * (0 = JSON illeggibile, 1 e 2 = i due controlli, 3 = altrimenti).
  */
 export function classifica(sc, codice, risposta) {
   const K = sc.classi;
   let testo = risposta;
   if (codice.pulisci) testo = testo.split("```json").join("").split("```").join("").trim();
   let dati;
-  try { dati = JSON.parse(testo); } catch (e) { return { etichetta: K.unknown, passo: "json" }; }
-  if (!dati || typeof dati !== "object" || Array.isArray(dati)) return { etichetta: K.unknown, passo: "json" };
+  try { dati = JSON.parse(testo); } catch (e) { return { etichetta: K.unknown, porta: 0 }; }
+  if (!dati || typeof dati !== "object" || Array.isArray(dati)) return { etichetta: K.unknown, porta: 0 };
   const grezza = "classification" in dati ? String(dati.classification) : sc.classe_predefinita;
   const valore = codice.normalizza ? grezza.trim().toLowerCase() : grezza;
   const forma = (e) => (codice.normalizza ? e.toLowerCase() : e);
   const scatta = (e) => (codice.confronto === "contiene" ? valore.includes(forma(e)) : valore === forma(e));
-  const ordine = codice.ordine === "not_prima" ? [K.not_interested, K.interested] : [K.interested, K.not_interested];
-  for (const [i, e] of ordine.entries()) if (scatta(e)) return { etichetta: e, passo: i === 0 ? "primo" : "secondo" };
-  return { etichetta: K.follow_up, passo: "altrimenti" };
+  const ordine = ordineControlli(sc, codice);
+  for (const [i, e] of ordine.entries()) if (scatta(e)) return { etichetta: e, porta: i + 1 };
+  return { etichetta: K.follow_up, porta: 3 };
+}
+export function cestoDi(sc, etichetta) {
+  const k = Object.keys(sc.classi).find((x) => sc.classi[x] === etichetta);
+  if (!k) throw new Error(`etichetta senza cesto: ${etichetta}`);
+  return k;
+}
+/** Le quattro porte del filtro, nell'ordine in cui la risposta le incontra, con il cesto a cui portano. */
+export function porte(sc, codice) {
+  const E = sc.etichette, T = sc.testi;
+  const [a, b] = ordineControlli(sc, codice);
+  const controllo = (e) => riempi(T.controllo, { confronto: E[`confronto_${codice.confronto}`], etichetta: e });
+  const sotto = codice.normalizza ? E.normalizzata : E.grezza;
+  return [
+    { id: "json", testo: E.controllo_json, sotto: codice.pulisci ? E.pulizia_si : E.pulizia_no, cesto: "unknown" },
+    { id: "primo", testo: controllo(a), sotto, cesto: cestoDi(sc, a) },
+    { id: "secondo", testo: controllo(b), sotto, cesto: cestoDi(sc, b) },
+    { id: "altrimenti", testo: E.controllo_altrimenti, sotto: `→ ${sc.classi.follow_up}`, cesto: "follow_up" },
+  ];
 }
 /** Esegue gli 8 casi: esito per caso e per gruppo. */
 export function eseguiTest(sc, codice) {
   const casi = sc.casi.map((c) => {
     const r = classifica(sc, codice, c.risposta);
-    return { id: c.id, gruppo: c.gruppo, etichetta: c.etichetta, atteso: c.atteso, uscito: r.etichetta, passo: r.passo, verde: r.etichetta === c.atteso };
+    return { id: c.id, gruppo: c.gruppo, etichetta: c.etichetta, atteso: c.atteso, uscito: r.etichetta, porta: r.porta, verde: r.etichetta === c.atteso };
   });
   const gruppi = sc.gruppi.map((g) => {
     const dentro = casi.filter((c) => c.gruppo === g.id);
@@ -170,25 +163,28 @@ export function eseguiTest(sc, codice) {
   });
   return { casi, gruppi, verdi: casi.filter((c) => c.verde).length, totale: casi.length };
 }
-/** Perche' un caso e' rosso (dal suo esito), in una frase. */
-export function percheRosso(sc, caso) {
+/** Perche' un caso e' rosso: la causa breve (per il display della scena) e la frase completa (per la finestra ④). */
+export function percheBreve(sc, caso) {
   const T = sc.testi, K = sc.classi;
-  const v = { etichetta: caso.etichetta, uscito: caso.uscito, atteso: caso.atteso };
-  if (caso.uscito === K.unknown && caso.atteso !== K.unknown) return riempi(T.perche_json, v);
-  if (caso.uscito === K.interested && caso.atteso === K.not_interested) return riempi(T.perche_contiene, v);
-  if (caso.uscito === K.follow_up && caso.atteso !== K.follow_up) return riempi(T.perche_scrittura, v);
-  return riempi(T.perche_altro, v);
+  if (caso.uscito === K.unknown && caso.atteso !== K.unknown) return T.perche_json;
+  if (caso.uscito === K.interested && caso.atteso === K.not_interested) return T.perche_contiene;
+  if (caso.uscito === K.follow_up && caso.atteso !== K.follow_up) return T.perche_scrittura;
+  return riempi(T.perche_altro, { atteso: caso.atteso });
 }
-/** Casi verdi nel lancio precedente e rossi in quello attuale. */
+export function percheRosso(sc, caso) {
+  return riempi(sc.testi.dettaglio_rosso, { etichetta: caso.etichetta, uscito: caso.uscito, perche: percheBreve(sc, caso) });
+}
+/** «Lancio n: v verdi su t.» con il singolare per 1 verde. */
+export function testoLancio(sc, n, esiti) {
+  const T = sc.testi;
+  return esiti.verdi === 1 ? riempi(T.lancio_verdi_1, { n, totale: esiti.totale }) : riempi(T.lancio_verdi, { n, verdi: esiti.verdi, totale: esiti.totale });
+}
 export function regressioni(prima, adesso) {
   if (!prima) return [];
   const verdiPrima = new Set(prima.esiti.casi.filter((c) => c.verde).map((c) => c.id));
   return adesso.esiti.casi.filter((c) => !c.verde && verdiPrima.has(c.id));
 }
-/**
- * Il ciclo del test di regressione sulla storia dei lanci [{codice, esiti}]: rosso (un lancio ha visto il difetto),
- * correzione (dopo quel lancio il codice e' cambiato), verde (un lancio successivo, con codice cambiato, ha 8 verdi).
- */
+/** Il ciclo sulla storia dei lanci [{codice, esiti}]: rosso visto, correzione fatta, verde dopo la correzione. */
 export function ciclo(storia, codiceAttuale, idDifetto) {
   const iRosso = storia.findIndex((l) => l.esiti.casi.some((c) => c.id === idDifetto && !c.verde));
   if (iRosso < 0) return { rosso: false, correzione: false, verde: false };
@@ -198,409 +194,764 @@ export function ciclo(storia, codiceAttuale, idDifetto) {
   const verde = dopo.some((l) => !stessoCodice(l.codice, base) && l.esiti.verdi === l.esiti.totale);
   return { rosso: true, correzione, verde };
 }
-/** Chiave del cesto per un'etichetta. */
-export function cestoDi(sc, etichetta) {
-  return Object.keys(sc.classi).find((k) => sc.classi[k] === etichetta);
+
+// chiave e modello
+/**
+ * Tre giri dello stesso test: che cosa scrive il modello, che cosa arriva nel CRM, esito. Il test controlla che
+ * l'etichetta del modello arrivi intatta nel CRM. Modello vero senza chiave: errore a ogni giro.
+ */
+export function giriTest(sc, s) {
+  const caso = sc.casi.find((c) => c.id === sc.caso_dei_giri);
+  if (!caso) throw new Error(`caso dei giri sconosciuto: ${sc.caso_dei_giri}`);
+  const codice = codiceDi(s);
+  return sc.giri_modello_vero.map((vero) => {
+    if (s.modello === "vero" && s.chiave === "assente") return { scrive: null, crm: null, esito: "errore" };
+    const risposta = s.modello === "vero" ? JSON.stringify({ classification: vero }) : caso.risposta;
+    const scrive = s.modello === "vero" ? vero : caso.atteso;
+    const crm = classifica(sc, codice, risposta).etichetta;
+    return { scrive, crm, esito: crm === scrive ? "verde" : "rosso" };
+  });
+}
+export function giudizioGiri(giri) {
+  if (giri.every((g) => g.esito === "errore")) return "errore";
+  if (new Set(giri.map((g) => g.esito)).size > 1) return "variabili";
+  return giri[0].esito === "verde" ? "stabili_verdi" : "stabili_rossi";
+}
+
+// ------------------------------------------------------------------ geometria (pura)
+
+/** Due composizioni (carta §4): «alto» 600x460 per le zone alte, «compatto» 600x340 per 1280x800. */
+export const FORMATI = {
+  alto: {
+    vb: { w: 600, h: 460 },
+    dip: { y_titolo: 30, y0: 52, passo: 34, h: 28, foglio: { x: 8, w: 284 }, immagine: { x: 312, w: 280 }, y_piede: 432 },
+    amb: { posti: { y: 8, h: 112 }, binario_y: 132, giri: { y: 148, h: 304 }, w: 186, passo: 197, x0: 8, righe: { titolo: 22, dice: 48, bolla: 58, crm: 128, etichetta: 138, luce: 214 } },
+    fil: { display: { y: 8, h: 36 }, porte: { x: 8, w: 292, y0: 60, passo: 98, h: 84 }, scivolo_x: 326, cesti: { x: 384, w: 208 }, riga2: 46, palle_dy: 60 },
+  },
+  compatto: {
+    vb: { w: 600, h: 340 },
+    dip: { y_titolo: 24, y0: 40, passo: 26, h: 22, foglio: { x: 8, w: 284 }, immagine: { x: 312, w: 280 }, y_piede: 324 },
+    amb: { posti: { y: 6, h: 82 }, binario_y: 98, giri: { y: 108, h: 226 }, w: 186, passo: 197, x0: 8, righe: { titolo: 20, dice: 40, bolla: 48, crm: 96, etichetta: 104, luce: 162 } },
+    fil: { display: { y: 6, h: 32 }, porte: { x: 8, w: 292, y0: 48, passo: 72, h: 60 }, scivolo_x: 326, cesti: { x: 384, w: 208 }, riga2: 42, palle_dy: 44 },
+  },
+};
+export const VIEWBOX = FORMATI.alto.vb;
+function formato(nome) {
+  const f = FORMATI[nome];
+  if (!f) throw new Error(`formato della scena sconosciuto: ${nome}`);
+  return f;
+}
+/** Formato che rende il testo piu' grande nella zona disponibile (px). */
+const MIN_SCALA = 13 / 14; // 14 unita' di viewBox = 13 px reali
+export function sceltaFormato(larghezza, altezza) {
+  const scala = (n) => Math.min(larghezza / FORMATI[n].vb.w, altezza / FORMATI[n].vb.h);
+  const sa = scala("alto"), sk = scala("compatto");
+  // «alto» usa meglio l'altezza: lo si tiene se il testo resta >= 13 px reali (14 unita') e perde al massimo il 4%
+  if (sa >= MIN_SCALA && sa * 1.04 >= sk) return "alto";
+  return sk > sa ? "compatto" : "alto";
+}
+/** Riquadro della porta i e del cesto di indice j (stessa riga). */
+export function riquadroPorta(i, nome) {
+  const p = formato(nome).fil.porte;
+  return { x: p.x, y: p.y0 + i * p.passo, w: p.w, h: p.h };
+}
+export function riquadroCesto(j, nome) {
+  const f = formato(nome).fil;
+  return { x: f.cesti.x, y: f.porte.y0 + j * f.porte.passo, w: f.cesti.w, h: f.porte.h };
+}
+/** Posto della palla k (0..7) dentro il cesto j. */
+export function postoPalla(j, k, nome) {
+  const c = riquadroCesto(j, nome);
+  return { x: c.x + 18 + k * 22, y: c.y + formato(nome).fil.palle_dy };
+}
+/**
+ * Percorso della palla di un caso: dallo scivolo fino alla porta che decide (si ferma davanti a ognuna), poi sul cavo
+ * fino al cesto. Restituisce le fermate davanti alle porte e i segmenti per kit.tracciato.
+ */
+export function percorsoPalla(sc, codice, caso, nome, posto = 0) {
+  const f = formato(nome).fil;
+  const r = classifica(sc, codice, caso.risposta);
+  const x = f.scivolo_x;
+  const partenza = { x, y: f.display.y + f.display.h + 6 };
+  const fermate = [];
+  for (let i = 0; i <= r.porta; i++) { const p = riquadroPorta(i, nome); fermate.push({ x, y: p.y + p.h / 2 }); }
+  const j = sc.ordine_cesti.indexOf(cestoDi(sc, r.etichetta));
+  const c = riquadroCesto(j, nome);
+  const ingresso = { x: c.x, y: c.y + c.h / 2 };
+  const ultimo = fermate.at(-1);
+  const arrivo = postoPalla(j, posto, nome);
+  return {
+    etichetta: r.etichetta, porta: r.porta, cesto: j, partenza, fermate, arrivo,
+    discesa: [{ linea: [partenza, ultimo] }],
+    cavo: [{ cubica: [ultimo, { x: ultimo.x + 34, y: ultimo.y }, { x: ingresso.x - 34, y: ingresso.y }, ingresso] }, { linea: [ingresso, arrivo] }],
+  };
+}
+/** Riquadro del posto della chiave i e della colonna del giro i. */
+export function riquadroPosto(i, nome) {
+  const a = formato(nome).amb;
+  return { x: a.x0 + i * a.passo, y: a.posti.y, w: a.w, h: a.posti.h };
+}
+export function riquadroGiro(i, nome) {
+  const a = formato(nome).amb;
+  return { x: a.x0 + i * a.passo, y: a.giri.y, w: a.w, h: a.giri.h };
+}
+/** Riga i del foglio requirements.txt e dell'immagine. */
+export function rigaDip(i, nome) {
+  const d = formato(nome).dip;
+  const y = d.y0 + i * d.passo;
+  return { y, h: d.h, foglio: { x: d.foglio.x, w: d.foglio.w }, immagine: { x: d.immagine.x, w: d.immagine.w }, base: y + d.h / 2 + 5 };
+}
+
+/**
+ * Etichette fisse della scena (per il disegno e per le prove dei bordi), secondo vista e stato: testo, x, y, px,
+ * ancora, mono/grassetto e riquadro che le contiene.
+ */
+export function geometriaEtichette(sc, kit, vista, nome, s = STATO_BASE) {
+  const f = formato(nome);
+  const E = sc.etichette, T = sc.testi;
+  const out = [];
+  if (vista === "dipendenze") {
+    const d = f.dip;
+    out.push({ id: "titolo_foglio", x: d.foglio.x + 4, y: d.y_titolo, anchor: "start", testo: E.file_requisiti, px: PX.titolo, grassetto: true, mono: true });
+    out.push({ id: "conta_righe", x: d.foglio.x + d.foglio.w, y: d.y_titolo, anchor: "end", testo: conNumero(T, "righe_n", { n: 10 }), px: PX.testo, grassetto: true });
+    out.push({ id: "titolo_immagine", x: d.immagine.x + 4, y: d.y_titolo, anchor: "start", testo: s.quando === "oggi" ? E.immagine_oggi : E.immagine_poi, px: PX.titolo, grassetto: true });
+    righeRequisiti(sc, s).forEach((r, i) => {
+      const g = rigaDip(i, nome);
+      const riq = { x0: g.foglio.x, x1: g.foglio.x + g.foglio.w, y0: g.y, y1: g.y + g.h };
+      out.push({ id: `riga_${i}`, x: g.foglio.x + 10, y: g.base, anchor: "start", testo: r.fissata ? riempi(T.riga_fissata, { nome: r.nome, versione: r.oggi }) : riempi(T.riga_libera, { nome: r.nome }), px: PX.mono, mono: true, riquadro: riq });
+      out.push({ id: `inst_${i}`, x: g.immagine.x + 10, y: g.base, anchor: "start", testo: `${r.nome} ${r.versione}`, px: PX.mono, mono: true, riquadro: { x0: g.immagine.x, x1: g.immagine.x + g.immagine.w - 22, y0: g.y, y1: g.y + g.h } });
+    });
+    const base = sc.basi.find((b) => b.id === s.base);
+    out.push({ id: "base", x: d.immagine.x + 4, y: d.y_piede, anchor: "start", testo: base.immagine, px: PX.mono, mono: true, grassetto: true });
+    out.push({ id: "base_nota", x: d.immagine.x + d.immagine.w, y: d.y_piede, anchor: "end", testo: base.supportata ? E.base_ok_breve : E.base_vecchia_breve, px: PX.testo, grassetto: true });
+    out.push({ id: "illustrative", x: d.foglio.x + 4, y: d.y_piede, anchor: "start", testo: E.illustrative, px: PX.testo });
+  } else if (vista === "ambiente") {
+    const a = f.amb;
+    CHIAVI.forEach((k, i) => {
+      const r = riquadroPosto(i, nome);
+      const riq = { x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h };
+      out.push({ id: `posto_${k}`, x: r.x + 10, y: r.y + 22, anchor: "start", testo: E[`posto_${k}`], px: PX.titolo, grassetto: true, riquadro: riq });
+      out.push({ id: `sotto_${k}`, x: r.x + 10, y: r.y + 42, anchor: "start", testo: E[`sotto_${k}`], px: PX.testo, riquadro: riq });
+    });
+    [0, 1, 2].forEach((i) => {
+      const r = riquadroGiro(i, nome);
+      const riq = { x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h };
+      out.push({ id: `giro_${i}`, x: r.x + 10, y: r.y + a.righe.titolo, anchor: "start", testo: riempi(T.giro, { n: i + 1 }), px: PX.titolo, grassetto: true, riquadro: riq });
+      out.push({ id: `dice_${i}`, x: r.x + 10, y: r.y + a.righe.dice, anchor: "start", testo: E.modello_dice, px: PX.testo, riquadro: riq });
+      out.push({ id: `crm_${i}`, x: r.x + 10, y: r.y + a.righe.crm, anchor: "start", testo: E.nel_crm, px: PX.testo, riquadro: riq });
+    });
+  } else if (vista === "filtro") {
+    const fl = f.fil;
+    porte(sc, codiceDi(s)).forEach((p, i) => {
+      const r = riquadroPorta(i, nome);
+      const riq = { x0: r.x, x1: r.x + r.w - 40, y0: r.y, y1: r.y + r.h };
+      out.push({ id: `porta_${i}`, x: r.x + 12, y: r.y + 22, anchor: "start", testo: p.testo, px: PX.titolo, grassetto: true, riquadro: riq });
+      out.push({ id: `porta_sotto_${i}`, x: r.x + 12, y: r.y + fl.riga2, anchor: "start", testo: p.sotto, px: PX.testo, riquadro: riq });
+    });
+    sc.ordine_cesti.forEach((k, j) => {
+      const r = riquadroCesto(j, nome);
+      const riq = { x0: r.x, x1: r.x + r.w - 30, y0: r.y, y1: r.y + r.h };
+      out.push({ id: `cesto_${k}`, x: r.x + 10, y: r.y + 22, anchor: "start", testo: sc.classi[k], px: PX.titolo, grassetto: true, riquadro: riq });
+    });
+  } else throw new Error(`vista sconosciuta: ${vista}`);
+  return out;
+}
+/** Testi dinamici e loro spazi (prove): display del filtro, note, esiti brevi. */
+export function limiti(nome) {
+  const f = formato(nome);
+  return {
+    display_sinistra: { x0: 18, x1: 150 },
+    display_etichetta: { x0: 158, x1: 370 },
+    display_atteso: { x0: 376, x1: 590 },
+    display_perche: { x0: 158, x1: 590 },
+    display_largo: { x0: 18, x1: 590 },
+    nota_piede: { max: f.dip.foglio.w - 8 },
+    base_piede: { max: f.dip.immagine.w - 12 },
+    breve_posto: { max: f.amb.w - 20 },
+    bolla: { max: f.amb.w - 28 },
+    luce: { max: f.amb.w - 50 },
+    badge: { max: 30 },
+  };
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
 }
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
   const E = sc.etichette;
   const T = sc.testi;
-  if (!contesto || !contesto.lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const GRUPPI = sc.gruppi_comandi;
 
-  const s = { vista: sc.viste[0], fissate: false, pulite: false, quando: QUANDO[0], base: sc.basi[0].id, chiave: "ambiente", modello: "vero",
-    ...sc.codice_repo, lanciato: false };
-  // stato della sequenza animata
-  let mostrati = Infinity;     // righe/giri/casi gia' comparsi
-  let storia = [];             // lanci del test dall'ultimo applica: [{codice, esiti}]
-  let generazione = 0;
-  let timer = [];
-  const ferma = () => { generazione += 1; timer.forEach(clearTimeout); timer = []; };
+  const s = { ...STATO_BASE, comandi: [] };
+  let storia = [];
+  let ultimo = null; // ultimo lancio dei test
+  let nomeFormato = "alto";
+  let V = null;
+  let occupato = false;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const gruppo = (etichetta, valori, chiave, testo) => el("div", { class: "segmentato", role: "group", "aria-label": etichetta, "data-chiave": chiave },
-    ...valori.map((v) => el("button", { "data-v": v, onclick: () => cambia({ [chiave]: v }) }, testo(v))));
-  const interruttore = (testo, chiave) => {
-    const inp = el("input", { type: "checkbox", "aria-label": testo, onchange: (e) => cambia({ [chiave]: e.target.checked }) });
-    return { nodo: el("label", { class: "interruttore" }, el("span", {}, testo), inp), inp, chiave };
+  // ------------------------------------------------ comandi (finestra ③ Prova)
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = {};
+  const segmentato = (chiave, valori, testo) => {
+    const g = h("div", { class: "segmentato", role: "group", "aria-label": E[chiave] },
+      ...valori.map((v) => h("button", { "data-v": v, onclick: () => cambia({ [chiave]: v }) }, testo(v))));
+    return h("div", { class: "fb-gruppo" }, h("h4", {}, E[chiave]), g);
   };
-  const segVista = gruppo(E.vista, sc.viste, "vista", (v) => E[`vista_${v}`]);
-  const segQuando = gruppo(E.quando, QUANDO, "quando", (v) => E[`quando_${v}`]);
-  const segBase = gruppo(E.base, sc.basi.map((b) => b.id), "base", (v) => sc.basi.find((b) => b.id === v).immagine);
-  const segChiave = gruppo(E.chiave, CHIAVI, "chiave", (v) => E[`chiave_${v}`]);
-  const segModello = gruppo(E.modello, MODELLI, "modello", (v) => E[`modello_${v}`]);
-  const segOrdine = gruppo(E.ordine, ORDINI, "ordine", (v) => E[`ordine_${v}`]);
-  segOrdine.classList.add("verticale");
-  const segConfronto = gruppo(E.confronto, CONFRONTI, "confronto", (v) => E[`confronto_${v}`]);
-  const inFissate = interruttore(E.fissate, "fissate");
-  const inPulite = interruttore(E.pulite, "pulite");
-  const inNormalizza = interruttore(E.normalizza, "normalizza");
-  const inPulisci = interruttore(E.pulisci, "pulisci");
-  const btnLancia = el("button", { class: "btn btn-primario", onclick: lancia }, E.lancia);
-  const btnRiparti = el("button", { class: "btn btn-fantasma", onclick: riparti }, E.riparti);
-  const zone = {
-    dipendenze: el("div", {}, inFissate.nodo, inPulite.nodo, el("h4", {}, E.quando), segQuando, el("h4", {}, E.base), segBase),
-    ambiente: el("div", {}, el("h4", {}, E.chiave), segChiave, el("h4", {}, E.modello), segModello),
-    filtro: el("div", {}, el("h4", {}, E.ordine), segOrdine, el("h4", {}, E.confronto), segConfronto, inNormalizza.nodo, inPulisci.nodo,
-      el("div", { class: "fila-btn-fb" }, btnLancia, btnRiparti)),
+  const interruttore = (chiave) => {
+    const inp = h("input", { type: "checkbox", "aria-label": E[chiave], onchange: (e) => cambia({ [chiave]: e.target.checked }) });
+    const n = h("label", { class: "interruttore" }, h("span", {}, E[chiave]), inp);
+    n.inp = inp;
+    return n;
   };
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, ...Object.values(zone));
+  gruppi.quando = segmentato("quando", QUANDO, (v) => E[`quando_${v}`]);
+  gruppi.fissate = interruttore("fissate");
+  gruppi.pulite = interruttore("pulite");
+  gruppi.base = segmentato("base", sc.basi.map((b) => b.id), (v) => sc.basi.find((b) => b.id === v).immagine);
+  gruppi.chiave = segmentato("chiave", CHIAVI, (v) => E[`chiave_${v}`]);
+  gruppi.modello = segmentato("modello", MODELLI, (v) => E[`modello_${v}`]);
+  gruppi.ordine = segmentato("ordine", ORDINI, (v) => E[`ordine_${v}`]);
+  gruppi.confronto = segmentato("confronto", CONFRONTI, (v) => E[`confronto_${v}`]);
+  gruppi.normalizza = interruttore("normalizza");
+  gruppi.pulisci = interruttore("pulisci");
+  gruppi.riparti = h("button", { class: "btn fb-azione", onclick: () => riparti() }, E.riparti);
+  gruppi.lancia = h("button", { class: "btn btn-primario fb-azione", onclick: () => lancia() }, E.lancia);
+  for (const g of GRUPPI) if (!gruppi[g]) throw new Error(`gruppo di comandi sconosciuto nello scenario: ${g}`);
+  const nessuno = h("p", { class: "fb-vuoto" }, E.comandi_nessuno);
+  comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": E.descrizione_scena });
-  const titolo = testoSvg({ x: W / 2, y: 24, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: C.tenue, "letter-spacing": ".06em" }, "");
-  const gScena = svgEl("g");
-  svg.append(titolo, gScena);
-  const esiti = el("section", { class: "esiti-filtro", "aria-live": "polite", "aria-label": E.esiti });
-  scena.append(svg, esiti);
-  const destra = el("aside", { class: "pannello destra" });
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}${ridotto ? " ridotto" : ""}` }, comandi, scena, destra));
+  // ------------------------------------------------ scena (finestra ② Guarda) e risultati (finestra ④)
+  const scena = h("div", { class: "scena" });
+  const striscia = h("div", { class: "fb-striscia", "aria-live": "polite" },
+    ...["ciclo_rosso", "ciclo_correzione", "ciclo_verde"].map((k) => h("span", { "data-k": k }, T[k])));
+  scena.append(striscia);
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
-  const ultimoLancio = () => storia.at(-1) || null;
-  const lancioValido = () => s.lanciato && ultimoLancio() && stessoCodice(ultimoLancio().codice, codiceDi(s));
+  const etichetta = (e, attr = {}) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, class: e.mono ? "ka-mono" : null, fill: C("inchiostro"), ...attr }, e.testo);
 
-  // ---------------- vista dipendenze
-  function disegnaDipendenze(g) {
-    const righe = righeRequisiti(sc, s);
-    const intest = [[DIP.xRiga, E.col_riga], [DIP.xUso, E.col_uso], [DIP.xOggi, E.col_oggi], [DIP.xPoi, E.col_poi]];
-    for (const [x, t] of intest) g.append(testoSvg({ x, y: 54, "font-size": 9.5, "font-weight": 800, fill: C.tenue, "letter-spacing": ".05em" }, t.toUpperCase()));
-    righe.forEach((r, i) => {
-      if (i >= mostrati) return;
-      const y = DIP.y0 + i * DIP.passo;
-      const op = r.tolta ? 0.4 : 1;
-      const gr = svgEl("g", { opacity: op });
-      gr.append(svgEl("rect", { x: 12, y: y - 15, width: W - 24, height: DIP.passo - 4, rx: 7, fill: i % 2 ? "#f8fafc" : "#fff" }));
-      gr.append(testoSvg({ x: DIP.xRiga, y, "font-size": 10.5, "font-family": MONO, fill: C.scuro, "text-decoration": r.tolta ? "line-through" : "none" },
-        riempi(r.fissata ? T.riga_fissata : T.riga_libera, { nome: r.nome })));
-      const inutile = r.uso === "inutile";
-      gr.append(svgEl("rect", { x: DIP.xUso, y: y - 12, width: 156, height: 17, rx: 8, fill: inutile ? C.avvisoChiaro : "#eef2ff" }),
-        testoSvg({ x: DIP.xUso + 8, y: y + 0.5, "font-size": 9.5, "font-weight": 700, fill: inutile ? "#92400e" : "#3730a3" }, sc.usi[r.uso]));
-      const cella = (x, testo, fondo, colore) => {
-        gr.append(svgEl("rect", { x, y: y - 12, width: DIP.wCella, height: 17, rx: 8, fill: fondo }),
-          testoSvg({ x: x + 8, y: y + 0.5, "font-size": 9.5, "font-weight": 700, fill: colore }, testo));
-      };
-      if (r.tolta) { cella(DIP.xOggi, T.cella_tolta, "#f1f5f9", C.tenue); cella(DIP.xPoi, T.cella_tolta, "#f1f5f9", C.tenue); }
-      else {
-        cella(DIP.xOggi, r.fissata ? T.cella_fissata_oggi : T.cella_libera_oggi, r.fissata ? C.okChiaro : "#f1f5f9", r.fissata ? "#166534" : C.scuro);
-        if (s.quando === "oggi") cella(DIP.xPoi, T.cella_non_costruita, "#f8fafc", "#94a3b8");
-        else cella(DIP.xPoi, r.fissata ? T.cella_fissata_poi : T.cella_libera_poi, r.fissata ? C.okChiaro : C.avvisoChiaro, r.fissata ? "#166534" : "#92400e");
-      }
-      g.append(gr);
-    });
-    const R = riepilogoDipendenze(sc, s);
-    const yb = DIP.y0 + sc.requisiti.length * DIP.passo + 2;
-    const base = R.base;
-    g.append(svgEl("rect", { x: 12, y: yb, width: W - 24, height: 40, rx: 9, fill: base.supportata ? C.okChiaro : C.avvisoChiaro, stroke: base.supportata ? C.ok : C.avviso }),
-      testoSvg({ x: 24, y: yb + 24, "font-size": 10.5, "font-family": MONO, "font-weight": 700, fill: C.scuro }, `FROM ${base.immagine}`));
-    aCapo(riempi(base.supportata ? T.esito_base_ok : T.esito_base_vecchia, { immagine: base.immagine, minimo: sc.python_minimo }), BASE_CARATTERI).slice(0, 2)
-      .forEach((r, k) => g.append(testoSvg({ x: 240, y: yb + 17 + k * 13, "font-size": 9.5, fill: base.supportata ? "#166534" : "#92400e" }, r)));
-    const ygar = yb + 60;
-    g.append(testoSvg({ x: 20, y: ygar, "font-size": 11, "font-weight": 800, fill: R.garantite === R.righe ? C.ok : C.male },
-      riempi(T.garantite, { n: R.garantite, totale: R.righe })));
-    aCapo(T.nota_versione, 110).slice(0, 1).forEach((r) => g.append(testoSvg({ x: 20, y: ygar + 16, "font-size": 9, "font-style": "italic", fill: C.tenue }, r)));
-  }
-
-  // ---------------- vista chiave e test
-  function disegnaAmbiente(g) {
-    const [xr, xa, xt] = AMB.xs;
-    const scatola = (x, titoloBox, colore) => {
-      g.append(svgEl("rect", { x, y: AMB.y, width: AMB.w, height: AMB.h, rx: 12, fill: "#fff", stroke: colore, "stroke-width": 1.8 }),
-        testoSvg({ x: x + 12, y: AMB.y + 20, "font-size": 11, "font-weight": 800, fill: C.scuro }, titoloBox));
-    };
-    scatola(xr, E.box_repo, s.chiave === "repo" ? C.male : C.bordo);
-    scatola(xa, E.box_ambiente, s.chiave === "ambiente" ? C.ok : C.bordo);
-    scatola(xt, E.box_test, C.bordo);
-    for (const x of [xr + AMB.w + 4, xa + AMB.w + 4]) g.append(svgEl("path", { d: `M${x} ${AMB.y + AMB.h / 2} l26 0 m-6 -6 l6 6 l-6 6`, fill: "none", stroke: "#7c86a2", "stroke-width": 2 }));
-    g.append(testoSvg({ x: xr + 12, y: AMB.y + 44, "font-size": 9.5, "font-family": MONO, fill: C.scuro }, E.riga_esempio));
-    const pillola = (x, y, testo, fondo, colore) => {
-      const w = Math.min(AMB.w - 24, testo.length * 6 + 16);
-      g.append(svgEl("rect", { x, y, width: w, height: 20, rx: 10, fill: fondo }), testoSvg({ x: x + 8, y: y + 14, "font-size": 9.5, "font-weight": 800, "font-family": MONO, fill: colore }, testo));
-    };
-    if (s.chiave === "repo") {
-      aCapo(E.riga_env_repo, 30).forEach((r, k) => g.append(testoSvg({ x: xr + 12, y: AMB.y + 64 + k * 13, "font-size": 9.5, "font-family": MONO, "font-weight": 700, fill: C.male }, r)));
-      g.append(testoSvg({ x: xr + 12, y: AMB.y + 104, "font-size": 9.5, "font-weight": 700, fill: C.male }, `⚠ ${E.nella_cronologia}`));
-    }
-    if (s.chiave === "ambiente") {
-      pillola(xa + 12, AMB.y + 36, "GROQ_API_KEY", C.okChiaro, "#166534");
-      aCapo(E.segreto, 30).forEach((r, k) => g.append(testoSvg({ x: xa + 12, y: AMB.y + 76 + k * 13, "font-size": 9.5, fill: C.tenue }, r)));
-    } else {
-      g.append(svgEl("rect", { x: xa + 12, y: AMB.y + 36, width: 130, height: 20, rx: 10, fill: "none", stroke: "#94a3b8", "stroke-dasharray": "4 3" }),
-        testoSvg({ x: xa + 22, y: AMB.y + 50, "font-size": 9.5, fill: "#94a3b8" }, E.nessuna_chiave));
-    }
-    aCapo(E.test_caso, 30).forEach((r, k) => g.append(testoSvg({ x: xt + 12, y: AMB.y + 44 + k * 13, "font-size": 9.5, fill: C.scuro }, r)));
-    // modello
-    const vero = s.modello === "vero";
-    const ym = AMB.y + AMB.h + 18;
-    const testoModello = vero ? riempi(E.modello_vero_box, { m: sc.modello_vero, t: sc.temperatura }) : E.modello_finto_box;
-    g.append(svgEl("rect", { x: xa, y: ym, width: xt + AMB.w - xa, height: 34, rx: 10, fill: vero ? C.avvisoChiaro : C.okChiaro, stroke: vero ? C.avviso : C.ok }),
-      testoSvg({ x: xa + 14, y: ym + 21.5, "font-size": 10.5, "font-weight": 700, fill: vero ? "#92400e" : "#166534" }, aCapo(testoModello, 70)[0]));
-    g.append(svgEl("path", { d: `M${xt + AMB.w / 2} ${AMB.y + AMB.h} l0 18`, stroke: "#7c86a2", "stroke-width": 2 }));
-    // tre giri
-    const giri = giriTest(sc, s);
-    const yg = ym + 56;
-    giri.forEach((esito, i) => {
-      const x = AMB.xs[i];
-      const visibile = i < mostrati;
-      const colore = !visibile ? C.bordo : esito === "verde" ? C.ok : esito === "rosso" ? C.male : C.tenue;
-      const fondo = !visibile ? "#f8fafc" : esito === "verde" ? C.okChiaro : esito === "rosso" ? C.maleChiaro : "#e2e8f0";
-      g.append(svgEl("rect", { x, y: yg, width: AMB.w, height: 46, rx: 12, fill: fondo, stroke: colore, "stroke-width": 1.8 }),
-        testoSvg({ x: x + 14, y: yg + 19, "font-size": 10.5, "font-weight": 800, fill: C.scuro }, riempi(T.giro, { n: i + 1 })),
-        testoSvg({ x: x + 14, y: yg + 36, "font-size": 11, "font-weight": 800, fill: colore }, visibile ? T.giro_esito[esito] : "…"));
-    });
-    if (mostrati >= giri.length) {
-      const giudizio = giudizioGiri(giri);
-      aCapo(T[`giri_${giudizio}`], 110).slice(0, 2).forEach((r, k) => g.append(testoSvg({ x: 20, y: yg + 72 + k * 15, "font-size": 10.5, "font-weight": 700,
-        fill: giudizio === "stabili_verdi" ? C.ok : giudizio === "stabili_rossi" ? C.male : C.avviso }, r)));
-    }
-  }
-
-  // ---------------- vista filtro
-  function disegnaFiltro(g) {
-    const codice = codiceDi(s);
-    const lancio = lancioValido() ? ultimoLancio() : null;
-    const n = lancio ? Math.min(mostrati, sc.casi.length) : 0;
-    const corrente = lancio && n >= 1 && mostrati !== Infinity ? lancio.esiti.casi[n - 1] : null;
-    // risposte (chip)
-    sc.casi.forEach((c, i) => {
-      const x = CHIP.x0 + i * CHIP.passo;
-      const fatto = lancio && i < n;
-      const caso = lancio ? lancio.esiti.casi[i] : null;
-      const attivo = corrente && corrente.id === c.id;
-      g.append(svgEl("rect", { x, y: CHIP.y, width: CHIP.w, height: CHIP.h, rx: 10, fill: attivo ? "#eef2ff" : "#fff",
-        stroke: attivo ? C.viola : fatto ? (caso.verde ? C.ok : C.male) : C.bordo, "stroke-width": attivo ? 2.4 : 1.5 }));
-      g.append(testoSvg({ x: x + 8, y: CHIP.y + 15, "font-size": 10, "font-weight": 800, fill: C.viola }, String(i + 1)));
-      aCapo(c.etichetta, CHIP.caratteri).slice(0, 2).forEach((r, k) => g.append(testoSvg({ x: x + 8, y: CHIP.y + 29 + k * 12, "font-size": 9, fill: C.scuro }, r)));
-    });
-    g.append(svgEl("path", { d: `M${W / 2} ${CHIP.y + CHIP.h + 4} l0 14 m-6 -6 l6 6 l6 -6`, fill: "none", stroke: "#7c86a2", "stroke-width": 2 }));
-    // passi del filtro
-    const K = sc.classi;
-    const [primo, secondo] = codice.ordine === "not_prima" ? [K.not_interested, K.interested] : [K.interested, K.not_interested];
-    const conf = T[`confronto_${codice.confronto}`];
-    const forma = (e) => (codice.normalizza ? e.toLowerCase() : e);
-    const passi = [
-      { id: "pulisci", testo: T.box_pulisci, spento: !codice.pulisci },
-      { id: "json", testo: T.box_json },
-      { id: "normalizza", testo: T.box_normalizza, spento: !codice.normalizza },
-      { id: "primo", testo: riempi(T.box_controllo, { n: 1, confronto: conf, etichetta: forma(primo) }), colpa: codice.ordine === "interested_prima" && codice.confronto === "contiene" },
-      { id: "secondo", testo: riempi(T.box_controllo, { n: 2, confronto: conf, etichetta: forma(secondo) }) },
-      { id: "altrimenti", testo: T.box_altrimenti },
-    ];
-    passi.forEach((p, i) => {
-      const x = BOX.x0 + i * BOX.passo;
-      const decide = corrente && corrente.passo === p.id;
-      g.append(svgEl("rect", { x, y: BOX.y, width: BOX.w, height: BOX.h, rx: 10, fill: p.spento ? "#f8fafc" : decide ? "#eef2ff" : "#fff",
-        stroke: decide ? C.viola : p.colpa ? C.male : p.spento ? "#94a3b8" : C.bordo, "stroke-width": decide ? 2.4 : p.colpa ? 2 : 1.5, "stroke-dasharray": p.spento ? "4 3" : "none" }));
-      const righe = aCapo(p.testo, BOX.caratteri).slice(0, p.spento ? 3 : 4);
-      righe.forEach((r, k) => g.append(testoSvg({ x: x + 8, y: BOX.y + 16 + k * 12, "font-size": 9.5, "font-weight": 700, fill: p.spento ? "#94a3b8" : C.scuro }, r)));
-      if (p.spento) g.append(testoSvg({ x: x + 8, y: BOX.y + BOX.h - 8, "font-size": 9, "font-style": "italic", fill: "#94a3b8" }, T.box_spento));
-      if (i < passi.length - 1) g.append(svgEl("path", { d: `M${x + BOX.w + 1} ${BOX.y + BOX.h / 2} l6 0`, stroke: "#7c86a2", "stroke-width": 2 }));
-    });
-    // cesti
-    const chiavi = Object.keys(K);
-    chiavi.forEach((k, i) => {
-      const x = CESTO.x0 + i * CESTO.passo;
-      const dentro = lancio ? lancio.esiti.casi.slice(0, n).map((c, j) => ({ ...c, j })).filter((c) => cestoDi(sc, c.uscito) === k) : [];
-      g.append(svgEl("path", { d: `M${x} ${CESTO.y} l12 ${CESTO.h} l${CESTO.w - 24} 0 l12 ${-CESTO.h}`, fill: "#fff", stroke: COLORE_CESTO[k], "stroke-width": 2 }));
-      g.append(testoSvg({ x: x + CESTO.w / 2, y: CESTO.y + 18, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: COLORE_CESTO[k] }, K[k]));
-      g.append(testoSvg({ x: x + CESTO.w / 2, y: CESTO.y + 34, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: C.scuro }, String(dentro.length)));
-      dentro.forEach((c, m) => {
-        const cx = x + 30 + (m % 5) * 26, cy = CESTO.y + 52 + Math.floor(m / 5) * 20;
-        const pallino = svgEl("circle", { cx, cy, r: 9, fill: c.verde ? C.ok : C.male });
-        g.append(pallino, testoSvg({ x: cx, y: cy + 3.5, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#fff" }, String(c.j + 1)));
-        if (!ridotto && c.j === n - 1 && n <= sc.casi.length && pallino.animate) pallino.animate([{ transform: "translateY(-40px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: sc.ms.caso * 0.8, easing: "ease-in" });
+  // ------------------------------------------------ costruzione delle tre viste
+  function costruisci() {
+    const f = FORMATI[nomeFormato];
+    const S = R.scena({ viewBox: f.vb, etichetta: E.descrizione_scena });
+    const v = { f, S, cam: S.camera, geo: geometriaEtichette(sc, kit, s.vista, nomeFormato, s) };
+    const trova = (id) => v.geo.find((e) => e.id === id);
+    if (s.vista === "dipendenze") {
+      const d = f.dip;
+      const r0 = rigaDip(0, nomeFormato), r9 = rigaDip(9, nomeFormato);
+      v.cam.append(s_("rect", { x: d.foglio.x, y: r0.y - 6, width: d.foglio.w, height: r9.y + r9.h - r0.y + 12, rx: 12, fill: C("carta"), stroke: C("dato"), "stroke-width": 2 }));
+      v.immagineBox = s_("rect", { x: d.immagine.x, y: r0.y - 6, width: d.immagine.w, height: r9.y + r9.h - r0.y + 12, rx: 12, fill: C("agente", "chiaro"), stroke: C("agente"), "stroke-width": 2.5 });
+      v.cam.append(v.immagineBox);
+      v.cam.append(etichetta(trova("titolo_foglio"), { fill: C("dato", "testo") }));
+      v.contaRighe = etichetta(trova("conta_righe"), { fill: C("tenue") });
+      v.titoloImmagine = etichetta(trova("titolo_immagine"), { fill: C("agente", "testo") });
+      v.cam.append(v.contaRighe, v.titoloImmagine);
+      v.righe = righeRequisiti(sc, s).map((r, i) => {
+        const g = rigaDip(i, nomeFormato);
+        const fondo = s_("rect", { x: g.foglio.x + 4, y: g.y, width: g.foglio.w - 8, height: g.h, rx: 6, fill: C("carta") });
+        const testo = etichetta(trova(`riga_${i}`));
+        const barra = s_("line", { x1: g.foglio.x + 8, x2: g.foglio.x + g.foglio.w - 8, y1: g.y + g.h / 2, y2: g.y + g.h / 2, stroke: C("errore", "testo"), "stroke-width": 2, opacity: 0 });
+        const inst = s_("g", { opacity: 0 });
+        const instFondo = s_("rect", { x: g.immagine.x + 4, y: g.y, width: g.immagine.w - 8, height: g.h, rx: 6, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 });
+        const instTesto = etichetta(trova(`inst_${i}`));
+        const punto = s_("circle", { cx: g.immagine.x + g.immagine.w - 16, cy: g.y + g.h / 2, r: 6, fill: C("ok") });
+        inst.append(instFondo, instTesto, punto);
+        const pacco = s_("g", { opacity: 0 });
+        pacco.append(s_("rect", { x: -16, y: -9, width: 32, height: 18, rx: 4, fill: C("azione"), stroke: C("carta"), "stroke-width": 2 }), s_("path", { d: "M-16,-2 L16,-2", stroke: C("carta"), "stroke-width": 2 }));
+        R.posiziona(pacco, { x: g.foglio.x + g.foglio.w - 20, y: g.y + g.h / 2 });
+        v.cam.append(fondo, testo, barra, inst, pacco);
+        return { fondo, testo, barra, inst, instFondo, instTesto, punto, pacco, g };
       });
-    });
-    // tabella dei test
-    sc.casi.forEach((c, i) => {
-      const x = CELLA.x0 + (i % 4) * CELLA.passo, y = CELLA.y + Math.floor(i / 4) * (CELLA.h + CELLA.scarto);
-      const caso = lancio && i < n ? lancio.esiti.casi[i] : null;
-      const vecchio = !lancio && ultimoLancio() ? ultimoLancio().esiti.casi[i] : null;
-      const colore = caso ? (caso.verde ? C.ok : C.male) : "#94a3b8";
-      g.append(svgEl("rect", { x, y, width: CELLA.w, height: CELLA.h, rx: 10, fill: caso ? (caso.verde ? "#f0fdf4" : "#fff1f2") : "#f8fafc", stroke: colore, "stroke-width": 1.5 }));
-      g.append(testoSvg({ x: x + 10, y: y + 16, "font-size": 9.5, "font-weight": 800, fill: C.scuro }, `${i + 1} · ${aCapo(c.etichetta, CELLA.caratteri - 4)[0]}`));
-      g.append(testoSvg({ x: x + 10, y: y + 32, "font-size": 9, fill: C.tenue }, riempi(T.atteso, { x: c.atteso })));
-      const terza = caso ? riempi(T.uscito, { x: caso.uscito }) : vecchio ? T.da_rilanciare : T.non_lanciato;
-      g.append(testoSvg({ x: x + 10, y: y + 48, "font-size": 9, "font-weight": caso ? 700 : 400, fill: caso ? colore : "#94a3b8" }, terza));
-      if (caso) g.append(testoSvg({ x: x + CELLA.w - 10, y: y + 50, "text-anchor": "end", "font-size": 16, "font-weight": 800, fill: colore }, caso.verde ? "✓" : "✗"));
-    });
-  }
-
-  function disegnaScena() {
-    titolo.textContent = E[`titolo_${s.vista}`];
-    gScena.replaceChildren();
-    ({ dipendenze: disegnaDipendenze, ambiente: disegnaAmbiente, filtro: disegnaFiltro })[s.vista](gScena);
-  }
-
-  // ---------------- esiti (dentro la scena)
-  function righeEsiti() {
-    const out = [];
-    if (s.vista === "dipendenze") {
-      const R = riepilogoDipendenze(sc, s);
-      out.push(R.libere ? { tipo: "avviso", testo: riempi(T.esito_libere, { n: R.libere }) } : { tipo: "ok", testo: T.esito_fissate });
-      out.push(R.inutili ? { tipo: "avviso", testo: riempi(T.esito_inutili, { n: R.inutili }) } : { tipo: "ok", testo: riempi(T.esito_pulite, { n: R.righe }) });
-      out.push({ tipo: R.base.supportata ? "ok" : "avviso", testo: riempi(R.base.supportata ? T.esito_base_ok : T.esito_base_vecchia, { immagine: R.base.immagine, minimo: sc.python_minimo }) });
-      if (s.quando === "oggi") out.push({ tipo: "neutro", testo: T.esito_oggi });
+      v.illustrative = etichetta(trova("illustrative"), { fill: C("tenue") });
+      v.base = etichetta(trova("base"));
+      v.baseNota = etichetta(trova("base_nota"));
+      v.piede = s_("g", {});
+      v.cam.append(v.illustrative, v.base, v.baseNota, v.piede);
     } else if (s.vista === "ambiente") {
-      out.push({ tipo: s.chiave === "repo" ? "male" : s.chiave === "ambiente" ? "ok" : "neutro", testo: T[`chiave_${s.chiave}`] });
-      out.push({ tipo: s.modello === "vero" ? "avviso" : "ok", testo: s.modello === "vero" ? riempi(T.modello_vero, { t: sc.temperatura }) : T.modello_finto });
-      const giudizio = giudizioGiri(giriTest(sc, s));
-      out.push({ tipo: giudizio === "stabili_verdi" ? "ok" : giudizio === "stabili_rossi" ? "male" : "avviso", testo: T[`giri_${giudizio}`] });
+      const a = f.amb;
+      v.posti = CHIAVI.map((k, i) => {
+        const r = riquadroPosto(i, nomeFormato);
+        const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 });
+        const g = s_("g", {}, box, etichetta(trova(`posto_${k}`)), etichetta(trova(`sotto_${k}`), { fill: C("tenue") }));
+        const breve = s_("g", {});
+        g.append(breve);
+        if (k === "repo") for (let c = 0; c < 3; c++) g.append(s_("circle", { cx: r.x + r.w - 20 - c * 18, cy: r.y + 18, r: 6, fill: C("neutro", "chiaro"), stroke: C("neutro"), "stroke-width": 2 }));
+        v.cam.append(g);
+        return { g, box, breve, r };
+      });
+      v.binario = s_("path", { d: `M${riquadroPosto(0, nomeFormato).x + 20},${a.binario_y} L${riquadroPosto(2, nomeFormato).x + a.w - 20},${a.binario_y}`, stroke: C("linea"), "stroke-width": 3, fill: "none", "stroke-linecap": "round" });
+      v.cam.append(v.binario);
+      v.giri = [0, 1, 2].map((i) => {
+        const r = riquadroGiro(i, nomeFormato);
+        const g = s_("g", {});
+        g.append(s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 }));
+        g.append(etichetta(trova(`giro_${i}`)), etichetta(trova(`dice_${i}`), { fill: C("tenue") }), etichetta(trova(`crm_${i}`), { fill: C("tenue") }));
+        const bolla = s_("rect", { x: r.x + 10, y: r.y + a.righe.bolla, width: r.w - 20, height: 28, rx: 8, fill: C("ragiona", "chiaro"), stroke: C("ragiona"), "stroke-width": 1.5 });
+        const bollaT = tx({ class: "ka-mono", x: r.x + 18, y: r.y + a.righe.bolla + 19, "font-size": PX.mono, fill: C("ragiona", "testo") }, " ");
+        const filo = s_("path", { d: `M${r.x + r.w / 2},${r.y + a.righe.bolla + 28} L${r.x + r.w / 2},${r.y + a.righe.etichetta}`, stroke: C("linea"), "stroke-width": 3, fill: "none" });
+        const crm = s_("rect", { x: r.x + 10, y: r.y + a.righe.etichetta, width: r.w - 20, height: 28, rx: 8, fill: C("fondo"), stroke: C("linea"), "stroke-width": 1.5 });
+        const crmT = tx({ class: "ka-mono", x: r.x + 18, y: r.y + a.righe.etichetta + 19, "font-size": PX.mono, fill: C("inchiostro") }, " ");
+        const luce = s_("circle", { cx: r.x + 26, cy: r.y + a.righe.luce, r: 12, fill: C("neutro", "chiaro"), stroke: C("neutro"), "stroke-width": 2 });
+        const luceT = tx({ x: r.x + 46, y: r.y + a.righe.luce + 5, "font-size": PX.testo, "font-weight": 800, fill: C("tenue") }, " ");
+        g.append(filo, bolla, bollaT, crm, crmT, luce, luceT);
+        v.cam.append(g);
+        return { g, bolla, bollaT, crm, crmT, luce, luceT, filo, r };
+      });
+      v.chiave = s_("g", {});
+      v.chiave.append(s_("circle", { cx: -6, cy: 0, r: 7, fill: "none", stroke: C("azione", "testo"), "stroke-width": 3.5 }), s_("path", { d: "M1,0 L14,0 M10,0 L10,5 M14,0 L14,6", stroke: C("azione", "testo"), "stroke-width": 3.5, fill: "none", "stroke-linecap": "round" }));
+      R.posiziona(v.chiave, puntoChiave(s.chiave));
+      v.gettone = s_("g", { opacity: 0 });
+      v.gettone.append(s_("rect", { x: -10, y: -8, width: 20, height: 16, rx: 5, fill: C("ragiona"), stroke: C("carta"), "stroke-width": 2 }));
+      R.posiziona(v.gettone, { x: riquadroGiro(0, nomeFormato).x + a.w / 2, y: riquadroGiro(0, nomeFormato).y + a.righe.bolla + 28 });
+      v.note = s_("g", {});
+      v.cam.append(v.chiave, v.gettone, v.note);
     } else {
-      const l = ultimoLancio();
-      if (lancioValido() && mostrati >= sc.casi.length) {
-        out.push({ tipo: l.esiti.verdi === l.esiti.totale ? "ok" : "male", testo: riempi(T.risultato_lancio, { n: storia.length, verdi: l.esiti.verdi, totale: l.esiti.totale }) });
-        for (const r of regressioni(storia.at(-2), l)) out.push({ tipo: "male", testo: riempi(T.regressione, { etichetta: r.etichetta }) });
-        for (const c of l.esiti.casi.filter((x) => !x.verde)) out.push({ tipo: "avviso", testo: percheRosso(sc, c) });
-      } else if (l && !lancioValido()) out.push({ tipo: "neutro", testo: T.da_rilanciare });
-      else out.push({ tipo: "neutro", testo: T.nota_banco });
+      const fl = f.fil;
+      const disp = s_("rect", { x: 8, y: fl.display.y, width: 584, height: fl.display.h, rx: 10, fill: C("carta"), stroke: C("ragiona"), "stroke-width": 2 });
+      v.dispFondo = disp;
+      v.dispPerche = tx({ x: 158, y: fl.display.y + fl.display.h / 2 + 5, "font-size": PX.testo, "font-weight": 800, fill: C("errore", "testo") }, " ");
+      v.dispSinistra = tx({ x: 18, y: fl.display.y + fl.display.h / 2 + 5, "font-size": PX.testo, "font-weight": 800, fill: C("ragiona", "testo") }, " ");
+      v.dispEtichetta = tx({ class: "ka-mono", x: 158, y: fl.display.y + fl.display.h / 2 + 5, "font-size": PX.mono, fill: C("inchiostro") }, " ");
+      v.dispAtteso = tx({ x: 590, y: fl.display.y + fl.display.h / 2 + 5, "text-anchor": "end", "font-size": PX.testo, fill: C("tenue") }, " ");
+      v.cam.append(disp, v.dispSinistra, v.dispEtichetta, v.dispAtteso, v.dispPerche);
+      const x = fl.scivolo_x;
+      v.scivolo = s_("path", { d: `M${x},${fl.display.y + fl.display.h} L${x},${riquadroPorta(3, nomeFormato).y + fl.porte.h / 2 + 8}`, stroke: C("linea"), "stroke-width": 6, fill: "none", "stroke-linecap": "round" });
+      v.cam.append(v.scivolo);
+      v.cavi = s_("g", {});
+      v.cam.append(v.cavi);
+      v.porte = porte(sc, codiceDi(s)).map((p, i) => {
+        const r = riquadroPorta(i, nomeFormato);
+        const box = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C(i === 0 ? "dato" : i === 3 ? "neutro" : "ragiona"), "stroke-width": 2 });
+        const t1 = etichetta(trova(`porta_${i}`), { fill: C(i === 0 ? "dato" : i === 3 ? "tenue" : "ragiona", "testo") });
+        const t2 = etichetta(trova(`porta_sotto_${i}`), { fill: C("tenue") });
+        const braccio = s_("path", { d: `M${r.x + r.w},${r.y + r.h / 2} L${x - 14},${r.y + r.h / 2}`, stroke: C("linea"), "stroke-width": 3, fill: "none" });
+        const badge = s_("g", { opacity: 0 });
+        const badgeFondo = s_("rect", { x: r.x + r.w - 40, y: r.y + 6, width: 34, height: 20, rx: 6, fill: C("neutro", "chiaro") });
+        const badgeT = tx({ x: r.x + r.w - 23, y: r.y + 21, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("tenue") }, T.no);
+        badge.append(badgeFondo, badgeT);
+        const g = s_("g", {}, braccio, box, t1, t2, badge);
+        v.cam.append(g);
+        return { g, box, t1, t2, braccio, badge, badgeFondo, badgeT, p, r };
+      });
+      v.cesti = sc.ordine_cesti.map((k, j) => {
+        const r = riquadroCesto(j, nomeFormato);
+        const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("fondo"), stroke: C("inchiostro", "chiaro"), "stroke-width": 2 });
+        const nomeT = etichetta(trova(`cesto_${k}`));
+        const conta = tx({ x: r.x + r.w - 10, y: r.y + 22, "text-anchor": "end", "font-size": PX.titolo, "font-weight": 800, fill: C("inchiostro") }, "0");
+        const palle = s_("g", {});
+        v.cam.append(box, nomeT, conta, palle);
+        return { k, box, conta, palle, r, n: 0 };
+      });
+      v.palla = s_("g", { opacity: 0 });
+      v.pallaFondo = s_("circle", { cx: 0, cy: 0, r: 12, fill: C("ragiona"), stroke: C("carta"), "stroke-width": 2 });
+      v.pallaT = tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.palla, "font-weight": 800, fill: C("carta") }, "1");
+      v.palla.append(v.pallaFondo, v.pallaT);
+      R.posiziona(v.palla, { x, y: fl.display.y + fl.display.h + 6 });
+      v.note = s_("g", {});
+      v.cam.append(v.palla, v.note);
     }
-    return out;
+    const vecchio = V;
+    V = v;
+    if (vecchio) vecchio.S.svg.replaceWith(v.S.svg); else scena.prepend(v.S.svg);
+    striscia.classList.toggle("nascosto", s.vista !== "filtro");
+    limitaAltezza();
   }
-  function disegnaEsiti() {
-    const figli = [el("h4", {}, E.esiti), el("div", { class: "esiti-elenco-fb" }, ...righeEsiti().map((r) => el("div", { class: r.tipo }, r.testo)))];
-    if (s.vista === "filtro") {
-      const cy = ciclo(storia, codiceDi(s), sc.caso_dei_giri);
-      figli.push(el("h4", { style: "margin-top:10px" }, E.ciclo), el("div", { class: "striscia-fb" },
-        el("span", { class: cy.rosso ? "fatto-rosso" : "" }, T.ciclo_rosso),
-        el("span", { class: cy.correzione ? "fatto-giallo" : "" }, T.ciclo_correzione),
-        el("span", { class: cy.verde ? "fatto-verde" : "" }, T.ciclo_verde)));
-      const msg = cy.verde ? ["ok", T.ciclo_completo] : cy.correzione ? ["avviso", T.ciclo_da_verde] : cy.rosso ? ["avviso", T.ciclo_da_correggere] : ["neutro", T.ciclo_da_rosso];
-      figli.push(el("div", { class: "esiti-elenco-fb" }, el("div", { class: msg[0] }, msg[1])));
-    }
-    esiti.replaceChildren(...figli);
+  function puntoChiave(k) {
+    const a = FORMATI[nomeFormato].amb;
+    const r = riquadroPosto(CHIAVI.indexOf(k), nomeFormato);
+    return { x: r.x + r.w / 2, y: a.binario_y };
   }
 
-  // ---------------- pannello destro
+  // ------------------------------------------------ disegno fermo e pannelli
+  function aggiornaComandi() {
+    const premi = (nodo, valore) => nodo.querySelectorAll("button[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(valore))));
+    for (const k of ["quando", "base", "chiave", "modello", "ordine", "confronto"]) premi(gruppi[k], s[k]);
+    for (const k of ["fissate", "pulite", "normalizza", "pulisci"]) gruppi[k].inp.checked = s[k];
+    for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    nessuno.classList.toggle("nascosto", s.comandi.length > 0);
+  }
+  function disegnaStriscia() {
+    const c = ciclo(storia, codiceDi(s), sc.casi[0].id);
+    const [r, k, v] = striscia.children;
+    r.className = c.rosso ? "fb-rosso" : "";
+    k.className = c.correzione ? "fb-giallo" : "";
+    v.className = c.verde ? "fb-verde" : "";
+    return c;
+  }
   function disegnaDestra() {
-    const figli = [];
+    const figli = [h("h3", {}, E.titolo_destra)];
     if (s.vista === "dipendenze") {
-      const R = riepilogoDipendenze(sc, s);
-      figli.push(el("h3", {}, E.vista_dipendenze), el("p", { class: "nota-fb" }, riempi(T.garantite, { n: R.garantite, totale: R.righe })),
-        el("ul", { class: "parole-fb" }, ...Object.entries(sc.usi).map(([k, t]) => el("li", {}, `${t}: ${sc.requisiti.filter((r) => r.uso === k).map((r) => r.nome).join(", ")}`))),
-        el("p", { class: "nota-fb" }, T.nota_versione), el("div", { class: "regola-fb" }, E.regola_dipendenze));
+      const e = esitoDipendenze(sc, s);
+      figli.push(h("div", { class: `esito-scheda ${e.classe}`, "aria-live": "polite" }, h("div", {}, e.righe[0].testo)));
+      figli.push(h("div", { class: "fb-righe" }, ...e.righe.slice(1).map((x) => h("div", { class: x.classe }, x.testo))));
     } else if (s.vista === "ambiente") {
-      figli.push(el("h3", {}, E.vista_ambiente), el("p", { class: "nota-fb" }, T[`chiave_${s.chiave}`]),
-        el("p", { class: "nota-fb" }, s.modello === "vero" ? riempi(T.modello_vero, { t: sc.temperatura }) : T.modello_finto),
-        el("div", { class: "regola-fb" }, E.regola_ambiente));
+      const giri = giriTest(sc, s);
+      const giud = giudizioGiri(giri);
+      const classe = giud === "stabili_verdi" ? "ok" : giud === "variabili" ? "avviso" : "male";
+      figli.push(h("div", { class: `esito-scheda ${s.chiave === "repo" ? "male" : classe}`, "aria-live": "polite" }, h("div", {}, T[`chiave_${s.chiave}`])));
+      figli.push(h("h4", {}, E.titolo_giri), h("div", { class: "fb-righe" }, h("div", { class: classe }, T[`giri_${giud}`]),
+        h("div", { class: "neutro" }, riempi(T[`modello_${s.modello}`] || T.giri_variabili, { t: sc.temperatura }))));
     } else {
-      const codice = codiceDi(s);
-      const K = sc.classi;
-      const [primo, secondo] = codice.ordine === "not_prima" ? [K.not_interested, K.interested] : [K.interested, K.not_interested];
-      const conf = T[`confronto_${codice.confronto}`];
-      const forma = (e) => (codice.normalizza ? e.toLowerCase() : e);
-      const P = T.versione_parole;
-      const pre = el("div", { class: "codice-fb" }, ...sc.righe_repo.map((r) => el("div", { class: r.n === 19 || r.n === 21 ? "colpa" : "" }, el("span", { class: "num" }, `${r.n}  `), r.codice)));
-      figli.push(el("h3", {}, E.codice_repo), pre, el("h3", {}, E.versione_parole),
-        el("ol", { class: "parole-fb" },
-          el("li", {}, codice.pulisci ? P.pulisci_si : P.pulisci_no),
-          el("li", {}, T.box_json),
-          el("li", {}, codice.normalizza ? P.normalizza_si : P.normalizza_no),
-          el("li", {}, riempi(T.box_controllo, { n: 1, confronto: conf, etichetta: forma(primo) })),
-          el("li", {}, riempi(T.box_controllo, { n: 2, confronto: conf, etichetta: forma(secondo) })),
-          el("li", {}, T.box_altrimenti)));
-      if (lancioValido() && mostrati >= sc.casi.length) {
-        figli.push(el("h3", {}, E.gruppi), el("div", { class: "gruppi-fb" },
-          ...ultimoLancio().esiti.gruppi.map((gr) => el("div", { class: gr.verdi === gr.totale ? "ok" : "male" }, riempi(T.gruppo_riga, { nome: gr.nome, verdi: gr.verdi, totale: gr.totale })))));
+      const c = disegnaStriscia();
+      let principale = T.non_lanciato, classe = "neutro";
+      if (ultimo) {
+        principale = testoLancio(sc, storia.length, ultimo.esiti);
+        classe = ultimo.esiti.verdi === ultimo.esiti.totale ? "ok" : "male";
       }
-      figli.push(el("div", { class: "regola-fb" }, E.regola));
+      figli.push(h("div", { class: `esito-scheda ${classe}`, "aria-live": "polite" }, h("div", {}, principale)));
+      if (ultimo) {
+        figli.push(h("h4", {}, E.titolo_gruppi), h("div", { class: "fb-righe" },
+          ...ultimo.esiti.gruppi.map((g) => h("div", { class: g.verdi === g.totale ? "ok" : "male" }, riempi(T.gruppo_riga, { nome: g.nome, verdi: g.verdi, totale: g.totale }))),
+          ...ultimo.regressioni.map((x) => h("div", { class: "avviso" }, riempi(T.regressione, { etichetta: x.etichetta }))),
+          ...ultimo.esiti.casi.filter((x) => !x.verde).map((x) => h("div", { class: "male" }, percheRosso(sc, x)))));
+      }
+      if (s.comandi.includes("riparti") || storia.length) {
+        const testoCiclo = c.verde ? T.ciclo_completo : c.correzione ? T.ciclo_da_verde : c.rosso ? T.ciclo_da_correggere : T.ciclo_da_rosso;
+        figli.push(h("h4", {}, E.titolo_ciclo), h("p", { class: "fb-nota" }, testoCiclo));
+      }
+      figli.push(h("h4", {}, E.codice_titolo), h("div", { class: "fb-codice" },
+        ...sc.righe_repo.map((r) => h("span", { class: r.colpa && s.lanciato ? "fb-colpa" : null }, `${r.n}  ${r.codice}`))),
+        h("p", { class: "fb-nota" }, E.nota_codice));
     }
+    figli.push(h("div", { class: "fb-esercizio" }, riempi(E.esercizio, { numero: sc.esercizio.numero, titolo: sc.esercizio.titolo })));
+    figli.push(h("div", { class: "fb-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
 
-  function aggiornaComandi() {
-    for (const seg of [segVista, segQuando, segBase, segChiave, segModello, segOrdine, segConfronto]) {
-      const k = seg.dataset.chiave;
-      seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s[k])));
+  // ------------------------------------------------ vista dipendenze: le righe entrano nell'immagine
+  function scriviPiede(testo, ruolo) {
+    V.piede.replaceChildren();
+    V.illustrative.style.setProperty("opacity", testo ? "0" : "1");
+    if (!testo) return;
+    const d = V.f.dip;
+    const t = tx({ x: d.foglio.x + 4, y: d.y_piede, "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, testo);
+    V.piede.append(t);
+    R.anima(t, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
+  }
+  function disegnaBase() {
+    const b = sc.basi.find((x) => x.id === s.base);
+    V.base.textContent = b.immagine;
+    V.baseNota.textContent = b.supportata ? E.base_ok_breve : E.base_vecchia_breve;
+    V.baseNota.setAttribute("fill", C(b.supportata ? "ok" : "errore", "testo"));
+  }
+  async function animaDipendenze() {
+    const righe = righeRequisiti(sc, s);
+    const totale = righe.filter((r) => !r.tolta).length;
+    V.titoloImmagine.textContent = s.quando === "oggi" ? E.immagine_oggi : E.immagine_poi;
+    disegnaBase();
+    scriviPiede(null);
+    let contati = 10;
+    V.contaRighe.textContent = conNumero(T, "righe_n", { n: contati });
+    for (let i = 0; i < righe.length; i++) {
+      const r = righe[i], v = V.righe[i];
+      v.testo.textContent = r.fissata ? riempi(T.riga_fissata, { nome: r.nome, versione: r.oggi }) : riempi(T.riga_libera, { nome: r.nome });
+      v.fondo.style.setProperty("fill", C("dato", "chiaro"));
+      if (r.tolta) {
+        // il pacchetto mai importato cade fuori dal foglio
+        v.barra.style.setProperty("opacity", "1");
+        v.testo.style.setProperty("fill", C("neutro", "testo"));
+        v.pacco.setAttribute("opacity", "1");
+        const da = { x: v.g.foglio.x + v.g.foglio.w - 20, y: v.g.y + v.g.h / 2 };
+        if (!(await R.anima(v.pacco, [{ transform: `translate(${da.x}px, ${da.y}px)`, opacity: 1 }, { transform: `translate(${da.x + 10}px, ${da.y + 26}px) rotate(25deg)`, opacity: 0 }], { durata: D.media, curva: kit.CURVE.esce }))) return false;
+        v.pacco.setAttribute("opacity", "0");
+        contati -= 1;
+        V.contaRighe.textContent = conNumero(T, "righe_n", { n: contati });
+        R.pulsa(V.contaRighe, { scala: 1.15 });
+        v.fondo.style.setProperty("fill", C("carta"));
+        continue;
+      }
+      v.barra.style.setProperty("opacity", "0");
+      v.testo.style.setProperty("fill", C("inchiostro"));
+      const tr = kit.tracciato([{ linea: [{ x: v.g.foglio.x + v.g.foglio.w - 20, y: v.g.y + v.g.h / 2 }, { x: v.g.immagine.x + 30, y: v.g.y + v.g.h / 2 }] }]);
+      v.pacco.setAttribute("opacity", "1");
+      if (!(await R.viaggia(v.pacco, tr, { durata: D.viaggio * 0.45 }))) return false;
+      v.pacco.setAttribute("opacity", "0");
+      v.instTesto.textContent = `${r.nome} ${r.versione}`;
+      const ruolo = r.rotta ? "errore" : r.cambiata ? "avviso" : "ok";
+      v.punto.style.setProperty("fill", C(ruolo));
+      v.instFondo.style.setProperty("stroke", C(ruolo === "ok" ? "linea" : ruolo));
+      v.instTesto.style.setProperty("fill", C(r.cambiata ? ruolo : "inchiostro", r.cambiata ? "testo" : "tinta"));
+      if (!(await R.anima(v.inst, [{ opacity: 0, translate: "-10px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.breve * 1.5 }))) return false;
+      v.fondo.style.setProperty("fill", C("carta"));
+      if (r.rotta) { await R.scuoti(v.inst); scriviPiede(riempi(T.nota_rompe, { nome: r.nome, versione: r.versione }), "errore"); }
     }
-    for (const i of [inFissate, inPulite, inNormalizza, inPulisci]) i.inp.checked = s[i.chiave];
-    for (const [v, z] of Object.entries(zone)) z.classList.toggle("nascosto", s.vista !== v);
-  }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaEsiti(); disegnaDestra(); }
-
-  // ---------------- sequenze
-  function sequenza(totale, ms, gen) {
-    if (ridotto) { mostrati = Infinity; ridisegna(); return; }
-    mostrati = 0;
-    ridisegna();
-    const passo = () => {
-      if (gen !== generazione) return;
-      mostrati += 1;
-      if (mostrati >= totale) { mostrati = Infinity; ridisegna(); return; }
-      ridisegna();
-      timer.push(setTimeout(passo, ms));
-    };
-    timer.push(setTimeout(passo, ms));
-  }
-  function avviaVista() {
-    ferma();
-    const gen = generazione;
-    if (s.vista === "dipendenze") sequenza(sc.requisiti.length, sc.ms.riga, gen);
-    else if (s.vista === "ambiente") sequenza(sc.giri_modello_vero.length, sc.ms.giro, gen);
-    else if (s.lanciato) { registraLancio(); sequenza(sc.casi.length, sc.ms.caso, gen); }
-    else { mostrati = Infinity; ridisegna(); }
-  }
-  function registraLancio() {
-    storia.push({ codice: codiceDi(s), esiti: eseguiTest(sc, codiceDi(s)) });
+    if (contati !== totale) throw new Error("conteggio delle righe incoerente");
+    await R.pulsa(V.immagineBox, { scala: 1.02 });
+    return true;
   }
 
-  // ---------------- azioni
-  function cambia(diff) {
-    const vistaCambiata = "vista" in diff && diff.vista !== s.vista;
-    const quandoCambiato = "quando" in diff && diff.quando !== s.quando;
-    const giriCambiati = ("chiave" in diff && diff.chiave !== s.chiave) || ("modello" in diff && diff.modello !== s.modello);
-    const codiceCambiato = ["ordine", "confronto", "normalizza", "pulisci"].some((k) => k in diff && diff[k] !== s[k]);
-    Object.assign(s, diff);
-    if (codiceCambiato) s.lanciato = false;
-    if (vistaCambiata) { s.lanciato = s.vista === "filtro" && lancioValido() ? s.lanciato : false; ferma(); mostrati = Infinity; ridisegna(); return; }
-    if (quandoCambiato || giriCambiati) { avviaVista(); return; }
-    ferma();
-    mostrati = Infinity;
-    ridisegna();
+  // ------------------------------------------------ vista ambiente: la chiave e i tre giri
+  async function animaAmbiente(chiavePrima) {
+    const giri = giriTest(sc, s);
+    V.note.replaceChildren();
+    V.posti.forEach((p, i) => { p.box.style.setProperty("stroke", C("linea")); p.breve.replaceChildren(); });
+    const da = puntoChiave(chiavePrima || s.chiave), a = puntoChiave(s.chiave);
+    V.chiave.style.setProperty("opacity", "1");
+    if (da.x !== a.x) {
+      const flusso = R.nastro(V.binario, { tratteggio: [8, 6] });
+      const ok = await R.viaggia(V.chiave, kit.tracciato([{ linea: [da, a] }]));
+      flusso.ferma();
+      if (!ok) return false;
+    } else R.posiziona(V.chiave, a);
+    const i = CHIAVI.indexOf(s.chiave);
+    const posto = V.posti[i];
+    const ruolo = s.chiave === "ambiente" ? "ok" : s.chiave === "repo" ? "errore" : "avviso";
+    posto.box.style.setProperty("stroke", C(ruolo));
+    posto.breve.append(tx({ x: posto.r.x + 10, y: posto.r.y + posto.r.h - 12, "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, T[`breve_${s.chiave}`]));
+    if (s.chiave === "repo") {
+      // la chiave entra nella cronologia e ci resta: il commit si colora
+      const ok = await R.anima(V.chiave, [{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${posto.r.x + posto.r.w - 56}px, ${posto.r.y + 18}px) scale(.8)` }], { durata: D.media, curva: kit.CURVE.muove });
+      if (!ok) return false;
+      await R.scuoti(posto.g);
+    } else if (s.chiave === "assente") {
+      if (!(await R.anima(V.chiave, [{ opacity: 1 }, { opacity: 0.15 }], { durata: D.media }))) return false;
+    } else if (!(await R.pulsa(posto.box, { scala: 1.03 }))) return false;
+    // tre giri dello stesso test, uno dopo l'altro
+    for (let k = 0; k < 3; k++) {
+      const gv = V.giri[k], g = giri[k];
+      gv.bollaT.textContent = " "; gv.crmT.textContent = " "; gv.luceT.textContent = " ";
+      gv.luce.style.setProperty("fill", C("neutro", "chiaro")); gv.luce.style.setProperty("stroke", C("neutro"));
+    }
+    for (let k = 0; k < 3; k++) {
+      const gv = V.giri[k], g = giri[k], r = gv.r, a2 = V.f.amb;
+      if (!(await R.evidenzia([gv.g], V.giri.map((x) => x.g), { opacita: 0.5 }))) return false;
+      if (g.esito === "errore") {
+        gv.bollaT.textContent = "—";
+        gv.luce.style.setProperty("fill", C("errore", "testo"));
+        gv.luceT.textContent = T.giro_errore;
+        gv.luceT.setAttribute("fill", C("errore", "testo"));
+        if (!(await R.scuoti(gv.g))) return false;
+        continue;
+      }
+      gv.bollaT.textContent = g.scrive;
+      if (!(await R.anima(gv.bollaT, [{ opacity: 0 }, { opacity: 1 }], { durata: D.breve }))) return false;
+      const tr = kit.tracciato([{ linea: [{ x: r.x + r.w / 2, y: r.y + a2.righe.bolla + 28 }, { x: r.x + r.w / 2, y: r.y + a2.righe.etichetta }] }]);
+      V.gettone.setAttribute("opacity", "1");
+      if (!(await R.viaggia(V.gettone, tr, { durata: D.viaggio * 0.5 }))) return false;
+      V.gettone.setAttribute("opacity", "0");
+      gv.crmT.textContent = g.crm;
+      const r2 = g.esito === "verde" ? "ok" : "errore";
+      await R.trasforma(gv.luce, { fill: C(r2), stroke: C(r2, "testo") }, { durata: D.media });
+      gv.luceT.textContent = T[g.esito];
+      gv.luceT.setAttribute("fill", C(r2, "testo"));
+      if (!(await R.pulsa(gv.luce, { scala: 1.25 }))) return false;
+    }
+    return R.ripristina(V.giri.map((x) => x.g));
   }
-  function lancia() {
-    if (s.vista !== "filtro") s.vista = "filtro";
+
+  // ------------------------------------------------ vista filtro: le risposte cadono nei cesti
+  function svuotaCesti() {
+    for (const c of V.cesti) { c.palle.replaceChildren(); c.n = 0; c.conta.textContent = "0"; }
+    V.dispSinistra.textContent = E.in_attesa;
+    V.dispEtichetta.textContent = " ";
+    V.dispAtteso.textContent = " ";
+    V.dispPerche.textContent = " ";
+    V.dispFondo.style.setProperty("fill", C("carta"));
+    V.palla.setAttribute("opacity", "0");
+    V.note.replaceChildren();
+  }
+  function aggiornaPorte() {
+    const nuove = porte(sc, codiceDi(s));
+    V.porte.forEach((pv, i) => {
+      if (pv.t1.textContent !== nuove[i].testo || pv.t2.textContent !== nuove[i].sotto) {
+        pv.t1.textContent = nuove[i].testo; pv.t2.textContent = nuove[i].sotto;
+        R.pulsa(pv.box, { scala: 1.03 });
+      }
+      pv.p = nuove[i];
+    });
+  }
+  async function introFiltro() {
+    // stato iniziale del passo: i quattro controlli si accendono uno dopo l'altro, nell'ordine in cui la risposta li incontra
+    for (const pv of V.porte) {
+      pv.box.style.setProperty("stroke-width", "3.5");
+      if (!(await R.pulsa(pv.box, { scala: 1.03, durata: D.media }))) return false;
+      pv.box.style.setProperty("stroke-width", "2");
+    }
+    return true;
+  }
+  async function cadePalla(caso, n, esito) {
+    const c = sc.casi.find((x) => x.id === caso.id);
+    const j = sc.ordine_cesti.indexOf(cestoDi(sc, caso.uscito));
+    const cesto = V.cesti[j];
+    const p = percorsoPalla(sc, codiceDi(s), c, nomeFormato, Math.min(cesto.n, 7));
+    V.dispSinistra.textContent = riempi(E.risposta_n, { n, totale: sc.casi.length });
+    V.dispEtichetta.textContent = caso.etichetta;
+    V.dispAtteso.textContent = riempi(E.atteso, { x: caso.atteso });
+    V.pallaT.textContent = String(n);
+    V.pallaFondo.style.setProperty("fill", C("ragiona"));
+    R.posiziona(V.palla, p.partenza);
+    V.palla.setAttribute("opacity", "1");
+    // giu' per lo scivolo: si ferma davanti a ogni controllo; quelli che non scattano dicono «no»
+    let da = p.partenza;
+    for (let i = 0; i < p.fermate.length; i++) {
+      const tr = kit.tracciato([{ linea: [da, p.fermate[i]] }]);
+      if (!(await R.viaggia(V.palla, tr, { durata: Math.max(D.breve, kit.durataViaggio(tr.lunghezza) * 0.35) }))) return false;
+      da = p.fermate[i];
+      const pv = V.porte[i];
+      const scatta = i === p.porta;
+      pv.badgeT.textContent = scatta ? (i === 0 ? T.no : T["sì"]) : (i === 0 ? T["sì"] : T.no);
+      const ruolo = scatta ? (i === 0 ? "errore" : "azione") : "neutro";
+      pv.badgeFondo.style.setProperty("fill", C(ruolo, scatta ? "testo" : "chiaro"));
+      pv.badgeT.setAttribute("fill", scatta ? C("carta") : C("tenue"));
+      pv.badge.setAttribute("opacity", "1");
+      pv.box.style.setProperty("stroke-width", scatta ? "4" : "2");
+      pv.braccio.style.setProperty("stroke", C(scatta ? "azione" : "linea"));
+      if (!(await R.attendi(scatta ? D.media : D.breve))) return false;
+      if (!scatta) { pv.badge.setAttribute("opacity", "0"); pv.braccio.style.setProperty("stroke", C("linea")); }
+    }
+    // sul cavo fino al cesto: il cavo si accende mentre lo percorre
+    const tr = kit.tracciato(p.cavo);
+    const cavo = s_("path", { d: tr.d, stroke: C("azione"), "stroke-width": 3, fill: "none", opacity: 0.9 });
+    V.cavi.append(cavo);
+    const flusso = R.nastro(cavo, { tratteggio: [8, 6] });
+    const ok = await R.viaggia(V.palla, tr, { durata: kit.durataViaggio(tr.lunghezza) * 0.75 });
+    flusso.ferma();
+    cavo.style.setProperty("stroke", C("linea"));
+    const pv = V.porte[p.porta];
+    pv.badge.setAttribute("opacity", "0"); pv.box.style.setProperty("stroke-width", "2"); pv.braccio.style.setProperty("stroke", C("linea"));
+    if (!ok) return false;
+    // la palla resta nel cesto: verde se e' quello atteso, rossa se no; il conteggio conta
+    const ruolo = esito.verde ? "ok" : "errore";
+    V.palla.setAttribute("opacity", "0");
+    const ferma = s_("g", {});
+    ferma.append(s_("circle", { cx: p.arrivo.x, cy: p.arrivo.y, r: 10, fill: C(ruolo, "testo") }), tx({ x: p.arrivo.x, y: p.arrivo.y + 5, "text-anchor": "middle", "font-size": PX.palla, "font-weight": 800, fill: C("carta") }, String(n)));
+    cesto.palle.append(ferma);
+    const prima = cesto.n;
+    cesto.n += 1;
+    R.contatore(cesto.conta, prima, cesto.n, { durata: D.media });
+    cesto.box.style.setProperty("stroke", C(ruolo));
+    if (!esito.verde) {
+      // l'inciampo: il perche' compare nel display in alto, al posto dell'etichetta, e il controllo colpevole si scuote
+      await R.scuoti(ferma);
+      V.dispEtichetta.textContent = " ";
+      V.dispAtteso.textContent = " ";
+      V.dispPerche.textContent = percheBreve(sc, esito);
+      V.dispFondo.style.setProperty("fill", C("errore", "chiaro"));
+      R.scuoti(V.porte[p.porta].box, { ampiezza: 4 });
+      const ok2 = await R.anima(V.dispPerche, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media });
+      if (!ok2 || !(await R.attendi(D.pausa * 1.3))) return false;
+      V.dispPerche.textContent = " ";
+      V.dispFondo.style.setProperty("fill", C("carta"));
+    }
+    if (!(await R.attendi(D.breve))) return false;
+    cesto.box.style.setProperty("stroke", C("inchiostro", "chiaro"));
+    return true;
+  }
+  async function lancia() {
+    if (s.vista !== "filtro") return;
+    R.annulla();
+    occupato = true;
+    aggiornaPorte();
+    svuotaCesti();
+    V.cavi.replaceChildren();
     s.lanciato = true;
-    ferma();
-    registraLancio();
-    sequenza(sc.casi.length, sc.ms.caso, generazione);
+    const esiti = eseguiTest(sc, codiceDi(s));
+    const lancio = { codice: codiceDi(s), esiti };
+    ultimo = null;
+    disegnaDestra();
+    for (let i = 0; i < esiti.casi.length; i++) {
+      if (!(await cadePalla(esiti.casi[i], i + 1, esiti.casi[i]))) { occupato = false; return false; }
+    }
+    lancio.regressioni = regressioni(storia.at(-1), lancio);
+    storia.push(lancio);
+    ultimo = lancio;
+    V.dispSinistra.textContent = testoLancio(sc, storia.length, esiti);
+    V.dispEtichetta.textContent = " ";
+    V.dispAtteso.textContent = " ";
+    occupato = false;
+    disegnaDestra();
+    return true;
   }
   function riparti() {
-    ferma();
+    if (s.vista !== "filtro") return;
+    R.annulla();
     Object.assign(s, sc.codice_repo, { lanciato: false });
-    storia = [];
-    mostrati = Infinity;
-    ridisegna();
+    storia = []; ultimo = null;
+    costruisci();
+    svuotaCesti();
+    aggiornaComandi();
+    disegnaDestra();
+    introFiltro();
   }
 
-  // ---------------- applica (sequenza rilanciabile)
-  function applica(stato) {
-    const ammessi = Object.keys(s);
-    for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const nuovo = { ...s, ...(stato || {}) };
-    const scelta = (k, ammessi) => { if (!ammessi.includes(nuovo[k])) throw new Error(`stato_animazione: ${k} sconosciuto «${nuovo[k]}»`); };
-    scelta("vista", sc.viste);
-    scelta("quando", QUANDO);
-    scelta("base", sc.basi.map((b) => b.id));
-    scelta("chiave", CHIAVI);
-    scelta("modello", MODELLI);
-    scelta("ordine", ORDINI);
-    scelta("confronto", CONFRONTI);
-    for (const k of ["fissate", "pulite", "normalizza", "pulisci", "lanciato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} deve essere vero/falso`);
-    Object.assign(s, nuovo);
-    storia = [];
-    avviaVista();
+  // ------------------------------------------------ comandi -> stato -> animazione
+  async function cambia(diff) {
+    R.annulla();
+    const prima = { ...s };
+    Object.assign(s, diff);
+    aggiornaComandi();
+    if (s.vista === "filtro") {
+      aggiornaPorte();
+      disegnaDestra();
+      return;
+    }
+    costruisci();
+    disegnaDestra();
+    if (s.vista === "dipendenze") await animaDipendenze();
+    else await animaAmbiente(prima.chiave);
   }
+  function applica(stato) {
+    const ammessi = Object.keys(STATO_BASE);
+    for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
+    const nuovo = { ...STATO_BASE, ...(stato || {}) };
+    if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
+    if (!Array.isArray(nuovo.comandi)) throw new Error("stato_animazione: comandi deve essere un elenco");
+    for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
+    const ammessiValori = { quando: QUANDO, chiave: CHIAVI, modello: MODELLI, ordine: ORDINI, confronto: CONFRONTI, base: sc.basi.map((b) => b.id) };
+    for (const [k, valori] of Object.entries(ammessiValori)) if (!valori.includes(nuovo[k])) throw new Error(`stato_animazione: ${k} «${nuovo[k]}» non ammesso`);
+    for (const k of ["fissate", "pulite", "normalizza", "pulisci", "lanciato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
+    R.annulla();
+    Object.assign(s, nuovo, { comandi: [...nuovo.comandi] });
+    storia = []; ultimo = null; occupato = false;
+    costruisci();
+    aggiornaComandi();
+    disegnaDestra();
+    if (s.vista === "dipendenze") animaDipendenze();
+    else if (s.vista === "ambiente") animaAmbiente(CHIAVI[(CHIAVI.indexOf(s.chiave) + 1) % CHIAVI.length]);
+    else { svuotaCesti(); if (s.lanciato) lancia(); else introFiltro(); }
+  }
+
+  // formato della scena secondo lo spazio (carta §4): zona dell'SVG = scena meno la striscia del ciclo
+  function limitaAltezza() {
+    if (!V || typeof window === "undefined") return;
+    const hDisp = altezzaDisponibile();
+    if (hDisp > 0) V.S.svg.style.setProperty("max-height", `${Math.max(Math.round(hDisp), 200)}px`);
+  }
+  function altezzaDisponibile() {
+    const hScena = scena.clientHeight || 0;
+    if (!hScena) return 0;
+    return Math.min(hScena, window.innerHeight * 0.85) - (s.vista === "filtro" ? STRISCIA_PX : 0) - 4;
+  }
+  let osservatore = null;
+  if (typeof ResizeObserver === "function") {
+    osservatore = new ResizeObserver(() => {
+      const w = scena.clientWidth - 4;
+      const hDisp = altezzaDisponibile();
+      if (!(w > 0 && hDisp > 0)) return;
+      const scelto = sceltaFormato(w, hDisp);
+      if (scelto === nomeFormato) { limitaAltezza(); return; }
+      nomeFormato = scelto;
+      applica({ ...s, comandi: [...s.comandi] });
+    });
+    osservatore.observe(scena);
+  }
+
   applica({});
   return {
     applica,
-    distruggi() { ferma(); },
-    _prova: { stato: s, lancia, riparti, storia: () => storia.slice(), mostrati: () => mostrati, ciclo: () => ciclo(storia, codiceDi(s), sc.caso_dei_giri) },
+    distruggi() { R.annulla(); if (osservatore) osservatore.disconnect(); },
+    _prova: { stato: s, regia: R, lancia, riparti, formato: () => nomeFormato, storia: () => storia },
   };
 }

@@ -16,7 +16,7 @@ Documenti del progetto:
 
 - **Solo web, protetto.** I contenuti restano sul server ed escono solo dalle API, dopo l'accesso (cookie HttpOnly, intestazioni `no-store`). La cartella `dati/` non è mai servita. Non c'è niente da scaricare. Ciò che il browser mostra si può sempre fotografare: la protezione impedisce la distribuzione dei file, non la visione.
 - **Bilingue IT/EN.** Ogni testo del modello è `{it, en}`. Se un testo manca in una lingua il server lo dichiara: non mostra mai l'altra lingua al suo posto.
-- **La lezione è l'animazione interattiva.** Ogni pillola ha un banco a quattro finestre numerate (① concetto, ② spiegazioni, ③ animazione, ④ comandi): lo studente cambia i comandi e vede l'agente comportarsi in modo diverso. Passi numerati con «Prova tu», riassunto finale in 3 frasi, al massimo 500 parole.
+- **La lezione è l'animazione interattiva.** Ogni pillola ha un banco a quattro finestre numerate a colonne (1 Leggi, 2 Guarda l'animazione, 3 Prova i comandi, 4 Risultati): lo studente cambia i comandi e vede l'agente comportarsi in modo diverso. Passi numerati con «Prova tu», riassunto finale in 3 frasi, al massimo 500 parole.
 - **Verifiche mai aperte.** Ogni domanda ha due livelli a scelta multipla: livello 1 la risposta, livello 2 il perché (posto solo se il livello 1 è giusto).
 - **Salute al posto del punteggio**, record personale al posto delle classifiche, ripasso distanziato.
 - **Due livelli.**
@@ -24,7 +24,7 @@ Documenti del progetto:
   | Livello | Contenuto | Numeri |
   |---|---|---|
   | 1 | 8 moduli M1-M8 (dall'agente alla produzione e governance) + esercizi pratici 1-6 | 40 pillole, 39 lezioni + 2 laboratori, 309 domande erogabili (298 in `corso_v1.json` + 11 nelle due lezioni del dimostratore), 79 concetti |
-  | 2 «Officina» | 6 unità O1-O6 (Docker, repo adottato, CRM enterprise, MCP, assistente libero, Codespaces) + esercizi 7-12 | 12 pillole, 12 lezioni, 51 domande, 17 concetti |
+  | 2 «Officina» | 10 unità O1-O10 da 4 pillole (Docker, repo adottato, CRM enterprise, MCP in pratica, assistente libero, Codespaces, AgentOps 1 «versionare e rilasciare», AgentOps 2 «sorvegliare», sicurezza dell'agente, progetto finale) + esercizi 7-16 (uno per unità) | 40 pillole, 40 lezioni, 316 domande, 64 concetti |
 
   L'Officina si apre dopo il livello 1 (in modalità alpha è aperta per il collaudo e lo dichiara).
 
@@ -107,16 +107,17 @@ Corso_Agenti_Web/
 │
 ├── webapp/                       interfaccia
 │   ├── index.html, app.js, app.css   shell pubblica (unici file serviti senza accesso)
+│   ├── kit_animazioni.js         kit comune delle animazioni, servito solo da /protetto/kit/
 │   └── animazioni/<componente>.js    un modulo per lezione, servito solo da /protetto/animazioni/
 │
 ├── esercizi/                     esercizi pratici con correttore deterministico
 │   ├── motore/                   contratto dell'esercizio, CRM SQLite, posta, registro LLM, portale, CLI
-│   ├── catalogo/e01…e12_*.py     un modulo per esercizio
-│   ├── officina/                 area «officina» (e07-e12): analisi dei file, banco isolato di e08, materiale O1-O6
+│   ├── catalogo/e01…e16_*.py     un modulo per esercizio
+│   ├── officina/                 area «officina» (e07-e16): analisi dei file, banco isolato di e08, librerie di O7-O9, esercizio a tappe e16, materiale O1-O10
 │   ├── assistente/               assistente libero O5 (backend finto / ollama / groq)
 │   ├── finto_llm/                modello finto deterministico
 │   ├── ambiente/                 docker-compose, Dockerfile, script del laboratorio (.ps1 e .sh)
-│   ├── config/                   laboratorio.json (e01-e06), officina.json (e07-e12), testi
+│   ├── config/                   laboratorio.json (e01-e06), officina.json (e07-e16), testi
 │   ├── webapp/                   pagina «Esercizi pratici» (servita da /protetto/esercizi/)
 │   ├── collaudo/                 browser simulato: server_collaudo.py, flusso_browser.mjs, flusso_officina.mjs
 │   ├── tests/                    pytest degli esercizi
@@ -124,7 +125,8 @@ Corso_Agenti_Web/
 │
 ├── codespaces_modello/           GENERATO: contenuto del repo studente (solo esercizi e assistente, niente corso)
 ├── tests/                        pytest della piattaforma
-├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, lezioni/<componente>.mjs
+├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, kit_animazioni.mjs, layout_chrome.mjs (Chrome vero), lezioni/<componente>.mjs
+├── docs/                         CARTA_STILE_ANIMAZIONI.md (kit delle animazioni), FONTI_OFFICINA_V2.md (URL verificati delle fonti, non serviti)
 │
 ├── stato_studenti/, stato_esercizi/   dati degli studenti a runtime (esclusi da git)
 └── node_modules/                 jsdom per misura_testi (escluso da git)

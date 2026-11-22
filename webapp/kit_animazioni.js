@@ -193,6 +193,45 @@ export function inquadra(box, vb) {
   const s = Math.min(vb.w / box.w, vb.h / box.h);
   return { s: r2(s), tx: r2(vb.w / 2 - s * (box.x + box.w / 2)), ty: r2(vb.h / 2 - s * (box.y + box.h / 2)) };
 }
+/**
+ * Traslazione pura di un valore `transform` (stile CSS in linea, o attributo SVG con numeri senza unità separati da
+ * virgole o spazi): { x, y } in px, oppure null se contiene anche rotazione, scala o inclinazione (o una funzione non
+ * riconosciuta). "", "none" → { x: 0, y: 0 }.
+ * Serve a kit.pulsa per centrare la pulsazione su un elemento messo al suo posto con kit.posiziona.
+ */
+export function traslazioneDi(valore) {
+  const v = String(valore ?? "").trim();
+  if (v === "" || v === "none") return { x: 0, y: 0 };
+  const numeri = (corpo) => corpo.trim().split(/\s*,\s*|\s+/);
+  const px = (x) => (/^-?[\d.]+(e-?\d+)?(px)?$/i.test(x) ? Number.parseFloat(x) : NaN);
+  const quasi = (a, b) => Math.abs(a - b) < 1e-6;
+  let m = /^matrix\(([^)]*)\)$/.exec(v);
+  if (m) {
+    const [a, b, c, d, e, f] = numeri(m[1]).map(Number);
+    return quasi(a, 1) && quasi(b, 0) && quasi(c, 0) && quasi(d, 1) && Number.isFinite(e) && Number.isFinite(f) ? { x: e, y: f } : null;
+  }
+  m = /^matrix3d\(([^)]*)\)$/.exec(v);
+  if (m) {
+    const n = numeri(m[1]).map(Number);
+    const identita = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+    return n.length === 16 && identita.every((x, i) => quasi(n[i], x)) && quasi(n[14], 0) && quasi(n[15], 1) ? { x: n[12], y: n[13] } : null;
+  }
+  // una o più translate(...) in fila (forma scritta da kit.posiziona e dai fotogrammi di viaggio)
+  const pezzi = v.match(/[a-z0-9]+\s*\([^)]*\)/gi);
+  if (!pezzi || pezzi.join(" ").replace(/\s+/g, "") !== v.replace(/\s+/g, "")) return null;
+  let x = 0, y = 0;
+  for (const pezzo of pezzi) {
+    const t = /^(translate|translateX|translateY)\s*\(([^)]*)\)$/.exec(pezzo);
+    if (!t) return null;
+    const args = numeri(t[2]).map(px);
+    if (args.some((q) => !Number.isFinite(q))) return null;
+    if (t[1] === "translate") { if (args.length < 1 || args.length > 2) return null; x += args[0]; y += args[1] ?? 0; }
+    else if (args.length !== 1) return null;
+    else if (t[1] === "translateX") x += args[0];
+    else y += args[0];
+  }
+  return { x, y };
+}
 const testoTrasformazione = (t) => `translate(${t.tx}px, ${t.ty}px) scale(${t.s})`;
 
 /** Variabili CSS della palette, sotto la classe della lezione (carta §2). */
@@ -276,10 +315,12 @@ export function regia(opz = {}) {
     vive.add(a);
     try { await a.finished; } catch (e) { vive.delete(a); return false; }
     vive.delete(a);
-    if (gen !== generazione) return false;
-    if (o.mantieni !== false && o.direzione !== "alternate") applicaFinale(el, fotogrammi.at(-1));
+    // la generazione può essere cambiata mentre l'animazione finiva: lo stato finale non si scrive, ma l'animazione
+    // (fill: "both") va comunque staccata, altrimenti resterebbe applicata all'elemento
+    const attuale = gen === generazione;
+    if (attuale && o.mantieni !== false && o.direzione !== "alternate") applicaFinale(el, fotogrammi.at(-1));
     a.cancel();
-    return true;
+    return attuale;
   }
   /** Pausa annullabile e scalata dalla velocità (un'animazione vuota: nessun orologio letto). */
   function attendi(ms) {
@@ -354,12 +395,44 @@ export function regia(opz = {}) {
   function trasforma(el, verso, o = {}) {
     return anima(el, [verso], { durata: o.durata ?? DURATE.media, curva: o.curva || CURVE.entra, ritardo: o.ritardo });
   }
-  /** Pulsazione breve di un elemento (arrivo, accensione). */
+  /**
+   * Pulsazione breve di un elemento (arrivo, accensione). Anima la proprietà CSS individuale `scale`, mai `transform`:
+   * il posto scritto da posiziona/viaggia (transform) e la scossa di scuoti (translate) restano intatti.
+   * Ordine CSS: transform-origin · translate · rotate · scale · transform · -origin, quindi la scala agisce sull'elemento
+   * GIÀ spostato da `transform`: l'origine va messa al centro del riquadro dell'elemento (fill-box) più quella
+   * traslazione, così la pulsazione resta centrata sull'elemento. Origine e riquadro di prima tornano alla fine.
+   * La traslazione di riferimento è quella STATICA: lo stile in linea `transform` (scritto da posiziona e, a fine
+   * viaggio, da viaggia) oppure, se manca, l'attributo SVG `transform`; mai il valore calcolato, che includerebbe le
+   * animazioni in corso (rimbalza, primoPiano, entrate con scale): così l'esito non dipende dai tempi dello studente.
+   * Con un viaggia IN CORSO sullo stesso elemento l'origine resta quella fissata alla chiamata (il posto a riposo):
+   * per la durata della pulsazione il centro della scala non segue il viaggio (scarto (s−1)×tratto percorso, accettato).
+   * Un transform in stile di foglio (classe CSS) non è letto: i componenti posizionano con lo stile in linea.
+   * Un elemento con rotazione o scala STATICA nel suo `transform` (o con `rotate` in linea) non si può pulsare senza
+   * spostarlo: errore esplicito (di programmazione, deterministico), la pulsazione va su un gruppo annidato.
+   */
+  const pulsazioni = new WeakMap();
   function pulsa(el, o = {}) {
     const s = o.scala || 1.12;
+    const rot = String(el.style.getPropertyValue("rotate") || "").trim();
+    if (rot !== "" && rot !== "none" && !/^0(deg|rad|turn|grad)?$/.test(rot)) throw new Error(`kit.pulsa: elemento ruotato (rotate: ${rot}): metti la pulsazione su un gruppo annidato`);
+    const inLinea = String(el.style.getPropertyValue("transform") || "").trim();
+    const tr = inLinea || String((el.getAttribute && el.getAttribute("transform")) || "").trim();
+    const t = traslazioneDi(tr);
+    if (!t) throw new Error(`kit.pulsa: transform non di sola traslazione («${tr}»): metti la pulsazione su un gruppo annidato`);
+    const stato = pulsazioni.get(el) || { quante: 0, box: el.style.getPropertyValue("transform-box"), origine: el.style.getPropertyValue("transform-origin") };
+    stato.quante += 1;
+    pulsazioni.set(el, stato);
     el.style.setProperty("transform-box", "fill-box");
-    el.style.setProperty("transform-origin", "center");
-    return anima(el, [{ transform: "scale(1)" }, { transform: `scale(${s})` }, { transform: "scale(1)" }], { durata: o.durata ?? DURATE.media, curva: CURVE.muove, mantieni: false });
+    el.style.setProperty("transform-origin", `calc(50% + ${r2(t.x)}px) calc(50% + ${r2(t.y)}px)`);
+    const fine = (ok) => {
+      stato.quante -= 1;
+      if (stato.quante === 0) {
+        pulsazioni.delete(el);
+        for (const [k, v] of [["transform-box", stato.box], ["transform-origin", stato.origine]]) if (v) el.style.setProperty(k, v); else el.style.removeProperty(k);
+      }
+      return ok;
+    };
+    return anima(el, [{ scale: "1" }, { scale: String(s) }, { scale: "1" }], { durata: o.durata ?? DURATE.media, curva: CURVE.muove, mantieni: false }).then(fine, (e) => { fine(false); throw e; });
   }
   /** Scossa orizzontale (rifiuto, guasto). */
   function scuoti(el, o = {}) {

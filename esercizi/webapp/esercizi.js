@@ -126,6 +126,33 @@ async function ricomincia(n) {
 
 // ------------------------------------------------------------------ verbale
 
+function rigaControllo(c) {
+  const L = C.lingua;
+  // «chiuso» = controllo di una tappa non ancora aperta (esercizi a tappe): ne' superato ne' fallito
+  const stato = c.chiuso ? "chiuso" : (c.superato ? "ok" : "male");
+  return h("li", { class: stato, "data-controllo": c.id },
+    h("span", { class: "es-segno", "aria-hidden": "true" }, c.chiuso ? "–" : (c.superato ? "✔" : "✘")),
+    h("div", {},
+      h("div", { class: "es-controllo-nome" }, c.nome[L], " ", h("small", {}, `${c.punti}/${c.peso} ${t("punti")}`),
+        c.bloccante ? h("span", { class: "es-badge male" }, t("bloccante")) : null,
+        c.chiuso ? h("span", { class: "es-badge" }, t("o_chiuso")) : null),
+      h("div", { class: "es-controllo-spiega" }, c.spiegazione[L]),
+      !c.superato && !c.chiuso ? h("div", { class: "es-aiuto" }, h("b", {}, `${t("come_rimediare")}: `), c.aiuto[L]) : null));
+}
+
+// esercizi a tappe: il server manda «gruppi» (punti e stato di ogni tappa); senza gruppi l'elenco resta unico come prima
+function controlliDelVerbale(v) {
+  if (!Array.isArray(v.gruppi)) return h("ul", { class: "es-controlli" }, v.controlli.map(rigaControllo));
+  const perId = Object.fromEntries(v.controlli.map((c) => [c.id, c]));
+  return h("div", { class: "es-gruppi" }, v.gruppi.map((g) => h("section", { class: `es-gruppo ${g.stato}`, "data-tappa": String(g.tappa ?? "tutto") },
+    h("h3", { class: "es-gruppo-testa" },
+      g.tappa === null ? g.titolo[C.lingua] : t("o_tappa", { n: g.tappa, titolo: g.titolo[C.lingua] }), " ",
+      h("small", {}, `${g.punti}/${g.peso} ${t("punti")}`), " ",
+      h("span", { class: `es-badge ${g.stato === "raggiunta" ? "ok" : ""}` },
+        t(`o_tappa_${g.stato}`, { soglia: g.soglia === null ? "" : g.soglia }))),
+    h("ul", { class: "es-controlli" }, g.controlli.filter((id) => perId[id]).map((id) => rigaControllo(perId[id]))))));
+}
+
 function disegnaVerbale(n, v, box) {
   const L = C.lingua;
   const esito = h("div", { class: "es-ricorrezione", id: "es-ricorrezione" });
@@ -133,13 +160,7 @@ function disegnaVerbale(n, v, box) {
     h("div", { class: "es-verbale-testa" },
       h("div", { class: "es-voto" }, h("b", {}, String(v.voto)), h("span", {}, "/100")),
       h("div", {}, h("h2", {}, t("verbale"), ` · ${t("tentativo")} ${v.tentativo}`), h("p", { class: "es-riassunto" }, v.riassunto[L]))),
-    h("ul", { class: "es-controlli" }, v.controlli.map((c) => h("li", { class: c.superato ? "ok" : "male", "data-controllo": c.id },
-      h("span", { class: "es-segno", "aria-hidden": "true" }, c.superato ? "✔" : "✘"),
-      h("div", {},
-        h("div", { class: "es-controllo-nome" }, c.nome[L], " ", h("small", {}, `${c.punti}/${c.peso} ${t("punti")}`),
-          c.bloccante ? h("span", { class: "es-badge male" }, t("bloccante")) : null),
-        h("div", { class: "es-controllo-spiega" }, c.spiegazione[L]),
-        !c.superato ? h("div", { class: "es-aiuto" }, h("b", {}, `${t("come_rimediare")}: `), c.aiuto[L]) : null)))),
+    controlliDelVerbale(v),
     h("div", { class: "es-impronta" }, `${t("impronta")}: ${v.impronta_esito.slice(0, 12)}… `,
       h("button", { class: "btn btn-fantasma", id: "es-ricorreggi", onclick: () => ricorreggi(n, v.tentativo, esito) }, t("ricorreggi"))),
     esito));
@@ -422,6 +443,23 @@ function areaOfficina(n, a, area) {
     const r = await azione(n, "salva_file", { percorso: f.percorso, contenuto: testo }, area);
     if (r) { delete bozze[f.percorso]; C.avvisa(t("o_salvato", { file: f.percorso })); }
   };
+  const sezioneFile = (f) => {
+    const testo = h("textarea", { class: "es-codice", rows: String(Math.min(22, Math.max(6, f.contenuto.split("\n").length + 1))),
+      spellcheck: "false", "data-file": f.percorso, "aria-label": f.percorso,
+      oninput: (ev) => { bozze[f.percorso] = ev.target.value; } });
+    testo.value = bozze[f.percorso] !== undefined ? bozze[f.percorso] : f.contenuto;
+    return h("section", { class: "es-file", "data-percorso": f.percorso },
+      h("div", { class: "es-bozza-testa" },
+        h("span", {}, h("b", { class: "es-mono" }, f.percorso), " ", f.modificato ? h("span", { class: "es-badge" }, t("o_modificato")) : null),
+        h("span", {},
+          h("button", { class: "btn btn-piccolo btn-primario", "data-azione": "salva", onclick: () => salva(f, testo.value) }, t("o_salva")),
+          " ",
+          h("button", { class: "btn btn-piccolo btn-fantasma", "data-azione": "ripristina", onclick: () => {
+            if (window.confirm(t("o_ripristina_conferma"))) { delete bozze[f.percorso]; azione(n, "ripristina_file", { percorso: f.percorso }, area); }
+          } }, t("o_ripristina")))),
+      h("p", { class: "es-tenue" }, f.descrizione),
+      testo);
+  };
   const pacchetto = h("textarea", { class: "es-codice", id: "es-pacchetto", rows: "4", spellcheck: "false", "aria-label": t("o_pacchetto") });
   area.append(
     a.materiale.length ? h("details", { class: "es-materiale", id: "es-materiale" },
@@ -430,23 +468,7 @@ function areaOfficina(n, a, area) {
         h("summary", {}, m.titolo, " ", h("small", { class: "es-mono" }, m.percorso)),
         h("pre", { class: "es-codice-lettura" }, m.testo)))) : null,
     h("h3", {}, t("o_file")),
-    ...a.file.map((f) => {
-      const testo = h("textarea", { class: "es-codice", rows: String(Math.min(22, Math.max(6, f.contenuto.split("\n").length + 1))),
-        spellcheck: "false", "data-file": f.percorso, "aria-label": f.percorso,
-        oninput: (ev) => { bozze[f.percorso] = ev.target.value; } });
-      testo.value = bozze[f.percorso] !== undefined ? bozze[f.percorso] : f.contenuto;
-      return h("section", { class: "es-file", "data-percorso": f.percorso },
-        h("div", { class: "es-bozza-testa" },
-          h("span", {}, h("b", { class: "es-mono" }, f.percorso), " ", f.modificato ? h("span", { class: "es-badge" }, t("o_modificato")) : null),
-          h("span", {},
-            h("button", { class: "btn btn-piccolo btn-primario", "data-azione": "salva", onclick: () => salva(f, testo.value) }, t("o_salva")),
-            " ",
-            h("button", { class: "btn btn-piccolo btn-fantasma", "data-azione": "ripristina", onclick: () => {
-              if (window.confirm(t("o_ripristina_conferma"))) { delete bozze[f.percorso]; azione(n, "ripristina_file", { percorso: f.percorso }, area); }
-            } }, t("o_ripristina")))),
-        h("p", { class: "es-tenue" }, f.descrizione),
-        testo);
-    }),
+    ...(Array.isArray(a.tappe) ? fileATappe(a, sezioneFile) : a.file.map(sezioneFile)),
     a.scelte.length ? h("h3", {}, t("o_scelte")) : null,
     ...a.scelte.map((sc) => h("fieldset", { class: "es-scelta", "data-scelta": sc.id },
       h("legend", {}, sc.domanda),
@@ -456,6 +478,7 @@ function areaOfficina(n, a, area) {
         " ", o.testo)))),
     h("h3", {}, t("o_pacchetto")),
     h("p", { class: "es-tenue" }, t("o_pacchetto_spiega", { comando: a.pacchetto.comando })),
+    a.pacchetto.comando_tappa ? h("p", { class: "es-tenue" }, t("o_pacchetto_tappa", { comando: a.pacchetto.comando_tappa })) : null,
     pacchetto,
     h("button", { class: "btn btn-piccolo", id: "es-importa", onclick: async () => {
       let dati;
@@ -463,4 +486,20 @@ function areaOfficina(n, a, area) {
       const r = await azione(n, "importa_pacchetto", { pacchetto: dati }, area);
       if (r) { bozze = {}; C.avvisa(t("o_importati", { n: r.esito.importati.length, ignorati: r.esito.ignorati.length })); }
     } }, t("o_importa")));
+}
+
+// Esercizi a tappe (progetto finale): i file raggruppati per tappa, con la consegna di ogni tappa; i file comuni in fondo.
+// Il voto e l'apertura delle tappe li decide il server (verbale con «gruppi»): qui solo l'ordine di lettura.
+function fileATappe(a, sezioneFile) {
+  const perPercorso = Object.fromEntries(a.file.map((f) => [f.percorso, f]));
+  const gruppi = a.tappe.map((tp) => h("details", { class: "es-tappa", "data-tappa": String(tp.numero), open: tp.numero === a.tappe[0].numero },
+    h("summary", {}, t("o_tappa", { n: tp.numero, titolo: tp.titolo })),
+    h("ol", { class: "es-tappa-consegna" }, tp.consegna.map((p) => h("li", {}, p))),
+    ...tp.file.filter((p) => perPercorso[p]).map((p) => sezioneFile(perPercorso[p]))));
+  const comuni = (a.file_comuni || []).filter((p) => perPercorso[p]);
+  if (comuni.length) {
+    gruppi.push(h("section", { class: "es-tappa es-tappa-comune", "data-tappa": "comune" },
+      h("h4", {}, t("o_file_comuni")), ...comuni.map((p) => sezioneFile(perPercorso[p]))));
+  }
+  return gruppi;
 }

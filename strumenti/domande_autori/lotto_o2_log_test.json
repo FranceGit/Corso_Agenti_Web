@@ -1,0 +1,1417 @@
+[
+ {
+  "id": "DO2.3-1",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO22"
+  ],
+  "concetto_principale": "CO22",
+  "segmento_aiuto": "prima_causa",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa vuol dire leggere i log «come una prova»?",
+    "en": "What does reading the logs «as evidence» mean?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Leggerli in ordine di tempo: il primo errore è la causa, i successivi la cascata",
+      "en": "Reading them in time order: the first error is the cause, the later ones the cascade"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: l'ordine nel tempo separa la causa dalle conseguenze.",
+      "en": "Right: time order separates the cause from the consequences."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Contare le righe rosse e correggere quella più frequente",
+      "en": "Counting the red lines and fixing the most frequent one"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un solo errore iniziale può produrne molti dopo: la frequenza inganna.",
+      "en": "A single initial error can produce many later ones: frequency misleads."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Partire dall'ultima riga, quella più vicina alla risposta che l'utente ha visto davvero",
+      "en": "Starting from the last line, the one closest to the answer the user actually saw"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "L'ultima riga è la conseguenza più lontana dalla causa.",
+      "en": "The last line is the consequence furthest from the cause."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Fidarsi della risposta dell'API, che riassume i log",
+      "en": "Trusting the API answer, which sums up the logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Con un ripiego silenzioso la risposta dice successo e i log errore.",
+      "en": "With a silent fallback the answer says success and the logs say error."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Cancellarli dopo ogni campagna per non confondersi",
+      "en": "Deleting them after every campaign so as not to get confused"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Senza log non resta nessuna prova.",
+      "en": "Without logs no evidence is left."
+     }
+    }
+   ],
+   "perche": {
+    "it": "L'ordine nel tempo separa la causa dalle conseguenze: nel repo adottato «Error calling Groq API» viene prima di ogni errore di decodifica.",
+    "en": "Time order separates the cause from the consequences: in the adopted repo «Error calling Groq API» comes before every decoding error."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché la riga più frequente non è per forza la causa?",
+    "en": "Why is the most frequent line not necessarily the cause?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché un solo errore all'inizio può produrne molti dopo, a cascata",
+      "en": "Because a single error at the start can produce many later, in cascade"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: qui un errore di Groq produce un errore di decodifica in ogni agente.",
+      "en": "Right: here one Groq error produces a decoding error in every agent."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché le righe frequenti sono sempre avvisi innocui",
+      "en": "Because frequent lines are always harmless warnings"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Qui le righe frequenti sono errori veri, ma sono conseguenze.",
+      "en": "Here the frequent lines are real errors, but they are consequences."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché print scrive le righe in ordine casuale",
+      "en": "Because print writes the lines in random order"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "print scrive nell'ordine in cui viene chiamato.",
+      "en": "print writes in the order it is called."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché i log contano solo gli errori dell'ultimo lead della campagna",
+      "en": "Because the logs only count the errors of the campaign's last lead"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le righe ci sono per ogni lead.",
+      "en": "There are lines for every lead."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché pytest riordina i log quando un test fallisce",
+      "en": "Because pytest reorders the logs when a test fails"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "pytest non tocca i log della campagna.",
+      "en": "pytest does not touch the campaign's logs."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Una causa sola, all'inizio, produce molte conseguenze: si risale alla prima riga rossa.",
+    "en": "A single cause, at the start, produces many consequences: you trace back to the first red line."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ripiego silenzioso",
+    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
+    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-2",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO22"
+  ],
+  "concetto_principale": "CO22",
+  "segmento_aiuto": "sintomo",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Con una chiave Groq scaduta, POST /api/process-campaign risponde «Campaign processed successfully». Che cosa trovi nei log?",
+    "en": "With an expired Groq key, POST /api/process-campaign answers «Campaign processed successfully». What do you find in the logs?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Per ogni lead «Error calling Groq API» e poi gli errori di decodifica degli agenti",
+      "en": "For every lead «Error calling Groq API» and then the agents' decoding errors"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ogni chiamata fallisce, e gli agenti ricevono una stringa vuota.",
+      "en": "Right: every call fails, and the agents receive an empty string."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Nessuna riga: se la risposta è un successo, i log restano vuoti",
+      "en": "No lines: if the answer is a success, the logs stay empty"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La risposta e i log possono dire cose diverse: è proprio il punto.",
+      "en": "The answer and the logs can say different things: that is exactly the point."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Una sola riga d'errore all'avvio, poi la campagna si ferma",
+      "en": "A single error line at start-up, then the campaign stops"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La campagna non si ferma: arriva in fondo e risponde successo.",
+      "en": "The campaign does not stop: it reaches the end and answers success."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Solo le righe «Email sent to … via SMTP», una per lead, senza errori di Groq né degli agenti",
+      "en": "Only the «Email sent to … via SMTP» lines, one per lead, with no Groq or agent errors"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le email partono, ma prima ci sono gli errori di Groq e di decodifica.",
+      "en": "The emails go out, but before them come the Groq and decoding errors."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Un errore 401 restituito al client nella risposta HTTP",
+      "en": "A 401 error returned to the client in the HTTP response"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il client riceve 200: l'errore resta nei log.",
+      "en": "The client gets 200: the error stays in the logs."
+     }
+    }
+   ],
+   "perche": {
+    "it": "_get_completion inghiotte l'eccezione e restituisce \"\": la campagna arriva in fondo e risponde successo, ma ogni chiamata lascia «Error calling Groq API» e gli agenti non decodificano la risposta vuota.",
+    "en": "_get_completion swallows the exception and returns \"\": the campaign reaches the end and answers success, but every call leaves «Error calling Groq API» and the agents cannot decode the empty reply."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Che cosa ti dice questa differenza fra risposta e log?",
+    "en": "What does this difference between answer and logs tell you?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Che c'è un ripiego silenzioso: un errore trasformato in un falso successo",
+      "en": "That there is a silent fallback: an error turned into a false success"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: è il segno tipico del ripiego silenzioso.",
+      "en": "Right: it is the typical sign of a silent fallback."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Che i log sono sbagliati e vanno ignorati",
+      "en": "That the logs are wrong and should be ignored"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "I log sono la prova; la risposta è il sintomo.",
+      "en": "The logs are the evidence; the answer is the symptom."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Che la chiave scaduta non conta finché le email partono",
+      "en": "That the expired key does not matter as long as the emails go out"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le email partono vuote: la chiave conta eccome.",
+      "en": "The emails go out empty: the key matters a lot."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Che serve un modello più grande",
+      "en": "That a bigger model is needed"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il modello non risponde affatto: non è una questione di dimensione.",
+      "en": "The model does not answer at all: it is not a matter of size."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Che il server di posta finto non riceve le email e la campagna crede di aver finito bene",
+      "en": "That the fake mail server does not get the emails and the campaign thinks it finished fine"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Le email arrivano al server di posta; il problema è a monte, in _get_completion.",
+      "en": "The emails reach the mail server; the problem is upstream, in _get_completion."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Quando la risposta dice successo e i log dicono errore, un ripiego silenzioso sta nascondendo un guasto.",
+    "en": "When the answer says success and the logs say error, a silent fallback is hiding a failure."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ripiego silenzioso",
+    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
+    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-3",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO22"
+  ],
+  "concetto_principale": "CO22",
+  "segmento_aiuto": "print_logger",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Quale di queste righe NON aiuta a capire che cosa è andato storto in _get_completion?",
+    "en": "Which of these lines does NOT help to understand what went wrong in _get_completion?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "print(\"Error\"), senza il messaggio dell'eccezione",
+      "en": "print(\"Error\"), without the exception's message"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: dice che qualcosa è andato storto, non che cosa né dove.",
+      "en": "Right: it says something went wrong, not what or where."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "logger.exception(\"Groq call failed\") dentro l'except",
+      "en": "logger.exception(\"Groq call failed\") inside the except"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Aiuta molto: livello ERROR e traccia.",
+      "en": "It helps a lot: ERROR level and traceback."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "print(f\"Error calling Groq API: {e}\"), con il messaggio dell'eccezione",
+      "en": "print(f\"Error calling Groq API: {e}\"), with the exception's message"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Senza livello né traccia, ma almeno dice che cosa ha risposto Groq.",
+      "en": "No level and no traceback, but at least it says what Groq answered."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "logger.error con il codice HTTP e il modello usato",
+      "en": "logger.error with the HTTP code and the model used"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Livello e dettagli utili: aiuta.",
+      "en": "Level and useful details: it helps."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Una riga per lead con l'email del destinatario e l'esito dell'invio",
+      "en": "One line per lead with the recipient's email and the sending outcome"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non riguarda _get_completion, ma è una prova utile sulle email.",
+      "en": "It is not about _get_completion, but it is useful evidence about the emails."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Una riga senza messaggio dell'eccezione, senza livello e senza traccia dice solo che qualcosa è andato storto.",
+    "en": "A line without the exception's message, level or traceback only says something went wrong."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Che cosa aggiunge logger.exception rispetto a quella riga?",
+    "en": "What does logger.exception add compared with that line?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il livello ERROR e la traccia dell'eccezione, con il punto in cui è nata",
+      "en": "The ERROR level and the exception's traceback, with the point where it started"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: si vede che è un errore e dove è nato.",
+      "en": "Right: you see it is an error and where it started."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Un nuovo tentativo automatico della chiamata a Groq",
+      "en": "An automatic retry of the call to Groq"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "logger registra, non ritenta.",
+      "en": "logger records, it does not retry."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "L'invio dell'errore all'utente nella risposta dell'API",
+      "en": "Sending the error to the user in the API answer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il registro resta nei log: la risposta la decide il codice.",
+      "en": "The record stays in the logs: the code decides the answer."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Niente di visibile: con il livello predefinito WARNING le righe ERROR vengono nascoste",
+      "en": "Nothing visible: with the default WARNING level ERROR lines are hidden"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "ERROR è sopra WARNING: si vede. Si nascondono INFO e DEBUG.",
+      "en": "ERROR is above WARNING: it shows. INFO and DEBUG are hidden."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Una versione fissata del pacchetto groq",
+      "en": "A pinned version of the groq package"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le versioni non c'entrano con il modo di scrivere i log.",
+      "en": "Versions have nothing to do with how logs are written."
+     }
+    }
+   ],
+   "perche": {
+    "it": "logger.exception scrive al livello ERROR e aggiunge la traccia: si vede che cosa è successo e dove.",
+    "en": "logger.exception writes at ERROR level and adds the traceback: you see what happened and where."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "traccia",
+    "it": "L'elenco delle chiamate attive quando nasce un'eccezione (traceback): dice in quale riga è nato l'errore.",
+    "en": "The list of active calls when an exception is born (traceback): it tells on which line the error started."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-4",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO22"
+  ],
+  "concetto_principale": "CO22",
+  "segmento_aiuto": "coda",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Durante la campagna, GET /api/report non risponde per circa 30 secondi. I log mostrano un lead ogni 6 secondi. Che cosa lo spiega?",
+    "en": "During the campaign, GET /api/report does not answer for about 30 seconds. The logs show one lead every 6 seconds. What explains it?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "time.sleep(6) dentro l'endpoint async blocca il ciclo degli eventi",
+      "en": "time.sleep(6) inside the async endpoint blocks the event loop"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: una chiamata bloccante ferma tutto il server.",
+      "en": "Right: a blocking call stops the whole server."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Groq limita le richieste e mette in coda anche il report",
+      "en": "Groq rate-limits the requests and queues the report too"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il report non passa da Groq: legge un file.",
+      "en": "The report does not go through Groq: it reads a file."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il report è un file troppo grande da leggere in un colpo solo per il server",
+      "en": "The report is a file too big for the server to read in one go"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il report è di poche righe.",
+      "en": "The report is a few lines long."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il server di posta finto rallenta tutto il container",
+      "en": "The fake mail server slows down the whole container"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La posta gira in un altro servizio del compose.",
+      "en": "The mail runs in another compose service."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La chiave scaduta fa ripetere ogni chiamata sei volte",
+      "en": "The expired key makes every call repeat six times"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il codice non ritenta: inghiotte l'errore.",
+      "en": "The code does not retry: it swallows the error."
+     }
+    }
+   ],
+   "perche": {
+    "it": "process_campaign è async ma chiama time.sleep(6), che è bloccante: con 5 lead il ciclo degli eventi resta fermo circa 30 secondi.",
+    "en": "process_campaign is async but calls time.sleep(6), which is blocking: with 5 leads the event loop stays still for about 30 seconds."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Quale modifica lascia rispondere il server mentre la campagna aspetta?",
+    "en": "Which change lets the server answer while the campaign waits?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "await asyncio.sleep(6) al posto di time.sleep(6)",
+      "en": "await asyncio.sleep(6) instead of time.sleep(6)"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: aspetta senza bloccare il ciclo degli eventi.",
+      "en": "Right: it waits without blocking the event loop."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "time.sleep(1), sei volte di fila",
+      "en": "time.sleep(1), six times in a row"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Sempre bloccante, a pezzi.",
+      "en": "Still blocking, in pieces."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Aumentare il timeout del client che chiede il report",
+      "en": "Raising the timeout of the client asking for the report"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Aspetterebbe di più, ma il server resterebbe fermo.",
+      "en": "It would wait longer, but the server would stay frozen."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Spostare time.sleep(6) dopo l'invio di ogni email",
+      "en": "Moving time.sleep(6) after each email is sent"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Cambia il momento, non il blocco.",
+      "en": "It changes the moment, not the blocking."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Lanciare la campagna due volte in parallelo dallo stesso browser",
+      "en": "Launching the campaign twice in parallel from the same browser"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Raddoppia l'attesa.",
+      "en": "It doubles the wait."
+     }
+    }
+   ],
+   "perche": {
+    "it": "asyncio.sleep cede il turno al ciclo degli eventi: le altre richieste vengono servite mentre la campagna aspetta.",
+    "en": "asyncio.sleep yields to the event loop: other requests are served while the campaign waits."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ciclo degli eventi",
+    "it": "Il meccanismo di asyncio che fa avanzare le funzioni async a turno: una chiamata bloccante lo ferma tutto.",
+    "en": "The asyncio mechanism that moves async functions forward in turn: a blocking call stops all of it."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-5",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO23"
+  ],
+  "concetto_principale": "CO23",
+  "segmento_aiuto": "banco_prova",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa vuol dire «riprodurre in piccolo» il ripiego silenzioso di _get_completion?",
+    "en": "What does «reproducing small» the silent fallback of _get_completion mean?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un test che chiama _get_completion con un client finto che solleva l'errore, senza rete",
+      "en": "A test that calls _get_completion with a fake client that raises the error, without network"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: isola il punto e lo rende ripetibile.",
+      "en": "Right: it isolates the point and makes it repeatable."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Lanciare la campagna vera con una chiave scaduta e leggere i log",
+      "en": "Running the real campaign with an expired key and reading the logs"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È la prova del sintomo, non una riproduzione piccola e ripetibile.",
+      "en": "It is evidence of the symptom, not a small, repeatable reproduction."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Copiare il repo in un container nuovo e rieseguire tutto da capo, con la stessa chiave scaduta e gli stessi lead",
+      "en": "Copying the repo into a new container and running everything again, with the same expired key and the same leads"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È grande, lento e dipende dalla rete.",
+      "en": "It is big, slow and depends on the network."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Scrivere a mano in un file la risposta vuota che restituisce Groq",
+      "en": "Writing by hand in a file the empty reply Groq returns"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Groq non restituisce una risposta vuota: è _get_completion a farlo.",
+      "en": "Groq does not return an empty reply: _get_completion does."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Chiedere a Groq una chiave di prova",
+      "en": "Asking Groq for a test key"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il test non deve usare la rete né chiavi vere.",
+      "en": "The test must use neither the network nor real keys."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Riprodurre in piccolo vuol dire isolare il punto: solo _get_completion, un client finto al posto di Groq, niente rete né chiave vera.",
+    "en": "Reproducing small means isolating the point: only _get_completion, a fake client instead of Groq, no network and no real key."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché il client finto e non quello vero?",
+    "en": "Why the fake client and not the real one?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché risponde sempre allo stesso modo, senza rete, senza chiave e senza costi",
+      "en": "Because it always answers the same way, with no network, no key and no cost"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il test diventa deterministico e gratuito.",
+      "en": "Right: the test becomes deterministic and free."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché il client vero non può sollevare errori",
+      "en": "Because the real client cannot raise errors"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Li solleva eccome, ma quando decide la rete.",
+      "en": "It raises them all right, but when the network decides."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché pytest non può importare il pacchetto groq",
+      "en": "Because pytest cannot import the groq package"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Lo importa senza problemi.",
+      "en": "It imports it with no problem."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché il client vero è più lento ma darebbe esattamente lo stesso esito ogni volta",
+      "en": "Because the real client is slower but would give exactly the same outcome every time"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Non darebbe lo stesso esito: dipende da rete, quota e chiave.",
+      "en": "It would not give the same outcome: it depends on network, quota and key."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché così il test passa sempre",
+      "en": "Because that way the test always passes"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Prima della correzione il test giusto deve fallire.",
+      "en": "Before the fix the right test must fail."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il client finto toglie dal test tutto ciò che non è il difetto: rete, quota, chiave.",
+    "en": "The fake client removes from the test everything that is not the defect: network, quota, key."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "modello finto",
+    "it": "Sostituto del modello vero nei test: risponde sempre uguale, senza rete e senza costi.",
+    "en": "A stand-in for the real model in tests: it always answers the same, with no network and no cost."
+   },
+   {
+    "termine": "monkeypatch",
+    "it": "Strumento di pytest che sostituisce attributi o variabili d'ambiente solo per un test e alla fine rimette tutto com'era.",
+    "en": "pytest tool that replaces attributes or environment variables for one test only and puts everything back at the end."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-6",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO23"
+  ],
+  "concetto_principale": "CO23",
+  "segmento_aiuto": "banco_prova",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Quale strumento mette una chiave finta solo per la durata di un test e la toglie alla fine?",
+    "en": "Which tool sets a fake key only for the duration of a test and removes it at the end?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "monkeypatch.setenv",
+      "en": "monkeypatch.setenv"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: a fine test monkeypatch annulla la modifica.",
+      "en": "Right: at the end of the test monkeypatch undoes the change."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "monkeypatch.setattr",
+      "en": "monkeypatch.setattr"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sostituisce un attributo (per esempio il client), non una variabile d'ambiente.",
+      "en": "It replaces an attribute (for example the client), not an environment variable."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "monkeypatch.delenv",
+      "en": "monkeypatch.delenv"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Toglie una variabile: non ne mette una finta.",
+      "en": "It removes a variable: it does not set a fake one."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "os.environ[...] = ...",
+      "en": "os.environ[...] = ..."
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Funziona, ma resta impostata anche per i test dopo.",
+      "en": "It works, but it stays set for the later tests too."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "un .env nel repo",
+      "en": "a .env in the repo"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Un file di segreti nel repo è da evitare, e non dura un solo test.",
+      "en": "A secrets file in the repo is to be avoided, and it does not last one test only."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "pytest.raises",
+      "en": "pytest.raises"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Dice quale eccezione ti aspetti, non imposta variabili.",
+      "en": "It states which exception you expect, it does not set variables."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "time.sleep",
+      "en": "time.sleep"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Aspetta: non c'entra.",
+      "en": "It waits: unrelated."
+     }
+    }
+   ],
+   "perche": {
+    "it": "monkeypatch.setenv imposta la variabile solo per quel test; alla fine monkeypatch annulla ogni modifica.",
+    "en": "monkeypatch.setenv sets the variable for that test only; at the end monkeypatch undoes every change."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "E per mettere un client finto al posto di quello di Groq, nello stesso test?",
+    "en": "And to put a fake client in place of the Groq one, in the same test?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "monkeypatch.setattr sull'attributo client del servizio",
+      "en": "monkeypatch.setattr on the service's client attribute"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: sostituisce l'oggetto solo per quel test.",
+      "en": "Right: it replaces the object for that test only."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "monkeypatch.setenv con una variabile CLIENT",
+      "en": "monkeypatch.setenv with a CLIENT variable"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il codice non legge il client da una variabile.",
+      "en": "The code does not read the client from a variable."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Modificare llm_service.py e committarlo",
+      "en": "Editing llm_service.py and committing it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Cambieresti il codice vero per un test.",
+      "en": "You would change the real code for a test."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Installare una versione di groq che non va in rete",
+      "en": "Installing a groq version that does not go online"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non esiste: e il test dipenderebbe comunque dal pacchetto.",
+      "en": "It does not exist: and the test would still depend on the package."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "pytest.raises intorno all'import di groq, così il pacchetto non viene caricato",
+      "en": "pytest.raises around the groq import, so the package is not loaded"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "pytest.raises controlla un'eccezione, non sostituisce oggetti.",
+      "en": "pytest.raises checks an exception, it does not replace objects."
+     }
+    }
+   ],
+   "perche": {
+    "it": "setenv per le variabili, setattr per gli oggetti: entrambi valgono solo per il test e si annullano da soli.",
+    "en": "setenv for variables, setattr for objects: both apply to the test only and undo themselves."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "monkeypatch",
+    "it": "Strumento di pytest che sostituisce attributi o variabili d'ambiente solo per un test e alla fine rimette tutto com'era.",
+    "en": "pytest tool that replaces attributes or environment variables for one test only and puts everything back at the end."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-7",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO23"
+  ],
+  "concetto_principale": "CO23",
+  "segmento_aiuto": "banco_prova",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Il test scritto prima della correzione è verde. Contiene assert llm._get_completion(p) == \"\". Che cosa non va?",
+    "en": "The test written before the fix is green. It contains assert llm._get_completion(p) == \"\". What is wrong?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Descrive il comportamento attuale: approva il ripiego invece di pretendere un errore",
+      "en": "It describes the current behaviour: it approves the fallback instead of demanding an error"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: fotografa il difetto invece di inchiodarlo.",
+      "en": "Right: it photographs the defect instead of pinning it down."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Niente: un test verde vuol dire che il codice è corretto",
+      "en": "Nothing: a green test means the code is correct"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Verde rispetto a che cosa? Qui rispetto al comportamento sbagliato.",
+      "en": "Green against what? Here against the wrong behaviour."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Dovrebbe usare il client vero per essere realistico",
+      "en": "It should use the real client to be realistic"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il client vero porta rete e chiave nel test.",
+      "en": "The real client brings network and key into the test."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Manca la chiave vera nel file di test, quindi il test passa per caso senza provare nulla",
+      "en": "The real key is missing from the test file, so the test passes by chance without proving anything"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Una chiave vera nel file finirebbe nel repo.",
+      "en": "A real key in the file would end up in the repo."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Dovrebbe controllare che il risultato sia None",
+      "en": "It should check that the result is None"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sarebbe sempre il comportamento attuale, con un valore diverso.",
+      "en": "It would still be the current behaviour, with a different value."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Prima della correzione il test giusto è rosso: descrive il comportamento giusto, un errore parlante, non quello attuale.",
+    "en": "Before the fix the right test is red: it describes the right behaviour, a talking error, not the current one."
+   }
+  },
+  "livello2": {
+   "tipo": "contro-esempio",
+   "domanda": {
+    "it": "Che cosa deve dire il test, invece?",
+    "en": "What should the test say instead?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "with pytest.raises(...): la chiamata deve fermarsi con un errore che si legge",
+      "en": "with pytest.raises(...): the call must stop with a readable error"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: oggi fallisce con «DID NOT RAISE», dopo la correzione passa.",
+      "en": "Right: today it fails with «DID NOT RAISE», after the fix it passes."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "assert risultato != \"\"",
+      "en": "assert result != \"\""
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Escluderebbe la stringa vuota, ma non pretende un errore parlante.",
+      "en": "It would rule out the empty string, but it does not demand a talking error."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "assert True, per non bloccare la pipeline",
+      "en": "assert True, so as not to block the pipeline"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un test che passa sempre non prova nulla.",
+      "en": "A test that always passes proves nothing."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Che la campagna risponde «Campaign processed successfully» anche con la chiave scaduta",
+      "en": "That the campaign answers «Campaign processed successfully» even with the expired key"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È proprio il falso successo da eliminare.",
+      "en": "It is exactly the false success to remove."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Che i log contengono «Error calling Groq API»",
+      "en": "That the logs contain «Error calling Groq API»"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Controlla il print, non il comportamento della funzione.",
+      "en": "It checks the print, not the function's behaviour."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il test pretende il comportamento giusto: con l'errore di Groq, _get_completion deve sollevare un errore parlante.",
+    "en": "The test demands the right behaviour: with the Groq error, _get_completion must raise a talking error."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "pytest.raises",
+    "it": "Blocco di pytest che pretende un'eccezione: se il codice dentro non la solleva, il test fallisce con «DID NOT RAISE».",
+    "en": "pytest block that demands an exception: if the code inside does not raise it, the test fails with «DID NOT RAISE»."
+   }
+  ]
+ },
+ {
+  "id": "DO2.3-8",
+  "origine": "autori",
+  "pillola": "PO2.3",
+  "concetti": [
+   "CO23"
+  ],
+  "concetto_principale": "CO23",
+  "segmento_aiuto": "banco_prova",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Il tuo test è rosso con «ConnectionError». Nel test c'è il client vero di Groq. Che cosa vuol dire?",
+    "en": "Your test is red with «ConnectionError». The test uses the real Groq client. What does it mean?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Rosso per il motivo sbagliato: il test dipende dalla rete, non dal difetto",
+      "en": "Red for the wrong reason: the test depends on the network, not on the defect"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: il messaggio dice che il problema è la rete.",
+      "en": "Right: the message says the problem is the network."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Rosso per il motivo giusto: il difetto è stato trovato",
+      "en": "Red for the right reason: the defect has been found"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il difetto darebbe «DID NOT RAISE», non un errore di rete.",
+      "en": "The defect would give «DID NOT RAISE», not a network error."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il ripiego silenzioso è già stato corretto",
+      "en": "The silent fallback has already been fixed"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'errore viene dalla rete, prima di arrivare al ripiego.",
+      "en": "The error comes from the network, before reaching the fallback."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Groq ha cambiato interfaccia e il test va buttato via, perché non potrà mai passare",
+      "en": "Groq changed interface and the test must be thrown away, because it can never pass"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "ConnectionError è un problema di rete, non d'interfaccia.",
+      "en": "ConnectionError is a network problem, not an interface one."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "pytest non è installato nel Codespace",
+      "en": "pytest is not installed in the Codespace"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il test gira e fallisce: pytest c'è.",
+      "en": "The test runs and fails: pytest is there."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il messaggio dice perché è rosso: ConnectionError viene dalla rete. Con il client finto il test fallisce con «DID NOT RAISE».",
+    "en": "The message says why it is red: ConnectionError comes from the network. With the fake client the test fails with «DID NOT RAISE»."
+   }
+  },
+  "livello2": {
+   "tipo": "diagnosi",
+   "domanda": {
+    "it": "Quale messaggio ti direbbe «rosso per il motivo giusto»?",
+    "en": "Which message would tell you «red for the right reason»?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Failed: DID NOT RAISE <class 'RuntimeError'>",
+      "en": "Failed: DID NOT RAISE <class 'RuntimeError'>"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: _get_completion ha inghiottito l'errore invece di sollevarlo.",
+      "en": "Right: _get_completion swallowed the error instead of raising it."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "ConnectionError: Connection refused",
+      "en": "ConnectionError: Connection refused"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È la rete, non il difetto.",
+      "en": "It is the network, not the defect."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "AuthenticationError: Error code: 401",
+      "en": "AuthenticationError: Error code: 401"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È l'errore che il client finto solleva: se arriva fino al test, il difetto è già corretto.",
+      "en": "It is the error the fake client raises: if it reaches the test, the defect is already fixed."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "1 passed in 0.12s",
+      "en": "1 passed in 0.12s"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Verde: prima della correzione non deve esserlo.",
+      "en": "Green: before the fix it must not be."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "ModuleNotFoundError: No module named 'groq', durante la raccolta dei test",
+      "en": "ModuleNotFoundError: No module named 'groq', while collecting the tests"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il test non è nemmeno partito.",
+      "en": "The test did not even start."
+     }
+    }
+   ],
+   "perche": {
+    "it": "«DID NOT RAISE» dice esattamente ciò che il test cerca: l'errore c'era e la funzione non l'ha fatto uscire.",
+    "en": "«DID NOT RAISE» says exactly what the test is looking for: the error was there and the function did not let it out."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "pytest.raises",
+    "it": "Blocco di pytest che pretende un'eccezione: se il codice dentro non la solleva, il test fallisce con «DID NOT RAISE».",
+    "en": "pytest block that demands an exception: if the code inside does not raise it, the test fails with «DID NOT RAISE»."
+   }
+  ]
+ }
+]

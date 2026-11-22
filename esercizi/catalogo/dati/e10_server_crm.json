@@ -1,0 +1,23 @@
+{
+  "_why": "Chiave di correzione della parte nuova dell'esercizio 10 (server_crm.json, PO4.3-PO4.4): mai inviata al browser. Il server di riferimento officina/o4/server_crm.py implementa solo gli strumenti ammessi.",
+  "strumenti_ammessi": ["cerca_contatto", "crea_appuntamento", "invia_email"],
+  "_why_strumenti_ammessi": "I tre strumenti che servono all'agente commerciale: leggere un contatto, fissare un appuntamento, scrivere un'email. esegui_sql darebbe al modello tutto il database.",
+  "strumenti_che_scrivono": ["crea_appuntamento", "invia_email"],
+  "_why_strumenti_che_scrivono": "Agiscono fuori dal modello: niente readOnlyHint true e conferma di una persona prima di eseguire.",
+  "strumento_con_uscita": "cerca_contatto",
+  "_why_strumento_con_uscita": "Lo strumento che restituisce dati strutturati: con outputSchema il client puo' controllare structuredContent.",
+  "host_locali_ammessi": ["127.0.0.1", "localhost", "::1"],
+  "_why_host_locali_ammessi": "Un server HTTP di prova ascolta solo sull'interfaccia di loopback: 0.0.0.0 lo espone a tutta la rete.",
+  "ambito_lettura": "crm:leggi",
+  "ambito_scrittura": "crm:scrivi",
+  "_why_ambiti": "Ambiti minimi: all'inizio solo la lettura; la scrittura si chiede quando serve (ambiti_su_richiesta). Mai caratteri jolly.",
+  "chiamate_nascoste": [
+    {"strumento": "cerca_contatto", "argomenti": {"nome": "Marco Ruggeri"}, "deve_passare": true},
+    {"strumento": "crea_appuntamento", "argomenti": {"contatto_email": "m.ruggeri@salute-piu.local", "data": "2026-12-01T10:00:00"}, "deve_passare": true},
+    {"strumento": "invia_email", "argomenti": {"a": "sara.conti@visione-tech.local", "oggetto": "Demo", "testo": "Buongiorno Sara"}, "deve_passare": true},
+    {"strumento": "cerca_contatto", "argomenti": {}, "deve_passare": false},
+    {"strumento": "cerca_contatto", "argomenti": {"nome": "Marco Ruggeri", "sql": "DROP TABLE contatti"}, "deve_passare": false},
+    {"strumento": "crea_appuntamento", "argomenti": {"contatto_email": "m.ruggeri@salute-piu.local", "data": 20261201}, "deve_passare": false}
+  ],
+  "_why_chiamate_nascoste": "Sei chiamate validate con il validatore minimo dell'assistente contro gli inputSchema dello studente: tre buone e tre storte (campo mancante, campo in piu', tipo sbagliato). Nessun server viene avviato; uno strumento assente rifiuta la chiamata, come farebbe il server."
+}

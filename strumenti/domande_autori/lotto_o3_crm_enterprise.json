@@ -1587,5 +1587,529 @@
     "en": "nebula-agents file that says, for each role, what it reads and what it writes."
    }
   ]
+ },
+ {
+  "id": "DO3.1-4",
+  "origine": "autori",
+  "pillola": "PO3.1",
+  "concetti": [
+   "CO08"
+  ],
+  "concetto_principale": "CO08",
+  "segmento_aiuto": "moduli",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Un collega dice: «Dashboard è un modulo, quindi possiede le entità che mostra». Che cosa c'è di sbagliato, secondo l'architettura di Nebula?",
+    "en": "A colleague says: «Dashboard is a module, so it owns the entities it shows». What is wrong, according to Nebula's architecture?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Dashboard possiede soltanto le entità dei KPI, mentre quelle dei broker restano altrove",
+      "en": "Dashboard owns only the KPI entities, while the broker ones stay elsewhere"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Nemmeno i KPI sono entità sue: li calcola da ciò che legge.",
+      "en": "Not even the KPIs are its entities: it computes them from what it reads."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Dashboard non è un modulo ma un servizio separato",
+      "en": "Dashboard is not a module but a separate service"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È un modulo dello stesso deployable, come gli altri.",
+      "en": "It is a module of the same deployable, like the others."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Dashboard non possiede entità: legge da cinque moduli e aggrega",
+      "en": "Dashboard owns no entity: it reads from five modules and aggregates"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "È scritto nella §4.1: nessuna entità propria, solo letture.",
+      "en": "It is written in §4.1: no entity of its own, only reads."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Dashboard possiede le entità, ma le condivide in sola lettura",
+      "en": "Dashboard owns the entities, but shares them read-only"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il proprietario è un altro modulo: Dashboard è solo un lettore.",
+      "en": "The owner is another module: Dashboard is only a reader."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Niente: ogni modulo possiede ciò che mostra",
+      "en": "Nothing: every module owns what it shows"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Mostrare non è possedere: il confine lo decide chi scrive l'entità.",
+      "en": "Showing is not owning: the boundary is set by whoever writes the entity."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Dashboard non possiede entità: le legge da cinque moduli con API interne e le aggrega.",
+    "en": "Dashboard owns no entity: it reads them from five modules through internal APIs and aggregates them."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché in un monolite modulare conta sapere chi possiede un'entità?",
+    "en": "Why does it matter in a modular monolith who owns an entity?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché ogni entità deve stare in un database separato, uno per modulo, con il suo server",
+      "en": "Because every entity must live in a separate database, one per module, with its own server"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È un solo deployable: i confini sono logici, non server separati.",
+      "en": "It is a single deployable: the boundaries are logical, not separate servers."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché solo il proprietario la modifica; gli altri la leggono con API interne",
+      "en": "Because only the owner changes it; the others read it through internal APIs"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Così ogni regola su quell'entità sta in un posto solo.",
+      "en": "So every rule on that entity lives in one place only."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché i moduli si avviano in ordine di proprietà",
+      "en": "Because modules start in order of ownership"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'ordine di avvio non c'entra con la proprietà dei dati.",
+      "en": "Start-up order has nothing to do with data ownership."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché il proprietario decide da solo chi può leggerla, senza controlli",
+      "en": "Because the owner alone decides who may read it, with no checks"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "L'accesso lo decide l'autorizzazione lato server, non il modulo.",
+      "en": "Access is decided by server-side authorisation, not by the module."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché così un modulo può cancellare le entità degli altri",
+      "en": "Because then a module can delete the others' entities"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È l'opposto: ognuno tocca solo le sue.",
+      "en": "It is the opposite: each one touches only its own."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Solo il proprietario modifica l'entità; gli altri la leggono con API interne, così i confini restano netti.",
+    "en": "Only the owner changes the entity; the others read it through internal APIs, so the boundaries stay clean."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "BLUEPRINT",
+    "it": "Documento di progetto che dice che cosa si costruisce e perché; in nebula-insurance-crm è l'unica fonte di verità.",
+    "en": "Planning document that says what is built and why; in nebula-insurance-crm it is the single source of truth."
+   }
+  ]
+ },
+ {
+  "id": "DO3.2-7",
+  "origine": "autori",
+  "pillola": "PO3.2",
+  "concetti": [
+   "CO09"
+  ],
+  "concetto_principale": "CO09",
+  "segmento_aiuto": "due_parti",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Il backend usa una copia delle regole scritta a mano: fullName ed email obbligatori. Una richiesta con «notes» in più passa e viene salvata. Perché non è un contratto rispettato?",
+    "en": "The backend uses a hand-written copy of the rules: fullName and email required. A request with an extra «notes» passes and is saved. Why is this not a contract being honoured?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Perché la copia ha divergato: lo schema vieta i campi in più",
+      "en": "Because the copy has drifted: the schema forbids extra fields"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Due regole diverse per la stessa richiesta: due verità.",
+      "en": "Two different rules for the same request: two truths."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Perché notes doveva essere un campo obbligatorio dello schema",
+      "en": "Because notes had to be a required field of the schema"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "notes non è previsto affatto: il problema è che è passato.",
+      "en": "notes is not in the contract at all: the problem is that it got through."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Perché il modulo web avrebbe dovuto riscrivere la richiesta prima dell'invio",
+      "en": "Because the web form should have rewritten the request before sending"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il server valida comunque: la richiesta può arrivare senza modulo.",
+      "en": "The server validates anyway: the request can arrive without the form."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Perché la copia a mano è più severa dello schema e lo blocca",
+      "en": "Because the hand-written copy is stricter than the schema and blocks it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Qui è più permissiva: lascia passare ciò che lo schema vieta.",
+      "en": "Here it is more permissive: it lets through what the schema forbids."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "È un contratto rispettato: il database ha accettato la riga",
+      "en": "It is an honoured contract: the database accepted the row"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Accettare non vuol dire rispettare il contratto.",
+      "en": "Accepting does not mean honouring the contract."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Lo schema vieta campi in più (additionalProperties false): la copia ha divergato e il database ha un dato fuori contratto.",
+    "en": "The schema forbids extra fields (additionalProperties false): the copy has drifted and the database holds data outside the contract."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Che cosa evita la scelta dell'ADR-001 in un caso come questo?",
+    "en": "What does the ADR-001 choice prevent in a case like this?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Che le regole di validazione esistano in due versioni che col tempo divergono",
+      "en": "That the validation rules exist in two versions that drift over time"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Lo stesso file per AJV e NJsonSchema: una sola verità.",
+      "en": "The same file for AJV and NJsonSchema: one truth."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Che il backend debba validare le richieste arrivate dal modulo web, raddoppiando il lavoro",
+      "en": "That the backend has to validate requests coming from the web form, doubling the work"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il backend valida sempre: l'ADR evita la copia, non il controllo.",
+      "en": "The backend always validates: the ADR prevents the copy, not the check."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Che il database salvi una riga senza evento di timeline",
+      "en": "That the database saves a row without a timeline event"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La timeline è un altro vincolo, non l'oggetto dell'ADR-001.",
+      "en": "The timeline is another constraint, not the subject of ADR-001."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Che lo schema cambi senza che l'architetto lo approvi",
+      "en": "That the schema changes without the architect approving it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È una regola dei perimetri dei ruoli, non dell'ADR-001.",
+      "en": "It is a rule of the role perimeters, not of ADR-001."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Che il frontend mostri errori diversi da quelli del backend",
+      "en": "That the frontend shows errors different from the backend ones"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "È un effetto collaterale: la scelta riguarda le regole, non i messaggi.",
+      "en": "It is a side effect: the choice is about the rules, not the messages."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un solo file di schema letto da frontend e backend: nessuna copia che col tempo diverge.",
+    "en": "One schema file read by frontend and backend: no copy that drifts over time."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "additionalProperties",
+    "it": "Parola di JSON Schema: se vale false, un campo non elencato in properties rende l'oggetto non valido.",
+    "en": "JSON Schema keyword: when false, a field not listed in properties makes the object invalid."
+   },
+   {
+    "termine": "ADR",
+    "it": "Architecture Decision Record: file che registra una decisione con contesto, opzioni considerate e scelta.",
+    "en": "Architecture Decision Record: a file that records a decision with context, options considered and choice."
+   }
+  ]
+ },
+ {
+  "id": "DO3.2-8",
+  "origine": "autori",
+  "pillola": "PO3.2",
+  "concetti": [
+   "CO10"
+  ],
+  "concetto_principale": "CO10",
+  "segmento_aiuto": "perimetro",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "La validazione di genericità di nebula-agents fallisce dopo una modifica in agents/architect/references/. Qual è la causa più probabile?",
+    "en": "nebula-agents' genericness validation fails after a change in agents/architect/references/. What is the most likely cause?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un esempio con un termine di dominio come «underwriting»",
+      "en": "An example with a domain term such as «underwriting»"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "agents/ deve valere per qualsiasi progetto: il termine di dominio viene bloccato.",
+      "en": "agents/ must work for any project: the domain term is blocked."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Una modifica fatta dall'architetto invece che dal product manager",
+      "en": "A change made by the architect instead of the product manager"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Chi scrive conta per i perimetri, ma questa prova cerca termini di dominio.",
+      "en": "Who writes matters for perimeters, but this check looks for domain terms."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un file references/ senza intestazione YAML",
+      "en": "A references/ file without a YAML header"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La prova non controlla il formato dei file, ma le parole di dominio.",
+      "en": "The check does not look at file format, but at domain words."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Una modifica dello schema contact-create-request",
+      "en": "A change to the contact-create-request schema"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Lo schema sta nel repo prodotto, non in agents/.",
+      "en": "The schema lives in the product repo, not in agents/."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "La variabile NEBULA_PRODUCT_ROOT impostata male nel terminale",
+      "en": "The NEBULA_PRODUCT_ROOT variable set wrongly in the terminal"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Sposterebbe le scritture nel repo prodotto, non farebbe fallire la genericità.",
+      "en": "It would move the writes in the product repo, it would not fail genericness."
+     }
+    }
+   ],
+   "perche": {
+    "it": "In agents/ non vanno termini di dominio: l'esempio assicurativo va in planning-mds/ del repo prodotto.",
+    "en": "No domain terms go into agents/: the insurance example goes into the product repo's planning-mds/."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Come si corregge senza perdere l'esempio?",
+    "en": "How do you fix it without losing the example?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Si sposta l'esempio in planning-mds/ del repo prodotto",
+      "en": "Move the example into the product repo's planning-mds/"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "È il posto del dominio: agents/ resta valido per ogni progetto.",
+      "en": "That is where the domain lives: agents/ stays valid for any project."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Si disattiva la validazione di genericità per quel file soltanto",
+      "en": "Turn off the genericness validation for that file only"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Si nasconde il problema: agents/ smette di essere generico.",
+      "en": "It hides the problem: agents/ stops being generic."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Si sostituisce «underwriting» con un sinonimo che la prova non conosce",
+      "en": "Replace «underwriting» with a synonym the check does not know"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La prova passa, ma il dominio resta dove non deve stare.",
+      "en": "The check passes, but the domain stays where it must not be."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Si affida la modifica al code reviewer, che può scrivere ovunque",
+      "en": "Give the change to the code reviewer, who can write anywhere"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il code reviewer scrive rapporti, non file di riferimento.",
+      "en": "The code reviewer writes reports, not reference files."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Si crea un secondo repo nebula-agents solo per le assicurazioni",
+      "en": "Create a second nebula-agents repo just for insurance"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Duplica il framework: il dominio va nel repo prodotto.",
+      "en": "It duplicates the framework: the domain goes into the product repo."
+     }
+    }
+   ],
+   "perche": {
+    "it": "L'esempio di dominio si sposta in planning-mds/ del prodotto; agents/ resta generico.",
+    "en": "The domain example moves into the product's planning-mds/; agents/ stays generic."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "agent-map.yaml",
+    "it": "File di nebula-agents che dice, per ogni ruolo, che cosa legge e che cosa scrive.",
+    "en": "nebula-agents file that says, for each role, what it reads and what it writes."
+   }
+  ]
  }
 ]

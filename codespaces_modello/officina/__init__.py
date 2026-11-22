@@ -1,1 +1,1 @@
-"""Esercizi dell'Officina (O1-O6): materiale, file di partenza e banco del difetto reale di O2."""
+"""Esercizi dell'Officina (O1-O10): materiale, file di partenza e codice del corso condiviso con il portale."""

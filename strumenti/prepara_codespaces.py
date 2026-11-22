@@ -5,10 +5,12 @@ Uso (dalla radice del progetto):
     python strumenti/prepara_codespaces.py --verifica # esce con 1 se la cartella non corrisponde alle fonti
 
 Fonti (uniche fonti di verita', la cartella generata NON si modifica a mano):
-  - strumenti/codespaces/          devcontainer, README, requirements, .gitignore, pytest, pacchetto.py, test dell'assistente
+  - strumenti/codespaces/          devcontainer, README, requirements, .gitignore, pytest, strumenti (pacchetto, ricetta,
+                                   valuta, canarino), test del repo studente
   - esercizi/assistente/           l'assistente libero (O5), diventa assistente/ in radice
-  - esercizi/officina/materiale/   materiale e file di partenza delle unita' O1-O6, diventa officina/o1..o6
-  - esercizi/officina/banco_classificatore.py   il banco del difetto reale, per la prova locale di O2
+  - esercizi/officina/materiale/   materiale e file di partenza delle unita' O1-O10, diventa officina/o1..o10
+  - esercizi/officina/banco_classificatore.py, agentops.py, simulatore_recinto.py   codice del corso che il portale usa
+                                   per correggere e lo studente per provare (O2, O7-O8, O9-O10)
 Solo esercizi e assistente: NON il corso (lezioni, domande, portale restano sul server).
 Un test (esercizi/tests/test_officina_kit.py) verifica che la cartella sia allineata alle fonti.
 """
@@ -23,13 +25,63 @@ KIT = RADICE / "strumenti" / "codespaces"
 MATERIALE = RADICE / "esercizi" / "officina" / "materiale"
 SALTA = {"__pycache__", ".pytest_cache"}
 
-INIZIO_OFFICINA = '"""Esercizi dell\'Officina (O1-O6): materiale, file di partenza e banco del difetto reale di O2."""\n'
+INIZIO_OFFICINA = '"""Esercizi dell\'Officina (O1-O10): materiale, file di partenza e codice del corso condiviso con il portale."""\n'
 # copie di lavoro: il file di partenza difettoso, col nome che lo studente modifica (e che pacchetto.py raccoglie)
 COPIE_DI_LAVORO = {
+    "officina/o1/.dockerignore": "o1/dockerignore.iniziale",
     "officina/o3/lead-create-request.schema.json": "o3/lead-create-request.iniziale.json",
+    "officina/o3/permessi_agente.json": "o3/permessi_agente.iniziale.json",
     "officina/o4/mcp.json": "o4/mcp.iniziale.json",
+    "officina/o4/server_crm.json": "o4/server_crm.iniziale.json",
     "officina/o5/assistente.json": "o5/assistente.iniziale.json",
+    "officina/o5/schema_qualifica.json": "o5/schema_qualifica.iniziale.json",
     "officina/o6/devcontainer.json": "o6/devcontainer_da_sistemare.json",
+    "officina/o7/ricetta.json": "o7/ricetta.iniziale.json",
+    "officina/o7/valuta_agente.yml": "o7/valuta_agente.iniziale.yml",
+    "officina/o7/rilascio.json": "o7/rilascio.iniziale.json",
+    "officina/o8/agente/strumentazione.py": "o8/strumentazione.iniziale.py",
+    "officina/o8/telemetria.json": "o8/telemetria.iniziale.json",
+    "officina/o8/allarmi.json": "o8/allarmi.iniziale.json",
+    "officina/o8/valutazione/casi.jsonl": "o8/casi.iniziale.jsonl",
+    "officina/o9/politica_agente.json": "o9/politica_agente.iniziale.json",
+    "officina/o9/config_modello.json": "o9/config_modello.iniziale.json",
+    "officina/o9/gitignore_progetto": "o9/gitignore.iniziale",  # non «.gitignore»: dentro la cartella agirebbe davvero
+    "officina/o9/registro.json": "o9/registro.iniziale.json",
+}
+# progetto finale (O10): la cartella del progetto parte dalle versioni difettose di O1-O9 (stessi file iniziali di e16)
+_O10 = "officina/o10/agente_crm/"
+COPIE_DI_LAVORO.update({_O10 + dest: sorgente for dest, sorgente in {
+    "Dockerfile": "o10/partenza/Dockerfile",
+    "docker-compose.yml": "o10/partenza/docker-compose.yml",
+    "requirements.txt": "o10/partenza/requirements.txt",
+    "app/agents/response_classifier.py": "o2/crm_adottato/app/agents/response_classifier.py",
+    "schema/lead.schema.json": "o10/partenza/schema/lead.schema.json",
+    "strumenti_crm.json": "o10/partenza/strumenti_crm.json",
+    "mcp.json": "o10/partenza/mcp.json",
+    "assistente.json": "o5/assistente.iniziale.json",
+    ".devcontainer/devcontainer.json": "o6/devcontainer_da_sistemare.json",
+    "versioni.json": "o10/partenza/versioni.json",
+    "istruzioni_smistatore.md": "o10/partenza/istruzioni_smistatore.md",
+    ".github/workflows/valutazioni.yml": "o10/partenza/valutazioni.yml",
+    "tracce.json": "o10/partenza/tracce.json",
+    "politica_agente.json": "o9/politica_agente.iniziale.json",
+    "registro.json": "o9/registro.iniziale.json",
+    "corpus_attacchi.json": "o10/partenza/corpus_attacchi.json",
+    "CONSEGNA.json": "o10/partenza/CONSEGNA.json",
+}.items()})
+# codice del corso condiviso fra correttore e Codespace (stesse funzioni, stesso esito)
+CODICE_CONDIVISO = {
+    "officina/banco_classificatore.py": "banco_classificatore.py",
+    "officina/agentops.py": "agentops.py",
+    "officina/simulatore_recinto.py": "simulatore_recinto.py",
+}
+STRUMENTI_KIT = {
+    "strumenti/pacchetto.py": "pacchetto.py",
+    "strumenti/ricetta.py": "ricetta.py",
+    "strumenti/valuta.py": "valuta.py",
+    "strumenti/canarino.py": "canarino.py",
+    "tests/test_assistente.py": "test_assistente_kit.py",
+    "tests/test_strumenti_officina.py": "test_strumenti_officina_kit.py",
 }
 
 
@@ -50,12 +102,13 @@ def piano() -> dict[str, bytes]:
     out[".gitignore"] = da(KIT / "gitignore")
     out["pytest.ini"] = da(KIT / "pytest_kit.ini")
     out["conftest.py"] = da(KIT / "conftest_kit.py")
-    out["strumenti/pacchetto.py"] = da(KIT / "pacchetto.py")
-    out["tests/test_assistente.py"] = da(KIT / "test_assistente_kit.py")
+    for dest, sorgente in STRUMENTI_KIT.items():
+        out[dest] = da(KIT / sorgente)
     for f in _file_di(RADICE / "esercizi" / "assistente"):
         out["assistente/" + f.relative_to(RADICE / "esercizi" / "assistente").as_posix()] = da(f)
     out["officina/__init__.py"] = INIZIO_OFFICINA.encode("utf-8")
-    out["officina/banco_classificatore.py"] = da(RADICE / "esercizi" / "officina" / "banco_classificatore.py")
+    for dest, sorgente in CODICE_CONDIVISO.items():
+        out[dest] = da(RADICE / "esercizi" / "officina" / sorgente)
     for f in _file_di(MATERIALE):
         out["officina/" + f.relative_to(MATERIALE).as_posix()] = da(f)
     for dest, sorgente in COPIE_DI_LAVORO.items():

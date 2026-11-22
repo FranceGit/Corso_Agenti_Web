@@ -19,6 +19,7 @@ const S = {
   canone: null,
   livello: 1,     // 1 = Fondamenta (M1-M8), 2 = Officina (O1-O6): stesse viste, API sotto /api/officina
   livelli: null,  // da /api/livelli: titoli e stato del cancello dell'Officina
+  segnaleLettura: null,  // indicatore «continua ↓» del testo del passo (disposizione a colonne): vedi montaSegnaleLettura
   lettureComplete: new Set(),  // lezioni di cui lo studente ha raggiunto l'ultimo passo (spegne l'avviso di lettura)
 };
 
@@ -527,6 +528,8 @@ function vistaMappa() {
 // ------------------------------------------------------------------ pillola
 
 function distruggiModulo() {
+  if (S.segnaleLettura) S.segnaleLettura.distruggi();
+  S.segnaleLettura = null;
   if (S.canone) S.canone.distruggi();
   S.canone = null;
   if (S.modulo && S.modulo.distruggi) S.modulo.distruggi();
@@ -773,6 +776,8 @@ function disegnaScaletta(area, c) {
 
 async function montaLezione(area, lez) {
   const disp = disposizione();
+  if (S.segnaleLettura) S.segnaleLettura.distruggi();
+  S.segnaleLettura = null;
   const narr = h("section", { class: "narrazione finestra", "aria-live": "polite", "data-finestra": "1" });
   const messaggio = h("div", { class: "guida-messaggio", id: "guida-messaggio", "aria-live": "polite" });
   const avviso = h("div", { class: "avviso-lettura", id: "avviso-lettura" }, icona("libro"), h("span", {}, t("avviso_lettura")));
@@ -781,7 +786,12 @@ async function montaLezione(area, lez) {
   let aula = null;
   if (disp === "colonne") {
     // colonna ① a struttura fissa: avviso in alto, testo del passo che scorre, riga-guida + «Rivedi» + navigazione sempre in vista
-    narr.append(avviso, h("div", { class: "narr-corpo" }), h("div", { class: "narr-piede" }, messaggio, rivedi), h("div", { class: "narr-nav" }));
+    // la fascia «continua ↓» sta fra testo e piede, sovrapposta al fondo del testo (CSS): appare solo se sotto c'e' altro testo
+    const corpo = h("div", { class: "narr-corpo" });
+    const segnale = h("div", { class: "narr-segnale", "aria-hidden": "true" },
+      h("button", { class: "narr-continua", type: "button", tabindex: "-1" }, t("continua_lettura")));
+    narr.append(avviso, corpo, segnale, h("div", { class: "narr-piede" }, messaggio, rivedi), h("div", { class: "narr-nav" }));
+    S.segnaleLettura = montaSegnaleLettura(corpo, segnale);
     aula = h("div", { class: "aula", id: "aula" }, narr, banco);
     area.append(aula);
     segnaAula(true);
@@ -803,6 +813,73 @@ async function montaLezione(area, lez) {
   S.canone = applicaCanone(narr, banco.querySelector(".banco"), messaggio, aula);
   disegnaSegmento(narr, lez);
 }
+
+// SEGNALE-LETTURA inizio
+// Colonna ① a colonne: il testo del passo scorre dentro .narr-corpo. Se sotto c'e' altro testo (tipicamente il «Prova tu»)
+// compare in fondo una sfumatura con «continua ↓» (testo da config/interfaccia.json); sparisce arrivati in fondo.
+// Ricalcolo: al cambio passo (osserva), allo scorrimento, a ogni cambio di misura del testo o del riquadro (ridimensionamento
+// della finestra, riga-guida che cambia altezza, avviso di lettura che sparisce). Il clic porta in vista il «Prova tu».
+// Misure in app.css (:root): --lettura-soglia-fondo (testo ancora da scorrere sotto il quale il passo si considera letto fino in
+// fondo) e --lettura-margine-prova (spazio lasciato attorno al «Prova tu» quando l'indicatore lo porta in vista).
+const MEDIA_MENO_MOTO = "(prefers-reduced-motion: reduce)";
+
+/** Misura in px da una custom property di :root (app.css); errore esplicito se manca o non e' in px. */
+function misuraCssPx(nome) {
+  const valore = window.getComputedStyle(window.document.documentElement).getPropertyValue(nome).trim();
+  const px = parseFloat(valore);
+  if (!/^-?[\d.]+px$/.test(valore) || !Number.isFinite(px)) throw new Error(`app.css: custom property ${nome} assente o non in px («${valore}»)`);
+  return px;
+}
+
+function montaSegnaleLettura(corpo, segnale) {
+  const SOGLIA_FONDO_PX = misuraCssPx("--lettura-soglia-fondo");
+  const MARGINE_PROVA_PX = misuraCssPx("--lettura-margine-prova");
+  const bottone = segnale.querySelector(".narr-continua");
+  const aggiorna = () => {
+    const resto = corpo.scrollHeight - corpo.clientHeight - corpo.scrollTop;
+    const visibile = resto > SOGLIA_FONDO_PX;
+    segnale.classList.toggle("visibile", visibile);
+    segnale.setAttribute("aria-hidden", String(!visibile));
+    bottone.tabIndex = visibile ? 0 : -1;
+  };
+  // il clic scorre SEMPRE verso il basso: alla cima del «Prova tu» se e' sotto la vista; se e' piu' alto del riquadro di
+  // lettura e gia' scorso a meta' (cima sopra la vista), di una schermata; senza «Prova tu» (o gia' in vista) fino in fondo
+  const vaiAvanti = () => {
+    const c = corpo.getBoundingClientRect();
+    const fondo = corpo.scrollHeight - corpo.clientHeight;
+    let meta = fondo;
+    const prova = corpo.querySelector(".prova-tu");
+    if (prova) {
+      const r = prova.getBoundingClientRect();
+      const sotto = r.bottom - c.bottom + MARGINE_PROVA_PX;  // quanto manca per vederne il fondo
+      const cima = r.top - c.top - MARGINE_PROVA_PX;         // quanto manca per portarne la cima in alto
+      if (sotto > 0) meta = corpo.scrollTop + Math.min(sotto, cima > 0 ? cima : corpo.clientHeight);
+    }
+    meta = Math.min(meta, fondo);
+    corpo.scrollTo({ top: meta, behavior: window.matchMedia(MEDIA_MENO_MOTO).matches ? "auto" : "smooth" });
+  };
+  bottone.addEventListener("click", vaiAvanti);
+  corpo.addEventListener("scroll", aggiorna, { passive: true });
+  const misure = new ResizeObserver(aggiorna);
+  misure.observe(corpo);
+  return {
+    aggiorna,
+    /** nuovo passo: osserva le misure del suo testo e adegua l'etichetta per i lettori di schermo */
+    osserva(contenuto, conProva) {
+      misure.disconnect();
+      misure.observe(corpo);
+      misure.observe(contenuto);
+      bottone.setAttribute("aria-label", t(conProva ? "continua_lettura_prova" : "continua_lettura_fondo"));
+      aggiorna();
+    },
+    distruggi() {
+      misure.disconnect();
+      corpo.removeEventListener("scroll", aggiorna);
+      bottone.removeEventListener("click", vaiAvanti);
+    },
+  };
+}
+// SEGNALE-LETTURA fine
 
 /** "Rivedi l'animazione": rilancia la sequenza del passo corrente dal suo stato di partenza. */
 function rivediAnimazione(lez) {
@@ -928,7 +1005,11 @@ function applicaCanone(narr, banco, messaggio, aula) {
   };
   const concludi = () => {
     timer = null;
-    const numeri = [...toccate].filter((n) => n !== origine).sort((a, b) => a - b);
+    // dove guardare dopo un comando: la scena se si e' mossa (anche quando il comando sta nella scena, es. «Avvia» nella
+    // barra di riproduzione) e i risultati; mai la finestra dei comandi (pulsanti che si abilitano non sono un esito)
+    // ne' quella da cui e' partito il comando, se non e' la scena
+    const ruoloDi = (n) => finestre.find((w) => w.numero === n).ruolo;
+    const numeri = [...toccate].filter((n) => ruoloDi(n) !== "comandi" && (n !== origine || ruoloDi(n) === "scena")).sort((a, b) => a - b);
     origine = null;
     if (!numeri.length || !cosa) return;
     const cambiate = finestre.filter((w) => numeri.includes(w.numero)).sort((a, b) => a.numero - b.numero);
@@ -1025,6 +1106,7 @@ function disegnaSegmento(narr, lez) {
     // disposizione a colonne: cambiano solo testo e navigazione; la riga-guida anticipa dove guardare in questo passo
     corpo.replaceChildren(contenuto);
     corpo.scrollTop = 0;
+    if (S.segnaleLettura) S.segnaleLettura.osserva(contenuto, Boolean(seg.prova));
     narr.querySelector(":scope > .narr-nav").replaceChildren(navigazione);
     if (guida) {
       guida.textContent = t(seg.prova ? "guida_passo" : "guida_passo_senza_prova",

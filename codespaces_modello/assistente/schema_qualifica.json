@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QualificaLead",
+  "description": "Qualifica di un lead del CRM dell'Officina: categoria da un elenco chiuso, punteggio intero da 0 a 100, motivo breve. Tutti obbligatori, nessun campo in piu': e' anche la forma della modalita' rigorosa.",
+  "type": "object",
+  "properties": {
+    "categoria": {"type": "string", "enum": ["caldo", "tiepido", "freddo"], "description": "Quanto il lead e' pronto."},
+    "punteggio": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Priorita' da 0 a 100."},
+    "motivo": {"type": "string", "maxLength": 200, "description": "Una frase che spiega la scelta."}
+  },
+  "required": ["categoria", "punteggio", "motivo"],
+  "additionalProperties": false
+}

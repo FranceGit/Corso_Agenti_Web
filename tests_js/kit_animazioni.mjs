@@ -106,6 +106,143 @@ await prova("le due lezioni pilota non hanno colori scritti nel codice: solo ruo
   }
 });
 
+// ------------------------------------------------------------------ pulsa e anima con un elemento finto (senza jsdom)
+// Un elemento minimo (stile in linea + animate registrato) basta a fissare che cosa il kit anima e che cosa lascia stare.
+
+await prova("traslazioneDi: riconosce solo traslazioni pure (translate, matrix senza rotazione/scala), altrimenti null", () => {
+  assert.deepEqual(kit.traslazioneDi(""), { x: 0, y: 0 });
+  assert.deepEqual(kit.traslazioneDi("none"), { x: 0, y: 0 });
+  assert.deepEqual(kit.traslazioneDi("translate(120px, 88.5px)"), { x: 120, y: 88.5 });
+  assert.deepEqual(kit.traslazioneDi("translate(-7px)"), { x: -7, y: 0 });
+  assert.deepEqual(kit.traslazioneDi("matrix(1, 0, 0, 1, 300, 40)"), { x: 300, y: 40 });
+  assert.deepEqual(kit.traslazioneDi("translate(1px, 2px) translateY(3px)"), { x: 1, y: 5 });
+  // attributo SVG: numeri senza unità, separati da spazi o virgole
+  assert.deepEqual(kit.traslazioneDi("translate(40 76)"), { x: 40, y: 76 });
+  assert.deepEqual(kit.traslazioneDi("translate(40,76)"), { x: 40, y: 76 });
+  assert.deepEqual(kit.traslazioneDi("matrix(1 0 0 1 5 6)"), { x: 5, y: 6 });
+  assert.equal(kit.traslazioneDi("translate(40 76) rotate(10)"), null);
+  for (const v of ["matrix(1.2, 0, 0, 1.2, 0, 0)", "rotate(10deg)", "translate(1px, 2px) scale(1.3)", "scale(0.6)", "translate(10%, 2px)", "skewX(5deg)"]) assert.equal(kit.traslazioneDi(v), null, v);
+});
+
+{
+  const animazioniFinte = [];
+  let dopoFine = null;
+  const elementoFinto = () => {
+    const valori = new Map();
+    const el = {
+      style: {
+        setProperty(k, v) { valori.set(k, String(v)); },
+        getPropertyValue(k) { return valori.get(k) || ""; },
+        removeProperty(k) { valori.delete(k); },
+        get transform() { return valori.get("transform") || ""; },
+      },
+      attributi: new Map(),
+      getAttribute(k) { return el.attributi.has(k) ? el.attributi.get(k) : null; },
+      animate(fotogrammi, opz) {
+        const a = { fotogrammi, opz, cancellazioni: 0, finita: false, stileAllAvvio: Object.fromEntries(valori) };
+        a.cancel = () => { a.cancellazioni += 1; };
+        a.finished = new Promise((ok) => queueMicrotask(() => { a.finita = true; ok(); if (dopoFine) dopoFine(a); }));
+        animazioniFinte.push(a);
+        return a;
+      },
+    };
+    return el;
+  };
+  const globaliPrima = { document: globalThis.document, window: globalThis.window, getComputedStyle: globalThis.getComputedStyle };
+  globalThis.document = {};
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  // il valore calcolato simula un'animazione di scala IN CORSO: pulsa non deve leggerlo
+  globalThis.getComputedStyle = () => ({ getPropertyValue: (k) => (k === "transform" ? "matrix(1.35, 0, 0, 1.35, 7, 9)" : k === "scale" ? "1.2" : "") });
+  try {
+    await prova("pulsa anima la proprietà `scale`, mai `transform`: il posto scritto da posiziona resta, la pulsazione è centrata", async () => {
+      const R = kit.regia({ ridotto: false });
+      const el = elementoFinto();
+      R.posiziona(el, { x: 240, y: 132 });
+      el.style.setProperty("transform-origin", "0px 0px");
+      const p = R.pulsa(el, { scala: 1.4 });
+      const a = animazioniFinte.at(-1);
+      for (const f of a.fotogrammi) {
+        assert.ok(!("transform" in f), `fotogramma con transform: ${JSON.stringify(f)}`);
+        assert.ok("scale" in f, `fotogramma senza scale: ${JSON.stringify(f)}`);
+      }
+      assert.deepEqual(a.fotogrammi.map((f) => f.scale), ["1", "1.4", "1"]);
+      // durante: riquadro dell'elemento, origine al suo centro più la traslazione di posiziona
+      assert.equal(a.stileAllAvvio["transform-box"], "fill-box");
+      assert.equal(a.stileAllAvvio["transform-origin"], "calc(50% + 240px) calc(50% + 132px)");
+      assert.equal(el.style.transform, "translate(240px, 132px)");
+      assert.equal(await p, true);
+      // dopo: transform intatto, nessuna scala lasciata nello stile, origine e riquadro di prima ripristinati
+      assert.equal(el.style.transform, "translate(240px, 132px)");
+      assert.equal(el.style.getPropertyValue("scale"), "");
+      assert.equal(el.style.getPropertyValue("transform-origin"), "0px 0px");
+      assert.equal(el.style.getPropertyValue("transform-box"), "");
+      assert.ok(a.cancellazioni >= 1, "l'animazione della pulsazione è staccata");
+    });
+    await prova("pulsa: due pulsazioni sovrapposte ripristinano l'origine solo alla fine dell'ultima; scuoti usa `translate`, non `transform`", async () => {
+      const R = kit.regia({ ridotto: false });
+      const el = elementoFinto();
+      R.posiziona(el, { x: 10, y: 20 });
+      const p1 = R.pulsa(el);
+      const p2 = R.pulsa(el, { scala: 1.2 });
+      assert.equal(await p1, true);
+      assert.equal(await p2, true);
+      assert.equal(el.style.getPropertyValue("transform-origin"), "");
+      assert.equal(el.style.getPropertyValue("transform-box"), "");
+      const q = R.scuoti(el);
+      for (const f of animazioniFinte.at(-1).fotogrammi) assert.ok(!("transform" in f) && "translate" in f);
+      assert.equal(await q, true);
+      assert.equal(el.style.transform, "translate(10px, 20px)");
+    });
+    await prova("pulsa: elemento ruotato o scalato nel suo transform → errore esplicito (niente pulsazione fuori posto)", async () => {
+      const R = kit.regia({ ridotto: false });
+      const el = elementoFinto();
+      el.style.setProperty("transform", "translate(5px, 5px) scale(0.6)");
+      assert.throws(() => R.pulsa(el), /non di sola traslazione/);
+      const el2 = elementoFinto();
+      el2.style.setProperty("rotate", "-80deg");
+      assert.throws(() => R.pulsa(el2), /ruotato/);
+      el2.style.setProperty("rotate", "0deg");
+      assert.equal(await R.pulsa(el2), true);
+    });
+    await prova("pulsa: animazione di scala in corso (valore calcolato con scala) e transform in linea solo translate → nessun errore, origine dal posto statico; attributo SVG usato se manca lo stile", async () => {
+      const R = kit.regia({ ridotto: false });
+      const el = elementoFinto();
+      R.posiziona(el, { x: 40, y: 76 });
+      const p = R.pulsa(el, { scala: 1.25 });
+      assert.equal(animazioniFinte.at(-1).stileAllAvvio["transform-origin"], "calc(50% + 40px) calc(50% + 76px)");
+      assert.equal(await p, true);
+      const g = elementoFinto();
+      g.attributi.set("transform", "translate(12 34)");
+      const q = R.pulsa(g);
+      assert.equal(animazioniFinte.at(-1).stileAllAvvio["transform-origin"], "calc(50% + 12px) calc(50% + 34px)");
+      assert.equal(await q, true);
+      const h = elementoFinto();
+      h.attributi.set("transform", "scale(0.6)");
+      assert.throws(() => R.pulsa(h), /non di sola traslazione/);
+    });
+    await prova("anima: se la generazione cambia mentre l'animazione finisce, niente stato finale ma l'animazione è comunque staccata", async () => {
+      const R = kit.regia({ ridotto: false });
+      const el = elementoFinto();
+      let bersaglio = null;
+      // tra la fine dell'animazione e la ripresa di anima, la generazione cambia senza passare da annulla()
+      // (annulla la cancellerebbe da sé): si simula togliendola dal giro di annulla con un cambio di generazione diretto
+      const p = R.anima(el, [{ opacity: 0 }, { opacity: 0.4 }], { durata: 800 });
+      bersaglio = animazioniFinte.at(-1);
+      dopoFine = (a) => { if (a === bersaglio) { const c = a.cancel; a.cancel = () => {}; R.annulla(); a.cancel = c; } };
+      assert.equal(await p, false, "generazione cambiata: risultato false");
+      dopoFine = null;
+      assert.equal(el.style.getPropertyValue("opacity"), "", "lo stato finale non si scrive");
+      assert.equal(bersaglio.cancellazioni, 1, "anima stacca l'animazione anche al cambio di generazione");
+      // a generazione invariata: stato finale scritto e animazione staccata
+      assert.equal(await R.anima(el, [{ opacity: 0 }, { opacity: 0.4 }], { durata: 800 }), true);
+      assert.equal(el.style.getPropertyValue("opacity"), "0.4");
+      assert.equal(animazioniFinte.at(-1).cancellazioni, 1);
+    });
+  } finally {
+    for (const [k, v] of Object.entries(globaliPrima)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
+  }
+}
+
 // ------------------------------------------------------------------ DOM simulato (jsdom)
 
 let JSDOM = null;

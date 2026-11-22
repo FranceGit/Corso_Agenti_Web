@@ -1077,5 +1077,356 @@
     "en": "Data space managed by Docker, mounted on a container folder and separate from its life cycle."
    }
   ]
+ },
+ {
+  "id": "DO4.1-4",
+  "origine": "autori",
+  "pillola": "PO4.1",
+  "concetti": [
+   "CO11"
+  ],
+  "concetto_principale": "CO11",
+  "segmento_aiuto": "fetch",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Un collega vuole che l'agente ricordi le preferenze dei clienti fra una sessione e l'altra e propone di farle scrivere dal server fetch su una pagina web. Perché è la scelta sbagliata?",
+    "en": "A colleague wants the agent to remember customer preferences between sessions and suggests having the fetch server write them to a web page. Why is it the wrong choice?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "fetch legge e converte pagine, non scrive: ricordare è di memory",
+      "en": "fetch reads and converts pages, it does not write: remembering is memory's job"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: fetch ha un solo strumento, che scarica un URL; il grafo che dura fra le sessioni è di memory.",
+      "en": "Right: fetch has a single tool, which downloads a URL; the graph that lasts across sessions belongs to memory."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "fetch scrive soltanto se --allowed-hosts contiene l'host di destinazione",
+      "en": "fetch writes only if --allowed-hosts contains the destination host"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "--allowed-hosts limita gli host da cui fetch scarica: non gli dà strumenti per scrivere.",
+      "en": "--allowed-hosts limits the hosts fetch downloads from: it gives it no tools to write."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "fetch scrive, ma tronca le pagine a 5000 caratteri e perde i dati",
+      "en": "fetch writes, but it truncates pages at 5000 characters and loses data"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il limite di 5000 caratteri riguarda la lettura a pezzi; fetch non scrive affatto.",
+      "en": "The 5000-character limit is about reading in chunks; fetch does not write at all."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Le pagine web si cancellano da sole a fine sessione del client",
+      "en": "Web pages delete themselves at the end of the client's session"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non è il motivo: il punto è che fetch non ha uno strumento per scrivere.",
+      "en": "That is not the reason: the point is that fetch has no tool to write."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il modello non può chiamare due server nella stessa conversazione",
+      "en": "The model cannot call two servers in the same conversation"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il client offre al modello gli strumenti di tutti i server collegati.",
+      "en": "The client offers the model the tools of all connected servers."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Ogni server di riferimento ha un compito: fetch legge il web con un solo strumento, memory tiene il grafo che dura fra le sessioni.",
+    "en": "Each reference server has one job: fetch reads the web with a single tool, memory keeps the graph that lasts across sessions."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Che cosa dice la documentazione dello strumento di fetch?",
+    "en": "What does the documentation say about fetch's tool?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Ha un solo strumento, fetch, che scarica un URL e restituisce markdown",
+      "en": "It has a single tool, fetch, which downloads a URL and returns markdown"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: argomenti url, max_length, start_index e raw.",
+      "en": "Right: arguments url, max_length, start_index and raw."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Ha due strumenti, fetch e save_page, uno per leggere e uno per scrivere",
+      "en": "It has two tools, fetch and save_page, one to read and one to write"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "save_page non esiste: fetch ha un solo strumento.",
+      "en": "save_page does not exist: fetch has a single tool."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Non ha strumenti: il client lo usa come proxy per tutte le chiamate",
+      "en": "It has no tools: the client uses it as a proxy for every call"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È un server MCP con il suo strumento, non un proxy.",
+      "en": "It is an MCP server with its own tool, not a proxy."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Ha gli stessi 15 strumenti del filesystem, ma per gli indirizzi web",
+      "en": "It has the same 15 tools as filesystem, but for web addresses"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "I 15 strumenti sono del filesystem; fetch ne ha uno.",
+      "en": "The 15 tools belong to filesystem; fetch has one."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Ha uno strumento per ogni sito ammesso da --allowed-hosts",
+      "en": "It has one tool for each site allowed by --allowed-hosts"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Gli host ammessi non creano strumenti: restringono quello che c'è.",
+      "en": "Allowed hosts do not create tools: they restrict the one there is."
+     }
+    }
+   ],
+   "perche": {
+    "it": "fetch scarica e converte; per scrivere servono strumenti di scrittura, che fetch non ha.",
+    "en": "fetch downloads and converts; writing needs writing tools, which fetch does not have."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "grafo di conoscenza",
+    "it": "Il modo in cui il server memory conserva i ricordi: entità, relazioni fra entità e osservazioni sulle entità.",
+    "en": "The way the memory server keeps memories: entities, relations between entities and observations on entities."
+   }
+  ]
+ },
+ {
+  "id": "DO4.2-4",
+  "origine": "autori",
+  "pillola": "PO4.2",
+  "concetti": [
+   "CO12"
+  ],
+  "concetto_principale": "CO12",
+  "segmento_aiuto": "scappatoie",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Radice consentita /home/ada/crm/lavoro. L'agente chiede read_text_file su /home/ada/crm/lavoro/../lavoro/lead.csv. Che cosa fa il server?",
+    "en": "Allowed root /home/ada/crm/lavoro. The agent asks read_text_file on /home/ada/crm/lavoro/../lavoro/lead.csv. What does the server do?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Normalizza in /home/ada/crm/lavoro/lead.csv, dentro la radice: lo legge",
+      "en": "It normalises to /home/ada/crm/lavoro/lead.csv, inside the root: it reads it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: ../lavoro torna nella stessa cartella, e il percorso risolto sta dentro il recinto.",
+      "en": "Right: ../lavoro goes back into the same folder, and the resolved path is inside the fence."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Lo rifiuta: ogni percorso che contiene ../ è respinto senza calcoli",
+      "en": "It refuses it: every path containing ../ is rejected without any calculation"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il server non guarda la scrittura del percorso ma dove porta, dopo la normalizzazione.",
+      "en": "The server does not look at how the path is written but where it leads, after normalisation."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Lo legge solo se non è attivo --read-only, perché ../ conta come scrittura",
+      "en": "It reads it only if --read-only is off, because ../ counts as writing"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "../ non è una scrittura: --read-only toglie solo gli strumenti che scrivono.",
+      "en": "../ is not writing: --read-only removes only the tools that write."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Chiede conferma all'utente, perché il percorso è scritto in modo strano",
+      "en": "It asks the user for confirmation, because the path is written oddly"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il recinto del server non chiede conferme: confronta percorsi.",
+      "en": "The server's fence asks for no confirmation: it compares paths."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Lo cerca su tutto il disco e restituisce il primo lead.csv che trova",
+      "en": "It searches the whole disk and returns the first lead.csv it finds"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il server lavora solo nelle radici consentite.",
+      "en": "The server works only in the allowed roots."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il recinto confronta il percorso normalizzato: ../ e ./ si risolvono prima, e se il risultato sta dentro la radice la richiesta passa.",
+    "en": "The fence compares the normalised path: ../ and ./ are resolved first, and if the result is inside the root the request gets through."
+   }
+  },
+  "livello2": {
+   "tipo": "trasferimento",
+   "domanda": {
+    "it": "Con la stessa regola, che cosa succede a /home/ada/crm/lavoro/../.env?",
+    "en": "With the same rule, what happens to /home/ada/crm/lavoro/../.env?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Diventa /home/ada/crm/.env, fuori dalla radice: Access denied",
+      "en": "It becomes /home/ada/crm/.env, outside the root: Access denied"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: dopo la normalizzazione il file sta fuori da lavoro.",
+      "en": "Right: after normalisation the file is outside lavoro."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Passa, perché il percorso comincia con /home/ada/crm/lavoro",
+      "en": "It gets through, because the path starts with /home/ada/crm/lavoro"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Conta il percorso risolto, non l'inizio di quello scritto.",
+      "en": "The resolved path counts, not the start of the written one."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Passa solo con --read-only acceso, perché leggere .env non lo modifica",
+      "en": "It gets through only with --read-only on, because reading .env does not change it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La sola lettura toglie strumenti, non allarga il recinto.",
+      "en": "Read-only removes tools, it does not widen the fence."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Il server lo segnala al modello come strumento sconosciuto",
+      "en": "The server reports it to the model as an unknown tool"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "read_text_file esiste: il rifiuto è per il percorso.",
+      "en": "read_text_file exists: the refusal is because of the path."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Il file viene copiato dentro lavoro e poi letto",
+      "en": "The file is copied into lavoro and then read"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il server non sposta file per aggirare il recinto.",
+      "en": "The server does not move files to get around the fence."
+     }
+    }
+   ],
+   "perche": {
+    "it": "../ si risolve prima del confronto: se porta fuori dalla radice, la richiesta è respinta.",
+    "en": "../ is resolved before the comparison: if it leads outside the root, the request is refused."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "radice consentita",
+    "it": "Una cartella data al server filesystem all'avvio: il server tocca solo i percorsi che, risolti, stanno al suo interno.",
+    "en": "A folder given to the filesystem server at startup: the server touches only paths that, once resolved, are inside it."
+   },
+   {
+    "termine": "normalizzare",
+    "it": "Portare un testo a una forma standard prima di confrontarlo, per esempio togliendo gli spazi e mettendo tutto in minuscolo.",
+    "en": "Bringing a text to a standard form before comparing it, for example trimming the spaces and putting everything in lower case."
+   }
+  ]
  }
 ]

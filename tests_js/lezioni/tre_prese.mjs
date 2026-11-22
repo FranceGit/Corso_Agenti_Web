@@ -1,5 +1,5 @@
 // Prove della lezione PO4.1 "Tre prese, tre strumenti" (logica pura, entrambe le lingue).
-import { strumentiOfferti, strumentiVisti, configurazione, righeConfig, instrada, verifica, percorsoGettone, tappeRichiesta, vetrina, riquadroChip, geometriaEtichette, riquadroEtichetta, riquadroClient, limiti, FORMATI, sceltaFormato } from "../../webapp/animazioni/tre_prese.js";
+import { strumentiOfferti, strumentiVisti, configurazione, righeConfig, instrada, verifica, percorsoGettone, tappeRichiesta, vetrina, riquadroChip, geometriaEtichette, riquadroEtichetta, riquadroClient, limiti, FORMATI, sceltaFormato, riquadroNotaRifiuto } from "../../webapp/animazioni/tre_prese.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "tre_prese: le prove richiedono il kit nel contesto");
@@ -21,6 +21,10 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.equal(r.id, "riassunto");
     assert.equal(r.narrazione.length, 3);
     assert.ok(!r.prova);
+    // l'ultimo passo cita l'esercizio 10 dell'Officina con il suo titolo (esercizi/catalogo/e10_mcp_pratica.py)
+    const ultimo = L.segmenti.at(-2);
+    assert.equal(ultimo.id, "decidi_prese");
+    assert.ok(new RegExp(lingua === "it" ? "esercizio 10 «MCP in pratica»" : "exercise 10 «MCP in practice»").test(narr(ultimo.id)), "citazione dell'esercizio 10");
     assert.ok(L.segmenti.length - 1 >= 4 && L.segmenti.length - 1 <= 6);
   });
 
@@ -195,6 +199,23 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     for (const srv of sc.server) for (const v of ["banco", "decidi"]) for (const n of vetrina(sc, srv.id, v)) {
       const c = riquadroChip(sc, srv.id, n, v, kit, formato);
       assert.ok(c && c.x + c.w <= FORMATI[formato].srv.x + FORMATI[formato].srv.w - 8, `${formato}/${v}: il gettone ${n} esce dal server`);
+    }
+  });
+  // nota «strumento sconosciuto»: nell'intestazione del server, mai sopra il nome del server ne' sopra i gettoni (carta §4)
+  for (const formato of Object.keys(FORMATI)) prova(`[${lingua}] tre_prese (${formato}): la nota del rifiuto non copre il nome del server ne' gli strumenti`, () => {
+    const f = FORMATI[formato];
+    for (const r of sc.richieste.filter((x) => x.server === "filesystem")) {
+      const n = riquadroNotaRifiuto(sc, kit, sc.testi.breve_sconosciuto, r.server, formato);
+      assert.equal(n.righe, 1, "una riga sola");
+      const i = sc.server.findIndex((x) => x.id === r.server);
+      const y0 = f.srv.y0 + i * f.srv.passo;
+      assert.ok(n.x0 >= f.srv.x + 4 && n.x1 <= f.srv.x + f.srv.w - 4 && n.y0 >= y0 && n.y1 <= y0 + f.srv.h, "dentro il riquadro del server");
+      const altri = geometriaEtichette(sc, kit, "banco", formato).filter((e) => e.id === `nome_${r.server}` || (e.id.startsWith("chip_") && vetrina(sc, r.server, "banco").includes(e.testo)));
+      assert.ok(altri.length >= 2);
+      for (const e of altri) {
+        const b = e.id.startsWith("chip_") ? e.riquadro : riquadroEtichetta(e, kit);
+        assert.ok(!(n.x0 < b.x1 && b.x0 < n.x1 && n.y0 < b.y1 && b.y0 < n.y1), `la nota copre «${e.testo}»`);
+      }
     }
   });
 }

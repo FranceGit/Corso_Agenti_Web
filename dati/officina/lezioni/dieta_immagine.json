@@ -1,0 +1,660 @@
+{
+ "id": "L_dieta_immagine",
+ "pillola": "PO1.3",
+ "componente": "dieta_immagine",
+ "titolo": {
+  "it": "La dieta dell'immagine",
+  "en": "The image diet"
+ },
+ "sottotitolo": {
+  "it": "Segui i file del CRM verso il builder e taglia l'immagine: che cosa esclude .dockerignore e che cosa resta fuori con un Dockerfile multi-stage.",
+  "en": "Follow the CRM's files towards the builder and slim the image down: what .dockerignore excludes and what stays out with a multi-stage Dockerfile."
+ },
+ "segmenti": [
+  {
+   "id": "contesto",
+   "titolo": {
+    "it": "Che cosa parte con docker build",
+    "en": "What leaves with docker build"
+   },
+   "narrazione": [
+    {
+     "it": "In «docker build .» il punto è il contesto: tutta la cartella viene inviata al builder, prima ancora che il Dockerfile venga eseguito.",
+     "en": "In «docker build .» the dot is the context: the whole folder is sent to the builder, before the Dockerfile is even run."
+    },
+    {
+     "it": "«COPY . .» copia nell'immagine ciò che è arrivato: il codice, ma anche il .env con la chiave, la storia .git, i dati di prova e le cache di Python. I pesi della scena sono illustrativi.",
+     "en": "«COPY . .» copies into the image whatever arrived: the code, but also the .env with the key, the .git history, the test data and Python's caches. The sizes in the scene are illustrative."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «docker build» e segui le schede nella finestra 2: osserva il contatore del contesto e che cosa finisce nello strato COPY . .",
+    "en": "In window 3 press «docker build» and follow the cards in window 2: watch the context counter and what ends up in the COPY . . layer."
+   },
+   "concetti": [
+    "CO19"
+   ],
+   "stato_animazione": {
+    "vista": "contesto",
+    "comandi": [
+     "build"
+    ],
+    "ignora": [],
+    "stadi": "uno",
+    "target": "finale",
+    "avvio": "nessuno"
+   }
+  },
+  {
+   "id": "dockerignore",
+   "titolo": {
+    "it": "Il filtro .dockerignore",
+    "en": "The .dockerignore filter"
+   },
+   "narrazione": [
+    {
+     "it": "Il file .dockerignore, nella radice del contesto, elenca ciò che non parte mai verso il builder [DOCKER-BUILD-DOC]:",
+     "en": "The .dockerignore file, at the root of the context, lists what never leaves for the builder [DOCKER-BUILD-DOC]:"
+    },
+    {
+     "it": "• una voce per riga, come in un .gitignore;",
+     "en": "• one entry per line, as in a .gitignore;"
+    },
+    {
+     "it": "• ciò che è escluso non entra nell'immagine nemmeno con «COPY . .»;",
+     "en": "• what is excluded does not enter the image even with «COPY . .»;"
+    },
+    {
+     "it": "• la chiave resta fuori dall'immagine e arriva al container all'avvio, da una variabile d'ambiente.",
+     "en": "• the key stays out of the image and reaches the container at start-up, from an environment variable."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 spunta le voci che secondo te servono e premi «docker build»: guarda dove si fermano le schede e come cambia il contatore.",
+    "en": "In window 3 tick the entries you think are needed and press «docker build»: watch where the cards stop and how the counter changes."
+   },
+   "concetti": [
+    "CO19"
+   ],
+   "stato_animazione": {
+    "vista": "contesto",
+    "comandi": [
+     "ignora",
+     "build"
+    ],
+    "ignora": [],
+    "stadi": "uno",
+    "target": "finale",
+    "avvio": "nessuno"
+   }
+  },
+  {
+   "id": "stadi",
+   "titolo": {
+    "it": "Costruire in uno stadio, consegnare nell'altro",
+    "en": "Build in one stage, ship in the other"
+   },
+   "narrazione": [
+    {
+     "it": "Un Dockerfile multi-stage ha più FROM. Lo stadio con nome («FROM python:3.12 AS costruzione») installa le dipendenze in un ambiente /opt/venv; l'ultimo parte da python:3.12-slim e copia solo quell'ambiente con «COPY --from=costruzione».",
+     "en": "A multi-stage Dockerfile has several FROM lines. The named stage («FROM python:3.12 AS build») installs the dependencies in a /opt/venv environment; the last one starts from python:3.12-slim and copies only that environment with «COPY --from=build»."
+    },
+    {
+     "it": "Compilatori, cache di pip e tutto lo stadio di costruzione restano fuori dall'immagine finale. Per il CRM minimo gran parte del guadagno viene dalla base slim; il multi-stage pesa di più quando servono compilatori.",
+     "en": "Compilers, pip cache and the whole build stage stay out of the final image. For the minimal CRM most of the gain comes from the slim base; multi-stage matters more when compilers are needed."
+    },
+    {
+     "it": "Si misura, non si indovina: «docker image ls» (colonna SIZE) e «docker history» prima e dopo.",
+     "en": "You measure, you do not guess: «docker image ls» (SIZE column) and «docker history» before and after."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 passa a «multi-stage»: nella finestra 2 guarda che cosa attraversa la freccia COPY --from e come cambia l'indicatore SIZE.",
+    "en": "In window 3 switch to «multi-stage»: in window 2 watch what crosses the COPY --from arrow and how the SIZE gauge changes."
+   },
+   "concetti": [
+    "CO18"
+   ],
+   "stato_animazione": {
+    "vista": "stadi",
+    "comandi": [
+     "stadi"
+    ],
+    "ignora": [],
+    "stadi": "uno",
+    "target": "finale",
+    "avvio": "build"
+   }
+  },
+  {
+   "id": "bersaglio",
+   "titolo": {
+    "it": "Fermarsi a uno stadio con --target",
+    "en": "Stopping at a stage with --target"
+   },
+   "narrazione": [
+    {
+     "it": "«docker build --target test» ferma la costruzione allo stadio test: utile per far girare i test in un'immagine che non verrà rilasciata.",
+     "en": "«docker build --target test» stops the build at the test stage: handy to run the tests in an image that will not be released."
+    },
+    {
+     "it": "Con BuildKit, il builder predefinito delle versioni recenti di Docker, si costruiscono solo gli stadi che servono allo stadio scelto; senza --target vale l'ultimo.",
+     "en": "With BuildKit, the default builder in recent Docker versions, only the stages needed by the chosen stage are built; without --target the last one applies."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli un --target e premi «docker build»: nella finestra 2 guarda quali stadi si accendono e quale diventa l'immagine.",
+    "en": "In window 3 pick a --target and press «docker build»: in window 2 watch which stages light up and which one becomes the image."
+   },
+   "concetti": [
+    "CO18"
+   ],
+   "stato_animazione": {
+    "vista": "bersaglio",
+    "comandi": [
+     "bersaglio",
+     "build"
+    ],
+    "ignora": [],
+    "stadi": "uno",
+    "target": "finale",
+    "avvio": "build"
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Il contesto di build è la cartella inviata al builder: .dockerignore tiene fuori .env, .git, dati e cache, che così non entrano nell'immagine nemmeno con «COPY . .».",
+     "en": "The build context is the folder sent to the builder: .dockerignore keeps out .env, .git, data and caches, which then cannot enter the image even with «COPY . .»."
+    },
+    {
+     "it": "Un Dockerfile multi-stage costruisce in uno stadio e copia nell'ultimo solo il risultato, con COPY --from: l'immagine finale porta il minimo che serve al CRM.",
+     "en": "A multi-stage Dockerfile builds in one stage and copies only the result into the last one, with COPY --from: the final image carries the minimum the CRM needs."
+    },
+    {
+     "it": "--target sceglie lo stadio da costruire, mentre docker image ls e docker history misurano il risultato.",
+     "en": "--target picks the stage to build, while docker image ls and docker history measure the result."
+    }
+   ],
+   "concetti": [
+    "CO18",
+    "CO19"
+   ],
+   "stato_animazione": {
+    "vista": "stadi",
+    "comandi": [
+     "stadi"
+    ],
+    "ignora": [],
+    "stadi": "multi",
+    "target": "finale",
+    "avvio": "build"
+   }
+  }
+ ],
+ "scenario": {
+  "parametri": {
+   "_why": "Pesi dei file e degli strati illustrativi (dichiarati nella narrazione): servono a vedere l'ordine di grandezza, non sono misure."
+  },
+  "file": [
+   {
+    "id": "app",
+    "nome": "app.py",
+    "kb": 3
+   },
+   {
+    "id": "req",
+    "nome": "requirements.txt",
+    "kb": 1
+   },
+   {
+    "id": "dati",
+    "nome": "dati/lead.json",
+    "kb": 6144
+   },
+   {
+    "id": "env",
+    "nome": ".env",
+    "kb": 1,
+    "segreto": true
+   },
+   {
+    "id": "git",
+    "nome": ".git/",
+    "kb": 38912
+   },
+   {
+    "id": "cache",
+    "nome": "__pycache__/",
+    "kb": 2048
+   }
+  ],
+  "voci_ignora": [
+   {
+    "id": "env",
+    "riga": ".env",
+    "file": [
+     "env"
+    ]
+   },
+   {
+    "id": "git",
+    "riga": ".git",
+    "file": [
+     "git"
+    ]
+   },
+   {
+    "id": "dati",
+    "riga": "dati/",
+    "file": [
+     "dati"
+    ]
+   },
+   {
+    "id": "cache",
+    "riga": "__pycache__",
+    "file": [
+     "cache"
+    ]
+   }
+  ],
+  "strati": {
+   "base_completa": {
+    "nome": {
+     "it": "python:3.12",
+     "en": "python:3.12"
+    },
+    "mb": 1020,
+    "h": 120,
+    "pesante": true
+   },
+   "dip_cache": {
+    "nome": {
+     "it": "pip install",
+     "en": "pip install"
+    },
+    "mb": 100,
+    "h": 44,
+    "pesante": true
+   },
+   "base_slim": {
+    "nome": {
+     "it": "python:3.12-slim",
+     "en": "python:3.12-slim"
+    },
+    "mb": 125,
+    "h": 56
+   },
+   "venv": {
+    "nome": {
+     "it": "/opt/venv",
+     "en": "/opt/venv"
+    },
+    "mb": 60,
+    "h": 44
+   },
+   "codice": {
+    "nome": {
+     "it": "codice",
+     "en": "code"
+    },
+    "mb": 1,
+    "h": 32
+   }
+  },
+  "stadi": {
+   "uno": [
+    {
+     "id": "unico",
+     "finale": true,
+     "strati": [
+      "base_completa",
+      "dip_cache",
+      "codice"
+     ]
+    }
+   ],
+   "multi": [
+    {
+     "id": "costruzione",
+     "strati": [
+      "base_completa",
+      "dip_cache"
+     ]
+    },
+    {
+     "id": "finale",
+     "finale": true,
+     "strati": [
+      "base_slim",
+      "venv",
+      "codice"
+     ]
+    }
+   ]
+  },
+  "copia": {
+   "da": "dip_cache",
+   "a": "venv"
+  },
+  "dockerfile": {
+   "uno": [
+    "FROM python:3.12",
+    "WORKDIR /app",
+    "COPY requirements.txt .",
+    "RUN pip install -r requirements.txt",
+    "COPY . .",
+    "CMD [\"uvicorn\", \"app:app\", …]"
+   ],
+   "multi": [
+    {
+     "it": "FROM python:3.12 AS costruzione",
+     "en": "FROM python:3.12 AS build"
+    },
+    "RUN python -m venv /opt/venv",
+    "COPY requirements.txt .",
+    "RUN /opt/venv/bin/pip install -r requirements.txt",
+    "FROM python:3.12-slim",
+    {
+     "it": "COPY --from=costruzione /opt/venv /opt/venv",
+     "en": "COPY --from=build /opt/venv /opt/venv"
+    },
+    "ENV PATH=/opt/venv/bin:$PATH",
+    "WORKDIR /app",
+    "COPY . .",
+    "CMD [\"uvicorn\", \"app:app\", …]"
+   ]
+  },
+  "bersaglio": {
+   "stadi": [
+    {
+     "id": "costruzione",
+     "nome": {
+      "it": "costruzione",
+      "en": "build"
+     },
+     "from": "FROM python:3.12",
+     "dipende": []
+    },
+    {
+     "id": "test",
+     "nome": {
+      "it": "test",
+      "en": "test"
+     },
+     "from": {
+      "it": "FROM costruzione",
+      "en": "FROM build"
+     },
+     "dipende": [
+      "costruzione"
+     ]
+    },
+    {
+     "id": "finale",
+     "nome": {
+      "it": "finale",
+      "en": "final"
+     },
+     "from": "FROM python:3.12-slim",
+     "dipende": [
+      "costruzione"
+     ]
+    }
+   ],
+   "comandi": {
+    "costruzione": {
+     "it": "docker build --target costruzione .",
+     "en": "docker build --target build ."
+    },
+    "test": "docker build --target test -t crm-test .",
+    "finale": "docker build -t crm ."
+   },
+   "dockerfile": [
+    {
+     "it": "FROM python:3.12 AS costruzione",
+     "en": "FROM python:3.12 AS build"
+    },
+    "RUN … pip install -r requirements.txt",
+    {
+     "it": "FROM costruzione AS test",
+     "en": "FROM build AS test"
+    },
+    "RUN pytest -q",
+    {
+     "it": "FROM python:3.12-slim AS finale",
+     "en": "FROM python:3.12-slim AS final"
+    },
+    {
+     "it": "COPY --from=costruzione /opt/venv /opt/venv",
+     "en": "COPY --from=build /opt/venv /opt/venv"
+    }
+   ]
+  },
+  "etichette": {
+   "descrizione_scena": {
+    "it": "La cartella del CRM che parte verso il builder e le torri degli stadi di un Dockerfile",
+    "en": "The CRM folder leaving for the builder and the towers of a Dockerfile's stages"
+   },
+   "titolo_comandi": {
+    "it": "Comandi del passo",
+    "en": "Step controls"
+   },
+   "gruppo_ignora": {
+    "it": ".dockerignore",
+    "en": ".dockerignore"
+   },
+   "docker_build": {
+    "it": "docker build",
+    "en": "docker build"
+   },
+   "gruppo_stadi": {
+    "it": "Il Dockerfile",
+    "en": "The Dockerfile"
+   },
+   "stadi_uno": {
+    "it": "uno stadio",
+    "en": "single stage"
+   },
+   "stadi_multi": {
+    "it": "multi-stage",
+    "en": "multi-stage"
+   },
+   "gruppo_bersaglio": {
+    "it": "Stadio da costruire",
+    "en": "Stage to build"
+   },
+   "target_costruzione": {
+    "it": "--target costruzione",
+    "en": "--target build"
+   },
+   "target_test": {
+    "it": "--target test",
+    "en": "--target test"
+   },
+   "target_finale": {
+    "it": "nessun --target (l'ultimo)",
+    "en": "no --target (the last one)"
+   },
+   "titolo_destra": {
+    "it": "Esito",
+    "en": "Outcome"
+   },
+   "attesa": {
+    "it": "L'esito compare qui quando l'animazione della finestra 2 finisce.",
+    "en": "The outcome appears here when the animation in window 2 ends."
+   },
+   "pratica_titolo": {
+    "it": "In pratica: Esercizio 7 · Officina O1 · Docker da vicino",
+    "en": "In practice: Exercise 7 · Workshop O1 · Docker up close"
+   },
+   "pratica_testo": {
+    "it": "Nell'esercizio 7 la chiave non deve finire nell'immagine: oltre a togliere ENV dal Dockerfile, chiediti che cosa della cartella del CRM non deve arrivare al builder. In Codespaces misura con «docker image ls» e «docker history» prima e dopo.",
+    "en": "In exercise 7 the key must not end up in the image: besides removing ENV from the Dockerfile, ask yourself what in the CRM folder must not reach the builder. In Codespaces measure with «docker image ls» and «docker history» before and after."
+   },
+   "separatore_decimale": {
+    "it": ",",
+    "en": "."
+   },
+   "cartella": {
+    "it": "cartella del CRM",
+    "en": "CRM folder"
+   },
+   "contesto_inviato": {
+    "it": "contesto inviato",
+    "en": "context sent"
+   },
+   "builder": {
+    "it": "builder",
+    "en": "builder"
+   },
+   "immagine": {
+    "it": "immagine crm",
+    "en": "crm image"
+   },
+   "strato_copia": {
+    "it": "COPY . .",
+    "en": "COPY . ."
+   },
+   "size": {
+    "it": "SIZE · docker image ls",
+    "en": "SIZE · docker image ls"
+   },
+   "torre_unico": {
+    "it": "stadio unico",
+    "en": "single stage"
+   },
+   "torre_costruzione": {
+    "it": "stadio costruzione",
+    "en": "build stage"
+   },
+   "torre_finale": {
+    "it": "stadio finale",
+    "en": "final stage"
+   },
+   "freccia_copia": [
+    {
+     "it": "COPY --from=",
+     "en": "COPY --from="
+    },
+    {
+     "it": "costruzione",
+     "en": "build"
+    }
+   ],
+   "stato_costruito": {
+    "it": "costruito",
+    "en": "built"
+   },
+   "stato_saltato": {
+    "it": "saltato",
+    "en": "skipped"
+   },
+   "stato_attesa": {
+    "it": "in attesa",
+    "en": "waiting"
+   },
+   "stato_in_corso": {
+    "it": "in costruzione",
+    "en": "building"
+   },
+   "nessuno": {
+    "it": "nessuno",
+    "en": "none"
+   },
+   "titolo_ignora": {
+    "it": ".dockerignore",
+    "en": ".dockerignore"
+   },
+   "ignora_vuoto": {
+    "it": "(vuoto: parte tutta la cartella)",
+    "en": "(empty: the whole folder leaves)"
+   },
+   "titolo_inviati": {
+    "it": "Contesto inviato al builder",
+    "en": "Context sent to the builder"
+   },
+   "titolo_dockerfile": {
+    "it": "Dockerfile",
+    "en": "Dockerfile"
+   },
+   "titolo_image_ls": {
+    "it": "docker image ls",
+    "en": "docker image ls"
+   },
+   "titolo_comando": {
+    "it": "Comando",
+    "en": "Command"
+   }
+  },
+  "testi": {
+   "kb": {
+    "it": "{n} KB",
+    "en": "{n} KB"
+   },
+   "mb": {
+    "it": "{n} MB",
+    "en": "{n} MB"
+   },
+   "gb": {
+    "it": "{n} GB",
+    "en": "{n} GB"
+   },
+   "n_file": {
+    "it": "{n} file",
+    "en": "{n} files"
+   },
+   "n_file_1": {
+    "it": "1 file",
+    "en": "1 file"
+   },
+   "nota_segreto": {
+    "it": "La chiave è nell'immagine",
+    "en": "The key is in the image"
+   },
+   "nota_pulito": {
+    "it": "Niente segreti dentro",
+    "en": "No secrets inside"
+   },
+   "esito_contesto_segreto": {
+    "it": "Contesto di {peso}: {inviati} arrivati al builder, {esclusi} esclusi. Il .env è finito nello strato COPY . .: chi ha l'immagine legge la chiave.",
+    "en": "Context of {peso}: {inviati} reached the builder, {esclusi} excluded. The .env ended up in the COPY . . layer: anyone with the image reads the key."
+   },
+   "esito_contesto_pulito": {
+    "it": "Contesto di {peso}: {inviati} arrivati al builder, {esclusi} esclusi. Nello strato COPY . . non c'è nessun segreto.",
+    "en": "Context of {peso}: {inviati} reached the builder, {esclusi} excluded. There is no secret in the COPY . . layer."
+   },
+   "riga_image_ls": {
+    "it": "crm   latest   {peso}",
+    "en": "crm   latest   {peso}"
+   },
+   "nota_fuori": {
+    "it": "Lo stadio di costruzione resta fuori dall'immagine",
+    "en": "The build stage stays out of the image"
+   },
+   "esito_uno": {
+    "it": "Un solo stadio: l'immagine porta base completa, compilatori e cache di pip, {peso} in tutto (pesi illustrativi).",
+    "en": "Single stage: the image carries the full base, compilers and pip cache, {peso} in all (illustrative sizes)."
+   },
+   "esito_multi": {
+    "it": "Multi-stage: nell'immagine finale arrivano la base slim, l'ambiente copiato con COPY --from e il codice, {peso} invece di {prima} (pesi illustrativi).",
+    "en": "Multi-stage: the final image gets the slim base, the environment copied with COPY --from and the code, {peso} instead of {prima} (illustrative sizes)."
+   },
+   "immagine_uguale": {
+    "it": "immagine = stadio {stadio}",
+    "en": "image = {stadio} stage"
+   },
+   "esito_bersaglio": {
+    "it": "Costruiti: {costruiti}. Saltati: {saltati}. L'immagine è lo stadio {immagine}.",
+    "en": "Built: {costruiti}. Skipped: {saltati}. The image is the {immagine} stage."
+   }
+  }
+ },
+ "domande": []
+}

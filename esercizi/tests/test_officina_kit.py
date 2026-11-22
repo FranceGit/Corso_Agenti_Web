@@ -33,7 +33,10 @@ def test_contenuto_del_repo_studente():
     for atteso in (".devcontainer/devcontainer.json", "README.md", "requirements.txt", ".gitignore", "assistente/__init__.py",
                    "assistente/assistente.json", "strumenti/pacchetto.py", "officina/banco_classificatore.py",
                    "officina/o2/crm_adottato/app/agents/response_classifier.py", "officina/o2/PROVENIENZA.md",
-                   "officina/o4/mcp.json", "officina/o6/devcontainer.json", "tests/test_assistente.py"):
+                   "officina/o4/mcp.json", "officina/o6/devcontainer.json", "tests/test_assistente.py",
+                   "officina/o1/.dockerignore", "officina/o3/permessi_agente.json", "officina/o4/server_crm.json",
+                   "officina/o4/server_crm.py", "officina/o5/schema_qualifica.json", "assistente/schema_qualifica.json",
+                   "assistente/ciclo.py", "assistente/schema_minimo.py", "assistente/strumenti_demo.json"):
         assert atteso in presenti, atteso
     # solo esercizi e assistente: niente corso, portale, domande o lezioni
     assert not any(p.startswith(("corso/", "dati/", "webapp/", "config/", "stato_")) for p in presenti)
@@ -84,12 +87,13 @@ def test_pacchetto_del_repo_studente(tmp_path, monkeypatch):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     p = m.pacchetto("o1")
-    assert p["formato"] == "consegna-officina/1" and p["esercizio"] == 7 and set(p["file"]) == {"Dockerfile", "docker-compose.yml"}
+    assert p["formato"] == "consegna-officina/1" and p["esercizio"] == 7 and set(p["file"]) == {"Dockerfile", "docker-compose.yml", ".dockerignore"}
+    assert set(m.pacchetto("o5")["file"]) == {"assistente.json", "schema_qualifica.json"}  # versione 2.0 dell'esercizio 11
     assert [m.UNITA[u][0] for u in ("o1", "o2", "o3", "o4", "o5", "o6")] == [7, 8, 9, 10, 11, 12]
     with pytest.raises(SystemExit, match=r"\.env\.example"):
         m.pacchetto("o2")  # va creato dallo studente copiando env.example.iniziale
     with pytest.raises(SystemExit):
-        m.pacchetto("o9")
+        m.pacchetto("o99")  # o7-o10 esistono (esercizi 13-16)
     # una chiave nei file ferma il pacchetto
     finto = tmp_path / "officina" / "o4"
     finto.mkdir(parents=True)

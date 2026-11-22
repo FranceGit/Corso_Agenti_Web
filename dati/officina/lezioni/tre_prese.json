@@ -20,19 +20,19 @@
    "narrazione": [
     {
      "it": "Il client MCP, l'app dove gira l'agente del CRM, avvia ogni server come programma a parte, leggendo un file JSON con la chiave «mcpServers»: una voce per server, tre campi.",
-     "en": "The MCP client, the app where the CRM agent runs, starts each server as a separate program, reading a JSON file with the key «mcpServers»: one entry per server, three fields."
+     "en": "The MCP client, the app running the CRM agent, starts each server as a separate program from a JSON file with the key «mcpServers»: one entry per server, three fields."
     },
     {
      "it": "• command: il programma che lancia il server (npx per filesystem e memory, uvx per fetch);",
      "en": "• command: the program that launches the server (npx for filesystem and memory, uvx for fetch);"
     },
     {
-     "it": "• args: gli argomenti, cioè il pacchetto e le sue opzioni;",
-     "en": "• args: the arguments, that is the package and its options;"
+     "it": "• args: il pacchetto e le sue opzioni;",
+     "en": "• args: the package and its options;"
     },
     {
      "it": "• env: le variabili d'ambiente, per esempio dove salvare la memoria.",
-     "en": "• env: the environment variables, for example where to save the memory."
+     "en": "• env: environment variables, for example where to save the memory."
     },
     {
      "it": "Ogni server collegato aggiunge i suoi strumenti a quelli che il modello vede: 15 dal filesystem, 1 da fetch, 9 da memory [MCP-SERVERS].",
@@ -69,11 +69,11 @@
    "narrazione": [
     {
      "it": "Il server filesystem lavora solo nelle cartelle consentite, scritte in fondo agli args. Qui ce n'è una sola: /home/ada/crm/lavoro.",
-     "en": "The filesystem server works only in the allowed folders, written at the end of the args. Here there is just one: /home/ada/crm/lavoro."
+     "en": "The filesystem server works only in the allowed folders, written at the end of the args. Here just one: /home/ada/crm/lavoro."
     },
     {
-     "it": "Per leggere il listino il modello chiama read_text_file con il percorso del file; per salvare un riepilogo chiama write_file.",
-     "en": "To read the price list the model calls read_text_file with the file path; to save a summary it calls write_file."
+     "it": "Per leggere il listino il modello chiama read_text_file con il percorso del file; per salvare un riepilogo, write_file.",
+     "en": "To read the price list the model calls read_text_file with the file path; to save a summary, write_file."
     },
     {
      "it": "Con --read-only il server registra solo i 9 strumenti che leggono ed elencano: write_file sparisce e chiamarlo dà «strumento sconosciuto».",
@@ -117,8 +117,8 @@
      "en": "It returns at most 5000 characters at a time (max_length); with start_index the model reads the next chunk of a long page."
     },
     {
-     "it": "Parte con uvx perché è un pacchetto Python; filesystem e memory sono pacchetti Node, lanciati con npx.",
-     "en": "It starts with uvx because it is a Python package; filesystem and memory are Node packages, launched with npx."
+     "it": "Parte con uvx perché è un pacchetto Python; filesystem e memory sono pacchetti Node (npx).",
+     "en": "It starts with uvx because it is a Python package; filesystem and memory are Node packages (npx)."
     }
    ],
    "prova": {
@@ -200,16 +200,20 @@
    "narrazione": [
     {
      "it": "Cinque richieste del CRM: per ognuna scegli server e strumento che rispondono, oppure «nessuno dei tre».",
-     "en": "Five CRM requests: for each one choose the server and tool that answer, or «none of the three»."
+     "en": "Five CRM requests: for each choose the server and tool that answer, or «none of the three»."
     },
     {
      "it": "Leggi bene i nomi: create_entities ignora un'entità che esiste già, e search_files cerca per nome, non dentro i file.",
-     "en": "Read the names carefully: create_entities ignores an entity that already exists, and search_files searches by name, not inside the files."
+     "en": "Watch the names: create_entities ignores an entity that already exists, and search_files searches by name, not inside the files."
+    },
+    {
+     "it": "Lo metti in pratica nell'esercizio 10 «MCP in pratica»: un mcp.json con filesystem, fetch e memory, versioni fissate.",
+     "en": "You practise it in exercise 10 «MCP in practice»: an mcp.json with filesystem, fetch and memory, versions pinned."
     }
    ],
    "prova": {
-    "it": "Nella finestra 3 scegli una risposta per ogni richiesta e premi «Controlla»: la finestra 2 ripercorre ogni richiesta.",
-    "en": "In window 3 choose an answer for each request and press «Check»: window 2 replays each request."
+    "it": "Nella finestra 3 rispondi a ogni richiesta e premi «Controlla»: la finestra 2 le ripercorre una per una.",
+    "en": "In window 3 answer each request and press «Check»: window 2 replays each one."
    },
    "concetti": [
     "CO11"

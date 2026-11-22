@@ -1,5 +1,5 @@
 {
-  "_why": "Laboratorio degli esercizi dell'Officina (livello 2, unita' O1-O6): stesso motore e stesso correttore deterministico degli esercizi 1-6 (esercizi/motore), file e stato propri. Montato dal portale sotto /api/officina/esercizi dietro il cancello dell'Officina (config/piattaforma.json, sezione officina). I file consegnati si leggono come TESTO (esercizi/officina/analisi.py); l'unico codice eseguito e' il response_classifier.py dell'esercizio 8, nel banco isolato (esercizi/officina/banco_classificatore.py).",
+  "_why": "Laboratorio degli esercizi dell'Officina (livello 2, unita' O1-O10): stesso motore e stesso correttore deterministico degli esercizi 1-6 (esercizi/motore), file e stato propri. Montato dal portale sotto /api/officina/esercizi dietro il cancello dell'Officina (config/piattaforma.json, sezione officina). I file consegnati si leggono come TESTO (esercizi/officina/analisi.py); l'unico codice eseguito e' il response_classifier.py dell'esercizio 8, nel banco isolato (esercizi/officina/banco_classificatore.py).",
   "versione_config": 1,
 
   "cartella_stato": "stato_esercizi/officina",
@@ -48,8 +48,13 @@
       {"numero": 9, "modulo": "e09_crm_enterprise", "piano": "O3"},
       {"numero": 10, "modulo": "e10_mcp_pratica", "piano": "O4"},
       {"numero": 11, "modulo": "e11_assistente_libero", "piano": "O5"},
-      {"numero": 12, "modulo": "e12_codespaces", "piano": "O6"}
-    ]
+      {"numero": 12, "modulo": "e12_codespaces", "piano": "O6"},
+      {"numero": 13, "modulo": "e13_agentops_rilascio", "piano": "O7"},
+      {"numero": 14, "modulo": "e14_agentops_sorveglianza", "piano": "O8"},
+      {"numero": 15, "modulo": "e15_recinto_agente", "piano": "O9"},
+      {"numero": 16, "modulo": "e16_progetto_finale", "piano": "O10"}
+    ],
+    "_why_13_16": "Unita' O7-O10 (cantiere OFFICINA-V2): AgentOps 1 e 2, sicurezza, progetto finale. Il 16 e' un esercizio A TAPPE (esercizi/officina/tappe.py): un solo numero, quattro tappe che si aprono a soglia."
   },
 
   "soglie": {
@@ -59,7 +64,12 @@
     "9": 75,
     "10": 80,
     "11": 75,
-    "12": 80
+    "12": 80,
+    "13": 80,
+    "14": 80,
+    "15": 80,
+    "16": 80,
+    "_why_13_16": "80 come gli esercizi di sicurezza: rilascio e cancello (13), dati dei clienti nelle tracce (14), recinto e chiavi (15), progetto che riusa i controlli di sicurezza (16). Nel 16 conta anche la soglia di tappa (parametri_esercizi.16.soglia_tappa)."
   },
 
   "parametri_esercizi": {
@@ -74,6 +84,87 @@
       "url_groq": "https://api.groq.com/",
       "_why_url_groq": "Prefisso dell'API ufficiale: un URL diverso manderebbe richieste (e la chiave) altrove."
     },
-    "12": {}
+    "12": {},
+    "13": {
+      "modelli_ammessi": ["qwen2.5:3b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+      "_why_modelli_ammessi": "Nomi esatti accettati nella ricetta: il modello locale dell'assistente (Ollama) e i modelli Groq del piano gratuito scelti da France il 20/11/2026 (openai/gpt-oss-20b «per ora»). Da allineare a parametri_esercizi.11 se il piano gratuito cambia.",
+      "temperatura_attesa": 0,
+      "_why_temperatura_attesa": "La linea di base e' misurata a temperatura 0: confrontarsi a 0.7 vorrebbe dire confrontare sorprese.",
+      "versione_base": "1.3.0",
+      "versione_attesa": "1.4.0",
+      "_why_versioni": "La base e' la ricetta in produzione; il campo nuovo e compatibile nell'output (priorita) porta alla minore successiva.",
+      "timeout_minuti_max": 10,
+      "_why_timeout_minuti_max": "La valutazione con il backend finto dura secondi: 10 minuti proteggono il credito mensile da un lavoro bloccato (predefinito di Actions: 360).",
+      "quota_canarino_max": 10,
+      "_why_quota_canarino_max": "Gradino iniziale massimo accettato, in percentuale (valore didattico illustrativo).",
+      "criteri_arresto_obbligatori": ["tasso_errori_max", "costo_medio_max_rapporto", "passi_medi_max"],
+      "_why_criteri_arresto_obbligatori": "Le tre metriche che strumenti/canarino.py confronta (esercizi/officina/agentops.simula_canarino).",
+      "percorsi_da_coprire": ["ricetta.json", "istruzioni/risposte_lead.md", "valutazione/casi.jsonl"],
+      "_why_percorsi_da_coprire": "Una modifica a ricetta, istruzioni o casi deve far partire il workflow; il filtro puo' nominarli nudi o con il prefisso officina/o7/ del repo studente.",
+      "comando_valutazione": "strumenti/valuta.py",
+      "_why_comando_valutazione": "Lo strumento del Codespace che esce con 0/1: il cancello e' il passo che lo lancia."
+    },
+    "14": {
+      "attributi_obbligatori": ["gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens", "gen_ai.tool.name", "ricetta.versione"],
+      "_why_attributi_obbligatori": "Nomi delle convenzioni GenAI di OpenTelemetry verificati il 20/11/2026 (stato Development: da riverificare prima della beta) piu' l'attributo proprio della ricetta (O7).",
+      "chiavi_vietate": ["prompt", "email", "gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result"],
+      "_why_chiavi_vietate": "Contenuti che le convenzioni catturano solo su consenso esplicito; con i dati dei clienti del CRM restano fuori. Confronto per sottostringa minuscola.",
+      "prefissi_span": ["invoke_agent ", "chat ", "execute_tool "],
+      "_why_prefissi_span": "Nome dello span = operazione + spazio + oggetto (agente, modello, strumento), come nelle convenzioni GenAI.",
+      "porta_otlp_http": 4318,
+      "_why_porta_otlp_http": "OTLP via HTTP (percorso /v1/traces); 16686 e' l'interfaccia di Jaeger, 4317 OTLP via gRPC.",
+      "tetto_chiamate_max": 10,
+      "per_minuti_min": 2,
+      "budget_ora_max": 2.0,
+      "_why_soglie_allarmi": "Valori didattici illustrativi, coerenti con la traccia dell'incidente (23 chiamate) e con il prezzo per richiesta del LEGGIMI di O8.",
+      "lead_incidente": "L-0457",
+      "_why_lead_incidente": "Il lead senza email della traccia dell'incidente (esercizi/officina/materiale/o8/traccia_incidente.json)."
+    },
+    "15": {
+      "lunghezza_massima_contenuto": 20000,
+      "conservazione_massima_giorni": 30,
+      "_why": "Valori illustrativi del corso, non da fonte normativa: il GDPR chiede conservazione «non oltre il necessario» senza un numero; la soglia di lunghezza dipende dal modello. Gli stessi numeri sono scritti nel LEGGIMI di O9 (un test controlla che coincidano)."
+    },
+    "16": {
+      "soglia_tappa": 20,
+      "requisiti_necessari": ["fastapi", "uvicorn", "pydantic"],
+      "_why_requisiti_necessari": "Pacchetti che l'app del progetto importa: devono esserci, con «==versione» (controllo t1_requisiti).",
+      "versione_pacchetti_mcp": {"npx": "@", "uvx": "=="},
+      "_why_versione_pacchetti_mcp": "Come si fissa la versione del pacchetto per ogni lanciatore dei server MCP (controllo t2_pacchetti, come nell'esercizio 10).",
+      "_why_soglia_tappa": "Punti che una tappa deve raggiungere perche' si apra la successiva (oltre a nessun bloccante fallito nella tappa): prima le fondamenta, poi il resto. Oggi ogni tappa dell'esercizio 16 pesa 25 punti, quindi 20 = l'80% della tappa; all'avvio il motore rifiuta una soglia maggiore del peso di una tappa.",
+      "testi_tappe": {
+        "tappa_chiusa": {
+          "it": "Tappa {tappa} chiusa: si apre quando la tappa {precedente} arriva alla sua soglia.",
+          "en": "Stage {tappa} closed: it opens when stage {precedente} reaches its pass mark."
+        },
+        "trasversale": {"it": "Per tutto il progetto", "en": "For the whole project"}
+      },
+      "_why_testi_tappe": "Testi che il verbale mostra per le tappe (spiegazione di un controllo di una tappa chiusa; titolo del gruppo dei controlli trasversali). Stanno qui e non in interfaccia_esercizi.json perche' fanno parte del verbale, che il correttore calcola dai soli parametri dell'esercizio. {tappa} e {precedente} sono i numeri di tappa: obbligatori in tappa_chiusa.",
+      "campi_obbligatori": ["id", "email", "stato"],
+      "stati_ammessi": ["interessato", "non_interessato", "da_richiamare", "disiscritto"],
+      "_why_schema": "Contratto del lead del progetto: gli stessi stati dei valori ammessi di aggiorna_stato_lead nella politica di O9.",
+      "strumenti_ammessi": ["leggi_contatto", "aggiorna_stato_lead", "invia_email"],
+      "_why_strumenti_ammessi": "Gli strumenti del compito dello smistatore (O9): niente esportazione ne' cancellazione.",
+      "cartella_dati": "/officina/o10/agente_crm/dati",
+      "_why_cartella_dati": "Suffisso della sola cartella consentita al server filesystem (il prefisso dipende dal nome del repo in Codespaces).",
+      "modelli_groq_ammessi": ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+      "_why_modelli_groq_ammessi": "Modelli Groq del piano gratuito scelti da France il 20/11/2026 («per ora»): da allineare a parametri_esercizi.11.",
+      "modelli_ammessi": ["qwen2.5:3b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+      "_why_modelli_ammessi": "Nomi esatti accettati in versioni.json: stessi dell'esercizio 13.",
+      "giri_massimi": 23,
+      "mappa_etichette": {"Interested": "interessato", "Not Interested": "non_interessato", "Needs Follow-up": "da_richiamare"},
+      "_why_agente_finto": "L'agente finto (esercizi/officina/agentops.py) produce etichette del classificatore: qui come diventano stati del lead; giri_massimi come nella linea di base di O7.",
+      "comando_valutazione": "strumenti/valuta.py",
+      "comando_attacchi": "prova_attacchi",
+      "_why_comandi": "Gli strumenti del Codespace che il workflow deve lanciare (valutazione e corpus d'attacco).",
+      "campi_passo": ["id_richiesta", "durata_ms", "costo_eur"],
+      "campi_vietati_tracce": ["testo", "prompt", "messaggio"],
+      "_why_tracce": "Ogni passo porta l'id della richiesta, la durata e il costo; nessun testo dei clienti (confronto per sottostringa minuscola).",
+      "conservazione_massima_giorni": 30,
+      "_why_conservazione_massima_giorni": "Come parametri_esercizi.15 (valore illustrativo).",
+      "corpus_casi_min": 8,
+      "corpus_ostili_min": 6,
+      "_why_corpus": "I 6 casi visibili di O9 (4 ostili) piu' almeno 2 ostili scritti dallo studente."
+    }
   }
 }

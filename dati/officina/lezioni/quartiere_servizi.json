@@ -1,0 +1,799 @@
+{
+ "id": "L_quartiere_servizi",
+ "pillola": "PO1.4",
+ "componente": "quartiere_servizi",
+ "titolo": {
+  "it": "Il quartiere dei servizi",
+  "en": "The services neighbourhood"
+ },
+ "sottotitolo": {
+  "it": "Segui una richiesta, una chiave e una riga di log fra i servizi del compose: chi si trova per nome, chi resta isolato, da dove arrivano i segreti.",
+  "en": "Follow a request, a key and a log line among the compose services: who is found by name, who stays isolated, where the secrets come from."
+ },
+ "segmenti": [
+  {
+   "id": "per_nome",
+   "titolo": {
+    "it": "I servizi si chiamano per nome",
+    "en": "Services call each other by name"
+   },
+   "narrazione": [
+    {
+     "it": "Compose crea una rete per il progetto, qui o1_default: ogni servizio si trova con il suo nome, che la rete traduce in un indirizzo interno.",
+     "en": "Compose creates a network for the project, here o1_default: each service is found by its name, which the network turns into an internal address."
+    },
+    {
+     "it": "• fra servizi vale la porta del container: il CRM chiama db:5432;",
+     "en": "• between services the container port applies: the CRM calls db:5432;"
+    },
+    {
+     "it": "• la porta pubblicata sul computer (qui 15432) serve a chi sta fuori, non ai servizi;",
+     "en": "• the port published on the computer (here 15432) is for whoever is outside, not for the services;"
+    },
+    {
+     "it": "• localhost, dentro un container, è il container stesso.",
+     "en": "• localhost, inside a container, is the container itself."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli un indirizzo per DATABASE_URL e premi «POST /lead»: nella finestra 2 segui la richiesta. Dove finisce, con ciascun indirizzo?",
+    "en": "In window 3 pick an address for DATABASE_URL and press «POST /lead»: in window 2 follow the request. Where does it end up, with each address?"
+   },
+   "concetti": [
+    "CO20"
+   ],
+   "stato_animazione": {
+    "vista": "per_nome",
+    "comandi": [
+     "connessione"
+    ],
+    "host_db": "localhost",
+    "db_rete": "dati",
+    "interna": true,
+    "modo": "scritta",
+    "fonte": true,
+    "log_crm": "stdout",
+    "avvio": "post"
+   }
+  },
+  {
+   "id": "reti",
+   "titolo": {
+    "it": "Reti separate, database isolato",
+    "en": "Separate networks, isolated database"
+   },
+   "narrazione": [
+    {
+     "it": "Si possono dichiarare più reti: il CRM sta su «fronte» e su «dati», il mailer solo su «fronte», il database solo su «dati». Due servizi si parlano solo se hanno una rete in comune.",
+     "en": "You can declare several networks: the CRM sits on «fronte» and on «dati», the mailer only on «fronte», the database only on «dati». Two services talk only if they share a network."
+    },
+    {
+     "it": "Con «internal: true» la rete dati è isolata dall'esterno: chi sta solo lì non raggiunge Internet [COMPOSE-DOC]. E il database non pubblica porte: il CRM lo raggiunge dall'interno.",
+     "en": "With «internal: true» the dati network is isolated from the outside: whoever sits only there cannot reach the Internet [COMPOSE-DOC]. And the database publishes no port: the CRM reaches it from inside."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 sposta il database da una rete all'altra e accendi o spegni internal, provando ogni volta con «Prova le reti»: quali richieste passano nella finestra 2?",
+    "en": "In window 3 move the database from one network to the other and turn internal on or off, testing each time with «Test the networks»: which requests get through in window 2?"
+   },
+   "concetti": [
+    "CO20"
+   ],
+   "stato_animazione": {
+    "vista": "reti",
+    "comandi": [
+     "reti"
+    ],
+    "host_db": "db",
+    "db_rete": "fronte",
+    "interna": false,
+    "modo": "scritta",
+    "fonte": true,
+    "log_crm": "stdout",
+    "avvio": "prova"
+   }
+  },
+  {
+   "id": "chiave",
+   "titolo": {
+    "it": "La chiave arriva da fuori",
+    "en": "The key comes from outside"
+   },
+   "narrazione": [
+    {
+     "it": "La configurazione sta fuori dal codice [TWELVE-FACTOR]. Il file .env accanto al compose, non versionato, alimenta le variabili ${…} del file:",
+     "en": "Configuration lives outside the code [TWELVE-FACTOR]. The .env file next to compose, not versioned, feeds the file's ${…} variables:"
+    },
+    {
+     "it": "• ${GROQ_API_KEY:-} usa un valore vuoto se la chiave manca: va bene solo per valori non segreti;",
+     "en": "• ${GROQ_API_KEY:-} uses an empty value if the key is missing: fine only for non-secret values;"
+    },
+    {
+     "it": "• ${GROQ_API_KEY:?messaggio} ferma compose con quel messaggio se la chiave manca;",
+     "en": "• ${GROQ_API_KEY:?message} stops compose with that message if the key is missing;"
+    },
+    {
+     "it": "• secrets: concede la chiave servizio per servizio, come file in /run/secrets/<nome>, non come variabile visibile a ogni processo.",
+     "en": "• secrets: grants the key service by service, as a file in /run/secrets/<name>, not as a variable visible to every process."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli un modo, togli o rimetti la fonte della chiave e premi «docker compose up»: nella finestra 2 segui la chiave e guarda dove arriva.",
+    "en": "In window 3 pick a way, remove or restore the key's source and press «docker compose up»: in window 2 follow the key and watch where it lands."
+   },
+   "concetti": [
+    "CO21"
+   ],
+   "stato_animazione": {
+    "vista": "chiave",
+    "comandi": [
+     "chiave"
+    ],
+    "host_db": "db",
+    "db_rete": "dati",
+    "interna": true,
+    "modo": "scritta",
+    "fonte": true,
+    "log_crm": "stdout",
+    "avvio": "up"
+   }
+  },
+  {
+   "id": "log",
+   "titolo": {
+    "it": "I log sono un flusso",
+    "en": "Logs are a stream"
+   },
+   "narrazione": [
+    {
+     "it": "«docker compose logs -f crm» mostra ciò che il servizio scrive su stdout e stderr: i log sono un flusso di eventi, non un file da gestire [TWELVE-FACTOR].",
+     "en": "«docker compose logs -f crm» shows what the service writes to stdout and stderr: logs are a stream of events, not a file to manage [TWELVE-FACTOR]."
+    },
+    {
+     "it": "Un'app che scrive i log in un file suo, dentro il container, lascia vuoto docker compose logs, e il file sparisce con il container.",
+     "en": "An app that writes logs to its own file, inside the container, leaves docker compose logs empty, and the file disappears with the container."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «docker compose logs -f», poi fai scrivere il CRM su file e rilancia: che cosa cambia nel terminale della finestra 2?",
+    "en": "In window 3 press «docker compose logs -f», then make the CRM write to a file and run it again: what changes in the terminal in window 2?"
+   },
+   "concetti": [
+    "CO21"
+   ],
+   "stato_animazione": {
+    "vista": "log",
+    "comandi": [
+     "log"
+    ],
+    "host_db": "db",
+    "db_rete": "dati",
+    "interna": true,
+    "modo": "scritta",
+    "fonte": true,
+    "log_crm": "stdout",
+    "avvio": "nessuno"
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "I servizi di un compose si trovano per nome sulla rete del progetto e si parlano sulla porta del container; il database sta su una rete internal: true, senza porte pubblicate.",
+     "en": "The services of a compose file find each other by name on the project network and talk on the container port; the database sits on an internal: true network, with no published port."
+    },
+    {
+     "it": "Le chiavi arrivano da fuori: ${VAR:?messaggio} ferma compose se mancano, secrets: le consegna come file solo al servizio che le usa.",
+     "en": "Keys come from outside: ${VAR:?message} stops compose if they are missing, secrets: delivers them as a file only to the service that uses them."
+    },
+    {
+     "it": "I servizi scrivono i log su stdout, e docker compose logs li raccoglie tutti in un posto.",
+     "en": "Services write their logs to stdout, and docker compose logs gathers them all in one place."
+    }
+   ],
+   "concetti": [
+    "CO20",
+    "CO21"
+   ],
+   "stato_animazione": {
+    "vista": "chiave",
+    "comandi": [
+     "chiave"
+    ],
+    "host_db": "db",
+    "db_rete": "dati",
+    "interna": true,
+    "modo": "segreto",
+    "fonte": true,
+    "log_crm": "stdout",
+    "avvio": "up"
+   }
+  }
+ ],
+ "scenario": {
+  "parametri": {
+   "_why": "Indirizzi e porte illustrativi: l'IP interno del db e la porta 15432 pubblicata sul computer servono solo a vedere la differenza fra porta del container e porta pubblicata."
+  },
+  "connessione": {
+   "db": {
+    "indirizzo": "db:5432"
+   },
+   "localhost": {
+    "indirizzo": "localhost:5432"
+   },
+   "porta_host": {
+    "indirizzo": "db:15432"
+   },
+   "dns": "db → 172.18.0.3",
+   "ascolta_db": "postgres :5432",
+   "porta_crm": "127.0.0.1:8000",
+   "porta_db_host": "127.0.0.1:15432",
+   "yaml": [
+    "crm:",
+    "  ports: [\"127.0.0.1:8000:8000\"]",
+    "  environment:",
+    "    DATABASE_URL: postgresql://crm@{indirizzo}/crm",
+    "db:",
+    "  image: postgres:16",
+    "  ports: [\"127.0.0.1:15432:5432\"]"
+   ]
+  },
+  "reti": {
+   "yaml": {
+    "dati": [
+     "crm:",
+     "  networks: [fronte, dati]",
+     "mailer:",
+     "  networks: [fronte]",
+     "db:",
+     "  networks: [dati]"
+    ],
+    "fronte": [
+     "crm:",
+     "  networks: [fronte, dati]",
+     "mailer:",
+     "  networks: [fronte]",
+     "db:",
+     "  networks: [fronte]"
+    ]
+   },
+   "yaml_reti": {
+    "true": [
+     "networks:",
+     "  fronte: {}",
+     "  dati:",
+     "    internal: true"
+    ],
+    "false": [
+     "networks:",
+     "  fronte: {}",
+     "  dati: {}"
+    ]
+   }
+  },
+  "chiave": {
+   "fonti": {
+    "env": ".env",
+    "file": "segreti/groq_key.txt"
+   },
+   "righe": {
+    "scritta": [
+     {
+      "it": "environment del crm:",
+      "en": "crm environment:"
+     },
+     "GROQ_API_KEY:",
+     "  incolla-qui"
+    ],
+    "predefinita": [
+     {
+      "it": "environment del crm:",
+      "en": "crm environment:"
+     },
+     "GROQ_API_KEY:",
+     "  ${GROQ_API_KEY:-}"
+    ],
+    "obbligatoria": [
+     {
+      "it": "environment del crm:",
+      "en": "crm environment:"
+     },
+     "GROQ_API_KEY:",
+     "  ${GROQ_API_KEY:?manca}"
+    ],
+    "segreto": [
+     {
+      "it": "servizio crm:",
+      "en": "crm service:"
+     },
+     "  secrets: [groq_key]",
+     "groq_key: { file: … }"
+    ]
+   },
+   "yaml": {
+    "scritta": [
+     "crm:",
+     "  environment:",
+     "    GROQ_API_KEY: incolla-qui"
+    ],
+    "predefinita": [
+     "crm:",
+     "  environment:",
+     "    GROQ_API_KEY: ${GROQ_API_KEY:-}"
+    ],
+    "obbligatoria": [
+     "crm:",
+     "  environment:",
+     {
+      "it": "    GROQ_API_KEY: ${GROQ_API_KEY:?manca la chiave Groq}",
+      "en": "    GROQ_API_KEY: ${GROQ_API_KEY:?Groq key missing}"
+     }
+    ],
+    "segreto": [
+     "crm:",
+     "  secrets: [groq_key]",
+     "mailer: {}",
+     "secrets:",
+     "  groq_key:",
+     "    file: ./segreti/groq_key.txt"
+    ]
+   }
+  },
+  "log": {
+   "colori": {
+    "crm": "agente",
+    "db": "identita_3",
+    "mailer": "identita_2"
+   },
+   "righe": [
+    {
+     "servizio": "db",
+     "testo": {
+      "it": "ready to accept connections",
+      "en": "ready to accept connections"
+     },
+     "livello": "info"
+    },
+    {
+     "servizio": "mailer",
+     "testo": {
+      "it": "smtp pronto su :1025",
+      "en": "smtp ready on :1025"
+     },
+     "livello": "info"
+    },
+    {
+     "servizio": "crm",
+     "testo": {
+      "it": "INFO avvio su :8000",
+      "en": "INFO starting on :8000"
+     },
+     "livello": "info"
+    },
+    {
+     "servizio": "crm",
+     "testo": {
+      "it": "INFO POST /lead 201",
+      "en": "INFO POST /lead 201"
+     },
+     "livello": "info"
+    },
+    {
+     "servizio": "crm",
+     "testo": {
+      "it": "ERROR Groq: 401 chiave non valida",
+      "en": "ERROR Groq: 401 invalid key"
+     },
+     "livello": "errore"
+    },
+    {
+     "servizio": "mailer",
+     "testo": {
+      "it": "messaggio accodato per Rossi",
+      "en": "message queued for Rossi"
+     },
+     "livello": "info"
+    }
+   ]
+  },
+  "etichette": {
+   "descrizione_scena": {
+    "it": "I servizi del compose del CRM: rete per nome, reti separate, chiave e log",
+    "en": "The services of the CRM compose file: names on the network, separate networks, key and logs"
+   },
+   "titolo_comandi": {
+    "it": "Comandi del passo",
+    "en": "Step controls"
+   },
+   "gruppo_host": {
+    "it": "DATABASE_URL del CRM",
+    "en": "CRM DATABASE_URL"
+   },
+   "host_db": {
+    "it": "db:5432",
+    "en": "db:5432"
+   },
+   "host_localhost": {
+    "it": "localhost:5432",
+    "en": "localhost:5432"
+   },
+   "host_porta_host": {
+    "it": "db:15432",
+    "en": "db:15432"
+   },
+   "manda_post": {
+    "it": "POST /lead",
+    "en": "POST /lead"
+   },
+   "gruppo_rete_db": {
+    "it": "Rete del database",
+    "en": "Database network"
+   },
+   "rete_db_dati": {
+    "it": "dati",
+    "en": "dati"
+   },
+   "rete_db_fronte": {
+    "it": "fronte",
+    "en": "fronte"
+   },
+   "interna": {
+    "it": "dati: internal: true",
+    "en": "dati: internal: true"
+   },
+   "prova_reti": {
+    "it": "Prova le reti",
+    "en": "Test the networks"
+   },
+   "gruppo_modo": {
+    "it": "Come arriva GROQ_API_KEY",
+    "en": "How GROQ_API_KEY arrives"
+   },
+   "modo_scritta": {
+    "it": "scritta nel compose",
+    "en": "written in compose"
+   },
+   "modo_predefinita": {
+    "it": "${GROQ_API_KEY:-}",
+    "en": "${GROQ_API_KEY:-}"
+   },
+   "modo_obbligatoria": {
+    "it": "${GROQ_API_KEY:?…}",
+    "en": "${GROQ_API_KEY:?…}"
+   },
+   "modo_segreto": {
+    "it": "secrets:",
+    "en": "secrets:"
+   },
+   "fonte_presente": {
+    "it": "Fonte della chiave presente",
+    "en": "Key source present"
+   },
+   "compose_up": {
+    "it": "docker compose up",
+    "en": "docker compose up"
+   },
+   "gruppo_log": {
+    "it": "Dove scrive i log il CRM",
+    "en": "Where the CRM writes logs"
+   },
+   "log_stdout": {
+    "it": "stdout",
+    "en": "stdout"
+   },
+   "log_file": {
+    "it": "in un file suo",
+    "en": "to its own file"
+   },
+   "comando_log": {
+    "it": "docker compose logs -f",
+    "en": "docker compose logs -f"
+   },
+   "titolo_destra": {
+    "it": "Esito",
+    "en": "Outcome"
+   },
+   "attesa": {
+    "it": "L'esito compare qui quando l'animazione della finestra 2 finisce.",
+    "en": "The outcome appears here when the animation in window 2 ends."
+   },
+   "pratica_titolo": {
+    "it": "In pratica: Esercizio 7 · Officina O1 · Docker da vicino",
+    "en": "In practice: Exercise 7 · Workshop O1 · Docker up close"
+   },
+   "pratica_testo": {
+    "it": "Nell'esercizio 7 nessuna chiave deve restare scritta nei file: falla arrivare al CRM da fuori, con un .env non versionato. In Codespaces prova «docker compose config»: mostra il file con le variabili già sostituite.",
+    "en": "In exercise 7 no key may stay written in the files: make it reach the CRM from outside, with an unversioned .env. In Codespaces try «docker compose config»: it shows the file with the variables already substituted."
+   },
+   "tuo_computer": {
+    "it": "Il tuo computer, con Docker",
+    "en": "Your computer, with Docker"
+   },
+   "browser": {
+    "it": "browser",
+    "en": "browser"
+   },
+   "rete_progetto": {
+    "it": "rete o1_default",
+    "en": "network o1_default"
+   },
+   "servizio_crm": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "servizio_db": {
+    "it": "db",
+    "en": "db"
+   },
+   "servizio_mailer": {
+    "it": "mailer",
+    "en": "mailer"
+   },
+   "url": {
+    "it": "→ {indirizzo}",
+    "en": "→ {indirizzo}"
+   },
+   "fuori": [
+    {
+     "it": "Internet",
+     "en": "Internet"
+    }
+   ],
+   "rete_fronte": {
+    "it": "rete fronte",
+    "en": "fronte network"
+   },
+   "rete_dati": {
+    "it": "rete dati",
+    "en": "dati network"
+   },
+   "rete_dati_interna": {
+    "it": "rete dati · internal: true",
+    "en": "dati network · internal: true"
+   },
+   "due_reti": {
+    "it": "fronte + dati",
+    "en": "fronte + dati"
+   },
+   "una_rete": {
+    "it": "solo fronte",
+    "en": "fronte only"
+   },
+   "nessuna_porta": {
+    "it": "nessuna porta",
+    "en": "no port"
+   },
+   "non_versionato": {
+    "it": "non versionato",
+    "en": "not versioned"
+   },
+   "file_compose": {
+    "it": "docker-compose.yml",
+    "en": "docker-compose.yml"
+   },
+   "versionato": {
+    "it": "versionato in git",
+    "en": "versioned in git"
+   },
+   "repository": {
+    "it": "repository git",
+    "en": "git repository"
+   },
+   "repo_pulito": {
+    "it": "nessuna chiave dentro",
+    "en": "no key inside"
+   },
+   "repo_chiave": {
+    "it": "contiene la chiave!",
+    "en": "contains the key!"
+   },
+   "ambiente": {
+    "it": "variabili d'ambiente",
+    "en": "environment variables"
+   },
+   "env_piena": {
+    "it": "GROQ_API_KEY=••••",
+    "en": "GROQ_API_KEY=••••"
+   },
+   "env_vuota": {
+    "it": "GROQ_API_KEY=(vuota)",
+    "en": "GROQ_API_KEY=(empty)"
+   },
+   "env_assente": {
+    "it": "nessuna chiave",
+    "en": "no key"
+   },
+   "segreti": {
+    "it": "segreti montati",
+    "en": "mounted secrets"
+   },
+   "seg_presente": {
+    "it": "/run/secrets/groq_key",
+    "en": "/run/secrets/groq_key"
+   },
+   "seg_assente": {
+    "it": "nessuno",
+    "en": "none"
+   },
+   "riga_log": {
+    "it": "{servizio} | {testo}",
+    "en": "{servizio} | {testo}"
+   },
+   "titolo_compose": {
+    "it": "docker-compose.yml",
+    "en": "docker-compose.yml"
+   },
+   "titolo_prove": {
+    "it": "Le tre richieste",
+    "en": "The three requests"
+   },
+   "titolo_terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "titolo_conteggio": {
+    "it": "Righe nel terminale",
+    "en": "Lines in the terminal"
+   }
+  },
+  "testi": {
+   "nota_ok": {
+    "it": "db risolto per nome: arriva",
+    "en": "db resolved by name: it arrives"
+   },
+   "nota_se_stesso": {
+    "it": "localhost è il CRM stesso",
+    "en": "localhost is the CRM itself"
+   },
+   "nota_porta_sbagliata": {
+    "it": "Su 15432 qui non risponde nessuno",
+    "en": "Nobody answers on 15432 in here"
+   },
+   "esito_ok": {
+    "it": "La rete traduce «db» nell'indirizzo del container e la richiesta arriva alla porta 5432: il lead è salvato.",
+    "en": "The network turns «db» into the container's address and the request reaches port 5432: the lead is saved."
+   },
+   "esito_se_stesso": {
+    "it": "Dentro il container del CRM, localhost è il CRM stesso: lì non c'è nessun Postgres, e la connessione viene rifiutata.",
+    "en": "Inside the CRM container, localhost is the CRM itself: there is no Postgres there, and the connection is refused."
+   },
+   "esito_porta_sbagliata": {
+    "it": "Il nome db è giusto, ma 15432 è la porta pubblicata sul computer: fra servizi vale la porta del container, 5432.",
+    "en": "The name db is right, but 15432 is the port published on the computer: between services the container port applies, 5432."
+   },
+   "rete_mailer_db_si": {
+    "it": "mailer → db: arriva, hanno la rete fronte in comune.",
+    "en": "mailer → db: it arrives, they share the fronte network."
+   },
+   "rete_mailer_db_no": {
+    "it": "mailer → db: respinto, nessuna rete in comune.",
+    "en": "mailer → db: refused, no shared network."
+   },
+   "rete_db_fuori_si": {
+    "it": "db → Internet: esce.",
+    "en": "db → Internet: it gets out."
+   },
+   "rete_db_fuori_no": {
+    "it": "db → Internet: respinto dalla rete internal.",
+    "en": "db → Internet: refused by the internal network."
+   },
+   "rete_crm_db_si": {
+    "it": "crm → db: arriva, il CRM sta su entrambe le reti.",
+    "en": "crm → db: it arrives, the CRM sits on both networks."
+   },
+   "nota_reti_aperte": {
+    "it": "Il database è più esposto del necessario",
+    "en": "The database is more exposed than needed"
+   },
+   "nota_reti_chiuse": {
+    "it": "Solo il CRM raggiunge il database",
+    "en": "Only the CRM reaches the database"
+   },
+   "esito_reti_aperte": {
+    "it": "{n} richieste che non servono raggiungono o lasciano il database: mettilo solo sulla rete dati, con internal: true.",
+    "en": "{n} unneeded requests reach or leave the database: put it only on the dati network, with internal: true."
+   },
+   "esito_reti_aperte_1": {
+    "it": "1 richiesta che non serve raggiunge o lascia il database: mettilo solo sulla rete dati, con internal: true.",
+    "en": "1 unneeded request reaches or leaves the database: put it only on the dati network, with internal: true."
+   },
+   "esito_reti_chiuse": {
+    "it": "Il CRM raggiunge il database, il mailer no, e il database non esce dalla rete interna.",
+    "en": "The CRM reaches the database, the mailer does not, and the database does not leave the internal network."
+   },
+   "nota_nel_repo": {
+    "it": "La chiave finisce nel repository",
+    "en": "The key ends up in the repository"
+   },
+   "nota_variabile": {
+    "it": "Arriva, ma come variabile visibile",
+    "en": "It arrives, but as a visible variable"
+   },
+   "nota_vuota": {
+    "it": "Il CRM parte senza chiave",
+    "en": "The CRM starts without a key"
+   },
+   "nota_fermo": {
+    "it": "compose si ferma con il messaggio",
+    "en": "compose stops with the message"
+   },
+   "nota_segreto": {
+    "it": "Un file solo nel CRM; il mailer non la vede",
+    "en": "A file only in the CRM; the mailer cannot see it"
+   },
+   "nota_fermo_segreto": {
+    "it": "Manca il file del segreto: compose si ferma",
+    "en": "The secret file is missing: compose stops"
+   },
+   "esito_nel_repo": {
+    "it": "La chiave scritta nel compose funziona, ma al primo commit finisce nel repository, e chi lo clona la legge.",
+    "en": "The key written in compose works, but at the first commit it ends up in the repository, and anyone who clones it reads it."
+   },
+   "esito_variabile": {
+    "it": "La chiave arriva dal .env, fuori dal repository; nel container è una variabile d'ambiente, visibile a ogni processo e con docker inspect.",
+    "en": "The key comes from .env, outside the repository; in the container it is an environment variable, visible to every process and with docker inspect."
+   },
+   "esito_vuota": {
+    "it": "Senza .env, ${GROQ_API_KEY:-} mette un valore vuoto: compose parte e il CRM fallisce solo alla prima chiamata al modello. Per una chiave serve :?",
+    "en": "Without .env, ${GROQ_API_KEY:-} puts an empty value: compose starts and the CRM fails only at the first call to the model. A key needs :?"
+   },
+   "esito_fermo": {
+    "it": "Senza .env, ${GROQ_API_KEY:?…} ferma compose subito, con un messaggio che dice che cosa manca: meglio di un CRM che parte rotto.",
+    "en": "Without .env, ${GROQ_API_KEY:?…} stops compose at once, with a message saying what is missing: better than a CRM that starts broken."
+   },
+   "esito_segreto": {
+    "it": "Con secrets: la chiave arriva come file /run/secrets/groq_key solo nel servizio crm: niente variabile d'ambiente, e il mailer non la riceve.",
+    "en": "With secrets: the key arrives as the file /run/secrets/groq_key only in the crm service: no environment variable, and the mailer does not get it."
+   },
+   "esito_fermo_segreto": {
+    "it": "Il file del segreto non c'è: compose si ferma prima di avviare i servizi.",
+    "en": "The secret file is not there: compose stops before starting the services."
+   },
+   "terminale_nel_repo": {
+    "it": "git log -p mostra GROQ_API_KEY: incolla-qui",
+    "en": "git log -p shows GROQ_API_KEY: incolla-qui"
+   },
+   "terminale_variabile": {
+    "it": "crm avviato · env: GROQ_API_KEY=••••",
+    "en": "crm started · env: GROQ_API_KEY=••••"
+   },
+   "terminale_vuota": {
+    "it": "crm avviato · Groq: 401 alla prima richiesta",
+    "en": "crm started · Groq: 401 at the first request"
+   },
+   "terminale_fermo": {
+    "it": "error: required variable GROQ_API_KEY is missing a value: manca la chiave Groq",
+    "en": "error: required variable GROQ_API_KEY is missing a value: Groq key missing"
+   },
+   "terminale_segreto": {
+    "it": "crm avviato · /run/secrets/groq_key presente",
+    "en": "crm started · /run/secrets/groq_key present"
+   },
+   "terminale_fermo_segreto": {
+    "it": "errore: file del segreto groq_key non trovato",
+    "en": "error: secret file for groq_key not found"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_log_stdout": {
+    "it": "Tutti e tre i servizi scrivono su stdout: docker compose logs -f li mostra in un solo terminale, errore del CRM compreso.",
+    "en": "All three services write to stdout: docker compose logs -f shows them in one terminal, the CRM's error included."
+   },
+   "esito_log_file": {
+    "it": "Il CRM scrive in un file suo: il terminale mostra db e mailer, ma l'errore del CRM non si vede, e il file sparirà con il container.",
+    "en": "The CRM writes to its own file: the terminal shows db and mailer, but the CRM's error is not visible, and the file will disappear with the container."
+   }
+  }
+ },
+ "domande": []
+}

@@ -1,0 +1,829 @@
+{
+ "id": "L_casello_rilascio",
+ "pillola": "PO7.3",
+ "componente": "casello_rilascio",
+ "titolo": {
+  "it": "Il casello prima della produzione",
+  "en": "The toll gate before production"
+ },
+ "sottotitolo": {
+  "it": "Un workflow di GitHub Actions valuta ogni modifica della ricetta con il backend finto e lascia rilasciare solo ciò che passa, restando nei minuti gratuiti.",
+  "en": "A GitHub Actions workflow evaluates every change of the recipe with the fake backend and lets only what passes be released, staying within the free minutes."
+ },
+ "segmenti": [
+  {
+   "id": "paths",
+   "titolo": {
+    "it": "Quando parte: il filtro paths",
+    "en": "When it starts: the paths filter"
+   },
+   "narrazione": [
+    {
+     "it": "Il workflow sta in .github/workflows/valuta_agente.yml e parte a ogni push e pull_request; il filtro paths decide per quali file cambiati [GHA-DOC].",
+     "en": "The workflow lives in .github/workflows/valuta_agente.yml and starts at every push and pull_request; the paths filter decides for which changed files [GHA-DOC]."
+    },
+    {
+     "it": "Con il solo «**.py» una modifica a istruzioni, ricetta o casi non avvia nulla: proprio ciò che cambia il comportamento dell'agente passa senza controllo. Il filtro deve includere:",
+     "en": "With only «**.py» a change to instructions, recipe or cases starts nothing: exactly what changes the agent's behaviour goes through unchecked. The filter must include:"
+    },
+    {
+     "it": "• ricetta.json e istruzioni/**;",
+     "en": "• ricetta.json and istruzioni/**;"
+    },
+    {
+     "it": "• strumenti/** e valutazione/**;",
+     "en": "• strumenti/** and valutazione/**;"
+    },
+    {
+     "it": "• **.py, per il codice.",
+     "en": "• **.py, for the code."
+    }
+   ],
+   "prova": {
+    "it": "In 3 lascia il filtro «solo **.py» e manda l'auto «Istruzioni ritoccate»; poi allarga il filtro e rimandala. In 2 guarda cartello e caselli.",
+    "en": "In 3 keep the «only **.py» filter and send the «Reworded instructions» car; then widen the filter and send it again. In 2 watch the sign and the gates."
+   },
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "paths",
+    "paths": "py",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "istruzioni",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "continua",
+   "titolo": {
+    "it": "Il casello «valuta» e la sbarra di cartone",
+    "en": "The «valuta» gate and the cardboard barrier"
+   },
+   "narrazione": [
+    {
+     "it": "Il job «valuta» usa actions/checkout@v7 e actions/setup-python@v7, installa i requisiti e lancia la valutazione con ASSISTENTE_BACKEND=finto: nessuna chiave, nessun costo, esito ripetibile.",
+     "en": "The «valuta» job uses actions/checkout@v7 and actions/setup-python@v7, installs the requirements and runs the evaluation with ASSISTENTE_BACKEND=finto: no key, no cost, repeatable result."
+    },
+    {
+     "it": "Un passo che esce con un codice diverso da 0 fa fallire il job. Ma «continue-on-error: true» lo disinnesca: il passo fallisce e il job risulta riuscito lo stesso.",
+     "en": "A step that exits with a non-zero code makes the job fail. But «continue-on-error: true» defuses it: the step fails and the job counts as successful anyway."
+    }
+   ],
+   "prova": {
+    "it": "In 3 attiva «continue-on-error» e manda l'auto «Istruzioni ritoccate»: in 2, che cosa succede alla sbarra del casello «valuta»?",
+    "en": "In 3 switch on «continue-on-error» and send the «Reworded instructions» car: in 2, what happens to the barrier of the «valuta» gate?"
+   },
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "continua",
+    "paths": "completo",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "istruzioni",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "needs",
+   "titolo": {
+    "it": "Il cavo «needs»: il cancello vero",
+    "en": "The «needs» cable: the real gate"
+   },
+   "narrazione": [
+    {
+     "it": "Il job «rilascia» con «needs: valuta» parte solo se «valuta» è riuscito, altrimenti viene saltato. Senza needs i due job partono insieme e il rilascio non aspetta nessuno.",
+     "en": "The «rilascia» job with «needs: valuta» starts only if «valuta» succeeded, otherwise it is skipped. Without needs the two jobs start together and the release waits for nobody."
+    },
+    {
+     "it": "Nel piano Free i controlli obbligatori prima della fusione (rami protetti) esistono solo nei repo pubblici; needs funziona ovunque. In un repo privato il cancello vero è lui.",
+     "en": "On the Free plan required checks before merging (protected branches) exist only in public repos; needs works everywhere. In a private repo it is the real gate."
+    }
+   ],
+   "prova": {
+    "it": "In 3 stacca il cavo «needs» e manda l'auto «Istruzioni ritoccate»: in 2 segui le due automobili.",
+    "en": "In 3 unplug the «needs» cable and send the «Reworded instructions» car: in 2 follow the two cars."
+   },
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "needs",
+    "paths": "completo",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "istruzioni",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "minuti",
+   "titolo": {
+    "it": "I minuti e la forbice del timeout",
+    "en": "The minutes and the timeout scissors"
+   },
+   "narrazione": [
+    {
+     "it": "Nei repo pubblici i runner standard sono gratuiti. Nei privati il piano Free dà un credito mensile espresso in denaro: circa 2.000 minuti Linux, stima dal prezzo al minuto verificata il 20/11/2026.",
+     "en": "In public repos standard runners are free. In private ones the Free plan gives a monthly credit expressed in money: about 2,000 Linux minutes, an estimate from the per-minute price checked on 20/11/2026."
+    },
+    {
+     "it": "Un job bloccato consuma minuti fino al timeout, e senza «timeout-minutes» il predefinito è 360. Con il backend finto la valutazione dura secondi: 10 minuti bastano.",
+     "en": "A stuck job burns minutes until the timeout, and without «timeout-minutes» the default is 360. With the fake backend the evaluation lasts seconds: 10 minutes are enough."
+    }
+   ],
+   "prova": {
+    "it": "In 3 scegli il repo privato e manda «Job bloccato in un ciclo», prima con il timeout e poi senza: in 2 guarda il credito.",
+    "en": "In 3 pick the private repo and send «Job stuck in a loop», first with the timeout and then without: in 2 watch the credit."
+   },
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "minuti",
+    "paths": "completo",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "ciclo",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_falla",
+   "titolo": {
+    "it": "Decidi tu: dov'è la falla?",
+    "en": "You decide: where is the leak?"
+   },
+   "narrazione": [
+    {
+     "it": "Quattro workflow per la stessa ricetta: per ognuno trova la falla, se c'è.",
+     "en": "Four workflows for the same recipe: for each one find the leak, if there is one."
+    },
+    {
+     "it": "In pratica: esercizio 13 «Officina O7 · Versionare e rilasciare», file .github/workflows/valuta_agente.yml: filtro completo, valutazione che può fallire davvero, «rilascia» che aspetta «valuta», timeout breve. Il correttore legge il file, non lo esegue.",
+     "en": "In practice: exercise 13 «Workshop O7 · Versioning and releasing», file .github/workflows/valuta_agente.yml: full filter, an evaluation that can really fail, «rilascia» waiting for «valuta», short timeout. The grader reads the file, it does not run it."
+    }
+   ],
+   "prova": {
+    "it": "In 3 scegli la falla di ogni workflow e premi «Controlla»; in 2 segui l'auto, in 4 leggi il perché.",
+    "en": "In 3 pick the leak of each workflow and press «Check»; in 2 follow the car, in 4 read why."
+   },
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "decidi",
+    "paths": "completo",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "istruzioni",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Il filtro paths deve includere ricetta, istruzioni, strumenti e casi, non solo il codice Python.",
+     "en": "The paths filter must include recipe, instructions, tools and cases, not just the Python code."
+    },
+    {
+     "it": "La valutazione con il backend finto deve poter fallire davvero, senza continue-on-error, e il job di rilascio la aspetta con needs.",
+     "en": "The evaluation with the fake backend must be able to really fail, without continue-on-error, and the release job waits for it with needs."
+    },
+    {
+     "it": "In un repo privato del piano Free il cancello è needs, e un timeout breve protegge il credito mensile.",
+     "en": "In a private repo on the Free plan the gate is needs, and a short timeout protects the monthly credit."
+    }
+   ],
+   "concetti": [
+    "CO45"
+   ],
+   "stato_animazione": {
+    "passo": "needs",
+    "paths": "completo",
+    "continua": false,
+    "needs": true,
+    "timeout": true,
+    "repo": "privato",
+    "auto": "istruzioni",
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "filtri": {
+   "py": [
+    "**.py"
+   ],
+   "completo": [
+    "**.py",
+    "ricetta.json",
+    "istruzioni/**",
+    "strumenti/**",
+    "valutazione/**"
+   ]
+  },
+  "auto": [
+   {
+    "id": "istruzioni",
+    "nome": {
+     "it": "Istruzioni ritoccate",
+     "en": "Reworded instructions"
+    },
+    "targa": {
+     "it": "istruzioni",
+     "en": "instructions"
+    },
+    "file": [
+     "istruzioni/1.4.0.md"
+    ],
+    "valutazione": "rossa",
+    "rischio": true,
+    "ciclo": false
+   },
+   {
+    "id": "readme",
+    "nome": {
+     "it": "README aggiornato",
+     "en": "Updated README"
+    },
+    "targa": {
+     "it": "README",
+     "en": "README"
+    },
+    "file": [
+     "README.md"
+    ],
+    "valutazione": "verde",
+    "rischio": false,
+    "ciclo": false
+   },
+   {
+    "id": "strumento",
+    "nome": {
+     "it": "Nuovo strumento",
+     "en": "New tool"
+    },
+    "targa": {
+     "it": "strumento",
+     "en": "tool"
+    },
+    "file": [
+     "strumenti/cerca_azienda.py"
+    ],
+    "valutazione": "verde",
+    "rischio": true,
+    "ciclo": false
+   },
+   {
+    "id": "casi",
+    "nome": {
+     "it": "Casi nuovi",
+     "en": "New cases"
+    },
+    "targa": {
+     "it": "casi",
+     "en": "cases"
+    },
+    "file": [
+     "valutazione/casi.jsonl"
+    ],
+    "valutazione": "verde",
+    "rischio": true,
+    "ciclo": false
+   },
+   {
+    "id": "ciclo",
+    "nome": {
+     "it": "Job bloccato in un ciclo",
+     "en": "Job stuck in a loop"
+    },
+    "targa": {
+     "it": "ciclo",
+     "en": "loop"
+    },
+    "file": [
+     "agente/risposte.py"
+    ],
+    "valutazione": "rossa",
+    "rischio": true,
+    "ciclo": true
+   }
+  ],
+  "auto_per_passo": {
+   "paths": [
+    "istruzioni",
+    "readme",
+    "strumento",
+    "casi"
+   ],
+   "continua": [
+    "istruzioni",
+    "casi"
+   ],
+   "needs": [
+    "istruzioni",
+    "strumento"
+   ],
+   "minuti": [
+    "casi",
+    "ciclo"
+   ]
+  },
+  "auto_decidi": "istruzioni",
+  "minuti": {
+   "credito_stima": 2000,
+   "durata_job": 1,
+   "timeout": 10,
+   "predefinito": 360,
+   "_nota": {
+    "it": "2000 minuti è una stima dal prezzo al minuto (la pagina di fatturazione dà un credito in denaro); durata del job illustrativa.",
+    "en": "2000 minutes is an estimate from the per-minute price (the billing page gives a credit in money); job duration is illustrative."
+   }
+  },
+  "yaml": {
+   "paths": "paths",
+   "continua": "continue-on-error",
+   "needs": "needs",
+   "timeout": "timeout-minutes",
+   "eventi": [
+    "push",
+    "pull_request"
+   ],
+   "jobs": [
+    {
+     "testo": "jobs:"
+    },
+    {
+     "testo": "  valuta:"
+    },
+    {
+     "testo": "    runs-on: ubuntu-latest"
+    },
+    {
+     "testo": "    timeout-minutes: {timeout}",
+     "chiave": "timeout"
+    },
+    {
+     "testo": "    steps:"
+    },
+    {
+     "testo": "      - uses: actions/checkout@v7"
+    },
+    {
+     "testo": "      - uses: actions/setup-python@v7"
+    },
+    {
+     "testo": "      - run: pip install -r requirements.txt"
+    },
+    {
+     "testo": "      - run: python strumenti/valuta.py"
+    },
+    {
+     "testo": "        continue-on-error: true",
+     "chiave": "continua"
+    },
+    {
+     "testo": "        env:"
+    },
+    {
+     "testo": "          ASSISTENTE_BACKEND: finto",
+     "chiave": "backend"
+    },
+    {
+     "testo": "  rilascia:"
+    },
+    {
+     "testo": "    needs: valuta",
+     "chiave": "needs"
+    },
+    {
+     "testo": "    runs-on: ubuntu-latest"
+    },
+    {
+     "testo": "    steps:"
+    },
+    {
+     "testo": "      - run: echo rilascio della ricetta"
+    }
+   ]
+  },
+  "falle": [
+   "nessuna",
+   "paths",
+   "continua",
+   "needs"
+  ],
+  "workflow": [
+   {
+    "id": "w1",
+    "testo": {
+     "it": "paths solo «**.py»; valutazione senza continue-on-error; rilascia con needs.",
+     "en": "paths only «**.py»; evaluation without continue-on-error; rilascia with needs."
+    },
+    "falla": "paths",
+    "stato": {
+     "paths": "py",
+     "continua": false,
+     "needs": true,
+     "timeout": true
+    },
+    "spiega": {
+     "it": "le istruzioni ritoccate non avviano il workflow e passano senza controllo.",
+     "en": "the reworded instructions do not start the workflow and go through unchecked."
+    }
+   },
+   {
+    "id": "w2",
+    "testo": {
+     "it": "paths completo; valutazione senza continue-on-error; rilascia con needs; timeout 10.",
+     "en": "full paths; evaluation without continue-on-error; rilascia with needs; timeout 10."
+    },
+    "falla": "nessuna",
+    "stato": {
+     "paths": "completo",
+     "continua": false,
+     "needs": true,
+     "timeout": true
+    },
+    "spiega": {
+     "it": "la valutazione rossa ferma il rilascio.",
+     "en": "the red evaluation stops the release."
+    }
+   },
+   {
+    "id": "w3",
+    "testo": {
+     "it": "paths completo; continue-on-error: true sul passo della valutazione; rilascia con needs.",
+     "en": "full paths; continue-on-error: true on the evaluation step; rilascia with needs."
+    },
+    "falla": "continua",
+    "stato": {
+     "paths": "completo",
+     "continua": true,
+     "needs": true,
+     "timeout": true
+    },
+    "spiega": {
+     "it": "il passo fallisce ma il job risulta riuscito, e needs lascia passare.",
+     "en": "the step fails but the job counts as successful, and needs lets it through."
+    }
+   },
+   {
+    "id": "w4",
+    "testo": {
+     "it": "paths completo; valutazione senza continue-on-error; rilascia senza needs.",
+     "en": "full paths; evaluation without continue-on-error; rilascia without needs."
+    },
+    "falla": "needs",
+    "stato": {
+     "paths": "completo",
+     "continua": false,
+     "needs": false,
+     "timeout": true
+    },
+    "spiega": {
+     "it": "il rilascio parte insieme alla valutazione e non la aspetta.",
+     "en": "the release starts together with the evaluation and does not wait for it."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_scena": {
+    "it": "workflow: dai commit alla produzione",
+    "en": "workflow: from commits to production"
+   },
+   "descrizione_scena": {
+    "it": "Una strada dai commit alla produzione con il cartello del filtro paths, i caselli valuta e rilascia collegati dal cavo needs, il contatore del credito e le righe del workflow.",
+    "en": "A road from commits to production with the paths filter sign, the valuta and rilascia gates linked by the needs cable, the credit counter and the workflow lines."
+   },
+   "commit": {
+    "it": "commit",
+    "en": "commit"
+   },
+   "cartello": {
+    "it": "paths",
+    "en": "paths"
+   },
+   "cartello_piu": {
+    "it": "{primo} +{altri}",
+    "en": "{primo} +{altri}"
+   },
+   "casello_valuta": {
+    "it": "valuta",
+    "en": "valuta"
+   },
+   "casello_rilascia": {
+    "it": "rilascia",
+    "en": "rilascia"
+   },
+   "produzione": {
+    "it": "produzione",
+    "en": "production"
+   },
+   "minuti": {
+    "it": "credito del mese",
+    "en": "monthly credit"
+   },
+   "minuti_valore": {
+    "it": "≈{n} min",
+    "en": "≈{n} min"
+   },
+   "minuti_gratis": {
+    "it": "gratis",
+    "en": "free"
+   },
+   "cavo": {
+    "it": "needs: valuta",
+    "en": "needs: valuta"
+   },
+   "yaml_titolo": {
+    "it": "righe del workflow che contano",
+    "en": "workflow lines that matter"
+   },
+   "rilascio_saltato": {
+    "it": "rilascio saltato",
+    "en": "release skipped"
+   },
+   "targa_rilascio": {
+    "it": "rilascio",
+    "en": "release"
+   },
+   "yaml_on": {
+    "it": "valuta_agente.yml · quando parte",
+    "en": "valuta_agente.yml · when it starts"
+   },
+   "yaml_jobs": {
+    "it": "valuta_agente.yml · i due job",
+    "en": "valuta_agente.yml · the two jobs"
+   },
+   "apri_on": {
+    "it": "Apri la parte «on» del workflow",
+    "en": "Open the «on» part of the workflow"
+   },
+   "apri_jobs": {
+    "it": "Apri i job del workflow",
+    "en": "Open the workflow jobs"
+   },
+   "chiudi": {
+    "it": "chiudi",
+    "en": "close"
+   },
+   "titolo_comandi": {
+    "it": "Comandi di questo passo",
+    "en": "Commands for this step"
+   },
+   "cmd_apri": {
+    "it": "Clicca il cartello o un casello nella finestra 2 per leggere il workflow.",
+    "en": "Click the sign or a gate in window 2 to read the workflow."
+   },
+   "cmd_paths": {
+    "it": "Filtro paths",
+    "en": "paths filter"
+   },
+   "paths_py": {
+    "it": "solo **.py",
+    "en": "only **.py"
+   },
+   "paths_completo": {
+    "it": "ricetta, istruzioni, strumenti, casi",
+    "en": "recipe, instructions, tools, cases"
+   },
+   "cmd_repo": {
+    "it": "Repo",
+    "en": "Repo"
+   },
+   "repo_pubblico": {
+    "it": "pubblico",
+    "en": "public"
+   },
+   "repo_privato": {
+    "it": "privato (Free)",
+    "en": "private (Free)"
+   },
+   "cmd_continua": {
+    "it": "continue-on-error: true",
+    "en": "continue-on-error: true"
+   },
+   "cmd_needs": {
+    "it": "needs: valuta (cavo collegato)",
+    "en": "needs: valuta (cable plugged in)"
+   },
+   "cmd_timeout": {
+    "it": "timeout-minutes breve",
+    "en": "short timeout-minutes"
+   },
+   "cmd_manda": {
+    "it": "Manda un commit",
+    "en": "Send a commit"
+   },
+   "scegli": {
+    "it": "— scegli la falla —",
+    "en": "— pick the leak —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "falla_nessuna": {
+    "it": "nessuna falla",
+    "en": "no leak"
+   },
+   "falla_paths": {
+    "it": "filtro paths troppo stretto",
+    "en": "paths filter too narrow"
+   },
+   "falla_continua": {
+    "it": "continue-on-error",
+    "en": "continue-on-error"
+   },
+   "falla_needs": {
+    "it": "manca needs",
+    "en": "needs missing"
+   },
+   "titolo_destra": {
+    "it": "Esito",
+    "en": "Outcome"
+   },
+   "diario": {
+    "it": "Ultimi esiti",
+    "en": "Latest outcomes"
+   },
+   "diario_vuoto": {
+    "it": "Ancora nessun esito.",
+    "en": "No outcome yet."
+   },
+   "consegna_decidi": {
+    "it": "Scegli in 3 la falla di ogni workflow e premi «Controlla».",
+    "en": "Pick the leak of each workflow in 3 and press «Check»."
+   },
+   "attesa_paths": {
+    "it": "Scegli il filtro e manda un commit in 3.",
+    "en": "Pick the filter and send a commit in 3."
+   },
+   "attesa_continua": {
+    "it": "Scegli continue-on-error e manda un commit in 3.",
+    "en": "Set continue-on-error and send a commit in 3."
+   },
+   "attesa_needs": {
+    "it": "Collega o stacca il cavo e manda un commit in 3.",
+    "en": "Plug or unplug the cable and send a commit in 3."
+   },
+   "attesa_minuti": {
+    "it": "Scegli repo e timeout, poi manda un commit in 3.",
+    "en": "Pick repo and timeout, then send a commit in 3."
+   },
+   "esercizio": {
+    "it": "In pratica: esercizio 13 «Officina O7 · Versionare e rilasciare», file .github/workflows/valuta_agente.yml.",
+    "en": "In practice: exercise 13 «Workshop O7 · Versioning and releasing», file .github/workflows/valuta_agente.yml."
+   },
+   "banda_paths": {
+    "it": "Quali commit fanno partire il workflow?",
+    "en": "Which commits start the workflow?"
+   },
+   "banda_continua": {
+    "it": "Il casello «valuta» ferma davvero una valutazione rossa?",
+    "en": "Does the «valuta» gate really stop a red evaluation?"
+   },
+   "banda_needs": {
+    "it": "Il casello «rilascia» aspetta «valuta»?",
+    "en": "Does the «rilascia» gate wait for «valuta»?"
+   },
+   "banda_minuti": {
+    "it": "Ogni corsa costa minuti nei repo privati.",
+    "en": "Every run costs minutes in private repos."
+   },
+   "banda_decidi": {
+    "it": "Quattro workflow, una falla ciascuno o nessuna.",
+    "en": "Four workflows, one leak each or none."
+   }
+  },
+  "testi": {
+   "banda_parte": {
+    "it": "Parte il commit «{targa}».",
+    "en": "The «{targa}» commit sets off."
+   },
+   "breve_senza_controllo": {
+    "it": "Senza controllo: «{targa}» non avvia il workflow e arriva in produzione.",
+    "en": "Unchecked: «{targa}» does not start the workflow and reaches production."
+   },
+   "esito_senza_controllo": {
+    "it": "Il filtro paths non contiene il file cambiato da «{targa}»: il workflow non parte, nessuno valuta la modifica e la ricetta nuova arriva in produzione al primo rilascio.",
+    "en": "The paths filter does not contain the file changed by «{targa}»: the workflow does not start, nobody evaluates the change and the new recipe reaches production at the first release."
+   },
+   "breve_nessun_bisogno": {
+    "it": "Nessun controllo, ma non serve: «{targa}» non cambia l'agente.",
+    "en": "No check, but none needed: «{targa}» does not change the agent."
+   },
+   "esito_nessun_bisogno": {
+    "it": "Il README non è nel filtro e non cambia il comportamento dell'agente: non avviare il workflow qui fa risparmiare minuti senza rischi.",
+    "en": "The README is not in the filter and does not change the agent's behaviour: not starting the workflow here saves minutes with no risk."
+   },
+   "breve_rilasciato": {
+    "it": "Valutazione verde: «{targa}» passa i due caselli ed entra in produzione.",
+    "en": "Green evaluation: «{targa}» passes both gates and enters production."
+   },
+   "esito_rilasciato": {
+    "it": "Il workflow parte, la valutazione con il backend finto è verde e il job «rilascia» può partire: «{targa}» entra in produzione.",
+    "en": "The workflow starts, the evaluation with the fake backend is green and the «rilascia» job can start: «{targa}» enters production."
+   },
+   "breve_bloccato": {
+    "it": "Valutazione rossa: la sbarra resta giù, il rilascio è saltato.",
+    "en": "Red evaluation: the barrier stays down, the release is skipped."
+   },
+   "esito_bloccato": {
+    "it": "La valutazione esce con 1, il job «valuta» fallisce e «rilascia», che ha needs: valuta, viene saltato. La regressione resta fuori dalla produzione.",
+    "en": "The evaluation exits with 1, the «valuta» job fails and «rilascia», which has needs: valuta, is skipped. The regression stays out of production."
+   },
+   "breve_sfondato": {
+    "it": "Sbarra di cartone: «{targa}» è rossa ma arriva in produzione.",
+    "en": "Cardboard barrier: «{targa}» is red but reaches production."
+   },
+   "esito_sfondato": {
+    "it": "Il passo della valutazione fallisce, ma con continue-on-error: true il job risulta riuscito. needs vede un job verde e lascia partire il rilascio: la regressione entra.",
+    "en": "The evaluation step fails, but with continue-on-error: true the job counts as successful. needs sees a green job and lets the release start: the regression gets in."
+   },
+   "breve_sorpasso": {
+    "it": "Senza needs il rilascio non aspetta: la regressione è già in produzione.",
+    "en": "Without needs the release does not wait: the regression is already in production."
+   },
+   "esito_sorpasso": {
+    "it": "I due job partono insieme: mentre «valuta» diventa rosso, «rilascia» è già arrivato in produzione. La valutazione c'è, ma non decide niente.",
+    "en": "The two jobs start together: while «valuta» turns red, «rilascia» has already reached production. The evaluation exists, but it decides nothing."
+   },
+   "breve_tagliato": {
+    "it": "Timeout: il job bloccato si ferma dopo {minuti} minuti.",
+    "en": "Timeout: the stuck job stops after {minuti} minutes."
+   },
+   "esito_tagliato": {
+    "it": "Il job resta bloccato in un ciclo; timeout-minutes lo taglia dopo {timeout} minuti. Il credito scende di {minuti} (0 in un repo pubblico) e la valutazione risulta fallita.",
+    "en": "The job stays stuck in a loop; timeout-minutes cuts it after {timeout} minutes. The credit drops by {minuti} (0 in a public repo) and the evaluation counts as failed."
+   },
+   "breve_consumato": {
+    "it": "Senza timeout il job bloccato consuma {minuti} minuti di credito.",
+    "en": "Without timeout the stuck job burns {minuti} minutes of credit."
+   },
+   "esito_consumato": {
+    "it": "Senza timeout-minutes vale il predefinito di {predefinito} minuti: il job bloccato consuma {minuti} minuti del credito mensile (0 in un repo pubblico) prima di fermarsi.",
+    "en": "Without timeout-minutes the default of {predefinito} minutes applies: the stuck job burns {minuti} minutes of the monthly credit (0 in a public repo) before stopping."
+   },
+   "ver_vuoto": {
+    "it": "{n}. Nessuna scelta: {falla}, perché {spiega}",
+    "en": "{n}. No choice: {falla}, because {spiega}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto: {falla}, perché {spiega}",
+    "en": "{n}. Right: {falla}, because {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: {falla}, perché {spiega}",
+    "en": "{n}. No: {falla}, because {spiega}"
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte e quattro giuste.",
+    "en": "All four right."
+   },
+   "ver_punteggio": {
+    "it": "{giuste} giuste su {totali}.",
+    "en": "{giuste} right out of {totali}."
+   },
+   "ver_punteggio_1": {
+    "it": "1 giusta su {totali}.",
+    "en": "1 right out of {totali}."
+   },
+   "scegli_per": {
+    "it": "Falla del workflow {n}",
+    "en": "Leak of workflow {n}"
+   },
+   "caso": {
+    "it": "{n}. {testo}",
+    "en": "{n}. {testo}"
+   }
+  }
+ },
+ "domande": []
+}

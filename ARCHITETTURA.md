@@ -31,8 +31,8 @@ corso/app.py   rotte HTTP dietro l'accesso  ──▶  webapp/ (shell)  +  /prot
 | **Motore** | `corso/motore.py`, `corso/salute.py` | Tutte le azioni dello studente: inizio spicchio, domanda, risposta, livello 2, danno alla salute secondo il tipo di distrattore, convalescenza e debriefing, ripasso distanziato, aiuti (al secondo fallimento il segmento della lezione, al terzo la pillola), record. Le risposte corrette non escono mai prima della risposta: il client vede solo posizioni. | Non parla HTTP. |
 | **Stato** | `corso/stato.py` | Un file JSON per studente, nome = impronta SHA-256 dell'email, scrittura atomica. | Non contiene l'email nel nome del file. |
 | **App** | `corso/app.py`, `corso/account.py`, `corso/lingua.py` | Traduce HTTP ↔ chiamate del motore; accesso stub con cookie HttpOnly; intestazioni `no-store`; serve pubblicamente solo `index.html`, `app.js`, `app.css`; i moduli JS delle lezioni e della pagina esercizi solo da `/protetto/` con sessione; documentazione automatica dell'API disattivata. | Non serve mai `dati/` come cartella statica. |
-| **Webapp** | `webapp/app.js`, `app.css`, `index.html`, `webapp/animazioni/*.js` | Shell (mappa a bersaglio, pillola, quiz, riepilogo, bibliografia, esercizi) e canone di lettura ①②③④ condiviso (`applicaCanone`). Ogni animazione è un modulo autonomo: logica pura esportata (provata in Node) + `monta`, nessun import, nessuna stringa visibile nel JS (i testi stanno nel JSON della lezione), CSS prefissato `.lz-<componente>`, deterministico (niente `Math.random` né date). | Le animazioni non chiamano il server. |
-| **Esercizi** | `esercizi/` | Laboratorio (CRM SQLite per studente, posta locale o Mailpit, modello finto o Ollama dietro un registro), contratto dell'esercizio, correttore puro con verbale JSON e impronte, ricorrezione identica. Montati su `/api/esercizi` (1-6) e `/api/officina/esercizi` (7-12). La chiave di correzione e i dati nascosti non escono mai dal server. | Non toccano lo stato del corso. |
+| **Webapp** | `webapp/app.js`, `app.css`, `index.html`, `webapp/kit_animazioni.js`, `webapp/animazioni/*.js` | Shell (mappa a bersaglio, pillola, quiz, riepilogo, bibliografia, esercizi) e canone di lettura a quattro finestre numerate condiviso (`applicaCanone`, disposizioni in `DISPOSIZIONI`; vedi §4 «Lezioni a colonne e kit»). Ogni animazione è un modulo autonomo: logica pura esportata (provata in Node) + `monta`, nessun import, nessuna stringa visibile nel JS (i testi stanno nel JSON della lezione), CSS prefissato `.lz-<componente>`, deterministico (niente `Math.random` né date). | Le animazioni non chiamano il server. |
+| **Esercizi** | `esercizi/` | Laboratorio (CRM SQLite per studente, posta locale o Mailpit, modello finto o Ollama dietro un registro), contratto dell'esercizio, correttore puro con verbale JSON e impronte, ricorrezione identica. Montati su `/api/esercizi` (1-6) e `/api/officina/esercizi` (7-16). La preparazione del CRM di uno studente è sotto lock (`_blocco_preparazione` in `esercizi/motore/esecutore.py`: due richieste insieme non creano lo stesso file). La chiave di correzione e i dati nascosti non escono mai dal server. | Non toccano lo stato del corso. |
 
 Configurazione: `corso/config.py` legge `config/piattaforma.json` con accesso stretto (una chiave mancante è un errore che la nomina). Errori: `corso/errori.py` (ogni errore dice che cosa manca e dove).
 
@@ -48,7 +48,7 @@ Principio: **un file generato non si modifica a mano.** Si corregge la fonte e s
 | `dati/corso_v1.json` — 120 domande benchmark (id `D…`) | **eccezione dichiarata** | vivono nel JSON (inglese, classificazione dei distrattori, glossario, opzioni aggiunte con la regola delle bande esistono solo lì); il documento benchmark ne resta l'origine storica | `estrai_corso.py` le **conserva** e controlla l'impronta (id, testo italiano delle due domande, corretta, tipo del livello 2): se il documento è cambiato su una domanda si ferma e la nomina |
 | `dati/officina/corso_officina.json` — domande | **generato** | `strumenti/domande_autori/lotto_o*.json` | `inserisci_domande.py` (riconosce i lotti `PO…`) |
 | `dati/officina/corso_officina.json` — unità, pillole, scalette; `knowledge_graph_officina.json` | origine | — (l'estrattore non li tocca: per questo il livello 2 sta in file separati) | a mano |
-| `dati/lezioni/*.json`, `dati/officina/lezioni/*.json` (comprese le 11 domande delle lezioni del dimostratore `ciclo_agente` e `strumenti_agente`) | origine | — | a mano |
+| `dati/lezioni/*.json`, `dati/officina/lezioni/*.json` (40 per l'Officina; comprese le 11 domande delle lezioni del dimostratore `ciclo_agente` e `strumenti_agente`) | origine | — | a mano |
 | `dati/fabbisogno_strisce.json` | **generato** | corso + lezioni | `strumenti/fabbisogno_strisce.py` |
 | `schema/*.schema.json` | **generato** | `corso/modello.py` | `strumenti/esporta_schema.py` (un test confronta gli schemi su disco con il modello) |
 | `codespaces_modello/` | **generato** | `strumenti/codespaces/`, `esercizi/assistente/`, `esercizi/officina/materiale/` | `strumenti/prepara_codespaces.py` (un test ne verifica l'allineamento; `--verifica` esce con 1 se non allineata) |
@@ -64,7 +64,7 @@ Ordine quando si toccano entrambi: prima `inserisci_domande.py`, poi `estrai_cor
 
 ### Perché file separati
 
-`dati/corso_v1.json` e `dati/knowledge_graph.json` li riscrive `estrai_corso.py` dal documento benchmark: unità, pillole e concetti dell'Officina messi lì sparirebbero alla prossima estrazione. Quindi il livello 2 ha file propri in `dati/officina/` (`"livello": 2`, unità `O1`-`O6`, pillole `PO<u>.<n>`, concetti `CO<nn>`) e uno **stato studente separato** (`stato_studenti/officina`): salute, percorso e record dell'Officina non toccano quelli del livello 1.
+`dati/corso_v1.json` e `dati/knowledge_graph.json` li riscrive `estrai_corso.py` dal documento benchmark: unità, pillole e concetti dell'Officina messi lì sparirebbero alla prossima estrazione. Quindi il livello 2 ha file propri in `dati/officina/` (`"livello": 2`, unità `O1`-`O10`, pillole `PO<u>.<n>`, concetti `CO<nn>`) e uno **stato studente separato** (`stato_studenti/officina`): salute, percorso e record dell'Officina non toccano quelli del livello 1.
 
 ### Stesso meccanismo, montato due volte
 
@@ -81,30 +81,45 @@ Config `officina.*` in `config/piattaforma.json`:
 - `deroga_alpha: true`: aperta finché `alpha.modalita_alpha` è attiva, e la vista lo dichiara («aperta per il collaudo»). Spenta la modalità alpha, il cancello torna attivo da solo.
 - A cancello chiuso le rotte rispondono con l'errore esplicito `officina_bloccata` (spicchi superati su erogabili).
 
-### Esercizi 7-12
+### Esercizi 7-16
 
-| N. | Unità | Tema | Controllo bloccante |
+| N. | Unità | Tema | Controlli bloccanti |
 |---|---|---|---|
 | 7 | O1 | Dockerfile e compose da sistemare | chiave nell'immagine |
 | 8 | O2 | repo adottato (patowari): correggere il classificatore | difetto non corretto, chiave nel repo |
-| 9 | O3 | CRM enterprise (nebula): schemi e ruoli | — |
-| 10 | O4 | configurazione di server MCP | radice del filesystem troppo larga |
-| 11 | O5 | configurazione dell'assistente libero | chiave nel file |
+| 9 | O3 | CRM enterprise (nebula): schemi, permessi dell'agente, eventi | azione distruttiva concessa |
+| 10 | O4 | server MCP: radici e trasporto | radice del filesystem troppo larga, trasporto senza difese |
+| 11 | O5 | assistente libero: configurazione e ciclo con strumenti | chiave nei file, ciclo senza tetto e conferma |
 | 12 | O6 | devcontainer di Codespaces | segreto scritto nel devcontainer |
+| 13 | O7 | AgentOps 1: ricetta dell'agente, workflow di valutazione, canarino | segreto nei file, cancello del workflow non attivo |
+| 14 | O8 | AgentOps 2: tracce, allarmi, diagnosi | dati dei clienti nelle tracce |
+| 15 | O9 | recinto dell'agente provato con un corpus d'attacco nascosto | attacchi simulati non respinti, segreto nei file |
+| 16 | O10 | progetto finale a 4 tappe | difetto del classificatore (t1), recinto MCP (t2), attacchi (t4), chiave in qualunque file |
+
+L'esercizio di ogni unità è in `config/piattaforma.json` → `officina.esercizi_per_unita`. Gli esercizi 7-12 sono alla versione 2.0 (portati dalla v1 con le pillole 3 e 4 delle loro unità); 13-16 sono nuovi (versione 1.0).
 
 - Stesso `MotoreEsercizi` e stessa pagina del livello 1, laboratorio proprio (`esercizi/config/officina.json`, stato `stato_esercizi/officina`), dietro il cancello.
 - Un solo tipo di area, `officina` (`esercizi/officina/base.py`): materiale in sola lettura, file da sistemare, scelte chiuse (mai domande aperte), importazione del «pacchetto di consegna» prodotto in Codespaces.
-- Il correttore legge i file **come testo** (`esercizi/officina/analisi.py`: Dockerfile, compose con PyYAML, requirements, JSON con commenti, forme di chiave). Non esegue Docker né altro.
+- Il correttore legge i file **come testo** (`esercizi/officina/analisi.py`: Dockerfile, compose con PyYAML, requirements, JSON con commenti, forme di chiave; `lettura.py`: JSON, JSONL, segreti nei valori, `.gitignore`; `schema_minimo.py`: validatore minimo di JSON Schema). Non esegue Docker né altro.
+- Gli esercizi 13-15 usano due librerie pure, copiate identiche nel repo dello studente: `esercizi/officina/agentops.py` (impronta della ricetta, agente finto, valutazione, canarino, workflow) e `esercizi/officina/simulatore_recinto.py` (mediatore delle chiamate, politica e registro come dati JSON; il correttore lo applica a un corpus d'attacco nascosto). Il codice dello studente non viene eseguito.
+- **Esercizio 16 a tappe** (`esercizi/officina/tappe.py`, `esercizi/catalogo/e16_progetto_finale.py`): 4 tappe da 25 punti; la tappa n+1 si corregge solo quando la n raggiunge `parametri_esercizi.16.soglia_tappa` (in `esercizi/config/officina.json`). I controlli delle tappe non ancora aperte sono «chiusi» (0 punti, né falliti né bloccanti). Il verbale ha la chiave `gruppi` (punteggio e stato di ogni tappa); un controllo trasversale (nessuna chiave in nessun file) vale per tutto il progetto.
 
 ### Banco isolato dell'esercizio 8
 
-L'unico codice dello studente che viene eseguito è il `response_classifier.py` dell'esercizio 8, in `esercizi/officina/banco_classificatore.py`:
+L'unico codice dello studente che viene eseguito è il `response_classifier.py` dell'esercizio 8 (riusato nella tappa 1 dell'esercizio 16), in `esercizi/officina/banco_classificatore.py`:
 
 1. controllo dell'albero sintattico (import ammessi, niente `eval`/`exec`/`open`, niente attributi `__`);
 2. esecuzione in un processo `python -I` isolato, con ambiente vuoto, tempo massimo e modello finto;
 3. 8 casi fissi: il difetto («Not Interested» letto come «Interested»), la robustezza (minuscole, spazi, JSON fra ```), le regressioni.
 
 Gli esiti entrano nella fotografia del tentativo: la correzione resta una funzione pura e la ricorrezione dà sempre lo stesso verbale. Dettagli del difetto in `CONTRATTO_CONTENUTI_OFFICINA.md` §5.
+
+### Lezioni a colonne e kit
+
+- Disposizione delle lezioni a colonne: 1 Leggi (sinistra), 2 Guarda (centro, l'animazione), 3 Prova (in alto a destra, i comandi), 4 Risultati (in basso a destra). Si sceglie in un solo punto, `data-disposizione-lezione` di `<html>` in `webapp/index.html`: `colonne` (attuale) o `classica` (la vecchia: ① concetto, ② spiegazioni, ③ animazione, ④ comandi). Un valore sconosciuto è un errore.
+- `webapp/kit_animazioni.js` (palette, tipografia, scena, durate, curve) è servito dopo l'accesso da `/protetto/kit/` e la shell lo passa alle lezioni in `contesto.kit`. La carta di stile è `docs/CARTA_STILE_ANIMAZIONI.md`: i suoi numeri sono le costanti del kit.
+- Le fonti con URL delle pillole sono in `docs/FONTI_OFFICINA_V2.md` (documento di manutenzione, non servito); nella bibliografia del corso non ci sono URL.
+- Prove: `tests_js/kit_animazioni.mjs` (kit) e `tests_js/layout_chrome.mjs` (disposizione su Chrome vero, tutte le lezioni dei due livelli).
 
 ### Assistente libero (O5)
 
@@ -117,6 +132,7 @@ Gli esiti entrano nella fotografia del tentativo: la correzione resta una funzio
 | `groq` | piano gratuito | chiave solo dalla variabile `GROQ_API_KEY`, mai in un file |
 
 - Configurazione prima del codice: `assistente.json` con `_why`; il suo validatore è usato anche dal correttore dell'esercizio 11.
+- Il modello Groq e i limiti del piano gratuito stanno **solo** in `esercizi/assistente/assistente.json` (`groq.modello`, `groq.modelli_free`, `groq.limiti_free_indicativi`, con la data in `verifica_documentazione`). Default `openai/gpt-oss-20b`, limiti verificati il 20/11/2026: 30 richieste al minuto, 1000 al giorno, 8000 token al minuto, 200000 al giorno. Il codice e il correttore dell'esercizio 11 li leggono da lì; una prova (`esercizi/tests/test_assistente_estesi.py`) fallisce se una lezione cita limiti al minuto diversi. Per cambiare modello o limiti si tocca solo quel file, poi si rigenera `codespaces_modello/`.
 - Il backend si sceglie da fuori con `ASSISTENTE_BACKEND`, senza toccare il file.
 - Errori parlanti per chiave mancante, 401/403, 429 (con retry-after), 404, rete assente. Mai un ripiego silenzioso, mai la chiave nei messaggi.
 

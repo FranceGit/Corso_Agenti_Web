@@ -8,15 +8,15 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  // 2 core: il minimo di Codespaces e il piu' lungo con le ore gratuite
+  // hostRequirements e' un MINIMO: 2 core non esclude nessuna macchina; alla creazione si sceglie la 2 core (60 ore gratuite)
   "hostRequirements": { "cpus": 2 },
-  // tutto pronto all'apertura: dipendenze dei test e dell'assistente
+  // tutto pronto all'apertura: dipendenze dei test e dell'assistente, una volta sola alla creazione (non a ogni avvio)
   "postCreateCommand": "pip install --user -r requirements.txt",
-  // 8000 = CRM degli esercizi O1/O2, 8025 = interfaccia della posta finta (Mailpit)
+  // 8000 = CRM degli esercizi O1/O2, 8025 = interfaccia della posta finta (Mailpit, inoltrata senza notifiche)
   "forwardPorts": [8000, 8025],
   "portsAttributes": {
     "8000": { "label": "CRM dell'Officina" },
-    "8025": { "label": "Posta finta (Mailpit)" }
+    "8025": { "label": "Posta finta (Mailpit)", "onAutoForward": "silent" }
   },
   // il segreto si DICHIARA qui e si imposta in Settings -> Codespaces -> Secrets: il valore non entra mai nel repo
   "secrets": {

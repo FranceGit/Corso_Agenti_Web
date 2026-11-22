@@ -36,8 +36,11 @@ class Esito:
     superato: bool
     spiegazione: Testo
     frazione: float | None = None  # quota dei punti (0..1); None = tutto o niente secondo 'superato'
+    chiuso: bool = False  # controllo non ancora correggibile (tappa chiusa): 0 punti, ne' fallito ne' bloccante
 
     def quota(self) -> float:
+        if self.chiuso:
+            return 0.0
         if self.frazione is None:
             return 1.0 if self.superato else 0.0
         return max(0.0, min(1.0, float(self.frazione)))

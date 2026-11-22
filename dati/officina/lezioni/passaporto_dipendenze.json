@@ -1,0 +1,821 @@
+{
+ "id": "L_passaporto_dipendenze",
+ "pillola": "PO2.4",
+ "componente": "passaporto_dipendenze",
+ "titolo": {
+  "it": "Il passaporto delle dipendenze",
+  "en": "The dependency passport"
+ },
+ "sottotitolo": {
+  "it": "Il repo adottato non ha licenza e porta con sé dieci dipendenze e un'immagine abbandonata: per riusarlo serve un passaporto per ogni voce e una decisione motivata.",
+  "en": "The adopted repo has no licence and carries ten dependencies and an abandoned image: to reuse it you need a passport for every item and a reasoned decision."
+ },
+ "segmenti": [
+  {
+   "id": "licenza",
+   "titolo": {
+    "it": "Un repo senza LICENSE",
+    "en": "A repo without a LICENSE"
+   },
+   "narrazione": [
+    {
+     "it": "Il repo patowari non ha un file LICENSE. Senza licenza vale il diritto d'autore: l'autore conserva tutti i diritti [GH-LICENZE].",
+     "en": "The patowari repo has no LICENSE file. Without a licence copyright applies: the author keeps all rights [GH-LICENZE]."
+    },
+    {
+     "it": "Studiarlo in privato si può; ripubblicarlo, redistribuirlo o copiarne pezzi in un progetto cliente no, senza il suo permesso.",
+     "en": "Studying it privately is fine; republishing it, redistributing it or copying pieces into a client project is not, without their permission."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli un'azione per il pacco: fino a quale cancello arriva la freccia nella finestra 2, e passa?",
+    "en": "In window 3 choose an action for the parcel: which gate does the arrow reach in window 2, and does it get through?"
+   },
+   "concetti": [
+    "CO24"
+   ],
+   "stato_animazione": {
+    "vista": "passaporto",
+    "comandi": [
+     "azione"
+    ],
+    "azione": "",
+    "letto": false,
+    "scansione": false,
+    "tolte": false,
+    "audit": false,
+    "aggiornato": false,
+    "posta": "mailhog",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "spdx",
+   "titolo": {
+    "it": "Il nome preciso di ogni licenza",
+    "en": "The precise name of every licence"
+   },
+   "narrazione": [
+    {
+     "it": "Le dipendenze invece hanno una licenza, e gli identificatori SPDX le chiamano con un nome preciso: MIT, Apache-2.0, BSD-3-Clause, GPL-3.0-only [SPDX-LIST].",
+     "en": "The dependencies do have a licence, and SPDX identifiers give it a precise name: MIT, Apache-2.0, BSD-3-Clause, GPL-3.0-only [SPDX-LIST]."
+    },
+    {
+     "it": "pip show <pacchetto> mostra il campo License di ogni dipendenza installata [PIP-DOC]; qualche pacchetto lo lascia vuoto e la dichiara nei classificatori.",
+     "en": "pip show <package> shows the License field of every installed dependency [PIP-DOC]; some packages leave it empty and declare it in the classifiers."
+    },
+    {
+     "it": "Le licenze nella finestra 2 sono quelle dichiarate su PyPI il 20/11/2026.",
+     "en": "The licences in window 2 are those declared on PyPI on 20/11/2026."
+    }
+   ],
+   "prova": {
+    "it": "Premi «Leggi le licenze» nella finestra 3, poi clicca un satellite nella finestra 2: che cosa dice il suo passaporto?",
+    "en": "Press «Read the licences» in window 3, then click a satellite in window 2: what does its passport say?"
+   },
+   "concetti": [
+    "CO24"
+   ],
+   "stato_animazione": {
+    "vista": "passaporto",
+    "comandi": [
+     "leggi"
+    ],
+    "azione": "",
+    "letto": false,
+    "scansione": false,
+    "tolte": false,
+    "audit": false,
+    "aggiornato": false,
+    "posta": "mailhog",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "inutili",
+   "titolo": {
+    "it": "Dipendenze che nessuno usa",
+    "en": "Dependencies nobody uses"
+   },
+   "narrazione": [
+    {
+     "it": "aiofiles, jinja2 e requests stanno in requirements.txt, ma nessun file del repo le importa. Ognuna è codice in più da installare, aggiornare e controllare.",
+     "en": "aiofiles, jinja2 and requests are in requirements.txt, but no file in the repo imports them. Each one is extra code to install, update and check."
+    },
+    {
+     "it": "python-dotenv non è importata dal codice, ma serve a pydantic-settings per leggere il .env: prima di togliere, controlla chi la usa.",
+     "en": "python-dotenv is not imported by the code, but pydantic-settings needs it to read the .env: before removing, check who uses it."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «Scansiona gli import»: quali satelliti della finestra 2 restano senza filo? Poi premi «Togli le inutili»: che cosa fa il contatore?",
+    "en": "In window 3 press «Scan the imports»: which satellites in window 2 lose their thread? Then press «Remove the unused»: what does the counter do?"
+   },
+   "concetti": [
+    "CO25"
+   ],
+   "stato_animazione": {
+    "vista": "passaporto",
+    "comandi": [
+     "scansiona",
+     "togli"
+    ],
+    "azione": "",
+    "letto": true,
+    "scansione": false,
+    "tolte": false,
+    "audit": false,
+    "aggiornato": false,
+    "posta": "mailhog",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "audit",
+   "titolo": {
+    "it": "Avvisi noti e progetti abbandonati",
+    "en": "Known advisories and abandoned projects"
+   },
+   "narrazione": [
+    {
+     "it": "pip-audit -r requirements.txt confronta le versioni con un database di avvisi noti ed esce con 1 se trova qualcosa: in una pipeline di CI quel codice la ferma [PIP-AUDIT].",
+     "en": "pip-audit -r requirements.txt compares the versions with a database of known advisories and exits with 1 if it finds something: in a CI pipeline that code stops it [PIP-AUDIT]."
+    },
+    {
+     "it": "Un'immagine senza tag e senza manutenzione, come mailhog/mailhog nel compose, invecchia da sola: si sostituisce con un'alternativa mantenuta a tag fisso, per esempio axllent/mailpit:v1.20.0.",
+     "en": "An untagged, unmaintained image, like mailhog/mailhog in the compose file, ages on its own: you replace it with a maintained alternative with a pinned tag, for example axllent/mailpit:v1.20.0."
+    },
+    {
+     "it": "L'avviso nella finestra 2 è illustrativo.",
+     "en": "The advisory in window 2 is illustrative."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «Lancia pip-audit»: che cosa succede alla pipeline nella finestra 2? Poi aggiorna il pacchetto segnalato e sostituisci l'immagine della posta.",
+    "en": "In window 3 press «Run pip-audit»: what happens to the pipeline in window 2? Then update the flagged package and replace the mail image."
+   },
+   "concetti": [
+    "CO25"
+   ],
+   "stato_animazione": {
+    "vista": "passaporto",
+    "comandi": [
+     "audit",
+     "aggiorna",
+     "posta"
+    ],
+    "azione": "",
+    "letto": true,
+    "scansione": true,
+    "tolte": false,
+    "audit": false,
+    "aggiornato": false,
+    "posta": "mailhog",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_passaporto",
+   "titolo": {
+    "it": "Decidi tu: adottare, sostituire, togliere o chiedere?",
+    "en": "You decide: adopt, replace, remove or ask?"
+   },
+   "narrazione": [
+    {
+     "it": "Il pacco esce con il passaporto completo e una decisione per ogni voce:",
+     "en": "The parcel leaves with a complete passport and a decision for each item:"
+    },
+    {
+     "it": "• adottare, con la versione fissata;",
+     "en": "• adopt, with the version pinned;"
+    },
+    {
+     "it": "• sostituire con un'alternativa mantenuta;",
+     "en": "• replace with a maintained alternative;"
+    },
+    {
+     "it": "• togliere ciò che nessuno usa;",
+     "en": "• remove what nobody uses;"
+    },
+    {
+     "it": "• chiedere il permesso quando manca la licenza.",
+     "en": "• ask permission when the licence is missing."
+    },
+    {
+     "it": "Lo metti in pratica nell'esercizio 8 «Adotta un repo»: requirements.txt con i soli pacchetti importati, fissati, e un compose con immagini fissate.",
+     "en": "You put it into practice in exercise 8 «Adopt a repo»: a requirements.txt with only the imported packages, pinned, and a compose file with pinned images."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli una decisione per ogni caso e premi «Controlla»: quale voce accende la finestra 2 per ognuno?",
+    "en": "In window 3 choose a decision for each case and press «Check»: which item does window 2 light up for each one?"
+   },
+   "concetti": [
+    "CO24",
+    "CO25"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "comandi": [
+     "decidi"
+    ],
+    "azione": "",
+    "letto": true,
+    "scansione": true,
+    "tolte": false,
+    "audit": false,
+    "aggiornato": false,
+    "posta": "mailhog",
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Senza LICENSE un repo si studia ma non si ripubblica né si copia: serve il permesso dell'autore, o un'alternativa con licenza.",
+     "en": "Without a LICENSE a repo can be studied but not republished or copied: you need the author's permission, or a licensed alternative."
+    },
+    {
+     "it": "Ogni dipendenza ha un passaporto: licenza SPDX, uso reale, avvisi noti, manutenzione; pip show e pip-audit aiutano a riempirlo.",
+     "en": "Every dependency has a passport: SPDX licence, real use, known advisories, maintenance; pip show and pip-audit help fill it in."
+    },
+    {
+     "it": "Le inutili si tolgono, le vulnerabili si aggiornano, le abbandonate si sostituiscono con alternative mantenute a tag fisso.",
+     "en": "Unused ones are removed, vulnerable ones are updated, abandoned ones are replaced with maintained alternatives with a pinned tag."
+    }
+   ],
+   "concetti": [
+    "CO24",
+    "CO25"
+   ],
+   "stato_animazione": {
+    "vista": "passaporto",
+    "comandi": [],
+    "azione": "",
+    "letto": true,
+    "scansione": true,
+    "tolte": true,
+    "audit": true,
+    "aggiornato": false,
+    "posta": "mailpit",
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "gruppi_comandi": [
+   "azione",
+   "leggi",
+   "scansiona",
+   "togli",
+   "audit",
+   "aggiorna",
+   "posta",
+   "decidi"
+  ],
+  "repo": "crm_adottato",
+  "requisiti": [
+   {
+    "nome": "fastapi",
+    "licenza": "MIT",
+    "uso": "codice",
+    "avviso": false
+   },
+   {
+    "nome": "uvicorn",
+    "licenza": "BSD-3-Clause",
+    "uso": "avvio",
+    "avviso": false
+   },
+   {
+    "nome": "pandas",
+    "licenza": "BSD-3-Clause",
+    "uso": "codice",
+    "avviso": false
+   },
+   {
+    "nome": "pydantic",
+    "licenza": "MIT",
+    "uso": "codice",
+    "avviso": false
+   },
+   {
+    "nome": "pydantic-settings",
+    "licenza": "MIT",
+    "uso": "codice",
+    "avviso": false
+   },
+   {
+    "nome": "python-dotenv",
+    "licenza": "BSD-3-Clause",
+    "uso": "dipendenza",
+    "avviso": false
+   },
+   {
+    "nome": "groq",
+    "licenza": "Apache-2.0",
+    "uso": "codice",
+    "avviso": false
+   },
+   {
+    "nome": "aiofiles",
+    "licenza": "Apache-2.0",
+    "uso": "inutile",
+    "avviso": false
+   },
+   {
+    "nome": "jinja2",
+    "licenza": "BSD-3-Clause",
+    "uso": "inutile",
+    "avviso": true
+   },
+   {
+    "nome": "requests",
+    "licenza": "Apache-2.0",
+    "uso": "inutile",
+    "avviso": false
+   }
+  ],
+  "fonte_licenze": "PyPI, 20/11/2026",
+  "colonna_sinistra": 6,
+  "immagini": {
+   "mailhog": {
+    "nome": "mailhog/mailhog",
+    "etichetta": "mailhog/mailhog",
+    "tag": false,
+    "mantenuta": false
+   },
+   "mailpit": {
+    "nome": "axllent/mailpit:v1.20.0",
+    "etichetta": "mailpit:v1.20.0",
+    "tag": true,
+    "mantenuta": true
+   }
+  },
+  "azioni": [
+   {
+    "id": "studiare",
+    "nome": {
+     "it": "Studiarlo in privato",
+     "en": "Study it privately"
+    },
+    "porta": {
+     "it": "studio",
+     "en": "study"
+    },
+    "permesso": true
+   },
+   {
+    "id": "pubblicare",
+    "nome": {
+     "it": "Pubblicarlo su un repo pubblico",
+     "en": "Publish it on a public repo"
+    },
+    "porta": {
+     "it": "pubblico",
+     "en": "public"
+    },
+    "permesso": false
+   },
+   {
+    "id": "copiare",
+    "nome": {
+     "it": "Copiare un file in un progetto cliente",
+     "en": "Copy a file into a client project"
+    },
+    "porta": {
+     "it": "cliente",
+     "en": "client"
+    },
+    "permesso": false
+   }
+  ],
+  "comando_audit": "pip-audit -r requirements.txt",
+  "avviso_id": "AVVISO-ILLUSTRATIVO-1",
+  "esercizio": {
+   "numero": 8,
+   "titolo": {
+    "it": "Officina O2 · Adotta un repo",
+    "en": "Workshop O2 · Adopt a repo"
+   }
+  },
+  "risposte_gioco": [
+   {
+    "id": "adotta",
+    "nome": {
+     "it": "Adotta (e fissa)",
+     "en": "Adopt (and pin)"
+    }
+   },
+   {
+    "id": "sostituisci",
+    "nome": {
+     "it": "Sostituisci",
+     "en": "Replace"
+    }
+   },
+   {
+    "id": "togli",
+    "nome": {
+     "it": "Togli",
+     "en": "Remove"
+    }
+   },
+   {
+    "id": "chiedi",
+    "nome": {
+     "it": "Chiedi il permesso",
+     "en": "Ask permission"
+    }
+   }
+  ],
+  "casi": [
+   {
+    "id": "c1",
+    "voce": "repo",
+    "testo": {
+     "it": "Vuoi pubblicare il CRM adottato su un repo pubblico del corso.",
+     "en": "You want to publish the adopted CRM on a public course repo."
+    },
+    "migliore": "chiedi",
+    "quasi": [
+     "sostituisci"
+    ],
+    "spiega": {
+     "it": "Senza LICENSE serve il permesso dell'autore; sostituirlo con un repo a licenza permissiva è l'altra strada.",
+     "en": "Without a LICENSE you need the author's permission; replacing it with a permissively licensed repo is the other way."
+    }
+   },
+   {
+    "id": "c2",
+    "voce": "requests",
+    "testo": {
+     "it": "requests è in requirements.txt, ma nessun file la importa.",
+     "en": "requests is in requirements.txt, but no file imports it."
+    },
+    "migliore": "togli",
+    "quasi": [],
+    "spiega": {
+     "it": "Una dipendenza mai importata è solo codice in più da aggiornare e controllare.",
+     "en": "A never-imported dependency is just extra code to update and check."
+    }
+   },
+   {
+    "id": "c3",
+    "voce": "posta",
+    "testo": {
+     "it": "mailhog/mailhog nel compose: senza tag e senza più manutenzione.",
+     "en": "mailhog/mailhog in the compose file: no tag and no longer maintained."
+    },
+    "migliore": "sostituisci",
+    "quasi": [],
+    "spiega": {
+     "it": "Il server di posta serve ancora: si sostituisce con un'alternativa mantenuta a tag fisso (axllent/mailpit:v1.20.0).",
+     "en": "The mail server is still needed: you replace it with a maintained alternative with a pinned tag (axllent/mailpit:v1.20.0)."
+    }
+   },
+   {
+    "id": "c4",
+    "voce": "fastapi",
+    "testo": {
+     "it": "fastapi: licenza MIT, importata da main.py, nessun avviso noto.",
+     "en": "fastapi: MIT licence, imported by main.py, no known advisories."
+    },
+    "migliore": "adotta",
+    "quasi": [],
+    "spiega": {
+     "it": "Licenza permissiva, uso reale, nessun avviso: la si tiene, con la versione fissata.",
+     "en": "Permissive licence, real use, no advisories: you keep it, with the version pinned."
+    }
+   },
+   {
+    "id": "c5",
+    "voce": "repo",
+    "testo": {
+     "it": "Vuoi copiare llm_service.py in un progetto per un cliente.",
+     "en": "You want to copy llm_service.py into a client project."
+    },
+    "migliore": "chiedi",
+    "quasi": [],
+    "spiega": {
+     "it": "Copiare un file è riusare il codice: senza licenza serve il permesso dell'autore.",
+     "en": "Copying a file is reusing the code: without a licence you need the author's permission."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi del passo",
+    "en": "Commands for this step"
+   },
+   "azione": {
+    "it": "Che cosa vuoi fare con il repo",
+    "en": "What do you want to do with the repo"
+   },
+   "leggi": {
+    "it": "Leggi le licenze (pip show)",
+    "en": "Read the licences (pip show)"
+   },
+   "scansiona": {
+    "it": "Scansiona gli import",
+    "en": "Scan the imports"
+   },
+   "togli": {
+    "it": "Togli le inutili",
+    "en": "Remove the unused"
+   },
+   "audit": {
+    "it": "Lancia pip-audit",
+    "en": "Run pip-audit"
+   },
+   "aggiorna": {
+    "it": "Aggiorna il pacchetto segnalato",
+    "en": "Update the flagged package"
+   },
+   "posta": {
+    "it": "Immagine del server di posta",
+    "en": "Mail server image"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "comandi_nessuno": {
+    "it": "In questo passo non ci sono comandi: rileggi la finestra 1 e guarda la finestra 2.",
+    "en": "There are no commands in this step: reread window 1 and watch window 2."
+   },
+   "descrizione_scena": {
+    "it": "Il repo adottato come un pacco senza etichetta di licenza, con le sue dipendenze e l'immagine della posta intorno, ognuna con un passaporto.",
+    "en": "The adopted repo as a parcel with no licence label, with its dependencies and the mail image around it, each with a passport."
+   },
+   "licenza_vuota": {
+    "it": "LICENSE: —",
+    "en": "LICENSE: —"
+   },
+   "licenza_ignota": {
+    "it": "licenza ?",
+    "en": "licence ?"
+   },
+   "da_aggiornare": {
+    "it": "da tenere aggiornati",
+    "en": "to keep updated"
+   },
+   "via_libera": {
+    "it": "via libera",
+    "en": "go ahead"
+   },
+   "serve_permesso": {
+    "it": "serve il permesso",
+    "en": "permission needed"
+   },
+   "senza_tag": {
+    "it": "senza tag",
+    "en": "no tag"
+   },
+   "tag_fisso": {
+    "it": "tag fisso",
+    "en": "pinned tag"
+   },
+   "pipeline_ferma": {
+    "it": "pipeline ferma",
+    "en": "pipeline stopped"
+   },
+   "pipeline_va": {
+    "it": "pipeline prosegue",
+    "en": "pipeline goes on"
+   },
+   "audit_esce": {
+    "it": "pip-audit · exit {n}",
+    "en": "pip-audit · exit {n}"
+   },
+   "audit_da_lanciare": {
+    "it": "pip-audit non lanciato",
+    "en": "pip-audit not run"
+   },
+   "chiudi": {
+    "it": "Chiudi (clic)",
+    "en": "Close (click)"
+   },
+   "apri_passaporto": {
+    "it": "Passaporto di {nome}",
+    "en": "Passport of {nome}"
+   },
+   "pass_licenza": {
+    "it": "licenza SPDX",
+    "en": "SPDX licence"
+   },
+   "pass_uso": {
+    "it": "uso nel repo",
+    "en": "use in the repo"
+   },
+   "pass_avvisi": {
+    "it": "avvisi noti",
+    "en": "known advisories"
+   },
+   "pass_manutenzione": {
+    "it": "manutenzione",
+    "en": "maintenance"
+   },
+   "pass_tag": {
+    "it": "tag",
+    "en": "tag"
+   },
+   "non_letta": {
+    "it": "non ancora letta",
+    "en": "not read yet"
+   },
+   "nessun_avviso": {
+    "it": "nessuno",
+    "en": "none"
+   },
+   "un_avviso": {
+    "it": "1 (illustrativo)",
+    "en": "1 (illustrative)"
+   },
+   "non_lanciato": {
+    "it": "pip-audit non lanciato",
+    "en": "pip-audit not run"
+   },
+   "attiva": {
+    "it": "attiva",
+    "en": "active"
+   },
+   "ferma": {
+    "it": "ferma",
+    "en": "stopped"
+   },
+   "fonte": {
+    "it": "fonte: {fonte}",
+    "en": "source: {fonte}"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "titolo_decidi": {
+    "it": "Cinque casi",
+    "en": "Five cases"
+   },
+   "consegna_decidi": {
+    "it": "Scegli una decisione per ogni caso e premi «Controlla».",
+    "en": "Choose a decision for each case and press «Check»."
+   },
+   "caso_corrente": {
+    "it": "Caso {n} · {esito}",
+    "en": "Case {n} · {esito}"
+   },
+   "punteggio_scena": {
+    "it": "{giuste} / {totali}",
+    "en": "{giuste} / {totali}"
+   },
+   "esercizio": {
+    "it": "Si mette in pratica nell'esercizio {numero}: {titolo}.",
+    "en": "You put it into practice in exercise {numero}: {titolo}."
+   },
+   "regola": {
+    "it": "Prima di riusare, leggi il passaporto: licenza, uso, avvisi, manutenzione.",
+    "en": "Before reusing, read the passport: licence, use, advisories, maintenance."
+   }
+  },
+  "usi": {
+   "codice": {
+    "it": "importato dal codice",
+    "en": "imported by the code"
+   },
+   "avvio": {
+    "it": "lo lancia il Dockerfile",
+    "en": "started by the Dockerfile"
+   },
+   "dipendenza": {
+    "it": "serve a pydantic-settings",
+    "en": "used by pydantic-settings"
+   },
+   "inutile": {
+    "it": "mai importato",
+    "en": "never imported"
+   }
+  },
+  "testi": {
+   "azione_si": {
+    "it": "{azione}: via libera. Studiare il codice in privato non lo ridistribuisce.",
+    "en": "{azione}: go ahead. Studying the code privately does not redistribute it."
+   },
+   "azione_no": {
+    "it": "{azione}: fermo al cancello. Senza LICENSE l'autore conserva tutti i diritti: serve il suo permesso, o un repo con licenza.",
+    "en": "{azione}: stopped at the gate. Without a LICENSE the author keeps all rights: you need their permission, or a licensed repo."
+   },
+   "azione_scegli": {
+    "it": "Scegli un'azione nella finestra 3.",
+    "en": "Choose an action in window 3."
+   },
+   "licenze_lette": {
+    "it": "Licenze lette: {n} dipendenze, tutte con un identificatore SPDX ({elenco}).",
+    "en": "Licences read: {n} dependencies, all with an SPDX identifier ({elenco})."
+   },
+   "licenze_da_leggere": {
+    "it": "Premi «Leggi le licenze».",
+    "en": "Press «Read the licences»."
+   },
+   "scansione": {
+    "it": "Scansione: {n} pacchetti mai importati ({elenco}).",
+    "en": "Scan: {n} packages never imported ({elenco})."
+   },
+   "tolte": {
+    "it": "Tolte le inutili: da tenere aggiornati passano da {da} a {a}.",
+    "en": "Unused removed: packages to keep updated go from {da} to {a}."
+   },
+   "da_scansionare": {
+    "it": "Premi «Scansiona gli import».",
+    "en": "Press «Scan the imports»."
+   },
+   "audit_1": {
+    "it": "pip-audit trova 1 avviso (illustrativo) su {nome} ed esce con 1: la pipeline si ferma.",
+    "en": "pip-audit finds 1 advisory (illustrative) on {nome} and exits with 1: the pipeline stops."
+   },
+   "audit_0": {
+    "it": "pip-audit non trova avvisi ed esce con 0: la pipeline prosegue.",
+    "en": "pip-audit finds no advisories and exits with 0: the pipeline goes on."
+   },
+   "audit_da_lanciare": {
+    "it": "Premi «Lancia pip-audit».",
+    "en": "Press «Run pip-audit»."
+   },
+   "posta_mailhog": {
+    "it": "mailhog/mailhog: senza tag e senza manutenzione, invecchia da solo.",
+    "en": "mailhog/mailhog: no tag and no maintenance, it ages on its own."
+   },
+   "posta_mailpit": {
+    "it": "axllent/mailpit:v1.20.0: alternativa mantenuta, con un tag fisso.",
+    "en": "axllent/mailpit:v1.20.0: a maintained alternative, with a pinned tag."
+   },
+   "caso": {
+    "it": "Caso {n}",
+    "en": "Case {n}"
+   },
+   "scegli_per": {
+    "it": "Decisione per il caso {n}",
+    "en": "Decision for case {n}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto ({migliore}). {spiega}",
+    "en": "{n}. Right ({migliore}). {spiega}"
+   },
+   "ver_quasi": {
+    "it": "{n}. Quasi: la scelta migliore è «{migliore}». {spiega}",
+    "en": "{n}. Almost: the best choice is «{migliore}». {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: la scelta migliore è «{migliore}». {spiega}",
+    "en": "{n}. No: the best choice is «{migliore}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "{n}. Senza risposta: la scelta migliore è «{migliore}». {spiega}",
+    "en": "{n}. No answer: the best choice is «{migliore}». {spiega}"
+   },
+   "ver_punteggio": {
+    "it": "{giuste} giuste su {totali}: rileggi le spiegazioni.",
+    "en": "{giuste} right out of {totali}: reread the explanations."
+   },
+   "ver_punteggio_1": {
+    "it": "1 giusta su {totali}: rileggi le spiegazioni.",
+    "en": "1 right out of {totali}: reread the explanations."
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: il passaporto è completo.",
+    "en": "All right: the passport is complete."
+   },
+   "breve_giusto": {
+    "it": "giusto",
+    "en": "right"
+   },
+   "breve_quasi": {
+    "it": "quasi",
+    "en": "almost"
+   },
+   "breve_sbagliato": {
+    "it": "no",
+    "en": "no"
+   },
+   "breve_vuoto": {
+    "it": "senza risposta",
+    "en": "no answer"
+   }
+  }
+ },
+ "domande": []
+}

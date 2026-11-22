@@ -11,6 +11,7 @@
   --tenue-2: #8a94ae;
   --primario: #4f46e5;
   --primario-chiaro: #eef0ff;
+  --su-primario: #ffffff;        /* testo sopra lo sfondo --primario */
   --percepisce: #0ea5e9;
   --ragiona: #8b5cf6;
   --agisce: #f59e0b;
@@ -37,6 +38,11 @@
   --aula-quota-prova: 58%;       /* altezza massima dei comandi ③ nella colonna destra (il resto a ④ Risultati) */
   --aula-risultati-minimo: 150px;
   --targa-alto: 30px;            /* targhe dei numeri (badge >= 24 px, richiesta di France) */
+  --narr-spazio: 8px;            /* spazio verticale fra avviso, testo, fascia «continua» e piede della colonna ① */
+  --lettura-sfuma-alto: 46px;    /* altezza della sfumatura in fondo al testo del passo quando sotto c'e' altro testo */
+  --lettura-soglia-fondo: 4px;  /* testo ancora da scorrere sotto il quale il passo si considera letto fino in fondo */
+  --lettura-margine-prova: 8px; /* spazio attorno al «Prova tu» quando «continua ↓» lo porta in vista */
+  --lettura-sfuma-durata: .2s;   /* comparsa/scomparsa della fascia «continua ↓» (annullata da prefers-reduced-motion) */
 }
 
 * { box-sizing: border-box; }
@@ -467,7 +473,7 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 :where(#aula) .finestra-scena > :not(svg) { flex-shrink: 0; }  /* solo il disegno SVG si riduce: i riquadri HTML (con overflow nascosto) non si schiacciano */
 
 /* ① Leggi: testo del passo che scorre, piede con la riga-guida e la navigazione sempre in vista */
-#aula > .narrazione { display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 20px 18px 12px; }
+#aula > .narrazione { display: flex; flex-direction: column; gap: var(--narr-spazio); overflow: hidden; padding: 20px 18px 12px; }
 #aula > .narrazione .narr-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
 #aula > .narrazione .narr-corpo p { max-width: none; }
 #aula > .narrazione .avviso-lettura { font-size: .78rem; padding: 4px 9px; align-self: flex-start; }
@@ -478,6 +484,22 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 #aula > .narrazione .testa-passo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #aula > .narrazione .testa-passo .puntini { margin: 0; }
 #aula > .narrazione .narr-nav .nav-segmenti { flex-wrap: wrap; }
+/* fascia «continua ↓» (app.js, montaSegnaleLettura): sovrapposta al fondo del testo che scorre, occupa zero spazio
+   (margine negativo = sua altezza + spazio della colonna), lascia passare i clic al testo tranne che sul bottone */
+#aula > .narrazione .narr-segnale {
+  position: relative; z-index: 2; flex: 0 0 auto; align-self: stretch; height: var(--lettura-sfuma-alto);
+  margin-top: calc(-1 * (var(--lettura-sfuma-alto) + var(--narr-spazio)));
+  display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--superficie) 0%, transparent), var(--superficie) 72%);
+  opacity: 0; visibility: hidden; transition: opacity var(--lettura-sfuma-durata) ease, visibility var(--lettura-sfuma-durata);
+}
+#aula > .narrazione .narr-segnale.visibile { opacity: 1; visibility: visible; }
+#aula > .narrazione .narr-continua {
+  pointer-events: auto; border: 1px solid color-mix(in srgb, var(--primario) 30%, transparent); border-radius: 999px;
+  background: var(--primario-chiaro); color: var(--primario); font: inherit; font-size: .8rem; font-weight: 700;
+  padding: .2em .8em; cursor: pointer; white-space: nowrap; box-shadow: var(--ombra);
+}
+#aula > .narrazione .narr-continua:hover { background: var(--primario); color: var(--su-primario); }
 
 /* targhe ① ② ③ ④: elementi della shell nella stessa cella della finestra, a cavallo del bordo superiore */
 .aula > .targa {
@@ -531,4 +553,13 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ③ Prova e ④ Risultati scorrono: una fascia «appiccicata» in cima copre ciò che passa sotto la targa (coordinatore OFFICINA-V2) */
+#aula .finestra-comandi, #aula .finestra-spiegazioni { padding-top: calc(var(--targa-alto) / 2 + 10px); }
+#aula .finestra-comandi::before, #aula .finestra-spiegazioni::before {
+  content: ""; position: sticky; top: calc(-1 * (var(--targa-alto) / 2 + 10px)); left: auto; z-index: 3;
+  display: block; width: auto; height: calc(var(--targa-alto) / 2 + 10px);
+  margin: calc(-1 * (var(--targa-alto) / 2 + 10px)) 0 0; border-radius: 0; box-shadow: none;
+  background: inherit; pointer-events: none;
 }

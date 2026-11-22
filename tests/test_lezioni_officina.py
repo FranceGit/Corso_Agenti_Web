@@ -127,7 +127,11 @@ def test_moduli_js_autonomi_deterministici_e_con_prove(cat2):
         assert not re.search(r"https?://(?!www\.w3\.org/)", js), f"{lez.componente}: risorsa esterna nel modulo"
         assert not re.search(r"^\s*import\s", js, re.M), f"{lez.componente}: il modulo importa altri file"
         assert "position: fixed" not in js and "position:fixed" not in js, f"{lez.componente}: elemento fisso"
-        assert f"lz-{lez.componente}" in js, f"{lez.componente}: banco senza la classe propria lz-{lez.componente}"
+        # La classe propria si scrive letterale oppure, nello stile del kit, come `lz-${COMPONENTE}` con la costante
+        # COMPONENTE uguale al nome del componente (un solo punto da cambiare se la lezione si rinomina).
+        letterale = f"lz-{lez.componente}" in js
+        da_costante = "lz-${COMPONENTE}" in js and re.search(rf'^const COMPONENTE = "{re.escape(lez.componente)}";', js, re.M)
+        assert letterale or da_costante, f"{lez.componente}: banco senza la classe propria lz-{lez.componente}"
         assert (CARTELLA_PROVE_JS / f"{lez.componente}.mjs").is_file(), f"{lez.componente}: mancano le prove Node"
 
 

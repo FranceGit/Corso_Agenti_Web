@@ -8,6 +8,8 @@ Il correttore:
   - esegue il response_classifier.py consegnato nel BANCO (esercizi/officina/banco_classificatore.py: controllo
     dell'albero sintattico, processo isolato, modello finto, tempo massimo) al momento della fotografia;
   - legge Dockerfile, requirements.txt, .env.example e docker-compose.yml come testo (analisi statica).
+Versione 2.0 (PO2.3-PO2.4): anche la prima causa nel log ricostruito della campagna con chiave scaduta, le
+dipendenze che nessun file importa e la licenza che manca. Il difetto principale non cambia.
 """
 from __future__ import annotations
 
@@ -18,13 +20,14 @@ from ..officina.base import EsercizioOfficina, esito_si_no
 
 CLASSIFICATORE = "app/agents/response_classifier.py"
 PACCHETTI_NECESSARI = ["fastapi", "uvicorn", "pandas", "pydantic", "pydantic-settings", "groq"]
+PACCHETTI_INUTILI = ["aiofiles", "jinja2", "requests"]  # nel requirements.txt originale, mai importati da app/
 PYTHON_MINIMO = (3, 10)
 
 
 class AdottaRepo(EsercizioOfficina):
     numero = 8
     id = "officina_adotta_repo"
-    versione = "1.0"
+    versione = "2.0"
     unita = "O2"
     titolo = testo("Officina O2 · Adotta un repo", "Workshop O2 · Adopt a repo")
     sottotitolo = testo(
@@ -37,8 +40,12 @@ class AdottaRepo(EsercizioOfficina):
               "Look at reports/campaign_summary.md: «Not Interested: 0» out of 5 leads. Find in the code why it can only be 0."),
         testo("Correggi app/agents/response_classifier.py senza rompere gli altri casi (Interested, Needs Follow-up, risposta non JSON).",
               "Fix app/agents/response_classifier.py without breaking the other cases (Interested, Needs Follow-up, non-JSON reply)."),
-        testo("requirements.txt con versioni fissate (==) per i pacchetti che il codice importa davvero; Dockerfile con Python ≥ 3.10 fissato, dipendenze prima del codice, utente non root.",
-              "requirements.txt with pinned versions (==) for the packages the code really imports; Dockerfile with pinned Python ≥ 3.10, dependencies before code, non-root user."),
+        testo("Leggi l'estratto di log della campagna con chiave scaduta (materiale) e indica la prima causa.",
+              "Read the log excerpt of the campaign with an expired key (material) and point out the first cause."),
+        testo("requirements.txt con versioni fissate (==) per i pacchetti che il codice importa davvero, senza quelli che nessun file importa; Dockerfile con Python ≥ 3.10 fissato, dipendenze prima del codice, utente non root.",
+              "requirements.txt with pinned versions (==) for the packages the code really imports, without those no file imports; Dockerfile with pinned Python ≥ 3.10, dependencies before code, non-root user."),
+        testo("Il repo non ha un file LICENSE: scegli che cosa puoi farne.",
+              "The repo has no LICENSE file: choose what you may do with it."),
         testo(".env.example con GROQ_API_KEY vuota; compose con immagini fissate e porte solo su 127.0.0.1. In Codespaces: python -m pytest officina/o2 -q, poi python strumenti/pacchetto.py o2.",
               ".env.example with an empty GROQ_API_KEY; compose with pinned images and ports only on 127.0.0.1. In Codespaces: python -m pytest officina/o2 -q, then python strumenti/pacchetto.py o2."),
     ]
@@ -61,6 +68,8 @@ class AdottaRepo(EsercizioOfficina):
         {"titolo": testo("app/services/llm_service.py (le chiamate a Groq)", "app/services/llm_service.py (the Groq calls)"), "percorso": "o2/crm_adottato/app/services/llm_service.py"},
         {"titolo": testo("app/models.py", "app/models.py"), "percorso": "o2/crm_adottato/app/models.py"},
         {"titolo": testo("app/config.py", "app/config.py"), "percorso": "o2/crm_adottato/app/config.py"},
+        {"titolo": testo("Log della campagna con chiave scaduta (ricostruito)", "Log of the campaign with an expired key (reconstructed)"),
+         "percorso": "o2/log_campagna_chiave_scaduta.txt"},
     ]
     SCELTE = [
         {"id": "sintomo", "domanda": testo("Il report dice «Not Interested: 0» su 5 lead. Perché?",
@@ -83,12 +92,29 @@ class AdottaRepo(EsercizioOfficina):
              {"id": "env_repo", "testo": testo("In un .env salvato nel repo", "In a .env saved in the repo")},
              {"id": "dockerfile", "testo": testo("Nel Dockerfile, con ENV", "In the Dockerfile, with ENV")},
              {"id": "config_py", "testo": testo("In config.py come valore predefinito", "In config.py as a default value")}]},
+        {"id": "prima_causa", "domanda": testo("Nel log della campagna con chiave scaduta, qual è la prima causa?",
+                                                "In the log of the campaign with an expired key, what is the first cause?"),
+         "opzioni": [
+             {"id": "chiamata_modello", "testo": testo("La chiamata al modello fallisce e _get_completion restituisce una stringa vuota", "The model call fails and _get_completion returns an empty string")},
+             {"id": "json_scoring", "testo": testo("Lo ScoringAgent riceve un JSON malformato dal modello", "The ScoringAgent receives malformed JSON from the model")},
+             {"id": "csv", "testo": testo("Il CSV dei lead ha colonne mancanti", "The leads CSV has missing columns")},
+             {"id": "smtp", "testo": testo("Il server di posta rifiuta le email", "The mail server rejects the emails")}]},
+        {"id": "licenza", "domanda": testo("Il repo adottato non ha un file LICENSE. Che cosa puoi farne?",
+                                            "The adopted repo has no LICENSE file. What may you do with it?"),
+         "opzioni": [
+             {"id": "studio", "testo": testo("Studiarlo in privato; per ripubblicarlo serve il permesso dell'autore", "Study it privately; republishing it requires the author's permission")},
+             {"id": "libero", "testo": testo("Tutto: senza licenza il codice pubblico è libero", "Anything: without a licence public code is free")},
+             {"id": "mit", "testo": testo("Trattarlo come MIT, la licenza più comune", "Treat it as MIT, the most common licence")},
+             {"id": "citare", "testo": testo("Ripubblicarlo, purché si citi l'autore", "Republish it, as long as you credit the author")}]},
     ]
-    RISPOSTE = {"sintomo": "ordine_controlli", "chiave_scaduta": "silenzio", "dove_chiave": "segreto"}
+    RISPOSTE = {"sintomo": "ordine_controlli", "chiave_scaduta": "silenzio", "dove_chiave": "segreto",
+                "prima_causa": "chiamata_modello", "licenza": "studio"}
     PERCHE_SCELTE = {
         "sintomo": testo("rileggi l'if/elif del classificatore", "reread the classifier's if/elif"),
         "chiave_scaduta": testo("_get_completion inghiotte l'errore e restituisce \"\": ogni agente usa il suo valore di ripiego", "_get_completion swallows the error and returns \"\": every agent uses its fallback value"),
         "dove_chiave": testo("un segreto non entra mai nel repo ne' nell'immagine", "a secret never enters the repo or the image"),
+        "prima_causa": testo("la prima riga che va storta e' «Error calling Groq API»: le altre vengono a cascata", "the first line that goes wrong is «Error calling Groq API»: the others cascade from it"),
+        "licenza": testo("senza licenza valgono le regole del diritto d'autore", "without a licence copyright rules apply"),
     }
 
     # ------------------------------------------------------------ fotografia: il banco del difetto reale
@@ -113,11 +139,15 @@ class AdottaRepo(EsercizioOfficina):
                       testo("Interested → Interested, Needs Follow-up → Needs Follow-up, classificazione assente → Needs Follow-up, risposta non JSON → Unknown.",
                             "Interested → Interested, Needs Follow-up → Needs Follow-up, missing classification → Needs Follow-up, non-JSON reply → Unknown."),
                       self._c_regressione),
-            Controllo("requisiti_fissati", testo("Dipendenze fissate e complete", "Pinned and complete dependencies"), 15,
+            Controllo("requisiti_fissati", testo("Dipendenze fissate e complete", "Pinned and complete dependencies"), 12,
                       testo(f"Ogni riga con «==versione» e almeno i pacchetti importati dal codice: {', '.join(PACCHETTI_NECESSARI)}. In un container pulito: pip install ... poi pip freeze.",
                             f"Every line with «==version» and at least the packages the code imports: {', '.join(PACCHETTI_NECESSARI)}. In a clean container: pip install ... then pip freeze."),
                       self._c_requisiti),
-            Controllo("dockerfile_sano", testo("Dockerfile da adottare", "An adoptable Dockerfile"), 10,
+            Controllo("dipendenze_inutili", testo("Nessuna dipendenza inutile", "No unused dependency"), 5,
+                      testo(f"{', '.join(PACCHETTI_INUTILI)} non sono importati da nessun file di app/: toglili, ognuno è codice in più da aggiornare (e da controllare con pip-audit).",
+                            f"{', '.join(PACCHETTI_INUTILI)} are not imported by any file in app/: remove them, each one is extra code to update (and to check with pip-audit)."),
+                      self._c_inutili),
+            Controllo("dockerfile_sano", testo("Dockerfile da adottare", "An adoptable Dockerfile"), 8,
                       testo("FROM python:3.12-slim (Python 3.9 è fuori supporto), COPY requirements.txt e pip install prima di COPY . ., poi USER non root.",
                             "FROM python:3.12-slim (Python 3.9 is out of support), COPY requirements.txt and pip install before COPY . ., then a non-root USER."),
                       self._c_dockerfile),
@@ -201,6 +231,13 @@ class AdottaRepo(EsercizioOfficina):
             parti_it.append(f"senza versione fissata: {', '.join(liberi[:6])}")
             parti_en.append(f"not pinned: {', '.join(liberi[:6])}")
         return Esito(False, testo("; ".join(parti_it).capitalize() + ".", "; ".join(parti_en).capitalize() + "."), frazione=punti)
+
+    def _c_inutili(self, ctx) -> Esito:
+        nomi = {r["nome"] for r in A.requisiti(ctx.foto["file"]["requirements.txt"])}
+        restano = [p for p in PACCHETTI_INUTILI if p in nomi]
+        return esito_si_no(not restano, "Solo le dipendenze che il codice usa.", "Only the dependencies the code uses.",
+                           f"Dipendenze che nessun file importa: {', '.join(restano)}.", f"Dependencies no file imports: {', '.join(restano)}.",
+                           None if not restano else (len(PACCHETTI_INUTILI) - len(restano)) / len(PACCHETTI_INUTILI))
 
     def _c_dockerfile(self, ctx) -> Esito:
         istr = A.istruzioni_dockerfile(ctx.foto["file"]["Dockerfile"])

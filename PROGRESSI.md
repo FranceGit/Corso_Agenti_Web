@@ -1,5 +1,16 @@
 # PROGRESSI — Corso Agenti Web
 
+## Stato al 20/11/2026 — cantiere OFFICINA-V2 (Officina a 10 unità e 40 lezioni, esercizi 7-16, disposizione a colonne, kit delle animazioni)
+Commit `84dc889` (intermedio) e il commit finale di questa sezione. Coordinatore + agenti paralleli (uno per unità, due per gli esercizi, poi agenti di ritocco); inserimento domande, ritocchi, test strutturali e commit solo dal coordinatore. Documento di passaggio: `KT_CORSO_v02.md`.
+- **Lezioni**: 40 (PO1.1-PO10.4), IT+EN, ≤500 parole, «Decidi tu» senza sequenze indovinabili, ogni lezione cita il suo esercizio; O1-O6 riscritte o nuove, O7-O10 nuove. Componenti e rapporti per unità nella cartella di lavoro del cantiere (`_lavoro\rapporti\LEZIONI_O*.md`, consegnata nel bundle).
+- **Domande**: 316 (`lotto_o*.json`, 4 per concetto per pillola, strisce diverse), inserite con `inserisci_domande.py`; 12 domande O6 completate col glossario mancante.
+- **Esercizi**: e07-e12 v2.0; e13 versionare e rilasciare, e14 sorvegliare, e15 recinto dell'agente, e16 progetto finale a 4 tappe (`esercizi/officina/tappe.py`). Groq: modello e limiti solo in `esercizi/assistente/assistente.json` (verificati il 20/11/2026).
+- **Shell**: disposizione a colonne (1 Leggi, 2 Guarda, 3 Prova, 4 Risultati); guida dopo un comando mai verso la finestra dei comandi; avviso «continua ↓» nella colonna 1.
+- **Kit**: `webapp/kit_animazioni.js`; corretto `pulsa` (animava `transform` e cancellava il posizionamento: elementi all'angolo della scena) → proprietà `scale` con origine compensata; `anima` cancella sempre l'animazione.
+- **Guasto corretto**: preparazione doppia del laboratorio con richieste contemporanee (UNIQUE constraint, esercizio 3) → lock `_blocco_preparazione`, prova con mutazione.
+- **Test cambiati (dichiarati)**: `tests/test_officina.py` (10 unità da 4 pillole, conteggi dal grafo); `tests/test_lezioni_officina.py` (classe `lz-${COMPONENTE}` ammessa con la costante); `esercizi/tests/conftest.py` (tolti filtro e skip delle lezioni incomplete); `esercizi/collaudo/flusso_officina.mjs` (unità e pillole dal corso); `esercizi/tests/test_officina_kit.py` (`o9`→`o99`); nuove prove in `tests_js/kit_animazioni.mjs`, `tests_js/misura_testi.mjs`, `esercizi/tests/test_motore.py`.
+- **Verifica**: pytest 658 + 1 saltato; prova_animazioni 1430; misura_testi 358; kit 30; inserisci_domande 316/316; prepara_codespaces allineato; flusso_browser 182/0; flusso_officina 66/0; **Chrome vero layout_chrome 81 lezioni × 4 risoluzioni, 0 difetti**. Non ancora: foto in inglese su Chrome, Docker/Codespace/Groq veri.
+
 ## Stato al 16/11/2026 — DOCUMENTAZIONE di progetto
 - In radice: `README.md` riscritto (che cos'è, avvio rapido, albero commentato, i due repo), nuovi `ARCHITETTURA.md` (pezzi e confini, file generati e file di origine, livello 2, regole del progetto) e `MANUTENZIONE.md` (ricette per domande, testi, lezioni, esercizi, repo studente, collaudo completo a lotti, cosa non fare). Solo documentazione: nessun file di codice, dati o test toccato.
 - Verifica: pytest `tests` a 5 lotti 230 superati e 1 saltato; `prova_animazioni` 750; `prepara_codespaces.py --verifica` allineato; `inserisci_domande.py --verifica` 178/178 (livello 1) e 51/51 (Officina).

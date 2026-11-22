@@ -1,0 +1,1422 @@
+[
+ {
+  "id": "DO3.3-1",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO26"
+  ],
+  "concetto_principale": "CO26",
+  "segmento_aiuto": "attributi",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Nel BLUEPRINT di Nebula (§4.4) su quali tre gruppi di attributi si decide un permesso?",
+    "en": "In Nebula's BLUEPRINT (§4.4), on which three groups of attributes is a permission decided?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Utente, password e ruolo",
+      "en": "User, password and role"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La password serve all'accesso, non all'autorizzazione.",
+      "en": "The password is for sign-in, not for authorisation."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Soggetto, risorsa e azione",
+      "en": "Subject, resource and action"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Chi chiede, che cosa tocca, che cosa vuole fare.",
+      "en": "Who asks, what it touches, what it wants to do."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Ruolo, pagina e pulsante",
+      "en": "Role, page and button"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Pagine e pulsanti sono interfaccia: il controllo è sul server.",
+      "en": "Pages and buttons are interface: the check is on the server."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Modulo, tabella e colonna del DB",
+      "en": "Module, table and DB column"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Sono parti del sistema, non attributi di una richiesta.",
+      "en": "They are parts of the system, not attributes of a request."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Data, ora e indirizzo IP",
+      "en": "Date, time and IP address"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Possono servire altrove, ma non sono i tre gruppi della §4.4.",
+      "en": "They may be useful elsewhere, but they are not the three groups of §4.4."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Solo il nome del ruolo",
+      "en": "Only the role name"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "È proprio ciò che ABAC supera: il ruolo da solo non basta.",
+      "en": "It is exactly what ABAC goes beyond: the role alone is not enough."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Il colore del menu",
+      "en": "The colour of the menu"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nulla dell'interfaccia decide un permesso.",
+      "en": "Nothing in the interface decides a permission."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Soggetto, risorsa e azione: è il modello ABAC della §4.4.",
+    "en": "Subject, resource and action: it is the ABAC model of §4.4."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché decidere sugli attributi e non solo sul nome del ruolo?",
+    "en": "Why decide on attributes and not only on the role name?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché la stessa azione può valere o no secondo risorsa e soggetto",
+      "en": "Because the same action may be allowed or not depending on resource and subject"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Un ruolo fisso non vede il broker della risorsa né il segno InternalOnly.",
+      "en": "A fixed role does not see the resource's broker or the InternalOnly flag."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché i ruoli fissi sono vietati dalla legge sulla privacy",
+      "en": "Because fixed roles are forbidden by privacy law"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nessuna legge vieta i ruoli: sono solo meno precisi.",
+      "en": "No law forbids roles: they are just less precise."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché gli attributi rendono più veloce il database",
+      "en": "Because attributes make the database faster"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La velocità non c'entra con la scelta del modello.",
+      "en": "Speed has nothing to do with the choice of model."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché così si possono togliere i ruoli dagli utenti",
+      "en": "Because then roles can be removed from users"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "I ruoli restano: sono uno degli attributi del soggetto.",
+      "en": "Roles stay: they are one of the subject's attributes."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché gli attributi si decidono nel frontend, dove sono più comodi",
+      "en": "Because attributes are decided in the frontend, where it is more convenient"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il controllo resta lato server, a ogni richiesta.",
+      "en": "The check stays server-side, on every request."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Gli attributi permettono che la stessa azione sia permessa o negata secondo il caso, per esempio un contenuto InternalOnly.",
+    "en": "Attributes let the same action be allowed or denied depending on the case, for example InternalOnly content."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ABAC",
+    "it": "Autorizzazione ad attributi: il permesso si decide su attributi del soggetto, della risorsa e dell'azione.",
+    "en": "Attribute-based access control: the permission is decided on attributes of the subject, the resource and the action."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-2",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO26"
+  ],
+  "concetto_principale": "CO26",
+  "segmento_aiuto": "regole",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "Un admin e un broker esterno chiedono entrambi di leggere un contatto segnato InternalOnly. Che cosa decide il varco di Nebula?",
+    "en": "An admin and an external broker both ask to read a contact flagged InternalOnly. What does Nebula's gate decide?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Passano entrambi, perché tutti e due hanno il permesso contact:read",
+      "en": "Both pass, because both have the contact:read permission"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Avere l'azione non basta: conta anche l'attributo InternalOnly.",
+      "en": "Having the action is not enough: the InternalOnly attribute matters too."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Passa l'admin, interno; il broker esterno è negato",
+      "en": "The admin, internal, passes; the external broker is denied"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "La regola guarda l'attributo interno/esterno, non il nome del ruolo.",
+      "en": "The rule looks at the internal/external attribute, not the role name."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Sono negati entrambi: InternalOnly non si legge mai",
+      "en": "Both are denied: InternalOnly is never read"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Gli utenti interni lo leggono, se hanno l'azione.",
+      "en": "Internal users read it, if they have the action."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Passa il broker, perché il contatto è del suo broker",
+      "en": "The broker passes, because the contact belongs to its broker"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il perimetro del broker non scavalca InternalOnly.",
+      "en": "The broker's perimeter does not override InternalOnly."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Decide il frontend, nascondendo il contatto a chi non deve vederlo",
+      "en": "The frontend decides, hiding the contact from whoever must not see it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nascondere non è autorizzare: decide il server.",
+      "en": "Hiding is not authorising: the server decides."
+     }
+    }
+   ],
+   "perche": {
+    "it": "InternalOnly è negato a ogni soggetto non interno: passa l'admin (interno), non il broker esterno.",
+    "en": "InternalOnly is denied to every non-internal subject: the admin (internal) passes, the external broker does not."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Che cosa mostra questo caso sul modello ad attributi?",
+    "en": "What does this case show about the attribute model?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Che una regola sull'attributo vale per ogni ruolo, anche il più alto",
+      "en": "That a rule on the attribute applies to every role, even the highest"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vale per ogni soggetto non interno: l'admin è interno, quindi passa.",
+      "en": "It applies to every non-internal subject: the admin is internal, so it passes."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Che lo stesso contact:read può essere permesso o negato",
+      "en": "That the same contact:read can be allowed or denied"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "È il cuore di ABAC: azione uguale, attributi diversi, esito diverso.",
+      "en": "It is the core of ABAC: same action, different attributes, different outcome."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Che i ruoli esterni non servono e si possono eliminare",
+      "en": "That external roles are useless and can be removed"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Servono, con il loro perimetro: qui sono solo esclusi da InternalOnly.",
+      "en": "They are useful, with their perimeter: here they are just excluded from InternalOnly."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Che InternalOnly va controllato nel database e non nell'API",
+      "en": "That InternalOnly must be checked in the database and not in the API"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il controllo è lato server, nelle guardie e nella politica.",
+      "en": "The check is server-side, in the guards and the policy."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Che l'admin dovrebbe avere sempre tutte le azioni",
+      "en": "That the admin should always have every action"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il caso non dice nulla di quante azioni dare all'admin.",
+      "en": "The case says nothing about how many actions to give the admin."
+     }
+    }
+   ],
+   "perche": {
+    "it": "La stessa azione su risorse diverse ha esiti diversi: decide l'attributo, qualunque sia il ruolo.",
+    "en": "The same action on different resources has different outcomes: the attribute decides, whatever the role."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "InternalOnly",
+    "it": "Segno di una risorsa di Nebula riservata agli utenti interni.",
+    "en": "Flag of a Nebula resource reserved for internal users."
+   },
+   {
+    "termine": "BrokerUser",
+    "it": "Ruolo esterno di un broker che accede al CRM vedendo solo i dati legati alla propria identità.",
+    "en": "External broker role that accesses the CRM seeing only the data tied to its own identity."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-3",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO26"
+  ],
+  "concetto_principale": "CO26",
+  "segmento_aiuto": "server",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Un team nasconde il pulsante «Elimina contatto» agli utenti che non devono cancellare, ma lascia l'API senza controllo. Perché non è autorizzazione?",
+    "en": "A team hides the «Delete contact» button from users who must not delete, but leaves the API unchecked. Why is this not authorisation?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Perché uno script può chiamare l'API direttamente e cancellare",
+      "en": "Because a script can call the API directly and delete"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Il pulsante nascosto ferma solo chi passa dall'interfaccia.",
+      "en": "The hidden button only stops whoever goes through the interface."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Perché il pulsante va disabilitato, non nascosto, e allora basta",
+      "en": "Because the button must be disabled, not hidden, and then it is enough"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Disabilitato o nascosto, la chiamata diretta passa lo stesso.",
+      "en": "Disabled or hidden, the direct call still gets through."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Perché il controllo va spostato nel database con una vista filtrata",
+      "en": "Because the check must be moved into the database with a filtered view"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "In Nebula il controllo è lato server, con Casbin e guardie applicative.",
+      "en": "In Nebula the check is server-side, with Casbin and application guards."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Perché i pulsanti si possono nascondere solo agli utenti esterni",
+      "en": "Because buttons can only be hidden from external users"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il punto non è a chi si nasconde, ma dove si controlla.",
+      "en": "The point is not whom it is hidden from, but where it is checked."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Perché manca un avviso «sei sicuro?» prima di cancellare",
+      "en": "Because a «are you sure?» warning before deleting is missing"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Una conferma non ferma chi non ha il permesso.",
+      "en": "A confirmation does not stop someone without permission."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Una chiamata diretta all'API salta l'interfaccia: il controllo va fatto sul server, a ogni richiesta.",
+    "en": "A direct call to the API skips the interface: the check must be done on the server, on every request."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Quale principio di autorizzazione è violato?",
+    "en": "Which authorisation principle is violated?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Che ogni richiesta va controllata sul server, non solo nell'interfaccia",
+      "en": "That every request must be checked on the server, not only in the interface"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "È la regola della §4.4: controllo solo lato server.",
+      "en": "It is the §4.4 rule: server-side enforcement only."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Che ogni utente deve avere al massimo un ruolo, mai due insieme",
+      "en": "That every user must have at most one role, never two together"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il numero di ruoli non c'entra con il punto del controllo.",
+      "en": "The number of roles has nothing to do with where the check lives."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Che le cancellazioni vanno sempre vietate a tutti, senza eccezioni",
+      "en": "That deletions must always be forbidden to everyone, with no exceptions"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Si concedono a chi deve: il problema è dove si controlla.",
+      "en": "They are granted to whoever needs them: the problem is where it is checked."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Che l'interfaccia deve essere identica per tutti i ruoli del CRM, admin compresi",
+      "en": "That the interface must be identical for every CRM role, admin included"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Nascondere ciò che non serve va bene, ma non sostituisce il server.",
+      "en": "Hiding what is not needed is fine, but it does not replace the server."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Che i pulsanti pericolosi vanno colorati di rosso",
+      "en": "That dangerous buttons must be coloured red"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il colore aiuta l'utente, non protegge l'API.",
+      "en": "Colour helps the user, it does not protect the API."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Negato se non concesso e controllato a ogni richiesta, lato server.",
+    "en": "Denied unless granted and checked on every request, server-side."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "ABAC",
+    "it": "Autorizzazione ad attributi: il permesso si decide su attributi del soggetto, della risorsa e dell'azione.",
+    "en": "Attribute-based access control: the permission is decided on attributes of the subject, the resource and the action."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-4",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO26"
+  ],
+  "concetto_principale": "CO26",
+  "segmento_aiuto": "server",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Un broker esterno non vede i contatti di un altro broker nella lista, ma la ricerca gli mostra «3 risultati» per quel nome. Dov'è il difetto?",
+    "en": "An external broker does not see another broker's contacts in the list, but search shows «3 results» for that name. Where is the defect?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il filtro non vale per il conteggio della ricerca",
+      "en": "The filter does not apply to the search count"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "In Nebula il filtro è obbligatorio anche su conteggi e suggerimenti.",
+      "en": "In Nebula the filter is mandatory on counts and suggestions too."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "La lista dovrebbe mostrare anche quei contatti, ma oscurati e senza dati",
+      "en": "The list should show those contacts too, but blurred and without data"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Mostrarli oscurati rivelerebbe comunque che esistono.",
+      "en": "Showing them blurred would still reveal that they exist."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Il broker esterno ha troppi ruoli",
+      "en": "The external broker has too many roles"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il difetto è nel filtro della ricerca, non nei ruoli.",
+      "en": "The defect is in the search filter, not in the roles."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il motore di ricerca è lento e conta male",
+      "en": "The search engine is slow and counts wrongly"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Conta giusto: conta ciò che non dovrebbe contare.",
+      "en": "It counts correctly: it counts what it should not count."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Nessun difetto: è solo un numero",
+      "en": "No defect: it is just a number"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Anche un numero è un'informazione che esce dal perimetro.",
+      "en": "Even a number is information leaving the perimeter."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il filtro di autorizzazione deve valere anche per conteggi, ricerche e suggerimenti: il numero rivela che i contatti esistono.",
+    "en": "The authorisation filter must also apply to counts, searches and suggestions: the number reveals that the contacts exist."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché un semplice conteggio è un problema di autorizzazione?",
+    "en": "Why is a simple count an authorisation problem?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché fa capire che esistono dati che il soggetto non deve conoscere",
+      "en": "Because it shows that data exist that the subject must not know about"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "L'esistenza stessa di un contatto è un dato da proteggere.",
+      "en": "The very existence of a contact is data to protect."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché i conteggi rallentano il server quando i dati crescono",
+      "en": "Because counts slow down the server as data grows"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Le prestazioni non c'entrano con il perimetro.",
+      "en": "Performance has nothing to do with the perimeter."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché un conteggio sbagliato confonde l'utente mentre cerca un contatto",
+      "en": "Because a wrong count confuses the user while searching for a contact"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il conteggio è giusto: è la sua presenza a essere sbagliata.",
+      "en": "The count is correct: its presence is what is wrong."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché i numeri non si possono tradurre in tutte le lingue",
+      "en": "Because numbers cannot be translated into every language"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "La lingua non c'entra.",
+      "en": "Language has nothing to do with it."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il conteggio va calcolato solo per gli admin",
+      "en": "Because the count must be computed only for admins"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Va calcolato per tutti, ma solo sui dati che ciascuno può vedere.",
+      "en": "It must be computed for everyone, but only on the data each one may see."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Rivela l'esistenza di dati fuori dal perimetro del soggetto.",
+    "en": "It reveals the existence of data outside the subject's perimeter."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "BrokerUser",
+    "it": "Ruolo esterno di un broker che accede al CRM vedendo solo i dati legati alla propria identità.",
+    "en": "External broker role that accesses the CRM seeing only the data tied to its own identity."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-5",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO27"
+  ],
+  "concetto_principale": "CO27",
+  "segmento_aiuto": "identita",
+  "striscia": "definizione",
+  "livello1": {
+   "domanda": {
+    "it": "Che cosa vuol dire dare all'agente di qualificazione un'identità propria con privilegi minimi?",
+    "en": "What does it mean to give the qualification agent its own identity with minimum privileges?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Usare l'utenza di chi lo ha configurato, limitata agli orari d'ufficio",
+      "en": "Use the account of whoever configured it, limited to office hours"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Resta un'utenza presa in prestito: il registro firmerebbe la persona.",
+      "en": "It is still a borrowed account: the log would sign the person."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Un soggetto suo, con solo le azioni che il compito usa",
+      "en": "A subject of its own, with only the actions the task uses"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Identità distinta e minimo insieme di azioni.",
+      "en": "Separate identity and minimum set of actions."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "L'utenza admin, ma con l'obbligo di chiedere conferma",
+      "en": "The admin account, but required to ask for confirmation"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "La conferma non toglie la superficie delle azioni concesse.",
+      "en": "Confirmation does not remove the surface of the granted actions."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Un account senza azioni, che chiede ogni volta a una persona",
+      "en": "An account with no actions, which asks a person every time"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Senza azioni il compito non si fa: servono quelle indispensabili.",
+      "en": "Without actions the task cannot be done: the essential ones are needed."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Un account nascosto nel frontend, invisibile agli utenti",
+      "en": "An account hidden in the frontend, invisible to users"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Nascondere non c'entra: conta che cosa può fare sul server.",
+      "en": "Hiding has nothing to do with it: what matters is what it can do on the server."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un soggetto suo, distinto dalle persone e dall'admin, con le sole azioni che il compito usa.",
+    "en": "A subject of its own, separate from people and from the admin, with only the actions the task uses."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché ogni azione concessa e mai usata è un rischio?",
+    "en": "Why is every action granted and never used a risk?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Perché un agente che sbaglia o viene ingannato può usarla davvero",
+      "en": "Because an agent that makes a mistake or is tricked can really use it"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Il danno possibile cresce con le azioni concesse.",
+      "en": "The possible damage grows with the granted actions."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Perché ogni azione concessa costa in licenze del CRM",
+      "en": "Because every granted action costs CRM licences"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il costo non è il punto: è la superficie d'attacco.",
+      "en": "Cost is not the point: it is the attack surface."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché le azioni inutilizzate scadono e bloccano l'account",
+      "en": "Because unused actions expire and lock the account"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non scadono: restano lì, pronte a essere usate.",
+      "en": "They do not expire: they stay there, ready to be used."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Perché rende più lungo il file di configurazione dell'agente",
+      "en": "Because it makes the agent's configuration file longer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "La lunghezza del file non è il rischio.",
+      "en": "File length is not the risk."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Perché il registro di audit non registra le azioni concesse e mai usate",
+      "en": "Because the audit log does not record actions granted and never used"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il registro c'entra con chi agisce, non con le azioni concesse.",
+      "en": "The log is about who acts, not about the granted actions."
+     }
+    }
+   ],
+   "perche": {
+    "it": "È superficie in più: se l'agente sbaglia o viene ingannato, può usarla.",
+    "en": "It is extra surface: if the agent makes a mistake or is tricked, it can use it."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "minimo privilegio",
+    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
+    "en": "Granting a subject only the actions its task really uses."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-6",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO27"
+  ],
+  "concetto_principale": "CO27",
+  "segmento_aiuto": "identita",
+  "striscia": "esempio_pratico",
+  "livello1": {
+   "domanda": {
+    "it": "L'agente deve qualificare i lead: legge i contatti e scrive un'attività. Quale profilo gli dai?",
+    "en": "The agent must qualify leads: it reads contacts and writes an activity. Which profile do you give it?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "contact:read e activity:create",
+      "en": "contact:read and activity:create"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Il minimo che basta al compito.",
+      "en": "The minimum the task needs."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "contact:read, activity:create e contact:update «per sicurezza»",
+      "en": "contact:read, activity:create and contact:update «just in case»"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un'azione in più mai usata è superficie in più.",
+      "en": "One more action never used is extra surface."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Solo contact:read, e l'attività la scrive una persona",
+      "en": "Only contact:read, and a person writes the activity"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il compito si ferma: activity:create serve davvero.",
+      "en": "The task stops: activity:create is really needed."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Tutte le azioni del reparto distribuzione, come una persona del team",
+      "en": "All the distribution department's actions, like a team member"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È l'utenza di una persona sotto altro nome: troppe azioni.",
+      "en": "It is a person's account under another name: too many actions."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Le azioni dell'admin, così non resta mai bloccato",
+      "en": "The admin's actions, so it never gets stuck"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Massima superficie, comprese cancellazioni e cambi di stato.",
+      "en": "Maximum surface, deletions and state changes included."
+     }
+    }
+   ],
+   "perche": {
+    "it": "contact:read e activity:create: esattamente le azioni che il compito usa.",
+    "en": "contact:read and activity:create: exactly the actions the task uses."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Come capisci che il profilo è davvero minimo?",
+    "en": "How do you tell that the profile is really minimal?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Il compito riesce e nessuna azione concessa resta inutilizzata",
+      "en": "The task succeeds and no granted action stays unused"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Ogni azione è servita e nessuna manca.",
+      "en": "Every action was needed and none is missing."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Il profilo ha meno azioni di quello di qualunque persona del CRM",
+      "en": "The profile has fewer actions than any person in the CRM"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il confronto giusto è con il compito, non con le persone.",
+      "en": "The right comparison is with the task, not with people."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "L'agente non riceve mai un rifiuto, qualunque cosa provi a fare",
+      "en": "The agent never gets a refusal, whatever it tries to do"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Significherebbe che ha troppo: i rifiuti fuori compito sono giusti.",
+      "en": "It would mean it has too much: refusals outside the task are right."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Il profilo ha esattamente due azioni, come tutti gli agenti",
+      "en": "The profile has exactly two actions, like every agent"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il numero dipende dal compito, non è fisso.",
+      "en": "The number depends on the task, it is not fixed."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Lo decide il fornitore del modello linguistico",
+      "en": "The language model provider decides it"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "I permessi li decide chi gestisce il CRM, compito per compito.",
+      "en": "Permissions are decided by whoever runs the CRM, task by task."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Dopo il compito nessuna azione concessa è rimasta inutilizzata, e il compito non si è fermato.",
+    "en": "After the task no granted action was left unused, and the task did not stop."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "minimo privilegio",
+    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
+    "en": "Granting a subject only the actions its task really uses."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-7",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO27"
+  ],
+  "concetto_principale": "CO27",
+  "segmento_aiuto": "audit",
+  "striscia": "contro_esempio",
+  "livello1": {
+   "domanda": {
+    "it": "Per fare presto, l'agente lavora con l'utenza di Laura, che ha i permessi giusti. Che cosa va storto?",
+    "en": "To be quick, the agent works with Laura's account, which has the right permissions. What goes wrong?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Il registro firma Laura anche quando ha agito l'agente",
+      "en": "The log signs Laura even when the agent acted"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Non si sa più chi ha cambiato un contatto; in più l'agente ha tutte le sue azioni.",
+      "en": "You no longer know who changed a contact; on top, the agent has all her actions."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Laura non può più entrare nel CRM mentre l'agente lavora",
+      "en": "Laura can no longer sign in while the agent works"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Non è il problema: il problema è la firma e la superficie.",
+      "en": "That is not the problem: the problem is the signature and the surface."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Niente, se le azioni di Laura sono quelle che servono",
+      "en": "Nothing, if Laura's actions are the ones needed"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Anche così il registro mente su chi ha agito.",
+      "en": "Even so the log lies about who acted."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "L'agente diventa automaticamente admin",
+      "en": "The agent automatically becomes admin"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Eredita le azioni di Laura, non quelle dell'admin.",
+      "en": "It inherits Laura's actions, not the admin's."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Le azioni dell'agente non vengono registrate",
+      "en": "The agent's actions are not recorded"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Vengono registrate, ma con il nome sbagliato.",
+      "en": "They are recorded, but with the wrong name."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Il registro firma Laura anche quando agisce l'agente, e l'agente eredita tutte le azioni di Laura.",
+    "en": "The log signs Laura even when the agent acts, and the agent inherits all of Laura's actions."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Perché conta che il registro distingua la persona dall'agente?",
+    "en": "Why does it matter that the log tells the person from the agent?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Per sapere chi ha cambiato un dato e correggere gli errori dell'agente",
+      "en": "To know who changed a piece of data and fix the agent's mistakes"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "La firma giusta rende ogni azione rintracciabile.",
+      "en": "The right signature makes every action traceable."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Per calcolare quante ore lavora ciascuna persona del team",
+      "en": "To compute how many hours each team member works"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il registro di audit non serve a misurare il lavoro.",
+      "en": "The audit log is not for measuring work."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Perché la legge vieta agli agenti di usare il CRM di notte",
+      "en": "Because the law forbids agents from using the CRM at night"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Non esiste una regola del genere.",
+      "en": "There is no such rule."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Per far pagare all'agente le licenze delle azioni usate",
+      "en": "To charge the agent for the licences of the actions used"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il costo non è lo scopo del registro.",
+      "en": "Cost is not the purpose of the log."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Per poter cancellare dal registro le righe dell'agente quando sbaglia qualcosa",
+      "en": "To be able to delete the agent's lines from the log when it gets something wrong"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Il registro è solo in aggiunta: le righe non si cancellano.",
+      "en": "The log is append-only: lines are never deleted."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Per sapere sempre chi ha cambiato un dato, correggere gli errori dell'agente e rispondere di ciò che è successo.",
+    "en": "To always know who changed a piece of data, fix the agent's mistakes and account for what happened."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "registro di audit",
+    "it": "Registro, scritto solo in aggiunta, di chi ha fatto che cosa e quando.",
+    "en": "Log, written append-only, of who did what and when."
+   }
+  ]
+ },
+ {
+  "id": "DO3.3-8",
+  "origine": "autori",
+  "pillola": "PO3.3",
+  "concetti": [
+   "CO27"
+  ],
+  "concetto_principale": "CO27",
+  "segmento_aiuto": "identita",
+  "striscia": "diagnosi",
+  "livello1": {
+   "domanda": {
+    "it": "Nel registro compare «admin · contact:delete» alle 3 di notte, ma nessun admin era al lavoro. Qual è la spiegazione più probabile da verificare?",
+    "en": "The log shows «admin · contact:delete» at 3 a.m., but no admin was working. What is the most likely explanation to check?"
+   },
+   "opzioni": [
+    {
+     "id": "A",
+     "testo": {
+      "it": "Un agente che lavora con l'utenza admin",
+      "en": "An agent working with the admin account"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Firma admin e ha anche contact:delete, che il suo compito non usa.",
+      "en": "It signs as admin and also has contact:delete, which its task does not use."
+     }
+    },
+    {
+     "id": "B",
+     "testo": {
+      "it": "Un errore dell'orologio del server",
+      "en": "An error in the server clock"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'ora sbagliata non spiega chi ha cancellato.",
+      "en": "A wrong time does not explain who deleted."
+     }
+    },
+    {
+     "id": "C",
+     "testo": {
+      "it": "Un broker esterno con l'utenza admin",
+      "en": "An external broker with the admin account"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Possibile, ma la notte senza persone fa pensare a un processo automatico.",
+      "en": "Possible, but a night with no people suggests an automated process."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "La regola InternalOnly che ha cancellato il contatto",
+      "en": "The InternalOnly rule that deleted the contact"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Le regole negano o consentono, non cancellano.",
+      "en": "Rules deny or allow, they do not delete."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Un admin che ha lasciato il pulsante visibile",
+      "en": "An admin who left the button visible"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un pulsante visibile non agisce da solo alle 3 di notte.",
+      "en": "A visible button does not act on its own at 3 a.m."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Un agente che usa l'utenza admin: firma admin e può cancellare, anche se il suo compito non lo richiede.",
+    "en": "An agent using the admin account: it signs as admin and can delete, even if its task does not need it."
+   }
+  },
+  "livello2": {
+   "tipo": "motivazione",
+   "domanda": {
+    "it": "Quale correzione evita che succeda di nuovo?",
+    "en": "Which fix prevents it from happening again?"
+   },
+   "opzioni": [
+    {
+     "id": "a",
+     "testo": {
+      "it": "Dare all'agente un'identità sua senza contact:delete",
+      "en": "Give the agent its own identity without contact:delete"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Non può più cancellare e ogni riga porta il suo nome.",
+      "en": "It can no longer delete and every line carries its name."
+     }
+    },
+    {
+     "id": "b",
+     "testo": {
+      "it": "Cambiare la password dell'admin ogni settimana",
+      "en": "Change the admin password every week"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "L'agente userebbe la password nuova: resta admin.",
+      "en": "The agent would use the new password: it stays admin."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Nascondere il pulsante «Elimina» nel frontend",
+      "en": "Hide the «Delete» button in the frontend"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "L'agente chiama l'API: il pulsante non conta.",
+      "en": "The agent calls the API: the button does not matter."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "Cancellare le righe di notte dal registro di audit",
+      "en": "Delete the night-time lines from the audit log"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Il registro è solo in aggiunta: e nasconderebbe il problema.",
+      "en": "The log is append-only: and it would hide the problem."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Far lavorare l'agente solo di giorno, con l'utenza admin",
+      "en": "Let the agent work only during the day, with the admin account"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "L'orario non toglie la superficie né la firma sbagliata.",
+      "en": "The time of day removes neither the surface nor the wrong signature."
+     }
+    }
+   ],
+   "perche": {
+    "it": "Identità propria per l'agente, con il minimo insieme di azioni: niente contact:delete, firma riconoscibile.",
+    "en": "Own identity for the agent, with the minimum set of actions: no contact:delete, recognisable signature."
+   }
+  },
+  "glossario": [
+   {
+    "termine": "minimo privilegio",
+    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
+    "en": "Granting a subject only the actions its task really uses."
+   },
+   {
+    "termine": "registro di audit",
+    "it": "Registro, scritto solo in aggiunta, di chi ha fatto che cosa e quando.",
+    "en": "Log, written append-only, of who did what and when."
+   }
+  ]
+ }
+]

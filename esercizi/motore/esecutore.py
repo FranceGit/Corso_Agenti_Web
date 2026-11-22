@@ -66,14 +66,17 @@ def correggi(esercizio: Esercizio, foto: dict, chiave: dict, parametri: dict, so
     for c in esercizio.controlli():
         esito = c.verifica(ctx)
         punti = round(c.peso * esito.quota(), 1)
-        if not esito.superato:
+        if not esito.superato and not esito.chiuso:
             falliti.append(c.id)
             if c.bloccante:
                 bloccanti.append(c.id)
-        righe.append({
+        riga = {
             "id": c.id, "nome": c.nome, "peso": c.peso, "punti": punti, "superato": esito.superato,
             "bloccante": c.bloccante, "spiegazione": esito.spiegazione, "aiuto": c.aiuto,
-        })
+        }
+        if esito.chiuso:  # chiave presente solo se vera: i verbali degli esercizi senza tappe restano identici
+            riga["chiuso"] = True
+        righe.append(riga)
     voto = 0 if bloccanti else int(round(sum(r["punti"] for r in righe)))
     superato = voto >= soglia and not bloccanti
     nomi = {r["id"]: r["nome"] for r in righe}
@@ -93,6 +96,9 @@ def correggi(esercizio: Esercizio, foto: dict, chiave: dict, parametri: dict, so
                 "parametri": parametri, "soglia": soglia, "motore": VERSIONE_MOTORE}
     esito = {"voto": voto, "soglia": soglia, "superato": superato, "bloccato_da": bloccanti,
              "falliti": falliti, "controlli": righe, "riassunto": riassunto}
+    gruppi = getattr(esercizio, "gruppi_verbale", None)
+    if callable(gruppi):  # esercizi a tappe (esercizi/officina/tappe.py): punteggio e stato di ogni tappa
+        esito["gruppi"] = gruppi(righe, parametri)
     return {**esito, "impronta_ingresso": impronta(ingresso), "impronta_esito": impronta({"ingresso": impronta(ingresso), **esito})}
 
 
@@ -121,12 +127,22 @@ class MotoreEsercizi:
             if es.numero != voce["numero"]:
                 raise ErroreDati(f"{voce['modulo']}: numero {es.numero} diverso da quello in configurazione {voce['numero']}")
             cfg.soglia(es.numero)  # la soglia deve esistere: errore esplicito all'avvio, non alla prima verifica
-            cfg.parametri(es.numero)
+            valida_parametri = getattr(es, "valida_parametri", None)  # esercizi a tappe: soglia e testi coerenti
+            if valida_parametri:
+                valida_parametri(cfg.parametri(es.numero))
+            else:
+                cfg.parametri(es.numero)
             self.esercizi[es.numero] = es
             self.piano[es.numero] = voce["piano"]
         self._crm: dict[tuple[str, int], CRM] = {}
         self._blocchi: dict[tuple[str, int], threading.Lock] = {}
         self._blocco = threading.Lock()
+        # apertura e preparazione del laboratorio: due richieste contemporanee della stessa pagina (es. etichette salvate
+        # di fila) non devono preparare due volte lo stesso CRM (UNIQUE constraint failed). Lock distinto da blocco():
+        # ricomincia() chiama laboratorio() tenendo il blocco dell'esercizio.
+        # ORDINE DEI BLOCCHI (unico, per non creare stalli): prima blocco(sid, numero), poi _blocco_preparazione; mai
+        # il contrario. _blocco_preparazione non e' rientrante: chi lo tiene non chiama laboratorio().
+        self._blocco_preparazione = threading.Lock()
 
     # ------------------------------------------------------------ laboratorio
 
@@ -146,26 +162,30 @@ class MotoreEsercizi:
         es = self.esercizio(numero)
         sid = pseudonimo(email)
         chiave = (sid, numero)
-        if chiave not in self._crm:
-            self._crm[chiave] = CRM(self.cartella(sid) / f"e{numero:02d}.sqlite")
-        lab = Laboratorio(sid=sid, numero=numero, seme=seme_studente(self.cfg, sid), crm=self._crm[chiave],
-                          posta=self.posta, etichetta_posta=f"s-{sid}-e{numero:02d}", llm=self.modello,
-                          cartella=self.cartella(sid))
-        if lab.crm.vuoto():
-            es.prepara(lab)
+        with self._blocco_preparazione:
+            if chiave not in self._crm:
+                self._crm[chiave] = CRM(self.cartella(sid) / f"e{numero:02d}.sqlite")
+            lab = Laboratorio(sid=sid, numero=numero, seme=seme_studente(self.cfg, sid), crm=self._crm[chiave],
+                              posta=self.posta, etichetta_posta=f"s-{sid}-e{numero:02d}", llm=self.modello,
+                              cartella=self.cartella(sid))
+            if lab.crm.vuoto():
+                es.prepara(lab)
         return lab
 
     def ricomincia(self, email: str, numero: int) -> None:
         sid = pseudonimo(email)
         with self.blocco(sid, numero):
-            crm = self._crm.pop((sid, numero), None)
-            if crm:
-                crm.chiudi()
-            f = self.cartella(sid) / f"e{numero:02d}.sqlite"
-            if f.exists():
-                f.unlink()
+            # togliere, chiudere e cancellare il CRM sotto lo stesso blocco con cui laboratorio() lo apre e lo prepara:
+            # nessuna richiesta contemporanea puo' aprirlo o prepararlo mentre sparisce
+            with self._blocco_preparazione:
+                crm = self._crm.pop((sid, numero), None)
+                if crm:
+                    crm.chiudi()
+                f = self.cartella(sid) / f"e{numero:02d}.sqlite"
+                if f.exists():
+                    f.unlink()
             self.posta.svuota(f"s-{sid}-e{numero:02d}")
-            self.laboratorio(email, numero)
+            self.laboratorio(email, numero)  # dopo il rilascio: laboratorio() riprende _blocco_preparazione
 
     # ------------------------------------------------------------ viste per il portale
 
@@ -184,8 +204,8 @@ class MotoreEsercizi:
 
     def scheda(self, email: str, numero: int, lingua: str) -> dict:
         es = self.esercizio(numero)
-        lab = self.laboratorio(email, numero)
-        with self.blocco(lab.sid, numero):
+        with self.blocco(pseudonimo(email), numero):  # il laboratorio si prende DENTRO il blocco: vedi ricomincia()
+            lab = self.laboratorio(email, numero)
             area = es.area(lab, lingua)
         ultimo = self._ultimo_tentativo(lab.sid, numero)
         return {
@@ -199,8 +219,8 @@ class MotoreEsercizi:
 
     def azione(self, email: str, numero: int, nome: str, parametri: dict, lingua: str) -> dict:
         es = self.esercizio(numero)
-        lab = self.laboratorio(email, numero)
-        with self.blocco(lab.sid, numero):
+        with self.blocco(pseudonimo(email), numero):
+            lab = self.laboratorio(email, numero)
             esito = es.azione(lab, nome, parametri or {})
             lab.crm.audit(nome, parametri or {})
             return {"esito": esito, "area": es.area(lab, lingua)}
@@ -209,8 +229,8 @@ class MotoreEsercizi:
 
     def verifica(self, email: str, numero: int) -> dict:
         es = self.esercizio(numero)
-        lab = self.laboratorio(email, numero)
-        with self.blocco(lab.sid, numero):
+        with self.blocco(pseudonimo(email), numero):
+            lab = self.laboratorio(email, numero)
             foto = es.fotografa(lab)
             foto = json.loads(canonico(foto))  # come sara' riletta dal disco: niente tuple, chiavi ordinate
             nucleo = correggi(es, foto, es.chiave(lab.seme), self.cfg.parametri(numero), self.cfg.soglia(numero))

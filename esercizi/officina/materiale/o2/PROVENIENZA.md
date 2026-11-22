@@ -16,3 +16,8 @@ NOT_INTERESTED non si raggiunge mai. Il report del repo stesso (`reports/campaig
 «Interested: 5, Not Interested: 0» su 5 lead: non e' un risultato, e' il sintomo.
 
 Prova locale (modello finto, senza rete): `python -m pytest officina/o2/test_classificatore.py -q`
+
+## Materiale aggiunto dal corso (non fa parte del repo adottato)
+
+- `log_campagna_chiave_scaduta.txt`: RICOSTRUZIONE del log di una campagna con chiave Groq scaduta, composta con le
+  stringhe vere dei `print` del repo (commit sopra). Non e' un log originale: serve all'esercizio 8 (PO2.3, la prima causa).

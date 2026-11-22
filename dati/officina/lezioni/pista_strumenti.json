@@ -1,0 +1,737 @@
+{
+ "id": "L_pista_strumenti",
+ "pillola": "PO5.4",
+ "componente": "pista_strumenti",
+ "titolo": {
+  "it": "Il giro dello strumento",
+  "en": "The tool round"
+ },
+ "sottotitolo": {
+  "it": "Il modello chiede, il codice valida ed esegue, il risultato torna: con un tetto ai giri, la conferma per ciò che scrive e un bilancio delle chiamate sotto i limiti del piano gratuito.",
+  "en": "The model asks, the code validates and runs, the result comes back: with a cap on rounds, confirmation for what writes and a call budget under the free plan's limits."
+ },
+ "segmenti": [
+  {
+   "id": "il_giro",
+   "titolo": {
+    "it": "Il giro dello strumento",
+    "en": "The tool round"
+   },
+   "narrazione": [
+    {
+     "it": "Il giro degli strumenti ha tre mosse [GROQ-DOC]:",
+     "en": "The tool round has three moves [GROQ-DOC]:"
+    },
+    {
+     "it": "• il nostro codice passa al modello gli strumenti: tipo function, nome, descrizione e parametri in JSON Schema;",
+     "en": "• our code passes the tools to the model: type function, name, description and parameters in JSON Schema;"
+    },
+    {
+     "it": "• il modello risponde con tool_calls: strumento e argomenti;",
+     "en": "• the model answers with tool_calls: which tool, with which arguments;"
+    },
+    {
+     "it": "• il codice esegue e rimanda il risultato come messaggio con ruolo tool; il modello chiama ancora o risponde.",
+     "en": "• the code runs it and sends the result back as a message with role tool; the model calls again or answers."
+    },
+    {
+     "it": "Ogni giro è una chiamata al modello, che rimanda tutta la conversazione.",
+     "en": "Every round is a model call, resending the whole conversation."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «Avvia il giro» e segui la perla nella finestra 2: quante volte passa dal modello? Davanti a «approva?» premi «Approva».",
+    "en": "In window 3 press «Start the round» and follow the bead in window 2: how many times does it pass the model? At «approve?» press «Approve»."
+   },
+   "concetti": [
+    "CO35"
+   ],
+   "stato_animazione": {
+    "vista": "pista",
+    "backend": "groq",
+    "guasto": false,
+    "tetto": 4,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "avvia",
+     "approva"
+    ],
+    "avvio": "avvia"
+   }
+  },
+  {
+   "id": "argomenti",
+   "titolo": {
+    "it": "Argomenti: stringa o oggetto",
+    "en": "Arguments: string or object"
+   },
+   "narrazione": [
+    {
+     "it": "Con Groq gli argomenti arrivano come stringa JSON, da leggere con json.loads; con Ollama arrivano già come oggetto [OLLAMA-DOC].",
+     "en": "With Groq the arguments arrive as a JSON string, to be parsed with json.loads; with Ollama they already arrive as an object [OLLAMA-DOC]."
+    },
+    {
+     "it": "In entrambi i casi il codice li valida contro lo schema dello strumento prima di eseguire: un contatto inesistente torna al modello come errore, non diventa un'azione. openai/gpt-oss-20b, il modello di Groq scelto per ora, chiama uno strumento alla volta.",
+     "en": "Either way the code validates them against the tool's schema before running: a non-existent contact returns to the model as an error, not an action. openai/gpt-oss-20b, the Groq model chosen for now, calls one tool at a time."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 passa da groq a ollama e riavvia: che cosa fa la perla al cancello del codice, nella finestra 2? Confronta gli argomenti nella 4.",
+    "en": "In window 3 switch from groq to ollama and restart: what does the bead do at the code's gate in window 2? Compare the arguments in window 4."
+   },
+   "concetti": [
+    "CO35"
+   ],
+   "stato_animazione": {
+    "vista": "pista",
+    "backend": "groq",
+    "guasto": false,
+    "tetto": 4,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "backend",
+     "avvia",
+     "approva"
+    ],
+    "avvio": "avvia"
+   }
+  },
+  {
+   "id": "tetto_conferma",
+   "titolo": {
+    "it": "Il tetto di giri e la conferma",
+    "en": "The round cap and confirmation"
+   },
+   "narrazione": [
+    {
+     "it": "Il guasto più comune è il giro a vuoto: il modello richiede sempre la stessa lettura. Il tetto di giri lo ferma con un errore parlante, prima del limite del piano.",
+     "en": "The most common failure is the idle loop: the model keeps asking for the same read. The round cap stops it with a talking error, before the plan's limit."
+    },
+    {
+     "it": "Uno strumento che scrive, come invia_email, aspetta la conferma di una persona: senza conferma l'email parte, e non si richiama.",
+     "en": "A writing tool, such as invia_email, waits for a person's confirmation: without it the email leaves, beyond recall."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3, con il giro a vuoto acceso, avvia senza tetto; poi scegli un tetto e riavvia: dove si ferma la perla? Infine spegni la conferma.",
+    "en": "In window 3, with the idle loop on, start with no cap; then pick a cap and restart: where does the bead stop? Finally turn confirmation off."
+   },
+   "concetti": [
+    "CO35"
+   ],
+   "stato_animazione": {
+    "vista": "pista",
+    "backend": "groq",
+    "guasto": true,
+    "tetto": 0,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "guasto",
+     "tetto",
+     "conferma",
+     "avvia",
+     "approva"
+    ],
+    "avvio": "avvia"
+   }
+  },
+  {
+   "id": "bilancio",
+   "titolo": {
+    "it": "Il bilancio delle chiamate",
+    "en": "The call budget"
+   },
+   "narrazione": [
+    {
+     "it": "Per 10 lead il ciclo da 4 giri fa 40 chiamate al modello e i token crescono a ogni giro, perché la conversazione si allunga (token illustrativi). Con i limiti letti il 20/11/2026 per openai/gpt-oss-20b, 30 richieste e 8000 token al minuto (da riverificare [GROQ-DOC]), scatta prima il limite dei token:",
+     "en": "For 10 leads the 4-round loop makes 40 model calls, and tokens grow every round as the conversation lengthens (illustrative tokens). With the limits read on 20/11/2026 for openai/gpt-oss-20b, 30 requests and 8000 tokens per minute (to be checked again [GROQ-DOC]), the token limit hits first:"
+    },
+    {
+     "it": "• la cache tiene le letture ripetute, come il listino: meno chiamate al CRM, non al modello;",
+     "en": "• the cache keeps repeated reads, like the price list: fewer CRM calls, not model calls;"
+    },
+    {
+     "it": "• il ritmo regolato distribuisce le chiamate nei minuti; se arriva comunque un 429 si aspetta il retry-after invece di insistere.",
+     "en": "• a steady pace spreads calls over the minutes; if a 429 still arrives, you wait for retry-after instead of insisting."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 avvia i 10 lead senza ritmo, poi accendi ritmo e cache e riavvia: che cosa cambia nei minuti e nei contatori della finestra 2?",
+    "en": "In window 3 start the 10 leads with no pace, then switch on pace and cache and restart: what changes in window 2's minutes and counters?"
+   },
+   "concetti": [
+    "CO36"
+   ],
+   "stato_animazione": {
+    "vista": "dieci",
+    "backend": "groq",
+    "guasto": false,
+    "tetto": 4,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "cache",
+     "ritmo",
+     "avvia"
+    ],
+    "avvio": "avvia"
+   }
+  },
+  {
+   "id": "decidi_manopole",
+   "titolo": {
+    "it": "Decidi tu: quale manopola?",
+    "en": "You decide: which knob?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque situazioni dal CRM: per ognuna scegli la manopola da girare fra tetto di giri, conferma, cache e ritmo.",
+     "en": "Five CRM situations. For each choose the knob to turn: round cap, confirmation, cache or pace."
+    },
+    {
+     "it": "Nell'esercizio 11 «L'assistente libero», versione estesa, completi ciclo_strumenti in assistente.json: tetto, conferma, cache e ritmo, ognuno col suo perché.",
+     "en": "In exercise 11 «The free assistant», extended version, you complete ciclo_strumenti in assistente.json: cap, confirmation, cache and pace, each with its reason."
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 scegli per ogni situazione e premi «Controlla»: la finestra 2 gira la manopola giusta, la 4 dice perché.",
+    "en": "In window 3 choose for each situation and press «Check»: window 2 turns the right knob, window 4 says why."
+   },
+   "concetti": [
+    "CO35",
+    "CO36"
+   ],
+   "stato_animazione": {
+    "vista": "decidi",
+    "backend": "groq",
+    "guasto": false,
+    "tetto": 4,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "decidi"
+    ],
+    "avvio": ""
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "In tre frasi",
+    "en": "In three sentences"
+   },
+   "narrazione": [
+    {
+     "it": "Il modello chiede uno strumento con tool_calls; il codice valida gli argomenti, esegue e rimanda il risultato con ruolo tool.",
+     "en": "The model asks for a tool with tool_calls, our code validates the arguments, runs it and sends the result back with role tool."
+    },
+    {
+     "it": "Il tetto di giri ferma il giro a vuoto con un errore parlante e uno strumento che scrive aspetta la conferma di una persona.",
+     "en": "The round cap stops the idle loop with a talking error and a tool that writes waits for a person's confirmation."
+    },
+    {
+     "it": "Ogni giro è una chiamata al modello: cache e ritmo tengono il bilancio sotto i limiti del piano gratuito, e al 429 si aspetta il retry-after.",
+     "en": "Every round is a model call: cache and pace keep the budget under the free plan's limits, and on a 429 you wait for retry-after."
+    }
+   ],
+   "concetti": [
+    "CO35",
+    "CO36"
+   ],
+   "stato_animazione": {
+    "vista": "pista",
+    "backend": "groq",
+    "guasto": false,
+    "tetto": 4,
+    "conferma": true,
+    "cache": false,
+    "ritmo": false,
+    "scelte": {},
+    "verificato": false,
+    "comandi": [
+     "backend",
+     "tetto",
+     "conferma",
+     "cache",
+     "avvia",
+     "approva"
+    ],
+    "avvio": "avvia"
+   }
+  }
+ ],
+ "scenario": {
+  "groq": {
+   "modello": "openai/gpt-oss-20b",
+   "url": "https://api.groq.com/openai/v1/chat/completions",
+   "richieste_al_minuto": 30,
+   "token_al_minuto": 8000,
+   "richieste_al_giorno": 1000,
+   "token_al_giorno": 200000,
+   "verificato_il": "2026-11-20",
+   "fonte": "GROQ-DOC"
+  },
+  "compito": {
+   "it": "Prepara il follow-up per Elena Vitale",
+   "en": "Prepare the follow-up for Elena Vitale"
+  },
+  "giri": [
+   {
+    "strumento": "cerca_contatto",
+    "argomenti": {
+     "nome": "Elena Vitale"
+    },
+    "scrive": false,
+    "condivisa": false
+   },
+   {
+    "strumento": "leggi_listino",
+    "argomenti": {
+     "listino": "2026"
+    },
+    "scrive": false,
+    "condivisa": true
+   },
+   {
+    "strumento": "invia_email",
+    "argomenti": {
+     "a": "elena.v@bottega-online.local",
+     "oggetto": "Follow-up",
+     "testo": "…"
+    },
+    "scrive": true,
+    "condivisa": false
+   }
+  ],
+  "giro_guasto": {
+   "strumento": "cerca_contatto",
+   "argomenti": {
+    "nome": "Elena Vitale"
+   },
+   "scrive": false,
+   "condivisa": false
+  },
+  "token": {
+   "base": 700,
+   "crescita": 300
+  },
+  "lead_lotto": 10,
+  "secondi_giro": 3,
+  "modelli": {
+   "groq": "openai/gpt-oss-20b",
+   "ollama": "qwen2.5:3b"
+  },
+  "tetti": [
+   0,
+   4,
+   8
+  ],
+  "giri_massimi_simulati": 12,
+  "risposte_gioco": [
+   {
+    "id": "tetto",
+    "nome": {
+     "it": "Tetto di giri",
+     "en": "Round cap"
+    }
+   },
+   {
+    "id": "conferma",
+    "nome": {
+     "it": "Conferma",
+     "en": "Confirmation"
+    }
+   },
+   {
+    "id": "cache",
+    "nome": {
+     "it": "Cache",
+     "en": "Cache"
+    }
+   },
+   {
+    "id": "ritmo",
+    "nome": {
+     "it": "Ritmo",
+     "en": "Pace"
+    }
+   }
+  ],
+  "casi": [
+   {
+    "id": "s3",
+    "testo": {
+     "it": "L'agente ha mandato a un cliente un'email con il prezzo sbagliato, senza che nessuno la vedesse.",
+     "en": "The agent sent a customer an email with the wrong price, without anyone seeing it."
+    },
+    "giusta": "conferma",
+    "spiega": {
+     "it": "Uno strumento che scrive aspetta la conferma di una persona: l'email si legge prima di partire.",
+     "en": "A tool that writes waits for a person's confirmation: the email is read before it leaves."
+    }
+   },
+   {
+    "id": "s1",
+    "testo": {
+     "it": "Il modello richiede di continuo cerca_contatto per lo stesso lead e il ciclo non finisce.",
+     "en": "The model keeps asking cerca_contatto for the same lead and the loop never ends."
+    },
+    "giusta": "tetto",
+    "spiega": {
+     "it": "Il tetto ferma il giro a vuoto con un errore che lo dice: la cache non basta, ogni giro resta una chiamata al modello.",
+     "en": "The cap stops the idle loop with an error that says so: the cache is not enough, every round is still a call to the model."
+    }
+   },
+   {
+    "id": "s2",
+    "testo": {
+     "it": "Su 10 lead arriva un 429 già al secondo lead.",
+     "en": "Over 10 leads a 429 arrives already at the second lead."
+    },
+    "giusta": "ritmo",
+    "spiega": {
+     "it": "Il ritmo distribuisce le chiamate nei minuti sotto il limite dei token; al 429 si aspetta il retry-after.",
+     "en": "Pace spreads the calls over the minutes under the token limit; on a 429 you wait for the retry-after."
+    }
+   },
+   {
+    "id": "s5",
+    "testo": {
+     "it": "Un lead con 40 righe di storico fa girare il ciclo 15 volte prima di rispondere.",
+     "en": "A lead with 40 lines of history makes the loop run 15 times before answering."
+    },
+    "giusta": "tetto",
+    "spiega": {
+     "it": "Un ciclo che non converge va fermato a un numero di giri dichiarato, con un errore parlante.",
+     "en": "A loop that does not converge must be stopped at a declared number of rounds, with a talking error."
+    }
+   },
+   {
+    "id": "s4",
+    "testo": {
+     "it": "Ogni lead rilegge lo stesso listino dal CRM, che rallenta.",
+     "en": "Every lead reads the same price list from the CRM again, which slows it down."
+    },
+    "giusta": "cache",
+    "spiega": {
+     "it": "Il listino non cambia fra un lead e l'altro: la cache lo legge una volta sola.",
+     "en": "The price list does not change between leads: the cache reads it only once."
+    }
+   }
+  ],
+  "esercizio": {
+   "numero": 11,
+   "titolo": {
+    "it": "Officina O5 · L'assistente libero",
+    "en": "Workshop O5 · The free assistant"
+   },
+   "cosa": {
+    "it": "Versione estesa: completi ciclo_strumenti in assistente.json (max_giri, strumenti con conferma, secondi di cache delle letture, richieste al minuto entro il limite indicativo), ognuno con il suo _why.",
+    "en": "Extended version: you complete ciclo_strumenti in assistente.json (max_giri, tools with confirmation, read cache seconds, requests per minute within the indicative limit), each with its _why."
+   }
+  },
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi del passo",
+    "en": "Controls for this step"
+   },
+   "backend": {
+    "it": "Backend",
+    "en": "Backend"
+   },
+   "guasto": {
+    "it": "Guasto «giro a vuoto»",
+    "en": "«Idle loop» failure"
+   },
+   "tetto": {
+    "it": "Tetto di giri",
+    "en": "Round cap"
+   },
+   "nessun_tetto": {
+    "it": "nessun tetto",
+    "en": "no cap"
+   },
+   "conferma": {
+    "it": "Conferma per chi scrive",
+    "en": "Confirmation for writing tools"
+   },
+   "cache": {
+    "it": "Cache delle letture",
+    "en": "Read cache"
+   },
+   "ritmo": {
+    "it": "Ritmo regolato",
+    "en": "Steady pace"
+   },
+   "avvia": {
+    "it": "Avvia il giro",
+    "en": "Start the round"
+   },
+   "avvia_dieci": {
+    "it": "Avvia i 10 lead",
+    "en": "Start the 10 leads"
+   },
+   "approva": {
+    "it": "Approva",
+    "en": "Approve"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "descrizione_scena": {
+    "it": "La pista del giro: il modello chiede uno strumento, il codice valida, il CRM esegue, il risultato torna al modello; contatori dei giri e dei limiti del minuto",
+    "en": "The round track: the model asks for a tool, the code validates, the CRM runs it, the result returns to the model; counters of rounds and per-minute limits"
+   },
+   "titolo_pista": {
+    "it": "IL GIRO DELLO STRUMENTO",
+    "en": "THE TOOL ROUND"
+   },
+   "titolo_dieci": {
+    "it": "10 LEAD: IL BILANCIO DEL MINUTO",
+    "en": "10 LEADS: THE PER-MINUTE BUDGET"
+   },
+   "titolo_decidi": {
+    "it": "DECIDI TU: QUALE MANOPOLA?",
+    "en": "YOU DECIDE: WHICH KNOB?"
+   },
+   "modello": {
+    "it": "modello",
+    "en": "model"
+   },
+   "codice": {
+    "it": "nostro codice",
+    "en": "our code"
+   },
+   "codice_sotto": {
+    "it": "valida argomenti",
+    "en": "validates args"
+   },
+   "arg_titolo": {
+    "it": "argomenti:",
+    "en": "arguments:"
+   },
+   "arg_groq": {
+    "it": "stringa JSON",
+    "en": "JSON string"
+   },
+   "arg_ollama": {
+    "it": "oggetto",
+    "en": "object"
+   },
+   "barriera": {
+    "it": "tetto",
+    "en": "cap"
+   },
+   "crm": "CRM",
+   "cache_nome": {
+    "it": "cache",
+    "en": "cache"
+   },
+   "messaggio_tool": {
+    "it": "messaggio tool",
+    "en": "tool message"
+   },
+   "giri": {
+    "it": "giri",
+    "en": "rounds"
+   },
+   "token_minuto": {
+    "it": "token nel minuto",
+    "en": "tokens this minute"
+   },
+   "richieste": {
+    "it": "richieste: {n} / {max}",
+    "en": "requests: {n} / {max}"
+   },
+   "conta_token": {
+    "it": "{n} / {max}",
+    "en": "{n} / {max}"
+   },
+   "di_tetto": {
+    "it": "di {n}",
+    "en": "of {n}"
+   },
+   "letture_cache": {
+    "it": "dalla cache: {n}",
+    "en": "from cache: {n}"
+   },
+   "approva_scena": {
+    "it": "approva?",
+    "en": "approve?"
+   },
+   "perla_stringa": "\"{…}\"",
+   "perla_oggetto": "{…}",
+   "chiamate_modello": {
+    "it": "chiamate al modello",
+    "en": "calls to the model"
+   },
+   "token_totali": {
+    "it": "token in tutto",
+    "en": "tokens in total"
+   },
+   "letture_crm": {
+    "it": "letture al CRM",
+    "en": "reads to the CRM"
+   },
+   "minuti": {
+    "it": "minuti",
+    "en": "minutes"
+   },
+   "minuto": {
+    "it": "min {n}",
+    "en": "min {n}"
+   },
+   "limite": {
+    "it": "limite {n}",
+    "en": "limit {n}"
+   },
+   "lead_breve": "L{n}",
+   "manopola_sotto": {
+    "it": "situazione {n}",
+    "en": "situation {n}"
+   },
+   "titolo_esiti": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "titolo_chiamata": {
+    "it": "L'ultima chiamata allo strumento",
+    "en": "The last tool call"
+   },
+   "titolo_limiti": {
+    "it": "Piano gratuito di Groq",
+    "en": "Groq free plan"
+   },
+   "titolo_esercizio": {
+    "it": "Ora tocca a te",
+    "en": "Now it is your turn"
+   },
+   "consegna_decidi": {
+    "it": "Scegli per ogni situazione nella finestra 3, poi premi «Controlla».",
+    "en": "Choose for each situation in window 3, then press «Check»."
+   },
+   "regola": {
+    "it": "Ogni giro costa una chiamata: il tetto ferma il giro a vuoto, la conferma protegge ciò che scrive.",
+    "en": "Every round costs a call: the cap stops the idle loop, confirmation protects what writes."
+   },
+   "caso": {
+    "it": "Situazione {n}",
+    "en": "Situation {n}"
+   }
+  },
+  "testi": {
+   "esercizio": {
+    "it": "Esercizio {n} · {titolo}",
+    "en": "Exercise {n} · {titolo}"
+   },
+   "limiti": {
+    "it": "{modello}: {rpm} richieste e {tpm} token al minuto, {rpd} richieste al giorno (letti il {data}, da riverificare).",
+    "en": "{modello}: {rpm} requests and {tpm} tokens per minute, {rpd} requests per day (read on {data}, to be checked again)."
+   },
+   "esito_fine": {
+    "it": "Risposta finale dopo {n} giri: {n} chiamate al modello, {token} token.",
+    "en": "Final answer after {n} rounds: {n} calls to the model, {token} tokens."
+   },
+   "esito_tetto": {
+    "it": "Tetto di {n} giri raggiunto: il modello ripeteva {strumento}. Errore parlante, nessuna chiamata in più.",
+    "en": "Cap of {n} rounds reached: the model kept repeating {strumento}. Talking error, no further call."
+   },
+   "esito_429": {
+    "it": "HTTP 429 alla chiamata {n}: {token} token nel minuto, oltre {max}. Riprova fra {attesa} secondi.",
+    "en": "HTTP 429 at call {n}: {token} tokens this minute, over {max}. Retry in {attesa} seconds."
+   },
+   "esito_senza_conferma": {
+    "it": "invia_email eseguito senza conferma: l'email è partita e nessuno l'ha letta.",
+    "en": "invia_email ran without confirmation: the email left and nobody read it."
+   },
+   "breve_fine": {
+    "it": "risposta finale",
+    "en": "final answer"
+   },
+   "breve_tetto": {
+    "it": "tetto raggiunto: stop",
+    "en": "cap reached: stop"
+   },
+   "breve_429": {
+    "it": "429: riprova fra {attesa} s",
+    "en": "429: retry in {attesa} s"
+   },
+   "breve_attesa": {
+    "it": "in attesa di conferma",
+    "en": "waiting for confirmation"
+   },
+   "breve_inviata": {
+    "it": "inviata senza conferma",
+    "en": "sent without confirmation"
+   },
+   "breve_cache": {
+    "it": "dalla cache",
+    "en": "from the cache"
+   },
+   "esito_dieci": {
+    "it": "Senza ritmo: primo 429 alla chiamata {n} di {totali}. Letture al CRM: {letture}.",
+    "en": "No pace: first 429 at call {n} of {totali}. Reads to the CRM: {letture}."
+   },
+   "esito_dieci_ritmo": {
+    "it": "Con il ritmo: {totali} chiamate in {minuti} minuti, mai oltre {max} token al minuto. Letture al CRM: {letture}.",
+    "en": "With pace: {totali} calls in {minuti} minutes, never over {max} tokens per minute. Reads to the CRM: {letture}."
+   },
+   "nota_429": {
+    "it": "429 alla chiamata {n}",
+    "en": "429 at call {n}"
+   },
+   "caso_corrente": {
+    "it": "Situazione {n} di {totale}",
+    "en": "Situation {n} of {totale}"
+   },
+   "ver_giusto": {
+    "it": "✓ Situazione {n}: giusto. {spiega}",
+    "en": "✓ Situation {n}: right. {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "✗ Situazione {n}: era «{giusta}». {spiega}",
+    "en": "✗ Situation {n}: it was «{giusta}». {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "○ Situazione {n}: nessuna scelta. Era «{giusta}». {spiega}",
+    "en": "○ Situation {n}: no choice. It was «{giusta}». {spiega}"
+   },
+   "ver_punteggio": {
+    "it": "{giuste} risposte giuste su {totali}.",
+    "en": "{giuste} right answers out of {totali}."
+   },
+   "ver_punteggio_1": {
+    "it": "1 risposta giusta su {totali}.",
+    "en": "1 right answer out of {totali}."
+   },
+   "ver_tutto": {
+    "it": "Tutte giuste: sai quale manopola girare.",
+    "en": "All right: you know which knob to turn."
+   }
+  }
+ },
+ "domande": []
+}

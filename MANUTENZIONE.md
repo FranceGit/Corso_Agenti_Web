@@ -61,7 +61,7 @@ Le 120 domande benchmark vivono in `dati/corso_v1.json` (eccezione dichiarata in
    ```
 4. **Verifica**: `git diff dati/` deve mostrare solo le voci toccate; l'estrattore deve dichiarare le domande conservate; poi il collaudo con `CORSO_BENCHMARK_MD` impostata (test di riproducibilità attivo, 0 saltati).
 
-Per il **livello 2** non c'è estrattore: unità, pillole e scalette si correggono direttamente in `dati/officina/corso_officina.json` (IT ed EN).
+Per il **livello 2** non c'è estrattore: le 10 unità (O1-O10, 4 pillole ciascuna), le pillole e le scalette si correggono direttamente in `dati/officina/corso_officina.json` (IT ed EN). Gli indirizzi delle fonti stanno in `docs/FONTI_OFFICINA_V2.md` (con la data di verifica); in bibliografia vanno solo le sigle, mai gli URL.
 
 Per il **testo di una lezione**: direttamente in `dati/lezioni/<componente>.json` o `dati/officina/lezioni/<componente>.json` (sono file di origine), poi le prove Node della lezione e `misura_testi`.
 
@@ -80,7 +80,8 @@ Una lezione = tre file con lo stesso nome di componente (`^[a-z_]+$`: solo minus
    - nessun `import`, nessuna risorsa esterna, nessun `Math.random` né `Date`;
    - nessuna stringa visibile nel JS: i testi vengono dallo `scenario`;
    - CSS solo sotto `.lz-<componente>`, nessuna classe «nuda» che possa coincidere con quelle della shell, mai `position: fixed`;
-   - esiti dentro la scena, così il canone ①②③④ della shell e «Rivedi l'animazione» funzionano senza codice in più.
+   - esiti dentro la scena, così il canone a quattro finestre della shell e «Rivedi l'animazione» funzionano senza codice in più;
+   - colori, tipografia, durate e curve dal kit `webapp/kit_animazioni.js`, che la shell passa in `contesto.kit` (carta di stile: `docs/CARTA_STILE_ANIMAZIONI.md`; se cambia un numero, cambia nel kit e nella carta).
 3. **Prove Node** — `tests_js/lezioni/<componente>.mjs` con `export default function ({ prova, risolvi, leggi, lingua, assert })` (modello: `tests_js/lezioni/pila_strati.mjs`): segmenti validi in entrambe le lingue, nessun segnaposto senza valore, esiti diversi quando cambiano i comandi, concetti della pillola, riassunto in 3 frasi.
 4. **Prova**:
    ```powershell
@@ -88,6 +89,7 @@ Una lezione = tre file con lo stesso nome di componente (`^[a-z_]+$`: solo minus
    $env:JSDOM_DIR = "C:\percorso\locale\con\node_modules"   # cartella con node_modules/jsdom, su disco locale
    node tests_js/misura_testi.mjs
    ```
+   La disposizione a colonne (1 Leggi a sinistra, 2 Guarda al centro, 3 Prova in alto a destra, 4 Risultati in basso a destra) si prova su Chrome vero con `tests_js/layout_chrome.mjs` (§7, punto 6). Per tornare alla vecchia disposizione basta `data-disposizione-lezione="classica"` in `webapp/index.html` (valore attuale: `colonne`).
 5. **Test Python**: le suite delle lezioni (`tests/test_lezioni*.py`) controllano «una lezione per pillola» con elenchi dichiarati per modulo: se la pillola era dichiarata senza lezione (es. `PILLOLE_M3_SENZA_LEZIONE = {"P3.3"}` in `tests/test_lezioni.py`) togli la dichiarazione, e scrivilo fra i «Test aggiornati (dichiarati)» in `PROGRESSI.md`.
 6. **Domande**: sposta il `segmento_aiuto` delle domande della pillola dal passo di scaletta al segmento giusto della lezione (§1).
 7. Collaudo completo (§7), compreso il browser simulato.
@@ -96,20 +98,21 @@ Lavora con JSON e JS **insieme**: una lezione JSON senza il suo modulo JS nella 
 
 ## 5. Aggiungere un esercizio
 
-1. **Modulo** — `esercizi/catalogo/eNN_<tema>.py` che espone `ESERCIZIO`, istanza di una sottoclasse di `Esercizio` (`esercizi/motore/contratto.py`): `numero`, `id`, `versione`, `titolo`, `sottotitolo`, `consegna` (passi IT/EN), `tipo_area`, e i metodi `prepara`, `area`, `azione`, `fotografa`, `chiave`, più i controlli (nome, peso, aiuto, eventuale bloccante). Per il livello 2 parti da `esercizi/officina/base.py` (tipo di area `officina`).
+1. **Modulo** — `esercizi/catalogo/eNN_<tema>.py` che espone `ESERCIZIO`, istanza di una sottoclasse di `Esercizio` (`esercizi/motore/contratto.py`): `numero`, `id`, `versione`, `titolo`, `sottotitolo`, `consegna` (passi IT/EN), `tipo_area`, e i metodi `prepara`, `area`, `azione`, `fotografa`, `chiave`, più i controlli (nome, peso, aiuto, eventuale bloccante). Per il livello 2 parti da `esercizi/officina/base.py` (tipo di area `officina`); per un progetto a tappe come l'esercizio 16 da `esercizi/officina/tappe.py` (`TAPPE`, `controlli_tappe`, soglia `parametri_esercizi.<n>.soglia_tappa`: il verbale ha `gruppi` e i controlli delle tappe non aperte sono «chiusi»). Le librerie comuni sono `analisi.py`, `lettura.py`, `agentops.py`, `simulatore_recinto.py`.
 2. **Registrazione**:
    - livello 1: `esercizi/config/laboratorio.json` → `esercizi.attivi` (`numero`, `modulo`, `piano`);
-   - Officina: `esercizi/config/officina.json` → `esercizi.attivi`, e `config/piattaforma.json` → `officina.esercizi_per_unita`.
+   - Officina: `esercizi/config/officina.json` → `esercizi.attivi` (oggi 7-16, una per unità) e `soglie`, e `config/piattaforma.json` → `officina.esercizi_per_unita` (O1→7 … O10→16).
    Soglie e parametri in config con `_why`, non nel modulo.
 3. **Materiale** (Officina): `esercizi/officina/materiale/o<u>/`. Materiale di terzi solo con licenza compatibile, attribuzione e file di provenienza; si legge, non si esegue.
 4. **Correttore**: deterministico, puro sulla fotografia. Niente esecuzione di codice dello studente (unica eccezione: il banco isolato di e08). Le scelte sono chiuse, mai testo libero.
 5. **Testi** IT/EN dell'interfaccia in `esercizi/config/interfaccia_esercizi.json`.
-6. **Test** in `esercizi/tests/`: la partenza non supera, la soluzione di riferimento (in `soluzioni.py` / `soluzioni_officina.py`, applicata con le stesse azioni del browser) fa 100 e la ricorrezione è identica, ogni bloccante blocca.
+6. **Test** in `esercizi/tests/`: la partenza non supera, la soluzione di riferimento (in `soluzioni.py` / `soluzioni_officina.py` / `soluzioni_officina_v2.py`, applicata con le stesse azioni del browser) fa 100 e la ricorrezione è identica, ogni bloccante blocca.
 7. Se l'esercizio entra nel repo studente: §6. Collaudo (§7), incluso il browser simulato degli esercizi.
 
 ## 6. Aggiornare il repo dello studente (FranceGit/corso-officina)
 
-1. Modifica **le fonti**, mai `codespaces_modello/`: `strumenti/codespaces/` (devcontainer, README, requirements, `.gitignore`, pytest, `pacchetto.py`), `esercizi/assistente/`, `esercizi/officina/materiale/`.
+1. Modifica **le fonti**, mai `codespaces_modello/`: `strumenti/codespaces/` (devcontainer, README, requirements, `.gitignore`, pytest, `pacchetto.py`), `esercizi/assistente/`, `esercizi/officina/materiale/` (O1-O10) e le librerie condivise `esercizi/officina/banco_classificatore.py`, `agentops.py`, `simulatore_recinto.py`.
+   Modello Groq e limiti del piano gratuito si cambiano **solo** in `esercizi/assistente/assistente.json` (`groq.modello`, `groq.modelli_free`, `groq.limiti_free_indicativi`, `verifica_documentazione`): il codice e il correttore dell'esercizio 11 li leggono da lì; poi si riverificano le lezioni (una prova fallisce se citano limiti diversi) e `parametri_esercizi.13.modelli_ammessi` in `esercizi/config/officina.json`.
 2. Rigenera e verifica:
    ```powershell
    python strumenti/prepara_codespaces.py
@@ -126,7 +129,7 @@ Lavora con JSON e JS **insieme**: una lezione JSON senza il suo modulo JS nella 
 
 ## 7. Collaudo completo
 
-Su Windows, il collaudo rapido è `collaudo.ps1` (pytest completo con copertura, rapporto di erogabilità, `prova_animazioni`). Prima di un commit che tocca contenuti o codice serve la sequenza completa qui sotto. Nella sandbox dei comandi (limite di tempo per comando, disco di rete lento) pytest si esegue **a lotti**; i numeri sono quelli di HEAD al 16/11/2026.
+Su Windows, il collaudo rapido è `collaudo.ps1` (pytest completo con copertura, rapporto di erogabilità, `prova_animazioni`). Prima di un commit che tocca contenuti o codice serve la sequenza completa qui sotto. Nella sandbox dei comandi (limite di tempo per comando, disco di rete lento) pytest si esegue **a lotti**; i numeri qui sotto sono misurati il 20/11/2026 alla chiusura di OFFICINA-V2 (pytest completo: 658 superati, 1 saltato).
 
 **1) pytest `tests` a lotti** — totale atteso **230 superati, 1 saltato** (il saltato è la riproducibilità dell'estrazione; con `CORSO_BENCHMARK_MD=<DOCUMENTO>` passa anche quello):
 
@@ -136,14 +139,14 @@ Su Windows, il collaudo rapido è `collaudo.ps1` (pytest completo con copertura,
 | 2 contenuti | `tests/test_catalogo.py tests/test_estrazione.py tests/test_upgrade_domande.py tests/test_domande_autori.py` | 71 + 1 saltato | 30 s |
 | 3 server | `tests/test_motore.py tests/test_app.py tests/test_alpha_fix.py` | 53 | 65 s |
 | 4 lezioni L1 | `tests/test_lezioni.py tests/test_lezioni_m4_m5.py tests/test_lezioni_m6_m8.py tests/test_laboratorio.py` | 33 | 20 s |
-| 5 Officina | `tests/test_officina.py tests/test_lezioni_officina.py` | 31 | 30 s |
+| 5 Officina (10 unità, 40 lezioni) | `tests/test_officina.py tests/test_lezioni_officina.py` | 31 | 6 s |
 
 ```powershell
 python -m pytest -p no:cacheprovider tests/test_modello.py tests/test_salute_regole.py tests/test_percorsi.py
 ```
 (e così per gli altri lotti).
 
-**2) pytest `esercizi/tests`** — atteso **214 superati**; nella sandbox a lotti per file (es. `test_officina.py test_officina_kit.py test_assistente.py`, poi gli altri).
+**2) pytest `esercizi/tests`** — atteso **428 superati** (con `test_officina_v2.py` e `test_assistente_estesi.py`; ~40 s); nella sandbox a lotti per file (es. `test_officina.py test_officina_kit.py test_assistente.py`, poi gli altri).
 
 **3) Strumenti in sola verifica**:
 ```powershell
@@ -154,21 +157,27 @@ python strumenti/inserisci_domande.py --verifica strumenti/domande_autori/lotto_
 
 **4) Node**:
 ```powershell
-node tests_js/prova_animazioni.mjs        # atteso: 750 prove
+node tests_js/prova_animazioni.mjs        # atteso: 1430 prove superate
 $env:JSDOM_DIR = "<cartella locale con node_modules/jsdom>"
-node tests_js/misura_testi.mjs            # atteso: 118 prove
+node tests_js/misura_testi.mjs            # atteso: 358 prove superate
 ```
 jsdom si installa con `npm install --no-save jsdom` in una cartella su disco locale (dal disco di rete il solo caricamento supera i 100 secondi).
 
 **5) Browser simulato contro il server vero** (server e client nello stesso comando o in due finestre):
 ```powershell
 python esercizi/collaudo/server_collaudo.py 8799 C:\temp\collaudo_corso
-node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799   # atteso: 34 passi, 0 errori
-node esercizi/collaudo/flusso_browser.mjs  http://127.0.0.1:8799   # livello 1, esercizi: 0 errori
+node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799   # atteso: 66 passi, 0 errori (unità e pillole le ricava dal corso)
+node esercizi/collaudo/flusso_browser.mjs  http://127.0.0.1:8799   # livello 1, esercizi: 182 passi, 0 errori
 ```
 Il server usa uno stato temporaneo nella cartella indicata: cancellala alla fine. Gli script che percorrono tutte le lezioni passo per passo in IT e EN sono rimasti fuori dal repo, nelle cartelle `outputs\…\collaudo\` dei singoli cantieri (vedi `PROGRESSI.md`).
 
-**6) Verifica a occhio** su un browser vero (non disponibile nella sandbox): almeno le lezioni toccate, in IT e EN, a 1280 px e più.
+**6) Disposizione delle lezioni su Chrome vero** (`tests_js/layout_chrome.mjs`; serve `puppeteer-core` in una cartella locale indicata da `JSDOM_DIR`; non gira nella sandbox senza Chrome). Opzioni: `--porta`, `--python`, `--chrome`, `--uscita`, `--livelli 1,2`, `--solo P1.3,PO4.1`, `--senza-foto`. Avvia da solo `server_collaudo.py`, prova ogni lezione interattiva di entrambi i livelli a quattro risoluzioni, scrive `esito_layout.txt` in `--uscita`; codice d'uscita 0 (verde), 1 (difetti), 2 (errore di avvio):
+```powershell
+$env:JSDOM_DIR = "<cartella locale con node_modules/puppeteer-core>"
+node tests_js/layout_chrome.mjs --porta 8811 --python <python del venv> --chrome <eseguibile di Chrome> --uscita C:\temp\layout_corso
+```
+
+**7) Verifica a occhio** su un browser vero (non disponibile nella sandbox): almeno le lezioni toccate, in IT e EN, a 1280 px e più.
 
 ## 8. Cosa NON fare
 

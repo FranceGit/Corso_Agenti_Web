@@ -1,0 +1,38 @@
+{
+  "_why": "Configurazione dell'assistente (versione di partenza: da sistemare).",
+  "versione_config": 1,
+  "backend": "groq",
+  "_why_backend": "Groq e' veloce.",
+  "backend_ammessi": ["finto", "ollama", "groq"],
+  "variabile_backend": "ASSISTENTE_BACKEND",
+  "_why_variabile_backend": "Per cambiare backend senza toccare il file.",
+  "istruzioni_sistema": "Sei l'assistente dell'Officina. Rispondi in italiano.",
+  "temperatura": 0.9,
+  "max_token": 512,
+  "_why_max_token": "Risposte brevi.",
+  "timeout_secondi": 60,
+  "finto": {
+    "_why": "Backend deterministico per i test.",
+    "risposte": {"ciao": "Ciao, sono l'assistente finto."},
+    "risposta_predefinita": "[assistente finto] Ho ricevuto: «{domanda}» (impronta {impronta})."
+  },
+  "ollama": {
+    "_why": "Modello locale gratuito.",
+    "url": "http://127.0.0.1:11434",
+    "modello": "qwen2.5:3b"
+  },
+  "groq": {
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "modello": "llama-3.3-70b-versatile",
+    "api_key": "incolla-qui-la-tua-chiave",
+    "variabile_chiave": "GROQ_API_KEY",
+    "modelli_free": ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+    "limiti_free_indicativi": {"richieste_al_minuto": 30, "token_al_minuto": 8000}
+  },
+  "ciclo_strumenti": {
+    "_why": "Ciclo degli strumenti dell'assistente (da completare).",
+    "max_giri": null,
+    "strumenti_con_conferma": [],
+    "file_strumenti": "../../assistente/strumenti_demo.json"
+  }
+}

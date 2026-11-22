@@ -302,3 +302,121 @@ def test_ogni_azione_finisce_nel_registro_audit(motore):
 
 def test_e1_valida_il_contratto_anche_da_solo():
     E1.valida()
+
+
+def test_laboratorio_preparato_una_volta_con_richieste_contemporanee(motore):
+    """Due richieste insieme sulla stessa pagina (es. etichette dell'esercizio 3 salvate di fila) aprono il laboratorio
+    in parallelo: il CRM si prepara una volta sola, senza UNIQUE constraint failed (difetto visto da flusso_browser)."""
+    import threading
+    import time
+
+    n_thread = 8
+    barriera = threading.Barrier(n_thread)
+    errori: list[BaseException] = []
+    chiamate = []
+    es = motore.esercizio(3)
+    originale = es.prepara
+
+    def prepara_contata(lab):
+        chiamate.append(lab.sid)
+        time.sleep(0.05)  # allarga la finestra: senza lock gli altri fili vedono il CRM ancora vuoto
+        originale(lab)
+
+    es.prepara = prepara_contata
+    try:
+        def apri():
+            try:
+                barriera.wait()
+                motore.laboratorio(EMAIL, 3)
+            except BaseException as e:  # pragma: no cover - raccolto e verificato sotto
+                errori.append(e)
+
+        fili = [threading.Thread(target=apri) for _ in range(n_thread)]
+        for f in fili:
+            f.start()
+        for f in fili:
+            f.join()
+    finally:
+        es.prepara = originale
+    assert errori == [] and len(chiamate) == 1
+
+
+def test_ricomincia_chiude_il_crm_sotto_il_blocco_di_preparazione(motore):
+    """pop + chiudi + unlink del CRM avvengono tenendo _blocco_preparazione (nessuno puo' aprire o preparare quel CRM
+    nel frattempo) e il blocco viene rilasciato PRIMA di laboratorio(), che lo riprende (non e' rientrante)."""
+    import threading
+
+    motore.scheda(EMAIL, 3, "it")
+    crm = motore.laboratorio(EMAIL, 3).crm
+    file_crm = motore.cartella(pseudonimo(EMAIL)) / "e03.sqlite"
+    visto = {}
+    chiudi_vero = crm.chiudi
+
+    def chiudi_osservato():
+        visto["blocco_alla_chiusura"] = motore._blocco_preparazione.locked()
+        visto["gia_tolto_dal_registro"] = (pseudonimo(EMAIL), 3) not in motore._crm
+        chiudi_vero()
+
+    crm.chiudi = chiudi_osservato
+    es = motore.esercizio(3)
+    prepara_vera = es.prepara
+
+    def prepara_osservata(lab):
+        visto["file_ricreato"] = file_crm.exists() and lab.crm is not crm
+        prepara_vera(lab)
+
+    es.prepara = prepara_osservata
+    try:
+        filo = threading.Thread(target=motore.ricomincia, args=(EMAIL, 3), daemon=True)
+        filo.start()
+        filo.join(timeout=20)
+        assert not filo.is_alive(), "ricomincia non finisce: stallo tra i blocchi"
+    finally:
+        es.prepara = prepara_vera
+    assert visto == {"blocco_alla_chiusura": True, "gia_tolto_dal_registro": True, "file_ricreato": True}
+    assert not motore._blocco_preparazione.locked() and motore.laboratorio(EMAIL, 3).crm is not crm
+
+    # finche' qualcuno tiene il blocco di preparazione (un laboratorio() a meta'), ricomincia aspetta e non chiude niente
+    attuale = motore.laboratorio(EMAIL, 3).crm
+    motore._blocco_preparazione.acquire()
+    try:
+        filo = threading.Thread(target=motore.ricomincia, args=(EMAIL, 3), daemon=True)
+        filo.start()
+        filo.join(timeout=0.3)
+        assert filo.is_alive() and attuale.valore("SELECT COUNT(*) FROM contatti") > 0
+    finally:
+        motore._blocco_preparazione.release()
+    filo.join(timeout=20)
+    assert not filo.is_alive() and motore.laboratorio(EMAIL, 3).crm is not attuale
+
+
+def test_ricomincia_insieme_ad_altre_richieste_non_lascia_un_crm_chiuso(motore):
+    """Scheda, azione e verifica in parallelo a ricomincia sullo stesso studente: nessuna lavora su un CRM chiuso
+    (il laboratorio si prende DENTRO il blocco dell'esercizio, non prima)."""
+    import threading
+
+    giri = 25
+    errori: list[BaseException] = []
+    partenza = threading.Barrier(4)
+
+    def ripeti(azione):
+        def corpo():
+            try:
+                partenza.wait()
+                for _ in range(giri):
+                    azione()
+            except BaseException as e:  # pragma: no cover - raccolto e verificato sotto
+                errori.append(e)
+        return corpo
+
+    fili = [threading.Thread(target=ripeti(a), daemon=True) for a in (
+        lambda: motore.ricomincia(EMAIL, 1),
+        lambda: motore.scheda(EMAIL, 1, "it"),
+        lambda: motore.azione(EMAIL, 1, "escludi", {"contatto": 1}, "it"),
+        lambda: motore.verifica(EMAIL, 1))]
+    for f in fili:
+        f.start()
+    for f in fili:
+        f.join(timeout=120)
+    assert not any(f.is_alive() for f in fili), "stallo tra i blocchi"
+    assert errori == []

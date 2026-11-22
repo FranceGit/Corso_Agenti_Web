@@ -1,0 +1,799 @@
+{
+ "id": "L_ricettario_firmato",
+ "pillola": "PO7.1",
+ "componente": "ricettario_firmato",
+ "titolo": {
+  "it": "Il ricettario che si firma da solo",
+  "en": "The self-signing recipe book"
+ },
+ "sottotitolo": {
+  "it": "L'agente che risponde ai lead diventa una ricetta: cinque barattoli, un'impronta che cambia a ogni modifica e un numero di versione che dice che cosa è cambiato.",
+  "en": "The agent that replies to leads becomes a recipe: five jars, a fingerprint that changes at every edit and a version number that says what changed."
+ },
+ "segmenti": [
+  {
+   "id": "ricetta",
+   "titolo": {
+    "it": "Che cosa entra nella ricetta",
+    "en": "What goes into the recipe"
+   },
+   "narrazione": [
+    {
+     "it": "L'agente che risponde ai lead dipende da cinque ingredienti. Raccolti in ricetta.json diventano la ricetta: l'unità che si versiona e si rilascia [AGENTOPS-SURVEY].",
+     "en": "The agent that replies to leads depends on five ingredients. Gathered in ricetta.json they become the recipe: the unit you version and release [AGENTOPS-SURVEY]."
+    },
+    {
+     "it": "• istruzioni: il testo di sistema, intero;",
+     "en": "• instructions: the full system text;"
+    },
+    {
+     "it": "• modello: backend e nome esatto;",
+     "en": "• model: backend and exact name;"
+    },
+    {
+     "it": "• parametri: temperatura e max_token;",
+     "en": "• parameters: temperature and max_token;"
+    },
+    {
+     "it": "• strumenti: ognuno con la sua versione;",
+     "en": "• tools: each with its version;"
+    },
+    {
+     "it": "• set di valutazione: i casi che fanno da arbitro.",
+     "en": "• evaluation set: the cases that act as referee."
+    },
+    {
+     "it": "Restano fuori le chiavi (arrivano da una variabile d'ambiente) e i dati dei clienti (stanno nel CRM).",
+     "en": "Keys stay out (they come from an environment variable), and so does customer data (it lives in the CRM)."
+    }
+   ],
+   "prova": {
+    "it": "In 3 metti nella ricetta la chiave Groq, poi i dati dei clienti: in 2 guarda dove finiscono. Poi clicca un barattolo.",
+    "en": "In 3 put the Groq key into the recipe, then the customer data: in 2 watch where they end up. Then click a jar."
+   },
+   "concetti": [
+    "CO42"
+   ],
+   "stato_animazione": {
+    "passo": "ricetta",
+    "modello": "esatto",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "alias",
+   "titolo": {
+    "it": "Nome esatto, mai un alias mobile",
+    "en": "Exact name, never a moving alias"
+   },
+   "narrazione": [
+    {
+     "it": "Nel barattolo del modello va il nome esatto: «qwen2.5:3b» sì, «qwen2.5:latest» no.",
+     "en": "The model jar holds the exact name: «qwen2.5:3b» yes, «qwen2.5:latest» no."
+    },
+    {
+     "it": "Un alias come «latest» è un'etichetta che il fornitore sposta su un modello nuovo quando vuole: file e impronta restano identici, ma l'agente cambia. Nessun controllo lo vede.",
+     "en": "An alias such as «latest» is a label the provider moves onto a new model whenever it wants: file and fingerprint stay identical, but the agent changes. No check sees it."
+    },
+    {
+     "it": "Con il nome esatto un modello nuovo entra solo cambiando la ricetta: impronta e versione cambiano e la valutazione lo misura.",
+     "en": "With the exact name a new model gets in only by changing the recipe: fingerprint and version change and the evaluation measures it."
+    }
+   ],
+   "prova": {
+    "it": "In 3 scegli «qwen2.5:latest» e premi «Passa una notte», poi rifallo con «qwen2.5:3b»: in 2 confronta sigillo e risposta.",
+    "en": "In 3 pick «qwen2.5:latest» and press «Let a night pass», then again with «qwen2.5:3b»: in 2 compare seal and reply."
+   },
+   "concetti": [
+    "CO42"
+   ],
+   "stato_animazione": {
+    "passo": "alias",
+    "modello": "alias",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "impronta",
+   "titolo": {
+    "it": "L'impronta: nessuna modifica passa inosservata",
+    "en": "The fingerprint: no edit goes unnoticed"
+   },
+   "narrazione": [
+    {
+     "it": "L'impronta è lo SHA-256 della ricetta in forma canonica (chiavi in ordine alfabetico, senza il campo dell'impronta). Stesso contenuto, stessa impronta; un carattere diverso ne dà una del tutto nuova.",
+     "en": "The fingerprint is the SHA-256 of the recipe in canonical form (keys in alphabetical order, without the fingerprint field). Same content, same fingerprint; one different character gives a completely new one."
+    },
+    {
+     "it": "Qui è calcolata davvero; per riconoscerla bastano i primi 12 caratteri.",
+     "en": "Here it is really computed; the first 12 characters are enough to recognise it."
+    }
+   ],
+   "prova": {
+    "it": "In 3 applica una modifica e guarda in 2 il sigillo. Poi torna alla ricetta di partenza: che impronta compare?",
+    "en": "In 3 apply an edit and watch the seal in 2. Then go back to the starting recipe: which fingerprint appears?"
+   },
+   "concetti": [
+    "CO43"
+   ],
+   "stato_animazione": {
+    "passo": "impronta",
+    "modello": "esatto",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "versione",
+   "titolo": {
+    "it": "Quale cifra sale, e dove viaggia la versione",
+    "en": "Which digit goes up, and where the version travels"
+   },
+   "narrazione": [
+    {
+     "it": "MAGGIORE.MINORE.CORREZIONE viene da Semantic Versioning [SEMVER-SPEC], adattato all'agente come regola del corso:",
+     "en": "MAJOR.MINOR.PATCH comes from Semantic Versioning [SEMVER-SPEC], adapted to the agent as a course rule:"
+    },
+    {
+     "it": "• maggiore: formato dell'output incompatibile, il CRM che lo legge va aggiornato;",
+     "en": "• major: incompatible output format, the CRM that reads it must be updated;"
+    },
+    {
+     "it": "• minore: un campo facoltativo o uno strumento nuovo, compatibile;",
+     "en": "• minor: a new optional field or tool, compatible;"
+    },
+    {
+     "it": "• correzione: una frase ritoccata, formato uguale.",
+     "en": "• patch: a reworded sentence, same format."
+    },
+    {
+     "it": "Le cifre a destra di quella che sale tornano a 0. Versione e impronta viaggiano con ogni risposta: se un lead si lamenta di un'email, si sa quale ricetta l'ha scritta.",
+     "en": "The digits to the right of the one that goes up return to 0. Version and fingerprint travel with every reply: if a lead complains about an email, you know which recipe wrote it."
+    }
+   ],
+   "prova": {
+    "it": "In 3 scegli una modifica: in 2 quale cifra si muove? Poi premi «Segui una richiesta»: che cosa porta con sé la risposta?",
+    "en": "In 3 pick an edit: in 2 which digit moves? Then press «Follow a request»: what does the reply carry with it?"
+   },
+   "concetti": [
+    "CO43"
+   ],
+   "stato_animazione": {
+    "passo": "versione",
+    "modello": "esatto",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi_cifra",
+   "titolo": {
+    "it": "Decidi tu: quale cifra sale?",
+    "en": "You decide: which digit goes up?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque modifiche alla ricetta 1.3.0: per ognuna, quale cifra sale?",
+     "en": "Five edits to recipe 1.3.0: for each one, which digit goes up?"
+    },
+    {
+     "it": "In pratica: esercizio 13 «Officina O7 · Versionare e rilasciare». In ricetta.json nome esatto, versione salita, nessuna chiave; nel Codespace «python strumenti/ricetta.py impronta» dà l'impronta da copiare nel campo.",
+     "en": "In practice: exercise 13 «Workshop O7 · Versioning and releasing». In ricetta.json exact name, raised version, no key; in the Codespace «python strumenti/ricetta.py impronta» gives the fingerprint to copy into the field."
+    }
+   ],
+   "prova": {
+    "it": "In 3 scegli una cifra per ogni modifica e premi «Controlla»; in 2 segui la cifra che si accende, in 4 leggi il perché.",
+    "en": "In 3 pick a digit for each edit and press «Check»; in 2 follow the digit that lights up, in 4 read why."
+   },
+   "concetti": [
+    "CO42",
+    "CO43"
+   ],
+   "stato_animazione": {
+    "passo": "decidi",
+    "modello": "esatto",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "La ricetta raccoglie istruzioni, modello con nome esatto, parametri, strumenti e set di valutazione; chiavi e dati dei clienti restano fuori.",
+     "en": "The recipe gathers instructions, model with its exact name, parameters, tools and evaluation set; keys and customer data stay out."
+    },
+    {
+     "it": "L'impronta SHA-256 della forma canonica cambia a ogni carattere modificato, mentre un alias mobile cambia l'agente senza cambiare il file.",
+     "en": "The SHA-256 fingerprint of the canonical form changes at every edited character, while a moving alias changes the agent without changing the file."
+    },
+    {
+     "it": "La versione sale secondo il tipo di modifica e viaggia con l'impronta in ogni risposta.",
+     "en": "The version goes up according to the type of edit and travels with the fingerprint in every reply."
+    }
+   ],
+   "concetti": [
+    "CO42",
+    "CO43"
+   ],
+   "stato_animazione": {
+    "passo": "versione",
+    "modello": "esatto",
+    "modifica": null,
+    "scelte": {},
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "ricetta": {
+   "nome": "agente-risposte-lead",
+   "versione": "1.3.0",
+   "backend": "ollama",
+   "modello": "qwen2.5:3b",
+   "temperatura": 0,
+   "max_token": 400,
+   "istruzioni": {
+    "it": "Classifica la risposta del lead come interessato, non interessato o da ricontattare e scrivi una bozza di replica cortese.",
+    "en": "Classify the lead's reply as interested, not interested or follow up and write a polite draft reply."
+   },
+   "strumenti": [
+    "leggi_lead@1.2",
+    "cerca_storico@1.0",
+    "bozza_email@2.1"
+   ],
+   "valutazione": "valutazione/casi.jsonl"
+  },
+  "campo_impronta": "impronta",
+  "caratteri_impronta": 12,
+  "modello_alias": "qwen2.5:latest",
+  "casi_valutazione": 24,
+  "barattoli": [
+   {
+    "id": "istruzioni",
+    "nome": {
+     "it": "istruzioni",
+     "en": "instructions"
+    },
+    "colore": "ragiona"
+   },
+   {
+    "id": "modello",
+    "nome": {
+     "it": "modello",
+     "en": "model"
+    },
+    "colore": "agente"
+   },
+   {
+    "id": "parametri",
+    "nome": {
+     "it": "parametri",
+     "en": "parameters"
+    },
+    "colore": "identita_3"
+   },
+   {
+    "id": "strumenti",
+    "nome": {
+     "it": "strumenti",
+     "en": "tools"
+    },
+    "colore": "azione"
+   },
+   {
+    "id": "valutazione",
+    "nome": {
+     "it": "valutazione",
+     "en": "evaluation"
+    },
+    "colore": "identita_1"
+   }
+  ],
+  "modifiche": [
+   {
+    "id": "virgola",
+    "nome": {
+     "it": "Una virgola nelle istruzioni",
+     "en": "A comma in the instructions"
+    },
+    "cifra": "correzione",
+    "perche": {
+     "it": "una frase ritoccata, il formato dell'output resta uguale",
+     "en": "a reworded sentence, the output format stays the same"
+    },
+    "applica": {
+     "campo": "istruzioni",
+     "testo": {
+      "it": "Classifica la risposta del lead come interessato, non interessato o da ricontattare, e scrivi una bozza di replica cortese.",
+      "en": "Classify the lead's reply as interested, not interested or follow up, and write a polite draft reply."
+     }
+    }
+   },
+   {
+    "id": "temperatura",
+    "nome": {
+     "it": "Temperatura da 0 a 0.7",
+     "en": "Temperature from 0 to 0.7"
+    },
+    "cifra": "correzione",
+    "perche": {
+     "it": "un parametro ritoccato, il formato resta uguale",
+     "en": "a tweaked parameter, the format stays the same"
+    },
+    "applica": {
+     "campo": "temperatura",
+     "valore": 0.7
+    }
+   },
+   {
+    "id": "strumento",
+    "nome": {
+     "it": "Uno strumento in più",
+     "en": "One more tool"
+    },
+    "cifra": "minore",
+    "perche": {
+     "it": "uno strumento nuovo e compatibile",
+     "en": "a new, compatible tool"
+    },
+    "applica": {
+     "campo": "strumenti",
+     "aggiungi": "cerca_azienda@1.0"
+    }
+   },
+   {
+    "id": "priorita",
+    "nome": {
+     "it": "Campo facoltativo «priorita»",
+     "en": "Optional «priorita» field"
+    },
+    "cifra": "minore",
+    "perche": {
+     "it": "un campo facoltativo in più: chi legge l'output vecchio continua a funzionare",
+     "en": "one more optional field: whoever reads the old output keeps working"
+    },
+    "applica": {
+     "campo": "istruzioni",
+     "testo": {
+      "it": "Classifica la risposta del lead come interessato, non interessato o da ricontattare e scrivi una bozza di replica cortese. Aggiungi il campo facoltativo priorita.",
+      "en": "Classify the lead's reply as interested, not interested or follow up and write a polite draft reply. Add the optional priorita field."
+     }
+    }
+   },
+   {
+    "id": "formato",
+    "nome": {
+     "it": "Etichetta come codice numerico",
+     "en": "Label as a numeric code"
+    },
+    "cifra": "maggiore",
+    "perche": {
+     "it": "il CRM che leggeva «interessato» ora riceve 2: il formato è incompatibile",
+     "en": "the CRM that read «interested» now gets 2: the format is incompatible"
+    },
+    "applica": {
+     "campo": "istruzioni",
+     "testo": {
+      "it": "Classifica la risposta del lead con un codice: 2 interessato, 1 da ricontattare, 0 non interessato, e scrivi una bozza di replica cortese.",
+      "en": "Classify the lead's reply with a code: 2 interested, 1 follow up, 0 not interested, and write a polite draft reply."
+     }
+    }
+   }
+  ],
+  "modifiche_impronta": [
+   "virgola",
+   "temperatura",
+   "strumento"
+  ],
+  "modifiche_versione": [
+   "virgola",
+   "priorita",
+   "formato"
+  ],
+  "risposte": {
+   "base": {
+    "it": "Gentile Elena, grazie! La chiamo martedì alle 10.",
+    "en": "Dear Elena, thank you! I will call you on Tuesday at 10."
+   },
+   "cambiata": {
+    "it": "Ciao Elena! Offerta lampo, solo per oggi!",
+    "en": "Hi Elena! Flash offer, today only!"
+   },
+   "codice": {
+    "it": "etichetta: 2. Gentile Elena, grazie!",
+    "en": "label: 2. Dear Elena, thank you!"
+   }
+  },
+  "casi": [
+   {
+    "id": "k1",
+    "testo": {
+     "it": "L'etichetta nell'output passa dal testo «interessato» al codice 2.",
+     "en": "The label in the output goes from the text «interested» to the code 2."
+    },
+    "cifra": "maggiore",
+    "spiega": {
+     "it": "il CRM che legge l'etichetta va aggiornato: formato incompatibile.",
+     "en": "the CRM that reads the label must be updated: incompatible format."
+    }
+   },
+   {
+    "id": "k2",
+    "testo": {
+     "it": "Aggiunto lo strumento cerca_azienda@1.0; l'output non cambia.",
+     "en": "Added the tool cerca_azienda@1.0; the output does not change."
+    },
+    "cifra": "minore",
+    "spiega": {
+     "it": "uno strumento nuovo e compatibile.",
+     "en": "a new, compatible tool."
+    }
+   },
+   {
+    "id": "k3",
+    "testo": {
+     "it": "«gentilmente» diventa «cortesemente» in una frase delle istruzioni.",
+     "en": "«kindly» becomes «politely» in a sentence of the instructions."
+    },
+    "cifra": "correzione",
+    "spiega": {
+     "it": "una parola ritoccata, il formato resta uguale.",
+     "en": "a reworded word, the format stays the same."
+    }
+   },
+   {
+    "id": "k4",
+    "testo": {
+     "it": "Corretto un refuso nell'esempio di risposta delle istruzioni.",
+     "en": "Fixed a typo in the sample reply of the instructions."
+    },
+    "cifra": "correzione",
+    "spiega": {
+     "it": "ritocco del testo, nessun effetto sul formato.",
+     "en": "a text touch-up, no effect on the format."
+    }
+   },
+   {
+    "id": "k5",
+    "testo": {
+     "it": "Nell'output compare il campo facoltativo «priorita»; i vecchi campi restano.",
+     "en": "The optional «priorita» field appears in the output; the old fields stay."
+    },
+    "cifra": "minore",
+    "spiega": {
+     "it": "campo in più ma facoltativo: chi legge l'output vecchio continua a funzionare.",
+     "en": "an extra but optional field: whoever reads the old output keeps working."
+    }
+   }
+  ],
+  "etichette": {
+   "titolo_scena": {
+    "it": "ricetta dell'agente che risponde ai lead",
+    "en": "recipe of the agent that replies to leads"
+   },
+   "descrizione_scena": {
+    "it": "La ricetta dell'agente con cinque barattoli, il sigillo dell'impronta, il numero di versione, il CRM, il fornitore del modello e la risposta al lead.",
+    "en": "The agent's recipe with five jars, the fingerprint seal, the version number, the CRM, the model provider and the reply to the lead."
+   },
+   "crm": {
+    "it": "CRM",
+    "en": "CRM"
+   },
+   "lead_nome": {
+    "it": "Elena Vitale",
+    "en": "Elena Vitale"
+   },
+   "lead_azienda": {
+    "it": "Visione Tech",
+    "en": "Visione Tech"
+   },
+   "fuori": {
+    "it": "Fuori dalla ricetta",
+    "en": "Outside the recipe"
+   },
+   "chip_chiave": {
+    "it": "chiave Groq",
+    "en": "Groq key"
+   },
+   "chip_dati": {
+    "it": "dati clienti",
+    "en": "client data"
+   },
+   "carta": {
+    "it": "ricetta.json",
+    "en": "ricetta.json"
+   },
+   "sigillo": {
+    "it": "impronta",
+    "en": "fingerprint"
+   },
+   "versione": {
+    "it": "versione",
+    "en": "version"
+   },
+   "fornitore": {
+    "it": "fornitore",
+    "en": "provider"
+   },
+   "fornitore_sotto": {
+    "it": "sposta gli alias",
+    "en": "moves the aliases"
+   },
+   "risposta": {
+    "it": "risposta",
+    "en": "reply"
+   },
+   "titolo_comandi": {
+    "it": "Comandi di questo passo",
+    "en": "Commands for this step"
+   },
+   "cmd_chiave": {
+    "it": "Metti la chiave Groq nella ricetta",
+    "en": "Put the Groq key into the recipe"
+   },
+   "cmd_dati": {
+    "it": "Metti i dati dei clienti nella ricetta",
+    "en": "Put the customer data into the recipe"
+   },
+   "cmd_apri": {
+    "it": "Clicca un barattolo nella finestra 2 per aprirlo.",
+    "en": "Click a jar in window 2 to open it."
+   },
+   "cmd_modello": {
+    "it": "Nome del modello nella ricetta",
+    "en": "Model name in the recipe"
+   },
+   "cmd_notte": {
+    "it": "Passa una notte",
+    "en": "Let a night pass"
+   },
+   "cmd_partenza": {
+    "it": "Torna alla ricetta di partenza",
+    "en": "Back to the starting recipe"
+   },
+   "cmd_segui": {
+    "it": "Segui una richiesta",
+    "en": "Follow a request"
+   },
+   "scegli": {
+    "it": "— scegli la cifra —",
+    "en": "— pick the digit —"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "cifra_maggiore": {
+    "it": "maggiore",
+    "en": "major"
+   },
+   "cifra_minore": {
+    "it": "minore",
+    "en": "minor"
+   },
+   "cifra_correzione": {
+    "it": "correzione",
+    "en": "patch"
+   },
+   "apri_vaso": {
+    "it": "Apri il barattolo {nome}",
+    "en": "Open the {nome} jar"
+   },
+   "chiudi": {
+    "it": "chiudi",
+    "en": "close"
+   },
+   "titolo_destra": {
+    "it": "Esito",
+    "en": "Outcome"
+   },
+   "consegna_decidi": {
+    "it": "Scegli in 3 una cifra per ogni modifica e premi «Controlla».",
+    "en": "Pick a digit in 3 for each edit and press «Check»."
+   },
+   "attesa_ricetta": {
+    "it": "Prova uno dei comandi in 3: l'esito comparirà qui.",
+    "en": "Try one of the commands in 3: the outcome will appear here."
+   },
+   "attesa_alias": {
+    "it": "Scegli il nome del modello in 3 e fai passare una notte.",
+    "en": "Pick the model name in 3 and let a night pass."
+   },
+   "attesa_impronta": {
+    "it": "Applica una modifica in 3 e guarda il sigillo in 2.",
+    "en": "Apply an edit in 3 and watch the seal in 2."
+   },
+   "attesa_versione": {
+    "it": "Applica una modifica in 3 e guarda la versione in 2.",
+    "en": "Apply an edit in 3 and watch the version in 2."
+   },
+   "diario": {
+    "it": "Ultimi esiti",
+    "en": "Latest outcomes"
+   },
+   "diario_vuoto": {
+    "it": "Ancora nessun esito.",
+    "en": "No outcome yet."
+   },
+   "esercizio": {
+    "it": "In pratica: esercizio 13 «Officina O7 · Versionare e rilasciare», file ricetta.json; nel Codespace «python strumenti/ricetta.py impronta».",
+    "en": "In practice: exercise 13 «Workshop O7 · Versioning and releasing», file ricetta.json; in the Codespace «python strumenti/ricetta.py impronta»."
+   },
+   "banda_ricetta": {
+    "it": "Cinque barattoli dentro la ricetta; chiavi e dati dei clienti stanno fuori.",
+    "en": "Five jars inside the recipe; keys and customer data stay outside."
+   },
+   "banda_alias": {
+    "it": "Stesso lead, stessa ricetta: che cosa succede dopo una notte?",
+    "en": "Same lead, same recipe: what happens after a night?"
+   },
+   "banda_impronta": {
+    "it": "Il sigillo porta i primi caratteri dell'impronta della ricetta.",
+    "en": "The seal carries the first characters of the recipe's fingerprint."
+   },
+   "banda_versione": {
+    "it": "Versione di partenza 1.3.0: quale cifra si muove?",
+    "en": "Starting version 1.3.0: which digit moves?"
+   },
+   "banda_decidi": {
+    "it": "Cinque modifiche da classificare.",
+    "en": "Five edits to classify."
+   }
+  },
+  "testi": {
+   "val_istruzioni": {
+    "it": "{n} caratteri",
+    "en": "{n} characters"
+   },
+   "val_parametri": {
+    "it": "t={t} · {m} tok",
+    "en": "t={t} · {m} tok"
+   },
+   "val_strumenti": {
+    "it": "{n} strumenti",
+    "en": "{n} tools"
+   },
+   "val_strumenti_1": {
+    "it": "1 strumento",
+    "en": "1 tool"
+   },
+   "val_valutazione": {
+    "it": "{n} casi",
+    "en": "{n} cases"
+   },
+   "breve_fuori_chiave": {
+    "it": "Respinta: la chiave arriva da una variabile d'ambiente, mai dalla ricetta.",
+    "en": "Rejected: the key comes from an environment variable, never from the recipe."
+   },
+   "esito_fuori_chiave": {
+    "it": "La chiave rimbalza. La ricetta finisce nel repo e nelle tracce: una chiave lì dentro sarebbe esposta a chiunque li legga. Il backend la legge da una variabile d'ambiente o da un segreto di Codespaces.",
+    "en": "The key bounces back. The recipe ends up in the repo and in the traces: a key in there would be exposed to anyone who reads them. The backend reads it from an environment variable or a Codespaces secret."
+   },
+   "breve_fuori_dati": {
+    "it": "Respinti: i dati dei clienti restano nel CRM, la ricetta descrive solo come lavorare.",
+    "en": "Rejected: customer data stays in the CRM, the recipe only describes how to work."
+   },
+   "esito_fuori_dati": {
+    "it": "I dati dei clienti rimbalzano. La ricetta dice come l'agente lavora, non su chi: i dati arrivano a ogni richiesta dal CRM e non entrano né nel file né nell'impronta.",
+    "en": "The customer data bounces back. The recipe says how the agent works, not on whom: data arrives with each request from the CRM and enters neither the file nor the fingerprint."
+   },
+   "breve_invisibile": {
+    "it": "Modifica invisibile: file e impronta identici, ma la risposta a Elena è cambiata.",
+    "en": "Invisible change: identical file and fingerprint, but the reply to Elena has changed."
+   },
+   "esito_invisibile": {
+    "it": "Di notte il fornitore ha spostato «latest» su un modello nuovo. La ricetta non è cambiata di un carattere, l'impronta nemmeno, eppure l'agente scrive in un altro tono. Nessun controllo poteva accorgersene.",
+    "en": "During the night the provider moved «latest» onto a new model. The recipe did not change by a single character, nor did the fingerprint, yet the agent writes in another tone. No check could notice it."
+   },
+   "breve_stabile": {
+    "it": "Stabile: il nome esatto non si sposta, la risposta di domani è uguale a quella di oggi.",
+    "en": "Stable: the exact name does not move, tomorrow's reply is the same as today's."
+   },
+   "esito_stabile": {
+    "it": "L'aggiornamento del fornitore rimbalza sul nome esatto. Se un giorno si vorrà il modello nuovo, si cambierà la ricetta: impronta e versione nuove, e la valutazione dirà se va bene.",
+    "en": "The provider's update bounces off the exact name. If one day you want the new model, you change the recipe: new fingerprint and version, and the evaluation will say whether it is fine."
+   },
+   "breve_partenza": {
+    "it": "Stesso contenuto, stessa impronta: il calcolo è ripetibile.",
+    "en": "Same content, same fingerprint: the computation is repeatable."
+   },
+   "esito_partenza": {
+    "it": "Tornati alla ricetta di partenza, ricompare esattamente l'impronta iniziale: l'impronta dipende solo dal contenuto, non da quando o da chi la calcola.",
+    "en": "Back to the starting recipe, exactly the initial fingerprint reappears: the fingerprint depends only on the content, not on when or by whom it is computed."
+   },
+   "breve_segui": {
+    "it": "La risposta esce con v{versione} e impronta {impronta}.",
+    "en": "The reply leaves with v{versione} and fingerprint {impronta}."
+   },
+   "esito_segui": {
+    "it": "La richiesta di Elena attraversa la ricetta e la risposta porta con sé versione {versione} e impronta {impronta}. Le stesse due informazioni finiscono nella traccia: se arriva un reclamo, si risale alla ricetta esatta.",
+    "en": "Elena's request goes through the recipe and the reply carries version {versione} and fingerprint {impronta}. The same two facts end up in the trace: if a complaint arrives, you can trace back to the exact recipe."
+   },
+   "breve_cifra": {
+    "it": "Sale la cifra {cifra}: {versione}.",
+    "en": "The {cifra} digit goes up: {versione}."
+   },
+   "esito_cifra": {
+    "it": "Sale la cifra {cifra} e la versione diventa {versione}: {perche}.",
+    "en": "The {cifra} digit goes up and the version becomes {versione}: {perche}."
+   },
+   "breve_impronta": {
+    "it": "Impronta nuova {impronta}: non è più la ricetta della 1.3.0.",
+    "en": "New fingerprint {impronta}: it is no longer the 1.3.0 recipe."
+   },
+   "esito_impronta": {
+    "it": "Il sigillo si è spezzato e ricomposto con l'impronta {impronta}. Basta un carattere diverso perché l'impronta cambi del tutto: chi la confronta sa subito che la ricetta non è quella rilasciata.",
+    "en": "The seal broke and re-formed with fingerprint {impronta}. One different character is enough for the fingerprint to change completely: whoever compares it knows at once that the recipe is not the released one."
+   },
+   "ver_vuoto": {
+    "it": "{n}. Nessuna scelta: qui sale la cifra {cifra}, perché {spiega}",
+    "en": "{n}. No choice: here the {cifra} digit goes up, because {spiega}"
+   },
+   "ver_giusto": {
+    "it": "{n}. Giusto: sale la cifra {cifra}, perché {spiega}",
+    "en": "{n}. Right: the {cifra} digit goes up, because {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "{n}. No: sale la cifra {cifra}, perché {spiega}",
+    "en": "{n}. No: the {cifra} digit goes up, because {spiega}"
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte e cinque giuste.",
+    "en": "All five right."
+   },
+   "ver_punteggio": {
+    "it": "{giuste} giuste su {totali}.",
+    "en": "{giuste} right out of {totali}."
+   },
+   "ver_punteggio_1": {
+    "it": "1 giusta su {totali}.",
+    "en": "1 right out of {totali}."
+   },
+   "scegli_per": {
+    "it": "Cifra per la modifica {n}",
+    "en": "Digit for edit {n}"
+   },
+   "caso": {
+    "it": "{n}. {testo}",
+    "en": "{n}. {testo}"
+   },
+   "banda_applico": {
+    "it": "Modifica: {modifica}",
+    "en": "Edit: {modifica}"
+   },
+   "pp_backend": {
+    "it": "backend: {backend}",
+    "en": "backend: {backend}"
+   },
+   "pp_modello": {
+    "it": "modello: {modello}",
+    "en": "model: {modello}"
+   },
+   "pp_temperatura": {
+    "it": "temperatura: {t}",
+    "en": "temperature: {t}"
+   },
+   "pp_max": {
+    "it": "max_token: {m}",
+    "en": "max_token: {m}"
+   },
+   "pp_valutazione": {
+    "it": "file: {file}, {n} casi con etichetta attesa, passi massimi e strumenti vietati",
+    "en": "file: {file}, {n} cases with expected label, maximum steps and forbidden tools"
+   }
+  }
+ },
+ "domande": []
+}

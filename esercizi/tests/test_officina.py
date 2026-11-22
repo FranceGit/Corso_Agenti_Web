@@ -16,6 +16,7 @@ from esercizi.tests.conftest import EMAIL, orologio
 from esercizi.tests.soluzioni_officina import (CLASSIFICATORE_ORIGINALE, CLASSIFICATORE_SOLO_ORDINE, SOLUZIONI, risolvi)
 
 NUMERI = [7, 8, 9, 10, 11, 12]
+NUMERI_V2 = [13, 14, 15, 16]  # attivi nella stessa config, corretti in test_officina_v2.py
 
 
 @pytest.fixture
@@ -32,7 +33,8 @@ def falliti(v):
 
 
 def test_catalogo_officina_completo(officina):
-    assert sorted(officina.esercizi) == NUMERI
+    # uguaglianza esatta: 7-12 (O1-O6, provati qui) piu' 13-16 (O7-O10, con le loro prove in test_officina_v2.py)
+    assert sorted(officina.esercizi) == NUMERI + NUMERI_V2
     assert [officina.piano[n] for n in NUMERI] == ["O1", "O2", "O3", "O4", "O5", "O6"]
     for n in NUMERI:
         s = officina.scheda(EMAIL, n, "en")
@@ -69,7 +71,7 @@ def test_e07_senza_volume_e_porta_aperta(officina):
     compose = SOLUZIONI[7][0]["docker-compose.yml"].replace('"127.0.0.1:8000:8000"', '"8000:8000"').replace("      - dati_crm:/app/dati\n", "")
     risolvi(officina, EMAIL, 7, file={"docker-compose.yml": compose})
     v = officina.verifica(EMAIL, 7)
-    assert falliti(v) == {"volume_dati", "porta_locale"} and v["voto"] == 75 and not v["superato"]
+    assert falliti(v) == {"volume_dati", "porta_locale"} and v["voto"] == 79 and not v["superato"]  # pesi 2.0: 13 + 8
 
 
 def test_e08_difetto_non_corretto_blocca(officina):
@@ -144,7 +146,7 @@ def test_importa_pacchetto_e_errori(officina):
     file, _ = SOLUZIONI[7]
     r = officina.azione(EMAIL, 7, "importa_pacchetto", {"pacchetto": {"formato": FORMATO_PACCHETTO, "esercizio": 7,
                                                                      "file": {**file, "estraneo.txt": "x"}}}, "it")
-    assert r["esito"]["importati"] == ["Dockerfile", "docker-compose.yml"] and r["esito"]["ignorati"] == ["estraneo.txt"]
+    assert r["esito"]["importati"] == [".dockerignore", "Dockerfile", "docker-compose.yml"] and r["esito"]["ignorati"] == ["estraneo.txt"]
     assert all(f["modificato"] for f in r["area"]["file"])
     with pytest.raises(ErroreFlusso):
         officina.azione(EMAIL, 7, "importa_pacchetto", {"pacchetto": {"formato": FORMATO_PACCHETTO, "esercizio": 8, "file": {}}}, "it")

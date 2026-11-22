@@ -1,8 +1,9 @@
 # Contratto per il cantiere CONTENUTI dell'Officina (livello 2)
 
 Il cantiere OFFICINA-FONDAMENTA ha costruito l'impalcatura: modello, dati strutturali, motore, cancello, API,
-navigazione, esercizi 7-12 con correttore, assistente libero, kit Codespaces. **Mancano i contenuti**: le lezioni
-interattive e le domande. Questo documento dice che cosa scrivere, dove, con quali regole e come verificarlo.
+navigazione, esercizi con correttore, assistente libero, kit Codespaces. Il cantiere OFFICINA-V2 (20/11/2026) ha portato
+l'Officina a **10 unità da 4 pillole** (40 pillole, 40 lezioni interattive, 316 domande, 64 concetti) e a 10 esercizi (7-16).
+Questo documento dice dove stanno i contenuti, con quali regole si scrivono o si correggono e come verificarli.
 
 Mandato di France: il livello 1 è valido ma basico; l'Officina deve essere avanzata e pratica. Lingua: italiano,
 con l'inglese completo per ogni testo (IT+EN). Il livello 3 (progetto di customizzazione) **non** è in questo cantiere.
@@ -19,11 +20,12 @@ con l'inglese completo per ogni testo (IT+EN). Il livello 3 (progetto di customi
 | Animazioni delle lezioni | `webapp/animazioni/<componente>.js` | **CONTENUTI** (stesso schema delle lezioni del livello 1) |
 | Prove JS delle animazioni | `tests_js/lezioni/<componente>.mjs` | **CONTENUTI** |
 | Domande | lotti `strumenti/domande_autori/lotto_o<u>_<tema>.json` | **CONTENUTI** |
-| Esercizi 7-12 (consegna, file, scelte, controlli) | `esercizi/catalogo/e07…e12_*.py`, `esercizi/officina/materiale/` | FONDAMENTA (fatto); CONTENUTI può solo proporre correzioni di testo |
+| Esercizi 7-16 (consegna, file, scelte, controlli) | `esercizi/catalogo/e07…e16_*.py`, `esercizi/officina/materiale/` | FONDAMENTA e OFFICINA-V2 (fatto); CONTENUTI può solo proporre correzioni di testo |
+| Fonti verificate (con URL) | `docs/FONTI_OFFICINA_V2.md` | manutenzione, non servito; in bibliografia niente URL |
 
 Identificativi (vincolanti, controllati da `corso/modello.py`):
 
-- unità `O1`…`O6`;
+- unità `O1`…`O10`;
 - pillole `PO<u>.<n>`;
 - concetti `CO<nn>`;
 - domande: `DO<u>.<n>-<k>`, per esempio `DO2.2-3` (prefisso libero, ma diverso da quelli del livello 1);
@@ -33,24 +35,34 @@ Identificativi (vincolanti, controllati da `corso/modello.py`):
 
 ---
 
-## 2. Le 6 unità: che cosa coprire
+## 2. Le 10 unità: che cosa coprono
 
-Per ogni pillola: obiettivo e scaletta strutturale sono già in `corso_officina.json`, in IT e EN. Il cantiere contenuti li rifinisce se serve, scrive la lezione e le domande.
+Per ogni pillola: obiettivo e scaletta sono in `corso_officina.json`, in IT e EN; lezione e domande sono scritte. Chi le corregge rispetta queste regole.
 
 | Unità | Pillole (concetti) | Esercizio | Fonti / materiale |
 |---|---|---|---|
-| **O1 Docker da vicino** | PO1.1 Immagini, container e strati (CO01, CO02) · PO1.2 Volumi, porte e compose (CO03, CO04) | 7 | `esercizi/officina/materiale/o1/` |
-| **O2 Adotta un repo** | PO2.1 Leggere un repo che non è tuo (CO05) · PO2.2 Containerizzare e correggere (CO06, CO07) | 8 | `materiale/o2/crm_adottato/` (repo patowari), §5 |
-| **O3 Dentro un CRM enterprise** | PO3.1 Il blueprint di un CRM vero (CO08) · PO3.2 Schemi dati e agenti costruttori (CO09, CO10) | 9 | `materiale/o3/` (estratti nebula, MIT) e `000_DOWNLOAD\3x_officina_nebula-*` |
-| **O4 MCP in pratica** | PO4.1 Tre server MCP di riferimento (CO11) · PO4.2 Confini degli strumenti (CO12) | 10 | `materiale/o4/README_estratti.md` e `000_DOWNLOAD\3x_officina_modelcontextprotocol-servers` |
-| **O5 L'assistente libero** | PO5.1 Tre backend, un'interfaccia (CO13) · PO5.2 Chiavi, errori parlanti e limiti (CO14, CO15) | 11 | `esercizi/assistente/` (codice e `assistente.json`) |
-| **O6 In cloud gratis** | PO6.1 Il laboratorio in un file (CO16) · PO6.2 Il free tier di Codespaces (CO17) | 12 | `materiale/o6/codespaces_piano_gratuito.md`, `strumenti/codespaces/devcontainer.json` |
+| **O1 Docker da vicino** | PO1.1 Immagini, container e strati (CO01, CO02) · PO1.2 Volumi, porte e compose (CO03, CO04) · PO1.3 Immagini snelle: build multi-stage e contesto (CO18, CO19) · PO1.4 Rete, configurazione e segreti nel compose (CO20, CO21) | 7 | `esercizi/officina/materiale/o1/` |
+| **O2 Adotta un repo** | PO2.1 Leggere un repo che non è tuo (CO05) · PO2.2 Containerizzare e correggere (CO06, CO07) · PO2.3 Dai log al test che fallisce (CO22, CO23) · PO2.4 Dipendenze, vulnerabilità e licenze (CO24, CO25) | 8 | `materiale/o2/crm_adottato/` (repo patowari), §5 |
+| **O3 Dentro un CRM enterprise** | PO3.1 Il blueprint di un CRM vero (CO08) · PO3.2 Schemi dati e agenti costruttori (CO09, CO10) · PO3.3 Permessi e ruoli: l'agente come utente del CRM (CO26, CO27) · PO3.4 Eventi e webhook fra CRM e agente (CO28, CO29) | 9 | `materiale/o3/` (estratti nebula, MIT) e `000_DOWNLOAD\3x_officina_nebula-*` |
+| **O4 MCP in pratica** | PO4.1 Tre server MCP di riferimento (CO11) · PO4.2 Confini degli strumenti (CO12) · PO4.3 Il tuo server MCP per il CRM (CO30, CO31) · PO4.4 Stdio o HTTP: trasporti e autorizzazione (CO32, CO33) | 10 | `materiale/o4/` (`README_estratti.md`, `server_crm.py`) e `000_DOWNLOAD\3x_officina_modelcontextprotocol-servers`; specifica MCP 2026-07-28 (vedi sotto) |
+| **O5 L'assistente libero** | PO5.1 Tre backend, un'interfaccia (CO13) · PO5.2 Chiavi, errori parlanti e limiti (CO14, CO15) · PO5.3 Uscite strutturate e validazione dello schema (CO34) · PO5.4 L'assistente usa gli strumenti (CO35, CO36) | 11 | `esercizi/assistente/` (codice e `assistente.json`) |
+| **O6 In cloud gratis** | PO6.1 Il laboratorio in un file (CO16) · PO6.2 Il free tier di Codespaces (CO17) · PO6.3 Segreti, variabili e porte (CO37, CO38) · PO6.4 Avvio veloce e lavoro in squadra (CO39, CO40) | 12 | `materiale/o6/codespaces_piano_gratuito.md`, `strumenti/codespaces/devcontainer.json` |
+| **O7 AgentOps 1: versionare e rilasciare** | PO7.1 La ricetta dell'agente (CO42, CO43) · PO7.2 Il set di valutazione fa da arbitro (CO44) · PO7.3 Il cancello in GitHub Actions (CO45) · PO7.4 Canarino e ritorno indietro (CO46, CO47) | 13 | `materiale/o7/` |
+| **O8 AgentOps 2: sorvegliare** | PO8.1 La traccia di un agente (CO48, CO49) · PO8.2 Metriche e allarmi: giri a vuoto e costi (CO50, CO51) · PO8.3 Diagnosi guidata da una traccia (CO52) · PO8.4 Risolvere e scrivere il post mortem (CO53) | 14 | `materiale/o8/` |
+| **O9 Sicurezza dell'agente** | PO9.1 L'email che dà ordini · PO9.2 Recinti e conferme · PO9.3 Segreti: mai nei file, sempre a scadenza · PO9.4 I dati dei clienti: meno, oscurati, cancellabili (CO54-CO63; alcune pillole riusano concetti di O4 e O5) | 15 | `materiale/o9/` |
+| **O10 Progetto finale** | PO10.1 Tappa 1: le fondamenta · PO10.2 Tappa 2: strumenti e cervello · PO10.3 Tappa 3: cloud, versioni e tracce · PO10.4 Tappa 4: difese e consegna (CO64, CO65 e concetti riusati delle unità precedenti) | 16 (a 4 tappe) | `materiale/o10/` |
 
-Fabbisogno minimo:
+**MCP (O4)**: le lezioni seguono la specifica MCP 2026-07-28: niente sessioni né `initialize`, la versione sta in `_meta` di ogni richiesta, c'è `server/discover`, e Streamable HTTP usa un solo POST. Un testo o una domanda che parla di sessioni o di `initialize` come regola attuale è sbagliato.
 
-- **12 lezioni**, una per pillola;
-- **34 domande erogabili**: 17 concetti × il minimo di 2 per concetto (`percorso.strisce_per_concetto.minimo`). Senza, lo spicchio resta «in preparazione»;
-- obiettivo **51 domande**: 3 per concetto (`strisce_obiettivo_autori`), ognuna da una striscia diversa fra definizione, esempio pratico, contro-esempio e diagnosi.
+**Assistente (O5)**: modello Groq e limiti del piano gratuito stanno **solo** in `esercizi/assistente/assistente.json` (default `openai/gpt-oss-20b`; limiti verificati il 20/11/2026: 30 richieste al minuto, 1000 al giorno, 8000 token al minuto, 200000 al giorno; data in `verifica_documentazione`). Una lezione che li cita deve usare gli stessi numeri: `esercizi/tests/test_assistente_estesi.py` fallisce se i limiti al minuto di una lezione sono diversi. Per cambiarli si cambia solo quel file.
+
+**Fonti**: gli indirizzi verificati (con data) sono in `docs/FONTI_OFFICINA_V2.md`. Nella bibliografia del corso si scrivono solo le sigle, mai gli URL.
+
+Fabbisogno (raggiunto):
+
+- **40 lezioni**, una per pillola;
+- **128 domande erogabili come minimo**: 64 concetti × il minimo di 2 per concetto (`percorso.strisce_per_concetto.minimo`). Senza, lo spicchio resta «in preparazione». Oggi le domande sono 316;
+- obiettivo di 3 domande per concetto (`strisce_obiettivo_autori`), ognuna da una striscia diversa fra definizione, esempio pratico, contro-esempio e diagnosi.
 
 Le lezioni devono preparare all'esercizio dell'unità, senza dare la soluzione riga per riga. Per esempio, PO2.2 spiega perché l'ordine dei controlli conta, ma non mostra il classificatore corretto.
 
@@ -103,10 +115,9 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
   - passi numerati;
   - ultimo segmento `riassunto` di 3 frasi;
   - al massimo 500 parole di narrazione più «Prova tu».
-- Il canone di lettura della shell (finestre ①②③④) vale anche qui: niente classi CSS «nude» che collidono con la shell (lo controlla `tests_js/misura_testi.mjs`).
-- **Test da estendere** (oggi guardano solo `dati/lezioni/`):
-  - `tests/test_lezioni*.py` e `tests_js/prova_animazioni.mjs` vanno estesi a `dati/officina/lezioni/`, con la cartella presa da `officina.cartella_lezioni`;
-  - ogni componente ha le sue prove in `tests_js/lezioni/<componente>.mjs`.
+- Il canone di lettura della shell (quattro finestre numerate: 1 Leggi, 2 Guarda, 3 Prova, 4 Risultati; ritorno alla vecchia disposizione con `data-disposizione-lezione="classica"` in `webapp/index.html`) vale anche qui: niente classi CSS «nude» che collidono con la shell (lo controlla `tests_js/misura_testi.mjs`).
+- Le animazioni usano il kit `webapp/kit_animazioni.js`, che la shell passa in `contesto.kit`; palette, tipografia e durate sono nella carta di stile `docs/CARTA_STILE_ANIMAZIONI.md`.
+- **Prove**: `tests/test_lezioni_officina.py` e `tests/test_officina.py` (legge le 10 unità); ogni componente ha le sue prove in `tests_js/lezioni/<componente>.mjs`; la disposizione si prova su Chrome vero con `tests_js/layout_chrome.mjs`.
 - Le lezioni del livello 2 si servono già: `/api/officina/pillole/PO…` e `/protetto/animazioni/<componente>.js`, che ammette i componenti di entrambi i livelli.
 
 ---
@@ -164,7 +175,7 @@ elif "Not Interested" in status_str:    # <- mai raggiunto
 ## 6. Che cosa NON fare
 
 - Non toccare:
-  - i correttori degli esercizi, il banco, `analisi.py`, le soglie in `esercizi/config/officina.json`;
+  - i correttori degli esercizi, il banco, `analisi.py`, `lettura.py`, `agentops.py`, `simulatore_recinto.py`, `tappe.py`, le soglie in `esercizi/config/officina.json`;
   - il cancello e la sua config (`officina.*` in `config/piattaforma.json`);
   - `codespaces_modello/`, che si rigenera con `python strumenti/prepara_codespaces.py`.
 - Non scrivere chiavi, token o URL con credenziali da nessuna parte: un test cerca le forme di chiave nel kit.
@@ -180,5 +191,7 @@ elif "Not Interested" in status_str:    # <- mai raggiunto
     node tests_js/prova_animazioni.mjs
     node tests_js/misura_testi.mjs
     python strumenti/prepara_codespaces.py --verifica
+
+Il numero di unità e di pillole attese dal collaudo non è scritto negli script: `esercizi/collaudo/flusso_officina.mjs` le ricava dal corso (`officina.file_corso`).
 
 Collaudo nel browser simulato: avvia `python esercizi/collaudo/server_collaudo.py 8799 <cartella temporanea>`, poi lancia `node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799`. Imposta `JSDOM_DIR` su una cartella con `node_modules/jsdom`, su disco locale (dal disco di rete il caricamento è lentissimo).
