@@ -35,11 +35,14 @@ def test_bot_casuale_sotto_soglia(dati_config):
         dati_config["verifica_robustezza"]["quota_massima_bot_casuale"]
 
 
-@pytest.mark.xfail(strict=True, reason="OBIETTIVO NON ANCORA RAGGIUNTO (misura del 22/11/2026, con i ripassi a scadenza: 48,3% contro la soglia "
-                   "verifica_robustezza.quota_massima_bot_memoria): con circa 4 domande per concetto le risposte "
-                   "azzeccate per caso tornano e vengono ricordate. Servono piu' domande per concetto o una soglia "
-                   "ritarata: decisione di France (KT_CORSO_v03 §9). strict=True: quando l'obiettivo e' raggiunto "
-                   "questa prova diventa rossa e il marcatore va tolto.")
+@pytest.mark.xfail(strict=True, reason="OBIETTIVO NON ANCORA RAGGIUNTO (misura del 22/11/2026 a fine V4 INTEGRAZIONE-2, 50 semi, con "
+                   "i ripassi a scadenza: 42,25% con i default attuali, cioe' con il livello 2 posto anche dopo un livello 1 "
+                   "sbagliato (A.3.3, domande.l2_dopo_l1_errata), contro la soglia verifica_robustezza.quota_massima_bot_memoria; "
+                   "era 25,10% senza A.3.3 e 54,30% prima delle domande in piu'): con almeno 8 domande per concetto le "
+                   "risposte azzeccate per caso tornano meno, ma tornano ancora e vengono ricordate, e dopo un errore il "
+                   "bot vede anche il livello 2. Servono altre domande per concetto o una soglia ritarata: decisione di "
+                   "France (KT_CORSO_v03 §9). strict=True: quando l'obiettivo e' raggiunto questa prova diventa rossa e il "
+                   "marcatore va tolto.")
 def test_bot_memoria_sotto_soglia_con_solo_perche_e_altra_domanda(dati_config):
     comb = {**comb_default(dati_config), "riscontro_dopo_errore": "solo_perche",
             "politica_domanda": "stesso_concetto_altra_domanda"}

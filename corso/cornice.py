@@ -34,7 +34,10 @@ RUOLI_CAST = get_args(RuoloCast)
 RUOLO_LEAD_ESEMPIO = "lead_esempio"
 # Chiavi minime del blocco `presentazione` (contratto PIANO §2.4): nomi dello schema, non valori.
 CHIAVI_PRESENTAZIONE = ("colori_anelli", "colori_stati", "colori_in_preparazione", "coriandoli", "celebrazione",
-                        "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "cornice")
+                        "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "cornice", "danno_salute")
+# Interruttori booleani controllati all'avvio (percorso puntato nel blocco presentazione): nomi dello schema, non valori.
+INTERRUTTORI_PRESENTAZIONE = ("celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso",
+                              "danno_salute.mostra_numero", "cornice.attiva")
 FORMATO_COLORE = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")  # formato ammesso dei colori: #rgb o #rrggbb
 
 
@@ -325,5 +328,6 @@ def carica_presentazione(cfg: Config) -> dict:
     for chiave in ("colori_stati", "colori_in_preparazione"):
         _verifica_colori(list(senza_chiavi_interne(cfg.prendi("presentazione", chiave, tipo=dict)).values()), chiave)
     _verifica_colori(cfg.prendi("presentazione", "coriandoli", "colori", tipo=list), "coriandoli.colori")
-    cfg.prendi("presentazione", "cornice", "attiva", tipo=bool)
+    for interruttore in INTERRUTTORI_PRESENTAZIONE:
+        cfg.prendi("presentazione", *interruttore.split("."), tipo=bool)
     return senza_chiavi_interne(blocco)

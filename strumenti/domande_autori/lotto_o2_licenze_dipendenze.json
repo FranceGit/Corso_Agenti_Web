@@ -89,8 +89,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Quindi, che cosa puoi fare senza chiedere?",
-    "en": "So, what can you do without asking?"
+    "it": "Senza file LICENSE, che cosa puoi fare con quel repo senza chiedere a nessuno?",
+    "en": "With no LICENSE file, what can you do with that repo without asking anyone?"
    },
    "opzioni": [
     {
@@ -192,9 +192,9 @@
   },
   "glossario": [
    {
-    "termine": "diritto d'autore",
-    "it": "La regola che vale senza licenza: l'autore conserva tutti i diritti, e riusare o ripubblicare richiede il suo permesso.",
-    "en": "The rule that applies without a licence: the author keeps all rights, and reusing or republishing needs their permission."
+    "termine": "LICENSE",
+    "it": "File del repo con il testo della licenza scelta dall'autore.",
+    "en": "Repo file with the text of the licence chosen by the author."
    }
   ]
  },
@@ -365,9 +365,9 @@
   },
   "glossario": [
    {
-    "termine": "diritto d'autore",
-    "it": "La regola che vale senza licenza: l'autore conserva tutti i diritti, e riusare o ripubblicare richiede il suo permesso.",
-    "en": "The rule that applies without a licence: the author keeps all rights, and reusing or republishing needs their permission."
+    "termine": "repo adottato",
+    "it": "Il repo scaricato da GitHub che l'Officina usa come caso di studio.",
+    "en": "The repo downloaded from GitHub that the Workshop uses as a case study."
    }
   ]
  },
@@ -833,15 +833,15 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché togliere aiofiles, jinja2 e requests, se non danno fastidio?",
-    "en": "Why remove aiofiles, jinja2 and requests, if they do no harm?"
+    "it": "aiofiles, jinja2 e requests sono in requirements.txt, ma nessun file del repo li importa. Che cosa conviene farne?",
+    "en": "aiofiles, jinja2 and requests are in requirements.txt, but no repo file imports them. What is best to do with them?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché ognuna è codice in più da installare, aggiornare e controllare",
-      "en": "Because each one is extra code to install, update and check"
+      "it": "Toglierle: ognuna è codice in più da installare, aggiornare e controllare",
+      "en": "Remove them: each one is extra code to install, update and check"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -853,8 +853,8 @@
     {
      "id": "b",
      "testo": {
-      "it": "Perché fanno fallire l'avvio del container",
-      "en": "Because they make the container fail to start"
+      "it": "Toglierle: fanno fallire l'avvio del container",
+      "en": "Remove them: they make the container fail to start"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -866,21 +866,21 @@
     {
      "id": "c",
      "testo": {
-      "it": "Perché pip-audit le segnala sempre",
-      "en": "Because pip-audit always flags them"
+      "it": "Tenerle, fissandone la versione: senza import non costano niente",
+      "en": "Keep them, pinning the version: with no import they cost nothing"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "pip-audit segnala solo versioni con avvisi noti.",
-      "en": "pip-audit only flags versions with known advisories."
+      "it": "Fissare va bene, ma un pacchetto inutile resta lavoro e rischio in più.",
+      "en": "Pinning is fine, but a useless package is still extra work and risk."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché hanno licenze incompatibili con il repo",
-      "en": "Because their licences are incompatible with the repo"
+      "it": "Toglierle: hanno licenze incompatibili con il repo",
+      "en": "Remove them: their licences are incompatible with the repo"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -892,8 +892,8 @@
     {
      "id": "e",
      "testo": {
-      "it": "Perché rallentano ogni richiesta del server anche se nessun file del repo le importa mai",
-      "en": "Because they slow down every server request even though no repo file ever imports them"
+      "it": "Toglierle: rallentano ogni richiesta del server anche se nessun file le importa",
+      "en": "Remove them: they slow down every server request even though no file imports them"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -1083,11 +1083,6 @@
   },
   "glossario": [
    {
-    "termine": "pip-audit",
-    "it": "Strumento che confronta le versioni delle dipendenze con un database di avvisi noti ed esce con 1 se ne trova.",
-    "en": "Tool that compares dependency versions with a database of known advisories and exits with 1 if it finds any."
-   },
-   {
     "termine": "codice di uscita",
     "it": "Numero che un programma restituisce al terminale finendo: 0 = tutto bene, diverso da 0 = errore.",
     "en": "The number a program returns to the terminal when it ends: 0 = all good, non-zero = error."
@@ -1184,15 +1179,15 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Perché «senza tag» è un problema anche se oggi funziona?",
-    "en": "Why is «no tag» a problem even if it works today?"
+    "it": "Che cosa può succedere, nel tempo, a un'immagine indicata senza tag?",
+    "en": "What can happen, over time, to an image named without a tag?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché ogni nuovo pull può portare un'immagine diversa da quella provata",
-      "en": "Because every new pull can bring an image different from the one you tested"
+      "it": "Ogni nuovo pull può portare un'immagine diversa da quella provata",
+      "en": "Every new pull can bring an image different from the one you tested"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -1204,21 +1199,21 @@
     {
      "id": "b",
      "testo": {
-      "it": "Perché Docker rifiuta le immagini senza tag",
-      "en": "Because Docker refuses untagged images"
+      "it": "Docker la rifiuta",
+      "en": "Docker refuses it"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Le accetta: usa il tag latest.",
-      "en": "It accepts them: it uses the latest tag."
+      "it": "La accetta: usa il tag latest.",
+      "en": "It accepts it: it uses the latest tag."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Perché le immagini senza tag non hanno licenza",
-      "en": "Because untagged images have no licence"
+      "it": "Resta senza licenza",
+      "en": "It is left without a licence"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -1230,8 +1225,8 @@
     {
      "id": "d",
      "testo": {
-      "it": "Perché il tag decide la porta su cui ascolta il server di posta finto",
-      "en": "Because the tag decides the port the fake mail server listens on"
+      "it": "Il tag cambia la porta su cui ascolta il server di posta finto",
+      "en": "The tag changes the port the fake mail server listens on"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -1243,8 +1238,8 @@
     {
      "id": "e",
      "testo": {
-      "it": "Perché senza tag l'immagine viene ricostruita da zero a ogni avvio del compose, rallentando tutto",
-      "en": "Because without a tag the image is rebuilt from scratch at every compose start, slowing everything"
+      "it": "Viene ricostruita da zero a ogni avvio del compose, rallentando tutto",
+      "en": "It is rebuilt from scratch at every compose start, slowing everything"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",

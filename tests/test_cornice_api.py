@@ -320,7 +320,8 @@ def test_presentazione_senza_chiavi_interne(client_cornice, dati_config):
     nessuna_interna(v)
     assert set(CHIAVI_PRESENTAZIONE) <= set(v)
     assert v == senza_chiavi_interne(dati_config["presentazione"])
-    assert v["celebrazione"]["su_spicchio"] is True and v["coriandoli"]["pezzi"] == 140
+    # V4-REGOLE (A.3.1): coriandoli solo alla chiusura d'unita' (e del percorso), non a ogni spicchio
+    assert v["celebrazione"] == {"su_spicchio": False, "su_unita": True, "su_percorso": True} and v["coriandoli"]["pezzi"] == 140
 
 
 def test_presentazione_valori_del_contratto(dati_config):

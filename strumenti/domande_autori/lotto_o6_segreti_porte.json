@@ -89,15 +89,15 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché il file dichiara comunque GROQ_API_KEY sotto «secrets»?",
-        "en": "Why does the file still declare GROQ_API_KEY under «secrets»?"
+        "it": "Che cosa fa la voce GROQ_API_KEY sotto «secrets» nel devcontainer.json?",
+        "en": "What does the GROQ_API_KEY entry under «secrets» in the devcontainer.json do?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Così Codespaces sa che serve, ma il valore resta fuori dal repo",
-            "en": "So Codespaces knows it is needed, but the value stays out of the repo"
+            "it": "Dice a Codespaces che serve, senza contenerne il valore",
+            "en": "It tells Codespaces it is needed, without containing its value"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -109,8 +109,8 @@
         {
           "id": "b",
           "testo": {
-            "it": "Così il valore viene copiato nel devcontainer.json alla prima apertura del codespace",
-            "en": "So the value is copied into the devcontainer.json the first time the codespace opens"
+            "it": "Fa copiare il valore nel devcontainer.json alla prima apertura del codespace",
+            "en": "It makes the value get copied into the devcontainer.json the first time the codespace opens"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -122,8 +122,8 @@
         {
           "id": "c",
           "testo": {
-            "it": "Così il segreto vale anche per gli altri repo dell'account",
-            "en": "So the secret also applies to the account's other repos"
+            "it": "Fa valere il segreto anche per gli altri repo dell'account",
+            "en": "It makes the secret apply to the account's other repos too"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -135,8 +135,8 @@
         {
           "id": "d",
           "testo": {
-            "it": "Così la porta 8000 diventa privata in automatico",
-            "en": "So port 8000 becomes private automatically"
+            "it": "Rende privata in automatico la porta 8000",
+            "en": "It makes port 8000 private automatically"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -148,8 +148,8 @@
         {
           "id": "e",
           "testo": {
-            "it": "Così la chiave entra nell'immagine Docker del codespace",
-            "en": "So the key goes into the codespace's Docker image"
+            "it": "Fa entrare la chiave nell'immagine Docker del codespace",
+            "en": "It puts the key into the codespace's Docker image"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
@@ -165,11 +165,6 @@
       }
     },
     "glossario": [
-      {
-        "termine": "segreto di Codespaces",
-        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
-      },
       {
         "termine": "containerEnv",
         "it": "Variabili d'ambiente scritte nel devcontainer.json, fisse per la vita del container: solo valori non segreti, perché il file sta nel repo.",
@@ -272,8 +267,8 @@
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Vale una regola simile per un valore non segreto in containerEnv. Che cosa serve per cambiarlo?",
-        "en": "A similar rule applies to a non-secret value in containerEnv. What is needed to change it?"
+        "it": "E per cambiare un valore non segreto in containerEnv, che cosa serve?",
+        "en": "And to change a non-secret value in containerEnv, what is needed?"
       },
       "opzioni": [
         {
@@ -471,15 +466,15 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché proprio quello?",
-        "en": "Why exactly that one?"
+        "it": "Un nome di segreto di Codespaces può cominciare con una cifra, per esempio 2026_GROQ_KEY?",
+        "en": "Can a Codespaces secret name start with a digit, for example 2026_GROQ_KEY?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "I nomi che iniziano con GITHUB_ sono riservati e vengono rifiutati",
-            "en": "Names starting with GITHUB_ are reserved and refused"
+            "it": "No: le cifre sono ammesse, ma non all'inizio del nome",
+            "en": "No: digits are allowed, but not at the start of the name"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -491,59 +486,59 @@
         {
           "id": "b",
           "testo": {
-            "it": "Le cifre nel nome sono vietate in qualsiasi posizione",
-            "en": "Digits in the name are forbidden in any position"
+            "it": "Sì: le cifre sono ammesse in qualsiasi posizione del nome",
+            "en": "Yes: digits are allowed in any position of the name"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Sono vietate solo come primo carattere.",
-            "en": "They are forbidden only as the first character."
+            "it": "Sono vietate come primo carattere.",
+            "en": "They are forbidden as the first character."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "I nomi con più di 12 caratteri sono vietati dai segreti di Codespaces",
-            "en": "Names longer than 12 characters are forbidden in Codespaces secrets"
+            "it": "No: le cifre sono vietate in qualsiasi posizione del nome",
+            "en": "No: digits are forbidden in any position of the name"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Non c'è un limite così basso alla lunghezza del nome.",
-            "en": "There is no such low limit on name length."
+            "it": "Le cifre sono ammesse, purché non all'inizio.",
+            "en": "Digits are allowed, as long as not at the start."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "La parola TOKEN si può usare solo nei segreti di organizzazione",
-            "en": "The word TOKEN can only be used in organisation secrets"
+            "it": "Sì, ma soltanto nei segreti di organizzazione",
+            "en": "Yes, but only in organisation secrets"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Nessuna parola è riservata a un livello.",
-            "en": "No word is reserved for a level."
+            "it": "Le regole dei nomi sono le stesse a ogni livello.",
+            "en": "The naming rules are the same at every level."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Il trattino basso non è ammesso nei nomi dei segreti",
-            "en": "The underscore is not allowed in secret names"
+            "it": "No: il trattino basso non è ammesso nei nomi",
+            "en": "No: the underscore is not allowed in names"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il trattino basso è ammesso.",
-            "en": "The underscore is allowed."
+            "it": "Il trattino basso è ammesso; il problema sarebbe la cifra iniziale.",
+            "en": "The underscore is allowed; the problem would be the leading digit."
           }
         }
       ],
       "perche": {
-        "it": "Il prefisso GITHUB_ è riservato: il nome va cambiato, per esempio in CRM_TOKEN.",
-        "en": "The GITHUB_ prefix is reserved: the name must change, for example to CRM_TOKEN."
+        "it": "Le cifre vanno bene nel nome di un segreto, ma non come primo carattere.",
+        "en": "Digits are fine in a secret name, but not as the first character."
       }
     },
     "glossario": [
@@ -848,15 +843,15 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché per il CRM dell'Officina conviene lasciarla così?",
-        "en": "Why is it best to leave it that way for the Workshop CRM?"
+        "it": "Per il CRM dell'Officina, quale visibilità della porta conviene, e perché?",
+        "en": "For the Workshop CRM, which port visibility is best, and why?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Mostra i dati dei contatti: privata li lascia vedere solo a te",
-            "en": "It shows contact data: private lets only you see it"
+            "it": "Privata: mostra i dati dei contatti, e così li vedi solo tu",
+            "en": "Private: it shows contact data, and this way only you see it"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -868,34 +863,34 @@
         {
           "id": "b",
           "testo": {
-            "it": "Privata rende il codespace più veloce, perché nessun altro lo apre insieme a te",
-            "en": "Private makes the codespace faster, because nobody else opens it with you"
+            "it": "Pubblica: così il link si apre anche da un altro dispositivo senza accesso",
+            "en": "Public: so the link opens from another device too, without signing in"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La visibilità non cambia la velocità.",
-            "en": "Visibility does not change speed."
+            "it": "Si aprirebbe a chiunque abbia il link, con i contatti dentro.",
+            "en": "It would open for anyone with the link, contacts included."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Con privata il link non si può copiare in nessun modo",
-            "en": "With private the link cannot be copied in any way"
+            "it": "Organizzazione: è la più sicura anche per un account personale",
+            "en": "Organisation: it is the safest even for a personal account"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il link si copia, ma senza accesso non si apre.",
-            "en": "The link can be copied, but without access it does not open."
+            "it": "Si sceglie solo con i piani Team o Enterprise, e la vedrebbero altre persone.",
+            "en": "It can be chosen only with Team or Enterprise plans, and other people would see it."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Le porte private non consumano ore-core",
-            "en": "Private ports use no core-hours"
+            "it": "Privata: le porte private non consumano ore-core",
+            "en": "Private: private ports use no core-hours"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -907,14 +902,14 @@
         {
           "id": "e",
           "testo": {
-            "it": "Le porte private non hanno indirizzo app.github.dev",
-            "en": "Private ports have no app.github.dev address"
+            "it": "Pubblica: le porte pubbliche non hanno indirizzo app.github.dev",
+            "en": "Public: public ports have no app.github.dev address"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "L'indirizzo c'è anche per le porte private.",
-            "en": "Private ports have the address too."
+            "it": "Ogni porta inoltrata ha l'indirizzo app.github.dev, e una porta pubblica la vede chiunque lo abbia.",
+            "en": "Every forwarded port has the app.github.dev address, and a public port is seen by anyone who has it."
           }
         }
       ],
@@ -1054,8 +1049,8 @@
         {
           "id": "a",
           "testo": {
-            "it": "Dalla scheda PORTS o con gh codespace ports visibility 8000:org",
-            "en": "From the PORTS tab or with gh codespace ports visibility 8000:org"
+            "it": "Dalla scheda PORTS o con il comando gh codespace ports visibility",
+            "en": "From the PORTS tab or with the gh codespace ports visibility command"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -1067,8 +1062,8 @@
         {
           "id": "b",
           "testo": {
-            "it": "Scrivendo \"visibility\": \"org\" in portsAttributes del file",
-            "en": "By writing \"visibility\": \"org\" in the file's portsAttributes"
+            "it": "Scrivendo la visibilità in portsAttributes del file",
+            "en": "By writing the visibility in the file's portsAttributes"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1080,8 +1075,8 @@
         {
           "id": "c",
           "testo": {
-            "it": "Aggiungendo la porta 8000 a forwardPorts con la voce org accanto al numero",
-            "en": "By adding port 8000 to forwardPorts with the word org next to the number"
+            "it": "Aggiungendo la porta 8000 a forwardPorts con la visibilità accanto al numero",
+            "en": "By adding port 8000 to forwardPorts with the visibility next to the number"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1106,8 +1101,8 @@
         {
           "id": "e",
           "testo": {
-            "it": "Creando un segreto PORT_8000 con valore org",
-            "en": "By creating a PORT_8000 secret with value org"
+            "it": "Creando un segreto PORT_8000 con la visibilità come valore",
+            "en": "By creating a PORT_8000 secret with the visibility as its value"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
@@ -1225,15 +1220,15 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché la visibilità non sta nel file?",
-        "en": "Why is visibility not in the file?"
+        "it": "Chi decide la visibilità di una porta inoltrata, e perché?",
+        "en": "Who decides the visibility of a forwarded port, and why?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "È una scelta di chi usa il codespace, e il file è uguale per tutti",
-            "en": "It is a choice of whoever uses the codespace, and the file is the same for everyone"
+            "it": "Chi usa il codespace: è una sua scelta, e il file è di tutti",
+            "en": "Whoever uses the codespace: it is their choice, and the file belongs to everyone"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -1245,21 +1240,21 @@
         {
           "id": "b",
           "testo": {
-            "it": "Perché il file non può contenere numeri di porta",
-            "en": "Because the file cannot contain port numbers"
+            "it": "Il devcontainer.json, perché contiene già i numeri delle porte",
+            "en": "The devcontainer.json, because it already contains the port numbers"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Li contiene: forwardPorts e portsAttributes.",
-            "en": "It does: forwardPorts and portsAttributes."
+            "it": "I numeri ci sono (forwardPorts, portsAttributes), ma la visibilità la sceglie chi usa il codespace.",
+            "en": "The numbers are there (forwardPorts, portsAttributes), but visibility is chosen by whoever uses the codespace."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché la visibilità dipende dai core della macchina scelta alla creazione del codespace",
-            "en": "Because visibility depends on the cores of the machine chosen when creating the codespace"
+            "it": "I core della macchina scelta alla creazione del codespace",
+            "en": "The cores of the machine chosen when creating the codespace"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1271,8 +1266,8 @@
         {
           "id": "d",
           "testo": {
-            "it": "Perché le porte private non esistono più",
-            "en": "Because private ports no longer exist"
+            "it": "Nessuno: le porte private non esistono più, sono tutte pubbliche",
+            "en": "Nobody: private ports no longer exist, they are all public"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -1284,8 +1279,8 @@
         {
           "id": "e",
           "testo": {
-            "it": "Perché la decide il segreto GROQ_API_KEY",
-            "en": "Because the GROQ_API_KEY secret decides it"
+            "it": "Il segreto GROQ_API_KEY, se è dichiarato nel file",
+            "en": "The GROQ_API_KEY secret, if it is declared in the file"
           },
           "corretta": false,
           "tipo_distrattore": "errata",

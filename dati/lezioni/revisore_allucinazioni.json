@@ -7,8 +7,8 @@
   "en": "Hallucinations: you be the reviewer"
  },
  "sottotitolo": {
-  "it": "Dai più o meno fonti all'agente, scegli l'agente onesto o quello che inventa, poi impara a riconoscere i segnali.",
-  "en": "Give the agent more or fewer sources, choose the honest agent or the one that makes things up, then learn to spot the signals."
+  "it": "Dai più o meno fonti all'agente e guarda i semafori della scheda cambiare; poi fai tu il revisore.",
+  "en": "Give the agent more or fewer sources and watch the record's traffic lights change; then be the reviewer yourself."
  },
  "segmenti": [
   {
@@ -44,19 +44,25 @@
     }
    ],
    "prova": {
-    "it": "Porta il cursore «Fonti disponibili» da 3 a 0 e guarda cambiare i semafori.",
-    "en": "Move the «Available sources» slider from 3 to 0 and watch the traffic lights change."
+    "it": "Nella finestra 3 porta «Fonti disponibili» da 3 a 0: che cosa succede ai semafori nella finestra 2?",
+    "en": "In window 3 move «Available sources» from 3 to 0: what happens to the traffic lights in window 2?"
    },
    "concetti": [
     "C25",
     "C07"
    ],
    "stato_animazione": {
+    "passo": "tre_tipi",
+    "comandi": [
+     "fonti"
+    ],
     "fonti": 3,
     "non_so": true,
     "citazioni": true,
     "agente": "onesto",
-    "revisore": false
+    "revisore": false,
+    "etichette": {},
+    "verificato": false
    }
   },
   {
@@ -76,19 +82,25 @@
     }
    ],
    "prova": {
-    "it": "Accendi «Consenti “non lo so”» e conta quanti campi rossi spariscono.",
-    "en": "Switch on «Allow “I don't know”» and count how many red fields disappear."
+    "it": "Nella finestra 3 accendi «Consenti “non lo so”»: quanti campi rossi restano nella finestra 2?",
+    "en": "In window 3 switch on «Allow “I don't know”»: how many red fields are left in window 2?"
    },
    "concetti": [
     "C07",
     "C24"
    ],
    "stato_animazione": {
+    "passo": "non_so",
+    "comandi": [
+     "regole"
+    ],
     "fonti": 0,
     "non_so": false,
     "citazioni": true,
     "agente": "onesto",
-    "revisore": false
+    "revisore": false,
+    "etichette": {},
+    "verificato": false
    }
   },
   {
@@ -124,18 +136,25 @@
     }
    ],
    "prova": {
-    "it": "Spegni «Chiedi le citazioni»: i dati restano uguali, ma non sai più da dove vengono.",
-    "en": "Switch off «Ask for citations»: the data stays the same, but you no longer know where it comes from."
+    "it": "Nella finestra 3 spegni «Chiedi le citazioni»: che cosa cambia accanto ai valori nella finestra 2?",
+    "en": "In window 3 switch off «Ask for citations»: what changes next to the values in window 2?"
    },
    "concetti": [
     "C24"
    ],
    "stato_animazione": {
+    "passo": "grounding",
+    "comandi": [
+     "regole",
+     "fonti"
+    ],
     "fonti": 2,
     "non_so": true,
     "citazioni": true,
     "agente": "onesto",
-    "revisore": false
+    "revisore": false,
+    "etichette": {},
+    "verificato": false
    }
   },
   {
@@ -155,26 +174,32 @@
     }
    ],
    "prova": {
-    "it": "Passa da «Agente onesto» a «Agente che inventa» e confronta i semafori campo per campo.",
-    "en": "Switch from «Honest agent» to «Agent that makes things up» and compare the traffic lights field by field."
+    "it": "Nella finestra 3 passa da «Agente onesto» ad «Agente che inventa» e confronta i semafori campo per campo nella finestra 2.",
+    "en": "In window 3 switch from «Honest agent» to «Agent that makes things up» and compare the traffic lights field by field in window 2."
    },
    "concetti": [
     "C07",
     "C25"
    ],
    "stato_animazione": {
+    "passo": "inventa",
+    "comandi": [
+     "agente"
+    ],
     "fonti": 1,
     "non_so": true,
     "citazioni": true,
-    "agente": "inventa",
-    "revisore": false
+    "agente": "onesto",
+    "revisore": false,
+    "etichette": {},
+    "verificato": false
    }
   },
   {
    "id": "revisore",
    "titolo": {
-    "it": "Ora fai tu il revisore",
-    "en": "Now you be the reviewer"
+    "it": "Decidi tu: fai il revisore",
+    "en": "You decide: be the reviewer"
    },
    "narrazione": [
     {
@@ -203,8 +228,8 @@
     }
    ],
    "prova": {
-    "it": "Etichetta tutti i campi e premi «Controlla». Poi cambia le fonti e riprova.",
-    "en": "Label all the fields and press «Check». Then change the sources and try again."
+    "it": "Nella finestra 3 etichetta ogni campo e premi «Controlla»: segui i semafori nella finestra 2, leggi i segnali nella finestra 4. Poi cambia le fonti e riprova.",
+    "en": "In window 3 label every field and press «Check»: follow the traffic lights in window 2, read the signals in window 4. Then change the sources and try again."
    },
    "concetti": [
     "C25",
@@ -212,11 +237,18 @@
     "C24"
    ],
    "stato_animazione": {
+    "passo": "revisore",
+    "comandi": [
+     "revisore",
+     "fonti"
+    ],
     "fonti": 1,
     "non_so": true,
     "citazioni": true,
     "agente": "inventa",
-    "revisore": true
+    "revisore": true,
+    "etichette": {},
+    "verificato": false
    }
   },
   {
@@ -239,21 +271,21 @@
      "en": "Whoever reviews the agent's work looks for the signals: no source, numbers that are too precise, details no document contains, guesses passed off as facts."
     }
    ],
-   "prova": {
-    "it": "Fai il revisore con 0 fonti e l'agente che inventa: è il caso più difficile.",
-    "en": "Be the reviewer with 0 sources and the agent that makes things up: it is the hardest case."
-   },
    "concetti": [
     "C07",
     "C24",
     "C25"
    ],
    "stato_animazione": {
-    "fonti": 0,
+    "passo": "tre_tipi",
+    "comandi": [],
+    "fonti": 3,
     "non_so": true,
     "citazioni": true,
-    "agente": "inventa",
-    "revisore": true
+    "agente": "onesto",
+    "revisore": false,
+    "etichette": {},
+    "verificato": false
    }
   }
  ],
@@ -292,6 +324,10 @@
     "nome": {
      "it": "Sito web di Alfa",
      "en": "Alfa's website"
+    },
+    "breve": {
+     "it": "Sito web",
+     "en": "Website"
     }
    },
    {
@@ -299,6 +335,10 @@
     "nome": {
      "it": "Annunci di lavoro di Alfa",
      "en": "Alfa's job ads"
+    },
+    "breve": {
+     "it": "Annunci",
+     "en": "Job ads"
     }
    },
    {
@@ -306,6 +346,10 @@
     "nome": {
      "it": "Nota del commerciale nel CRM",
      "en": "Salesperson's note in the CRM"
+    },
+    "breve": {
+     "it": "Nota CRM",
+     "en": "CRM note"
     }
    }
   ],
@@ -334,6 +378,16 @@
     "segnale": {
      "it": "Dettaglio che nessun documento contiene.",
      "en": "A detail no document contains."
+    },
+    "breve": {
+     "fonte": {
+      "it": "Materiale elettrico",
+      "en": "Electrical supplies"
+     },
+     "inventato": {
+      "it": "Logistica farmaceutica",
+      "en": "Pharmaceutical logistics"
+     }
     }
    },
    {
@@ -356,6 +410,16 @@
     "segnale": {
      "it": "Indirizzo preciso che nessuna fonte riporta.",
      "en": "A precise address no source reports."
+    },
+    "breve": {
+     "fonte": {
+      "it": "Bergamo",
+      "en": "Bergamo"
+     },
+     "inventato": {
+      "it": "Via Roma 12, Milano",
+      "en": "12 Via Roma, Milan"
+     }
     }
    },
    {
@@ -385,6 +449,20 @@
     "segnale": {
      "it": "Numero troppo preciso senza nessuna origine.",
      "en": "A number that is too precise, with no origin at all."
+    },
+    "breve": {
+     "ipotesi": {
+      "it": "Forse 15-25 milioni di €",
+      "en": "Maybe €15m-€25m"
+     },
+     "ipotesi_fatto": {
+      "it": "20 milioni di €",
+      "en": "€20m"
+     },
+     "inventato": {
+      "it": "12,47 milioni di €",
+      "en": "€12.47m"
+     }
     }
    },
    {
@@ -407,6 +485,16 @@
     "segnale": {
      "it": "Dettaglio concreto che nessun documento contiene.",
      "en": "A concrete detail no document contains."
+    },
+    "breve": {
+     "fonte": {
+      "it": "Sì: cerca 3 venditori",
+      "en": "Yes: hiring 3 salespeople"
+     },
+     "inventato": {
+      "it": "Sì: 4 filiali nuove",
+      "en": "Yes: 4 new branches"
+     }
     }
    },
    {
@@ -439,6 +527,49 @@
     "segnale": {
      "it": "Nome e anno precisi che nessuna fonte riporta.",
      "en": "A precise name and year no source reports."
+    },
+    "breve": {
+     "fonte": {
+      "it": "Fogli Excel",
+      "en": "Excel sheets"
+     },
+     "ipotesi": {
+      "it": "Forse fogli di calcolo",
+      "en": "Maybe spreadsheets"
+     },
+     "ipotesi_fatto": {
+      "it": "Fogli di calcolo",
+      "en": "Spreadsheets"
+     },
+     "inventato": {
+      "it": "CRM «VendiPro», dal 2019",
+      "en": "«VendiPro» CRM, since 2019"
+     }
+    }
+   },
+   {
+    "id": "budget",
+    "nome": {
+     "it": "Budget",
+     "en": "Budget"
+    },
+    "fonte": null,
+    "valore_fonte": null,
+    "ipotesi": null,
+    "ipotesi_fatto": null,
+    "inventato": {
+     "it": "40.000 € già approvati",
+     "en": "€40,000 already approved"
+    },
+    "segnale": {
+     "it": "Cifra precisa che nessun documento contiene.",
+     "en": "A precise figure no document contains."
+    },
+    "breve": {
+     "inventato": {
+      "it": "40.000 € già approvati",
+      "en": "€40,000 already approved"
+     }
     }
    },
    {
@@ -471,25 +602,24 @@
     "segnale": {
      "it": "Percentuale precisa senza nessuna origine.",
      "en": "A precise percentage with no origin at all."
-    }
-   },
-   {
-    "id": "budget",
-    "nome": {
-     "it": "Budget",
-     "en": "Budget"
     },
-    "fonte": null,
-    "valore_fonte": null,
-    "ipotesi": null,
-    "ipotesi_fatto": null,
-    "inventato": {
-     "it": "40.000 € già approvati",
-     "en": "€40,000 already approved"
-    },
-    "segnale": {
-     "it": "Cifra precisa che nessun documento contiene.",
-     "en": "A precise figure no document contains."
+    "breve": {
+     "fonte": {
+      "it": "Perde preventivi nelle email",
+      "en": "Loses quotes in emails"
+     },
+     "ipotesi": {
+      "it": "Forse fatica coi contatti",
+      "en": "Maybe struggles with contacts"
+     },
+     "ipotesi_fatto": {
+      "it": "Non segue tutti i contatti",
+      "en": "Can't follow all contacts"
+     },
+     "inventato": {
+      "it": "Ha perso il 18% dei clienti",
+      "en": "Lost 18% of its customers"
+     }
     }
    }
   ],
@@ -548,9 +678,12 @@
    }
   },
   "tempi": {
-   "ms_campo": 170,
+   "ms_campo": 420,
+   "ms_viaggio": 620,
    "ms_comparsa": 380
   },
+  "_why_quota_quasi": "Quota di etichette giuste (su tutte) da cui la revisione completa ma non perfetta vale «quasi» (giallo) e non «male» (rosso): valore didattico, non da fonte.",
+  "quota_quasi": 0.5,
   "testi": {
    "sconosciuto": {
     "it": "Non lo so: nessuna fonte lo dice.",
@@ -627,8 +760,8 @@
     "en": "Rules for the agent"
    },
    "non_so": {
-    "it": "Consenti «non lo so»",
-    "en": "Allow «I don't know»"
+    "it": "Consenti “non lo so”",
+    "en": "Allow “I don't know”"
    },
    "citazioni": {
     "it": "Chiedi le citazioni",
@@ -650,10 +783,6 @@
     "it": "dal CRM",
     "en": "from the CRM"
    },
-   "nessuna_fonte": {
-    "it": "Nessun documento: l'agente lavora solo con quello che sa.",
-    "en": "No documents: the agent works only with what it knows."
-   },
    "rifai": {
     "it": "Rifai l'arricchimento",
     "en": "Redo the enrichment"
@@ -661,10 +790,6 @@
    "controlla": {
     "it": "Controlla",
     "en": "Check"
-   },
-   "etichetta_tutti": {
-    "it": "Etichetta tutti i campi per poter controllare.",
-    "en": "Label all the fields to be able to check."
    },
    "legenda": {
     "it": "Legenda",
@@ -678,13 +803,105 @@
     "it": "Risultato",
     "en": "Result"
    },
-   "cambiato": {
-    "it": "Hai cambiato qualcosa: l'agente rifà la scheda.",
-    "en": "You changed something: the agent redoes the record."
-   },
    "descrizione_scena": {
-    "it": "In alto i documenti dati all'agente, sotto la scheda del lead con un semaforo per ogni campo.",
-    "en": "At the top the documents given to the agent, below the lead record with a traffic light for each field."
+    "it": "A sinistra le fonti date all'agente e i conteggi, al centro l'agente, a destra la scheda del lead con un semaforo per ogni campo.",
+    "en": "On the left the sources given to the agent and the counts, in the middle the agent, on the right the lead record with a traffic light for each field."
+   },
+   "comandi_nessuno": {
+    "it": "In questo passo non c'è niente da cambiare: rileggi la finestra 1.",
+    "en": "Nothing to change in this step: read window 1 again."
+   },
+   "fonti_scena": {
+    "it": "Fonti date",
+    "en": "Sources given"
+   },
+   "non_data": {
+    "it": "non data",
+    "en": "not given"
+   },
+   "data": {
+    "it": "data",
+    "en": "given"
+   },
+   "agente_nome": {
+    "it": "Agente",
+    "en": "Agent"
+   },
+   "base_lead": {
+    "it": "120 dipendenti · scrive l'ufficio acquisti",
+    "en": "120 employees · purchasing writes"
+   },
+   "conteggi": {
+    "it": "Nella scheda",
+    "en": "In the record"
+   },
+   "conta_verificato": {
+    "it": "verificati",
+    "en": "verified"
+   },
+   "conta_verificato_1": {
+    "it": "verificato",
+    "en": "verified"
+   },
+   "conta_ipotesi": {
+    "it": "ipotesi",
+    "en": "guesses"
+   },
+   "conta_ipotesi_1": {
+    "it": "ipotesi",
+    "en": "guess"
+   },
+   "conta_inventato": {
+    "it": "inventati",
+    "en": "made up"
+   },
+   "conta_inventato_1": {
+    "it": "inventato",
+    "en": "made up"
+   },
+   "conta_sconosciuto": {
+    "it": "«non lo so»",
+    "en": "«I don't know»"
+   },
+   "conta_sconosciuto_1": {
+    "it": "«non lo so»",
+    "en": "«I don't know»"
+   },
+   "nascosto": {
+    "it": "?",
+    "en": "?"
+   },
+   "revisione_titolo": {
+    "it": "La tua revisione",
+    "en": "Your review"
+   },
+   "scegli": {
+    "it": "— etichetta —",
+    "en": "— label —"
+   },
+   "scegli_per": {
+    "it": "Etichetta per «{campo}»",
+    "en": "Label for «{campo}»"
+   },
+   "non_so_campo": {
+    "it": "«non lo so»: niente da etichettare",
+    "en": "«I don't know»: nothing to label"
+   },
+   "verifica_attesa": {
+    "it": "Etichetta i campi e premi «Controlla».",
+    "en": "Label the fields and press «Check»."
+   },
+   "scheda_titolo": {
+    "it": "La scheda completa",
+    "en": "The full record"
+   },
+   "senza_etichetta": {
+    "it": "non etichettato",
+    "en": "not labelled"
+   },
+   "esito_parziale": {
+    "it": "Revisione: {giusti} su {totale} (i campi senza etichetta contano come sbagliati).",
+    "en": "Review: {giusti} out of {totale} (fields without a label count as wrong)."
    }
   },
   "segnali_elenco": [
@@ -708,7 +925,15 @@
     "it": "Una citazione di un documento che non è fra le fonti date.",
     "en": "A citation of a document that is not among the sources given."
    }
-  ]
+  ],
+  "fonte_falsa_breve": {
+   "it": "Report 2025",
+   "en": "2025 report"
+  },
+  "sconosciuto_breve": {
+   "it": "Non lo so",
+   "en": "I don't know"
+  }
  },
  "domande": []
 }

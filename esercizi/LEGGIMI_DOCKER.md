@@ -93,11 +93,11 @@ Il bottone **Verifica** del portale fa già tutto. Questi comandi servono a te c
 
 ```powershell
 # correggere l'esercizio 3 di uno studente (stesso verbale del bottone Verifica)
-powershell -ExecutionPolicy Bypass -File .\verifica_esercizio.ps1 -N 3 -Studente rossi@scuola.it
+powershell -ExecutionPolicy Bypass -File .\verifica_esercizio.ps1 -N 3 -Studente studente@scuola.it
 # lo stesso, con il verbale completo in JSON
-powershell -ExecutionPolicy Bypass -File .\verifica_esercizio.ps1 -N 3 -Studente rossi@scuola.it -Json
+powershell -ExecutionPolicy Bypass -File .\verifica_esercizio.ps1 -N 3 -Studente studente@scuola.it -Json
 # riportare l'esercizio 1 di uno studente ai dati di partenza
-powershell -ExecutionPolicy Bypass -File .\azzera_laboratorio.ps1 -Esercizio 1 -Studente rossi@scuola.it
+powershell -ExecutionPolicy Bypass -File .\azzera_laboratorio.ps1 -Esercizio 1 -Studente studente@scuola.it
 # cancellare il lavoro di TUTTI gli studenti (chiede di scrivere SI)
 powershell -ExecutionPolicy Bypass -File .\azzera_laboratorio.ps1 -Tutto
 ```

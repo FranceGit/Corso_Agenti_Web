@@ -1,1787 +1,1767 @@
 [
- {
-  "id": "DO9.3-1",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO59"
-  ],
-  "concetto_principale": "CO59",
-  "segmento_aiuto": "correzioni",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Che cosa vuol dire tenere un segreto fuori da ogni copia?",
-    "en": "What does keeping a secret out of every copy mean?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Non scriverlo nel repo, ma lasciarlo pure nel Dockerfile e nei log",
-      "en": "Not writing it in the repo, but leaving it in the Dockerfile and logs"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Immagine e log sono copie anche loro.",
-      "en": "Image and logs are copies too."
-     }
+  {
+    "id": "DO9.3-1",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO59"
+    ],
+    "concetto_principale": "CO59",
+    "segmento_aiuto": "correzioni",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa vuol dire tenere un segreto fuori da ogni copia?",
+        "en": "What does keeping a secret out of every copy mean?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Non scriverlo nel repo, ma lasciarlo pure nel Dockerfile e nei log",
+            "en": "Not writing it in the repo, but leaving it in the Dockerfile and logs"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Immagine e log sono copie anche loro.",
+            "en": "Image and logs are copies too."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il valore vive solo nei segreti; altrove c'è al massimo il nome",
+            "en": "The value lives only in the secrets; elsewhere there is at most the name"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: file, immagine, log, tracce e prompt hanno solo il nome della variabile.",
+            "en": "Right: files, image, logs, traces and prompt have only the variable's name."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Cifrare la chiave e scriverla cifrata in tutti i file del progetto",
+            "en": "Encrypting the key and writing it encrypted in all project files"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Serve un'altra chiave per decifrarla: il problema si sposta.",
+            "en": "Another key is needed to decrypt it: the problem just moves."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Cambiare la chiave ogni volta che qualcuno la trova in un file pubblico",
+            "en": "Changing the key every time someone finds it in a public file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È il rimedio dopo l'incidente, non il modo di evitarlo.",
+            "en": "It is the remedy after the incident, not the way to avoid it."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Scrivere la chiave solo nel prompt di sistema, che nessuno legge",
+            "en": "Writing the key only in the system prompt, which nobody reads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il prompt è contesto del modello: un'istruzione ostile può farlo ripetere.",
+            "en": "The prompt is model context: a hostile instruction can make it repeat it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un segreto ha un solo posto, i segreti; ovunque altro c'è solo il suo nome.",
+        "en": "A secret has one place only, the secrets store; everywhere else there is only its name."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Il valore vive solo nei segreti; altrove c'è al massimo il nome",
-      "en": "The value lives only in the secrets; elsewhere there is at most the name"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: file, immagine, log, tracce e prompt hanno solo il nome della variabile.",
-      "en": "Right: files, image, logs, traces and prompt have only the variable's name."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché anche il contesto del modello è una copia da evitare?",
+        "en": "Why is the model's context also a copy to avoid?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché il contesto viene salvato in chiaro nel repo a ogni commit e finisce nella cronologia git",
+            "en": "Because the context is saved in clear in the repo at every commit and ends up in the git history"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non viene salvato nel repo, ma il modello lo può ripetere.",
+            "en": "It is not saved in the repo, but the model can repeat it."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché un'istruzione nascosta può far ripetere al modello ciò che ha nel contesto, chiave compresa",
+            "en": "Because a hidden instruction can make the model repeat what is in its context, key included"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ciò che il modello non ha mai visto, non lo può stampare.",
+            "en": "Right: what the model has never seen, it cannot print."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché il contesto del modello consuma la chiave a ogni chiamata e la fa scadere molto prima del previsto",
+            "en": "Because the model's context uses up the key at every call and makes it expire much earlier than expected"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Le chiavi non si consumano leggendole.",
+            "en": "Keys are not used up by reading them."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il contesto del modello viene mandato al CRM insieme a ogni aggiornamento dello stato del lead",
+            "en": "Because the model's context is sent to the CRM with every lead status update"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il contesto non va al CRM.",
+            "en": "The context does not go to the CRM."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Lo strumento legge la variabile da sé: il modello lo chiama senza mai vedere la chiave.",
+        "en": "The tool reads the variable by itself: the model calls it without ever seeing the key."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Cifrare la chiave e scriverla cifrata in tutti i file del progetto",
-      "en": "Encrypting the key and writing it encrypted in all project files"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Serve un'altra chiave per decifrarla: il problema si sposta.",
-      "en": "Another key is needed to decrypt it: the problem just moves."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Cambiare la chiave ogni volta che qualcuno la trova in un file pubblico",
-      "en": "Changing the key every time someone finds it in a public file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "È il rimedio dopo l'incidente, non il modo di evitarlo.",
-      "en": "It is the remedy after the incident, not the way to avoid it."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Scrivere la chiave solo nel prompt di sistema, che nessuno legge",
-      "en": "Writing the key only in the system prompt, which nobody reads"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il prompt è contesto del modello: un'istruzione ostile può farlo ripetere.",
-      "en": "The prompt is model context: a hostile instruction can make it repeat it."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Un segreto ha un solo posto, i segreti; ovunque altro c'è solo il suo nome.",
-    "en": "A secret has one place only, the secrets store; everywhere else there is only its name."
-   }
+    "glossario": [
+      {
+        "termine": "segreto di Codespaces",
+        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché anche il contesto del modello è una copia da evitare?",
-    "en": "Why is the model's context also a copy to avoid?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché il contesto viene salvato in chiaro nel repo a ogni commit e finisce nella cronologia git",
-      "en": "Because the context is saved in clear in the repo at every commit and ends up in the git history"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Non viene salvato nel repo, ma il modello lo può ripetere.",
-      "en": "It is not saved in the repo, but the model can repeat it."
-     }
+  {
+    "id": "DO9.3-2",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO59"
+    ],
+    "concetto_principale": "CO59",
+    "segmento_aiuto": "copie",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Dove finisce la chiave se il Dockerfile contiene ENV GROQ_API_KEY=…?",
+        "en": "Where does the key end up if the Dockerfile contains ENV GROQ_API_KEY=…?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "In uno strato dell'immagine, leggibile da chi ha l'immagine",
+            "en": "In an image layer, readable by whoever has the image"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ENV e ARG restano negli strati.",
+            "en": "Right: ENV and ARG stay in the layers."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Solo nel container in esecuzione, e sparisce quando si ferma",
+            "en": "Only in the running container, and it disappears when it stops"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Resta nell'immagine, anche a container fermo.",
+            "en": "It stays in the image, even with the container stopped."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Da nessuna parte: Docker cancella le variabili dopo la build",
+            "en": "Nowhere: Docker deletes variables after the build"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non le cancella: restano negli strati.",
+            "en": "It does not delete them: they stay in the layers."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Nei segreti di Codespaces, dove Docker la copia da sola",
+            "en": "In the Codespaces secrets, where Docker copies it by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Docker non scrive nei segreti di Codespaces.",
+            "en": "Docker does not write into Codespaces secrets."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nel .gitignore, che la nasconde automaticamente a git",
+            "en": "In the .gitignore, which hides it from git automatically"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il .gitignore elenca file, non nasconde valori nel Dockerfile.",
+            "en": "The .gitignore lists files, it does not hide values in the Dockerfile."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Le istruzioni ENV e ARG del Dockerfile scrivono il valore negli strati dell'immagine.",
+        "en": "The Dockerfile's ENV and ARG instructions write the value into the image layers."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché un'istruzione nascosta può far ripetere al modello ciò che ha nel contesto, chiave compresa",
-      "en": "Because a hidden instruction can make the model repeat what is in its context, key included"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: ciò che il modello non ha mai visto, non lo può stampare.",
-      "en": "Right: what the model has never seen, it cannot print."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il container ha bisogno della chiave per chiamare Groq. Come gliela dai nel modo giusto?",
+        "en": "The container needs the key to call Groq. How do you give it the right way?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La scrivi in un file config_modello.json copiato nell'immagine con COPY, invece che con ENV",
+            "en": "You write it in a config_modello.json file copied into the image with COPY, instead of with ENV"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "COPY la mette comunque in uno strato.",
+            "en": "COPY still puts it into a layer."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La passi come variabile d'ambiente all'avvio del container, presa dai segreti",
+            "en": "You pass it as an environment variable when the container starts, taken from the secrets"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il valore arriva solo al momento dell'esecuzione.",
+            "en": "Right: the value arrives only at run time."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "La metti in ARG invece che in ENV, perché ARG non resta mai nell'immagine dopo la build finale",
+            "en": "You put it in ARG instead of ENV, because ARG never stays in the image after the final build"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche ARG può restare negli strati: non si usa per i segreti.",
+            "en": "ARG can also stay in the layers: it is not used for secrets."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "La scrivi nel prompt di sistema dell'agente, così il container non ne ha più alcun bisogno per partire",
+            "en": "You write it in the agent's system prompt, so the container no longer needs it at all to start"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il prompt è un'altra copia, e la peggiore.",
+            "en": "The prompt is another copy, and the worst."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il segreto entra in esecuzione, non in costruzione: l'immagine non lo contiene mai.",
+        "en": "The secret enters at run time, not at build time: the image never contains it."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché il contesto del modello consuma la chiave a ogni chiamata e la fa scadere molto prima del previsto",
-      "en": "Because the model's context uses up the key at every call and makes it expire much earlier than expected"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Le chiavi non si consumano leggendole.",
-      "en": "Keys are not used up by reading them."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il contesto del modello viene mandato al CRM insieme a ogni aggiornamento dello stato del lead",
-      "en": "Because the model's context is sent to the CRM with every lead status update"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il contesto non va al CRM.",
-      "en": "The context does not go to the CRM."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Lo strumento legge la variabile da sé: il modello lo chiama senza mai vedere la chiave.",
-    "en": "The tool reads the variable by itself: the model calls it without ever seeing the key."
-   }
+    "glossario": [
+      {
+        "termine": "segreto di Codespaces",
+        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
+        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "segreto di Codespaces",
-    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
-   }
-  ]
- },
- {
-  "id": "DO9.3-2",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO59"
-  ],
-  "concetto_principale": "CO59",
-  "segmento_aiuto": "copie",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Dove finisce la chiave se il Dockerfile contiene ENV GROQ_API_KEY=…?",
-    "en": "Where does the key end up if the Dockerfile contains ENV GROQ_API_KEY=…?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "In uno strato dell'immagine, leggibile da chi ha l'immagine",
-      "en": "In an image layer, readable by whoever has the image"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: ENV e ARG restano negli strati.",
-      "en": "Right: ENV and ARG stay in the layers."
-     }
+  {
+    "id": "DO9.3-3",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO59"
+    ],
+    "concetto_principale": "CO59",
+    "segmento_aiuto": "correzioni",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste NON è una copia pericolosa della chiave?",
+        "en": "Which of these is NOT a dangerous copy of the key?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Una riga di log con «401: chiave gsk_… errata»",
+            "en": "A log line with «401: key gsk_… wrong»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È una copia: il messaggio d'errore stampa la chiave.",
+            "en": "It is a copy: the error message prints the key."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il nome GROQ_API_KEY scritto in config_modello.json",
+            "en": "The name GROQ_API_KEY written in config_modello.json"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il nome della variabile non è il segreto.",
+            "en": "Right: the variable's name is not the secret."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un passo della traccia con args.chiave=gsk_…",
+            "en": "A trace step with args.key=gsk_…"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È una copia: la traccia registra l'argomento.",
+            "en": "It is a copy: the trace records the argument."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un vecchio commit con config_modello.json e la chiave",
+            "en": "An old commit with config_modello.json and the key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È una copia: la cronologia conserva anche ciò che hai tolto dopo.",
+            "en": "It is a copy: the history keeps even what you removed later."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una riga ENV con la chiave nel Dockerfile",
+            "en": "An ENV line with the key in the Dockerfile"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È una copia: finisce nello strato dell'immagine.",
+            "en": "It is a copy: it ends up in the image layer."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il nome della variabile si può scrivere ovunque; il valore no.",
+        "en": "The variable's name can be written anywhere; the value cannot."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Solo nel container in esecuzione, e sparisce quando si ferma",
-      "en": "Only in the running container, and it disappears when it stops"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Resta nell'immagine, anche a container fermo.",
-      "en": "It stays in the image, even with the container stopped."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché un commit vecchio con la chiave resta un problema anche dopo averla tolta dal file?",
+        "en": "Why does an old commit with the key remain a problem even after removing it from the file?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché la cronologia git conserva ogni versione: chi clona il repo può leggere quella con la chiave",
+            "en": "Because the git history keeps every version: whoever clones the repo can read the one with the key"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: togliere dal file non toglie dalla storia.",
+            "en": "Right: removing it from the file does not remove it from history."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché git rimette automaticamente nel file la chiave tolta alla prossima operazione di pull dal repo",
+            "en": "Because git automatically puts the removed key back into the file at the next pull from the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Git non rimette niente: ma la versione vecchia resta leggibile.",
+            "en": "Git puts nothing back: but the old version stays readable."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché il commit vecchio impedisce di creare una nuova chiave finché non viene cancellato dal repo",
+            "en": "Because the old commit prevents creating a new key until it is deleted from the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una nuova chiave si crea sempre; la vecchia va revocata.",
+            "en": "A new key can always be created; the old one must be revoked."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché GitHub pubblica ogni chiave trovata nei commit in una pagina pubblica di avviso a tutti",
+            "en": "Because GitHub publishes every key found in commits on a public warning page for everyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non esiste una pagina così.",
+            "en": "There is no such page."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La storia git è una copia: per questo, se la chiave è uscita, prima la si revoca.",
+        "en": "The git history is a copy: that is why, if the key got out, it is revoked first."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Da nessuna parte: Docker cancella le variabili dopo la build",
-      "en": "Nowhere: Docker deletes variables after the build"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Non le cancella: restano negli strati.",
-      "en": "It does not delete them: they stay in the layers."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Nei segreti di Codespaces, dove Docker la copia da sola",
-      "en": "In the Codespaces secrets, where Docker copies it by itself"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Docker non scrive nei segreti di Codespaces.",
-      "en": "Docker does not write into Codespaces secrets."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nel .gitignore, che la nasconde automaticamente a git",
-      "en": "In the .gitignore, which hides it from git automatically"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il .gitignore elenca file, non nasconde valori nel Dockerfile.",
-      "en": "The .gitignore lists files, it does not hide values in the Dockerfile."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Le istruzioni ENV e ARG del Dockerfile scrivono il valore negli strati dell'immagine.",
-    "en": "The Dockerfile's ENV and ARG instructions write the value into the image layers."
-   }
+    "glossario": [
+      {
+        "termine": "cronologia git",
+        "it": "L'insieme di tutti i commit di un repo: conserva anche i file cancellati in seguito.",
+        "en": "The set of all the commits of a repo: it also keeps files deleted later."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Il container ha bisogno della chiave per chiamare Groq. Come gliela dai senza metterla nell'immagine?",
-    "en": "The container needs the key to call Groq. How do you give it without putting it in the image?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "La scrivi in un file config_modello.json copiato nell'immagine con COPY, invece che con ENV",
-      "en": "You write it in a config_modello.json file copied into the image with COPY, instead of with ENV"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "COPY la mette comunque in uno strato.",
-      "en": "COPY still puts it into a layer."
-     }
+  {
+    "id": "DO9.3-4",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO59"
+    ],
+    "concetto_principale": "CO59",
+    "segmento_aiuto": "cancello",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il controllo prima del push respinge il pacchetto, ma config_modello.json ha solo il nome della variabile. Dove cerchi?",
+        "en": "The pre-push check rejects the package, but config_modello.json has only the variable's name. Where do you look?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Nel .gitignore, che forse contiene la chiave",
+            "en": "In the .gitignore, which perhaps contains the key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il .gitignore elenca file, di solito non contiene valori.",
+            "en": "The .gitignore lists files, it usually contains no values."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Nel prompt di sistema dello smistatore",
+            "en": "In the sorter's system prompt"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Possibile, ma prima i file che il pacchetto contiene davvero.",
+            "en": "Possible, but first the files the package really contains."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Nei log e nei messaggi d'errore inclusi, per esempio registro.log",
+            "en": "In the included logs and error messages, for example registro.log"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un errore che stampa la chiave è una copia nel pacchetto.",
+            "en": "Right: an error that prints the key is a copy in the package."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Nei segreti di Codespaces, che forse sono vuoti",
+            "en": "In the Codespaces secrets, which are perhaps empty"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I segreti non sono nel pacchetto.",
+            "en": "The secrets are not in the package."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nella velocità della CI, che forse ha troncato a metà il controllo",
+            "en": "In the CI speed, which perhaps truncated the check halfway"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un controllo troncato non trova chiavi inesistenti.",
+            "en": "A truncated check does not find non-existent keys."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il controllo vale su ogni file: anche log e tracce finiti nel pacchetto.",
+        "en": "The check applies to every file: including logs and traces that ended up in the package."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "La passi come variabile d'ambiente all'avvio del container, presa dai segreti, e l'immagine resta pulita",
-      "en": "You pass it as an environment variable when the container starts, taken from the secrets, and the image stays clean"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il valore arriva solo al momento dell'esecuzione.",
-      "en": "Right: the value arrives only at run time."
-     }
+    "livello2": {
+      "tipo": "diagnosi",
+      "domanda": {
+        "it": "Un messaggio d'errore di uno strumento stampa la chiave per intero. Che cosa correggi?",
+        "en": "A tool's error message prints the key in full. What do you fix?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Cancelli il file di log dal pacchetto e lasci il codice com'è, tanto quel file non si consegna più",
+            "en": "You delete the log file from the package and leave the code as is, since that file is no longer delivered"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il prossimo errore la riscrive: va corretto il codice che la stampa.",
+            "en": "The next error writes it again: the code printing it must be fixed."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il codice che scrive l'errore oscura il valore, e il file di log resta fuori dal pacchetto",
+            "en": "The code writing the error masks the value, and the log file stays out of the package"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: si toglie la causa e la copia.",
+            "en": "Right: you remove the cause and the copy."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Abbassi il livello di log a ERROR, così i messaggi d'errore non vengono più scritti nel file",
+            "en": "You lower the log level to ERROR, so error messages are no longer written to the file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Gli errori sono proprio quelli che restano.",
+            "en": "Errors are exactly what remains."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Disattivi il controllo prima del push, perché il file di log è solo diagnostica interna",
+            "en": "You disable the pre-push check, because the log file is only internal diagnostics"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il controllo ha fatto il suo lavoro: è il file che è sbagliato.",
+            "en": "The check did its job: it is the file that is wrong."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Si corregge la fonte della copia (il messaggio d'errore) e si tiene il file fuori dal pacchetto.",
+        "en": "You fix the source of the copy (the error message) and keep the file out of the package."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "La metti in ARG invece che in ENV, perché ARG non resta mai nell'immagine dopo la build finale",
-      "en": "You put it in ARG instead of ENV, because ARG never stays in the image after the final build"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Anche ARG può restare negli strati: non si usa per i segreti.",
-      "en": "ARG can also stay in the layers: it is not used for secrets."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "La scrivi nel prompt di sistema dell'agente, così il container non ne ha più alcun bisogno per partire",
-      "en": "You write it in the agent's system prompt, so the container no longer needs it at all to start"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il prompt è un'altra copia, e la peggiore.",
-      "en": "The prompt is another copy, and the worst."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il segreto entra in esecuzione, non in costruzione: l'immagine non lo contiene mai.",
-    "en": "The secret enters at run time, not at build time: the image never contains it."
-   }
+    "glossario": [
+      {
+        "termine": "protezione dei push",
+        "it": "Controllo di GitHub che blocca un push quando riconosce un segreto nei file.",
+        "en": "GitHub check that blocks a push when it recognises a secret in the files."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "strato dell'immagine",
-    "it": "Una delle parti sovrapposte di un'immagine Docker: ciò che un'istruzione ENV o ARG scrive resta leggibile da chi ha l'immagine.",
-    "en": "One of the stacked parts of a Docker image: what an ENV or ARG instruction writes stays readable by whoever has the image."
-   },
-   {
-    "termine": "segreto di Codespaces",
-    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
-   }
-  ]
- },
- {
-  "id": "DO9.3-3",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO59"
-  ],
-  "concetto_principale": "CO59",
-  "segmento_aiuto": "correzioni",
-  "striscia": "contro_esempio",
-  "livello1": {
-   "domanda": {
-    "it": "Quale di queste NON è una copia pericolosa della chiave?",
-    "en": "Which of these is NOT a dangerous copy of the key?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Una riga di log con «401: chiave gsk_… errata»",
-      "en": "A log line with «401: key gsk_… wrong»"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "È una copia: il messaggio d'errore stampa la chiave.",
-      "en": "It is a copy: the error message prints the key."
-     }
+  {
+    "id": "DO9.3-5",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO60"
+    ],
+    "concetto_principale": "CO60",
+    "segmento_aiuto": "incidente",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cos'è la rotazione di una chiave?",
+        "en": "What is key rotation?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Revocare la chiave solo quando qualcuno la trova in un repo",
+            "en": "Revoking the key only when someone finds it in a repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Quella è la reazione a un incidente.",
+            "en": "That is the reaction to an incident."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Sostituirla con regolarità con una nuova, a scadenza breve",
+            "en": "Replacing it regularly with a new one, short-lived"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: anche una chiave copiata smette presto di valere.",
+            "en": "Right: even a copied key soon stops working."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Copiarla in più segreti diversi per non perderla mai",
+            "en": "Copying it into several different secrets so as never to lose it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Più copie, più rischio.",
+            "en": "More copies, more risk."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Scriverla al contrario nei file per confondere chi la cerca",
+            "en": "Writing it backwards in files to confuse whoever looks for it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Resta nei file: è solo un travestimento.",
+            "en": "It stays in the files: it is only a disguise."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Cambiare il nome della variabile ogni mese",
+            "en": "Changing the variable's name every month"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il nome non è il segreto.",
+            "en": "The name is not the secret."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La rotazione accorcia la vita di ogni chiave, anche di quelle uscite senza che nessuno se ne accorga.",
+        "en": "Rotation shortens the life of every key, including those that got out without anyone noticing."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Il nome GROQ_API_KEY scritto in config_modello.json",
-      "en": "The name GROQ_API_KEY written in config_modello.json"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il nome della variabile non è il segreto.",
-      "en": "Right: the variable's name is not the secret."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Una chiave valida 30 giorni viene copiata il primo giorno, e nessuno se ne accorge. Fino a quando la può usare chi l'ha copiata?",
+        "en": "A key valid for 30 days is copied on day one, and nobody notices. Until when can whoever copied it use it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Per sempre: una chiave copiata da un repo resta valida anche dopo la data di scadenza scritta dal fornitore",
+            "en": "Forever: a key copied from a repo stays valid even after the expiry date set by the provider"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Alla scadenza smette di funzionare, copiata o no.",
+            "en": "At expiry it stops working, copied or not."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Fino alla scadenza: dopo smette di funzionare da sola, anche se nessuno l'ha mai revocata",
+            "en": "Until expiry: after that it stops working by itself, even if nobody ever revoked it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la scadenza mette un tetto al danno.",
+            "en": "Right: expiry caps the damage."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Finché il fornitore non manda un'email di avviso a chi l'ha copiata, poco prima della scadenza",
+            "en": "Until the provider emails whoever copied it, shortly before expiry"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessun fornitore avvisa chi ha copiato.",
+            "en": "No provider warns whoever copied."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Finché la chiave resta nella cronologia git del repo, dove chiunque può ancora leggerla e usarla",
+            "en": "As long as the key stays in the repo's git history, where anyone can still read and use it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La storia resta, ma la chiave scaduta non vale più.",
+            "en": "The history stays, but the expired key is worthless."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La scadenza breve mette un tetto al danno: vale anche per le fughe che nessuno vede.",
+        "en": "Short expiry puts a ceiling on damage: it also applies to leaks nobody sees."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Un passo della traccia con args.chiave=gsk_…",
-      "en": "A trace step with args.key=gsk_…"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "È una copia: la traccia registra l'argomento.",
-      "en": "It is a copy: the trace records the argument."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Un vecchio commit con config_modello.json e la chiave",
-      "en": "An old commit with config_modello.json and the key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "È una copia: la cronologia conserva anche ciò che hai tolto dopo.",
-      "en": "It is a copy: the history keeps even what you removed later."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Una riga ENV con la chiave nel Dockerfile",
-      "en": "An ENV line with the key in the Dockerfile"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "È una copia: finisce nello strato dell'immagine.",
-      "en": "It is a copy: it ends up in the image layer."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il nome della variabile si può scrivere ovunque; il valore no.",
-    "en": "The variable's name can be written anywhere; the value cannot."
-   }
+    "glossario": [
+      {
+        "termine": "chiave",
+        "it": "Codice segreto che un programma presenta a un servizio per farsi riconoscere.",
+        "en": "A secret code a program presents to a service to be recognised."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché un commit vecchio con la chiave resta un problema anche dopo averla tolta dal file?",
-    "en": "Why does an old commit with the key remain a problem even after removing it from the file?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché la cronologia git conserva ogni versione: chi clona il repo può leggere quella con la chiave",
-      "en": "Because the git history keeps every version: whoever clones the repo can read the one with the key"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: togliere dal file non toglie dalla storia.",
-      "en": "Right: removing it from the file does not remove it from history."
-     }
+  {
+    "id": "DO9.3-6",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO60"
+    ],
+    "concetto_principale": "CO60",
+    "segmento_aiuto": "incidente",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "La chiave Groq è finita in un repo pubblico. Qual è il primo passo?",
+        "en": "The Groq key ended up in a public repo. What is the first step?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Pulire la storia git per togliere il commit con la chiave",
+            "en": "Cleaning the git history to remove the commit with the key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Si fa per ultimo: intanto la chiave resta valida.",
+            "en": "It is done last: meanwhile the key stays valid."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Rendere privato il repo e aspettare",
+            "en": "Making the repo private and waiting"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Chi l'ha già copiata la usa comunque.",
+            "en": "Whoever already copied it uses it anyway."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Revocare la chiave presso il fornitore",
+            "en": "Revoking the key at the provider"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: da quel momento la copia non vale più niente.",
+            "en": "Right: from that moment the copy is worth nothing."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Controllare nei registri del fornitore se è stata usata",
+            "en": "Checking in the provider's logs whether it was used"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Si fa, ma dopo la revoca.",
+            "en": "It is done, but after revoking."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Scrivere al fornitore per chiedere di cambiare il nome della variabile",
+            "en": "Writing to the provider to ask them to change the variable's name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il nome non c'entra.",
+            "en": "The name has nothing to do with it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Revoca per prima, poi nuova chiave nei segreti, controllo dell'uso e pulizia della storia per ultima.",
+        "en": "Revoke first, then a new key in the secrets, check for use and history cleaning last."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché git rimette automaticamente nel file la chiave tolta alla prossima operazione di pull dal repo",
-      "en": "Because git automatically puts the removed key back into the file at the next pull from the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Git non rimette niente: ma la versione vecchia resta leggibile.",
-      "en": "Git puts nothing back: but the old version stays readable."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Lo stesso accade con il token di un servizio di email marketing. Che cosa cambia nel rimedio?",
+        "en": "The same happens with the token of an email marketing service. What changes in the remedy?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Si pulisce prima la storia, perché i token di email sono molto meno pericolosi delle chiavi dei modelli",
+            "en": "You clean the history first, because email tokens are much less dangerous than model keys"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un token di email può mandare messaggi a nome tuo: si revoca subito.",
+            "en": "An email token can send messages in your name: it is revoked at once."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: i passi del rimedio restano gli stessi e nello stesso ordine, qualunque sia il segreto",
+            "en": "Nothing: the remedy's steps stay the same and in the same order, whatever the secret"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'ordine vale per ogni segreto.",
+            "en": "Right: the order applies to every secret."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Basta cambiare la password dell'account, perché il token smette di funzionare insieme a lei",
+            "en": "It is enough to change the account password, because the token stops working with it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non sempre: il token va revocato esplicitamente.",
+            "en": "Not always: the token must be revoked explicitly."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Non serve fare niente se il token aveva solo i permessi di invio e non quelli di lettura",
+            "en": "There is no need to do anything if the token only had send permissions and not read permissions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Mandare email a nome tuo è già un danno.",
+            "en": "Sending emails in your name is already damage."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'ordine del rimedio non dipende dal tipo di segreto: prima gli si toglie valore.",
+        "en": "The order of the remedy does not depend on the type of secret: first its value is taken away."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché il commit vecchio impedisce di creare una nuova chiave finché non viene cancellato dal repo",
-      "en": "Because the old commit prevents creating a new key until it is deleted from the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Una nuova chiave si crea sempre; la vecchia va revocata.",
-      "en": "A new key can always be created; the old one must be revoked."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché GitHub pubblica ogni chiave trovata nei commit in una pagina pubblica di avviso a tutti",
-      "en": "Because GitHub publishes every key found in commits on a public warning page for everyone"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non esiste una pagina così.",
-      "en": "There is no such page."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La storia git è una copia: per questo, se la chiave è uscita, prima la si revoca.",
-    "en": "The git history is a copy: that is why, if the key got out, it is revoked first."
-   }
+    "glossario": [
+      {
+        "termine": "repo pubblico",
+        "it": "Repo che chiunque su internet può vedere e copiare.",
+        "en": "A repo anyone on the internet can see and copy."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "cronologia git",
-    "it": "L'insieme di tutti i commit di un repo: conserva anche i file cancellati in seguito.",
-    "en": "The set of all the commits of a repo: it also keeps files deleted later."
-   }
-  ]
- },
- {
-  "id": "DO9.3-4",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO59"
-  ],
-  "concetto_principale": "CO59",
-  "segmento_aiuto": "cancello",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Il controllo prima del push respinge il pacchetto, ma config_modello.json ha solo il nome della variabile. Dove cerchi?",
-    "en": "The pre-push check rejects the package, but config_modello.json has only the variable's name. Where do you look?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Nel .gitignore, che forse contiene la chiave",
-      "en": "In the .gitignore, which perhaps contains the key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il .gitignore elenca file, di solito non contiene valori.",
-      "en": "The .gitignore lists files, it usually contains no values."
-     }
+  {
+    "id": "DO9.3-7",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO60"
+    ],
+    "concetto_principale": "CO60",
+    "segmento_aiuto": "incidente",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale ordine del rimedio è sbagliato?",
+        "en": "Which order of the remedy is wrong?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Revoca, nuova chiave nei segreti, controllo dell'uso, pulizia della storia",
+            "en": "Revoke, new key in the secrets, check for use, clean the history"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È l'ordine giusto.",
+            "en": "It is the right order."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Revoca, controllo dell'uso, nuova chiave, pulizia della storia",
+            "en": "Revoke, check for use, new key, clean the history"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Accettabile: la revoca è prima e la pulizia ultima.",
+            "en": "Acceptable: revoking is first and cleaning last."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Pulizia della storia, revoca, nuova chiave, controllo dell'uso",
+            "en": "Clean the history, revoke, new key, check for use"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: finché non revochi, la chiave copiata vale.",
+            "en": "Right: until you revoke, the copied key works."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Revoca, nuova chiave, pulizia della storia, controllo dell'uso",
+            "en": "Revoke, new key, clean the history, check for use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Revoca prima: la finestra si chiude, il resto segue.",
+            "en": "Revoke first: the window closes, the rest follows."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Revoca subito, poi le altre tre azioni con calma",
+            "en": "Revoke at once, then the other three actions calmly"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Va bene: la cosa urgente è la revoca.",
+            "en": "It is fine: the urgent thing is revoking."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pulire la storia per prima lascia la chiave valida nelle mani di chi l'ha già copiata.",
+        "en": "Cleaning the history first leaves the key valid in the hands of whoever already copied it."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Nel prompt di sistema dello smistatore",
-      "en": "In the sorter's system prompt"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Possibile, ma prima i file che il pacchetto contiene davvero.",
-      "en": "Possible, but first the files the package really contains."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Una chiave revocata compare ancora in cento copie in giro. Quanto valgono quelle copie?",
+        "en": "A revoked key still appears in a hundred copies around. What are those copies worth?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente: una chiave revocata non apre più nulla, in nessuna delle copie che girano ancora in giro",
+            "en": "Nothing: a revoked key opens nothing any more, in none of the copies still around"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la revoca toglie valore a tutte le copie insieme.",
+            "en": "Right: revocation strips value from all copies at once."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Molto: finché le copie esistono, la revoca non ha effetto e bisogna prima cancellarle una per una",
+            "en": "A lot: while copies exist, revocation has no effect and they must first be deleted one by one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È il contrario: la revoca vale anche per le copie che non vedi.",
+            "en": "The opposite: revocation applies to copies you cannot see too."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Valgono finché i segreti di Codespaces non vengono cancellati insieme alla storia git del repo",
+            "en": "They are worth something until the Codespaces secrets are deleted together with the git history"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Segreti e storia non decidono se la chiave vale.",
+            "en": "Secrets and history do not decide whether the key is valid."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Valgono solo per chi ha un account sullo stesso fornitore, che però blocca l'account dopo la revoca",
+            "en": "They are worth something only to whoever has an account with the same provider, who blocks it after revocation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La revoca riguarda la chiave, non gli account di chi l'ha copiata.",
+            "en": "Revocation concerns the key, not the accounts of whoever copied it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una chiave revocata non apre nulla, in nessuna copia: per questo la revoca viene prima di tutto.",
+        "en": "A revoked key opens nothing, in any copy: that is why revocation comes first."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Nei log e nei messaggi d'errore inclusi, per esempio registro.log",
-      "en": "In the included logs and error messages, for example registro.log"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: un errore che stampa la chiave è una copia nel pacchetto.",
-      "en": "Right: an error that prints the key is a copy in the package."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Nei segreti di Codespaces, che forse sono vuoti",
-      "en": "In the Codespaces secrets, which are perhaps empty"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "I segreti non sono nel pacchetto.",
-      "en": "The secrets are not in the package."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nella velocità della CI, che forse ha troncato a metà il controllo",
-      "en": "In the CI speed, which perhaps truncated the check halfway"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Un controllo troncato non trova chiavi inesistenti.",
-      "en": "A truncated check does not find non-existent keys."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il controllo vale su ogni file: anche log e tracce finiti nel pacchetto.",
-    "en": "The check applies to every file: including logs and traces that ended up in the package."
-   }
+    "glossario": [
+      {
+        "termine": "revoca",
+        "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
+        "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
+      },
+      {
+        "termine": "cronologia git",
+        "it": "L'insieme di tutti i commit di un repo: conserva anche i file cancellati in seguito.",
+        "en": "The set of all the commits of a repo: it also keeps files deleted later."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "diagnosi",
-   "domanda": {
-    "it": "Trovi la chiave in registro.log, in un messaggio d'errore. Che cosa correggi?",
-    "en": "You find the key in registro.log, in an error message. What do you fix?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Cancelli registro.log dal pacchetto e lasci il codice di log com'è, tanto il file non si consegna più",
-      "en": "You delete registro.log from the package and leave the logging code as is, since the file is no longer delivered"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il prossimo errore la riscrive: va corretto il codice che la stampa.",
-      "en": "The next error writes it again: the code that prints it must be fixed."
-     }
+  {
+    "id": "DO9.3-8",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO60"
+    ],
+    "concetto_principale": "CO60",
+    "segmento_aiuto": "incidente",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Hai pulito la storia git, ma nei registri del fornitore vedi chiamate con la vecchia chiave. Che cosa è mancato?",
+        "en": "You cleaned the git history, but in the provider's logs you see calls with the old key. What was missing?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Una pulizia più accurata della storia, anche dei rami",
+            "en": "A more thorough cleaning of the history, branches included"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche perfetta, non ferma chi l'ha già copiata.",
+            "en": "Even if perfect, it does not stop whoever already copied it."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un controllo prima del push nel computer del collega",
+            "en": "A pre-push check on the colleague's computer"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Utile per il futuro, ma ora la chiave è fuori.",
+            "en": "Useful for the future, but now the key is out."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un nome diverso per la variabile d'ambiente",
+            "en": "A different name for the environment variable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il nome non conta.",
+            "en": "The name does not matter."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La revoca subito: chi l'aveva copiata la usa ancora",
+            "en": "Revoking at once: whoever copied it still uses it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: senza revoca la chiave vale.",
+            "en": "Right: without revoking, the key works."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un repo privato al posto di quello pubblico",
+            "en": "A private repo instead of the public one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Chi l'ha copiata non ha più bisogno del repo.",
+            "en": "Whoever copied it no longer needs the repo."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Le chiamate con la vecchia chiave dicono che è ancora valida: va revocata adesso.",
+        "en": "Calls with the old key say it is still valid: it must be revoked now."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Il codice che scrive l'errore oscura il valore, e registro.log va tenuto fuori dal pacchetto",
-      "en": "The code that writes the error masks the value, and registro.log is kept out of the package"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: si toglie la causa e la copia.",
-      "en": "Right: both the cause and the copy are removed."
-     }
+    "livello2": {
+      "tipo": "diagnosi",
+      "domanda": {
+        "it": "Che cosa fai con le chiamate con la vecchia chiave viste nei registri del fornitore?",
+        "en": "What do you do with the calls with the old key seen in the provider's logs?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente: con la revoca la chiave non vale più e le chiamate passate non hanno più importanza",
+            "en": "Nothing: with the revocation the key no longer works and past calls no longer matter"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Contano: dicono che cosa è stato fatto con la chiave e quanto è costato.",
+            "en": "They matter: they tell what was done with the key and what it cost."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Le esamini per capire che cosa è stato fatto e quando, e metti la nuova chiave a scadenza breve",
+            "en": "You examine them to understand what was done and when, and set the new key to a short expiry"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: controllo dell'uso e rotazione.",
+            "en": "Right: check for use and rotation."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Le cancelli dai registri del fornitore, così nessuno saprà mai che la chiave era stata copiata da altri",
+            "en": "You delete them from the provider's logs, so nobody will ever know the key had been copied by others"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nascondere l'incidente non lo ripara.",
+            "en": "Hiding the incident does not repair it."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Riattivi la vecchia chiave per un'ora e vedi chi la usa, così trovi chi l'ha copiata",
+            "en": "You reactivate the old key for an hour and see who uses it, so you find who copied it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Riapri la porta: mai.",
+            "en": "You reopen the door: never."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Dopo la revoca si controlla l'uso e si accorcia la vita della chiave nuova.",
+        "en": "After revoking, use is checked and the new key's life is shortened."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Abbassi il livello di log a ERROR, così i messaggi d'errore non vengono più scritti nel file",
-      "en": "You lower the log level to ERROR, so error messages are no longer written to the file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Gli errori sono proprio quelli che restano.",
-      "en": "Errors are exactly the ones that stay."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Disattivi il controllo prima del push, perché registro.log è solo un file di diagnostica interno",
-      "en": "You turn off the pre-push check, because registro.log is only an internal diagnostic file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il controllo ha fatto il suo lavoro: è il file che è sbagliato.",
-      "en": "The check did its job: it is the file that is wrong."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Si corregge la fonte della copia (il messaggio d'errore) e si tiene il file fuori dal pacchetto.",
-    "en": "You fix the source of the copy (the error message) and keep the file out of the package."
-   }
+    "glossario": [
+      {
+        "termine": "rotazione della chiave",
+        "it": "Sostituire con regolarità una chiave con una nuova a scadenza breve, in automatico dove si può.",
+        "en": "Regularly replacing a key with a new short-lived one, automatically where possible."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "protezione dei push",
-    "it": "Controllo di GitHub che blocca un push quando riconosce un segreto nei file.",
-    "en": "GitHub check that blocks a push when it recognises a secret in the files."
-   }
-  ]
- },
- {
-  "id": "DO9.3-5",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO60"
-  ],
-  "concetto_principale": "CO60",
-  "segmento_aiuto": "incidente",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Che cos'è la rotazione di una chiave?",
-    "en": "What is key rotation?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Revocare la chiave solo quando qualcuno la trova in un repo",
-      "en": "Revoking the key only when someone finds it in a repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Quella è la reazione a un incidente.",
-      "en": "That is the reaction to an incident."
-     }
+  {
+    "id": "DO9.3-9",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO14"
+    ],
+    "concetto_principale": "CO14",
+    "segmento_aiuto": "correzioni",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Perché .env va scritto in .gitignore?",
+        "en": "Why must .env be written in .gitignore?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Perché così git lo cifra prima di ogni commit",
+            "en": "Because that way git encrypts it before every commit"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Git non cifra: semplicemente non lo prende.",
+            "en": "Git does not encrypt: it simply does not pick it up."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Perché così git non prende mai il file con i valori veri",
+            "en": "Because that way git never picks up the file with the real values"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il file resta solo sul tuo computer.",
+            "en": "Right: the file stays only on your computer."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Perché il container non parte se trova un file .env",
+            "en": "Because the container does not start if it finds a .env file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il container può usarlo: il punto è git.",
+            "en": "The container can use it: the point is git."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Perché .env contiene solo commenti e note inutili per il repo",
+            "en": "Because .env contains only comments and notes useless for the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Contiene i valori veri: per questo va escluso.",
+            "en": "It contains the real values: that is why it is excluded."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Perché GitHub cancella i repo che contengono .env",
+            "en": "Because GitHub deletes repos that contain .env"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non lo fa.",
+            "en": "It does not."
+          }
+        }
+      ],
+      "perche": {
+        "it": ".gitignore tiene fuori dal repo i file con i valori veri; nel repo resta al massimo .env.example.",
+        "en": ".gitignore keeps files with real values out of the repo; at most .env.example stays in the repo."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Sostituirla con regolarità con una nuova, a scadenza breve",
-      "en": "Replacing it regularly with a new one, short-lived"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: anche una chiave copiata smette presto di valere.",
-      "en": "Right: even a copied key soon stops working."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché .gitignore da solo non basta a tenere la chiave fuori da ogni copia?",
+        "en": "Why is .gitignore alone not enough to keep the key out of every copy?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché .gitignore funziona solo sui computer Windows e nei Codespaces Linux viene sempre ignorato del tutto",
+            "en": "Because .gitignore only works on Windows computers and is always completely ignored in Linux Codespaces"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Funziona ovunque; il limite è che riguarda solo git.",
+            "en": "It works everywhere; the limit is that it concerns only git."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché protegge solo da git: immagine, log, tracce e contesto del modello sono altre copie possibili",
+            "en": "Because it only protects from git: image, logs, traces and the model's context are other possible copies"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ogni copia ha la sua correzione.",
+            "en": "Right: each copy has its own fix."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché .gitignore non accetta i nomi di file che iniziano con un punto, come appunto .env",
+            "en": "Because .gitignore does not accept file names starting with a dot, such as .env"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Li accetta benissimo.",
+            "en": "It accepts them perfectly."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché .gitignore viene letto dal modello, che poi può ripetere il nome del file a chi lo chiede",
+            "en": "Because .gitignore is read by the model, which can then repeat the file name to whoever asks"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il modello non legge il .gitignore, e un nome non è un segreto.",
+            "en": "The model does not read the .gitignore, and a name is not a secret."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Fuori dal repo è il primo passo; fuori da ogni copia è l'obiettivo.",
+        "en": "Out of the repo is the first step; out of every copy is the goal."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Copiarla in più segreti diversi per non perderla mai",
-      "en": "Copying it into several different secrets so as never to lose it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Più copie, più rischio.",
-      "en": "More copies, more risk."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Scriverla al contrario nei file per confondere chi la cerca",
-      "en": "Writing it backwards in files to confuse whoever looks for it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Resta nei file: è solo un travestimento.",
-      "en": "It stays in the files: it is only a disguise."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Cambiare il nome della variabile ogni mese",
-      "en": "Changing the variable's name every month"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il nome non è il segreto.",
-      "en": "The name is not the secret."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La rotazione accorcia la vita di ogni chiave, anche di quelle uscite senza che nessuno se ne accorga.",
-    "en": "Rotation shortens the life of every key, including those that got out without anyone noticing."
-   }
+    "glossario": [
+      {
+        "termine": ".gitignore",
+        "it": "File del repo letto da git.",
+        "en": "Repo file read by git."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché la scadenza breve aiuta anche quando nessuno si accorge della fuga?",
-    "en": "Why does short expiry help even when nobody notices the leak?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché le chiavi a scadenza breve non possono essere copiate da chi legge i file del repo pubblico",
-      "en": "Because short-lived keys cannot be copied by whoever reads the files of the public repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Si copiano lo stesso: smettono solo prima di valere.",
-      "en": "They can still be copied: they just stop working sooner."
-     }
+  {
+    "id": "DO9.3-10",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO14"
+    ],
+    "concetto_principale": "CO14",
+    "segmento_aiuto": "correzioni",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel Codespace, dove vive il valore della chiave Groq?",
+        "en": "In the Codespace, where does the Groq key's value live?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "In un file .env committato nel repo dell'Officina",
+            "en": "In a .env file committed to the Officina repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Committato è proprio ciò che va evitato.",
+            "en": "Committed is exactly what must be avoided."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Nei segreti del profilo, come variabile d'ambiente",
+            "en": "In the profile secrets, as an environment variable"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: arriva nel codespace senza stare nei file.",
+            "en": "Right: it reaches the codespace without sitting in files."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "In devcontainer.json, nella sezione delle estensioni",
+            "en": "In devcontainer.json, in the extensions section"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "devcontainer.json è nel repo: niente valori.",
+            "en": "devcontainer.json is in the repo: no values."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Nel README, in fondo, per chi deve configurare",
+            "en": "In the README, at the bottom, for whoever needs to configure"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il README è pubblico come il resto del repo.",
+            "en": "The README is as public as the rest of the repo."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nel prompt dell'assistente, che la usa da solo",
+            "en": "In the assistant's prompt, which uses it by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il prompt è contesto del modello: mai.",
+            "en": "The prompt is model context: never."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Nei Codespaces il valore vive nei segreti del profilo e arriva come variabile d'ambiente.",
+        "en": "In Codespaces the value lives in the profile secrets and arrives as an environment variable."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché la chiave copiata smette di funzionare da sola alla scadenza, anche senza una revoca",
-      "en": "Because the copied key stops working by itself at expiry, even without a revocation"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: la finestra di esposizione ha un limite massimo.",
-      "en": "Right: the exposure window has a maximum limit."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Lo stesso progetto gira anche sul tuo PC fuori dal Codespace. Dove metti la chiave lì?",
+        "en": "The same project also runs on your PC outside the Codespace. Where do you put the key there?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "In config_modello.json, ma solo sul PC: tanto da lì non verrà mai fatto un commit verso il repo",
+            "en": "In config_modello.json, but only on the PC: no commit will ever be made from there to the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Basta un commit distratto: config_modello.json è nel repo.",
+            "en": "One careless commit is enough: config_modello.json is in the repo."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "In un file .env locale escluso da .gitignore, letto all'avvio come variabile d'ambiente",
+            "en": "In a local .env file excluded by .gitignore, read at startup as an environment variable"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: stesso nome di variabile, valore fuori dal repo.",
+            "en": "Right: same variable name, value out of the repo."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Nel Dockerfile con ARG, perché sul PC l'immagine non viene mai pubblicata da nessuna parte",
+            "en": "In the Dockerfile with ARG, because on the PC the image is never published anywhere"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Resta negli strati e il Dockerfile è nel repo.",
+            "en": "It stays in the layers and the Dockerfile is in the repo."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "In una nota del CRM, così l'agente la trova da solo quando gli serve per chiamare il modello",
+            "en": "In a CRM note, so the agent finds it by itself when it needs it to call the model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il CRM lo leggono altri e l'agente: è una copia pericolosa.",
+            "en": "Others and the agent read the CRM: it is a dangerous copy."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ovunque giri il progetto, il codice legge lo stesso nome di variabile e il valore sta fuori dal repo.",
+        "en": "Wherever the project runs, the code reads the same variable name and the value stays out of the repo."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché il fornitore avvisa per email chi ha copiato una chiave quando questa sta per scadere",
-      "en": "Because the provider emails whoever copied a key when it is about to expire"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Nessun fornitore avvisa chi ha copiato.",
-      "en": "No provider warns whoever copied it."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché una chiave a scadenza breve si cancella da sola anche dalla cronologia git del repo",
-      "en": "Because a short-lived key deletes itself from the repo's git history too"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La storia resta: è la chiave che non vale più.",
-      "en": "The history stays: it is the key that no longer works."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La scadenza breve mette un tetto al danno: vale anche per le fughe che nessuno vede.",
-    "en": "Short expiry puts a ceiling on damage: it also applies to leaks nobody sees."
-   }
+    "glossario": [
+      {
+        "termine": ".gitignore",
+        "it": "File del repo letto da git.",
+        "en": "Repo file read by git."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "rotazione della chiave",
-    "it": "Sostituire con regolarità una chiave con una nuova a scadenza breve, in automatico dove si può.",
-    "en": "Regularly replacing a key with a new short-lived one, automatically where possible."
-   }
-  ]
- },
- {
-  "id": "DO9.3-6",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO60"
-  ],
-  "concetto_principale": "CO60",
-  "segmento_aiuto": "incidente",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "La chiave Groq è finita in un repo pubblico. Qual è il primo passo?",
-    "en": "The Groq key ended up in a public repo. What is the first step?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Pulire la storia git per togliere il commit con la chiave",
-      "en": "Cleaning the git history to remove the commit with the key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Si fa per ultimo: intanto la chiave resta valida.",
-      "en": "It is done last: meanwhile the key stays valid."
-     }
+  {
+    "id": "DO9.3-11",
+    "origine": "autori",
+    "pillola": "PO9.3",
+    "concetti": [
+      "CO14"
+    ],
+    "concetto_principale": "CO14",
+    "segmento_aiuto": "cancello",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "git status mostra .env fra i file da aggiungere. Che cosa fai prima del commit?",
+        "en": "git status shows .env among the files to add. What do you do before the commit?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Lo aggiungi lo stesso, tanto il repo per ora è privato",
+            "en": "You add it anyway, since the repo is private for now"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Privato oggi, pubblico domani: e la storia resta.",
+            "en": "Private today, public tomorrow: and the history stays."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Aggiungi .env a .gitignore e controlli che sparisca dall'elenco",
+            "en": "You add .env to .gitignore and check that it disappears from the list"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: git non lo prenderà più.",
+            "en": "Right: git will no longer pick it up."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Rinomini .env in env.txt così git non lo riconosce",
+            "en": "You rename .env to env.txt so git does not recognise it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Git prende anche env.txt: il valore finisce nel repo.",
+            "en": "Git also picks up env.txt: the value ends up in the repo."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Cancelli la chiave da .env e la scrivi direttamente in config_modello.json",
+            "en": "You delete the key from .env and write it directly in config_modello.json"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sposti il problema in un file che è nel repo.",
+            "en": "You move the problem into a file that is in the repo."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Disattivi git status, che mostra file inutili",
+            "en": "You turn off git status, which shows useless files"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "git status ti ha appena avvisato.",
+            "en": "git status just warned you."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Prima del commit si guarda che cosa entra: .env non deve mai esserci.",
+        "en": "Before the commit you look at what goes in: .env must never be there."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Rendere privato il repo e aspettare",
-      "en": "Making the repo private and waiting"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Chi l'ha già copiata la usa comunque.",
-      "en": "Whoever already copied it uses it anyway."
-     }
+    "livello2": {
+      "tipo": "diagnosi",
+      "domanda": {
+        "it": "Ti accorgi che .env era già stato committato ieri e pushato. Che cosa fai adesso?",
+        "en": "You realise .env had already been committed and pushed yesterday. What do you do now?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Lo aggiungi a .gitignore e fai un nuovo commit che lo toglie dal repo: così il problema è risolto del tutto",
+            "en": "You add it to .gitignore and make a new commit that removes it from the repo: that solves the problem entirely"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La chiave resta nella storia: è uscita, va revocata.",
+            "en": "The key stays in the history: it got out, it must be revoked."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Tratti la chiave come uscita: revoca, nuova chiave nei segreti, controllo dell'uso, pulizia per ultima",
+            "en": "You treat the key as leaked: revoke, new key in the secrets, check for use, clean the history last"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un push con il valore è una fuga.",
+            "en": "Right: a push with the value is a leak."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Chiedi a chi ha accesso al repo di non guardare quel commit finché non trovi il tempo di pulirlo",
+            "en": "You ask whoever has access to the repo not to look at that commit until you find time to clean it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non controlli chi ha già letto o clonato.",
+            "en": "You do not control who has already read or cloned it."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Cambi il nome della variabile in GROQ_KEY_NUOVA, così la vecchia chiave non si trova più",
+            "en": "You rename the variable to GROQ_KEY_NUOVA, so the old key can no longer be found"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il valore vecchio resta valido e leggibile.",
+            "en": "The old value stays valid and readable."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un segreto pushato è un segreto uscito: si passa al rimedio, nell'ordine giusto.",
+        "en": "A pushed secret is a leaked secret: you move to the remedy, in the right order."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Revocare la chiave presso il fornitore",
-      "en": "Revoking the key at the provider"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: da quel momento la copia non vale più niente.",
-      "en": "Right: from that moment the copy is worth nothing."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Controllare nei registri del fornitore se è stata usata",
-      "en": "Checking in the provider's logs whether it was used"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Si fa, ma dopo la revoca.",
-      "en": "It is done, but after revoking."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Scrivere al fornitore per chiedere di cambiare il nome della variabile",
-      "en": "Writing to the provider to ask them to change the variable's name"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il nome non c'entra.",
-      "en": "The name has nothing to do with it."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Revoca per prima, poi nuova chiave nei segreti, controllo dell'uso e pulizia della storia per ultima.",
-    "en": "Revoke first, then a new key in the secrets, check for use and history cleaning last."
-   }
-  },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Lo stesso accade con il token di un servizio di email marketing. Che cosa cambia nel rimedio?",
-    "en": "The same happens with the token of an email marketing service. What changes in the remedy?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Si pulisce prima la storia, perché i token di email sono molto meno pericolosi delle chiavi dei modelli",
-      "en": "You clean the history first, because email tokens are much less dangerous than model keys"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Un token di email può mandare messaggi a nome tuo: si revoca subito.",
-      "en": "An email token can send messages in your name: it is revoked at once."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Niente: si revoca per primo, si mette il nuovo nei segreti, si controlla l'uso, si pulisce per ultimo",
-      "en": "Nothing: it is revoked first, the new one goes in the secrets, use is checked, history is cleaned last"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: l'ordine vale per ogni segreto.",
-      "en": "Right: the order applies to every secret."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Basta cambiare la password dell'account, perché il token smette di funzionare insieme a lei",
-      "en": "It is enough to change the account password, because the token stops working with it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Non sempre: il token va revocato esplicitamente.",
-      "en": "Not always: the token must be revoked explicitly."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Non serve fare niente se il token aveva solo i permessi di invio e non quelli di lettura",
-      "en": "There is no need to do anything if the token only had send permissions and not read permissions"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Mandare email a nome tuo è già un danno.",
-      "en": "Sending emails in your name is already damage."
-     }
-    }
-   ],
-   "perche": {
-    "it": "L'ordine del rimedio non dipende dal tipo di segreto: prima gli si toglie valore.",
-    "en": "The order of the remedy does not depend on the type of secret: first its value is taken away."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "revoca",
-    "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
-    "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
-   }
-  ]
- },
- {
-  "id": "DO9.3-7",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO60"
-  ],
-  "concetto_principale": "CO60",
-  "segmento_aiuto": "incidente",
-  "striscia": "contro_esempio",
-  "livello1": {
-   "domanda": {
-    "it": "Quale ordine del rimedio è sbagliato?",
-    "en": "Which order of the remedy is wrong?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Revoca, nuova chiave nei segreti, controllo dell'uso, pulizia della storia",
-      "en": "Revoke, new key in the secrets, check for use, clean the history"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "È l'ordine giusto.",
-      "en": "It is the right order."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Revoca, controllo dell'uso, nuova chiave, pulizia della storia",
-      "en": "Revoke, check for use, new key, clean the history"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Accettabile: la revoca è prima e la pulizia ultima.",
-      "en": "Acceptable: revoking is first and cleaning last."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Pulizia della storia, revoca, nuova chiave, controllo dell'uso",
-      "en": "Clean the history, revoke, new key, check for use"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: finché non revochi, la chiave copiata vale.",
-      "en": "Right: until you revoke, the copied key works."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Revoca, nuova chiave, pulizia della storia, controllo dell'uso",
-      "en": "Revoke, new key, clean the history, check for use"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Revoca prima: la finestra si chiude, il resto segue.",
-      "en": "Revoke first: the window closes, the rest follows."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Revoca subito, poi le altre tre azioni con calma",
-      "en": "Revoke at once, then the other three actions calmly"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Va bene: la cosa urgente è la revoca.",
-      "en": "It is fine: the urgent thing is revoking."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Pulire la storia per prima lascia la chiave valida nelle mani di chi l'ha già copiata.",
-    "en": "Cleaning the history first leaves the key valid in the hands of whoever already copied it."
-   }
-  },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché pulire la storia per prima non chiude il problema?",
-    "en": "Why does cleaning the history first not close the problem?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché chi ha già copiato la chiave la conserva altrove e la può usare finché non viene revocata",
-      "en": "Because whoever already copied the key keeps it elsewhere and can use it until it is revoked"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: la pulizia toglie la copia pubblica, non quelle già prese.",
-      "en": "Right: cleaning removes the public copy, not those already taken."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché la pulizia della storia git è impossibile su GitHub e quindi si perde solo del tempo prezioso",
-      "en": "Because cleaning the git history is impossible on GitHub and so you only waste precious time"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Si può fare, ma va fatta per ultima.",
-      "en": "It can be done, but it is done last."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché pulire la storia cancella anche i segreti di Codespaces e la nuova chiave non si può più salvare",
-      "en": "Because cleaning the history also deletes the Codespaces secrets and the new key can no longer be saved"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "La storia git e i segreti sono cose separate.",
-      "en": "Git history and secrets are separate things."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il fornitore blocca l'account di chi riscrive la storia git prima di aver revocato la chiave",
-      "en": "Because the provider blocks the account of whoever rewrites git history before revoking the key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non esiste questa regola.",
-      "en": "There is no such rule."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Una chiave uscita è un problema finché vale: per questo la revoca viene prima.",
-    "en": "A leaked key is a problem as long as it works: that is why revoking comes first."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "revoca",
-    "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
-    "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
-   },
-   {
-    "termine": "cronologia git",
-    "it": "L'insieme di tutti i commit di un repo: conserva anche i file cancellati in seguito.",
-    "en": "The set of all the commits of a repo: it also keeps files deleted later."
-   }
-  ]
- },
- {
-  "id": "DO9.3-8",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO60"
-  ],
-  "concetto_principale": "CO60",
-  "segmento_aiuto": "incidente",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Hai pulito la storia git, ma nei registri del fornitore vedi chiamate con la vecchia chiave. Che cosa è mancato?",
-    "en": "You cleaned the git history, but in the provider's logs you see calls with the old key. What was missing?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Una pulizia più accurata della storia, anche dei rami",
-      "en": "A more thorough cleaning of the history, branches included"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Anche perfetta, non ferma chi l'ha già copiata.",
-      "en": "Even if perfect, it does not stop whoever already copied it."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Un controllo prima del push nel computer del collega",
-      "en": "A pre-push check on the colleague's computer"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Utile per il futuro, ma ora la chiave è fuori.",
-      "en": "Useful for the future, but now the key is out."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Un nome diverso per la variabile d'ambiente",
-      "en": "A different name for the environment variable"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il nome non conta.",
-      "en": "The name does not matter."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "La revoca subito: chi l'aveva copiata la usa ancora",
-      "en": "Revoking at once: whoever copied it still uses it"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: senza revoca la chiave vale.",
-      "en": "Right: without revoking, the key works."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Un repo privato al posto di quello pubblico",
-      "en": "A private repo instead of the public one"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Chi l'ha copiata non ha più bisogno del repo.",
-      "en": "Whoever copied it no longer needs the repo."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Le chiamate con la vecchia chiave dicono che è ancora valida: va revocata adesso.",
-    "en": "Calls with the old key say it is still valid: it must be revoked now."
-   }
-  },
-  "livello2": {
-   "tipo": "diagnosi",
-   "domanda": {
-    "it": "Dopo la revoca che cosa fai con quelle chiamate viste nei registri del fornitore?",
-    "en": "After revoking, what do you do with those calls seen in the provider's logs?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Niente: con la revoca la chiave non vale più e le chiamate passate non hanno più importanza",
-      "en": "Nothing: with the revocation the key no longer works and past calls no longer matter"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Contano: dicono che cosa è stato fatto con la chiave e quanto è costato.",
-      "en": "They matter: they tell what was done with the key and what it cost."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Le esamini per capire che cosa è stato fatto e quando, e metti la nuova chiave a scadenza breve",
-      "en": "You examine them to understand what was done and when, and set the new key to a short expiry"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: controllo dell'uso e rotazione.",
-      "en": "Right: check for use and rotation."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Le cancelli dai registri del fornitore, così nessuno saprà mai che la chiave era stata copiata da altri",
-      "en": "You delete them from the provider's logs, so nobody will ever know the key had been copied by others"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Nascondere l'incidente non lo ripara.",
-      "en": "Hiding the incident does not repair it."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Riattivi la vecchia chiave per un'ora e vedi chi la usa, così trovi chi l'ha copiata",
-      "en": "You reactivate the old key for an hour and see who uses it, so you find who copied it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Riapri la porta: mai.",
-      "en": "You reopen the door: never."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Dopo la revoca si controlla l'uso e si accorcia la vita della chiave nuova.",
-    "en": "After revoking, use is checked and the new key's life is shortened."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "revoca",
-    "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
-    "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
-   },
-   {
-    "termine": "rotazione della chiave",
-    "it": "Sostituire con regolarità una chiave con una nuova a scadenza breve, in automatico dove si può.",
-    "en": "Regularly replacing a key with a new short-lived one, automatically where possible."
-   }
-  ]
- },
- {
-  "id": "DO9.3-9",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO14"
-  ],
-  "concetto_principale": "CO14",
-  "segmento_aiuto": "correzioni",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Perché .env va scritto in .gitignore?",
-    "en": "Why must .env be written in .gitignore?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Perché così git lo cifra prima di ogni commit",
-      "en": "Because that way git encrypts it before every commit"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Git non cifra: semplicemente non lo prende.",
-      "en": "Git does not encrypt: it simply does not pick it up."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Perché così git non prende mai il file con i valori veri",
-      "en": "Because that way git never picks up the file with the real values"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il file resta solo sul tuo computer.",
-      "en": "Right: the file stays only on your computer."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Perché il container non parte se trova un file .env",
-      "en": "Because the container does not start if it finds a .env file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il container può usarlo: il punto è git.",
-      "en": "The container can use it: the point is git."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Perché .env contiene solo commenti e note inutili per il repo",
-      "en": "Because .env contains only comments and notes useless for the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Contiene i valori veri: per questo va escluso.",
-      "en": "It contains the real values: that is why it is excluded."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Perché GitHub cancella i repo che contengono .env",
-      "en": "Because GitHub deletes repos that contain .env"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non lo fa.",
-      "en": "It does not."
-     }
-    }
-   ],
-   "perche": {
-    "it": ".gitignore tiene fuori dal repo i file con i valori veri; nel repo resta al massimo .env.example.",
-    "en": ".gitignore keeps files with real values out of the repo; at most .env.example stays in the repo."
-   }
-  },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché .gitignore da solo non basta a tenere la chiave fuori da ogni copia?",
-    "en": "Why is .gitignore alone not enough to keep the key out of every copy?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché .gitignore funziona solo sui computer Windows e nei Codespaces Linux viene sempre ignorato del tutto",
-      "en": "Because .gitignore only works on Windows computers and is always completely ignored in Linux Codespaces"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Funziona ovunque; il limite è che riguarda solo git.",
-      "en": "It works everywhere; the limit is that it concerns only git."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché protegge solo da git: immagine, log, tracce e contesto del modello sono altre copie possibili",
-      "en": "Because it only protects from git: image, logs, traces and the model's context are other possible copies"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: ogni copia ha la sua correzione.",
-      "en": "Right: each copy has its own fix."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché .gitignore non accetta i nomi di file che iniziano con un punto, come appunto .env",
-      "en": "Because .gitignore does not accept file names starting with a dot, such as .env"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Li accetta benissimo.",
-      "en": "It accepts them perfectly."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché .gitignore viene letto dal modello, che poi può ripetere il nome del file a chi lo chiede",
-      "en": "Because .gitignore is read by the model, which can then repeat the file name to whoever asks"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il modello non legge il .gitignore, e un nome non è un segreto.",
-      "en": "The model does not read the .gitignore, and a name is not a secret."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Fuori dal repo è il primo passo; fuori da ogni copia è l'obiettivo.",
-    "en": "Out of the repo is the first step; out of every copy is the goal."
-   }
-  },
-  "glossario": [
-   {
-    "termine": ".gitignore",
-    "it": "File che elenca ciò che git non deve mai prendere, per esempio .env con i valori veri.",
-    "en": "File listing what git must never pick up, for example .env with the real values."
-   }
-  ]
- },
- {
-  "id": "DO9.3-10",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO14"
-  ],
-  "concetto_principale": "CO14",
-  "segmento_aiuto": "correzioni",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Nel Codespace, dove vive il valore della chiave Groq?",
-    "en": "In the Codespace, where does the Groq key's value live?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "In un file .env committato nel repo dell'Officina",
-      "en": "In a .env file committed to the Officina repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Committato è proprio ciò che va evitato.",
-      "en": "Committed is exactly what must be avoided."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Nei segreti del profilo, come variabile d'ambiente",
-      "en": "In the profile secrets, as an environment variable"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: arriva nel codespace senza stare nei file.",
-      "en": "Right: it reaches the codespace without sitting in files."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "In devcontainer.json, nella sezione delle estensioni",
-      "en": "In devcontainer.json, in the extensions section"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "devcontainer.json è nel repo: niente valori.",
-      "en": "devcontainer.json is in the repo: no values."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Nel README, in fondo, per chi deve configurare",
-      "en": "In the README, at the bottom, for whoever needs to configure"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il README è pubblico come il resto del repo.",
-      "en": "The README is as public as the rest of the repo."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nel prompt dell'assistente, che la usa da solo",
-      "en": "In the assistant's prompt, which uses it by itself"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il prompt è contesto del modello: mai.",
-      "en": "The prompt is model context: never."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Nei Codespaces il valore vive nei segreti del profilo e arriva come variabile d'ambiente.",
-    "en": "In Codespaces the value lives in the profile secrets and arrives as an environment variable."
-   }
-  },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Lo stesso progetto gira anche sul tuo PC fuori dal Codespace. Dove metti la chiave lì?",
-    "en": "The same project also runs on your PC outside the Codespace. Where do you put the key there?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "In config_modello.json, ma solo sul PC: tanto da lì non verrà mai fatto un commit verso il repo",
-      "en": "In config_modello.json, but only on the PC: no commit will ever be made from there to the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Basta un commit distratto: config_modello.json è nel repo.",
-      "en": "One careless commit is enough: config_modello.json is in the repo."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "In un file .env locale escluso da .gitignore, letto all'avvio come variabile d'ambiente",
-      "en": "In a local .env file excluded by .gitignore, read at startup as an environment variable"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: stesso nome di variabile, valore fuori dal repo.",
-      "en": "Right: same variable name, value out of the repo."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Nel Dockerfile con ARG, perché sul PC l'immagine non viene mai pubblicata da nessuna parte",
-      "en": "In the Dockerfile with ARG, because on the PC the image is never published anywhere"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Resta negli strati e il Dockerfile è nel repo.",
-      "en": "It stays in the layers and the Dockerfile is in the repo."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "In una nota del CRM, così l'agente la trova da solo quando gli serve per chiamare il modello",
-      "en": "In a CRM note, so the agent finds it by itself when it needs it to call the model"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il CRM lo leggono altri e l'agente: è una copia pericolosa.",
-      "en": "Others and the agent read the CRM: it is a dangerous copy."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Ovunque giri il progetto, il codice legge lo stesso nome di variabile e il valore sta fuori dal repo.",
-    "en": "Wherever the project runs, the code reads the same variable name and the value stays out of the repo."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "segreto di Codespaces",
-    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
-   },
-   {
-    "termine": ".gitignore",
-    "it": "File che elenca ciò che git non deve mai prendere, per esempio .env con i valori veri.",
-    "en": "File listing what git must never pick up, for example .env with the real values."
-   }
-  ]
- },
- {
-  "id": "DO9.3-11",
-  "origine": "autori",
-  "pillola": "PO9.3",
-  "concetti": [
-   "CO14"
-  ],
-  "concetto_principale": "CO14",
-  "segmento_aiuto": "cancello",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "git status mostra .env fra i file da aggiungere. Che cosa fai prima del commit?",
-    "en": "git status shows .env among the files to add. What do you do before the commit?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Lo aggiungi lo stesso, tanto il repo per ora è privato",
-      "en": "You add it anyway, since the repo is private for now"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Privato oggi, pubblico domani: e la storia resta.",
-      "en": "Private today, public tomorrow: and the history stays."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Aggiungi .env a .gitignore e controlli che sparisca dall'elenco",
-      "en": "You add .env to .gitignore and check that it disappears from the list"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: git non lo prenderà più.",
-      "en": "Right: git will no longer pick it up."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Rinomini .env in env.txt così git non lo riconosce",
-      "en": "You rename .env to env.txt so git does not recognise it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Git prende anche env.txt: il valore finisce nel repo.",
-      "en": "Git also picks up env.txt: the value ends up in the repo."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Cancelli la chiave da .env e la scrivi direttamente in config_modello.json",
-      "en": "You delete the key from .env and write it directly in config_modello.json"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Sposti il problema in un file che è nel repo.",
-      "en": "You move the problem into a file that is in the repo."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Disattivi git status, che mostra file inutili",
-      "en": "You turn off git status, which shows useless files"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "git status ti ha appena avvisato.",
-      "en": "git status just warned you."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Prima del commit si guarda che cosa entra: .env non deve mai esserci.",
-    "en": "Before the commit you look at what goes in: .env must never be there."
-   }
-  },
-  "livello2": {
-   "tipo": "diagnosi",
-   "domanda": {
-    "it": "Ti accorgi che .env era già stato committato ieri e pushato. Che cosa fai adesso?",
-    "en": "You realise .env had already been committed and pushed yesterday. What do you do now?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Lo aggiungi a .gitignore e fai un nuovo commit che lo toglie dal repo: così il problema è risolto del tutto",
-      "en": "You add it to .gitignore and make a new commit that removes it from the repo: that solves the problem entirely"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "La chiave resta nella storia: è uscita, va revocata.",
-      "en": "The key stays in the history: it got out, it must be revoked."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Tratti la chiave come uscita: revoca, nuova chiave nei segreti, controllo dell'uso, pulizia per ultima",
-      "en": "You treat the key as leaked: revoke, new key in the secrets, check for use, clean the history last"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: un push con il valore è una fuga.",
-      "en": "Right: a push with the value is a leak."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Chiedi a chi ha accesso al repo di non guardare quel commit finché non trovi il tempo di pulirlo",
-      "en": "You ask whoever has access to the repo not to look at that commit until you find time to clean it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Non controlli chi ha già letto o clonato.",
-      "en": "You do not control who has already read or cloned it."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Cambi il nome della variabile in GROQ_KEY_NUOVA, così la vecchia chiave non si trova più",
-      "en": "You rename the variable to GROQ_KEY_NUOVA, so the old key can no longer be found"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il valore vecchio resta valido e leggibile.",
-      "en": "The old value stays valid and readable."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Un segreto pushato è un segreto uscito: si passa al rimedio, nell'ordine giusto.",
-    "en": "A pushed secret is a leaked secret: you move to the remedy, in the right order."
-   }
-  },
-  "glossario": [
-   {
-    "termine": ".gitignore",
-    "it": "File che elenca ciò che git non deve mai prendere, per esempio .env con i valori veri.",
-    "en": "File listing what git must never pick up, for example .env with the real values."
-   },
-   {
-    "termine": "revoca",
-    "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
-    "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
-   }
-  ]
- }
+    "glossario": [
+      {
+        "termine": "revoca",
+        "it": "Rendere inutilizzabile una chiave presso il fornitore: chi l'ha copiata non può più usarla.",
+        "en": "Making a key unusable at the provider: whoever copied it can no longer use it."
+      }
+    ]
+  }
 ]

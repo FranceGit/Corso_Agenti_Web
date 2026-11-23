@@ -2,7 +2,8 @@
 // Uso, dalla radice del progetto:
 //   JSDOM_DIR=<cartella con node_modules/puppeteer-core> node tests_js/layout_chrome.mjs --porta 8811 \
 //        --python <python del venv> --chrome <eseguibile di Chrome> --uscita <cartella esiti e foto>
-// Opzioni: --livelli 1,2 (default entrambi)  --solo P1.3,PO4.1 (solo alcune lezioni)  --senza-foto
+// Opzioni: --livelli 1,2 (default entrambi)  --solo P1.3,PO4.1 (solo alcune lezioni)  --escludi P8.5,P8.6 (tutte tranne
+//          queste; le escluse sono scritte nell'esito)  --senza-foto
 //          --lingua it|en (lingua in cui si apre l'interfaccia, default it: LINGUA_PREDEFINITA qui sotto; le lingue
 //          ammesse sono quelle che il server elenca in /api/lingue). La pagina la riceve come la sceglie app.js:
 //          dalla preferenza salvata nel browser (localStorage «corso_lingua»). Il controllo (4) prova sempre tutte le
@@ -18,7 +19,13 @@
 //  (3) nessun elemento della lezione esce dalla sua finestra (ne' dal riquadro SVG che lo contiene);
 //  (4) nessun testo «null», «undefined», «NaN», «[object » visibile (in ogni passo, IT ed EN); ammesse solo le frasi
 //      scritte cosi' dagli autori nella lezione (la parola usata come termine tecnico);
-//  (5) nessuna parola spezzata a meta' fra due righe (il caso «Veloci / tà»).
+//  (5) nessuna parola spezzata a meta' fra due righe (il caso «Veloci / tà»);
+//  (6) in ogni passo, a ogni risoluzione, ogni comando della finestra ③ e' in vista a finestra in cima (intero
+//      nell'area visibile e non coperto, nemmeno in parte, da un gruppo incollato position sticky/fixed come
+//      «Esegui il compito») oppure e' «da scorrere» (sotto la piega o sotto il gruppo incollato, che sta sulla piega):
+//      allora e' ammesso solo se la linguetta «continua ↓» della finestra ③ e' visibile e se, portato in vista come fa
+//      il browser (scorrimento minimo con lo scroll-padding della finestra), sta intero e scoperto. Parametri e motivi
+//      in CRITERIO_COMANDI (con la variante severa coperto_in_apertura_sempre_difetto); zero comandi esaminati = rosso.
 // Esito su <uscita>/esito_layout.txt, codice d'uscita 0 (tutto verde) / 1 (difetti) / 2 (errore di avvio).
 // Foto: una per lezione a 1600x900 in <uscita>/<pid>.png; misure della colonna ② in <uscita>/misure_colonna2.json.
 import fs from "node:fs";
@@ -44,6 +51,22 @@ const TEMPO_AVVIO_SERVER_MS = 60000;
 const TEMPO_SPEGNIMENTO_SERVER_MS = 5000; // dopo SIGTERM uvicorn chiude in meno di un secondo; oltre questo tempo SIGKILL
 const LINGUA_PREDEFINITA = "it";          // lingua dell'interfaccia senza --lingua (la stessa predefinita del corso)
 const CHIAVE_LINGUA = "corso_lingua";     // chiave della preferenza di lingua letta da app.js (CHIAVE_LINGUA in webapp/app.js)
+// (6) comandi della finestra ③ coperti dal bottone incollato o nascosti senza segnale (cantiere V4, COMANDI-COPERTI)
+const CRITERIO_COMANDI = {
+  _why: "La finestra ③ (Prova) puo' avere un gruppo incollato in basso (position: sticky, es. «Esegui il compito»): se la finestra scorre, quel gruppo si posa sopra i comandi che stanno prima di lui. Lo studente non deve trovare un comando del passo coperto, nemmeno in parte, ne' doverlo cercare scorrendo senza saperlo.",
+  finestra: "#area-scheda .finestra-comandi",
+  finestra_why: "la finestra ③ della shell (app.js, applicaCanone: ruolo «comandi»)",
+  comandi: "button, input:not([type=hidden]), select, textarea, summary, a[href], [role=button], [role=switch], [role=checkbox], [role=radio], [role=tab], [role=option], [role=slider], [tabindex]:not([tabindex='-1'])",
+  comandi_why: "tutto cio' che lo studente puo' premere, spuntare, scegliere o scrivere (gli stessi tipi che la riga-guida di app.js riconosce come comandi)",
+  segnale: "#area-scheda .aula > .comandi-segnale.visibile",
+  segnale_why: "linguetta «continua ↓» della finestra ③ (app.js, montaSegnaleComandi), appesa sotto il suo bordo inferiore: un comando da scorrere e' ammesso solo con questa linguetta visibile e solo se, portato in vista, non resta coperto",
+  coperto_in_apertura_sempre_difetto: false,
+  coperto_in_apertura_sempre_difetto_why: "false = il gruppo incollato sta sulla piega: un comando che a finestra in cima gli sta sotto e' «da scorrere» come uno sotto la piega (ammesso con la linguetta visibile e se, portato in vista, e' scoperto). true = variante severa: ogni comando coperto anche in parte a finestra in cima e' difetto, linguetta o no",
+  sovrapposizione_min_px: 1,
+  sovrapposizione_min_px_why: "un comando e' coperto se il gruppo incollato lo sormonta di almeno 1 px in altezza e in larghezza (sotto 1 px sono arrotondamenti dei sotto-pixel)",
+  attesa_passo_ms: 450,
+  attesa_passo_ms_why: "dopo il clic sul puntino del passo: ridisegno della finestra ③ e animazione d'ingresso .entra (.45s) che puo' cambiarne l'altezza",
+};
 
 function argomento(nome, obbligatorio = true) {
   const i = process.argv.indexOf(`--${nome}`);
@@ -57,6 +80,7 @@ const CHROME = argomento("chrome");
 const USCITA = argomento("uscita");
 const LIVELLI = (argomento("livelli", false) || "1,2").split(",").map(Number);
 const SOLO = argomento("solo", false) ? new Set(argomento("solo", false).split(",")) : null;
+const ESCLUDI = argomento("escludi", false) ? new Set(argomento("escludi", false).split(",")) : null;
 const FOTO = !process.argv.includes("--senza-foto");
 const LINGUA = argomento("lingua", false) || LINGUA_PREDEFINITA;
 if (!process.env.JSDOM_DIR) { console.error("manca JSDOM_DIR (cartella con node_modules/puppeteer-core)"); process.exit(2); }
@@ -243,6 +267,86 @@ function testiVietatiNellaPagina(args) {
   return trovati;
 }
 
+/** (6) Comandi della finestra ③ nel passo aperto: coperti dal gruppo incollato o sotto la piega senza segnale.
+ *  Restituisce { esaminati, problemi }. La finestra torna allo scorrimento che aveva. */
+function comandiCopertiNellaPagina(args) {
+  const { selFinestra, selComandi, selSegnale, minPx, copertoInApertura } = args;
+  const F = document.querySelector(selFinestra);
+  const esito = { esaminati: 0, problemi: [] };
+  if (!F) { esito.problemi.push(`(6) finestra ③ assente (${selFinestra})`); return esito; }
+  const scorrimentoIniziale = F.scrollTop;
+  const nome = (el) => {
+    const t = (el.getAttribute("aria-label") || el.textContent || el.value || "").trim().replace(/\s+/g, " ").slice(0, 36);
+    return `${el.tagName.toLowerCase()}${t ? ` «${t}»` : ""}`;
+  };
+  // area visibile della finestra (dentro i bordi, senza barra di scorrimento)
+  const area = () => {
+    const r = F.getBoundingClientRect();
+    const top = r.top + F.clientTop, left = r.left + F.clientLeft;
+    return { top, left, bottom: top + F.clientHeight, right: left + F.clientWidth };
+  };
+  // gruppi incollati: discendenti con position sticky o fixed, visibili
+  const incollati = [...F.querySelectorAll("*")].filter((el) => /sticky|fixed/.test(getComputedStyle(el).position)
+    && el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height >= 1);
+  // il comando vive in un riquadro scorrevole suo (diverso dalla finestra): si raggiunge scorrendo quel riquadro, non qui
+  const inRiquadroProprio = (el) => {
+    for (let x = el.parentElement; x && x !== F; x = x.parentElement) if (/auto|scroll/.test(getComputedStyle(x).overflowY)) return true;
+    return false;
+  };
+  const comandi = [...F.querySelectorAll(selComandi)].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+    && el.getBoundingClientRect().width >= 1 && el.getBoundingClientRect().height >= 1
+    && !incollati.some((s) => s.contains(el)) && !inRiquadroProprio(el));
+  esito.esaminati = comandi.length;
+  const copertoDa = (el) => {
+    const r = el.getBoundingClientRect();
+    for (const s of incollati) {
+      if (s.contains(el)) continue;
+      const q = s.getBoundingClientRect();
+      const alto = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+      const largo = Math.min(r.right, q.right) - Math.max(r.left, q.left);
+      if (alto >= minPx && largo >= minPx) return { s, alto: Math.round(alto) };
+    }
+    return null;
+  };
+  const nomeIncollato = (s) => `${s.tagName.toLowerCase()}${typeof s.className === "string" && s.className ? "." + s.className.trim().split(/\s+/).join(".") : ""}`;
+  // (a) all'apertura del passo (finestra in cima): un comando e' «in vista» se sta intero nell'area visibile e nessun gruppo
+  //     incollato lo copre; altrimenti e' «da scorrere» (sotto la piega, anche solo in parte, o sotto il gruppo incollato,
+  //     che sta proprio sulla piega)
+  F.scrollTop = 0;
+  const segnaleEl = selSegnale ? document.querySelector(selSegnale) : null;
+  const segnale = Boolean(segnaleEl && segnaleEl.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+  const daScorrere = [];
+  for (const el of comandi) {
+    const a = area();
+    const r = el.getBoundingClientRect();
+    const c = copertoDa(el);
+    const dentro = r.bottom <= a.bottom + minPx;
+    if (dentro && !c) continue;
+    if (c && copertoInApertura) { esito.problemi.push(`(6) comando coperto all'apertura del passo: ${nome(el)} sotto ${nomeIncollato(c.s)} per ${c.alto} px`); continue; }
+    daScorrere.push({ el, c });
+  }
+  // (b) da scorrere: ammesso solo col segnale visibile e se, alla posizione in cui lo studente lo porta in vista (lo
+  //     scorrimento minimo che lo mostra intero rispettando lo scroll-padding della finestra: cio' che fa il browser con
+  //     Tab o scrollIntoView, e cio' che fa la linguetta «continua ↓»), sta intero nell'area visibile e non e' coperto
+  for (const { el, c } of daScorrere) {
+    if (!segnale) {
+      esito.problemi.push(c ? `(6) comando coperto dal gruppo incollato senza segnale di scorrimento: ${nome(el)} sotto ${nomeIncollato(c.s)} per ${c.alto} px`
+        : `(6) comando sotto la piega senza segnale di scorrimento: ${nome(el)}`);
+      continue;
+    }
+    F.scrollTop = 0;
+    const sp = parseFloat(getComputedStyle(F).scrollPaddingBottom) || 0; // «auto» = nessuno spazio riservato
+    F.scrollTop += el.getBoundingClientRect().bottom - (area().bottom - sp);
+    const a = area();
+    const r = el.getBoundingClientRect();
+    const c2 = copertoDa(el);
+    if (c2) esito.problemi.push(`(6) comando coperto anche scorrendo fin dove appare: ${nome(el)} sotto ${nomeIncollato(c2.s)} per ${c2.alto} px`);
+    else if (r.bottom > a.bottom + minPx || r.top < a.top - minPx) esito.problemi.push(`(6) comando che scorrendo non entra intero nella finestra: ${nome(el)}`);
+  }
+  F.scrollTop = scorrimentoIniziale;
+  return esito;
+}
+
 function colonnaDue() {
   const s = document.querySelector("#area-scheda .finestra-scena");
   if (!s) return null;
@@ -277,9 +381,9 @@ async function passi(page) {
   return page.evaluate(() => document.querySelectorAll("#area-scheda .narrazione .puntini button").length);
 }
 
-async function vaiAlPasso(page, k) {
+async function vaiAlPasso(page, k, attesa = ATTESA_PASSO_MS) {
   await page.evaluate((i) => document.querySelectorAll("#area-scheda .narrazione .puntini button")[i].click(), k);
-  await pausa(ATTESA_PASSO_MS);
+  await pausa(attesa);
 }
 
 async function cambiaLingua(page, l) {
@@ -342,14 +446,15 @@ try {
   await page.click("form button[type=submit]");
   await page.waitForSelector(".laterale .voce .sigla", { timeout: 15000 });
   scrivi(`# Prova della disposizione su Chrome vero — ${new Date().toISOString()}`);
-  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}; lingua: ${LINGUA}`);
+  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}; lingua: ${LINGUA}${ESCLUDI ? `; escluse: ${[...ESCLUDI].join(", ")}` : ""}`);
   let lezioniProvate = 0;
+  let comandiEsaminati = 0; // (6): somma su lezioni, risoluzioni e passi; a zero la guardia non ha visto nulla e fallisce
   for (const livello of LIVELLI) {
     if (livello === 2) {
       await page.evaluate(() => document.getElementById("voce-livello-2").click());
       await page.waitForFunction(() => document.getElementById("voce-livello-1"), { timeout: 15000 });
     }
-    const elenco = (await lezioniDelLivello(page, livello)).filter((v) => !SOLO || SOLO.has(v.pid))
+    const elenco = (await lezioniDelLivello(page, livello)).filter((v) => (!SOLO || SOLO.has(v.pid)) && !(ESCLUDI && ESCLUDI.has(v.pid)))
       .sort((a, b) => a.nome.localeCompare(b.nome, "it", { numeric: true }));
     scrivi(`\n## Livello ${livello}: ${elenco.length} lezioni`);
     for (const voce of elenco) {
@@ -365,6 +470,15 @@ try {
         for (const x of m.problemi) problemi.push(`[${w}x${hgt}] ${x}`);
         misureColonna2[pid][`${w}x${hgt}`] = { colonna2: await page.evaluate(colonnaDue), finestre: m.finestre };
         if (FOTO && `${w}x${hgt}` === RISOLUZIONE_FOTO) await page.screenshot({ path: path.join(USCITA, `${pid}.png`) });
+        // (6) comandi della finestra ③ in ogni passo, a questa risoluzione; poi si torna al primo passo
+        const n6 = await passi(page);
+        for (let k = 0; k < n6; k++) {
+          await vaiAlPasso(page, k, CRITERIO_COMANDI.attesa_passo_ms);
+          const c = await page.evaluate(comandiCopertiNellaPagina, { selFinestra: CRITERIO_COMANDI.finestra, selComandi: CRITERIO_COMANDI.comandi, selSegnale: CRITERIO_COMANDI.segnale, minPx: CRITERIO_COMANDI.sovrapposizione_min_px, copertoInApertura: CRITERIO_COMANDI.coperto_in_apertura_sempre_difetto });
+          comandiEsaminati += c.esaminati;
+          for (const x of c.problemi) problemi.push(`[${w}x${hgt} passo ${k + 1}] ${x}`);
+        }
+        if (n6 > 1) await vaiAlPasso(page, 0, CRITERIO_COMANDI.attesa_passo_ms);
       }
       // (4) testi vietati in ogni passo, in tutte le lingue a partire da quella scelta (a 1600x900)
       await page.setViewport({ width: 1600, height: 900 });
@@ -390,8 +504,10 @@ try {
     }
   }
   fs.writeFileSync(path.join(USCITA, "misure_colonna2.json"), JSON.stringify(misureColonna2, null, 1));
+  scrivi(`\n(6) comandi della finestra ③ esaminati (lezioni x risoluzioni x passi): ${comandiEsaminati}`);
+  if (lezioniProvate > 0 && comandiEsaminati === 0) scrivi("NO (6): zero comandi esaminati in tutto il giro: il selettore della finestra ③ o dei comandi non trova nulla");
   scrivi(`\n${lezioniProvate} lezioni provate, ${difetti.length} con difetti${difetti.length ? ": " + difetti.join(", ") : ""}`);
-  codice = difetti.length || lezioniProvate === 0 ? 1 : 0;
+  codice = difetti.length || lezioniProvate === 0 || comandiEsaminati === 0 ? 1 : 0;
 } catch (e) {
   scrivi(`ERRORE DI AVVIO: ${e.message}`);
   codice = 2;

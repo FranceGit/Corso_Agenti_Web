@@ -15,42 +15,27 @@
    "id": "regole",
    "titolo": {
     "it": "Il punteggio a regole",
-    "en": "The rule-based score"
+    "en": "Rule-based scoring"
    },
    "narrazione": [
     {
-     "it": "Il lead scoring (punteggio dei lead) dice quali contatti chiamare per primi. Con le regole ogni criterio vale dei punti:",
-     "en": "Lead scoring tells you which contacts to call first. With rules, each criterion is worth points:"
+     "it": "Il lead scoring (punteggio dei lead) dice quali contatti chiamare per primi. Con le regole ogni criterio vale dei punti: settore, dimensione dell'azienda, comportamento sul sito e ruolo.",
+     "en": "Lead scoring tells you which contacts to call first. With rules each criterion is worth points: sector, company size, behaviour on the website and role."
     },
     {
-     "it": "• settore;",
-     "en": "• sector;"
-    },
-    {
-     "it": "• dimensione dell'azienda;",
-     "en": "• company size;"
-    },
-    {
-     "it": "• comportamento sul sito;",
-     "en": "• behaviour on the website;"
-    },
-    {
-     "it": "• ruolo.",
-     "en": "• role."
-    },
-    {
-     "it": "Il punteggio va da 0 a 100 e cade in una fascia. Ogni fascia ha un'azione: alta va al commerciale, media riceve email periodiche, bassa per ora si lascia.",
-     "en": "The score goes from 0 to 100 and falls into a band. Each band has an action: high goes to a salesperson, medium gets regular emails, low is left for now."
+     "it": "Il punteggio va da 0 a 100 e cade in una fascia, e ogni fascia ha un'azione: alta va al commerciale, media riceve email periodiche, bassa per ora si lascia.",
+     "en": "The score goes from 0 to 100 and falls into a band, and each band has an action: high goes to the salesperson, medium gets regular emails, low is left alone for now."
     }
    ],
    "prova": {
-    "it": "Marco è uno stagista ma esce in fascia alta. Alza il peso del «Ruolo» e guarda dove scende.",
-    "en": "Marco is an intern but comes out in the high band. Raise the «Role» weight and watch where he drops."
+    "it": "Nella finestra 3 (Prova) alza il peso del «Ruolo». Nella finestra 2 (Guarda) segui il pallino di Marco, lo stagista che esce in fascia alta: dove scende?",
+    "en": "In window 3 (Try) raise the weight of «Role». In window 2 (Watch) follow the dot of Marco, the intern who ends up in the high band: where does it go down to?"
    },
    "concetti": [
     "C28"
    ],
    "stato_animazione": {
+    "passo": "regole",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -60,11 +45,10 @@
     "soglia_alta": 70,
     "soglia_media": 40,
     "llm": "nascosto",
-    "cinque_volte": false,
-    "modalita": "classifica",
+    "cinque": false,
+    "lead": "marco",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "marco",
-    "fonte_aperta": false,
     "verificato": false
    }
   },
@@ -80,18 +64,19 @@
      "en": "Now we ask a language model (LLM): «Give this lead a score from 0 to 100». No criteria, no bands."
     },
     {
-     "it": "Il risultato sembra bello: tutti fra 90 e 92, tutti in fascia alta. Ma un punteggio uguale per tutti non distingue nessuno, e il commerciale dovrebbe chiamare anche il bar sotto casa.",
-     "en": "The result looks nice: everyone between 90 and 92, everyone in the high band. But a score that is the same for everyone tells nobody apart, and the salesperson would have to call the corner bar too."
+     "it": "Il risultato sembra bello, ma un punteggio uguale per tutti non distingue nessuno: il commerciale dovrebbe chiamare anche il bar sotto casa.",
+     "en": "The result looks good, but the same score for everyone tells nobody apart: the salesperson would have to call the café round the corner too."
     }
    ],
    "prova": {
-    "it": "Apri tre lead diversi e leggi la motivazione del modello: è quasi uguale per tutti?",
-    "en": "Open three different leads and read the model's reasoning: is it almost the same for everyone?"
+    "it": "Nella finestra 3 (Prova) scegli tre lead diversi, uno alla volta. Per ognuno guarda la riga «Modello» nella finestra 2 (Guarda) e leggi la motivazione nella finestra 4 (Risultati): che cosa noti?",
+    "en": "In window 3 (Try) choose three different leads, one at a time. For each one look at the «Model» row in window 2 (Watch) and read the reasoning in window 4 (Results): what do you notice?"
    },
    "concetti": [
     "C28"
    ],
    "stato_animazione": {
+    "passo": "vaghe",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -101,11 +86,10 @@
     "soglia_alta": 70,
     "soglia_media": 40,
     "llm": "vaghe",
-    "cinque_volte": false,
-    "modalita": "classifica",
+    "cinque": false,
+    "lead": "giorgio",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "giorgio",
-    "fonte_aperta": false,
     "verificato": false
    }
   },
@@ -113,26 +97,27 @@
    "id": "criteri",
    "titolo": {
     "it": "Criteri chiari, risposte stabili",
-    "en": "Clear criteria, steady answers"
+    "en": "Clear criteria, stable answers"
    },
    "narrazione": [
     {
      "it": "Lo stesso lead, valutato più volte, deve ricevere lo stesso punteggio. E due lead quasi uguali, come Davide e Marta, devono finire nella stessa fascia.",
-     "en": "The same lead, scored several times, should get the same score. And two almost identical leads, like Davide and Marta, should end up in the same band."
+     "en": "The same lead, scored several times, must get the same score. And two almost identical leads, like Davide and Marta, must end up in the same band."
     },
     {
-     "it": "Con istruzioni vaghe i cinque tentativi saltano qua e là. Con criteri scritti, fasce e una motivazione obbligatoria, i puntini si stringono.",
-     "en": "With vague instructions the five attempts jump around. With written criteria, bands and a required reasoning, the dots close up."
+     "it": "Per questo nelle istruzioni si scrivono i criteri, le fasce e una motivazione obbligatoria.",
+     "en": "That is why the instructions spell out the criteria, the bands and a required reasoning."
     }
    ],
    "prova": {
-    "it": "Premi «Valuta 5 volte», poi passa a «Criteri espliciti» e guarda i puntini di Davide e Marta.",
-    "en": "Press «Score 5 times», then switch to «Explicit criteria» and watch Davide's and Marta's dots."
+    "it": "Nella finestra 3 (Prova) premi «Valuta 5 volte», poi scegli «Criteri espliciti» e premi di nuovo «Valuta 5 volte». Ogni volta guarda nella finestra 2 (Guarda) i puntini di Davide e Marta: come cambiano?",
+    "en": "In window 3 (Try) press «Score 5 times», then choose «Explicit criteria» and press «Score 5 times» again. Each time look at Davide's and Marta's dots in window 2 (Watch): how do they change?"
    },
    "concetti": [
     "C28"
    ],
    "stato_animazione": {
+    "passo": "criteri",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -142,24 +127,23 @@
     "soglia_alta": 70,
     "soglia_media": 40,
     "llm": "vaghe",
-    "cinque_volte": false,
-    "modalita": "classifica",
+    "cinque": false,
+    "lead": "davide",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "davide",
-    "fonte_aperta": false,
     "verificato": false
    }
   },
   {
    "id": "confronto",
    "titolo": {
-    "it": "Dove il modello aiuta e dove inventa",
-    "en": "Where the model helps and where it makes things up"
+    "it": "Decidi tu: dove il modello aiuta e dove inventa",
+    "en": "You decide: where the model helps and where it makes things up"
    },
    "narrazione": [
     {
-     "it": "Ora regole e modello lavorano sugli stessi 10 lead. Nei lead evidenziati non sono d'accordo.",
-     "en": "Now rules and model work on the same 10 leads. In the highlighted leads they disagree."
+     "it": "Ora regole e modello lavorano sugli stessi 10 lead. Le linee tratteggiate collegano i lead su cui non sono d'accordo.",
+     "en": "Now rules and model work on the same 10 leads. The dashed lines link the leads they disagree on."
     },
     {
      "it": "A volte il modello aiuta: legge una nota scritta che le regole non sanno leggere. A volte inventa: scrive un fatto che nella scheda non c'è.",
@@ -167,13 +151,14 @@
     }
    ],
    "prova": {
-    "it": "Apri ogni lead evidenziato, premi «Da dove viene?» e scegli «Aiuta» o «Inventa». Poi premi «Controlla».",
-    "en": "Open each highlighted lead, press «Where does it come from?» and choose «Helps» or «Makes it up». Then press «Check»."
+    "it": "Nella finestra 3 (Prova) scegli un lead collegato e premi «Da dove viene?»: nella finestra 2 (Guarda) segui il filo. Poi, nella finestra 3, marca «Aiuta» o «Inventa». Fallo per tutti e premi «Controlla».",
+    "en": "In window 3 (Try) choose a linked lead and press «Where does it come from?»: in window 2 (Watch) follow the thread. Then, in window 3, mark «Helps» or «Makes it up». Do it for all of them and press «Check»."
    },
    "concetti": [
     "C28"
    ],
    "stato_animazione": {
+    "passo": "confronto",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -183,11 +168,10 @@
     "soglia_alta": 70,
     "soglia_media": 45,
     "llm": "esplicite",
-    "cinque_volte": false,
-    "modalita": "confronto",
+    "cinque": false,
+    "lead": "sara",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "sara",
-    "fonte_aperta": false,
     "verificato": false
    }
   },
@@ -203,18 +187,19 @@
      "en": "It often pays to combine the two: rules for the record fields, the model only for the notes, and only if it quotes the sentence the signal comes from."
     },
     {
-     "it": "Poi si fa la calibrazione: si confrontano i punteggi con quello che è successo davvero, cioè chi è diventato cliente.",
-     "en": "Then comes calibration: you compare the scores with what really happened, that is, who became a customer."
+     "it": "Poi si fa la calibrazione: si confrontano i punteggi con chi è diventato davvero cliente. Qui i lead con il segno ✓ lo sono diventati (dati illustrativi).",
+     "en": "Then comes calibration: the scores are compared with who really became a customer. Here the leads marked ✓ did (illustrative data)."
     }
    ],
    "prova": {
-    "it": "Guarda la colonna «Cliente?» e confronta i quattro conteggi. Poi togli peso al «Ruolo»: quale conteggio cambia?",
-    "en": "Look at the «Customer?» column and compare the four counts. Then lower the «Role» weight: which count changes?"
+    "it": "Nella finestra 3 (Prova) togli peso al «Ruolo». Nella finestra 2 (Guarda) confronta i due contatori prima e dopo: quale cambia?",
+    "en": "In window 3 (Try) take weight off «Role». In window 2 (Watch) compare the two counters before and after: which one changes?"
    },
    "concetti": [
     "C28"
    ],
    "stato_animazione": {
+    "passo": "mista",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -224,11 +209,10 @@
     "soglia_alta": 70,
     "soglia_media": 45,
     "llm": "esplicite",
-    "cinque_volte": false,
-    "modalita": "mista",
+    "cinque": false,
+    "lead": "sara",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "sara",
-    "fonte_aperta": false,
     "verificato": false
    }
   },
@@ -256,6 +240,7 @@
     "C28"
    ],
    "stato_animazione": {
+    "passo": "mista",
     "pesi": {
      "settore": 3,
      "dimensione": 3,
@@ -265,11 +250,10 @@
     "soglia_alta": 70,
     "soglia_media": 45,
     "llm": "esplicite",
-    "cinque_volte": false,
-    "modalita": "mista",
+    "cinque": false,
+    "lead": "sara",
+    "fonte": false,
     "marcature": {},
-    "lead_aperto": "sara",
-    "fonte_aperta": false,
     "verificato": false
    }
   }
@@ -290,18 +274,20 @@
     "spiega": {
      "it": "Il settore è fra quelli prioritari?",
      "en": "Is the sector one of the priority ones?"
-    }
+    },
+    "ruolo": "identita_1"
    },
    {
     "id": "dimensione",
     "nome": {
      "it": "Dimensione",
-     "en": "Company size"
+     "en": "Size"
     },
     "spiega": {
      "it": "Quante persone lavorano nell'azienda",
      "en": "How many people work at the company"
-    }
+    },
+    "ruolo": "identita_2"
    },
    {
     "id": "comportamento",
@@ -312,7 +298,8 @@
     "spiega": {
      "it": "Visite al sito e guide scaricate",
      "en": "Website visits and guides downloaded"
-    }
+    },
+    "ruolo": "dato"
    },
    {
     "id": "ruolo",
@@ -323,7 +310,8 @@
     "spiega": {
      "it": "Decide gli acquisti, li influenza o nessuno dei due?",
      "en": "Do they make buying decisions, influence them, or neither?"
-    }
+    },
+    "ruolo": "identita_3"
    }
   ],
   "soglia_alta": {
@@ -430,7 +418,7 @@
   "lead": [
    {
     "id": "laura",
-    "nome": "Laura Bianchi",
+    "nome": "Laura Castelli",
     "ruolo": {
      "it": "Direttrice marketing",
      "en": "Marketing director"
@@ -480,7 +468,7 @@
    },
    {
     "id": "marco",
-    "nome": "Marco Rossi",
+    "nome": "Marco Rizzo",
     "ruolo": {
      "it": "Stagista marketing",
      "en": "Marketing intern"
@@ -580,7 +568,7 @@
    },
    {
     "id": "sara",
-    "nome": "Sara Conti",
+    "nome": "Sara Gori",
     "ruolo": {
      "it": "Responsabile CRM",
      "en": "CRM manager"
@@ -880,7 +868,7 @@
    },
    {
     "id": "marta",
-    "nome": "Marta Neri",
+    "nome": "Marta Bonetti",
     "ruolo": {
      "it": "Responsabile marketing",
      "en": "Marketing manager"
@@ -930,10 +918,6 @@
    }
   ],
   "testi": {
-   "punteggio": {
-    "it": "{n}",
-    "en": "{n}"
-   },
    "dipendenti": {
     "it": "{n} dipendenti",
     "en": "{n} employees"
@@ -946,21 +930,9 @@
     "it": "{ruolo} · {azienda}",
     "en": "{ruolo} · {azienda}"
    },
-   "distribuzione": {
-    "it": "Alta {alta} · Media {media} · Bassa {bassa}",
-    "en": "High {alta} · Medium {media} · Low {bassa}"
-   },
    "dispersione": {
     "it": "5 tentativi: da {min} a {max} (scarto {scarto} punti)",
     "en": "5 attempts: from {min} to {max} (spread of {scarto} points)"
-   },
-   "accordo": {
-    "it": "{giusti} su {totale}",
-    "en": "{giusti} of {totale}"
-   },
-   "disaccordi": {
-    "it": "Lead dove regole e modello non sono d'accordo: {n}. Marcati: {marcati}.",
-    "en": "Leads where rules and model disagree: {n}. Marked: {marcati}."
    },
    "fonte_scheda": {
     "it": "Viene dalla scheda. {testo}",
@@ -1033,6 +1005,34 @@
    "spiega_calibrazione": {
     "it": "Un metodo indovina un lead quando dà «Alta» a chi è diventato cliente e non la dà agli altri. Numeri illustrativi.",
     "en": "A method gets a lead right when it gives «High» to whoever became a customer and not to the others. Illustrative numbers."
+   },
+   "esito_regole": {
+    "it": "{nome}: {n} punti con le regole, fascia {fascia}.",
+    "en": "{nome}: {n} points with the rules, {fascia} band."
+   },
+   "esito_vaghe": {
+    "it": "Modello senza criteri: i 10 lead stanno tutti fra {min} e {max}.",
+    "en": "Model without criteria: all 10 leads lie between {min} and {max}."
+   },
+   "esito_cinque": {
+    "it": "{nome}: 5 tentativi da {min} a {max}, scarto di {scarto} punti.",
+    "en": "{nome}: 5 attempts from {min} to {max}, a spread of {scarto} points."
+   },
+   "esito_confronto": {
+    "it": "Lead su cui regole e modello non sono d'accordo: {n}. Marcati: {marcati}.",
+    "en": "Leads where rules and model disagree: {n}. Marked: {marcati}."
+   },
+   "esito_mista": {
+    "it": "Lead indovinati: regole {regole} su {tot}, mista {mista} su {tot} (dati illustrativi).",
+    "en": "Leads got right: rules {regole} of {tot}, mixed {mista} of {tot} (illustrative data)."
+   },
+   "ver_costante": {
+    "it": "Hai dato la stessa risposta a tutti: così non distingui nessun lead. Nessun punto.",
+    "en": "You gave the same answer to all of them: that way you tell no lead apart. No points."
+   },
+   "ver_sintesi_1": {
+    "it": "Giusti: 1 su {totale}.",
+    "en": "Right: 1 of {totale}."
    }
   },
   "etichette": {
@@ -1068,14 +1068,6 @@
     "it": "Valuta 5 volte",
     "en": "Score 5 times"
    },
-   "modalita": {
-    "it": "Che cosa guardi",
-    "en": "What you look at"
-   },
-   "classifica": {
-    "it": "Classifica",
-    "en": "Ranking"
-   },
    "confronto": {
     "it": "Confronto",
     "en": "Comparison"
@@ -1083,26 +1075,6 @@
    "mista": {
     "it": "Mista",
     "en": "Mixed"
-   },
-   "col_lead": {
-    "it": "LEAD",
-    "en": "LEAD"
-   },
-   "col_regole": {
-    "it": "REGOLE",
-    "en": "RULES"
-   },
-   "col_modello": {
-    "it": "MODELLO (LLM)",
-    "en": "MODEL (LLM)"
-   },
-   "col_mista": {
-    "it": "MISTA",
-    "en": "MIXED"
-   },
-   "col_cliente": {
-    "it": "CLIENTE?",
-    "en": "CUSTOMER?"
    },
    "alta": {
     "it": "Alta",
@@ -1115,10 +1087,6 @@
    "bassa": {
     "it": "Bassa",
     "en": "Low"
-   },
-   "titolo_scheda": {
-    "it": "Scheda del lead",
-    "en": "Lead record"
    },
    "settore": {
     "it": "Settore",
@@ -1160,14 +1128,6 @@
     "it": "Controlla",
     "en": "Check"
    },
-   "distribuzione_regole": {
-    "it": "Fasce delle regole",
-    "en": "Rule bands"
-   },
-   "distribuzione_modello": {
-    "it": "Fasce del modello",
-    "en": "Model bands"
-   },
    "calibrazione": {
     "it": "Quanti lead indovina ogni metodo",
     "en": "How many leads each method gets right"
@@ -1176,22 +1136,105 @@
     "it": "Regole",
     "en": "Rules"
    },
-   "cal_vaghe": {
-    "it": "Modello, istruzioni vaghe",
-    "en": "Model, vague instructions"
-   },
-   "cal_esplicite": {
-    "it": "Modello, criteri espliciti",
-    "en": "Model, explicit criteria"
-   },
    "cal_mista": {
     "it": "Mista",
     "en": "Mixed"
    },
    "descrizione_scena": {
-    "it": "Classifica di 10 lead: punteggio delle regole e punteggio del modello affiancati",
-    "en": "Ranking of 10 leads: rule score and model score side by side"
+    "it": "Scheda del lead con i quattro criteri, barra del punteggio con le fasce e due binari con i 10 lead: regole sopra, modello sotto.",
+    "en": "Lead record with the four criteria, score bar with the bands and two rails with the 10 leads: rules above, model below."
+   },
+   "titolo_scena": {
+    "it": "La bilancia dei criteri",
+    "en": "The scale of criteria"
+   },
+   "punteggio_regole": {
+    "it": "Punteggio delle regole",
+    "en": "Rule score"
+   },
+   "riga_regole": {
+    "it": "Regole",
+    "en": "Rules"
+   },
+   "riga_modello": {
+    "it": "Modello",
+    "en": "Model"
+   },
+   "riga_mista": {
+    "it": "Mista",
+    "en": "Mixed"
+   },
+   "modello_nascosto": {
+    "it": "Il modello non è ancora stato interpellato",
+    "en": "The model has not been asked yet"
+   },
+   "riga_tentativi": {
+    "it": "{nome}: 5 tentativi, da {min} a {max}",
+    "en": "{nome}: 5 attempts, from {min} to {max}"
+   },
+   "riga_uno": {
+    "it": "{nome}: il modello dice {n}",
+    "en": "{nome}: the model says {n}"
+   },
+   "riga_senza": {
+    "it": "{nome}: premi «Valuta 5 volte»",
+    "en": "{nome}: press «Score 5 times»"
+   },
+   "scarto": {
+    "it": "scarto {n}",
+    "en": "spread {n}"
+   },
+   "indovina": {
+    "it": "{n} su {tot} ✓",
+    "en": "{n} of {tot} ✓"
+   },
+   "nota_presente": {
+    "it": "✎ ha una nota scritta",
+    "en": "✎ has a written note"
+   },
+   "nota_assente": {
+    "it": "nessuna nota scritta",
+    "en": "no written note"
+   },
+   "nessuna_fonte": {
+    "it": "nessuna fonte!",
+    "en": "no source!"
+   },
+   "lead_scelto": {
+    "it": "Lead da guardare",
+    "en": "Lead to look at"
+   },
+   "titolo_destra": {
+    "it": "Risultati",
+    "en": "Results"
+   },
+   "giudizio": {
+    "it": "Il tuo giudizio su questo lead",
+    "en": "Your verdict on this lead"
+   },
+   "solo_ruolo": {
+    "it": "Peso del ruolo",
+    "en": "Weight of the role"
+   },
+   "marcato_aiuta": {
+    "it": "A",
+    "en": "H"
+   },
+   "marcato_inventa": {
+    "it": "I",
+    "en": "M"
    }
+  },
+  "gemelli": {
+   "davide": "marta",
+   "marta": "davide",
+   "_why": "Coppia di lead quasi uguali mostrata insieme nel passo dei criteri (coerenza fra gemelli)."
+  },
+  "colori_fascia": {
+   "bassa": "freddo",
+   "media": "tiepido",
+   "alta": "caldo",
+   "_why": "Le fasce del punteggio usano la scala di temperatura della carta di stile (sempre con l'etichetta)."
   }
  },
  "domande": []

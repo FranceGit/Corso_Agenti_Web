@@ -1,0 +1,4315 @@
+[
+  {
+    "id": "DO6.1-5",
+    "origine": "autori",
+    "pillola": "PO6.1",
+    "concetti": [
+      "CO16"
+    ],
+    "concetto_principale": "CO16",
+    "segmento_aiuto": "immagine_requisiti",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa rende «fissata» l'immagine scritta nel devcontainer.json?",
+        "en": "What makes the image written in devcontainer.json «pinned»?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il tag latest, che indica l'ultima versione provata",
+            "en": "The latest tag, which points to the last tested version"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "latest segue l'ultima versione uscita: cambia nel tempo.",
+            "en": "latest follows the last version released: it changes over time."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un tag con versioni precise, come python:1-3.12-bookworm",
+            "en": "A tag with precise versions, like python:1-3.12-bookworm"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: oggi e fra sei mesi parte lo stesso Python sullo stesso sistema.",
+            "en": "Right: today and in six months the same Python starts on the same system."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La riga features, che blocca gli aggiornamenti dell'immagine",
+            "en": "The features line, which blocks image updates"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le features aggiungono pezzi, non bloccano la versione dell'immagine.",
+            "en": "Features add pieces, they do not lock the image version."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il file requirements.txt nel repo",
+            "en": "The requirements.txt file in the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Fissa le librerie Python, non l'immagine di partenza.",
+            "en": "It pins the Python libraries, not the starting image."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il numero di core in hostRequirements",
+            "en": "The number of cores in hostRequirements"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Riguarda la macchina, non il sistema che ci gira.",
+            "en": "It concerns the machine, not the system running on it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa decide quale sistema e quale Python partono ogni volta che qualcuno crea il codespace, e se quella scelta può cambiare da sola.",
+        "en": "Ask yourself what decides which system and which Python start each time someone creates the codespace, and whether that choice can change by itself."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il devcontainer di partenza dell'esercizio 12 usa python:latest. Che cosa può succedere fra sei mesi?",
+        "en": "Exercise 12's starting devcontainer uses python:latest. What can happen in six months?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente: latest è stabile per definizione",
+            "en": "Nothing: latest is stable by definition"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "latest vuol dire «l'ultima», non «la stessa».",
+            "en": "latest means «the newest», not «the same»."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il codespace non si apre più, perché il tag latest scade dopo sei mesi",
+            "en": "The codespace no longer opens, because the latest tag expires after six months"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il tag non scade: punta semplicemente a un'altra versione.",
+            "en": "The tag does not expire: it simply points to another version."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Docker sparisce dal codespace",
+            "en": "Docker disappears from the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Docker arriva da una feature, non dal tag di Python.",
+            "en": "Docker comes from a feature, not from the Python tag."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Parte un Python più nuovo e i requisiti possono non installarsi",
+            "en": "A newer Python starts and the requirements may fail to install"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: lo stesso file dà un laboratorio diverso da quello di oggi.",
+            "en": "Right: the same file gives a lab different from today's."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Le ore-core costano di più",
+            "en": "Core hours cost more"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il costo dipende dai core e dal tempo, non dal tag.",
+            "en": "The cost depends on cores and time, not on the tag."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un'etichetta che segue l'ultima versione fa cambiare il laboratorio senza che nessuno tocchi il file: chiediti che cosa può rompersi quando cambia la base.",
+        "en": "A label that follows the latest version makes the lab change without anyone touching the file: ask yourself what can break when the base changes."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.1-6",
+    "origine": "autori",
+    "pillola": "PO6.1",
+    "concetti": [
+      "CO16"
+    ],
+    "concetto_principale": "CO16",
+    "segmento_aiuto": "decidi_valigia",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Ogni volta che qualcuno apre il codespace deve installare a mano l'estensione Python dell'editor. Quale oggetto della valigia sistemi?",
+        "en": "Every time someone opens the codespace they must install the editor's Python extension by hand. Which item of the suitcase do you fix?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "features",
+            "en": "features"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le features aggiungono pezzi al sistema, come Docker, non estensioni dell'editor.",
+            "en": "Features add pieces to the system, like Docker, not editor extensions."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "customizations",
+            "en": "customizations"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: lì si elencano le estensioni dell'editor da installare.",
+            "en": "Right: that is where the editor extensions to install are listed."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "postCreateCommand",
+            "en": "postCreateCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Esegue comandi nel terminale: per le estensioni c'è un posto dichiarativo apposta.",
+            "en": "It runs terminal commands: extensions have a dedicated declarative place."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "forwardPorts",
+            "en": "forwardPorts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Riguarda le porte, non l'editor.",
+            "en": "It concerns ports, not the editor."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "hostRequirements",
+            "en": "hostRequirements"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Riguarda la macchina.",
+            "en": "It concerns the machine."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "secrets",
+            "en": "secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Dichiara i segreti richiesti.",
+            "en": "It declares the required secrets."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "image",
+            "en": "image"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sceglie il sistema di partenza, non le estensioni.",
+            "en": "It chooses the starting system, not the extensions."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni oggetto della valigia ha un solo compito: separa ciò che riguarda il sistema, la macchina, le porte e i segreti da ciò che riguarda l'editor.",
+        "en": "Each item of the suitcase has one job: separate what concerns the system, the machine, the ports and the secrets from what concerns the editor."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché nel file e non in una riga del README che dice di installarla?",
+        "en": "Why in the file and not in a README line saying to install it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché il README non si legge dentro un codespace",
+            "en": "Because the README cannot be read inside a codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Si legge benissimo: il problema è che va seguito a mano.",
+            "en": "It can be read perfectly well: the problem is it must be followed by hand."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché le estensioni installate a mano costano ore-core",
+            "en": "Because extensions installed by hand cost core hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il costo non cambia: cambia chi deve ricordarsene.",
+            "en": "The cost does not change: who must remember it does."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il file viaggia col repo e la installa da sé, per tutti",
+            "en": "The file travels with the repo and installs it by itself, for everyone"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: niente passi a mano da ricordare.",
+            "en": "Right: no manual steps to remember."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il README è riservato alla licenza",
+            "en": "Because the README is reserved for the licence"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il README può contenere istruzioni.",
+            "en": "The README can contain instructions."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché GitHub vieta istruzioni di installazione nel README",
+            "en": "Because GitHub forbids installation instructions in the README"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non c'è un divieto del genere.",
+            "en": "There is no such ban."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Confronta un passo che una persona deve ricordarsi di fare con uno che succede da sé ogni volta che il laboratorio nasce.",
+        "en": "Compare a step a person must remember to do with one that happens by itself every time the lab is born."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      },
+      {
+        "termine": "estensione dell'editor",
+        "it": "Componente aggiuntivo dell'editor, per esempio il supporto a Python: evidenziazione, test, debug.",
+        "en": "Add-on of the editor, for example Python support: highlighting, tests, debugging."
+      }
+    ]
+  },
+  {
+    "id": "DO6.1-7",
+    "origine": "autori",
+    "pillola": "PO6.1",
+    "concetti": [
+      "CO16"
+    ],
+    "concetto_principale": "CO16",
+    "segmento_aiuto": "docker",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste mancanze nel codespace è solo un fastidio e NON impedisce al CRM di O1 di partire con docker compose?",
+        "en": "Which of these gaps in the codespace is only a nuisance and does NOT prevent the O1 CRM from starting with docker compose?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La feature docker-in-docker",
+            "en": "The docker-in-docker feature"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Senza, i comandi docker non esistono e compose non parte.",
+            "en": "Without it, the docker commands do not exist and compose does not start."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il file docker-compose.yml di O1",
+            "en": "The O1 docker-compose.yml file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Senza quel file compose non sa quali servizi avviare.",
+            "en": "Without that file compose does not know which services to start."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il repo dell'Officina dentro il codespace",
+            "en": "The Officina repo inside the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Senza repo non c'è nemmeno il CRM da avviare.",
+            "en": "Without the repo there is not even a CRM to start."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un codespace acceso mentre lavori",
+            "en": "A codespace that is on while you work"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Da fermo non gira niente, CRM compreso.",
+            "en": "When stopped nothing runs, the CRM included."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Le porte 8000 e 8025 in forwardPorts",
+            "en": "Ports 8000 and 8025 in forwardPorts"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il CRM gira, e le porte si aprono a mano.",
+            "en": "Right: the CRM runs, and the ports are opened by hand."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Distingui ciò che serve perché il CRM parta da ciò che serve solo a raggiungerlo più comodamente.",
+        "en": "Tell apart what is needed for the CRM to start from what is only needed to reach it more comfortably."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Che cosa distingue una mancanza che è solo un fastidio da una che blocca il CRM?",
+        "en": "What separates a gap that is only a nuisance from one that blocks the CRM?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Il fastidio riguarda solo chi apre il codespace da un repo pubblico",
+            "en": "A nuisance only concerns whoever opens the codespace from a public repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Pubblico o privato, il repo non decide se il CRM parte.",
+            "en": "Public or private, the repo does not decide whether the CRM starts."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il fastidio riguarda solo i file che il CRM non usa",
+            "en": "A nuisance only concerns files the CRM does not use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche un oggetto che il CRM usa può mancare senza fermarlo.",
+            "en": "Even something the CRM uses can be missing without stopping it."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il fastidio si sistema da solo dopo l'arresto per inattività",
+            "en": "A nuisance fixes itself after the idle stop"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "L'arresto per inattività spegne il codespace, non sistema nulla.",
+            "en": "The idle stop turns the codespace off, it fixes nothing."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il fastidio riguarda solo le sessioni di Live Share",
+            "en": "A nuisance only concerns Live Share sessions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Live Share non c'entra con l'avvio del CRM.",
+            "en": "Live Share has nothing to do with starting the CRM."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Con un fastidio il CRM gira lo stesso; con un blocco non parte",
+            "en": "With a nuisance the CRM runs anyway; with a block it does not start"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: se il servizio gira, ciò che manca si sistema dopo, a mano.",
+            "en": "Right: if the service runs, what is missing can be fixed later, by hand."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa succede al servizio quando manca quell'oggetto: si ferma, o resta lì in attesa che qualcuno lo raggiunga?",
+        "en": "Ask yourself what happens to the service when that item is missing: does it stop, or stay there waiting for someone to reach it?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      }
+    ]
+  },
+  {
+    "id": "DO6.1-8",
+    "origine": "autori",
+    "pillola": "PO6.1",
+    "concetti": [
+      "CO16"
+    ],
+    "concetto_principale": "CO16",
+    "segmento_aiuto": "file",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Bruno apre il codespace dallo stesso repo di Ada, ma gli mancano strumenti che lei usa ogni giorno: Ada li aveva installati a mano nel suo terminale. Perché?",
+        "en": "Bruno opens the codespace from the same repo as Ada, but he lacks tools she uses every day: Ada had installed them by hand in her terminal. Why?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il codespace di Bruno ha meno core di quello di Ada",
+            "en": "Bruno's codespace has fewer cores than Ada's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I core cambiano la velocità, non gli strumenti installati.",
+            "en": "Cores change speed, not the installed tools."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Bruno deve accettare un invito di Live Share per averli",
+            "en": "Bruno must accept a Live Share invitation to get them"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Live Share lo porterebbe nel codespace di Ada, non installa nulla nel suo.",
+            "en": "Live Share would take him into Ada's codespace, it installs nothing in his."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Le installazioni a mano restano in quel codespace",
+            "en": "Manual installations stay in that codespace"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il laboratorio comune è solo ciò che il file descrive.",
+            "en": "Right: the shared lab is only what the file describes."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Gli strumenti si scaricano solo il primo giorno del mese",
+            "en": "Tools only download on the first day of the month"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non c'è una regola del genere.",
+            "en": "There is no such rule."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Bruno non ha il segreto GROQ_API_KEY",
+            "en": "Bruno does not have the GROQ_API_KEY secret"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il segreto non porta strumenti.",
+            "en": "The secret brings no tools."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti da dove nasce il codespace di Bruno: da ciò che è scritto nel repo, o da ciò che Ada ha fatto nel suo?",
+        "en": "Ask yourself where Bruno's codespace comes from: from what is written in the repo, or from what Ada did in hers?"
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Che cosa vede Bruno se Ada aggiunge lo strumento al devcontainer.json solo nel suo codespace, senza commit?",
+        "en": "What does Bruno see if Ada adds the tool to devcontainer.json only in her codespace, without committing?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Lo strumento, perché il file è uno solo per tutti",
+            "en": "The tool, because there is a single file for everyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ognuno ha la sua copia del repo: una modifica non spinta resta lì.",
+            "en": "Each has their own copy of the repo: an unpushed change stays there."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Lo strumento, ma solo dopo un riavvio del suo codespace",
+            "en": "The tool, but only after restarting his codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un riavvio non porta modifiche che non sono nel repo.",
+            "en": "A restart does not bring changes that are not in the repo."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Un avviso che il file di Ada è cambiato",
+            "en": "A notice that Ada's file has changed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I codespace non si avvisano a vicenda.",
+            "en": "Codespaces do not notify each other."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Niente: finché non è nel repo, non arriva agli altri",
+            "en": "Nothing: until it is in the repo, it does not reach the others"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il file vale per tutti solo quando viaggia con il repo.",
+            "en": "Right: the file applies to everyone only when it travels with the repo."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Un errore: due devcontainer non possono convivere",
+            "en": "An error: two devcontainers cannot coexist"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ogni codespace ha il suo, e convivono senza problemi.",
+            "en": "Each codespace has its own, and they coexist without problems."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il file è comune solo quando è nel repo: chiediti dove sta una modifica che non è stata né committata né spinta.",
+        "en": "The file is shared only when it is in the repo: ask yourself where a change that was neither committed nor pushed lives."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "terminale",
+        "it": "Finestra di testo in cui si scrivono i comandi, qui dentro il codespace.",
+        "en": "Text window where commands are typed, here inside the codespace."
+      }
+    ]
+  },
+  {
+    "id": "DO6.2-5",
+    "origine": "autori",
+    "pillola": "PO6.2",
+    "concetti": [
+      "CO17"
+    ],
+    "concetto_principale": "CO17",
+    "segmento_aiuto": "inattivita",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cos'è l'arresto per inattività di un codespace?",
+        "en": "What is a codespace's idle shutdown?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La cancellazione dopo 30 giorni senza uso",
+            "en": "Deletion after 30 days without use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Quello è il periodo di conservazione, un'altra regola.",
+            "en": "That is the retention period, another rule."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il blocco quando la quota del mese finisce",
+            "en": "The block when the month's quota runs out"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il blocco dipende dalla quota, non dall'inattività.",
+            "en": "The block depends on the quota, not on inactivity."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Si spegne dopo 30 minuti senza attività",
+            "en": "It switches off after 30 minutes without activity"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: smette di consumare ore, e il valore si può cambiare.",
+            "en": "Right: it stops using hours, and the value can be changed."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La chiusura della sessione di Live Share",
+            "en": "The closing of the Live Share session"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Live Share finisce quando chi ospita chiude.",
+            "en": "Live Share ends when the host closes it."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La disconnessione del terminale dopo un errore",
+            "en": "The terminal disconnecting after an error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un errore non ferma il codespace.",
+            "en": "An error does not stop the codespace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Codespaces ha più regole legate al tempo: distingui quella che riguarda un codespace acceso e lasciato lì da quelle su quota e conservazione.",
+        "en": "Codespaces has several time-related rules: tell apart the one about a codespace left on and unattended from those about quota and retention."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Smetti per la pausa pranzo senza fermarlo: macchina da 4 core, arresto per inattività impostato a 15 minuti. Quante ore-core sprechi?",
+        "en": "You stop for lunch without shutting it down: 4-core machine, idle stop set to 15 minutes. How many core hours do you waste?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "0,5",
+            "en": "0.5"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Hai contato 2 core invece di 4.",
+            "en": "You counted 2 cores instead of 4."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "2",
+            "en": "2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Hai contato mezz'ora invece di un quarto d'ora.",
+            "en": "You counted half an hour instead of a quarter of an hour."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "0",
+            "en": "0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Fino all'arresto la macchina resta accesa e consuma.",
+            "en": "Until the shutdown the machine stays on and consumes."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "4",
+            "en": "4"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Troppe: hai contato un'ora intera invece di un quarto d'ora.",
+            "en": "Too many: you counted a full hour instead of a quarter of an hour."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "30",
+            "en": "30"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non sono ore-core: guarda minuti e core insieme.",
+            "en": "Those are not core hours: look at minutes and cores together."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "1",
+            "en": "1"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un quarto d'ora per 4 core.",
+            "en": "Right: a quarter of an hour times 4 cores."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "60",
+            "en": "60"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sono le ore di lavoro del mese su 2 core.",
+            "en": "That is the month's working hours on 2 cores."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Moltiplica la durata della pausa, finché il codespace si spegne da solo, per i core della macchina.",
+        "en": "Multiply the length of the break, until the codespace switches itself off, by the machine's cores."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "ora-core",
+        "it": "Unità con cui il piano gratuito di Codespaces conta il calcolo.",
+        "en": "Unit the free Codespaces plan uses to count compute."
+      }
+    ]
+  },
+  {
+    "id": "DO6.2-6",
+    "origine": "autori",
+    "pillola": "PO6.2",
+    "concetti": [
+      "CO17"
+    ],
+    "concetto_principale": "CO17",
+    "segmento_aiuto": "trasloco",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Ultimo giorno sul codespace prima di un mese di vacanza. Che cosa fai perché il lavoro non vada perso?",
+        "en": "Last day on the codespace before a month's holiday. What do you do so the work is not lost?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Lo fermo a mano: da fermo resta lì per sempre",
+            "en": "I stop it by hand: once stopped it stays there forever"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Fermo non consuma ore, ma non resta per sempre.",
+            "en": "Stopped it uses no hours, but it does not stay forever."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Preparo il pacchetto dell'esercizio con pacchetto.py",
+            "en": "I prepare the exercise package with pacchetto.py"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il pacchetto serve al portale, non salva il lavoro nel repo.",
+            "en": "The package is for the portal, it does not save the work to the repo."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Lo lascio acceso, così non si cancella",
+            "en": "I leave it on, so it does not get deleted"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "L'arresto per inattività lo ferma comunque, e intanto consuma.",
+            "en": "The idle shutdown stops it anyway, and meanwhile it consumes."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Alzo hostRequirements a 8 core",
+            "en": "I raise hostRequirements to 8 cores"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non c'entra con la conservazione del lavoro.",
+            "en": "It has nothing to do with keeping the work."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Commit e push di tutto ciò che serve",
+            "en": "Commit and push everything that matters"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un codespace fermo e inutilizzato prima o poi si cancella.",
+            "en": "Right: a stopped, unused codespace sooner or later gets deleted."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un codespace non è un archivio: chiediti che cosa gli succede se resta inutilizzato a lungo, e dove il lavoro è al sicuro indipendentemente da lui.",
+        "en": "A codespace is not an archive: ask yourself what happens to it if it stays unused for long, and where the work is safe regardless of it."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Torni dopo 35 giorni e il codespace non c'è più. Che cosa trovi ancora?",
+        "en": "You come back after 35 days and the codespace is gone. What do you still find?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Tutto: i codespace fermi non si cancellano",
+            "en": "Everything: stopped codespaces are not deleted"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Dopo il periodo di conservazione vengono cancellati.",
+            "en": "After the retention period they get deleted."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il codespace in un archivio, per altri 30 giorni",
+            "en": "The codespace in an archive, for another 30 days"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non c'è un secondo archivio da cui recuperarlo.",
+            "en": "There is no second archive to recover it from."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo le modifiche non committate",
+            "en": "Only the uncommitted changes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sono proprio quelle che spariscono con il codespace.",
+            "en": "Those are exactly what disappears with the codespace."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Ciò che avevi spinto sul repo",
+            "en": "What you had pushed to the repo"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il repo resta; il codespace era una copia di lavoro.",
+            "en": "Right: the repo stays; the codespace was a working copy."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Niente: con il codespace sparisce anche il repo",
+            "en": "Nothing: the repo disappears with the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il repo vive su GitHub, non nel codespace.",
+            "en": "The repo lives on GitHub, not in the codespace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Separa la copia di lavoro dal posto dove il lavoro vive davvero: chiediti quale dei due ha una scadenza.",
+        "en": "Separate the working copy from the place where the work really lives: ask yourself which of the two has an expiry."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "codespace",
+        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
+        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+      }
+    ]
+  },
+  {
+    "id": "DO6.2-7",
+    "origine": "autori",
+    "pillola": "PO6.2",
+    "concetti": [
+      "CO17"
+    ],
+    "concetto_principale": "CO17",
+    "segmento_aiuto": "decidi_ore",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste mosse NON fa risparmiare ore-core?",
+        "en": "Which of these moves does NOT save core hours?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Abbassare l'arresto per inattività a 15 minuti",
+            "en": "Lowering the idle shutdown to 15 minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le pause dimenticate consumano meno: le ore si risparmiano.",
+            "en": "Forgotten breaks use less: hours are saved."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Togliere il minimo di 8 core, così si apre su 2 core",
+            "en": "Removing the 8-core minimum, so it opens on 2 cores"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Su 2 core ogni ora di lavoro costa un quarto delle ore-core.",
+            "en": "On 2 cores each hour of work costs a quarter of the core hours."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Fermare il codespace a mano a ogni pausa",
+            "en": "Stopping the codespace by hand at every break"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Spento non consuma: è il risparmio più diretto.",
+            "en": "Off it does not consume: it is the most direct saving."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Usare 2 core invece di 4",
+            "en": "Using 2 cores instead of 4"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Dimezza le ore-core di ogni ora di lavoro.",
+            "en": "It halves the core hours of every working hour."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Cancellare i codespace fermi che non servono",
+            "en": "Deleting the stopped codespaces you do not need"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: da fermi non consumavano ore; si libera altro.",
+            "en": "Right: stopped, they used no hours; something else is freed."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Le ore-core si consumano solo in un certo stato del codespace: chiediti, per ogni mossa, se agisce su quello stato o su un'altra risorsa.",
+        "en": "Core hours are used only in one state of the codespace: ask yourself, for each move, whether it acts on that state or on another resource."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Quando un codespace consuma ore-core?",
+        "en": "When does a codespace use core hours?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Sempre, finché esiste, acceso o fermo",
+            "en": "Always, as long as it exists, on or stopped"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Da fermo non c'è calcolo: consuma solo spazio.",
+            "en": "When stopped there is no compute: it only uses storage."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Solo nei giorni feriali, acceso o fermo",
+            "en": "Only on weekdays, on or stopped"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non c'è distinzione fra i giorni.",
+            "en": "There is no distinction between days."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo quando è fermo da più di 30 giorni",
+            "en": "Only when it has been stopped for more than 30 days"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Dopo 30 giorni fermo viene cancellato: non consuma ore.",
+            "en": "After 30 days stopped it is deleted: it uses no hours."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Solo mentre la macchina è accesa",
+            "en": "Only while the machine is on"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: fermo, non c'è calcolo da contare.",
+            "en": "Right: stopped, there is no compute to count."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Solo nel momento in cui viene cancellato",
+            "en": "Only at the moment it is deleted"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Cancellarlo non consuma ore: le ore sono tempo di macchina accesa.",
+            "en": "Deleting it uses no hours: hours are time with the machine on."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa misura davvero un'ora-core e se, da fermo, quella cosa sta succedendo.",
+        "en": "Ask yourself what a core hour really measures and whether, when stopped, that thing is happening."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "GB-mese",
+        "it": "Unità dello spazio: 1 GB tenuto per un mese intero.",
+        "en": "Storage unit: 1 GB kept for a whole month."
+      }
+    ]
+  },
+  {
+    "id": "DO6.2-8",
+    "origine": "autori",
+    "pillola": "PO6.2",
+    "concetti": [
+      "CO17"
+    ],
+    "concetto_principale": "CO17",
+    "segmento_aiuto": "inattivita",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Lavori 2 ore al giorno su 2 core, ma la quota finisce al ventesimo giorno di lavoro invece che al trentesimo. Ogni giorno lasci aperte due pause. Che cosa consuma il resto?",
+        "en": "You work 2 hours a day on 2 cores, but the quota runs out on the twentieth working day instead of the thirtieth. Every day you leave two breaks open. What uses up the rest?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Lo spazio dei codespace fermi, che si somma alle ore",
+            "en": "The space of stopped codespaces, which adds to the hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo spazio ha una quota sua, separata dalle ore.",
+            "en": "Space has its own quota, separate from the hours."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il calcolo conta anche i giorni in cui non lavori",
+            "en": "The count also includes the days you do not work"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un codespace fermo, nei giorni di riposo, non consuma ore.",
+            "en": "A stopped codespace, on rest days, uses no hours."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Le pause aperte, finché scatta l'arresto",
+            "en": "The open breaks, until the shutdown kicks in"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: due mezz'ore al giorno su 2 core sono 2 ore-core in più.",
+            "en": "Right: two half hours a day on 2 cores are 2 extra core hours."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "hostRequirements con un minimo di 2 core",
+            "en": "hostRequirements with a 2-core minimum"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un minimo di 2 core è proprio la scelta che fa durare la quota.",
+            "en": "A 2-core minimum is exactly the choice that makes the quota last."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Le porte inoltrate rimaste pubbliche",
+            "en": "Forwarded ports left public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La visibilità delle porte non consuma ore.",
+            "en": "Port visibility uses no hours."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Fai il conto: quanto consumi lavorando, quanto dura la quota a quel ritmo, e che cosa deve aggiungersi ogni giorno per arrivare prima alla fine.",
+        "en": "Do the sums: how much you use while working, how long the quota lasts at that pace, and what must be added every day to reach the end sooner."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Quale mossa riporta la durata vicino ai trenta giorni di lavoro?",
+        "en": "Which move brings the duration back close to thirty working days?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Alzare l'arresto per inattività a 240 minuti",
+            "en": "Raising the idle shutdown to 240 minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni pausa dimenticata consumerebbe molto di più.",
+            "en": "Each forgotten break would use much more."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Fermare il codespace a mano a ogni pausa",
+            "en": "Stopping the codespace by hand at every break"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: spento subito, la pausa non consuma nulla.",
+            "en": "Right: switched off at once, the break uses nothing."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Cancellare i codespace fermi",
+            "en": "Deleting the stopped codespaces"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Libera spazio, non ore.",
+            "en": "It frees space, not hours."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Passare a 4 core per finire prima il lavoro",
+            "en": "Switching to 4 cores to finish the work sooner"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Ogni ora costerebbe il doppio, pause comprese.",
+            "en": "Every hour would cost double, breaks included."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Togliere forwardPorts dal devcontainer.json",
+            "en": "Removing forwardPorts from devcontainer.json"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le porte non consumano ore.",
+            "en": "Ports use no hours."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale mossa agisce proprio sul tempo acceso che non serve, senza spostare il problema su un'altra risorsa.",
+        "en": "Ask yourself which move acts exactly on the unneeded time on, without shifting the problem to another resource."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "ora-core",
+        "it": "Unità con cui il piano gratuito di Codespaces conta il calcolo.",
+        "en": "Unit the free Codespaces plan uses to count compute."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-9",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "tre_posti",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Di chi è un segreto personale di Codespaces, come la tua GROQ_API_KEY?",
+        "en": "Whose is a personal Codespaces secret, like your GROQ_API_KEY?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Del repo: arriva a chiunque apra un codespace da lì",
+            "en": "The repo's: it reaches anyone who opens a codespace from it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un segreto personale non passa agli altri che aprono lo stesso repo.",
+            "en": "A personal secret does not pass to others opening the same repo."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Della squadra: lo vedono tutti i collaboratori del repo",
+            "en": "The team's: all the repo's collaborators see it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Personale vuol dire che resta tuo, anche in squadra.",
+            "en": "Personal means it stays yours, even in a team."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Di GitHub, che lo usa per i suoi servizi",
+            "en": "GitHub's, which uses it for its own services"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "GitHub lo custodisce e lo consegna, non lo usa.",
+            "en": "GitHub keeps and delivers it, it does not use it."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Del devcontainer.json, dove è scritto",
+            "en": "The devcontainer.json's, where it is written"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il valore non è mai scritto nel file.",
+            "en": "The value is never written in the file."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Tuo: arriva solo nei tuoi codespace",
+            "en": "Yours: it arrives only in your codespaces"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è legato al tuo profilo, non al repo.",
+            "en": "Right: it is tied to your profile, not to the repo."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti dove l'hai impostato e a chi appartiene quel posto: al tuo profilo, al repo o alla squadra.",
+        "en": "Ask yourself where you set it and to whom that place belongs: your profile, the repo or the team."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Bruno apre un codespace dallo stesso repo di Ada, che ha GROQ_API_KEY fra i suoi segreti personali. Che cosa trova Bruno nel terminale?",
+        "en": "Bruno opens a codespace from the same repo as Ada, who has GROQ_API_KEY among her personal secrets. What does Bruno find in the terminal?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La chiave di Ada, perché il repo è lo stesso",
+            "en": "Ada's key, because the repo is the same"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo stesso repo non porta i segreti personali di un altro.",
+            "en": "The same repo does not carry someone else's personal secrets."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La chiave di Ada, ma solo dopo un riavvio",
+            "en": "Ada's key, but only after a restart"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un riavvio porta i segreti di chi apre il codespace, non quelli altrui.",
+            "en": "A restart brings the secrets of whoever opens the codespace, not other people's."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Niente: deve mettere la sua chiave",
+            "en": "Nothing: he must add his own key"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ognuno usa la sua chiave, che resta sua.",
+            "en": "Right: each uses their own key, which stays theirs."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Una copia cifrata della chiave di Ada",
+            "en": "An encrypted copy of Ada's key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessuna copia passa da un profilo all'altro.",
+            "en": "No copy passes from one profile to another."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Un errore: due persone non possono aprire lo stesso repo",
+            "en": "An error: two people cannot open the same repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ognuno apre il suo codespace dallo stesso repo.",
+            "en": "Each opens their own codespace from the same repo."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il segreto segue la persona, non il repo: chiediti di chi è il profilo che apre questo codespace.",
+        "en": "The secret follows the person, not the repo: ask yourself whose profile is opening this codespace."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "profilo GitHub",
+        "it": "Le impostazioni personali del tuo account GitHub, separate da quelle di repo e organizzazioni.",
+        "en": "The personal settings of your GitHub account, separate from those of repos and organisations."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-10",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "tre_posti",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi valori può stare in containerEnv del devcontainer.json?",
+        "en": "Which of these values can sit in containerEnv of devcontainer.json?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "CRM_MCP_TOKEN con un token «solo di prova»",
+            "en": "CRM_MCP_TOKEN with a «test-only» token"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un token di prova apre comunque il server: è un segreto.",
+            "en": "A test token still opens the server: it is a secret."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "GROQ_API_KEY scritta in base64",
+            "en": "GROQ_API_KEY written in base64"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il base64 si decodifica in un attimo: non nasconde nulla.",
+            "en": "Base64 decodes in a moment: it hides nothing."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un token GitHub personale di sola lettura",
+            "en": "A read-only personal GitHub token"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche in sola lettura dà accesso a nome tuo.",
+            "en": "Even read-only it gives access in your name."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "GROQ_API_KEY con la chiave vera",
+            "en": "GROQ_API_KEY with the real key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È il caso bloccante dell'esercizio 12.",
+            "en": "It is the blocking case of exercise 12."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "ASSISTENTE_BACKEND=finto",
+            "en": "ASSISTENTE_BACKEND=finto"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: non apre nulla, e tutti possono vederlo.",
+            "en": "Right: it opens nothing, and everyone may see it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il file sta nel repo e chiunque lo legge: per ogni valore immagina un estraneo che lo copia, anche se è limitato o mascherato.",
+        "en": "The file is in the repo and anyone reads it: for each value imagine a stranger copying it, even if it is limited or disguised."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Che cosa decide se un valore può stare in containerEnv?",
+        "en": "What decides whether a value can sit in containerEnv?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Che sia corto e non si noti",
+            "en": "That it is short and goes unnoticed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La lunghezza non conta: conta che cosa apre.",
+            "en": "Length does not matter: what it opens does."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: containerEnv viene cifrato da GitHub nel repo",
+            "en": "Nothing: GitHub encrypts containerEnv in the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "containerEnv è testo in chiaro nel repo.",
+            "en": "containerEnv is plain text in the repo."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Che chi lo legge non ottenga accesso a niente",
+            "en": "That whoever reads it gains access to nothing"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una scelta di configurazione sì, una credenziale no.",
+            "en": "Right: a configuration choice yes, a credential no."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Che il programma non lo legga dall'ambiente",
+            "en": "That the program does not read it from the environment"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche un valore letto dall'ambiente può stare nel file, se non apre nulla.",
+            "en": "Even a value read from the environment can sit in the file, if it opens nothing."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Che sia scritto tutto in maiuscolo",
+            "en": "That it is written all in upper case"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il maiuscolo non c'entra.",
+            "en": "Upper case has nothing to do with it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La regola non guarda la forma del valore ma le sue conseguenze: chiediti che cosa potrebbe fare un estraneo che lo conosce.",
+        "en": "The rule does not look at the value's form but at its consequences: ask yourself what a stranger who knows it could do."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-11",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "tre_posti",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste righe del devcontainer.json NON porta alcun valore segreto nel repo?",
+        "en": "Which of these devcontainer.json lines carries NO secret value into the repo?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "\"postCreateCommand\": \"export GROQ_API_KEY=gsk_…\"",
+            "en": "\"postCreateCommand\": \"export GROQ_API_KEY=gsk_…\""
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un comando nel file è testo del file: la chiave è nel repo.",
+            "en": "A command in the file is file text: the key is in the repo."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "\"secrets\": {\"GROQ_API_KEY\": {\"description\": \"…\"}}",
+            "en": "\"secrets\": {\"GROQ_API_KEY\": {\"description\": \"…\"}}"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dichiara che il segreto serve, senza valore.",
+            "en": "Right: it declares the secret is needed, with no value."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "// chiave di prova: gsk_… (commento, non letto dal codice)",
+            "en": "// test key: gsk_… (comment, not read by the code)"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un commento non viene eseguito, ma viene committato.",
+            "en": "A comment is not executed, but it gets committed."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "\"remoteEnv\": {\"GROQ_API_KEY\": \"gsk_…\"}",
+            "en": "\"remoteEnv\": {\"GROQ_API_KEY\": \"gsk_…\"}"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Come containerEnv: valori in chiaro nel repo.",
+            "en": "Like containerEnv: plain values in the repo."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "\"containerEnv\": {\"GROQ_API_KEY\": \"gsk_…\"}",
+            "en": "\"containerEnv\": {\"GROQ_API_KEY\": \"gsk_…\"}"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È proprio il difetto del file di partenza.",
+            "en": "It is exactly the starting file's defect."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Non conta in quale proprietà sta una chiave, né se il codice la usa: conta se il suo valore compare da qualche parte nel testo del file.",
+        "en": "It does not matter which property holds a key, nor whether the code uses it: what matters is whether its value appears anywhere in the file's text."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché anche il commento è un problema, se nessuno lo esegue?",
+        "en": "Why is the comment a problem too, if nobody runs it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché prima o poi qualcuno lo toglie dal commento",
+            "en": "Because sooner or later someone uncomments it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il danno c'è già al commit, che lo usi qualcuno o no.",
+            "en": "The damage is already there at the commit, whether anyone uses it or not."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché i commenti rendono il JSON non valido",
+            "en": "Because comments make the JSON invalid"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il devcontainer.json ammette commenti: il problema è un altro.",
+            "en": "devcontainer.json allows comments: the problem is another."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Finisce nel repo e nella sua cronologia",
+            "en": "It ends up in the repo and its history"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: chi legge il file legge anche i commenti.",
+            "en": "Right: whoever reads the file reads the comments too."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché Codespaces esegue anche i commenti",
+            "en": "Because Codespaces runs comments too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I commenti non si eseguono.",
+            "en": "Comments are not executed."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Non è un problema: i commenti restano locali",
+            "en": "It is not a problem: comments stay local"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I commenti viaggiano col file.",
+            "en": "Comments travel with the file."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa viene copiato quando qualcuno clona il repo o ne sfoglia la storia.",
+        "en": "Ask yourself what gets copied when someone clones the repo or browses its history."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-12",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO37"
+    ],
+    "concetto_principale": "CO37",
+    "segmento_aiuto": "nomi",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Hai creato fra i segreti GROQ_KEY e riavviato il codespace, ma l'assistente dice che GROQ_API_KEY è vuota. Qual è la causa?",
+        "en": "You created GROQ_KEY among the secrets and restarted the codespace, but the assistant says GROQ_API_KEY is empty. What is the cause?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Arriva come GROQ_KEY, non come GROQ_API_KEY",
+            "en": "It arrives as GROQ_KEY, not as GROQ_API_KEY"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'assistente cerca una variabile che nel codespace non c'è.",
+            "en": "Right: the assistant looks for a variable that is not in the codespace."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il segreto è abilitato anche per un altro repo",
+            "en": "The secret is also enabled for another repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Abilitarlo per più repo non lo svuota: il problema è un altro.",
+            "en": "Enabling it for several repos does not empty it: the problem is another."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il riavvio non basta: serve un codespace nuovo",
+            "en": "The restart is not enough: a new codespace is needed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il riavvio porta i segreti: il problema è un altro.",
+            "en": "The restart brings the secrets: the problem is another."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il nome GROQ_KEY è vietato",
+            "en": "The name GROQ_KEY is forbidden"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È un nome valido: lettere e trattino basso.",
+            "en": "It is a valid name: letters and underscore."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La chiave è scaduta",
+            "en": "The key has expired"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Una chiave scaduta dà un altro errore, più avanti.",
+            "en": "An expired key gives another error, later on."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Confronta lettera per lettera il nome che hai creato con quello che il programma va a cercare.",
+        "en": "Compare letter by letter the name you created with the one the program looks for."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "In un altro progetto variabile_chiave vale CRM_TOKEN e la dichiarazione sotto «secrets» dice CRM_TOKEN. Quale nome deve avere il segreto?",
+        "en": "In another project variabile_chiave is CRM_TOKEN and the declaration under «secrets» says CRM_TOKEN. What name must the secret have?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "CRM_KEY",
+            "en": "CRM_KEY"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non coincide con il nome che il programma cerca.",
+            "en": "It does not match the name the program looks for."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "GITHUB_CRM_TOKEN",
+            "en": "GITHUB_CRM_TOKEN"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il prefisso GITHUB_ è riservato.",
+            "en": "The GITHUB_ prefix is reserved."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "1CRM_TOKEN",
+            "en": "1CRM_TOKEN"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un nome non può cominciare con una cifra.",
+            "en": "A name cannot start with a digit."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "CRM-TOKEN",
+            "en": "CRM-TOKEN"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il trattino non è ammesso: solo il trattino basso.",
+            "en": "The hyphen is not allowed: only the underscore."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "variabile_chiave",
+            "en": "variabile_chiave"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È il nome del campo, non della variabile.",
+            "en": "It is the field's name, not the variable's."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "Uno qualsiasi",
+            "en": "Any name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il programma cerca un nome preciso.",
+            "en": "The program looks for a precise name."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "CRM_TOKEN",
+            "en": "CRM_TOKEN"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: lo stesso di variabile_chiave e della dichiarazione.",
+            "en": "Right: the same as variabile_chiave and the declaration."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Tre posti devono dire lo stesso nome: la configurazione dell'assistente, la dichiarazione nel file e il segreto; e il nome deve rispettare le regole di Codespaces.",
+        "en": "Three places must say the same name: the assistant's configuration, the declaration in the file and the secret; and the name must follow Codespaces' rules."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "variabile_chiave",
+        "it": "Campo di assistente.json con il NOME della variabile d'ambiente da cui il backend groq legge la chiave.",
+        "en": "Field of assistente.json with the NAME of the environment variable from which the groq backend reads the key."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-13",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che indirizzo ha la porta 8000 inoltrata da un codespace?",
+        "en": "What address does port 8000 forwarded from a codespace have?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "localhost:8000, uguale per chiunque lo apra",
+            "en": "localhost:8000, the same for anyone who opens it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "localhost indica il computer di chi apre: non porta al tuo codespace.",
+            "en": "localhost points to the opener's computer: it does not lead to your codespace."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "github.com/utente/repo sulla porta 8000",
+            "en": "github.com/user/repo on port 8000"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La pagina del repo non serve le porte dei codespace.",
+            "en": "The repo page does not serve codespace ports."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Uno come nomecodespace-8000.app.github.dev",
+            "en": "One like nomecodespace-8000.app.github.dev"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un indirizzo per porta, legato al codespace.",
+            "en": "Right: one address per port, tied to the codespace."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un indirizzo IP pubblico fisso, scelto da te",
+            "en": "A fixed public IP address, chosen by you"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "L'indirizzo lo assegna Codespaces, ed è un nome.",
+            "en": "Codespaces assigns the address, and it is a name."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuno: le porte si vedono solo dal terminale",
+            "en": "None: ports can only be seen from the terminal"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'inoltro serve proprio ad aprirle dal browser.",
+            "en": "Forwarding exists exactly to open them from the browser."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una porta dentro una macchina nel cloud va raggiunta da fuori: chiediti chi assegna l'indirizzo e a che cosa è legato.",
+        "en": "A port inside a cloud machine must be reached from outside: ask yourself who assigns the address and what it is tied to."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Rendi pubblica la porta 8000. Che cosa cambia nel suo indirizzo?",
+        "en": "You make port 8000 public. What changes in its address?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Diventa un indirizzo nuovo e segreto, da dare a chi vuoi",
+            "en": "It becomes a new, secret address, to give to whoever you like"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'indirizzo resta quello: per questo un link già girato diventa pericoloso.",
+            "en": "The address stays the same: that is why a link already shared becomes dangerous."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perde il nome del codespace e resta solo il numero di porta",
+            "en": "It loses the codespace's name and only the port number remains"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il nome resta nell'indirizzo.",
+            "en": "The name stays in the address."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Passa da https a http, come le pagine pubbliche",
+            "en": "It switches from https to http, like public pages"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La visibilità non cambia il protocollo.",
+            "en": "Visibility does not change the protocol."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Niente: cambia solo chi può aprirlo",
+            "en": "Nothing: only who can open it changes"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: stesso indirizzo, regole d'accesso diverse.",
+            "en": "Right: same address, different access rules."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Diventa localhost:8000, raggiungibile da tutti",
+            "en": "It becomes localhost:8000, reachable by everyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "localhost è il computer di chi apre.",
+            "en": "localhost is the opener's computer."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Separa l'indirizzo, che identifica la porta, dalla visibilità, che decide chi passa: chiediti quale delle due hai toccato.",
+        "en": "Separate the address, which identifies the port, from the visibility, which decides who gets through: ask yourself which of the two you touched."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "forwardPorts",
+        "it": "Elenco delle porte che il codespace inoltra già all'apertura.",
+        "en": "The list of ports the codespace forwards right on opening."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-14",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "decidi_valvole",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Devi mostrare il CRM per dieci minuti a un cliente esterno, senza account GitHub. Che cosa fai?",
+        "en": "You must show the CRM for ten minutes to an outside customer, with no GitHub account. What do you do?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Visibilità organizzazione, con il suo indirizzo email",
+            "en": "Organisation visibility, with his email address"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Organizzazione apre ai membri: il cliente non lo è.",
+            "en": "Organisation opens to members: the customer is not one."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Lasci la porta privata e gli mandi il link",
+            "en": "You keep the port private and send him the link"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Privata, il link si apre solo con il tuo accesso a GitHub.",
+            "en": "Private, the link opens only with your GitHub access."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Porta pubblica con i dati veri, tanto dura poco",
+            "en": "Public port with the real data, it is brief anyway"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "In quei minuti chiunque abbia il link vede contatti veri.",
+            "en": "In those minutes anyone with the link sees real contacts."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Gli presti il tuo accesso a GitHub",
+            "en": "You lend him your GitHub access"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un accesso non si presta.",
+            "en": "An account is not lent."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Porta pubblica con dati finti, poi di nuovo privata",
+            "en": "Public port with fake data, then private again"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: aperta il tempo che serve, senza contatti veri.",
+            "en": "Right: open for as long as needed, without real contacts."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale visibilità raggiunge chi non ha un account, e che cosa vedrebbe chiunque altro trovasse il link in quei minuti.",
+        "en": "Ask yourself which visibility reaches someone without an account, and what anyone else finding the link in those minutes would see."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Una porta resta pubblica solo dieci minuti. Che rischio c'è comunque?",
+        "en": "A port stays public for only ten minutes. What risk is there anyway?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Resta pubblica anche dopo che la riporti a privata",
+            "en": "It stays public even after you set it back to private"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Chiusa, torna privata: il rischio è durante l'apertura.",
+            "en": "Once closed it is private again: the risk is while it is open."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il CRM rallenta per tutti finché è pubblica",
+            "en": "The CRM slows down for everyone while it is public"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le prestazioni non c'entrano.",
+            "en": "Performance has nothing to do with it."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il link può girare: chi lo apre vede tutto",
+            "en": "The link can circulate: whoever opens it sees everything"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una porta pubblica non sa chi è il cliente.",
+            "en": "Right: a public port does not know who the customer is."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "GitHub cancella i dati del CRM alla chiusura",
+            "en": "GitHub deletes the CRM's data when it closes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "GitHub non tocca i dati del tuo CRM.",
+            "en": "GitHub does not touch your CRM's data."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Chi apre il link viola la legge sui dati",
+            "en": "Whoever opens the link breaks the data law"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il punto è chi altro può entrare, non una regola su chi apre.",
+            "en": "The point is who else can get in, not a rule about who opens it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una porta pubblica non distingue fra le persone: chiediti che cosa succede se l'indirizzo arriva a qualcuno che non era previsto.",
+        "en": "A public port does not tell people apart: ask yourself what happens if the address reaches someone unexpected."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-15",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "La porta 8000 è in visibilità organizzazione, su un repo dell'organizzazione con piano Team. Chi NON vede il CRM?",
+        "en": "Port 8000 has organisation visibility, on an organisation repo with a Team plan. Who does NOT see the CRM?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Carla, membro dell'organizzazione, da un altro PC",
+            "en": "Carla, member of the organisation, from another PC"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È membro: il PC da cui apre non conta.",
+            "en": "She is a member: the PC she opens it from does not matter."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Bruno, membro, che non lavora a quel repo",
+            "en": "Bruno, a member, who does not work on that repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Basta essere membri dell'organizzazione del repo.",
+            "en": "Being a member of the repo's organisation is enough."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Tu, che hai creato il codespace",
+            "en": "You, who created the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Tu la vedi sempre.",
+            "en": "You always see it."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Ada, membro dell'organizzazione",
+            "en": "Ada, member of the organisation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È membro: la vede.",
+            "en": "She is a member: she sees it."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un consulente esterno che ha ricevuto il link",
+            "en": "An outside consultant who received the link"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: non è membro dell'organizzazione.",
+            "en": "Right: he is not a member of the organisation."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Questa visibilità guarda una sola cosa di chi apre il link: chiediti quale, e chi fra queste persone non ce l'ha.",
+        "en": "This visibility looks at one thing only about whoever opens the link: ask yourself what, and who among these people lacks it."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Che cosa serve perché quella visibilità sia disponibile?",
+        "en": "What is needed for that visibility to be available?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Una riga in portsAttributes del devcontainer.json",
+            "en": "A line in portsAttributes of devcontainer.json"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La visibilità non si scrive nel file.",
+            "en": "Visibility is not written in the file."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Un segreto di Codespaces con i nomi dei membri",
+            "en": "A Codespaces secret with the members' names"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I segreti non decidono chi vede le porte.",
+            "en": "Secrets do not decide who sees the ports."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Un'organizzazione con piano Team o Enterprise",
+            "en": "An organisation with a Team or Enterprise plan"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: su un repo personale questa visibilità non c'è.",
+            "en": "Right: on a personal repo this visibility is not there."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Una macchina da almeno 4 core",
+            "en": "A machine with at least 4 cores"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I core non c'entrano con la visibilità.",
+            "en": "Cores have nothing to do with visibility."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Una sessione di Live Share aperta",
+            "en": "An open Live Share session"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Live Share è un'altra cosa.",
+            "en": "Live Share is another thing."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti a chi appartiene il repo e che tipo di account serve perché esista l'idea stessa di «membri».",
+        "en": "Ask yourself who owns the repo and what kind of account is needed for the very idea of «members» to exist."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "porta inoltrata",
+        "it": "Porta di un servizio del codespace raggiungibile da un indirizzo nomecodespace-porta.app.github.dev; visibilità privata, organizzazione o pubblica.",
+        "en": "Port of a codespace service reachable at a codespacename-port.app.github.dev address; private, organisation or public visibility."
+      }
+    ]
+  },
+  {
+    "id": "DO6.3-16",
+    "origine": "autori",
+    "pillola": "PO6.3",
+    "concetti": [
+      "CO38"
+    ],
+    "concetto_principale": "CO38",
+    "segmento_aiuto": "porte",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Ogni volta che la posta finta parte, si apre una scheda nuova del browser sulla porta 8025, e disturba. Che cosa manca nel devcontainer.json?",
+        "en": "Every time the fake mail starts, a new browser tab opens on port 8025, and it is annoying. What is missing in devcontainer.json?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "onAutoForward «silent» per la 8025 in portsAttributes",
+            "en": "onAutoForward «silent» for 8025 in portsAttributes"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la porta si inoltra senza notifiche né schede nuove.",
+            "en": "Right: the port is forwarded without notifications or new tabs."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Togliere la 8025 da forwardPorts, così non si apre più nulla",
+            "en": "Removing 8025 from forwardPorts, so nothing opens any more"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Così la porta non si inoltra più da sola: sparisce anche quando serve.",
+            "en": "That way the port is no longer forwarded by itself: it disappears even when needed."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Rendere privata la porta 8025",
+            "en": "Making port 8025 private"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Nasce già privata: la visibilità non decide le schede che si aprono.",
+            "en": "It is born private already: visibility does not decide which tabs open."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Spostare mailhog in postAttachCommand",
+            "en": "Moving mailhog to postAttachCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Partirebbe più spesso, con lo stesso effetto.",
+            "en": "It would start more often, with the same effect."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Alzare hostRequirements",
+            "en": "Raising hostRequirements"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La macchina non decide le schede del browser.",
+            "en": "The machine does not decide the browser tabs."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Distingui se una porta viene inoltrata, chi la può vedere e che cosa succede quando si apre: sono tre cose diverse, decise in posti diversi.",
+        "en": "Tell apart whether a port is forwarded, who can see it and what happens when it opens: three different things, decided in different places."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "E per dare alla porta 8025 un nome leggibile come «Posta finta», quale chiave usi nel devcontainer.json?",
+        "en": "And to give port 8025 a readable name like «Fake mail», which key do you use in the devcontainer.json?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "name",
+            "en": "name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "name è il nome dell'intero laboratorio, in cima al file.",
+            "en": "name is the whole lab's name, at the top of the file."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "description",
+            "en": "description"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non è la chiave dell'etichetta di una porta.",
+            "en": "It is not the key for a port's label."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "title",
+            "en": "title"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non esiste per le porte.",
+            "en": "It does not exist for ports."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "label",
+            "en": "label"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è il nome mostrato nella scheda PORTS.",
+            "en": "Right: it is the name shown in the PORTS tab."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "forwardPorts",
+            "en": "forwardPorts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È l'elenco delle porte, non il loro nome.",
+            "en": "It is the list of ports, not their name."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "secrets",
+            "en": "secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Dichiara segreti.",
+            "en": "It declares secrets."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "containerEnv",
+            "en": "containerEnv"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Porta variabili d'ambiente.",
+            "en": "It carries environment variables."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni porta ha poche chiavi, ciascuna con il suo compito: cerca quella che riguarda il modo in cui la porta si presenta.",
+        "en": "Each port has a few keys, each with its job: look for the one about how the port presents itself."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "forwardPorts",
+        "it": "Elenco delle porte che il codespace inoltra già all'apertura.",
+        "en": "The list of ports the codespace forwards right on opening."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-9",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO39"
+    ],
+    "concetto_principale": "CO39",
+    "segmento_aiuto": "fasi",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa vuol dire, nel devcontainer.json, scegliere la «fase» di un comando?",
+        "en": "What does choosing a command's «phase» mean in devcontainer.json?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Scegliere in quale ordine girano i comandi della stessa fase",
+            "en": "Choosing in which order commands of the same phase run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'ordine conta, ma la fase dice quando e quante volte.",
+            "en": "Order matters, but the phase says when and how many times."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Scegliere in quale momento della vita del codespace gira",
+            "en": "Choosing at which moment of the codespace's life it runs"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: creazione, ogni avvio o ogni collegamento.",
+            "en": "Right: creation, every start or every attach."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Scegliere su quale macchina gira il comando",
+            "en": "Choosing which machine the command runs on"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La macchina è la stessa: cambia il momento.",
+            "en": "The machine is the same: the moment changes."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Scegliere se il comando gira in Python o in bash",
+            "en": "Choosing whether the command runs in Python or bash"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La fase non sceglie il linguaggio.",
+            "en": "The phase does not choose the language."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Scegliere chi può vedere l'uscita del comando",
+            "en": "Choosing who can see the command's output"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La fase non riguarda la visibilità.",
+            "en": "The phase is not about visibility."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa alla vita di un codespace: nasce, si avvia, si ferma, ti ricolleghi. Chiediti che cosa decide la proprietà in cui scrivi un comando.",
+        "en": "Think about a codespace's life: it is born, starts, stops, you reconnect. Ask yourself what the property you write a command in decides."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il devcontainer di partenza installa i requisiti in postStartCommand. Crei il codespace e poi lo riavvii 5 volte: quante installazioni?",
+        "en": "The starting devcontainer installs the requirements in postStartCommand. You create the codespace and then restart it 5 times: how many installations?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "5",
+            "en": "5"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Dimentichi il primo avvio, subito dopo la creazione.",
+            "en": "You forget the first start, right after creation."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "1",
+            "en": "1"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sarebbe così in una fase di creazione, non qui.",
+            "en": "That would be so in a creation phase, not here."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "0",
+            "en": "0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il comando gira davvero, a ogni avvio.",
+            "en": "The command really runs, at every start."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "10",
+            "en": "10"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non gira due volte per avvio.",
+            "en": "It does not run twice per start."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "2",
+            "en": "2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non ci sono solo due momenti.",
+            "en": "There are not just two moments."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "Infinite",
+            "en": "Endless"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Gira a ogni avvio, non di continuo.",
+            "en": "It runs at every start, not continuously."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "6",
+            "en": "6"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il primo avvio dopo la creazione e i 5 riavvii.",
+            "en": "Right: the first start after creation and the 5 restarts."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Conta gli avvii, non i riavvii: anche il primo, quello subito dopo la creazione, è un avvio.",
+        "en": "Count the starts, not the restarts: the first one, right after creation, is a start too."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "postStartCommand",
+        "it": "Comando del devcontainer.json che gira a ogni avvio del codespace.",
+        "en": "devcontainer.json command that runs at every codespace start."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-10",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO39"
+    ],
+    "concetto_principale": "CO39",
+    "segmento_aiuto": "fasi",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Vuoi che il terminale ricordi «fai push prima di uscire» ogni volta che ti ricolleghi a un codespace già acceso. In quale fase metti il comando?",
+        "en": "You want the terminal to remind you «push before leaving» every time you reconnect to a codespace that is already on. In which phase do you put the command?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "postStartCommand",
+            "en": "postStartCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gira all'avvio: ricollegandoti a un codespace acceso non riparte.",
+            "en": "It runs at start: reconnecting to a running codespace does not rerun it."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "postCreateCommand",
+            "en": "postCreateCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gira una volta sola, alla creazione.",
+            "en": "It runs only once, at creation."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "postAttachCommand",
+            "en": "postAttachCommand"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: gira a ogni collegamento, anche senza riavvio.",
+            "en": "Right: it runs at every attach, even without a restart."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "onCreateCommand",
+            "en": "onCreateCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È anch'esso una fase di creazione.",
+            "en": "It is a creation phase too."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "updateContentCommand",
+            "en": "updateContentCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Fa parte della creazione, non dei collegamenti.",
+            "en": "It is part of creation, not of attaching."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "forwardPorts",
+            "en": "forwardPorts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non è una fase: elenca porte.",
+            "en": "It is not a phase: it lists ports."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "hostRequirements",
+            "en": "hostRequirements"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non è una fase: fissa la macchina minima.",
+            "en": "It is not a phase: it sets the minimum machine."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ricollegarsi non è riavviare: chiediti quale fase scatta quando la macchina è già accesa e tu apri di nuovo la finestra.",
+        "en": "Reconnecting is not restarting: ask yourself which phase triggers when the machine is already on and you open the window again."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché proprio un promemoria va lì, e non i comandi lunghi?",
+        "en": "Why does exactly a reminder go there, and not the long commands?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché i comandi lunghi lì vengono saltati",
+            "en": "Because long commands there get skipped"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non vengono saltati: girano a ogni collegamento, ed è proprio il problema.",
+            "en": "They are not skipped: they run at every attach, which is exactly the problem."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Gira spesso: solo cose brevi",
+            "en": "It runs often: only short things"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un comando lungo lì rallenterebbe ogni collegamento.",
+            "en": "Right: a long command there would slow every attach."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché quella fase non può fallire",
+            "en": "Because that phase cannot fail"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche lì un comando può fallire.",
+            "en": "A command can fail there too."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il promemoria consuma meno ore-core",
+            "en": "Because the reminder uses fewer core hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La differenza di consumo è irrilevante.",
+            "en": "The consumption difference is irrelevant."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché quella fase gira solo nella prebuild",
+            "en": "Because that phase runs only in the prebuild"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La prebuild si ferma prima, alla creazione.",
+            "en": "The prebuild stops earlier, at creation."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quante volte al giorno può partire quella fase, e che cosa diventerebbe un comando di minuti ripetuto così.",
+        "en": "Ask yourself how many times a day that phase can trigger, and what a command lasting minutes would become if repeated like that."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-11",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO39"
+    ],
+    "concetto_principale": "CO39",
+    "segmento_aiuto": "fallimento",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi casi in postCreateCommand NON ferma i comandi delle fasi dopo?",
+        "en": "Which of these cases in postCreateCommand does NOT stop the later phases' commands?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "pip stampa un avviso ed esce con 0",
+            "en": "pip prints a warning and exits with 0"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un avviso non è un fallimento.",
+            "en": "Right: a warning is not a failure."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "pip non trova un pacchetto ed esce con codice 1",
+            "en": "pip cannot find a package and exits with code 1"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non trovare un pacchetto è un fallimento vero: il ciclo si ferma.",
+            "en": "Not finding a package is a real failure: the cycle stops."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un comando scritto male: «command not found»",
+            "en": "A mistyped command: «command not found»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La shell esce con un codice d'errore.",
+            "en": "The shell exits with an error code."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Uno script che termina con exit 2",
+            "en": "A script that ends with exit 2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Uno script che termina così segnala un fallimento.",
+            "en": "A script that ends that way signals a failure."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un test di controllo che fallisce con codice 1",
+            "en": "A check test that fails with code 1"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un test di controllo che fallisce ferma il ciclo.",
+            "en": "A failing check test stops the cycle."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il codespace non legge i colori né le parole dell'uscita: chiediti su che cosa si basa per decidere che un comando è fallito.",
+        "en": "The codespace reads neither colours nor words in the output: ask yourself what it relies on to decide that a command failed."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Un comando di postCreateCommand fallisce. Che cosa succede ai comandi delle fasi dopo?",
+        "en": "A postCreateCommand command fails. What happens to the commands of the later phases?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Partono lo stesso, uno dopo l'altro",
+            "en": "They run anyway, one after the other"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un fallimento ferma i comandi successivi.",
+            "en": "A failure stops the following commands."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Partono dopo un minuto di attesa",
+            "en": "They run after a one-minute wait"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non c'è un'attesa: non partono.",
+            "en": "There is no wait: they do not run."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Partono, ma con il terminale rosso",
+            "en": "They run, but with the terminal in red"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I colori sono per le persone: i comandi dopo non partono.",
+            "en": "Colours are for people: the later commands do not run."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Una conferma dell'utente",
+            "en": "A user's confirmation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessuno conferma i comandi del ciclo di vita.",
+            "en": "Nobody confirms life-cycle commands."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Non partono: il ciclo si ferma lì",
+            "en": "They do not run: the cycle stops there"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dopo un fallimento le fasi seguenti saltano.",
+            "en": "Right: after a failure the following phases are skipped."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa fa il ciclo di vita quando un suo comando non riesce.",
+        "en": "Ask yourself what the life cycle does when one of its commands does not succeed."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "postCreateCommand",
+        "it": "Comando che gira una volta sola, appena il codespace è creato.",
+        "en": "A command that runs only once, as soon as the codespace is created."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-12",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO39"
+    ],
+    "concetto_principale": "CO39",
+    "segmento_aiuto": "fasi",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il codespace di partenza dell'esercizio 12 ci mette minuti a ogni riapertura, non solo la prima volta. Qual è la causa?",
+        "en": "Exercise 12's starting codespace takes minutes at every reopening, not just the first time. What is the cause?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La prebuild non è attiva su quel repo",
+            "en": "The prebuild is not active on that repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La prebuild riguarda la creazione, non le riaperture.",
+            "en": "The prebuild concerns creation, not reopenings."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "hostRequirements chiede 8 core, più lenti da avviare",
+            "en": "hostRequirements asks for 8 cores, slower to start"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Più core non rendono più lento l'avvio.",
+            "en": "More cores do not make startup slower."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "L'immagine latest si riscarica a ogni avvio",
+            "en": "The latest image downloads again at every start"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "L'immagine si prende alla creazione, non a ogni avvio.",
+            "en": "The image is fetched at creation, not at every start."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La chiave in containerEnv rallenta l'avvio",
+            "en": "The key in containerEnv slows startup"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È un difetto di sicurezza, non di velocità.",
+            "en": "It is a security defect, not a speed one."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "pip install in postStartCommand, a ogni avvio",
+            "en": "pip install in postStartCommand, at every start"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'installazione va fatta una volta, alla creazione.",
+            "en": "Right: installation should be done once, at creation."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ciò che rallenta ogni riapertura è qualcosa che gira a ogni riapertura: cerca nel file il comando lungo e la fase in cui sta.",
+        "en": "What slows every reopening is something that runs at every reopening: look in the file for the long command and the phase it sits in."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "In un devcontainer qualunque, con il CRM avviato a ogni avvio, quale fase è adatta a installare i requisiti del repo?",
+        "en": "In any devcontainer, with the CRM started at every start, which phase suits installing the repo's requirements?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "postCreateCommand, una volta sola",
+            "en": "postCreateCommand, only once"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: alla creazione installa, a ogni avvio il CRM parte.",
+            "en": "Right: at creation it installs, at every start the CRM starts."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "postAttachCommand, che gira dopo l'avvio",
+            "en": "postAttachCommand, which runs after start"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gira a ogni collegamento: l'installazione si ripeterebbe ancora più spesso.",
+            "en": "It runs at every attach: the installation would repeat even more often."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "postStartCommand, prima del CRM",
+            "en": "postStartCommand, before the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'ordine è giusto, ma si ripete ancora a ogni avvio.",
+            "en": "The order is right, but it still repeats at every start."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "forwardPorts, accanto alla 8000",
+            "en": "forwardPorts, next to 8000"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "forwardPorts non esegue comandi.",
+            "en": "forwardPorts runs no commands."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Il README, da lanciare a mano",
+            "en": "The README, to run by hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Torna un passo da ricordare.",
+            "en": "It becomes a step to remember again."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale fase gira una volta sola e prima degli avvii, così che chi parte dopo trovi già tutto pronto.",
+        "en": "Ask yourself which phase runs only once and before the starts, so that whatever starts later finds everything ready."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-13",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO40"
+    ],
+    "concetto_principale": "CO40",
+    "segmento_aiuto": "squadra",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "In squadra sullo stesso repo, che cosa è comune e che cosa è personale?",
+        "en": "In a team on the same repo, what is shared and what is personal?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Comune il file; personali codespace, ramo e segreti",
+            "en": "Shared the file; personal codespace, branch and secrets"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: lo stesso laboratorio, ma ognuno il suo.",
+            "en": "Right: the same lab, but each has their own."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Comuni il devcontainer.json e i segreti; personale il codespace",
+            "en": "Shared the devcontainer.json and the secrets; personal the codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I segreti restano di ciascuno, anche in squadra.",
+            "en": "Secrets stay each person's own, even in a team."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Comune un solo codespace; personali i rami",
+            "en": "Shared a single codespace; personal the branches"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ognuno apre il proprio codespace.",
+            "en": "Each opens their own codespace."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Tutto personale, anche il devcontainer.json",
+            "en": "Everything personal, even devcontainer.json"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il file è uno, nel repo, per tutti.",
+            "en": "The file is one, in the repo, for everyone."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Tutto comune, terminale compreso",
+            "en": "Everything shared, terminal included"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ognuno ha il suo terminale nel suo codespace.",
+            "en": "Each has their own terminal in their own codespace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa deve essere uguale perché tutti lavorino nello stesso ambiente, e che cosa invece appartiene a una persona sola.",
+        "en": "Ask yourself what must be the same for everyone to work in the same environment, and what instead belongs to one person only."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Carla aggiunge una feature al devcontainer.json sul suo ramo, senza unirlo. Che cosa trovano gli altri aprendo un codespace da main?",
+        "en": "Carla adds a feature to devcontainer.json on her branch, without merging it. What do the others find when opening a codespace from main?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La feature, perché il file è comune",
+            "en": "The feature, because the file is shared"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È comune il file di main: la modifica sta su un altro ramo.",
+            "en": "Main's file is shared: the change sits on another branch."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il laboratorio di prima, senza la feature",
+            "en": "The lab as before, without the feature"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: finché il ramo non è unito, main non cambia.",
+            "en": "Right: until the branch is merged, main does not change."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "La feature, ma solo dopo un riavvio",
+            "en": "The feature, but only after a restart"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un riavvio non porta modifiche di un altro ramo.",
+            "en": "A restart does not bring changes from another branch."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Un errore, perché i due file non coincidono",
+            "en": "An error, because the two files do not match"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I rami possono differire senza errori.",
+            "en": "Branches can differ without errors."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Il codespace di Carla",
+            "en": "Carla's codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ognuno apre il suo, non quello di Carla.",
+            "en": "Each opens their own, not Carla's."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un codespace nasce da un ramo preciso: chiediti su quale ramo sta la modifica e da quale ramo partono gli altri.",
+        "en": "A codespace is born from a precise branch: ask yourself which branch holds the change and which branch the others start from."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "devcontainer",
+        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
+        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-14",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO40"
+    ],
+    "concetto_principale": "CO40",
+    "segmento_aiuto": "squadra",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Un utente conosciuto in un forum si offre di entrare nel tuo codespace con Live Share per aiutarti con un errore. Che cosa fai?",
+        "en": "A user you met on a forum offers to join your codespace with Live Share to help with an error. What do you do?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Accetti, ma solo in sola lettura e per pochi minuti",
+            "en": "You accept, but read-only and for a few minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche in sola lettura vede i file che apri e condividi: la fiducia serve comunque.",
+            "en": "Even read-only he sees the files you open and share: trust is needed anyway."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Rifiuti: Live Share solo con persone fidate",
+            "en": "You refuse: Live Share only with trusted people"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dentro il tuo codespace vedrebbe e potrebbe fare troppo.",
+            "en": "Right: inside your codespace he would see and could do too much."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Accetti, e chiudi la sessione appena ha finito",
+            "en": "You accept, and close the session as soon as he is done"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Chiudere dopo non annulla ciò che ha visto o fatto durante.",
+            "en": "Closing afterwards does not undo what he saw or did during it."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Gli mandi il link della porta 8000 in pubblico",
+            "en": "You send him the port 8000 link publicly"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Esponi il CRM invece di proteggerlo.",
+            "en": "You expose the CRM instead of protecting it."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Gli dai la tua GROQ_API_KEY così prova da sé",
+            "en": "You give him your GROQ_API_KEY so he can try himself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Una chiave non si dà a nessuno.",
+            "en": "A key is given to nobody."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa vede e che cosa può fare chi entra nel tuo codespace dal vivo, e se un estraneo deve averlo, anche per poco.",
+        "en": "Ask yourself what someone joining your codespace live can see and do, and whether a stranger should have that, even briefly."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Che cosa può fare chi entra nel tuo codespace con Live Share?",
+        "en": "What can someone who joins your codespace with Live Share do?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Tenere aperta la sessione anche quando tu chiudi",
+            "en": "Keep the session open even when you close it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Finisce quando chi ospita la chiude: il rischio è durante.",
+            "en": "It ends when the host closes it: the risk is during it."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Ottenere un codespace suo a tue spese",
+            "en": "Get a codespace of their own at your expense"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Entra nel tuo, non ne ottiene uno nuovo.",
+            "en": "They enter yours, they do not get a new one."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Lavorare nel tuo codespace, con ciò che contiene",
+            "en": "Work in your codespace, with what it contains"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: compresi i segreti che il tuo ambiente contiene.",
+            "en": "Right: including the secrets your environment holds."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Rendere pubbliche le porte con la sola sessione",
+            "en": "Make the ports public just through the session"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La visibilità delle porte è una scelta separata.",
+            "en": "Port visibility is a separate choice."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Cancellare il codespace alla fine della sessione",
+            "en": "Delete the codespace at the end of the session"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il codespace resta.",
+            "en": "The codespace stays."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa c'è nel tuo codespace oltre al codice, e a che cosa diventa raggiungibile durante una sessione condivisa.",
+        "en": "Think about what is in your codespace besides the code, and about what becomes reachable during a shared session."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "Live Share",
+        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
+        "en": "Extension for working together live in the same codespace."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-15",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO40"
+    ],
+    "concetto_principale": "CO40",
+    "segmento_aiuto": "squadra",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste abitudini di squadra NON va bene?",
+        "en": "Which of these team habits is NOT good?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un ramo a testa e una pull request per unire",
+            "en": "One branch each and a pull request to merge"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È proprio il modo di lavorare consigliato.",
+            "en": "It is exactly the recommended way of working."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Usare tutti la stessa GROQ_API_KEY, per comodità",
+            "en": "Everyone using the same GROQ_API_KEY, for convenience"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la chiave di uno non si condivide con la squadra.",
+            "en": "Right: one person's key is not shared with the team."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Cambiare il devcontainer.json con una pull request",
+            "en": "Changing devcontainer.json through a pull request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Va bene: il file comune cambia con una decisione di squadra.",
+            "en": "That is fine: the shared file changes with a team decision."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Ognuno con il proprio codespace dallo stesso repo",
+            "en": "Each with their own codespace from the same repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Va bene: è la base del lavoro in squadra.",
+            "en": "That is fine: it is the basis of team work."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Live Share per un'ora di lavoro a due",
+            "en": "Live Share for an hour of pair work"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Va bene, con una persona fidata.",
+            "en": "That is fine, with a trusted person."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Separa ciò che la squadra deve avere in comune da ciò che deve restare legato a una persona sola.",
+        "en": "Separate what the team must have in common from what must stay tied to one person only."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "La chiave di Ada viene rubata e va revocata. Bruno ha la sua. Che cosa succede al lavoro di Bruno?",
+        "en": "Ada's key is stolen and must be revoked. Bruno has his own. What happens to Bruno's work?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Si ferma: Groq blocca tutti i codespace dello stesso repo",
+            "en": "It stops: Groq blocks all codespaces of the same repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La revoca riguarda una chiave, non un repo.",
+            "en": "Revocation concerns one key, not a repo."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Si ferma finché Ada non crea una chiave nuova",
+            "en": "It stops until Ada creates a new key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La chiave di Bruno non dipende da quella di Ada.",
+            "en": "Bruno's key does not depend on Ada's."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Continua: la revoca ferma solo la chiave di Ada",
+            "en": "It continues: the revocation stops only Ada's key"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una chiave a testa, un guasto non ferma tutti.",
+            "en": "Right: one key each, one fault does not stop everyone."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Si ferma: i segreti personali di Ada valgono anche per lui",
+            "en": "It stops: Ada's personal secrets apply to him too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I segreti personali restano personali.",
+            "en": "Personal secrets stay personal."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Continua, ma la chiave di Bruno scade insieme a quella di Ada",
+            "en": "It continues, but Bruno's key expires together with Ada's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le chiavi sono indipendenti.",
+            "en": "The keys are independent."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una chiave a testa: una revoca ferma una persona sola e ogni consumo ha un nome.",
+        "en": "One key each: a revocation stops one person only and every use has a name."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "pull request",
+        "it": "Richiesta di unire in un ramo le modifiche fatte su un altro, che la squadra può leggere e discutere.",
+        "en": "Request to merge into one branch the changes made on another, which the team can read and discuss."
+      }
+    ]
+  },
+  {
+    "id": "DO6.4-16",
+    "origine": "autori",
+    "pillola": "PO6.4",
+    "concetti": [
+      "CO40"
+    ],
+    "concetto_principale": "CO40",
+    "segmento_aiuto": "squadra",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Bruno apre un codespace nuovo da main e non trova la feature Docker che Ada ha aggiunto ieri al devcontainer.json. Che cosa è successo, molto probabilmente?",
+        "en": "Bruno opens a new codespace from main and does not find the Docker feature Ada added to devcontainer.json yesterday. What most likely happened?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La modifica di Ada è su un suo ramo non ancora unito",
+            "en": "Ada's change is on a branch of hers not yet merged"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: main non la contiene ancora.",
+            "en": "Right: main does not contain it yet."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Ada ha chiuso la sessione di Live Share",
+            "en": "Ada closed the Live Share session"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Live Share non c'entra con il file di main.",
+            "en": "Live Share has nothing to do with main's file."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il codespace di Bruno ha bisogno di più core",
+            "en": "Bruno's codespace needs more cores"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I core non portano feature.",
+            "en": "Cores bring no features."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Docker funziona solo nel codespace di chi lo aggiunge",
+            "en": "Docker only works in the codespace of whoever adds it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una feature nel file vale per tutti, una volta su main.",
+            "en": "A feature in the file applies to everyone, once on main."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Bruno non ha GROQ_API_KEY",
+            "en": "Bruno does not have GROQ_API_KEY"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il segreto non porta Docker.",
+            "en": "The secret does not bring Docker."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un codespace nasce dal file del ramo da cui lo apri: chiediti dove sta la modifica di Ada.",
+        "en": "A codespace is born from the file of the branch you open it from: ask yourself where Ada's change is."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il devcontainer.json su main cambia mentre un codespace è già aperto. Che cosa serve perché quel codespace prenda la modifica?",
+        "en": "The devcontainer.json on main changes while a codespace is already open. What is needed for that codespace to pick up the change?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Aggiornare il ramo e ricostruire il container",
+            "en": "Update the branch and rebuild the container"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un codespace già creato non cambia da solo.",
+            "en": "Right: an already created codespace does not change by itself."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: il file è comune e si aggiorna in tutti i codespace",
+            "en": "Nothing: the file is shared and updates in all codespaces"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni codespace ha la sua copia del repo, ferma al momento in cui l'hai aggiornata.",
+            "en": "Each codespace has its own copy of the repo, frozen at your last update."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Niente: basta il prossimo collegamento",
+            "en": "Nothing: the next attach is enough"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ricollegarsi non ricostruisce il laboratorio.",
+            "en": "Reattaching does not rebuild the lab."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Non si può: a un codespace esistente non si aggiunge nulla",
+            "en": "It cannot be done: nothing can be added to an existing codespace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Si può, ricostruendolo.",
+            "en": "It can, by rebuilding it."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Che chi ha fatto la modifica apra Live Share",
+            "en": "That whoever made the change opens Live Share"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Live Share non cambia il codespace di Bruno.",
+            "en": "Live Share does not change Bruno's codespace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il file descrive come nasce il laboratorio: chiediti che cosa deve succedere perché un laboratorio già nato lo rilegga.",
+        "en": "The file describes how the lab is born: ask yourself what must happen for a lab already born to read it again."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "feature",
+        "it": "Pezzo aggiunto all'immagine del devcontainer, per esempio Docker con docker-in-docker.",
+        "en": "A piece added to the devcontainer image, for example Docker with docker-in-docker."
+      }
+    ]
+  }
+]

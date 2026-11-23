@@ -27,15 +27,15 @@ def test_ogni_pillola_dei_moduli_1_e_2_ha_la_sua_lezione(catalogo_vero):
             assert p.id in catalogo_vero.lezioni, f"{p.id} senza lezione interattiva"
 
 
-# P3.3 (arricchimento) resta senza lezione propria: il suo nucleo (dato da fonte / ipotesi / inventato) e' gia'
-# manipolabile nella lezione di P2.4; al suo posto M3 ha il laboratorio "Trova l'errore" in P3.5.
-PILLOLE_M3_SENZA_LEZIONE = {"P3.3"}
+# Dal cantiere V4 (23/11/2026, agente LEZIONE-P3.3) anche P3.3 ha la sua lezione (strati_scheda): ogni pillola di M3
+# ha una lezione, e P3.5 ha in piu' il laboratorio "Trova l'errore".
+# V4 DOMANDE-CHIUSURA (23/11/2026): reinserito il lotto con l'aiuto di DA3.3-1/DA3.3-2 sui passi di strati_scheda;
+# l'elenco provvisorio delle domande di M3 con l'aiuto ancora sulla scaletta e' stato tolto: tutte portano alla lezione.
 
 
 def test_modulo_3_lezioni_e_laboratorio_trova_l_errore(catalogo_vero):
     for p in catalogo_vero.corso.moduli[2].pillole:
-        if p.id not in PILLOLE_M3_SENZA_LEZIONE:
-            assert p.id in catalogo_vero.lezioni, f"{p.id} senza lezione interattiva"
+        assert p.id in catalogo_vero.lezioni, f"{p.id} senza lezione interattiva"
     lab = catalogo_vero.laboratori["P3.5"]
     assert lab.componente == "trova_errore" and lab.tipo == "laboratorio"
     principale = {s.id for s in catalogo_vero.lezioni["P3.5"].segmenti} - {"riassunto"}
@@ -50,10 +50,7 @@ def test_domande_del_modulo_3_erogabili_con_aiuto_nella_lezione(catalogo_vero):
         for d in nuove:
             assert catalogo_vero.erogabile(d.id), f"{d.id}: {catalogo_vero.motivi_non_erogabile[d.id]}"
             rif = catalogo_vero.riferimento_aiuto(d)
-            if p.id in PILLOLE_M3_SENZA_LEZIONE:
-                assert rif["scheda"] == "scaletta"
-            else:
-                assert rif["scheda"] in ("lezione", "laboratorio") and rif["segmento"] != "riassunto", d.id
+            assert rif["scheda"] in ("lezione", "laboratorio") and rif["segmento"] != "riassunto", d.id
     assert catalogo_vero.riferimento_aiuto(catalogo_vero.domanda("DA3.5-3"))["scheda"] == "laboratorio"
     assert catalogo_vero.riferimento_aiuto(catalogo_vero.domanda("DA3.5-1"))["scheda"] == "lezione"
 
@@ -83,12 +80,21 @@ def test_durata_della_pillola(catalogo_vero):
 
 
 def test_concetti_dei_segmenti_appartengono_alla_pillola(catalogo_vero):
-    # le lezioni del dimostratore citano anche concetti prerequisiti (es. C02 in P1.3): la regola vale per le nuove
+    # unica deroga dichiarata in config: concetti di una pillola prerequisito (es. C02 in P1.3 ciclo_agente)
+    ammessi = regole(catalogo_vero)["concetti_prerequisiti_ammessi"]
+    componenti = {lez.componente for lez in catalogo_vero.tutte_le_lezioni()}
+    assert set(ammessi) <= componenti, f"deroghe per componenti inesistenti: {set(ammessi) - componenti}"
     for lez in lezioni_con_riassunto(catalogo_vero):
         pid = lez.pillola
         concetti = set(catalogo_vero.pillola(pid).concetti)
+        deroga = set(ammessi.get(lez.componente, []))
+        dei_prerequisiti = {c for q in catalogo_vero.pillola(pid).prerequisiti for c in catalogo_vero.pillola(q).concetti}
+        assert deroga <= dei_prerequisiti, f"{lez.id}: deroga {deroga - dei_prerequisiti} non e' di una pillola prerequisito di {pid}"
+        usati = set()
         for s in lez.segmenti:
-            assert set(s.concetti) <= concetti, f"{lez.id}/{s.id}: concetti {set(s.concetti) - concetti} fuori dalla pillola {pid}"
+            usati |= set(s.concetti)
+            assert set(s.concetti) <= concetti | deroga, f"{lez.id}/{s.id}: concetti {set(s.concetti) - concetti - deroga} fuori dalla pillola {pid}"
+        assert deroga <= usati, f"{lez.id}: deroga {deroga - usati} non piu' usata: toglierla dalla config"
 
 
 def test_niente_rimandi_a_spiegazioni_precedenti(catalogo_vero):
@@ -119,8 +125,7 @@ def test_moduli_js_autonomi_e_deterministici(catalogo_vero):
         assert "Math.random" not in js and not re.search(r"\bnew Date\b|\bDate\.now\b", js), f"{lez.componente}: non deterministico"
         assert not re.search(r"https?://(?!www\.w3\.org/)", js), f"{lez.componente}: risorsa esterna (CDN) nel modulo"
         assert not re.search(r"^\s*import\s", js, re.M), f"{lez.componente}: il modulo importa altri file"
-        if lez.componente not in ("ciclo_agente", "strumenti_agente"):
-            assert (CARTELLA_PROVE_JS / f"{lez.componente}.mjs").is_file(), f"{lez.componente}: mancano le prove Node"
+        assert (CARTELLA_PROVE_JS / f"{lez.componente}.mjs").is_file(), f"{lez.componente}: mancano le prove Node"
 
 
 def test_moduli_delle_lezioni_serviti_dopo_l_accesso(client_dentro):

@@ -524,7 +524,7 @@ export function monta(radice, lez, contesto) {
     scriviRisposta(prima, null, null);
     const fondoScena = S.svg.firstChild;
     if (!(await R.trasforma(fondoScena, { fill: C("neutro", "chiaro") }, { durata: D.lunga }))) return;
-    await R.pulsa(V.fornitore, { scala: 1.05 });
+    if (!(await R.pulsa(V.fornitore, { scala: 1.05 }))) return;
     const vaso = V.vasi.modello;
     V.pacchetto.setAttribute("opacity", "1");
     const trAggT = kit.tracciato(tracciati().aggiornamento);

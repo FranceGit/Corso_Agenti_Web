@@ -8,6 +8,7 @@ prove Node, domande erogabili (almeno il minimo per concetto, obiettivo 3), anti
 from __future__ import annotations
 
 import json
+from collections import Counter
 import re
 
 import pytest
@@ -172,7 +173,14 @@ def test_tre_domande_per_concetto_da_strisce_diverse(cat2):
         for c in p.concetti:
             dc = [d for d in erogabili if d.concetto_principale == c]
             assert len(dc) >= max(minimo, 3), (p.id, c, [d.id for d in dc])
-            assert len({d.striscia for d in dc}) == len(dc), f"{c}: due domande dalla stessa striscia"
+            # V4 (22/11/2026, decisione di France: piu' domande per concetto contro la memorizzazione): con piu'
+            # domande che strisce una striscia si ripete per forza. Regola: tutte le strisce presenti restano
+            # distinte finche' le domande non le superano, poi le domande si distribuiscono in modo equilibrato
+            # (fra la striscia piu' usata e la meno usata al massimo una domanda di differenza).
+            per_striscia = Counter(d.striscia for d in dc)
+            strisce_note = {d.striscia for d in erogabili}
+            assert len(per_striscia) == min(len(dc), len(strisce_note)), f"{c}: strisce non tutte coperte {dict(per_striscia)}"
+            assert max(per_striscia.values()) - min(per_striscia.values()) <= 1, f"{c}: strisce sbilanciate {dict(per_striscia)}"
 
 
 def test_domande_dell_officina_ben_formate_e_uguali_ai_lotti(cat2):

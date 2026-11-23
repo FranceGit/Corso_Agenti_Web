@@ -17,7 +17,8 @@ def con_override(dati_config: dict, override: dict) -> dict:
 
 
 def test_override_vuoto_lascia_la_config_identica(dati_config):
-    assert dati_config["officina"]["override_config"] == {}
+    # V4-REGOLE: il default non e' piu' vuoto (sblocco per prerequisiti, A.3.2): l'override vuoto si imposta qui
+    dati_config = con_override(dati_config, {})
     cfg2 = config_officina(config_da(dati_config))
     for sezione in SEZIONI_OVERRIDE:
         assert cfg2.prendi(sezione) == dati_config[sezione]

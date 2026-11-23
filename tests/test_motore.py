@@ -7,7 +7,7 @@ from corso.catalogo import Catalogo
 from corso.errori import ErroreConfigurazione, ErroreDati, ErroreFlusso
 from corso.motore import Motore
 from corso.stato import Archivio
-from tests.conftest import EMAIL, config_con_corso, motore_con, posizione, senza_autori, striscia_pulita
+from tests.conftest import EMAIL, config_con_corso, motore_con, posizione, rispondi_errore, senza_autori, striscia_pulita
 
 
 def completa_pulito(motore, pid):
@@ -69,12 +69,15 @@ def test_passaggio_pulito_nessun_danno_e_livello2(motore):
 def test_danno_dal_tipo_di_distrattore_al_livello1(motore, tipo, atteso):
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
-    e = motore.rispondi(EMAIL, posizione(motore, EMAIL, False, tipo), "it")
+    e, e2 = rispondi_errore(motore, EMAIL, tipo)
     assert not e["corretta"] and e["scelta"]["tipo_distrattore"] == tipo
     assert e["danno"] == atteso and e["salute"] == 100 - atteso
-    assert e["scelta"]["spiegazione"] and e["risposta_corretta"]["testo"] and e["perche"]
-    assert e["prossimo"] == "striscia_successiva"  # niente livello 2 dopo un livello 1 sbagliato
-    assert e["striscia_pulita"] is False
+    # A.3.3 (domande.l2_dopo_l1_errata = true): segue il livello 2; il perche' del livello 1 arriva dopo il livello 2
+    assert e["scelta"]["spiegazione"] and e["prossimo"] == "livello2" and "perche" not in e
+    assert e2["perche_livello1"] and e2["danno"] == 0 and e2["salute"] == 100 - atteso and e2["striscia_pulita"] is False
+    # V4-REGOLE (A.1.1, default domande.riscontro_dopo_errore = "solo_perche"): dopo l'errore niente risposta giusta
+    assert "risposta_corretta" not in e and "posizione_corretta" not in e
+    assert e2["prossimo"] == "striscia_successiva"  # A.3.3: dopo il livello 2 la striscia si chiude, non pulita
 
 
 def test_errore_al_livello2_danno_ridotto(motore):
@@ -119,7 +122,7 @@ def test_record_non_peggiora(motore):
     # secondo giro con un errore iniziale: quota piu' bassa, il record resta quello del primo giro
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
-    motore.rispondi(EMAIL, posizione(motore, EMAIL, False), "it")  # un distrattore qualunque
+    rispondi_errore(motore, EMAIL)  # un distrattore qualunque (poi il livello 2, che non pulisce la striscia)
     while True:
         e = striscia_pulita(motore, EMAIL, "P1.3")
         if e["prossimo"] != "striscia_successiva":
@@ -157,7 +160,7 @@ def test_scala_degli_aiuti(motore):
             break
         motore.domanda_spicchio(EMAIL, "P1.3", "it")
         concetti.append(motore.cat.domanda(motore.stato(EMAIL).in_corso.domanda).concetto_principale)
-        e = motore.rispondi(EMAIL, posizione(motore, EMAIL, False), "it")  # non ogni domanda ha un "quasi"
+        _, e = rispondi_errore(motore, EMAIL)  # non ogni domanda ha un "quasi"; l'aiuto arriva a striscia chiusa
         aiuti.append(e["aiuto"])
     pad = motore.stato(EMAIL).padronanza
     for c, a in zip(concetti, aiuti):
@@ -181,7 +184,7 @@ def test_aiuto_con_tipo_non_previsto(dati_config, tmp_path, orologio):
     m.inizia_spicchio(EMAIL, "P1.3")
     m.domanda_spicchio(EMAIL, "P1.3", "it")
     with pytest.raises(ErroreConfigurazione, match="video_magico"):
-        m.rispondi(EMAIL, posizione(m, EMAIL, False, "quasi"), "it")
+        rispondi_errore(m, EMAIL, "quasi")  # l'aiuto si calcola a striscia chiusa, dopo il livello 2
 
 
 def test_convalescenza_non_bloccante_e_debriefing(motore):
@@ -233,7 +236,7 @@ def test_convalescenza_non_bloccante_e_debriefing(motore):
 def test_ripasso_distanziato_recupera_salute(motore, orologio):
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
-    motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "poco"), "it")
+    rispondi_errore(motore, EMAIL, "poco")
     assert motore.stato(EMAIL).salute == 85
     assert motore.info_debriefing(EMAIL)["motivo"] is None  # non ancora scaduto
     with pytest.raises(ErroreFlusso, match="da rivedere"):
@@ -253,11 +256,11 @@ def test_ripasso_distanziato_recupera_salute(motore, orologio):
 def test_ripasso_sbagliato_riporta_al_primo_gradino_senza_danno(motore, orologio):
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
-    motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "poco"), "it")
+    rispondi_errore(motore, EMAIL, "poco")
     orologio.avanza(25)
     motore.inizia_debriefing(EMAIL)
     motore.domanda_debriefing(EMAIL, "it")
-    r = motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "errata"), "it")
+    _, r = rispondi_errore(motore, EMAIL, "errata", l2_giusta=False)
     assert r["danno"] == 0 and r["salute"] == 85 and r["recuperato"] == 0
     assert motore.stato(EMAIL).da_rivedere[0].gradino == 0
 
@@ -312,9 +315,9 @@ def test_politica_sequenziale(dati_config, tmp_path, orologio):
 
 
 def test_politica_sconosciuta(dati_config, tmp_path, orologio):
-    m = motore_con(dati_config, tmp_path, orologio, **{"percorso.politica_sblocco": "a_caso"})
+    # V4-REGOLE: la politica si controlla alla costruzione del motore (= all'avvio del server), non alla prima vista
     with pytest.raises(ErroreConfigurazione, match="a_caso"):
-        m.vista_percorso(EMAIL, "it")
+        motore_con(dati_config, tmp_path, orologio, **{"percorso.politica_sblocco": "a_caso"})
 
 
 def test_criterio_record_non_valido(dati_config, tmp_path, orologio):

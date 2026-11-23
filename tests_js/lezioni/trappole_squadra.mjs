@@ -1,118 +1,178 @@
-// Prove della lezione P6.4 "Le trappole della squadra di agenti" (logica pura, entrambe le lingue).
-import { catena, rimpallo, esplode, registro, archiColpa, verdetto, chiamate, costo, verifica, posizioni, aCapo } from "../../webapp/animazioni/trappole_squadra.js";
+// Prove della lezione P6.4 "Trappole dei sistemi multi-agente" (logica e geometria pure, IT ed EN).
+import { catena, rimpallo, esplode, archiGrafo, colpa, verifica, quadroIniziale, AVVIO_AL_PASSO, plurale, geometriaEtichette, riquadroEtichetta, righeColonna, righeProdotto, righeTitoloCont, cxAgente, riquadroCatena, xControllo, riquadroModo, arcoRimpallo, versoPersona, posNodo, etichettaNodo, posEvento, oreRegistro, slotColonna, slotVassoio, posizioniGettoni, VIEWBOX, GEO } from "../../webapp/animazioni/trappole_squadra.js";
 
-export default function ({ prova, risolvi, leggi, lingua, assert }) {
+export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  assert.ok(kit && typeof kit.larghezzaStimata === "function", "trappole_squadra: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("trappole_squadra.json"), lingua);
   const sc = L.scenario;
-  const base = L.segmenti[0].stato_animazione;
+  const T = sc.testi;
+  const E = sc.etichette;
+  const seg = (id) => L.segmenti.find((x) => x.id === id);
+  const base = { ...L.segmenti[0].stato_animazione };
   const st = (d) => ({ ...base, ...d });
+  const parole = (t) => t.split(/\s+/).filter(Boolean).length;
+  const IDS = sc.risposte_gioco.map((r) => r.id);
+  const tocca = (a, c) => a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1;
+  const w = (t, px = 14, o = {}) => kit.larghezzaStimata(t, px, o);
 
-  prova(`[${lingua}] trappole_squadra: segmenti validi, riassunto in 3 frasi, contatore in ogni scena`, () => {
-    for (const seg of L.segmenti) {
-      const s = seg.stato_animazione;
-      if (s.vista !== "decidi") assert.ok(costo(sc, s).chiamate > 0, seg.id);
+  prova(`[${lingua}] trappole_squadra: passi validi (id citati dalle domande), stesse chiavi, riassunto in 3 frasi, al massimo 500 parole, viste e trace ID`, () => {
+    const chiavi = Object.keys(base).sort().join();
+    let n = 0;
+    for (const x of L.segmenti) {
+      assert.equal(Object.keys(x.stato_animazione).sort().join(), chiavi, x.id);
+      if (x.id !== "riassunto") assert.ok(x.prova, `${x.id}: manca la prova`);
+      n += x.narrazione.reduce((t, y) => t + parole(y), 0) + (x.prova ? parole(x.prova) : 0);
     }
-    assert.equal(L.segmenti.at(-1).id, "riassunto");
-    assert.equal(L.segmenti.at(-1).narrazione.length, 3);
-    assert.equal(costo(sc, st({ vista: "decidi" })), null);
+    assert.ok(n <= 500, `${n} parole`);
+    const r = L.segmenti.at(-1);
+    assert.equal(r.id, "riassunto"); assert.equal(r.narrazione.length, 3); assert.ok(!r.prova);
+    for (const id of ["telefono", "esplode"]) assert.ok(seg(id), `${id}: passo citato dalle domande`);
+    const viste = new Set(L.segmenti.map((x) => x.stato_animazione.vista));
+    for (const v of ["catena", "rimpallo", "esplode", "colpa", "decidi"]) assert.ok(viste.has(v), v);
+    if (lingua === "en") { const t = JSON.stringify(L).toLowerCase(); assert.ok(t.includes("trace id") && !t.includes("correlation")); }
   });
 
-  prova(`[${lingua}] trappole_squadra: il telefono senza fili perde i fatti a ogni passaggio`, () => {
-    const r = catena(sc, st({}));
-    assert.equal(r.intatti, 1, "con il riassunto al report arriva solo il paese");
-    assert.ok(r.agenti.slice(1).every((a) => a.macchiato));
-    assert.equal(r.agenti[1].ricevuti.vincolo, "perso");
-    const scheda = catena(sc, st({ passaggio: "scheda" }));
-    assert.equal(scheda.intatti, scheda.totale);
-    assert.ok(scheda.agenti.every((a) => !a.macchiato));
+  prova(`[${lingua}] trappole_squadra: comandi del passo coerenti con il «Prova tu», finestre citate per numero`, () => {
+    for (const x of L.segmenti.filter((y) => y.prova)) {
+      const s = x.stato_animazione;
+      assert.ok(/finestra \d|window \d/i.test(x.prova), x.id);
+      if (s.vista === "decidi") { assert.deepEqual(s.comandi, ["decidi"]); assert.deepEqual(s.scelte, {}); continue; }
+      assert.ok(s.comandi.includes("avvia") && !s.comandi.includes("decidi"), x.id);
+    }
+    const t = seg("telefono").stato_animazione;
+    assert.ok(["errore", "controlli", "passaggio"].every((c) => t.comandi.includes(c)) && t.errore === false && t.controlli.length === 0 && t.passaggio === "riassunto");
+    const r = seg("rimpallo").stato_animazione;
+    assert.ok(r.comandi.includes("limite") && r.comandi.includes("ruoli") && r.limite === 0 && !r.ruoli_chiari);
+    const e = seg("esplode").stato_animazione;
+    assert.ok(e.comandi.includes("agenti") && e.comandi.includes("topologia") && e.agenti === 2 && e.topologia === "tutti");
+    const c = seg("colpa").stato_animazione;
+    assert.ok(c.comandi.includes("traccia") && c.comandi.includes("sospetta") && !c.traccia && c.sospettato === "");
   });
 
-  prova(`[${lingua}] trappole_squadra: l'errore iniziale corre lungo la catena, il controllo lo ferma`, () => {
-    const e = catena(sc, st({ errore: true, passaggio: "scheda" }));
-    assert.ok(e.agenti.every((a) => a.macchiato), "senza controlli la macchia arriva al report");
-    assert.ok(e.agenti[1].prodotto.includes(sc.catena.derivati.lingua.errato));
-    assert.ok(e.agenti[2].prodotto.includes(sc.catena.derivati.citta.errato));
-    const c1 = catena(sc, st({ errore: true, passaggio: "scheda", controlli: [1] }));
-    assert.deepEqual(c1.avvisi, [1]);
-    assert.ok(c1.agenti[0].macchiato && c1.agenti.slice(1).every((a) => !a.macchiato));
-    const c3 = catena(sc, st({ errore: true, passaggio: "scheda", controlli: [3] }));
-    assert.equal(c3.agenti.filter((a) => a.macchiato).length, 3, "un controllo tardivo lascia passare i danni prima");
-    assert.equal(chiamate(sc, st({ controlli: [1, 2] })), sc.catena.agenti.length + 2 * sc.catena.chiamate_per_controllo);
-    for (const a of c3.agenti) assert.ok(!/\{\w+\}/.test(a.prodotto), a.prodotto);
+  prova(`[${lingua}] trappole_squadra: telefono senza fili (macchia, fatti persi, controllo, scheda strutturata)`, () => {
+    const pulita = catena(sc, st({ passaggio: "scheda" }));
+    assert.ok(pulita.ok && pulita.intatti === pulita.totale && pulita.avvisi === 0);
+    const persi = catena(sc, st({}));
+    assert.ok(!persi.ok && persi.intatti < persi.totale, "con il riassunto libero qualche fatto si perde");
+    const macchia = catena(sc, st({ errore: true, passaggio: "scheda" }));
+    assert.ok(macchia.agenti.every((a) => a.macchiato), "senza controlli la macchia arriva fino al report");
+    assert.ok(macchia.agenti.at(-1).prodotto.includes(sc.catena.fatti[0].errato));
+    const ferma = catena(sc, st({ errore: true, passaggio: "scheda", controlli: [1] }));
+    assert.ok(ferma.agenti[0].macchiato && ferma.agenti.slice(1).every((a) => !a.macchiato) && ferma.avvisi === 1, "il controllo dopo Qualifica ferma la macchia");
+    assert.ok(ferma.chiamate === pulita.chiamate + sc.catena.chiamate_per_controllo, "il controllo costa una chiamata");
+    const tutti = catena(sc, st({ errore: true, controlli: [1, 2, 3] }));
+    assert.ok(tutti.agenti.slice(1).every((a) => !a.macchiato) && tutti.avvisi === 3, "ogni controllo ripulisce, ma il riassunto dopo perde di nuovo qualcosa");
+    assert.ok(catena(sc, st({ errore: true, passaggio: "scheda", controlli: [1] })).intatti === pulita.totale);
   });
 
-  prova(`[${lingua}] trappole_squadra: rimpallo infinito, limite con persona, ruoli chiari`, () => {
-    const inf = rimpallo(sc, st({ vista: "rimpallo" }));
-    assert.equal(inf.esito, "infinito");
-    assert.equal(inf.passaggi, sc.rimpallo.simulazione_max);
-    const lim = rimpallo(sc, st({ vista: "rimpallo", limite: 4 }));
-    assert.equal(lim.esito, "persona");
-    assert.equal(lim.archi.reduce((t, a) => t + (a.a === "persona" ? 0 : a.n), 0), 4);
-    assert.ok(lim.archi.some((a) => a.a === "persona"));
-    const ruoli = rimpallo(sc, st({ vista: "rimpallo", ruoli_chiari: true }));
-    assert.equal(ruoli.esito, "risolto");
-    assert.ok(costo(sc, st({ vista: "rimpallo" })).euro_mese > costo(sc, st({ vista: "rimpallo", limite: 4 })).euro_mese);
-    assert.ok(costo(sc, st({ vista: "rimpallo", limite: 4 })).euro_mese > costo(sc, st({ vista: "rimpallo", ruoli_chiari: true })).euro_mese);
+  prova(`[${lingua}] trappole_squadra: rimpallo, grafo che esplode, colpa con e senza identificativo`, () => {
+    const inf = rimpallo(sc, st({ limite: 0 })), lim = rimpallo(sc, st({ limite: 4 })), ruoli = rimpallo(sc, st({ limite: 0, ruoli_chiari: true }));
+    assert.equal(inf.fine, "infinito"); assert.equal(inf.passaggi, sc.rimpallo.simulazione_max);
+    assert.equal(lim.fine, "persona"); assert.equal(lim.passaggi, 4);
+    assert.equal(ruoli.fine, "risolto"); assert.ok(ruoli.costo_mese < lim.costo_mese && lim.costo_mese < inf.costo_mese);
+    assert.ok(inf.seq.every((p, k) => p.da !== p.a && (k === 0 || p.da === inf.seq[k - 1].a)), "la richiesta rimbalza avanti e indietro");
+    const e8 = esplode(sc, st({ agenti: 8, topologia: "tutti" })), c8 = esplode(sc, st({ agenti: 8, topologia: "coordinatore" })), e2 = esplode(sc, st({ agenti: 2 }));
+    assert.equal(e8.messaggi, 56, "con 8 agenti tutti con tutti sono 56 messaggi (narrazione)");
+    assert.ok(c8.messaggi < e8.messaggi && c8.costo_mese < e8.costo_mese && e2.costo_mese < e8.costo_mese);
+    assert.equal(archiGrafo(8, "tutti").length * 2, e8.messaggi);
+    assert.equal(archiGrafo(8, "coordinatore").length * 2, c8.messaggi);
+    assert.equal(e8.consiglio, "consiglio_esplode_spreco"); assert.equal(e2.consiglio, "consiglio_esplode_ok");
+    assert.equal(colpa(sc, st({ sospettato: "" })), null);
+    for (const a of sc.colpa.agenti) assert.equal(colpa(sc, st({ sospettato: a.id })).esito, "non_dimostrabile", "senza identificativo non si dimostra niente");
+    assert.equal(colpa(sc, st({ traccia: true, sospettato: sc.colpa.colpevole })).esito, "giusto");
+    assert.equal(colpa(sc, st({ traccia: true, sospettato: "report" })).esito, "sbagliato");
+    assert.ok(sc.colpa.agenti.some((a) => a.id === sc.colpa.colpevole) && sc.rimpallo.limite.min === 0);
   });
 
-  prova(`[${lingua}] trappole_squadra: con tutti con tutti i messaggi esplodono, la qualita' no`, () => {
-    assert.equal(esplode(sc, st({ vista: "esplode", agenti: 8 })).messaggi, 56);
-    assert.ok(L.segmenti.find((x) => x.id === "esplode").narrazione[0].includes("56"), "la narrazione cita il conto giusto");
-    assert.equal(esplode(sc, st({ vista: "esplode", agenti: 8, topologia: "coordinatore" })).messaggi, 14);
-    assert.equal(esplode(sc, st({ vista: "esplode", agenti: 1 })).messaggi, 0);
-    assert.ok(!esplode(sc, st({ vista: "esplode", agenti: 3 })).spreco);
-    assert.ok(esplode(sc, st({ vista: "esplode", agenti: 8 })).spreco);
-    assert.equal(esplode(sc, st({ vista: "esplode", agenti: 6 })).archi.length, 15);
-    const c2 = costo(sc, st({ vista: "esplode", agenti: 2 })).euro_mese, c8 = costo(sc, st({ vista: "esplode", agenti: 8 })).euro_mese;
-    assert.ok(c8 > 10 * c2, "il costo cresce molto piu' degli agenti");
+  prova(`[${lingua}] trappole_squadra: Decidi tu non indovinabile (contromisura costante, cicli, ordine dell'elenco)`, () => {
+    const s5 = seg("decidi_trappole").stato_animazione;
+    const tutto = Object.fromEntries(sc.casi.map((c) => [c.id, c.migliore]));
+    assert.equal(verifica(sc, { ...s5, scelte: tutto }).giuste, sc.casi.length);
+    assert.equal(verifica(sc, { ...s5, scelte: tutto }).sintesi, T.ver_tutto_giusto);
+    for (const r of IDS) assert.ok(verifica(sc, { ...s5, scelte: Object.fromEntries(sc.casi.map((c) => [c.id, r])) }).giuste <= 1, `sempre ${r}`);
+    for (let k = 0; k < IDS.length; k++) for (const v of [1, -1]) {
+      const scelte = Object.fromEntries(sc.casi.map((c, i) => [c.id, IDS[(((k + v * i) % IDS.length) + IDS.length) % IDS.length]]));
+      assert.ok(verifica(sc, { ...s5, scelte }).giuste <= 2, `ciclo ${k} ${v}`);
+    }
+    assert.ok(plurale(T, "ver_punteggio", 1, { giuste: 1, totali: 5 }).includes("1"));
   });
 
-  prova(`[${lingua}] trappole_squadra: senza identificativo il colpevole non si dimostra`, () => {
-    const K = sc.colpa;
-    assert.equal(verdetto(sc, st({ vista: "colpa" })), null);
-    assert.equal(verdetto(sc, st({ vista: "colpa", sospettato: K.colpevole })).esito, "non_dimostrabile");
-    assert.equal(verdetto(sc, st({ vista: "colpa", traccia: true, sospettato: K.colpevole })).esito, "giusto");
-    const sb = verdetto(sc, st({ vista: "colpa", traccia: true, sospettato: "report" }));
-    assert.equal(sb.esito, "sbagliato");
-    assert.ok(!/\{\w+\}/.test(sb.testo));
-    assert.ok(registro(sc, st({ vista: "colpa" })).every((r) => !r.evidenziata && !r.req_visibile));
-    const tr = registro(sc, st({ vista: "colpa", traccia: true })).filter((r) => r.evidenziata);
-    assert.ok(tr.length >= 3 && tr.every((r) => r.req === K.richiesta));
-    assert.ok(tr.some((r) => r.agente === K.colpevole));
-    const tutti = archiColpa(sc, st({ vista: "colpa" })).reduce((t, a) => t + a.n, 0);
-    const nostra = archiColpa(sc, st({ vista: "colpa", traccia: true })).reduce((t, a) => t + a.n, 0);
-    assert.ok(tutti > nostra && nostra === tr.length - 1);
-    assert.ok(new Set(K.eventi.map((e) => e.req)).size === 3);
+  prova(`[${lingua}] trappole_squadra: il «Prova tu» non anticipa il risultato; stato iniziale a zero`, () => {
+    for (const x of L.segmenti.filter((y) => y.prova)) {
+      assert.ok(/[?]/.test(x.prova) || x.stato_animazione.vista === "decidi", x.id);
+      for (const k of ["esito_catena_ok", "esito_infinito", "esito_persona", "esito_risolto", "consiglio_esplode_spreco"]) assert.ok(!x.prova.includes(T[k]), `${x.id} anticipa ${k}`);
+      assert.ok(!x.prova.includes(sc.colpa.agenti.find((a) => a.id === sc.colpa.colpevole).nome), `${x.id}: il «Prova tu» svela il colpevole`);
+    }
+    assert.equal(AVVIO_AL_PASSO, false);
+    const q = quadroIniziale(sc);
+    assert.ok(["intatti", "avvisi", "passaggi", "costo", "messaggi", "righe"].every((k) => q[k] === 0));
+    for (const x of L.segmenti) assert.equal(x.stato_animazione.verificato, false);
   });
 
-  prova(`[${lingua}] trappole_squadra: gioco "Decidi tu" con riscontro spiegato`, () => {
-    const vuoto = verifica(sc, st({ vista: "decidi" }));
-    assert.ok(vuoto.righe.every((r) => r.esito === "vuoto"));
-    const migliori = Object.fromEntries(sc.casi.map((c) => [c.id, c.migliore]));
-    assert.equal(verifica(sc, st({ vista: "decidi", scelte: migliori })).giuste, sc.casi.length);
-    assert.equal(new Set(Object.values(migliori)).size, sc.risposte_gioco.length, "ogni contromisura e' la migliore per un caso");
-    const misto = verifica(sc, st({ vista: "decidi", scelte: { ...migliori, k2: "ruoli", k3: "semplice" } }));
-    assert.equal(misto.righe.find((r) => r.id === "k2").esito, "quasi");
-    assert.equal(misto.righe.find((r) => r.id === "k3").esito, "sbagliato");
-    for (const r of [...vuoto.righe, ...misto.righe]) assert.ok(!/\{\w+\}/.test(r.testo), r.testo);
-    for (const c of sc.casi) assert.ok(aCapo(c.testo, 92).length <= 2, `caso ${c.id} troppo lungo per la card`);
-  });
-
-  prova(`[${lingua}] trappole_squadra: nodi del grafo dentro il riquadro e deterministici`, () => {
-    const casi = [st({}), st({ vista: "rimpallo" }), st({ vista: "colpa" }), ...[1, 2, 5, 8].flatMap((n) => [st({ vista: "esplode", agenti: n }), st({ vista: "esplode", agenti: n, topologia: "coordinatore" })])];
-    for (const s of casi) {
-      const pos = posizioni(sc, s);
-      assert.ok(Object.keys(pos).length > 0);
-      for (const p of Object.values(pos)) {
-        if ("cx" in p) assert.ok(p.cx - p.r >= 0 && p.cx + p.r <= 720 && p.cy - p.r >= 40 && p.cy + p.r + 16 <= 420, JSON.stringify(p));
-        else assert.ok(p.x >= 0 && p.x + p.w <= 720 && p.y >= 40 && p.y + p.h <= 420, JSON.stringify(p));
+  prova(`[${lingua}] trappole_squadra: testo in scena >= ${kit.TIPO.min_viewbox} unità, dentro la scena, senza sovrapposizioni; i testi dinamici ci stanno`, () => {
+    for (const vista of ["catena", "rimpallo", "esplode", "colpa", "decidi"]) {
+      const riq = geometriaEtichette(sc, vista, kit).map((e) => ({ e, b: riquadroEtichetta(e, kit) }));
+      for (const { e, b } of riq) { assert.ok(e.px >= kit.TIPO.min_viewbox); assert.ok(b.x0 >= 2 && b.x1 <= VIEWBOX.w - 2 && b.y0 >= 0 && b.y1 <= VIEWBOX.h, `${vista}: «${e.testo}» fuori`); }
+      for (let i = 0; i < riq.length; i++) for (let j = i + 1; j < riq.length; j++) assert.ok(!tocca(riq[i].b, riq[j].b), `${vista}: «${riq[i].e.testo}» tocca «${riq[j].e.testo}»`);
+    }
+    // catena
+    const K = GEO.catena;
+    for (const f of sc.catena.fatti) assert.ok(w(`${f.etichetta}: ${f.valore}`) <= K.crm.w - 44, f.valore);
+    assert.ok(K.crm.riga0 + (sc.catena.fatti.length - 1) * K.crm.passo + 6 <= K.crm.y + K.crm.h);
+    for (const [k, t] of [E.intatti, E.avvisi_breve].entries()) assert.ok(righeTitoloCont(kit, t, K.cont.w[k]).length <= 2, t);
+    assert.ok(K.cont.x[0] >= K.crm.x + K.crm.w + 8 && K.cont.x[1] + K.cont.w[1] <= VIEWBOX.w - 4);
+    sc.catena.agenti.forEach((a, i) => { const r = riquadroCatena(i); assert.ok(w(a.nome, 15, { grassetto: true }) <= r.w - 10, a.nome); assert.ok(r.x >= 4 && r.x + r.w <= VIEWBOX.w - 4); if (i) assert.ok(r.x - (riquadroCatena(i - 1).x + K.w) >= 32, "spazio per lo scudo"); });
+    for (let k = 1; k < sc.catena.agenti.length; k++) assert.ok(xControllo(k) - 14 > riquadroCatena(k - 1).x + K.w && xControllo(k) + 14 < riquadroCatena(k).x);
+    for (const s of [st({}), st({ errore: true })]) catena(sc, s).agenti.forEach((a, i) => { const rr = righeProdotto(kit, a.prodotto); assert.ok(rr.length <= 2, a.prodotto); const lw = Math.max(...rr.map((r) => w(r, 14, { grassetto: true }))); assert.ok(cxAgente(i) - lw / 2 >= 4 && cxAgente(i) + lw / 2 <= VIEWBOX.w - 4, `prodotto fuori: «${a.prodotto}»`); });
+    assert.ok(K.prodotto_y + 19 + 8 < K.stato_y - 12 && K.stato_y + 8 < K.regola_y - 12 && K.regola_y + 19 <= VIEWBOX.h - 4);
+    assert.ok(kit.aCapoPx(E.regola, 14, VIEWBOX.w - 24).length <= 2, "la regola sta in 2 righe");
+    const nomi = sc.catena.agenti.map((a) => a.nome);
+    const righeCat = [T.riga_pulito, ...nomi.map((nome) => kit.riempi(T.riga_macchia, { nome })), ...nomi.map((nome) => kit.riempi(T.riga_controllo, { nome })), ...nomi.slice(1).map((nome, i) => kit.riempi(T.riga_passa, { da: nomi[i], a: nome, fatti: kit.riempi(T.fatti_n, { n: 4, tot: 4 }) }))];
+    for (const r of righeCat) assert.ok(w(r, 14, { grassetto: true }) <= VIEWBOX.w - 24, `riga troppo lunga: «${r}»`);
+    // rimpallo
+    const P = GEO.rimpallo;
+    assert.ok(kit.aCapoPx(sc.rimpallo.richiesta, 14, P.bolla.w - 24).length <= 2);
+    for (const b of [sc.rimpallo.battute.vendite, sc.rimpallo.battute.assistenza, T.riga_ruoli]) assert.ok(w(b, 14, { grassetto: true }) <= VIEWBOX.w - 24, `battuta troppo lunga: «${b}»`);
+    for (const k of ["riga_infinito", "riga_persona", "riga_risolto"]) assert.ok(w(T[k], 14, { grassetto: true }) <= VIEWBOX.w - 24, T[k]);
+    for (const [k, t] of [E.passaggi_titolo, E.costo_mese_breve, sc.rimpallo.limite.etichetta].entries()) assert.ok(w(t, 14, { grassetto: true }) <= P.cont.w[k] - 16, t);
+    assert.ok(w(kit.riempi(T.euro_mese, { n: rimpallo(sc, st({})).costo_mese }), 26, { grassetto: true }) <= P.cont.w[1] - 16);
+    for (const d of ["vendite", "assistenza"]) { for (const tr of [kit.tracciato(arcoRimpallo(d)), kit.tracciato(versoPersona(d))]) for (let f = 0; f <= 1; f += 0.05) { const p = tr.punto(f); assert.ok(p.y > P.bolla.y + P.bolla.h + 6 && p.y < P.stato_y - 12, `${d}: percorso fuori dalla sua fascia`); } }
+    assert.ok(P.persona.cy + P.persona.h / 2 + 8 < P.stato_y - 12 && P.stato_y + 4 < P.cont.y);
+    // esplode
+    const X = GEO.esplode;
+    for (let n = 1; n <= 8; n++) {
+      const box = [];
+      for (let k = 0; k < n; k++) {
+        const e = etichettaNodo(k, n);
+        const b = riquadroEtichetta({ x: e.x, y: e.y, anchor: e.anchor, testo: sc.esplode.nomi[k], px: 14, grassetto: true }, kit);
+        assert.ok(b.x0 >= 2 && b.x1 <= VIEWBOX.w - 2 && b.y0 > GEO.titolo_y + 4 && b.y1 < X.cont.y - 4, `${n}: etichetta «${sc.esplode.nomi[k]}» fuori`);
+        const p = posNodo(k, n);
+        box.push(b, { x0: p.x - X.nodo_r, x1: p.x + X.nodo_r, y0: p.y - X.nodo_r, y1: p.y + X.nodo_r });
       }
-      assert.deepEqual(pos, posizioni(sc, s));
+      for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) if (!(i % 2 === 0 && j === i + 1)) assert.ok(!tocca(box[i], box[j]), `${n} agenti: etichette o nodi sovrapposti`);
     }
-    // registro e chip dentro la scena
-    assert.ok(140 + (sc.colpa.eventi.length - 1) * 26 + 8 <= 420);
-    const ordine = sc.colpa.agenti.map((a) => a.id);
-    for (const a of archiColpa(sc, st({ vista: "colpa" }))) assert.equal(ordine.indexOf(a.a) - ordine.indexOf(a.da), 1, `freccia non fra vicini: ${a.da}>${a.a}`);
-    assert.ok(196 + (sc.catena.fatti.length - 1) * 26 + 22 <= 318 - 10);
+    const titoloEsp = riquadroEtichetta(geometriaEtichette(sc, "esplode", kit)[0], kit);
+    assert.ok(titoloEsp.x1 < X.c.x - 60, "il titolo non tocca l'etichetta del nodo in alto");
+    for (const [k, t] of [E.messaggi_titolo, E.costo_mese_breve, E.qualita_titolo].entries()) assert.ok(w(t, 14, { grassetto: true }) <= X.cont.w[k] - 16, t);
+    assert.ok(w(kit.riempi(T.euro_mese, { n: esplode(sc, st({ agenti: 8 })).costo_mese }), 26, { grassetto: true }) <= X.cont.w[1] - 16);
+    assert.ok(w(kit.riempi(T.qualita_breve, { n: 100 }), 26, { grassetto: true }) <= 84, "la qualità sta prima della barra");
+    // colpa
+    const CPg = GEO.colpa;
+    for (const a of sc.colpa.agenti) assert.ok(w(a.nome, 14, { grassetto: true }) + CPg.nomi_x + 4 < CPg.x0 - CPg.scarto - CPg.punto_r - 4, a.nome);
+    assert.ok(CPg.x0 + (oreRegistro(sc).length - 1) * CPg.passo + CPg.scarto + CPg.punto_r <= VIEWBOX.w - 10);
+    const punti = sc.colpa.eventi.map((ev) => posEvento(sc, ev));
+    for (let i = 0; i < punti.length; i++) for (let j = i + 1; j < punti.length; j++) assert.ok(Math.hypot(punti[i].x - punti[j].x, punti[i].y - punti[j].y) >= 2 * CPg.punto_r, "punti del registro sovrapposti");
+    assert.ok(CPg.y0 + (sc.colpa.agenti.length - 1) * CPg.dy + 20 < CPg.dettaglio.y - 4 && CPg.dettaglio.y + CPg.dettaglio.h < CPg.stato_y - 14 && CPg.stato_y + 8 < CPg.legenda_y - 12);
+    for (const ev of sc.colpa.eventi) { const nome = sc.colpa.agenti.find((a) => a.id === ev.agente).nome; assert.ok(kit.aCapoPx(`${kit.riempi(T.riga_registro, { ora: ev.ora, nome })} · ${ev.req}: ${ev.testo}`, 14, CPg.dettaglio.w - 24).length <= 2, ev.testo); }
+    assert.ok(w(T.clicca_punto) <= CPg.dettaglio.w - 24);
+    for (const r of [kit.riempi(T.riga_traccia, { req: sc.colpa.richiesta }), kit.riempi(T.registro_mescolato, { n: 11 }), ...sc.colpa.agenti.map((a) => kit.riempi(T.riga_colpevole, { nome: a.nome }))]) assert.ok(w(r, 14, { grassetto: true }) <= VIEWBOX.w - 24, r);
+    // decidi
+    for (const r of sc.risposte_gioco) assert.ok(righeColonna(kit, r.breve).length <= 3, r.breve);
+    for (let k = 0; k < 5; k++) for (let m = 0; m < sc.casi.length; m++) { const p = slotColonna(k, m); const x0 = GEO.colonne.x0 + k * GEO.colonne.passo; assert.ok(p.x - GEO.gettone_r >= x0 + 4 && p.x + GEO.gettone_r <= x0 + GEO.colonne.w - 4 && p.y - GEO.gettone_r > GEO.colonne.intestazione_y + 2 * 18 + 6 && p.y + GEO.gettone_r <= GEO.colonne.y + GEO.colonne.h - 4); }
+    for (let i = 0; i < sc.casi.length; i++) { const p = slotVassoio(i); assert.ok(p.x + GEO.gettone_r <= VIEWBOX.w - 4 && p.y + GEO.gettone_r <= VIEWBOX.h - 4); }
+    assert.ok(GEO.colonne.x0 + 4 * GEO.colonne.passo + GEO.colonne.w <= VIEWBOX.w - 4);
+    const pos = posizioniGettoni(sc, { ...base, scelte: Object.fromEntries(sc.casi.map((c) => [c.id, "ruoli"])) }, false);
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) assert.ok(Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y) >= 2 * GEO.gettone_r);
+    assert.ok(cxAgente(0) > 0 && riquadroModo("v").x >= 4);
   });
 }

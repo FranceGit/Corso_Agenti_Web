@@ -37,9 +37,9 @@ NOMI = ["Laura", "Marco", "Giulia", "Paolo", "Sara", "Luca", "Elena", "Andrea", 
         "Stefano", "Valentina", "Alessio", "Martina", "Roberto", "Claudia", "Pietro", "Sofia", "Tommaso",
         "Alice", "Riccardo", "Camilla", "Edoardo", "Greta", "Filippo", "Noemi", "Lorenzo", "Aurora", "Enrico",
         "Ilaria", "Daniele", "Viola", "Gabriele"]
-COGNOMI = ["Bianchi", "Rossi", "Neri", "Conti", "Galli", "Ferri", "Costa", "Greco", "Marino", "Villa", "Serra",
+COGNOMI = ["Castelli", "Mantovani", "Bergamini", "Zucchi", "Galli", "Ferri", "Costa", "Greco", "Marino", "Villa", "Serra",
            "Sala", "Testa", "Leone", "Longo", "Fabbri", "Gentile", "Rinaldi", "Caruso", "Moretti", "Barbieri",
-           "Lombardi", "Fontana", "Mancini", "Vitale", "Martini", "Pellegrini", "Ferrara", "Bruno", "Ricci",
+           "Lombardi", "Fontana", "Mancini", "Pavan", "Martini", "Pellegrini", "Ferrara", "Bruno", "Ricci",
            "Romano", "Colombo", "Gallo", "Esposito", "Bellini", "Riva", "Monti", "Grassi", "Sartori", "Orlando",
            "Parisi", "Cattaneo", "Silvestri", "Benedetti"]
 AZIENDE = ["Nuvola Dati", "ShopModa", "CasaVerde Online", "Logica Software", "Trasporti Alpini", "Meccanica Padana",

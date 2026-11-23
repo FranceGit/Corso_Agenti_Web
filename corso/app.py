@@ -7,6 +7,9 @@ Regole di protezione:
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -31,6 +34,64 @@ FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css":
 # Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
 # shell carica una volta e passa alle lezioni in contesto.kit (carta di stile: docs/CARTA_STILE_ANIMAZIONI.md).
 FILE_KIT = {"kit_animazioni.js": "text/javascript"}
+
+
+log = logging.getLogger(__name__)
+TESTO_SERVER_VECCHIO = "server_vecchio"  # chiave di config/interfaccia.json (obbligatoria con il controllo attivo)
+
+
+class ControlloVersione:
+    """Server vecchio (diagnosi V4 §3: file aggiornati su disco con il server ancora acceso).
+
+    All'avvio calcola l'impronta (SHA-256) dei file della shell (FILE_SHELL in cartella_webapp) e dei file di
+    server.controllo_versione.altri_file (schemi glob relativi alla radice del progetto). Quando la shell chiede
+    app.js la ricalcola: se e' diversa, il server in memoria e' di una versione precedente ai file su disco."""
+
+    def __init__(self, cfg: Config, cartella_webapp: Path):
+        self.attivo = cfg.prendi("server", "controllo_versione", "attivo", tipo=bool)
+        schemi = cfg.prendi("server", "controllo_versione", "altri_file", tipo=list)
+        self.file = [cartella_webapp / nome for nome in FILE_SHELL]
+        for schema in schemi:
+            trovati = sorted(RADICE_PROGETTO.glob(schema)) if not Path(schema).is_absolute() else \
+                sorted(Path(schema).parent.glob(Path(schema).name))
+            if not trovati:
+                raise ErroreConfigurazione(f"server.controllo_versione.altri_file: lo schema '{schema}' non trova nessun file")
+            self.file.extend(trovati)
+        self.impronta_avvio = self.impronta()
+        self.segnalato = False
+
+    def impronta(self) -> str:
+        h = hashlib.sha256()
+        for f in self.file:
+            h.update(str(f).encode("utf-8") + b"\0")
+            try:
+                h.update(f.read_bytes())
+            except FileNotFoundError:
+                h.update(b"<file mancante>")
+            h.update(b"\0")
+        return h.hexdigest()
+
+    def server_vecchio(self) -> bool:
+        if not self.attivo or self.impronta() == self.impronta_avvio:
+            return False
+        if not self.segnalato:
+            self.segnalato = True
+            log.warning("i file del corso sono cambiati dopo l'avvio del server: chiudere e riavviare il server")
+        return True
+
+
+def js_server_vecchio(testi: dict[str, str]) -> str:
+    """Modulo JS servito al posto di app.js quando il server e' vecchio: solo l'avviso, in tutte le lingue
+    (prima dell'interfaccia non si sa quale lingua ha scelto lo studente)."""
+    return ("// Avviso del server (corso/app.py, ControlloVersione): il server in esecuzione e' di una versione\n"
+            "// precedente ai file su disco. Questo modulo sostituisce app.js finche' il server non viene riavviato.\n"
+            f"const testi = {json.dumps(list(testi.values()), ensure_ascii=False)};\n"
+            "const scheda = document.createElement(\"div\");\n"
+            "scheda.className = \"scheda server-vecchio\";\n"
+            "scheda.id = \"server-vecchio\";\n"
+            "scheda.setAttribute(\"role\", \"alert\");\n"
+            "for (const testo of testi) { const p = document.createElement(\"p\"); p.textContent = testo; scheda.append(p); }\n"
+            "document.getElementById(\"radice\").replaceChildren(scheda);\n")
 
 
 class Accesso(BaseModel):
@@ -107,11 +168,16 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
     cartella_webapp = cfg.percorso_file("cartella_webapp")
     cartella_anim = cfg.percorso_file("cartella_animazioni")
+    versione = ControlloVersione(cfg, cartella_webapp)
+    if versione.attivo and TESTO_SERVER_VECCHIO not in interfaccia:
+        raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{TESTO_SERVER_VECCHIO}' "
+                                   "(serve a server.controllo_versione)")
 
     app = FastAPI(title=cfg.prendi("server", "titolo_api", tipo=str), docs_url=None, redoc_url=None, openapi_url=None)
     app.state.motore = motore
     app.state.catalogo = catalogo
     app.state.sessioni = sessioni
+    app.state.versione = versione
 
     @app.middleware("http")
     async def protezione(request: Request, call_next):
@@ -167,6 +233,10 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     def shell(nome: str):
         if nome not in FILE_SHELL:
             raise ErroreNonTrovato(f"file di shell '{nome}' inesistente")
+        if nome == "app.js" and versione.server_vecchio():
+            testi = {lingua: interfaccia[TESTO_SERVER_VECCHIO][lingua] for lingua in cfg.lingue()}
+            return Response(js_server_vecchio(testi), media_type=FILE_SHELL[nome],
+                            headers={"X-Corso-Server-Vecchio": "1"})
         return FileResponse(cartella_webapp / nome, media_type=FILE_SHELL[nome])
 
     @app.get("/api/lingue")

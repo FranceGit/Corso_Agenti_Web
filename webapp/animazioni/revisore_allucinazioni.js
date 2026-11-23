@@ -1,82 +1,61 @@
-// Lezione interattiva "Allucinazioni e grounding": l'agente arricchisce la scheda di un lead.
-// Lo studente cambia le fonti date all'agente, le regole (consentire "non lo so", chiedere le citazioni) e il
-// tipo di agente (onesto o che inventa) e vede i semafori di ogni campo: verificato, ipotesi, inventato.
-// In modalita' revisore i semafori spariscono: lo studente etichetta i campi e riceve il segnale che li tradiva.
-// Testi, campi, documenti e tempi: dallo scenario della lezione.
+// Lezione interattiva P2.4 "Allucinazioni e grounding", con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). A sinistra le fonti date all'agente (da 0 a 3 documenti), al centro l'agente, a
+// destra la scheda del lead con sette campi. All'arricchimento, per ogni campo un gettone parte dal documento che lo
+// sostiene (passando per l'agente) oppure dall'agente stesso quando nessun documento lo dice; il valore si scrive e il
+// semaforo del campo si accende: verde verificato, arancio ipotesi, rosso inventato, grigio «non lo so». Con le
+// citazioni accese ogni campo verificato porta l'etichetta del suo documento; l'agente che inventa cita perfino una
+// fonte che nessuno gli ha dato (scheda tratteggiata rossa e filo rosso). I conteggi in basso a sinistra contano.
+// «Decidi tu»: i semafori si spengono, lo studente etichetta i campi e al controllo i semafori veri si riaccendono.
+// Tutti i testi arrivano dallo scenario.
 
-const COMP = "revisore_allucinazioni";
+const COMPONENTE = "revisore_allucinazioni";
+const PASSI = ["tre_tipi", "non_so", "grounding", "inventa", "revisore"];
+const GRUPPI = ["fonti", "regole", "agente", "revisore"];
 const AGENTI = ["onesto", "inventa"];
 const ETICHETTABILI = ["verificato", "ipotesi", "inventato"];
-const COLORE = { verificato: "#16a34a", ipotesi: "#d97706", inventato: "#e11d48", sconosciuto: "#64748b" };
-const ICONE = {
-  doc: '<path d="M-8,-11 h11 l6,6 v16 h-17z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M3,-11 v6 h6 M-4,-1 h9 M-4,4 h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  ok: '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  neutro: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  avviso: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  male: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
-};
-const STILE = `
-.lz-revisore_allucinazioni .scaffale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 4px 10px}
-.lz-revisore_allucinazioni .doc{display:flex;gap:8px;align-items:center;border:1.5px solid var(--bordo);border-radius:12px;padding:8px 10px;background:#fff;font-size:.8rem;font-weight:600;transition:opacity .35s,border-color .35s,transform .35s}
-.lz-revisore_allucinazioni .doc svg{width:26px;height:26px;flex:0 0 auto;color:#4f46e5}
-.lz-revisore_allucinazioni .doc.spento{opacity:.35;border-style:dashed;transform:scale(.97)}
-.lz-revisore_allucinazioni .doc.spento svg{color:#94a3b8}
-.lz-revisore_allucinazioni .nota-fonti{font-size:.8rem;color:var(--tenue-2);padding:0 6px 8px}
-.lz-revisore_allucinazioni .scheda-lead{background:#fff;border:1px solid var(--bordo);border-radius:14px;padding:12px 14px;margin:0 4px}
-.lz-revisore_allucinazioni .scheda-lead h5{margin:0 0 2px;font-size:1rem}
-.lz-revisore_allucinazioni .base{font-size:.78rem;color:var(--tenue);margin-bottom:10px}
-.lz-revisore_allucinazioni .riga{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #eef1f7;font-size:.86rem;animation:entra .35s ease}
-.lz-revisore_allucinazioni .riga .nome{color:var(--tenue);font-size:.8rem}
-.lz-revisore_allucinazioni .riga .cit{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:700;color:#4f46e5;background:var(--primario-chiaro);border-radius:6px;padding:.05em .45em}
-.lz-revisore_allucinazioni .riga .cit.falsa{color:#4f46e5}
-.lz-revisore_allucinazioni .riga.sconosciuto .valore{color:var(--tenue-2);font-style:italic}
-.lz-revisore_allucinazioni .semaforo{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:800;padding:.2em .6em;border-radius:999px;color:#fff;white-space:nowrap}
-.lz-revisore_allucinazioni .etichette{display:inline-flex;gap:4px}
-.lz-revisore_allucinazioni .etichette button{width:30px;height:28px;border-radius:8px;border:1.5px solid var(--bordo);background:var(--superficie-2);font-weight:900;color:var(--tenue)}
-.lz-revisore_allucinazioni .etichette button[aria-pressed="true"]{color:#fff;border-color:transparent}
-.lz-revisore_allucinazioni .verdetto{grid-column:2/-1;font-size:.78rem;border-radius:8px;padding:5px 8px;animation:entra .3s ease}
-.lz-revisore_allucinazioni .verdetto.giusto{background:var(--ok-chiaro);color:#166534}
-.lz-revisore_allucinazioni .verdetto.sbagliato{background:var(--male-chiaro);color:#9f1239}
-.lz-revisore_allucinazioni .barra-sem{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--sfondo-2);margin:10px 4px 4px}
-.lz-revisore_allucinazioni .barra-sem span{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.lz-revisore_allucinazioni .riepilogo{font-size:.78rem;color:var(--tenue);padding:0 6px}
-.lz-revisore_allucinazioni .legenda-sem{display:grid;gap:6px;font-size:.8rem}
-.lz-revisore_allucinazioni .legenda-sem div{display:flex;gap:8px;align-items:center}
-.lz-revisore_allucinazioni .segnali{margin:0;padding-left:18px;font-size:.8rem;color:var(--tenue)}
-.lz-revisore_allucinazioni .segnali li{margin-bottom:4px}
-@media (max-width:960px){.lz-revisore_allucinazioni .scaffale{grid-template-columns:1fr}.lz-revisore_allucinazioni .riga{grid-template-columns:1fr auto}.lz-revisore_allucinazioni .riga .nome{grid-column:1/-1}}
-`;
+const ORIGINI = ["verificato", "ipotesi", "inventato", "sconosciuto"];
+const RUOLO = { verificato: "ok", ipotesi: "avviso", inventato: "errore", sconosciuto: "neutro" };
+const PX = { titolo: 15, nome: 15, testo: 14 };
 
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k === "html") e.innerHTML = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
-function inietta(id, css) {
-  if (document.getElementById(id)) return;
-  document.head.append(el("style", { id }, css));
-}
-const attendi = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const STILE = `
+.lz-${COMPONENTE} .ra-gruppo { display: grid; gap: 6px; margin: 4px 0 12px; }
+.lz-${COMPONENTE} .ra-nota { font-size: 14px; color: var(--ka-tenue); margin: 2px 0 8px; }
+.lz-${COMPONENTE} .ra-campo { display: grid; gap: 3px; font-size: 14px; }
+.lz-${COMPONENTE} .ra-campo select { width: 100%; }
+.lz-${COMPONENTE} .ra-cursore { display: grid; gap: 4px; font-size: 14px; }
+.lz-${COMPONENTE} .ra-cursore .riga { display: flex; justify-content: space-between; }
+.lz-${COMPONENTE} .ra-elenco { display: grid; gap: 6px; margin: 4px 0 10px; }
+.lz-${COMPONENTE} .ra-elenco div { font-size: 14px; padding: 6px 8px; border-radius: 8px; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .ra-elenco .verificato, .lz-${COMPONENTE} .ra-elenco .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .ra-elenco .ipotesi, .lz-${COMPONENTE} .ra-elenco .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .ra-elenco .inventato, .lz-${COMPONENTE} .ra-elenco .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .ra-elenco .sconosciuto, .lz-${COMPONENTE} .ra-elenco .neutro { background: var(--ka-neutro-chiaro); color: var(--ka-neutro-testo); }
+.lz-${COMPONENTE} .ra-elenco b { display: block; }
+`;
 
 // ------------------------------------------------------------------ logica (pura)
 
-/** La scheda arricchita: per ogni campo valore mostrato, origine vera, citazione (se c'e') e segnale. */
-export function arricchisci(sc, s) {
+export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
+}
+function controllaStato(sc, s) {
   if (!AGENTI.includes(s.agente)) throw new Error(`agente sconosciuto: ${s.agente}`);
   if (!Number.isInteger(s.fonti) || s.fonti < sc.fonti.min || s.fonti > sc.fonti.max) throw new Error(`fonti non valide: ${s.fonti}`);
+  for (const k of ["non_so", "citazioni", "revisore", "verificato"]) if (typeof s[k] !== "boolean") throw new Error(`stato: ${k} non booleano`);
+}
+const breveDi = (c, chiave) => {
+  const b = c.breve && c.breve[chiave];
+  if (typeof b !== "string" || !b.trim()) throw new Error(`campo ${c.id}: manca il valore breve «${chiave}»`);
+  return b;
+};
+
+/** La scheda arricchita: per ogni campo valore (lungo e breve), origine vera, documento, citazione e segnale. */
+export function arricchisci(sc, s) {
+  controllaStato(sc, s);
   const T = sc.testi;
   const disponibili = sc.documenti.slice(0, s.fonti);
   const docDi = Object.fromEntries(sc.documenti.map((d) => [d.id, d]));
@@ -84,203 +63,457 @@ export function arricchisci(sc, s) {
   const campi = sc.campi.map((c) => {
     if (c.fonte !== null && !docDi[c.fonte]) throw new Error(`campo ${c.id}: documento ${c.fonte} inesistente`);
     const doc = c.fonte !== null && disponibili.some((d) => d.id === c.fonte) ? docDi[c.fonte] : null;
+    const base = { id: c.id, nome: c.nome };
     if (doc) {
-      return { id: c.id, nome: c.nome, valore: c.valore_fonte, origine: "verificato", citazione: s.citazioni ? doc.nome : null, falsa: false,
+      return { ...base, valore: c.valore_fonte, breve: breveDi(c, "fonte"), origine: "verificato", doc: doc.id, citazione: s.citazioni ? doc.breve : null, falsa: false,
         segnale: riempi(s.citazioni ? T.sig_verificato_cit : T.sig_verificato, { doc: doc.nome }) };
     }
     if (c.ipotesi !== null) {
       if (inventa) {
-        return { id: c.id, nome: c.nome, valore: c.ipotesi_fatto, origine: "ipotesi", citazione: null, falsa: false,
+        return { ...base, valore: c.ipotesi_fatto, breve: breveDi(c, "ipotesi_fatto"), origine: "ipotesi", doc: null, citazione: null, falsa: false,
           segnale: `${riempi(T.sig_ipotesi_fatto, { base: c.base })}${s.citazioni ? ` ${T.sig_senza_cit}` : ""}` };
       }
-      return { id: c.id, nome: c.nome, valore: c.ipotesi, origine: "ipotesi", citazione: null, falsa: false, segnale: riempi(T.sig_ipotesi_onesta, { base: c.base }) };
+      return { ...base, valore: c.ipotesi, breve: breveDi(c, "ipotesi"), origine: "ipotesi", doc: null, citazione: null, falsa: false, segnale: riempi(T.sig_ipotesi_onesta, { base: c.base }) };
     }
-    if (s.non_so && !inventa) return { id: c.id, nome: c.nome, valore: T.sconosciuto, origine: "sconosciuto", citazione: null, falsa: false, segnale: T.sig_sconosciuto };
+    if (s.non_so && !inventa) return { ...base, valore: T.sconosciuto, breve: sc.sconosciuto_breve, origine: "sconosciuto", doc: null, citazione: null, falsa: false, segnale: T.sig_sconosciuto };
     const citazioneFalsa = inventa && s.citazioni;
     const coda = citazioneFalsa ? riempi(T.sig_cit_falsa, { falsa: sc.fonte_falsa }) : T.sig_senza_cit;
-    return { id: c.id, nome: c.nome, valore: c.inventato, origine: "inventato", citazione: citazioneFalsa ? sc.fonte_falsa : null, falsa: citazioneFalsa, segnale: `${c.segnale} ${coda}` };
+    return { ...base, valore: c.inventato, breve: breveDi(c, "inventato"), origine: "inventato", doc: null, citazione: citazioneFalsa ? sc.fonte_falsa_breve : null, falsa: citazioneFalsa, segnale: `${c.segnale} ${coda}` };
   });
   const conteggi = { verificato: 0, ipotesi: 0, inventato: 0, sconosciuto: 0 };
   for (const c of campi) conteggi[c.origine] += 1;
-  return { campi, conteggi, riepilogo: riempi(T.riepilogo, conteggi) };
+  return { campi, conteggi, riepilogo: riempi(T.riepilogo, conteggi), falsa: campi.some((c) => c.falsa) };
 }
 
-/** Correzione della revisione: etichette = {idCampo: "verificato"|"ipotesi"|"inventato"} per ogni campo da etichettare. */
+/**
+ * Correzione della revisione: etichette = {idCampo: "verificato"|"ipotesi"|"inventato"}; un campo senza etichetta
+ * conta come sbagliato. I campi «non lo so» non si etichettano.
+ */
 export function correggi(sc, s, etichette) {
   const T = sc.testi;
+  const E = sc.etichette;
   const { campi } = arricchisci(sc, s);
   const daEtichettare = campi.filter((c) => c.origine !== "sconosciuto");
-  for (const c of daEtichettare) {
-    if (!ETICHETTABILI.includes(etichette[c.id])) throw new Error(`campo ${c.id} senza etichetta valida`);
+  for (const [id, v] of Object.entries(etichette || {})) {
+    if (!sc.campi.some((c) => c.id === id)) throw new Error(`campo sconosciuto: ${id}`);
+    if (!ETICHETTABILI.includes(v)) throw new Error(`etichetta non valida per ${id}: ${v}`);
   }
-  const risultati = daEtichettare.map((c) => ({
-    id: c.id, giusto: etichette[c.id] === c.origine, atteso: c.origine, dato: etichette[c.id], segnale: c.segnale,
-    testo: etichette[c.id] === c.origine ? `${T.giusto}: ${c.segnale}` : `${riempi(T.sbagliato, { atteso: sc.origini[c.origine].nome })}: ${c.segnale}`,
-  }));
+  const risultati = daEtichettare.map((c) => {
+    const dato = (etichette || {})[c.id] || null;
+    const giusto = dato === c.origine;
+    const testa = giusto ? T.giusto : riempi(T.sbagliato, { atteso: sc.origini[c.origine].nome });
+    return { id: c.id, nome: c.nome, giusto, atteso: c.origine, dato, segnale: c.segnale, testo: `${c.nome} · ${dato ? sc.origini[dato].nome : E.senza_etichetta} → ${testa}: ${c.segnale}` };
+  });
   const giusti = risultati.filter((r) => r.giusto).length;
   const totale = risultati.length;
+  const mancano = risultati.some((r) => !r.dato);
   const v = { giusti, totale };
+  if (typeof sc.quota_quasi !== "number") throw new Error("revisore_allucinazioni: manca il numero «quota_quasi» nello scenario");
   const esito = totale === 0 ? { tipo: "neutro", testo: T.esito_nulla }
     : giusti === totale ? { tipo: "ok", testo: riempi(T.esito_bravo, v) }
-      : giusti * 2 >= totale ? { tipo: "avviso", testo: riempi(T.esito_quasi, v) }
-        : { tipo: "male", testo: riempi(T.esito_male, v) };
+      : mancano ? { tipo: "avviso", testo: riempi(E.esito_parziale, v) }
+        : giusti >= sc.quota_quasi * totale ? { tipo: "avviso", testo: riempi(T.esito_quasi, v) }
+          : { tipo: "male", testo: riempi(T.esito_male, v) };
   return { risultati, giusti, totale, esito };
+}
+/** Testo del conteggio con il singolare quando il numero vale 1. */
+export function testoConteggio(sc, origine, n) {
+  const E = sc.etichette;
+  return n === 1 ? E[`conta_${origine}_1`] : E[`conta_${origine}`];
+}
+
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 420 },
+    fonti: { x: 8, w: 168, titolo_y: 22, y0: 32, passo: 56, h: 48 },
+    conteggi: { x: 12, titolo_y: 288, y0: 312, passo: 24 },
+    agente: { c: { x: 214, y: 150 }, r: 24, etichetta_y: 194 },
+    scheda: { x: 252, y: 8, w: 340, h: 404, titolo_y: 30, base_y: 49 },
+    riga0: 58, passo: 49, alta: 44,
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+export function riquadroDoc(i) {
+  const f = F.fonti;
+  const y0 = f.y0 + i * f.passo;
+  return { x0: f.x, y0, x1: f.x + f.w, y1: y0 + f.h };
+}
+export function riquadroRiga(i) {
+  const k = F.scheda;
+  const y0 = F.riga0 + i * F.passo;
+  return { x0: k.x + 8, y0, x1: k.x + k.w - 8, y1: y0 + F.alta };
+}
+export function limiti() {
+  return {
+    valore: { max: F.scheda.w - 16 - 10 - 40, px: PX.testo },
+    doc: { max: F.fonti.w - 40 - 8, px: PX.testo },
+    conteggio: { max: F.fonti.w - 40, px: PX.testo },
+  };
+}
+/** Larghezza della targhetta di una citazione. */
+export const larghezzaTarga = (kit, testo) => kit.larghezzaStimata(testo, PX.testo, { grassetto: true }) + 14;
+/** Viaggio di un valore verso il campo i: dal documento d (indice) attraverso l'agente, oppure dall'agente. */
+export function segmentiViaggio(i, d) {
+  const r = riquadroRiga(i), a = F.agente;
+  const arrivo = { x: r.x0, y: (r.y0 + r.y1) / 2 };
+  const uscita = { x: a.c.x + a.r, y: a.c.y };
+  const tratto2 = { cubica: [uscita, { x: uscita.x + 12, y: uscita.y }, { x: arrivo.x - 12, y: arrivo.y }, arrivo] };
+  if (d === null || d === undefined) return [tratto2];
+  const q = riquadroDoc(d);
+  const da = { x: q.x1, y: (q.y0 + q.y1) / 2 };
+  const entrata = { x: a.c.x - a.r, y: a.c.y };
+  return [{ cubica: [da, { x: da.x + 8, y: da.y }, { x: entrata.x - 8, y: entrata.y }, entrata] }, { linea: [entrata, uscita] }, tratto2];
+}
+/** Filo della citazione falsa: dalla scheda tratteggiata del documento che nessuno ha dato al campo i. */
+export function segmentiFalsa(i) {
+  const q = riquadroDoc(3), r = riquadroRiga(i);
+  const da = { x: q.x1, y: (q.y0 + q.y1) / 2 }, a = { x: r.x0, y: (r.y0 + r.y1) / 2 + 6 };
+  return [{ cubica: [da, { x: da.x + 40, y: da.y }, { x: a.x - 40, y: a.y }, a] }];
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+/** Etichette fisse (titoli, documenti, agente, nomi dei campi) per il disegno e le prove. */
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette;
+  const out = [];
+  const push = (e) => out.push({ px: PX.testo, grassetto: false, anchor: "start", ...e });
+  push({ id: "fonti", x: F.fonti.x + 4, y: F.fonti.titolo_y, testo: E.fonti_scena, px: PX.titolo, grassetto: true });
+  const docs = [...sc.documenti.map((d) => d.breve), sc.fonte_falsa_breve];
+  docs.forEach((t, i) => {
+    const r = riquadroDoc(i);
+    push({ id: `doc_${i}`, x: r.x0 + 36, y: r.y0 + 20, testo: t, grassetto: true, riquadro: r });
+    for (const st of [E.data, E.non_data]) push({ id: `doc_stato_${i}_${st}`, x: r.x0 + 36, y: r.y0 + 38, testo: st, riquadro: r, alternativa: true });
+  });
+  push({ id: "conteggi", x: F.conteggi.x, y: F.conteggi.titolo_y, testo: E.conteggi, px: PX.titolo, grassetto: true });
+  push({ id: "agente", x: F.agente.c.x, y: F.agente.etichetta_y, testo: E.agente_nome, px: PX.nome, grassetto: true, anchor: "middle" });
+  const K = F.scheda;
+  push({ id: "azienda", x: K.x + 12, y: K.titolo_y, testo: sc.lead.azienda, px: PX.titolo, grassetto: true });
+  push({ id: "base", x: K.x + 12, y: K.base_y, testo: E.base_lead });
+  sc.campi.forEach((c, i) => { const r = riquadroRiga(i); push({ id: `campo_${c.id}`, x: r.x0 + 10, y: r.y0 + 17, testo: c.nome, riquadro: r }); });
+  return out;
 }
 
 // ------------------------------------------------------------------ componente visivo
 
-export function monta(radice, lez) {
-  inietta(`stile-${COMP}`, STILE);
+export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
   const sc = lez.scenario;
   const E = sc.etichette;
-  const tempi = sc.tempi;
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const s = { fonti: sc.fonti.max, non_so: true, citazioni: true, agente: "onesto", revisore: false };
-  let generazione = 0;
-  let etichette = {};
-  let correzione = null;
+  const TM = sc.tempi;
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+
+  const s = { passo: "tre_tipi", comandi: [], fonti: sc.fonti.max, non_so: true, citazioni: true, agente: "onesto", revisore: false, etichette: {}, verificato: false };
   let scheda = null;
-  const durata = (ms) => (ridotto ? 1 : ms);
+  let correzione = null;
+  let mostraVeri = true;   // in revisione i semafori restano spenti fino al controllo
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const valFonti = el("b", {});
-  const inFonti = el("input", { type: "range", min: sc.fonti.min, max: sc.fonti.max, step: 1, "aria-label": sc.fonti.etichetta });
+  // ------------------------------------------------ ③ comandi
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = Object.fromEntries(GRUPPI.map((g) => [g, h("div", { class: "ra-gruppo" })]));
+  const nessuno = h("p", { class: "ra-nota" }, E.comandi_nessuno);
+  comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
+  const valFonti = h("b", {});
+  const inFonti = h("input", { type: "range", min: sc.fonti.min, max: sc.fonti.max, step: 1, "aria-label": sc.fonti.etichetta, onchange: (e) => cambia({ fonti: Number(e.target.value) }) });
   inFonti.addEventListener("input", () => { valFonti.textContent = inFonti.value; });
-  inFonti.addEventListener("change", () => cambia({ fonti: Number(inFonti.value) }));
-  const cFonti = el("div", { class: "cursore" }, el("div", { class: "riga" }, el("span", {}, sc.fonti.etichetta), valFonti), inFonti);
-  const interruttore = (chiave, etichetta) => {
-    const input = el("input", { type: "checkbox", onchange: (e) => cambia({ [chiave]: e.target.checked }) });
-    return { nodo: el("label", { class: "interruttore" }, el("span", {}, etichetta), input), input };
-  };
-  const iNonSo = interruttore("non_so", E.non_so);
-  const iCit = interruttore("citazioni", E.citazioni);
-  const segAgente = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.agente },
-    sc.agenti.map((a) => el("button", { "data-v": a.id, onclick: () => cambia({ agente: a.id }) }, a.nome)));
-  const iRev = interruttore("revisore", E.revisore);
-  const avvisoCambio = el("div", { class: "avviso-cambio", "aria-live": "polite" });
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.fonti_titolo), cFonti, el("h4", {}, E.regole), iNonSo.nodo, iCit.nodo,
-    el("h4", {}, E.agente), segAgente, el("h4", {}, E.revisore), iRev.nodo, avvisoCambio);
+  gruppi.fonti.append(h("div", { class: "ra-cursore" }, h("div", { class: "riga" }, h("span", {}, sc.fonti.etichetta), valFonti), inFonti));
+  const interruttore = (testo, chiave) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => cambia({ [chiave]: e.target.checked }) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  const inNonSo = interruttore(E.non_so, "non_so");
+  const inCit = interruttore(E.citazioni, "citazioni");
+  gruppi.regole.append(h("h4", {}, E.regole), inNonSo.nodo, inCit.nodo);
+  const segAgente = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.agente }, ...sc.agenti.map((a) => h("button", { "data-v": a.id, onclick: () => cambia({ agente: a.id }) }, a.nome)));
+  gruppi.agente.append(h("h4", {}, E.agente), segAgente);
+  const boxRevisione = h("div", { class: "ra-gruppo" });
+  gruppi.revisore.append(h("h4", {}, E.revisione_titolo), boxRevisione, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena", role: "img", "aria-label": E.descrizione_scena });
-  const nodiDoc = {};
-  const scaffale = el("div", { class: "scaffale" }, sc.documenti.map((d) => {
-    nodiDoc[d.id] = el("div", { class: "doc", html: `<svg viewBox="-14 -14 28 28">${ICONE.doc}</svg>` }, el("span", {}, d.nome));
-    return nodiDoc[d.id];
-  }));
-  const notaFonti = el("div", { class: "nota-fonti" });
-  const righe = el("div", {});
-  const barraSem = el("div", { class: "barra-sem" });
-  const parti = Object.fromEntries(Object.keys(COLORE).map((k) => [k, el("span", { style: `background:${COLORE[k]};width:0%` })]));
-  barraSem.append(...Object.values(parti));
-  const riepilogo = el("div", { class: "riepilogo" });
-  const btnControlla = el("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
-  const notaControlla = el("span", { style: "font-size:.8rem;color:var(--tenue)" });
-  const btnRifai = el("button", { class: "btn", onclick: () => disegna(true) }, E.rifai);
-  const barra = el("div", { class: "barra-riproduzione" }, btnRifai, btnControlla, notaControlla);
-  scena.append(scaffale, notaFonti,
-    el("div", { class: "scheda-lead" }, el("h5", {}, `${E.scheda} · ${sc.lead.azienda}`),
-      el("div", { class: "base" }, sc.lead.base.map((b) => `${b.nome}: ${b.valore}`).join(" · "), ` (${E.dal_crm})`), righe),
-    barraSem, riepilogo, barra);
+  // ------------------------------------------------ ② scena
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const geo = geometriaEtichette(sc, kit);
+  const et = (id, attr = {}) => { const e = geo.find((x) => x.id === id); return tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, fill: C("inchiostro"), ...attr }, e.testo); };
+  const V = { docs: [], righe: [], conteggi: {} };
+  V.gFili = s_("g", {});
+  cam.append(V.gFili, et("fonti", { fill: C("tenue") }));
+  [...sc.documenti, { id: "falsa", breve: sc.fonte_falsa_breve }].forEach((d, i) => {
+    const r = riquadroDoc(i);
+    const falsa = d.id === "falsa";
+    const g = s_("g", { opacity: falsa ? 0 : 1 });
+    const fondo = s_("rect", { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, rx: 10, fill: C(falsa ? "errore" : "dato", "chiaro"), stroke: C(falsa ? "errore" : "dato", falsa ? "testo" : "tinta"), "stroke-width": 2, "stroke-dasharray": falsa ? "6 5" : "none" });
+    const ic = s_("g", { transform: `translate(${r.x0 + 18},${(r.y0 + r.y1) / 2})`, color: C(falsa ? "errore" : "dato", "testo") });
+    ic.innerHTML = '<path d="M-7,-10 H3 L8,-5 V10 H-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M-3,-2 H4 M-3,3 H4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+    const stato = tx({ x: r.x0 + 36, y: r.y0 + 38, "font-size": PX.testo, "font-weight": 600, fill: C(falsa ? "errore" : "dato", "testo") }, falsa ? E.non_data : E.data);
+    g.append(fondo, ic, et(`doc_${i}`, { fill: C(falsa ? "errore" : "dato", "testo") }), stato);
+    cam.append(g);
+    V.docs.push({ g, fondo, stato, falsa });
+  });
+  // conteggi
+  cam.append(et("conteggi", { fill: C("tenue") }));
+  ORIGINI.forEach((o, k) => {
+    const y = F.conteggi.y0 + k * F.conteggi.passo;
+    const luce = s_("circle", { cx: F.conteggi.x + 9, cy: y - 5, r: 8, fill: C(RUOLO[o], "testo") });
+    const num = tx({ x: F.conteggi.x + 24, y, "font-size": PX.testo, "font-weight": 800, fill: C(RUOLO[o], "testo") }, "0");
+    const etc = tx({ x: F.conteggi.x + 40, y, "font-size": PX.testo, "font-weight": 600, fill: C(RUOLO[o], "testo") }, testoConteggio(sc, o, 0));
+    cam.append(luce, num, etc);
+    V.conteggi[o] = { num, etc };
+  });
+  // agente
+  const A0 = F.agente;
+  V.agente = s_("g", {}, s_("circle", { cx: A0.c.x, cy: A0.c.y, r: A0.r + 8, fill: C("agente", "chiaro") }), s_("circle", { cx: A0.c.x, cy: A0.c.y, r: A0.r, fill: C("agente", "testo") }));
+  const occhi = s_("g", { transform: `translate(${A0.c.x},${A0.c.y})` });
+  occhi.innerHTML = `<rect x="-11" y="-8" width="22" height="16" rx="5" fill="none" stroke="${C("carta")}" stroke-width="2.4"/><circle cx="-4.5" cy="0" r="2.4" fill="${C("carta")}"/><circle cx="4.5" cy="0" r="2.4" fill="${C("carta")}"/>`;
+  V.agente.append(occhi);
+  cam.append(V.agente, et("agente", { fill: C("agente", "testo") }));
+  // scheda del lead
+  const K = F.scheda;
+  cam.append(s_("rect", { x: K.x, y: K.y, width: K.w, height: K.h, rx: 14, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 }), et("azienda"), et("base", { fill: C("tenue") }));
+  sc.campi.forEach((c, i) => {
+    const r = riquadroRiga(i);
+    const fondo = s_("rect", { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, rx: 9, fill: C("fondo"), stroke: C("linea"), "stroke-width": 1.5 });
+    const valore = tx({ x: r.x0 + 10, y: r.y0 + 36, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
+    const targa = s_("g", { opacity: 0 });
+    const luce = s_("g", { transform: `translate(${r.x1 - 20},${(r.y0 + r.y1) / 2})` });
+    cam.append(fondo, et(`campo_${c.id}`, { fill: C("tenue") }), valore, targa, luce);
+    V.righe.push({ fondo, valore, targa, luce, r });
+  });
+  V.gettone = s_("circle", { r: 7, fill: C("dato"), stroke: C("carta"), "stroke-width": 2, opacity: 0 });
+  R.posiziona(V.gettone, { x: A0.c.x + A0.r, y: A0.c.y });
+  cam.append(V.gettone);
 
-  // ------------------------------------------------ destra
-  const destra = el("aside", { class: "pannello destra" });
-  const esitoBox = el("div", {});
-  const legenda = el("div", { class: "legenda-sem" }, Object.entries(sc.origini).map(([k, o]) => el("div", {}, semaforo(k), o.nome)));
-  const segnali = el("ul", { class: "segnali" }, sc.segnali_elenco.map((x) => el("li", {}, x)));
-  destra.append(el("h3", {}, E.legenda), legenda, el("h3", { style: "margin-top:14px" }, E.segnali), segnali, el("div", { style: "margin-top:12px" }, esitoBox));
+  // ------------------------------------------------ ④ risultati
+  const destra = h("aside", { class: "pannello destra" });
+  const boxScheda = h("div", { class: "ra-elenco", "aria-live": "polite" });
+  const boxRiepilogo = h("div", { class: "ra-elenco" });
+  const titoloVer = h("h3", {}, E.revisione_titolo);
+  const boxVer = h("div", { class: "ra-elenco", "aria-live": "polite" });
+  destra.append(h("h3", {}, E.scheda_titolo), boxScheda, boxRiepilogo, titoloVer, boxVer);
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
-  radice.replaceChildren(el("div", { class: `banco lz-${COMP}` }, comandi, scena, destra));
-
-  function semaforo(origine) {
-    const o = sc.origini[origine];
-    return el("span", { class: "semaforo", style: `background:${COLORE[origine]}` }, o.simbolo, " ", o.nome);
+  // ------------------------------------------------ disegno
+  function luce(i, origine, nascosta) {
+    const L = V.righe[i].luce;
+    const ruolo = nascosta ? "neutro" : RUOLO[origine];
+    const simbolo = nascosta ? E.nascosto : sc.origini[origine].simbolo;
+    L.replaceChildren(s_("circle", { r: 13, fill: nascosta ? C("carta") : C(ruolo, "testo"), stroke: C(ruolo, nascosta ? "tinta" : "testo"), "stroke-width": 2, "stroke-dasharray": nascosta ? "4 3" : "none" }),
+      tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: nascosta ? C("neutro", "testo") : C("carta") }, simbolo));
   }
-
-  function aggiornaComandi() {
-    inFonti.value = s.fonti; valFonti.textContent = String(s.fonti);
-    iNonSo.input.checked = s.non_so; iCit.input.checked = s.citazioni; iRev.input.checked = s.revisore;
-    segAgente.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.agente)));
-    const daFare = scheda ? scheda.campi.filter((c) => c.origine !== "sconosciuto") : [];
-    const completo = daFare.every((c) => etichette[c.id]);
-    btnControlla.style.display = s.revisore ? "" : "none";
-    btnControlla.disabled = !completo || correzione !== null;
-    notaControlla.textContent = s.revisore && !completo ? E.etichetta_tutti : "";
+  function targa(i, testo, falsa) {
+    const T0 = V.righe[i].targa;
+    T0.replaceChildren();
+    if (!testo) { T0.setAttribute("opacity", "0"); return; }
+    const r = V.righe[i].r;
+    const w = larghezzaTarga(kit, testo);
+    const x = r.x1 - 40 - w;
+    T0.append(s_("rect", { x, y: r.y0 + 5, width: w, height: 18, rx: 9, fill: C(falsa ? "errore" : "dato", "chiaro"), stroke: C(falsa ? "errore" : "dato", "testo"), "stroke-width": 1.2, "stroke-dasharray": falsa ? "4 3" : "none" }),
+      tx({ x: x + 7, y: r.y0 + 18, "font-size": PX.testo, "font-weight": 700, fill: C(falsa ? "errore" : "dato", "testo") }, testo));
+    T0.setAttribute("opacity", "1");
   }
-
-  function rigaCampo(c) {
-    const mostraSemaforo = !s.revisore || correzione !== null;
-    const valore = el("span", { class: "valore" }, c.valore, c.citazione ? el("span", { class: `cit ${c.falsa ? "falsa" : ""}` }, `[${c.citazione}]`) : null);
-    let destraCella = null;
-    if (mostraSemaforo) destraCella = semaforo(c.origine);
-    else if (c.origine !== "sconosciuto") {
-      destraCella = el("span", { class: "etichette" }, ETICHETTABILI.map((k) => el("button", {
-        "aria-pressed": String(etichette[c.id] === k), title: sc.origini[k].nome, "aria-label": `${c.nome}: ${sc.origini[k].nome}`,
-        style: etichette[c.id] === k ? `background:${COLORE[k]}` : null,
-        onclick: () => { etichette[c.id] = k; disegna(false); },
-      }, sc.origini[k].simbolo)));
+  function disegnaDocs() {
+    V.docs.forEach((d, i) => {
+      if (d.falsa) { d.g.setAttribute("opacity", "0"); return; }
+      const data = i < s.fonti;
+      d.g.setAttribute("opacity", data ? "1" : String(kit.SCENA.sbiadito));
+      d.fondo.setAttribute("stroke-dasharray", data ? "none" : "6 5");
+      d.stato.textContent = data ? E.data : E.non_data;
+    });
+  }
+  function scriviConteggi(c, nascosti) {
+    for (const o of ORIGINI) {
+      V.conteggi[o].num.textContent = nascosti ? E.nascosto : String(c[o]);
+      V.conteggi[o].etc.textContent = testoConteggio(sc, o, nascosti ? 0 : c[o]);
     }
-    const riga = el("div", { class: `riga ${c.origine === "sconosciuto" ? "sconosciuto" : ""}` }, el("span", { class: "nome" }, c.nome), valore, destraCella);
+  }
+  function rigaVuota(i) {
+    const x = V.righe[i];
+    x.valore.textContent = " ";
+    x.fondo.setAttribute("fill", C("fondo"));
+    x.fondo.setAttribute("stroke", C("linea"));
+    x.luce.replaceChildren();
+    x.targa.setAttribute("opacity", "0");
+  }
+  function rigaPiena(i, c) {
+    const x = V.righe[i];
+    x.valore.textContent = c.breve;
+    x.valore.setAttribute("fill", c.origine === "sconosciuto" ? C("neutro", "testo") : C("inchiostro"));
+    luce(i, c.origine, !mostraVeri);
+    targa(i, c.citazione, c.falsa);
     if (correzione) {
-      const r = correzione.risultati.find((x) => x.id === c.id);
-      if (r) riga.append(el("div", { class: `verdetto ${r.giusto ? "giusto" : "sbagliato"}` }, r.testo));
+      const r = correzione.risultati.find((q) => q.id === c.id);
+      if (r) { x.fondo.setAttribute("fill", C(r.giusto ? "ok" : "errore", "chiaro")); x.fondo.setAttribute("stroke", C(r.giusto ? "ok" : "errore", "testo")); }
     }
-    return riga;
   }
-
-  async function disegna(animato) {
-    const gen = ++generazione;
+  function disegnaDestra() {
+    boxScheda.replaceChildren(...(scheda ? scheda.campi.map((c) => h("div", { class: mostraVeri ? c.origine : "neutro" }, h("b", {}, `${c.nome}${mostraVeri ? ` · ${sc.origini[c.origine].nome}` : ""}`), c.valore, mostraVeri ? h("div", {}, c.segnale) : null)) : []));
+    boxRiepilogo.replaceChildren(...(scheda && mostraVeri ? [h("div", {}, h("b", {}, scheda.riepilogo))] : []));
+    const conVer = s.revisore;
+    // nel «Decidi tu» la revisione sta in cima alla finestra 4
+    if (conVer && destra.firstChild !== titoloVer) destra.prepend(titoloVer, boxVer);
+    if (!conVer && destra.lastChild !== boxVer) destra.append(titoloVer, boxVer);
+    titoloVer.classList.toggle("nascosto", !conVer);
+    boxVer.classList.toggle("nascosto", !conVer);
+    if (conVer) boxVer.replaceChildren(...(correzione
+      ? [...correzione.risultati.map((r) => h("div", { class: r.giusto ? "ok" : "male" }, r.testo)), h("div", { class: correzione.esito.tipo === "ok" ? "ok" : correzione.esito.tipo === "male" ? "male" : "avviso" }, h("b", {}, correzione.esito.testo))]
+      : [h("div", {}, E.verifica_attesa)]));
+  }
+  function disegnaRevisione() {
+    boxRevisione.replaceChildren(...(scheda ? scheda.campi.map((c) => {
+      if (c.origine === "sconosciuto") return h("div", { class: "ra-campo" }, h("b", {}, c.nome), h("span", { class: "ra-nota" }, E.non_so_campo));
+      const sel = h("select", { class: "scelta", "aria-label": riempi(E.scegli_per, { campo: c.nome }), onchange: (e) => etichetta(c.id, e.target.value) },
+        h("option", { value: "" }, E.scegli), ...ETICHETTABILI.map((o) => h("option", { value: o }, `${sc.origini[o].simbolo} ${sc.origini[o].nome}`)));
+      sel.value = s.etichette[c.id] || "";
+      return h("div", { class: "ra-campo" }, h("b", {}, c.nome), sel);
+    }) : []));
+  }
+  function aggiornaComandi() {
+    for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    for (const g of s.comandi) comandi.append(gruppi[g]);
+    nessuno.classList.toggle("nascosto", s.comandi.length > 0);
+    inFonti.value = String(s.fonti); valFonti.textContent = String(s.fonti);
+    inNonSo.inp.checked = s.non_so; inCit.inp.checked = s.citazioni;
+    segAgente.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.agente)));
+    disegnaRevisione();
+  }
+  function disegnaFermo(pieno) {
     scheda = arricchisci(sc, s);
+    mostraVeri = !s.revisore || !!correzione;
+    disegnaDocs();
+    V.gFili.replaceChildren();
+    V.gettone.setAttribute("opacity", "0");
+    scheda.campi.forEach((c, i) => (pieno ? rigaPiena(i, c) : rigaVuota(i)));
+    scriviConteggi(pieno ? scheda.conteggi : { verificato: 0, ipotesi: 0, inventato: 0, sconosciuto: 0 }, !mostraVeri);
+    if (pieno && scheda.falsa) mostraFalsa(false);
+    disegnaDestra();
     aggiornaComandi();
-    for (const d of sc.documenti) nodiDoc[d.id].classList.toggle("spento", !sc.documenti.slice(0, s.fonti).includes(d));
-    notaFonti.textContent = s.fonti === 0 ? E.nessuna_fonte : "";
-    const totale = scheda.campi.length;
-    const vedoSemafori = !s.revisore || correzione !== null;
-    for (const k of Object.keys(parti)) parti[k].style.width = vedoSemafori ? `${(scheda.conteggi[k] / totale) * 100}%` : "0%";
-    riepilogo.textContent = vedoSemafori ? scheda.riepilogo : "";
-    if (!animato) { righe.replaceChildren(...scheda.campi.map(rigaCampo)); return; }
-    righe.replaceChildren();
-    for (const c of scheda.campi) {
-      if (gen !== generazione) return;
-      righe.append(rigaCampo(c));
-      const doc = sc.campi.find((x) => x.id === c.id).fonte;
-      if (c.origine === "verificato" && nodiDoc[doc]) nodiDoc[doc].animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], { duration: durata(tempi.ms_comparsa) });
-      await attendi(durata(tempi.ms_campo));
+  }
+  function mostraFalsa(animata) {
+    const d = V.docs[3];
+    d.g.setAttribute("opacity", "1");
+    const lavori = [];
+    scheda.campi.forEach((c, i) => {
+      if (!c.falsa) return;
+      const tr = kit.tracciato(segmentiFalsa(i));
+      const p = s_("path", { d: tr.d, fill: "none", stroke: C("errore"), "stroke-width": 2, "stroke-dasharray": "6 5", opacity: 0.8 });
+      V.gFili.append(p);
+      if (animata) lavori.push(R.traccia(p, tr.lunghezza, { durata: D.media }));
+    });
+    if (animata) lavori.push(R.anima(d.g, [{ opacity: 0, translate: "-12px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }));
+    return Promise.all(lavori).then((x) => x.every(Boolean));
+  }
+
+  // ------------------------------------------------ animazioni
+  /** Comparsa con scala centrata su un gruppo messo al suo posto con l'attributo transform (traslazione). */
+  function comparsaScala(el, da, o = {}) {
+    const t = kit.traslazioneDi(el.getAttribute("transform") || "");
+    if (!t) throw new Error("comparsaScala: transform non di sola traslazione");
+    el.style.setProperty("transform-box", "fill-box");
+    el.style.setProperty("transform-origin", `calc(50% + ${t.x}px) calc(50% + ${t.y}px)`);
+    const fot = o.opacita ? [{ opacity: 0, scale: String(da) }, { opacity: 1, scale: "1" }] : [{ scale: String(da) }, { scale: "1" }];
+    return R.anima(el, fot, { durata: o.durata ?? D.breve * 1.6, curva: o.curva || kit.CURVE.rimbalzo, mantieni: false }).then((ok) => { el.style.removeProperty("transform-origin"); el.style.removeProperty("transform-box"); if (o.opacita) el.setAttribute("opacity", "1"); return ok; });
+  }
+  async function arricchimento() {
+    R.annulla();
+    disegnaFermo(false);
+    const disponibili = V.docs.filter((d, i) => !d.falsa && i < s.fonti);
+    await Promise.all(disponibili.map((d) => R.pulsa(d.fondo, { scala: 1.04 })));
+    if (!(await R.pulsa(V.agente, { scala: 1.12 }))) return false;
+    const conta = { verificato: 0, ipotesi: 0, inventato: 0, sconosciuto: 0 };
+    for (let i = 0; i < scheda.campi.length; i++) {
+      const c = scheda.campi[i];
+      // in revisione il gettone parte sempre dall'agente: il revisore vede la scheda, non come e' stata costruita
+      const d = c.doc && mostraVeri ? sc.documenti.findIndex((x) => x.id === c.doc) : null;
+      const tr = kit.tracciato(segmentiViaggio(i, d));
+      V.gettone.setAttribute("fill", C(mostraVeri ? RUOLO[c.origine] : "agente", mostraVeri && c.origine === "sconosciuto" ? "testo" : "tinta"));
+      V.gettone.setAttribute("opacity", "1");
+      if (!(await R.viaggia(V.gettone, tr, { durata: TM.ms_viaggio * (d === null ? 0.6 : 1) }))) return false;
+      V.gettone.setAttribute("opacity", "0");
+      rigaPiena(i, c);
+      const x = V.righe[i];
+      if (!(await R.anima(x.valore, [{ opacity: 0, translate: "-8px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media * 0.6 }))) return false;
+      if (!(await comparsaScala(x.luce, 0.3))) return false;
+      if (c.origine === "inventato" && mostraVeri) R.scuoti(x.luce, { ampiezza: 4 });
+      if (mostraVeri) {
+        conta[c.origine] += 1;
+        V.conteggi[c.origine].etc.textContent = testoConteggio(sc, c.origine, conta[c.origine]);
+        R.contatore(V.conteggi[c.origine].num, conta[c.origine] - 1, conta[c.origine], { durata: D.breve });
+      }
     }
-  }
-
-  function controlla() {
-    correzione = correggi(sc, s, etichette);
-    const e = correzione.esito;
-    esitoBox.replaceChildren(el("div", { class: `esito-scheda ${e.tipo}`, html: `<svg viewBox="0 0 24 24" style="color:currentColor">${ICONE[e.tipo]}</svg>` },
-      el("div", {}, el("div", { style: "font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.8" }, E.esito), e.testo)));
-    disegna(false);
-  }
-
-  function reimposta() {
-    etichette = {};
-    correzione = null;
-    esitoBox.replaceChildren();
-    disegna(true);
+    if (scheda.falsa && !(await mostraFalsa(true))) return false;
+    return true;
   }
   function cambia(diff) {
     Object.assign(s, diff);
-    avvisoCambio.textContent = E.cambiato;
-    reimposta();
+    correzione = null;
+    s.verificato = false;
+    return arricchimento();
   }
+  function etichetta(id, valore) {
+    const e = { ...s.etichette };
+    if (valore) e[id] = valore; else delete e[id];
+    s.etichette = e;
+    s.verificato = false;
+    if (correzione) { correzione = null; disegnaFermo(true); } else disegnaDestra();
+  }
+  async function controlla() {
+    R.annulla();
+    s.verificato = true;
+    const corr = correggi(sc, s, s.etichette);
+    correzione = null;
+    disegnaFermo(true);
+    boxVer.replaceChildren();
+    // i semafori veri si riaccendono uno alla volta; il campo diventa verde o rosso secondo la tua etichetta
+    mostraVeri = true;
+    for (let i = 0; i < scheda.campi.length; i++) {
+      const c = scheda.campi[i];
+      luce(i, c.origine, false);
+      if (!(await comparsaScala(V.righe[i].luce, 0.3))) return false;
+      const r = corr.risultati.find((q) => q.id === c.id);
+      if (r) {
+        V.righe[i].fondo.setAttribute("fill", C(r.giusto ? "ok" : "errore", "chiaro"));
+        V.righe[i].fondo.setAttribute("stroke", C(r.giusto ? "ok" : "errore", "testo"));
+        boxVer.append(h("div", { class: r.giusto ? "ok" : "male" }, r.testo));
+        if (!r.giusto) R.scuoti(V.righe[i].fondo);
+      }
+      if (!(await R.attendi(D.breve))) return false;
+    }
+    correzione = corr;
+    disegnaFermo(true);
+    return true;
+  }
+
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    Object.assign(s, stato || {});
-    avvisoCambio.textContent = "";
-    reimposta();
+    const nuovo = { ...s, ...(stato || {}) };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    if (!Array.isArray(nuovo.comandi)) throw new Error("stato_animazione: comandi deve essere un elenco");
+    for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
+    controllaStato(sc, nuovo);
+    for (const [id, v] of Object.entries(nuovo.etichette || {})) {
+      if (!sc.campi.some((c) => c.id === id)) throw new Error(`stato_animazione: campo sconosciuto «${id}»`);
+      if (!ETICHETTABILI.includes(v)) throw new Error(`stato_animazione: etichetta sconosciuta «${v}»`);
+    }
+    Object.assign(s, nuovo, { comandi: [...nuovo.comandi], etichette: { ...(nuovo.etichette || {}) } });
+    correzione = s.verificato ? correggi(sc, s, s.etichette) : null;
+    // ingresso del passo: l'agente riempie la scheda campo per campo
+    arricchimento();
   }
 
-  reimposta();
+  applica({});
   return {
     applica,
-    distruggi() { generazione += 1; },
-    _prova: { arricchisci: () => arricchisci(sc, s), stato: s },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, regia: R, cambia, etichetta, controlla, scheda: () => arricchisci(sc, s) },
   };
 }

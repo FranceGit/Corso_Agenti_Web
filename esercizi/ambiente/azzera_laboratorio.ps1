@@ -1,7 +1,7 @@
 # azzera_laboratorio.ps1 — riporta il laboratorio allo stato iniziale.
 #
 # Esempi:
-#   ... azzera_laboratorio.ps1 -Esercizio 3 -Studente rossi@scuola.it   (solo quell'esercizio di quello studente)
+#   ... azzera_laboratorio.ps1 -Esercizio 3 -Studente studente@scuola.it   (solo quell'esercizio di quello studente)
 #   ... azzera_laboratorio.ps1 -Tutto                                    (TUTTI gli studenti: chiede conferma)
 #   ... azzera_laboratorio.ps1 -Tutto -Volumi                            (spegne e cancella anche i volumi Docker)
 param(

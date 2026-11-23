@@ -13,6 +13,11 @@ attraversano col debriefing (il bot risponde anche li'). Prima di ogni nuovo ten
 verifica_robustezza.ore_simulate_fra_tentativi ore (deterministico): i ripassi scaduti si fanno prima di ripartire. La misura si ripete per ogni combinazione di
 ripasso.politica_domanda x domande.riscontro_dopo_errore x percorso.nuovo_tentativo_preferisce_non_viste.
 
+Lo sblocco delle pillole NON entra nella misura: ogni simulazione parte da uno studente nuovo su una sola pillola,
+quindi la misura forza percorso.politica_sblocco = verifica_robustezza.politica_sblocco_misura e svuota percorso.moduli_aperti_dopo_tutti (lo
+dichiara nel JSON, campo sblocco_misura). Cosi' i numeri dipendono solo dalle domande e dalle difese
+anti-memorizzazione, non dalla modalita' alpha ne' dall'ordine delle unita' (V4-REGOLE, A.3.2).
+
 Stampa la tabella (quota di spicchi superati, tentativi medi) e scrive misura_gaming.json nella cartella indicata,
 che non puo' stare dentro dati/ (i dati del corso non si sporcano con le misure).
 """
@@ -98,6 +103,8 @@ def config_combinazione(cfg: Config, comb: dict) -> Config:
     dati["ripasso"]["politica_domanda"] = comb["politica_domanda"]
     dati["domande"]["riscontro_dopo_errore"] = comb["riscontro_dopo_errore"]
     dati["percorso"]["nuovo_tentativo_preferisce_non_viste"] = comb["nuovo_tentativo_preferisce_non_viste"]
+    dati["percorso"]["politica_sblocco"] = cfg.prendi("verifica_robustezza", "politica_sblocco_misura", tipo=str)
+    dati["percorso"]["moduli_aperti_dopo_tutti"] = []
     return Config(dati, f"{cfg.origine} [misura {comb}]")
 
 
@@ -189,6 +196,7 @@ def misura(cfg: Config, semi: int, spicchi: list[str] | None = None, combs: list
                 "tentativi_medi_superati": round(sum(e["tentativi"] for e in superati) / len(superati), 3) if superati else None,
             })
     return {"semi": semi, "tentativi_massimi": tentativi_massimi, "ore_simulate_fra_tentativi": ore, "spicchi": spicchi or "tutti gli erogabili",
+            "sblocco_misura": cfg.prendi("verifica_robustezza", "politica_sblocco_misura", tipo=str),
             "soglie": {"quota_massima_bot_casuale": cfg.prendi("verifica_robustezza", "quota_massima_bot_casuale", tipo=(int, float)),
                        "quota_massima_bot_memoria": cfg.prendi("verifica_robustezza", "quota_massima_bot_memoria", tipo=(int, float))},
             "righe": righe}

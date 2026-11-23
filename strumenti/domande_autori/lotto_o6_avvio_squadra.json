@@ -108,22 +108,22 @@
         }
       ],
       "perche": {
-        "it": "postStartCommand gira a ogni avvio; postAttachCommand a ogni collegamento; gli altri tre una volta alla creazione.",
-        "en": "postStartCommand runs at every start; postAttachCommand at every attach; the other three once on creation."
+        "it": "I nomi delle fasi dicono quando scattano: alla nascita del codespace, a ogni sua accensione, a ogni collegamento. Chiediti quale di questi momenti si ripete ogni volta che la macchina riparte.",
+        "en": "The phase names say when they fire: at the codespace's birth, at each power-on, at each connection. Ask yourself which of these moments repeats every time the machine starts again."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché i container del CRM vanno avviati proprio lì?",
-        "en": "Why do the CRM containers belong exactly there?"
+        "it": "Perché i container del CRM non si avviano in postCreateCommand?",
+        "en": "Why are the CRM containers not started in postCreateCommand?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Si fermano con il codespace e vanno riavviati a ogni avvio",
-            "en": "They stop with the codespace and must be restarted at every start"
+            "it": "Si fermano con il codespace, e postCreateCommand non gira più dopo la creazione",
+            "en": "They stop with the codespace, and postCreateCommand does not run again after creation"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -135,21 +135,21 @@
         {
           "id": "b",
           "testo": {
-            "it": "Perché postStartCommand entra nella prebuild e il CRM si prepara in anticipo con Actions",
-            "en": "Because postStartCommand goes into the prebuild and the CRM gets ready early with Actions"
+            "it": "Perché postCreateCommand entra nella prebuild e il CRM partirebbe in anticipo con Actions",
+            "en": "Because postCreateCommand goes into the prebuild and the CRM would start early with Actions"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La prebuild arriva solo fino a updateContentCommand.",
-            "en": "The prebuild only reaches updateContentCommand."
+            "it": "La prebuild arriva solo fino a updateContentCommand: postCreateCommand ne resta fuori.",
+            "en": "The prebuild only reaches updateContentCommand: postCreateCommand stays out of it."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché così il CRM parte anche se postCreateCommand fallisce",
-            "en": "Because that way the CRM starts even if postCreateCommand fails"
+            "it": "Perché in postCreateCommand il CRM partirebbe anche se un comando prima fallisce",
+            "en": "Because in postCreateCommand the CRM would start even if an earlier command fails"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -161,8 +161,8 @@
         {
           "id": "d",
           "testo": {
-            "it": "Perché postStartCommand non consuma ore-core",
-            "en": "Because postStartCommand uses no core-hours"
+            "it": "Perché postCreateCommand consuma ore-core e gli altri comandi no",
+            "en": "Because postCreateCommand uses core-hours and the other commands do not"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -174,8 +174,8 @@
         {
           "id": "e",
           "testo": {
-            "it": "Perché Docker non funziona nelle altre fasi",
-            "en": "Because Docker does not work in the other phases"
+            "it": "Perché Docker non funziona durante la creazione",
+            "en": "Because Docker does not work during creation"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
@@ -192,9 +192,9 @@
     },
     "glossario": [
       {
-        "termine": "postStartCommand",
-        "it": "Comando del devcontainer.json che gira a ogni avvio del codespace.",
-        "en": "devcontainer.json command that runs at every codespace start."
+        "termine": "codespace",
+        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
+        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
       }
     ]
   },
@@ -466,15 +466,15 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché postCreateCommand resta fuori dalla prebuild?",
-        "en": "Why does postCreateCommand stay out of the prebuild?"
+        "it": "Perché alcuni comandi del ciclo di vita restano fuori dalla prebuild?",
+        "en": "Why do some lifecycle commands stay out of the prebuild?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Gira quando il codespace è assegnato a chi lo crea, non in anticipo",
-            "en": "It runs when the codespace is assigned to whoever creates it, not in advance"
+            "it": "Girano quando il codespace è assegnato a chi lo crea, non in anticipo",
+            "en": "They run when the codespace is assigned to whoever creates it, not in advance"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -486,21 +486,21 @@
         {
           "id": "b",
           "testo": {
-            "it": "Perché è vietato nei repo personali, ammesso solo nelle organizzazioni",
-            "en": "Because it is forbidden in personal repos, allowed only in organisations"
+            "it": "Perché sono vietati nei repo personali, ammessi solo nelle organizzazioni",
+            "en": "Because they are forbidden in personal repos, allowed only in organisations"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "postCreateCommand funziona in ogni repo.",
-            "en": "postCreateCommand works in every repo."
+            "it": "Quei comandi funzionano in ogni repo.",
+            "en": "Those commands work in every repo."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché costerebbe ore-core invece di minuti di Actions",
-            "en": "Because it would cost core-hours instead of Actions minutes"
+            "it": "Perché costerebbero ore-core invece di minuti di Actions",
+            "en": "Because they would cost core-hours instead of Actions minutes"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -512,14 +512,14 @@
         {
           "id": "d",
           "testo": {
-            "it": "Perché postCreateCommand non può contenere pip",
-            "en": "Because postCreateCommand cannot contain pip"
+            "it": "Perché non possono contenere pip",
+            "en": "Because they cannot contain pip"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Può contenere qualsiasi comando.",
-            "en": "It can contain any command."
+            "it": "Possono contenere qualsiasi comando.",
+            "en": "They can contain any command."
           }
         },
         {
@@ -824,8 +824,8 @@
         {
           "id": "a",
           "testo": {
-            "it": "Dà a tutti lo stesso laboratorio, e cambia solo con una pull request",
-            "en": "It gives everyone the same lab, and changes only through a pull request"
+            "it": "Dà a tutti lo stesso laboratorio, e cambiarlo è una scelta di squadra",
+            "en": "It gives everyone the same lab, and changing it is a team decision"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -900,8 +900,8 @@
       },
       {
         "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace; la sessione finisce quando chi ospita la chiude.",
-        "en": "Extension for working together live in the same codespace; the session ends when the host closes it."
+        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
+        "en": "Extension for working together live in the same codespace."
       }
     ]
   },
@@ -1021,15 +1021,15 @@
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Che cosa succede alla sessione quando chiudi tu, che ospiti?",
-        "en": "What happens to the session when you, the host, close it?"
+        "it": "Mentre lavorate insieme dal vivo nel tuo codespace, tu chiudi la condivisione. Che cosa succede al collega?",
+        "en": "While you are working together live in your codespace, you close the sharing. What happens to the colleague?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Finisce: il collega resta fuori dal tuo codespace",
-            "en": "It ends: the colleague is out of your codespace"
+            "it": "Resta fuori: il lavoro insieme finisce con te",
+            "en": "They are left out: working together ends with you"
           },
           "corretta": true,
           "tipo_distrattore": null,
@@ -1041,8 +1041,8 @@
         {
           "id": "b",
           "testo": {
-            "it": "Continua: il collega diventa il nuovo proprietario del codespace",
-            "en": "It continues: the colleague becomes the codespace's new owner"
+            "it": "Continua: diventa il nuovo proprietario del codespace",
+            "en": "They carry on: they become the codespace's new owner"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1054,8 +1054,8 @@
         {
           "id": "c",
           "testo": {
-            "it": "Continua finché il collega non fa push del suo lavoro",
-            "en": "It continues until the colleague pushes their work"
+            "it": "Continua finché non fa push del suo lavoro",
+            "en": "They carry on until they push their work"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1067,8 +1067,8 @@
         {
           "id": "d",
           "testo": {
-            "it": "Si trasforma in una pull request automatica",
-            "en": "It turns into an automatic pull request"
+            "it": "Si ritrova con una pull request automatica",
+            "en": "They end up with an automatic pull request"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -1098,9 +1098,9 @@
     },
     "glossario": [
       {
-        "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace; la sessione finisce quando chi ospita la chiude.",
-        "en": "Extension for working together live in the same codespace; the session ends when the host closes it."
+        "termine": "codespace",
+        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
+        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
       }
     ]
   },
@@ -1194,28 +1194,28 @@
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché quella scelta crea problemi?",
-        "en": "Why does that choice cause problems?"
+        "it": "Due persone modificano lo stesso file nello stesso momento, ciascuna sul suo ramo. Dove si accorgono dello scontro?",
+        "en": "Two people edit the same file at the same time, each on their own branch. Where do they notice the clash?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Le modifiche si scontrano e nessuno le rivede prima che entrino",
-            "en": "Changes clash and nobody reviews them before they go in"
+            "it": "Nella pull request, dove le modifiche si rivedono prima di entrare",
+            "en": "In the pull request, where changes are reviewed before going in"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La pull request è il punto in cui si rivede.",
-            "en": "The pull request is the point where review happens."
+            "it": "Giusto: la pull request è il punto in cui si confronta e si rivede.",
+            "en": "Right: the pull request is where things are compared and reviewed."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché main si può modificare solo dalla scheda PORTS del codespace aperto",
-            "en": "Because main can only be changed from the PORTS tab of the open codespace"
+            "it": "Nella scheda PORTS, che segnala i file modificati da due persone",
+            "en": "In the PORTS tab, which flags files edited by two people"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1227,8 +1227,8 @@
         {
           "id": "c",
           "testo": {
-            "it": "Perché su main le ore-core si contano doppie",
-            "en": "Because on main core-hours count double"
+            "it": "Nel conteggio delle ore-core, che raddoppia quando c'è uno scontro",
+            "en": "In the core-hour count, which doubles when there is a clash"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -1240,8 +1240,8 @@
         {
           "id": "d",
           "testo": {
-            "it": "Perché il devcontainer.json non si può modificare dopo la creazione",
-            "en": "Because the devcontainer.json cannot be changed after creation"
+            "it": "Mai: dopo la creazione il devcontainer.json non si può modificare",
+            "en": "Never: after creation the devcontainer.json cannot be changed"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
@@ -1253,8 +1253,8 @@
         {
           "id": "e",
           "testo": {
-            "it": "Perché Live Share smette di funzionare su main",
-            "en": "Because Live Share stops working on main"
+            "it": "In Live Share, che smette di funzionare quando due rami si scontrano",
+            "en": "In Live Share, which stops working when two branches clash"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
@@ -1265,15 +1265,15 @@
         }
       ],
       "perche": {
-        "it": "Senza rami e pull request il lavoro di uno può cancellare quello di un altro, senza revisione.",
-        "en": "Without branches and pull requests one person's work can wipe out another's, with no review."
+        "it": "Con i rami gli scontri si vedono nella pull request, prima che le modifiche entrino.",
+        "en": "With branches clashes show up in the pull request, before changes go in."
       }
     },
     "glossario": [
       {
         "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace; la sessione finisce quando chi ospita la chiude.",
-        "en": "Extension for working together live in the same codespace; the session ends when the host closes it."
+        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
+        "en": "Extension for working together live in the same codespace."
       },
       {
         "termine": "devcontainer",
@@ -1372,8 +1372,8 @@
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Come continuano a lavorare insieme senza dipendere da quella sessione?",
-        "en": "How do they keep working together without depending on that session?"
+        "it": "Come possono Ada e Bruno lavorare insieme anche quando uno dei due non è collegato?",
+        "en": "How can Ada and Bruno work together even when one of them is not connected?"
       },
       "opzioni": [
         {
@@ -1449,14 +1449,14 @@
     },
     "glossario": [
       {
-        "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace; la sessione finisce quando chi ospita la chiude.",
-        "en": "Extension for working together live in the same codespace; the session ends when the host closes it."
-      },
-      {
         "termine": "codespace",
         "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
         "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+      },
+      {
+        "termine": "Live Share",
+        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
+        "en": "Extension for working together live in the same codespace."
       }
     ]
   }

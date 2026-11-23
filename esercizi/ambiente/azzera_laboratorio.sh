@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # azzera_laboratorio.sh — come azzera_laboratorio.ps1, per Linux/macOS.
-#   ./azzera_laboratorio.sh esercizio 3 rossi@scuola.it   (un esercizio di uno studente)
+#   ./azzera_laboratorio.sh esercizio 3 studente@scuola.it   (un esercizio di uno studente)
 #   ./azzera_laboratorio.sh tutto                         (tutti gli studenti, chiede conferma)
 set -euo pipefail
 URL_MAILPIT="${URL_MAILPIT:-http://127.0.0.1:8025}"   # _why: API di Mailpit sul PC

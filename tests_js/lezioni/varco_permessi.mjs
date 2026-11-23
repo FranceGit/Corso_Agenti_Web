@@ -27,7 +27,9 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     const tutto = JSON.stringify(L.segmenti) + sc.etichette.esercizio;
     assert.ok(tutto.includes(lingua === "it" ? "esercizio 9" : "exercise 9"));
     // ogni passo dichiara solo comandi che esistono e almeno uno della sua vista
-    for (const seg of L.segmenti) assert.ok(seg.stato_animazione.comandi.length >= 1, seg.id);
+    // e al massimo 3 gruppi in finestra 3: con di piu' (o con il profilo a 8 caselle sempre aperto) a 1600x900 il pulsante
+    // fisso in fondo («Manda la richiesta», «Esegui il compito») copriva gli ultimi comandi (misurato su Chrome il 22/11/2026)
+    for (const seg of L.segmenti) assert.ok(seg.stato_animazione.comandi.length >= 1 && seg.stato_animazione.comandi.length <= 3, `${seg.id}: ${seg.stato_animazione.comandi.length} gruppi di comandi`);
   });
 
   prova(`[${lingua}] varco_permessi: le regole del blueprint decidono nell'ordine e la prima che nega si accende`, () => {
@@ -63,16 +65,19 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.equal(propria.firma, sc.soggetti.find((x) => x.id === "agente").firma, "con l'identita' propria firma l'agente");
     assert.ok(persona.prestata && admin.prestata && !propria.prestata);
     assert.deepEqual([...new Set(sc.compito.map((p) => p.azione))].sort(), [...base.profilo].sort(), "il profilo minimo e' esattamente cio' che il compito usa");
-    const stretto = eseguiCompito(sc, st({ ingresso: "propria", profilo: ["contact:read"] }));
+    // allineato all'esercizio 9 (AZIONI_NECESSARIE di esercizi/catalogo/e09_crm_enterprise.py): tre azioni, timeline compresa
+    assert.deepEqual([...base.profilo].sort(), ["activity:create", "contact:read", "timeline:read"]);
+    const stretto = eseguiCompito(sc, st({ ingresso: "propria", profilo: ["contact:read", "timeline:read"] }));
     assert.equal(stretto.bloccato, "activity:create");
     assert.equal(stretto.classe, "male");
+    assert.equal(eseguiCompito(sc, st({ ingresso: "propria", profilo: ["contact:read", "activity:create"] })).bloccato, "timeline:read", "due azioni non bastano");
     assert.equal(azioniIngresso(sc, st({ ingresso: "admin" })).length, sc.azioni.length);
     // plurali: «1 mai usata», mai «1 mai usate»
     assert.equal(plurale(sc.testi, "mai_usate", 1), sc.testi.mai_usate_1);
     assert.ok(!plurale(sc.testi, "mai_usate", 2).includes("{"));
-    const uno = eseguiCompito(sc, st({ ingresso: "propria", profilo: ["contact:read", "activity:create", "timeline:read"] }));
-    assert.equal(uno.maiUsate.length, 1);
-    assert.equal(uno.testo, kit.riempi(sc.testi.compito_ok_mai_1, { ingresso: sc.ingressi[2].nome, usate: 2, concesse: 3 }));
+    const uno = eseguiCompito(sc, st({ ingresso: "propria", profilo: ["contact:read", "contact:update", "activity:create", "timeline:read"] }));
+    assert.deepEqual(uno.maiUsate, ["contact:update"]);
+    assert.equal(uno.testo, kit.riempi(sc.testi.compito_ok_mai_1, { ingresso: sc.ingressi[2].nome, usate: 3, concesse: 4 }));
   });
 
   prova(`[${lingua}] varco_permessi: etichette nei loro riquadri, nel viewBox, senza sovrapposizioni, >= 14 unita'`, () => {

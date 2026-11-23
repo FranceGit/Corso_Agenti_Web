@@ -62,6 +62,22 @@ def test_domande_autori_del_corso_coincidono_con_i_lotti():
         assert d == nei_lotti[d["id"]], f"{d['id']} nel corso diverso dal suo lotto"
 
 
+def test_glossario_del_livello1_coerente():
+    """V4 DOMANDE-CHIUSURA (23/11/2026): stesso termine, stessa definizione (IT ed EN) in tutto il Livello 1,
+    domande d'autore e domande benchmark insieme (MANUTENZIONE.md §1: «stesso termine = stessa definizione»)."""
+    visti: dict[str, tuple[str, str, str]] = {}
+    voci = 0
+    for m in corso_su_disco()["moduli"]:
+        for p in m["pillole"]:
+            for d in p["domande"]:
+                for v in d.get("glossario") or []:
+                    voci += 1
+                    chiave = v["termine"].lower()
+                    prima = visti.setdefault(chiave, (v["it"], v["en"], d["id"]))
+                    assert prima[:2] == (v["it"], v["en"]), f"{d['id']}: «{v['termine']}» definito diversamente da {prima[2]}"
+    assert voci > 100, f"solo {voci} voci di glossario esaminate"
+
+
 def test_la_corretta_non_e_quasi_sempre_la_piu_lunga():
     """Indizio da evitare: se la risposta giusta e' quasi sempre la piu' lunga, si indovina senza capire."""
     livelli = [d[liv] for d in domande_autori(corso_su_disco()) for liv in ("livello1", "livello2")]

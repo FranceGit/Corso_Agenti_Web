@@ -98,7 +98,9 @@ def test_flusso_quiz_via_api(client_dentro, dati_config, tmp_path, orologio):
     d = client_dentro.get("/api/spicchi/P1.3/domanda?lingua=en").json()
     assert d["livello"] == 1 and d["progresso"]["striscia"] == 1
     e = client_dentro.post("/api/risposta?lingua=en", json={"posizione": 1}).json()
-    assert "corretta" in e and "perche" in e and "salute" in e
+    assert "corretta" in e and "salute" in e
+    # il perche' c'e' sempre, salvo dopo un livello 1 sbagliato con il livello 2 in arrivo (A.3.3: arriva dopo)
+    assert ("perche" in e) != (e["corretta"] is False and e["prossimo"] == "livello2")
     stato = client_dentro.get("/api/stato?lingua=en").json()
     assert stato["salute"] == e["salute"]
     r = client_dentro.post("/api/risposta?lingua=en", json={"posizione": 1})

@@ -50,8 +50,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È l'opposto: il chiamante non sceglie, chiama sempre chiedi() e la scelta sta nella configurazione.",
-      "en": "It is the opposite: the caller does not choose, it always calls chiedi() and the choice lives in the configuration."
+      "it": "È l'opposto.",
+      "en": "It is the opposite."
      }
     },
     {
@@ -76,8 +76,8 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Questi sono proprio i dettagli che l'astrazione nasconde al chiamante.",
-      "en": "These are exactly the details that the abstraction hides from the caller."
+      "it": "Non è ciò che fa un backend astratto.",
+      "en": "That is not what an abstract backend does."
      }
     }
    ],
@@ -193,13 +193,8 @@
   "glossario": [
    {
     "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq), dietro la stessa funzione rispondi(messaggi).",
-    "en": "The engine that produces the answer (fake, ollama or groq), behind the same rispondi(messages) function."
-   },
-   {
-    "termine": "commutatore",
-    "it": "La parte (crea_assistente) che legge configurazione e variabile e sceglie quale backend usare.",
-    "en": "The part (crea_assistente) that reads configuration and variable and chooses which backend to use."
+    "it": "Il motore che produce la risposta (finto, ollama o groq).",
+    "en": "The engine that produces the answer (fake, ollama or groq)."
    }
   ]
  },
@@ -228,8 +223,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Funziona finché te lo ricordi: il file versionato non va toccato, esiste ASSISTENTE_BACKEND apposta.",
-      "en": "It works as long as you remember: the versioned file should not be touched, ASSISTENTE_BACKEND exists for this."
+      "it": "Funziona finché te lo ricordi: il file versionato non va toccato.",
+      "en": "It works as long as you remember: the versioned file must not be touched."
      }
     },
     {
@@ -267,8 +262,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "L'assistente non chiede niente: si ferma con un errore che nomina GROQ_API_KEY.",
-      "en": "The assistant asks for nothing: it stops with an error naming GROQ_API_KEY."
+      "it": "L'assistente non chiede niente al primo avvio.",
+      "en": "The assistant asks nothing at first start."
      }
     },
     {
@@ -381,8 +376,8 @@
    },
    {
     "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq), dietro la stessa funzione rispondi(messaggi).",
-    "en": "The engine that produces the answer (fake, ollama or groq), behind the same rispondi(messages) function."
+    "it": "Il motore che produce la risposta (finto, ollama o groq).",
+    "en": "The engine that produces the answer (fake, ollama or groq)."
    }
   ]
  },
@@ -546,8 +541,8 @@
    },
    {
     "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq), dietro la stessa funzione rispondi(messaggi).",
-    "en": "The engine that produces the answer (fake, ollama or groq), behind the same rispondi(messages) function."
+    "it": "Il motore che produce la risposta (finto, ollama o groq).",
+    "en": "The engine that produces the answer (fake, ollama or groq)."
    }
   ]
  },
@@ -602,8 +597,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Sta sul disco e non nel repo, ma un .env si committa per sbaglio: la variabile d'ambiente è più sicura.",
-      "en": "It is on disk and not in the repo, but a .env gets committed by mistake: the environment variable is safer."
+      "it": "Sta sul disco e non nel repo, ma un .env si committa per sbaglio.",
+      "en": "It is on disk and not in the repo, but a .env gets committed by mistake."
      }
     },
     {
@@ -667,15 +662,15 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché lì e non in un file del repo?",
-    "en": "Why there and not in a repo file?"
+    "it": "Se la chiave è gestita bene, che cosa ne resta nel repo?",
+    "en": "If the key is handled well, what is left of it in the repo?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché la variabile d'ambiente cifra la chiave prima di inviarla al servizio",
-      "en": "Because the environment variable encrypts the key before sending it to the service"
+      "it": "La chiave cifrata, che la variabile decifra",
+      "en": "The encrypted key, which the variable decrypts"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -687,8 +682,8 @@
     {
      "id": "b",
      "testo": {
-      "it": "Nel repo resta solo il nome: chi legge o clona il repo non vede il valore",
-      "en": "Only the name stays in the repo: whoever reads or clones the repo does not see the value"
+      "it": "Solo il nome della variabile, senza valore",
+      "en": "Only the variable's name, with no value"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -700,8 +695,8 @@
     {
      "id": "c",
      "testo": {
-      "it": "Perché Groq rifiuta le chiavi lette da un file e accetta solo l'ambiente",
-      "en": "Because Groq rejects keys read from a file and accepts only the environment"
+      "it": "Un file con la chiave, l'unico formato che Groq accetta",
+      "en": "A file with the key, the only format Groq accepts"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -713,8 +708,8 @@
     {
      "id": "d",
      "testo": {
-      "it": "Perché così la chiave vale per tutti i colleghi che clonano il repo",
-      "en": "Because that way the key works for all colleagues who clone the repo"
+      "it": "La chiave, condivisa con i colleghi che clonano il repo",
+      "en": "The key, shared with the colleagues who clone the repo"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -726,8 +721,8 @@
     {
      "id": "e",
      "testo": {
-      "it": "Perché un file del repo si può cancellare, mentre la variabile resta per sempre",
-      "en": "Because a repo file can be deleted, while the variable stays forever"
+      "it": "Un file con la chiave, da cancellare quando serve",
+      "en": "A file with the key, to delete when needed"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -744,14 +739,9 @@
   },
   "glossario": [
    {
-    "termine": "variabile d'ambiente",
-    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
-    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
-   },
-   {
-    "termine": "segreto di Codespaces",
-    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+    "termine": "GROQ_API_KEY",
+    "it": "Il nome sotto cui il progetto cerca la chiave di Groq.",
+    "en": "The name under which the project looks for the Groq key."
    }
   ]
  },
@@ -997,8 +987,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Possibile, ma il dettaglio decisivo è un altro: il codespace era già aperto.",
-      "en": "Possible, but the decisive detail is another: the codespace was already open."
+      "it": "Possibile, ma non è la spiegazione più probabile.",
+      "en": "Possible, but not the most likely explanation."
      }
     }
    ],
@@ -1010,8 +1000,8 @@
   "livello2": {
    "tipo": "diagnosi",
    "domanda": {
-    "it": "Che cosa ti ha permesso di capirlo in pochi secondi?",
-    "en": "What let you understand it in a few seconds?"
+    "it": "Che cosa rende utile, a chi lo legge, il messaggio d'errore dell'assistente?",
+    "en": "What makes the assistant's error message useful to whoever reads it?"
    },
    "opzioni": [
     {
@@ -1030,8 +1020,8 @@
     {
      "id": "b",
      "testo": {
-      "it": "L'errore nomina la variabile e dice di riaprire il codespace",
-      "en": "The error names the variable and says to reopen the codespace"
+      "it": "Nomina la variabile che manca e dice come rimediare",
+      "en": "It names the missing variable and says how to fix it"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -1043,8 +1033,8 @@
     {
      "id": "c",
      "testo": {
-      "it": "La risposta del backend finto arrivata al posto di quella di Groq",
-      "en": "The fake backend's answer arriving instead of Groq's"
+      "it": "Arriva insieme alla risposta del backend finto",
+      "en": "It arrives together with the finto backend's answer"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -1056,8 +1046,8 @@
     {
      "id": "d",
      "testo": {
-      "it": "Il registro delle richieste nella console web di Groq",
-      "en": "The request log in Groq's web console"
+      "it": "Rimanda al registro delle richieste nella console web di Groq",
+      "en": "It points to the request log in Groq's web console"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -1069,8 +1059,8 @@
     {
      "id": "e",
      "testo": {
-      "it": "Il validatore di assistente.json, che controlla i segreti all'avvio",
-      "en": "The assistente.json validator, which checks the secrets at start-up"
+      "it": "Viene dal validatore di assistente.json, che controlla i segreti",
+      "en": "It comes from the assistente.json validator, which checks secrets"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -1128,8 +1118,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Una riserva può essere legittima se lo dice; diventa ripiego silenzioso quando nessuno lo sa.",
-      "en": "A spare can be legitimate if it says so; it becomes a silent fallback when nobody knows."
+      "it": "Una riserva dichiarata può essere legittima.",
+      "en": "A declared fallback can be legitimate."
      }
     },
     {
@@ -1141,8 +1131,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "È un sintomo che lo accompagna, non la definizione: il cuore è il valore inventato.",
-      "en": "It is a symptom that goes with it, not the definition: the core is the invented value."
+      "it": "È un sintomo che può accompagnarlo, non la definizione.",
+      "en": "It is a symptom that may go with it, not the definition."
      }
     },
     {
@@ -1180,8 +1170,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Ritentare può andare bene; il problema è restituire un valore falso quando i tentativi falliscono.",
-      "en": "Retrying can be fine; the problem is returning a false value when the attempts fail."
+      "it": "Ritentare può andare bene.",
+      "en": "Retrying can be fine."
      }
     }
    ],
@@ -1296,11 +1286,6 @@
   },
   "glossario": [
    {
-    "termine": "ripiego silenzioso",
-    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
-    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
-   },
-   {
     "termine": "codice di uscita",
     "it": "Numero che un programma restituisce al terminale finendo: 0 = tutto bene, diverso da 0 = errore.",
     "en": "The number a program returns to the terminal when it ends: 0 = all good, non-zero = error."
@@ -1332,8 +1317,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Le chiamate sono 20 in tutto: a mordere è il limite dei token, non quello delle richieste.",
-      "en": "There are 20 calls in all: what bites is the token limit, not the request limit."
+      "it": "Le chiamate sono 20 in tutto.",
+      "en": "There are 20 calls in all."
      }
     },
     {
@@ -1358,8 +1343,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "La pausa tiene basse le richieste, non i token: 20 chiamate da 600 fanno 12000 token.",
-      "en": "The pause keeps requests low, not tokens: 20 calls of 600 make 12000 tokens."
+      "it": "La pausa tiene basse le richieste, non i token.",
+      "en": "The pause keeps requests low, not tokens."
      }
     },
     {
@@ -1371,8 +1356,8 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Oltre il limite il servizio risponde HTTP 429, non rallenta.",
-      "en": "Beyond the limit the service answers HTTP 429, it does not slow down."
+      "it": "Il piano gratuito non funziona così.",
+      "en": "The free plan does not work that way."
      }
     },
     {
@@ -1384,8 +1369,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il limite è al minuto e scatta già sul quarto lead.",
-      "en": "The limit is per minute and triggers already on the fourth lead."
+      "it": "Il limite si conta al minuto.",
+      "en": "The limit is counted per minute."
      }
     }
    ],
@@ -1397,8 +1382,8 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa deve fare il codice quando arriva il 429?",
-    "en": "What must the code do when the 429 arrives?"
+    "it": "Se il servizio risponde 429, che cosa deve fare il codice?",
+    "en": "If the service answers 429, what must the code do?"
    },
    "opzioni": [
     {
@@ -1485,8 +1470,8 @@
    },
    {
     "termine": "ripiego silenzioso",
-    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
-    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
+    "it": "Un guasto nascosto dietro un valore che sembra normale, senza avvisare nessuno.",
+    "en": "A failure hidden behind a value that looks normal, without warning anyone."
    }
   ]
  },
@@ -1515,8 +1500,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Cinque punteggi identici e zero risposte classificate su cinque non sono un caso: sono i valori di ripiego.",
-      "en": "Five identical scores and zero classified replies out of five are no coincidence: they are the fallback values."
+      "it": "Cinque punteggi identici e zero risposte classificate su cinque non sono un caso.",
+      "en": "Five identical scores and zero classified answers out of five are no coincidence."
      }
     },
     {
@@ -1554,8 +1539,8 @@
   "livello2": {
    "tipo": "diagnosi",
    "domanda": {
-    "it": "Quale cambiamento avrebbe reso visibile il guasto alla prima chiamata?",
-    "en": "Which change would have made the failure visible at the first call?"
+    "it": "In generale, quale cambiamento rende visibile un guasto del modello appena succede?",
+    "en": "In general, which change makes a model failure visible as soon as it happens?"
    },
    "opzioni": [
     {
@@ -1618,11 +1603,6 @@
   },
   "glossario": [
    {
-    "termine": "ripiego silenzioso",
-    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
-    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
-   },
-   {
     "termine": "HTTP 429",
     "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
     "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
@@ -1654,8 +1634,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Sarebbe un altro errore, che nomina la chiave: qui il valore della variabile non è nemmeno fra gli ammessi.",
-      "en": "That would be another error, naming the key: here the variable's value is not even among the allowed ones."
+      "it": "Sarebbe un altro errore, che nomina la chiave.",
+      "en": "That would be a different error, naming the key."
      }
     },
     {
@@ -1897,73 +1877,73 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Un collega dice: «Il campo non lo usa nessuno, quindi non è un problema». Perché sbaglia?",
-    "en": "A colleague says: «Nobody uses that field, so it is not a problem». Why is he wrong?"
+    "it": "Che cosa rende sicuro committare un file che nomina GROQ_API_KEY?",
+    "en": "What makes it safe to commit a file that names GROQ_API_KEY?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché resta nella cronologia e nelle copie, usato o no",
-      "en": "Because it stays in the history and copies, used or not"
+      "it": "Che contenga solo il nome, senza valore",
+      "en": "That it holds only the name, with no value"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: l'esposizione dipende dal file, non dal codice.",
-      "en": "Right: exposure depends on the file, not on the code."
+      "it": "Giusto: senza valore non c'è niente da rubare, nemmeno nelle copie.",
+      "en": "Right: with no value there is nothing to steal, not even in the copies."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Perché prima o poi qualcuno lo userà e allora diventerà un problema",
-      "en": "Because sooner or later someone will use it and then it becomes a problem"
+      "it": "Che il codice non legga il campo con la chiave",
+      "en": "That the code does not read the field with the key"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il problema c'è già ora: la chiave è leggibile da chi ha il repo.",
-      "en": "The problem is already here: the key is readable by anyone with the repo."
+      "it": "Usato o no, un valore scritto resta nella cronologia e nelle copie.",
+      "en": "Used or not, a written value stays in the history and in the copies."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Perché il validatore cancella il file quando trova una chiave",
-      "en": "Because the validator deletes the file when it finds a key"
+      "it": "Che il validatore cancelli il file se trova una chiave",
+      "en": "That the validator deletes the file if it finds a key"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il validatore rifiuta la configurazione, non cancella nulla.",
-      "en": "The validator rejects the configuration, it deletes nothing."
+      "it": "Il validatore rifiuta il file, non lo cancella.",
+      "en": "The validator rejects the file, it does not delete it."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché Groq blocca le chiavi che compaiono in un file JSON",
-      "en": "Because Groq blocks keys that appear in a JSON file"
+      "it": "Che Groq blocchi le chiavi trovate nei file JSON",
+      "en": "That Groq blocks keys found in JSON files"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Groq non legge il tuo repo: il rischio è chi lo legge.",
-      "en": "Groq does not read your repo: the risk is who reads it."
+      "it": "Non è Groq a proteggere il repo.",
+      "en": "It is not Groq that protects the repo."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché il campo rallenta l'avvio dell'assistente",
-      "en": "Because the field slows down the assistant's start-up"
+      "it": "Che il campo non rallenti l'avvio dell'assistente",
+      "en": "That the field does not slow the assistant's start"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Non c'entra la velocità: c'entra chi vede la chiave.",
-      "en": "Speed has nothing to do with it: who sees the key does."
+      "it": "La velocità non c'entra.",
+      "en": "Speed has nothing to do with it."
      }
     }
    ],
@@ -2152,14 +2132,14 @@
   },
   "glossario": [
    {
-    "termine": "ripiego silenzioso",
-    "it": "Un guasto trasformato in un valore plausibile (stringa vuota, punteggio medio) senza dire che qualcosa è andato storto.",
-    "en": "A failure turned into a plausible value (empty string, average score) without saying that something went wrong."
-   },
-   {
     "termine": "errore che parla",
     "it": "Un errore che dice che cosa manca e come rimediare (per esempio «GROQ_API_KEY mancante»), invece di una risposta vuota.",
     "en": "An error that says what is missing and how to fix it (for example «GROQ_API_KEY missing»), instead of an empty answer."
+   },
+   {
+    "termine": "http 401",
+    "it": "Risposta del servizio che significa «non autorizzato»: la chiave manca, è sbagliata o è scaduta.",
+    "en": "Service answer meaning «unauthorised»: the key is missing, wrong or expired."
    }
   ]
  }

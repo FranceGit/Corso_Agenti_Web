@@ -1,405 +1,820 @@
-// Lezione interattiva "Osservabilita': log, tracce, metriche" (P7.2) su un caso vero adattato al CRM (dal notebook
-// Google di osservabilita'): l'agente risponde "1.243 lead caldi" invece di 10 perche' lo strumento conta_lead
-// riceve l'elenco come un unico testo e conta le lettere. Tre viste: log (che cosa e' successo; identificativo
-// comune), traccia a cascata (perche' e' successo; cartellini isolati -> filo rosso; span cliccabili), metriche
-// (quanto bene va; cruscotto di sistema verde e cruscotto della qualita' in calo). Redazione dei dati personali,
-// campionamento delle tracce, gioco "quale pilastro apri". Testi e numeri tutti dallo scenario.
+// Lezione interattiva "Osservabilità: log, tracce, metriche" (P7.2), con il kit delle animazioni (contesto.kit, carta
+// di stile docs/CARTA_STILE_ANIMAZIONI.md). In testa i tre pilastri (log, traccia, metriche): quello del passo è acceso,
+// gli altri sbiaditi. Sotto, secondo il passo: il registro dove le righe di tre richieste si scrivono mescolate e,
+// con l'identificativo comune, quelle di Marta si raggruppano; la traccia a cascata che si riempie nel tempo, con i
+// valori che passano da una barra all'altra e il filo rosso che li collega; i due cruscotti che contano 1.000 richieste
+// e mostrano il calo della qualità, da cui si aprono le tracce; la riga di log con i dati personali che diventano
+// segnaposto e l'archivio che conserva tutto o un campione. «Decidi tu»: quale pilastro risponde a ogni domanda.
+// Testi e numeri dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "tre_pilastri";
-const VB = { w: 720, h: 400 };
-const RIGA = { y0: 46, passo: 40, h: 34, x: 10, w: 700, maxCar: 92 };
-const CASCATA = { x0: 190, x1: 700, y0: 58, passo: 46, h: 26, assi: 356 };
-const CARTELLINO = { w: 250, h: 46 };
-const GRAFICO = { x0: 400, x1: 690, y0: 96, y1: 300, min: 3.5, max: 4.7 };
-const TILE = { x: 24, y0: 84, passo: 82, w: 300, h: 66 };
-const CARTA = { x0: 30, passo: 225, y: 110, w: 210, h: 170 };
+const PASSI = ["log", "traccia", "metriche", "privacy", "decidi"];
+const PILASTRI = ["log", "traccia", "metriche"];
+const CAMPIONI = ["tutto", "campione"];
+const PX = { titolo: 15, nome: 15, testo: 14, numero: 26, mono: 14, valore: 18 };
+const RUOLO_SPAN = { radice: "inchiostro", modello: "agente", strumento: "dato", errore: "errore" };
+const RUOLO_RICHIESTA = ["identita_1", "identita_2", "identita_3"];
 
 const STILE = `
-.lz-tre_pilastri .span-barra, .lz-tre_pilastri .punto-calo { cursor: pointer; }
-.lz-tre_pilastri .span-barra:focus-visible rect, .lz-tre_pilastri .punto-calo:focus-visible { stroke: #4f46e5; stroke-width: 3.5; }
-.lz-tre_pilastri .riga-log { transition: opacity .35s ease; }
-.lz-tre_pilastri .nota { font-size: .78rem; color: var(--tenue); margin: 4px 0 0; }
-.lz-tre_pilastri .riquadro { padding: 7px 10px; border-radius: 10px; font-size: .82rem; margin-bottom: 6px; }
-.lz-tre_pilastri .riquadro.ok { background: var(--ok-chiaro); color: #166534; }
-.lz-tre_pilastri .riquadro.male { background: var(--male-chiaro); color: #9f1239; }
-.lz-tre_pilastri .riquadro.avviso { background: var(--avviso-chiaro); color: #92400e; }
-.lz-tre_pilastri .riquadro.neutro { background: var(--primario-chiaro); color: #3730a3; }
-.lz-tre_pilastri .formula { font-weight: 800; font-size: .9rem; margin-bottom: 8px; }
-.lz-tre_pilastri .etichetta-piccola { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue-2, #7a849e); }
-.lz-tre_pilastri .dettaglio { display: grid; gap: 4px; font-size: .82rem; margin-bottom: 8px; }
-.lz-tre_pilastri .dettaglio code { white-space: normal; background: #f4f6fb; padding: 4px 6px; border-radius: 6px; font-size: .78rem; }
-.lz-tre_pilastri .scelta-gioco { display: grid; gap: 3px; margin: 6px 0; font-size: .82rem; }
-.lz-tre_pilastri .elenco-tracce { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
-.lz-tre_pilastri .elenco-tracce span { font-size: .74rem; font-weight: 700; padding: .15em .5em; border-radius: 6px; background: #eef1f8; }
+.lz-${COMPONENTE} .tp-gruppo { display: grid; gap: 6px; margin: 6px 0 10px; }
+.lz-${COMPONENTE} .tp-gruppo .btn { justify-content: center; width: 100%; }
+.lz-${COMPONENTE} .tp-scelta { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 2px 0; font-size: 14px; }
+.lz-${COMPONENTE} .tp-righe { display: grid; gap: 5px; margin: 6px 0; }
+.lz-${COMPONENTE} .tp-righe div { font-size: 14px; padding: 5px 8px; border-radius: 8px; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .tp-righe .giusto { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .tp-righe .sbagliato, .lz-${COMPONENTE} .tp-righe .vuoto, .lz-${COMPONENTE} .tp-righe .errore { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .tp-righe .mono { font-family: var(--mono, monospace); }
+.lz-${COMPONENTE} .tp-dettaglio { font-size: 14px; display: grid; gap: 4px; margin: 6px 0; }
+.lz-${COMPONENTE} .tp-dettaglio b { color: var(--ka-tenue); }
 `;
-
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function testoSvg(attr, testo) {
-  const t = svgEl("text", attr);
-  t.textContent = testo;
-  return t;
-}
-export function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
-function accorcia(t, n) {
-  return t.length <= n ? t : `${t.slice(0, n - 1).trimEnd()}…`;
-}
 
 // ------------------------------------------------------------------ logica (pura)
 
-/** Sostituisce i dati personali con i segnaposto (redazione), se attiva. */
-export function redigi(sc, testo, attiva) {
-  if (!attiva) return testo;
-  return sc.dati_personali.reduce((t, d) => t.split(d.chiaro).join(d.redatto), testo);
+export function riempi(modello, valori = {}) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
 }
-export function contienePII(sc, testo) {
-  return sc.dati_personali.some((d) => testo.includes(d.chiaro));
+/** Ordine delle righe del registro: in arrivo, oppure con l'identificativo comune prima quelle della richiesta del caso. */
+export function ordineRighe(sc, idComune) {
+  const tutte = sc.log.map((_, i) => i);
+  if (!idComune) return tutte;
+  const caso = tutte.filter((i) => sc.log[i].richiesta === sc.richiesta_caso);
+  return [...caso, ...tutte.filter((i) => sc.log[i].richiesta !== sc.richiesta_caso)];
 }
-
-/** Righe di log come le vede lo studente: testo (redatto o no), richiesta visibile solo con l'identificativo comune. */
-export function righeLog(sc, s) {
-  const righe = sc.log.map((r) => ({
-    ora: r.ora,
-    richiesta: s.id_comune ? r.richiesta : null,
-    testo: redigi(sc, r.testo, s.redazione),
-    pii_in_chiaro: !s.redazione && contienePII(sc, r.testo),
-    del_caso: r.richiesta === sc.richiesta_caso,
-    evidenziata: s.id_comune && r.richiesta === sc.richiesta_caso,
-  }));
-  return { righe, del_caso: righe.filter((r) => r.del_caso).length, pii: righe.filter((r) => r.pii_in_chiaro).length, tot: righe.length };
+export function righeCaso(sc) { return sc.log.filter((r) => r.richiesta === sc.richiesta_caso).length; }
+/** Segmenti della riga di log con i dati personali: in chiaro o sostituiti dai segnaposto. */
+export function segmentiRiga(sc, redazione) {
+  return sc.riga_privata.map((p) => (p.dato ? { testo: redazione ? p.redatto : p.chiaro, dato: true, riga: p.riga } : { testo: p.testo, dato: false, riga: p.riga }));
 }
-
-/** Geometria delle barre della traccia a cascata (proporzionali al tempo). */
-export function barre(sc) {
-  const scala = (CASCATA.x1 - CASCATA.x0) / sc.durata_totale;
-  return sc.span.map((sp, i) => ({ id: sp.id, x: CASCATA.x0 + sp.inizio * scala, w: Math.max(4, sp.durata * scala), y: CASCATA.y0 + i * CASCATA.passo }));
+export function datiInChiaro(sc, redazione) { return redazione ? 0 : sc.riga_privata.filter((p) => p.dato).length; }
+/** Archivio di un giorno: tutte le tracce, oppure il campione delle riuscite più tutti gli errori. */
+export function archivio(sc, campionamento) {
+  const M = sc.metriche;
+  const riuscite = M.richieste_giorno - M.errori_giorno;
+  if (campionamento === "tutto") return { conservate: M.richieste_giorno, riuscite, errori: M.errori_giorno };
+  const tenute = Math.round(riuscite * M.quota_successi_campione);
+  return { conservate: tenute + M.errori_giorno, riuscite: tenute, errori: M.errori_giorno };
 }
-
-/** Lo span aperto e che cosa insegna: sintomo, causa o passo sano. */
-export function esaminaSpan(sc, s) {
-  if (s.pilastro !== "traccia" || !s.filo || !s.span_aperto) return null;
-  const sp = sc.span.find((x) => x.id === s.span_aperto);
-  return { span: sp, causa: !!sp.causa, sintomo: sp.tipo === "errore", ingresso: redigi(sc, sp.ingresso, s.redazione), uscita: sp.uscita };
+/** Pallini dell'archivio (ognuno vale M.per_pallino richieste): quali volano nell'archivio. */
+export function pallini(sc, campionamento) {
+  const M = sc.metriche;
+  const n = M.richieste_giorno / M.per_pallino;
+  if (!Number.isInteger(n)) throw new Error("metriche: le richieste devono essere un multiplo di per_pallino");
+  if (M.pallini_errore.some((i) => i < 0 || i >= n) || M.pallini_errore.length > M.errori_giorno) throw new Error("metriche: pallini con errori non validi");
+  const passo = Math.round(1 / M.quota_successi_campione);
+  let k = 0;
+  return Array.from({ length: n }, (_, i) => {
+    const errore = M.pallini_errore.includes(i);
+    const tenuto = campionamento === "tutto" || errore || (k++ % passo === 0);
+    return { i, errore, tenuto };
+  });
 }
-
-/** Il calo del cruscotto della qualita': ultimo giorno contro il giorno prima. */
+/** Calo della qualità fra il penultimo e l'ultimo giorno, in percentuale (arrotondata). */
 export function calo(sc) {
   const q = sc.metriche.qualita;
   const prima = q.at(-2), dopo = q.at(-1);
-  return { prima, dopo, percento: Math.round(((dopo - prima) / prima) * 100) };
+  return { prima, dopo, perc: Math.round(((dopo - prima) / prima) * 100) };
 }
-
-/** Quante tracce si conservano al giorno con la politica scelta. */
-export function archivio(sc, s) {
-  const M = sc.metriche;
-  if (s.campionamento === "tutto") return { n: M.richieste_giorno, errori: M.errori_giorno, successi: M.richieste_giorno - M.errori_giorno };
-  const successi = Math.round((M.richieste_giorno - M.errori_giorno) * M.quota_successi_campione);
-  return { n: successi + M.errori_giorno, errori: M.errori_giorno, successi };
+export function esaminaSpan(sc, id) {
+  const sp = sc.span.find((x) => x.id === id);
+  if (!sp) throw new Error(`span sconosciuto: ${id}`);
+  return { span: sp, causa: !!sp.causa };
 }
-
-/** Riscontro del gioco "quale pilastro apri". */
+/** Riscontro del «Decidi tu». */
 export function verifica(sc, s) {
   const T = sc.testi;
-  const nome = (id) => sc.pilastri.find((p) => p.id === id).nome;
-  const righe = sc.domande.map((d) => {
-    const scelta = s.scelte[d.id] || "";
-    const esito = !scelta ? "vuoto" : scelta === d.migliore ? "giusto" : "sbagliato";
-    return { id: d.id, esito, testo: riempi(T[`ver_${esito}`], { domanda: d.testo, migliore: nome(d.migliore), spiega: d.spiega }) };
+  const nome = (p) => sc.pilastri.find((x) => x.id === p).nome;
+  const righe = sc.ordine_domande.map((id) => {
+    const q = sc.domande.find((x) => x.id === id);
+    if (!q) throw new Error(`domanda sconosciuta: ${id}`);
+    const scelta = s.scelte[id] || "";
+    const esito = !scelta ? "vuoto" : scelta === q.migliore ? "giusto" : "sbagliato";
+    return { id, esito, testo: riempi(T[`ver_${esito}`], { domanda: q.testo, migliore: nome(q.migliore), spiega: q.spiega }) };
   });
   const giuste = righe.filter((r) => r.esito === "giusto").length;
-  return { righe, giuste, totali: righe.length, sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
+  const n = righe.length;
+  return { righe, giuste, totali: n, sintesi: giuste === n ? T.ver_tutto_giusto : riempi(giuste === 1 ? T.ver_punteggio_1 : T.ver_punteggio, { giuste, totali: n }) };
 }
 
-/** Coordinate dei punti del grafico della qualita'. */
-export function puntiQualita(sc) {
-  const q = sc.metriche.qualita;
-  const dx = (GRAFICO.x1 - GRAFICO.x0) / (q.length - 1);
-  return q.map((v, i) => ({ x: GRAFICO.x0 + i * dx, y: GRAFICO.y1 - ((v - GRAFICO.min) / (GRAFICO.max - GRAFICO.min)) * (GRAFICO.y1 - GRAFICO.y0) }));
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 440 },
+    pilastri: { x: 8, y: 8, w: 192, h: 50, gap: 4 },
+    banda: { x: 8, y: 360, w: 584, h: 72 },
+    // registro
+    riga: { x: 8, y: 72, w: 584, h: 30, gap: 4 },
+    ora_x: 18, chip_x: 96, chip_w: 68, testo_x: 174,
+    // traccia
+    asse: { x0: 160, scala: 100, y: 84 },
+    span: { y: 96, h: 26, gap: 14, etichetta_x: 16, rientro: 14 },
+    chip_valore: { h: 22, margine: 6 },
+    // metriche
+    sistema: { x: 8, y: 66, w: 228, h: 286 },
+    piastra: { x: 20, y: 128, w: 204, h: 56, gap: 10 },
+    qualita: { x: 244, y: 66, w: 348, h: 286 },
+    grafico: { x: 300, y: 112, w: 270, h: 120, min: 3.5, max: 5 },
+    miniature: { x: 256, y: 284, w: 104, h: 56, gap: 8 },
+    // privacy
+    riga_privata: { x: 8, y: 68, w: 584, h: 84, righe_y: [98, 130] },
+    pallini: { x: 34, y: 206, colonne: 10, passo: 20, r: 6 },
+    archivio: { x: 300, y: 166, w: 292, h: 186 },
+    pila: { x: 320, y: 300, colonne: 25, passo: 10.4, r: 4 },
+    // decidi
+    domanda: { x: 8, y: 72, w: 584, h: 48, gap: 6, pillola_w: 116 },
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+export function limiti() {
+  return {
+    banda: { max: F.banda.w - 24, righe: 2, px: PX.testo },
+    riga_log: { max: F.riga.x + F.riga.w - F.testo_x - 10, px: PX.testo },
+    domanda: { max: F.domanda.w - F.domanda.pillola_w - 64, righe: 2, px: PX.testo },
+    piastra: { max: F.piastra.w - 20, px: PX.testo },
+  };
+}
+export const riquadroPilastro = (i) => ({ x: F.pilastri.x + i * (F.pilastri.w + F.pilastri.gap), y: F.pilastri.y, w: F.pilastri.w, h: F.pilastri.h });
+export const rigaLog = (k) => ({ x: F.riga.x, y: F.riga.y + k * (F.riga.h + F.riga.gap), w: F.riga.w, h: F.riga.h });
+export function barra(sp) {
+  const A = F.asse, S = F.span;
+  const i = Number(sp.indice);
+  return { x: A.x0 + sp.inizio * A.scala, y: S.y + i * (S.h + S.gap), w: sp.durata * A.scala, h: S.h };
+}
+export const piastra = (i) => ({ x: F.piastra.x, y: F.piastra.y + i * (F.piastra.h + F.piastra.gap), w: F.piastra.w, h: F.piastra.h });
+export const miniatura = (i) => ({ x: F.miniature.x + i * (F.miniature.w + F.miniature.gap), y: F.miniature.y, w: F.miniature.w, h: F.miniature.h });
+export const riquadroDomanda = (i) => ({ x: F.domanda.x, y: F.domanda.y + i * (F.domanda.h + F.domanda.gap), w: F.domanda.w, h: F.domanda.h });
+export function puntoGrafico(sc, i) {
+  const G = F.grafico, q = sc.metriche.qualita;
+  return { x: G.x + (i * G.w) / (q.length - 1), y: G.y + G.h - ((q[i] - G.min) / (G.max - G.min)) * G.h };
+}
+export function postoPallino(i) {
+  const P = F.pallini;
+  return { x: P.x + (i % P.colonne) * P.passo, y: P.y + Math.floor(i / P.colonne) * P.passo };
+}
+export function postoPila(k) {
+  const P = F.pila;
+  return { x: P.x + (k % P.colonne) * P.passo, y: P.y + Math.floor(k / P.colonne) * P.passo };
+}
+/** Disposizione dei segmenti della riga privata: x di ogni pezzo sulle sue righe (stima del kit). */
+export function disponiRiga(sc, redazione, kit) {
+  const R = F.riga_privata;
+  const x = {};
+  return segmentiRiga(sc, redazione).map((p) => {
+    const px = PX.testo;
+    const w = kit.larghezzaStimata(p.testo, px, { grassetto: p.dato }) + (p.dato ? 12 : 0);
+    const x0 = x[p.riga] ?? R.x + 14;
+    x[p.riga] = x0 + w + 6;
+    return { ...p, x: x0, y: R.righe_y[p.riga], w };
+  });
+}
+/** Posto di un chip di valore accanto alla sua barra: a destra se c'è spazio, altrimenti a sinistra. */
+export function postoValore(sp, testo, kit) {
+  const b = barra(sp);
+  const w = kit.larghezzaStimata(testo, PX.testo, { grassetto: true }) + 14;
+  const m = F.chip_valore.margine;
+  const destra = b.x + b.w + m + w <= F.vb.w - 8;
+  return { x: destra ? b.x + b.w + m : b.x - m - w, y: b.y + (b.h - F.chip_valore.h) / 2, w, h: F.chip_valore.h };
+}
+export function geometriaEtichette(sc, kit) {
+  const out = [];
+  sc.pilastri.forEach((p, i) => {
+    const r = riquadroPilastro(i);
+    out.push({ id: `pilastro_${p.id}_nome`, x: r.x + 38, y: r.y + 21, anchor: "start", testo: p.nome, px: PX.nome, grassetto: true, vista: "tutte", riquadro: r });
+    out.push({ id: `pilastro_${p.id}_formula`, x: r.x + 38, y: r.y + 40, anchor: "start", testo: p.domanda, px: PX.testo, vista: "tutte", riquadro: r });
+  });
+  // traccia
+  for (let t = 0; t <= Math.floor(sc.durata_totale); t++) out.push({ id: `tacca_${t}`, x: F.asse.x0 + t * F.asse.scala, y: F.asse.y, anchor: "middle", testo: riempi(sc.testi.secondi, { s: t }), px: PX.testo, vista: "traccia" });
+  sc.span.forEach((sp, i) => out.push({ id: `span_${sp.id}`, x: F.span.etichetta_x + sp.livello * F.span.rientro, y: barra({ ...sp, indice: i }).y + 18, anchor: "start", testo: sp.nome, px: PX.mono, mono: true, vista: "traccia" }));
+  // metriche
+  const si = F.sistema, qu = F.qualita;
+  out.push({ id: "titolo_sistema", x: si.x + 12, y: si.y + 24, anchor: "start", testo: sc.etichette.titolo_sistema, px: PX.titolo, grassetto: true, vista: "metriche", riquadro: si });
+  out.push({ id: "richieste", x: si.x + 12, y: si.y + 48, anchor: "start", testo: riempi(sc.testi.richieste, { n: sc.metriche.richieste_giorno }), px: PX.testo, vista: "metriche", riquadro: si });
+  sc.metriche.sistema.forEach((t, i) => {
+    const r = piastra(i);
+    out.push({ id: `piastra_${i}_nome`, x: r.x + 10, y: r.y + 20, anchor: "start", testo: t.nome, px: PX.testo, vista: "metriche", riquadro: r });
+    out.push({ id: `piastra_${i}_valore`, x: r.x + 10, y: r.y + 44, anchor: "start", testo: t.valore, px: PX.valore, grassetto: true, vista: "metriche", riquadro: r });
+  });
+  out.push({ id: "nota_numeri", x: si.x + 12, y: si.y + si.h - 10, anchor: "start", testo: sc.etichette.nota_numeri, px: PX.testo, vista: "metriche", riquadro: si });
+  out.push({ id: "titolo_qualita", x: qu.x + 12, y: qu.y + 24, anchor: "start", testo: sc.metriche.qualita_nome, px: PX.titolo, grassetto: true, vista: "metriche", riquadro: qu });
+  const G = F.grafico;
+  for (const v of sc.metriche.tacche) out.push({ id: `tacca_q_${v}`, x: G.x - 8, y: G.y + G.h - ((v - G.min) / (G.max - G.min)) * G.h + 5, anchor: "end", testo: sc.metriche.formato_tacca[String(v)], px: PX.testo, vista: "metriche" });
+  sc.metriche.giorni.forEach((g, i) => out.push({ id: `giorno_${i}`, x: puntoGrafico(sc, i).x, y: G.y + G.h + 22, anchor: "middle", testo: g, px: PX.testo, vista: "metriche" }));
+  out.push({ id: "tracce_calo", x: qu.x + 12, y: F.miniature.y - 10, anchor: "start", testo: sc.etichette.tracce_calo, px: PX.testo, grassetto: true, vista: "metriche", alt: "calo", gruppo: "calo_aperto" });
+  // privacy
+  const ar = F.archivio;
+  out.push({ id: "titolo_pallini", x: F.pallini.x - 12, y: 184, anchor: "start", testo: riempi(sc.testi.giorno, { n: sc.metriche.richieste_giorno }), px: PX.testo, grassetto: true, vista: "privacy" });
+  const yl = postoPallino(sc.metriche.richieste_giorno / sc.metriche.per_pallino - 1).y + 30;
+  out.push({ id: "legenda_pallini", x: F.pallini.x - 12, y: yl, anchor: "start", testo: riempi(sc.testi.per_pallino, { n: sc.metriche.per_pallino }), px: PX.testo, vista: "privacy" });
+  out.push({ id: "legenda_rosso", x: F.pallini.x - 12, y: yl + 20, anchor: "start", testo: sc.testi.rosso, px: PX.testo, vista: "privacy" });
+  out.push({ id: "titolo_archivio", x: ar.x + 12, y: ar.y + 24, anchor: "start", testo: sc.etichette.titolo_archivio, px: PX.titolo, grassetto: true, vista: "privacy", riquadro: ar });
+  return out;
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
 }
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
   const E = sc.etichette;
   const T = sc.testi;
-  const lingua = contesto && contesto.lingua;
-  if (!lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
-  const num = (x) => x.toLocaleString(lingua);
-  const pil = (id) => sc.pilastri.find((p) => p.id === id);
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const nomePilastro = (p) => sc.pilastri.find((x) => x.id === p).nome;
+  const ruoloRichiesta = (id) => RUOLO_RICHIESTA[sc.richieste.indexOf(id)];
+  const fmt = (n) => n.toLocaleString(sc.locale);
+  const span = sc.span.map((sp, i) => ({ ...sp, indice: i }));
 
-  const s = { vista: "pilastri", pilastro: "log", id_comune: false, filo: false, span_aperto: "", calo_aperto: false, redazione: true, campionamento: "tutto", scelte: {}, verificato: false };
+  const s = { passo: PASSI[0], id_comune: false, filo: false, redazione: true, campionamento: "tutto", scelte: {} };
+  let scritto = false;   // il registro è stato scritto (Avvia)
+  let suonata = false;   // la traccia è stata percorsa
+  let contato = false;   // i cruscotti hanno contato
+  let calo_aperto = false;
+  let archiviato = false;
+  let verificato = false;
+  let spanAperto = null;
+  let tracciaAperta = null;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const seg = (chiave, voci, etichetta) => el("div", { class: "segmentato", role: "group", "aria-label": etichetta },
-    ...voci.map(([v, t]) => el("button", { "data-v": v, onclick: () => cambia({ [chiave]: v }) }, t)));
-  const segVista = seg("vista", [["pilastri", E.vista_pilastri], ["decidi", E.vista_decidi]], E.vista);
-  const segPil = seg("pilastro", sc.pilastri.map((p) => [p.id, p.nome]), E.pilastro);
-  const interr = (chiave, testo) => {
-    const c = el("input", { type: "checkbox", onchange: (e) => cambia({ [chiave]: e.target.checked }) });
-    return [el("label", { class: "interruttore" }, el("span", {}, testo), c), c];
+  // ------------------------------------------------ ③ comandi: solo quelli del passo corrente
+  const comandi = h("aside", { class: "pannello" });
+  const btn = (testo, azione, primario) => h("button", { class: `btn${primario ? " btn-primario" : ""}`, onclick: azione }, testo);
+  const interruttore = (testo, su) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => su(e.target.checked) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  const segmentato = (titolo, valori, nome, su) => {
+    const g = h("div", { class: "segmentato", role: "group", "aria-label": titolo }, ...valori.map((v) => h("button", { "data-v": v, onclick: () => su(v) }, nome(v))));
+    return { nodo: h("div", {}, h("h4", {}, titolo), g), g };
   };
-  const [nIdc, cIdc] = interr("id_comune", E.id_comune);
-  const [nFilo, cFilo] = interr("filo", E.filo);
-  const [nRed, cRed] = interr("redazione", E.redazione);
-  const segCamp = seg("campionamento", [["tutto", E.tutto], ["campione", E.campione]], E.campionamento);
-  const btnCalo = el("button", { class: "btn btn-fantasma", style: "width:100%;justify-content:center;margin-top:8px", onclick: () => cambia({ pilastro: "metriche", calo_aperto: true }) }, E.apri_calo);
-  const zonaPil = el("div", {}, el("h4", {}, E.pilastro), segPil, nIdc, nFilo, nRed, el("h4", {}, E.campionamento), segCamp, btnCalo);
+  const intId = interruttore(E.id_comune, (v) => { s.id_comune = v; raggruppa(true); });
+  const intFilo = interruttore(E.filo, (v) => { s.filo = v; disegnaFilo(true); });
+  const intRed = interruttore(E.redazione, (v) => { s.redazione = v; redigi(true); });
+  const segCamp = segmentato(E.campionamento, CAMPIONI, (v) => E[v], (v) => { s.campionamento = v; aggiornaComandi(); archiviaFermo(); });
+  const gruppi = {
+    log: h("div", { class: "tp-gruppo" }, btn(E.avvia, () => scriviRegistro(), true), intId.nodo),
+    traccia: h("div", { class: "tp-gruppo" }, btn(E.avvia, () => suonaTraccia(), true), intFilo.nodo),
+    metriche: h("div", { class: "tp-gruppo" }, btn(E.avvia, () => contaCruscotti(), true), btn(E.apri_calo, () => apriCalo())),
+    privacy: h("div", { class: "tp-gruppo" }, intRed.nodo, segCamp.nodo, btn(E.avvia, () => archivia(), true)),
+    decidi: h("div", { class: "tp-gruppo" }),
+  };
   const tendine = {};
-  const zonaDecidi = el("div", {});
-  for (const d of sc.domande) {
-    const sel = el("select", { "aria-label": riempi(T.scegli_per, { domanda: d.testo }), onchange: (e) => scegli(d.id, e.target.value) },
-      el("option", { value: "" }, E.scegli), ...sc.pilastri.map((p) => el("option", { value: p.id }, p.nome)));
-    tendine[d.id] = sel;
-    zonaDecidi.append(el("label", { class: "scelta-gioco" }, el("span", {}, d.testo), sel));
+  sc.ordine_domande.forEach((id, i) => {
+    const sel = h("select", { class: "scelta", "aria-label": riempi(E.scegli_per, { n: i + 1 }), onchange: (e) => scegli(id, e.target.value) },
+      h("option", { value: "" }, E.scegli), ...PILASTRI.map((p) => h("option", { value: p }, nomePilastro(p))));
+    tendine[id] = sel;
+    gruppi.decidi.append(h("label", { class: "tp-scelta" }, h("span", {}, riempi(E.domanda_n, { n: i + 1 })), sel));
+  });
+  gruppi.decidi.append(btn(E.controlla, () => controlla(), true));
+  comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(gruppi));
+
+  // ------------------------------------------------ ② scena
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const geo = geometriaEtichette(sc, kit);
+  const et = (filtro, extra = {}) => geo.filter(filtro).map((e) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 700 : 500, fill: C("inchiostro"), class: e.mono ? "ka-mono" : null, ...extra }, e.testo));
+  const etId = (id, extra) => et((e) => e.id === id, extra);
+  const V = {};
+
+  // --- pilastri in testa
+  const ICONE = {
+    log: (x, y) => [0, 1, 2].map((k) => s_("line", { x1: x - 8, y1: y - 6 + k * 6, x2: x + 8 - (k === 2 ? 6 : 0), y2: y - 6 + k * 6, stroke: C("agente", "testo"), "stroke-width": 2.5, "stroke-linecap": "round" })),
+    traccia: (x, y) => [[-9, 14], [-5, 10], [1, 8]].map(([dx, w], k) => s_("rect", { x: x + dx, y: y - 8 + k * 6, width: w, height: 4, rx: 2, fill: C("agente", "testo") })),
+    metriche: (x, y) => [s_("path", { d: `M${x - 9},${y + 7} L${x - 3},${y} L${x + 2},${y + 3} L${x + 9},${y - 7}`, fill: "none", stroke: C("agente", "testo"), "stroke-width": 2.5, "stroke-linecap": "round", "stroke-linejoin": "round" })],
+  };
+  V.pilastri = Object.fromEntries(sc.pilastri.map((p, i) => {
+    const r = riquadroPilastro(i);
+    const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 });
+    const g = s_("g", {}, box, s_("circle", { cx: r.x + 20, cy: r.y + r.h / 2, r: 13, fill: C("agente", "chiaro") }), ...ICONE[p.id](r.x + 20, r.y + r.h / 2),
+      ...etId(`pilastro_${p.id}_nome`), ...etId(`pilastro_${p.id}_formula`, { fill: C("tenue") }));
+    return [p.id, { g, box, r }];
+  }));
+
+  // --- registro
+  V.registro = s_("g", {});
+  V.parentesi = s_("path", { d: "", fill: "none", stroke: C("identita_1"), "stroke-width": 3, "stroke-linecap": "round", opacity: 0 });
+  V.righe = sc.log.map((r) => {
+    const ruolo = ruoloRichiesta(r.richiesta);
+    const L = F.riga;
+    const g = s_("g", { opacity: 0 },
+      s_("rect", { x: L.x, y: 0, width: L.w, height: L.h, rx: 8, fill: C("carta"), stroke: C("linea"), "stroke-width": 1 }),
+      tx({ x: F.ora_x, y: 20, "font-size": PX.mono, "font-weight": 500, fill: C("tenue"), class: "ka-mono" }, r.ora),
+      s_("rect", { x: F.chip_x, y: 4, width: F.chip_w, height: 22, rx: 11, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 1.5 }),
+      tx({ x: F.chip_x + F.chip_w / 2, y: 20, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 700, fill: C(ruolo, "testo") }, r.richiesta),
+      tx({ x: F.testo_x, y: 20, "font-size": PX.testo, "font-weight": 500, fill: C(r.errore ? "errore" : "inchiostro", r.errore ? "testo" : "tinta") }, r.breve));
+    R.posiziona(g, { x: 0, y: rigaLog(0).y });
+    V.registro.append(g);
+    return g;
+  });
+  V.vistaLog = s_("g", {}, V.registro, V.parentesi);
+
+  // --- traccia a cascata
+  V.vistaTraccia = s_("g", {});
+  const A = F.asse;
+  V.vistaTraccia.append(...geo.filter((e) => e.id.startsWith("tacca_") && e.vista === "traccia").map((e) => tx({ x: e.x, y: e.y, "text-anchor": "middle", "font-size": e.px, "font-weight": 500, fill: C("tenue") }, e.testo)));
+  for (let t = 0; t <= Math.floor(sc.durata_totale); t++) V.vistaTraccia.append(s_("line", { x1: A.x0 + t * A.scala, x2: A.x0 + t * A.scala, y1: A.y + 6, y2: barra(span.at(-1)).y + F.span.h + 4, stroke: C("linea"), "stroke-width": 1, "stroke-dasharray": "2 4" }));
+  V.barre = span.map((sp) => {
+    const b = barra(sp);
+    const ruolo = RUOLO_SPAN[sp.tipo];
+    const fondo = s_("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, fill: C(ruolo, "chiaro"), stroke: C("linea"), "stroke-width": 1, "stroke-dasharray": "3 3" });
+    const pieno = s_("rect", { class: "ka-bordo-fuoco", x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, fill: C(ruolo, ruolo === "inchiostro" ? "chiaro" : "tinta"), stroke: C(ruolo, "testo"), "stroke-width": 1.5 });
+    pieno.style.setProperty("transform-box", "fill-box");
+    pieno.style.setProperty("transform-origin", "0% 50%");
+    const valore = s_("g", { opacity: 0 });
+    if (sp.valore) {
+      const q = postoValore(sp, sp.valore, kit);
+      const rv = sp.valore_ruolo;
+      if (!["ok", "avviso", "errore"].includes(rv)) throw new Error(`span ${sp.id}: valore_ruolo «${rv}» non valido`);
+      valore.append(s_("rect", { x: q.x, y: q.y, width: q.w, height: q.h, rx: 11, fill: C(rv, "testo") }), tx({ x: q.x + 7, y: q.y + 16, "font-size": PX.testo, "font-weight": 700, fill: C("carta") }, sp.valore));
+    }
+    const g = s_("g", {}, fondo, pieno, valore, ...etId(`span_${sp.id}`, { fill: C("inchiostro") }));
+    R.cliccabile(g, riempi(T.apri_span, { nome: sp.nome, inizio: sp.inizio.toLocaleString(sc.locale) }), () => apriSpan(sp.id));
+    return { id: sp.id, g, pieno, valore, b };
+  });
+  V.filo = s_("path", { d: "", fill: "none", stroke: C("errore"), "stroke-width": 3, "stroke-linecap": "round", opacity: 0 });
+  V.testina = s_("line", { x1: A.x0, x2: A.x0, y1: A.y + 6, y2: barra(span.at(-1)).y + F.span.h + 6, stroke: C("azione", "testo"), "stroke-width": 2.5, opacity: 0 });
+  V.vistaTraccia.append(...V.barre.map((x) => x.g), V.filo, V.testina);
+
+  // --- cruscotti
+  const si = F.sistema, qu = F.qualita;
+  V.richieste = etId("richieste", { fill: C("tenue") })[0];
+  V.valoriSistema = sc.metriche.sistema.map((_, i) => etId(`piastra_${i}_valore`, { fill: C("ok", "testo") })[0]);
+  V.vistaMetriche = s_("g", {},
+    s_("rect", { x: si.x, y: si.y, width: si.w, height: si.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }), ...etId("titolo_sistema"), V.richieste,
+    ...sc.metriche.sistema.flatMap((_, i) => { const r = piastra(i); return [s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("ok", "chiaro") }), ...etId(`piastra_${i}_nome`, { fill: C("ok", "testo") }), V.valoriSistema[i]]; }),
+    ...etId("nota_numeri", { fill: C("tenue") }),
+    s_("rect", { x: qu.x, y: qu.y, width: qu.w, height: qu.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }), ...etId("titolo_qualita"),
+    ...geo.filter((e) => e.id.startsWith("tacca_q_") || e.id.startsWith("giorno_")).map((e) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": 500, fill: C("tenue") }, e.testo)));
+  const G = F.grafico;
+  for (const v of sc.metriche.tacche) { const y = G.y + G.h - ((v - G.min) / (G.max - G.min)) * G.h; V.vistaMetriche.append(s_("line", { x1: G.x, x2: G.x + G.w, y1: y, y2: y, stroke: C("linea"), "stroke-width": 1 })); }
+  const punti = sc.metriche.qualita.map((_, i) => puntoGrafico(sc, i));
+  const trQ = kit.tracciato(punti.slice(1).map((p, i) => ({ linea: [punti[i], p] })));
+  V.lineaQ = s_("path", { d: trQ.d, fill: "none", stroke: C("dato"), "stroke-width": 3, "stroke-linejoin": "round", opacity: 0 });
+  V.puntiQ = punti.map((p, i) => s_("circle", { cx: p.x, cy: p.y, r: i === punti.length - 1 ? 7 : 4, fill: i === punti.length - 1 ? C("errore") : C("dato"), opacity: 0 }));
+  V.ultimo = s_("g", { opacity: 0 }, V.puntiQ.at(-1));
+  const ult = punti.at(-1);
+  V.etichettaCalo = tx({ x: ult.x - 12, y: ult.y + 26, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("errore", "testo"), opacity: 0 }, riempi(T.calo_breve, { perc: calo(sc).perc }));
+  R.cliccabile(V.ultimo, E.apri_calo, () => apriCalo());
+  V.calo = s_("g", { opacity: 0 }, ...etId("tracce_calo", { fill: C("inchiostro") }));
+  V.miniature = sc.metriche.tracce_calo.map((id, i) => {
+    const r = miniatura(i);
+    const g = s_("g", {}, s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("carta"), stroke: C("ragiona"), "stroke-width": 2 }),
+      tx({ x: r.x + 10, y: r.y + 20, "font-size": PX.mono, "font-weight": 700, fill: C("inchiostro"), class: "ka-mono" }, id),
+      ...[[0, 80, "agente"], [8, 30, "dato"], [30, 26, "agente"], [52, 12, "errore"]].map(([x0, w, ru], k) => s_("rect", { x: r.x + 10 + x0, y: r.y + 27 + k * 6, width: w, height: 4, rx: 2, fill: C(ru) })));
+    R.cliccabile(g, riempi(T.apri_traccia, { id }), () => apriTraccia(id));
+    V.calo.append(g);
+    return g;
+  });
+  V.vistaMetriche.append(V.lineaQ, ...V.puntiQ.slice(0, -1), V.ultimo, V.etichettaCalo, V.calo);
+
+  // --- privacy
+  const rp = F.riga_privata;
+  V.rigaPrivata = s_("g", {});
+  V.pallini = s_("g", {});
+  V.pila = s_("g", {});
+  const ar = F.archivio;
+  V.conservate = tx({ x: ar.x + 12, y: ar.y + 58, "font-size": PX.valore, "font-weight": 700, fill: C("inchiostro") }, "");
+  V.erroriTenuti = tx({ x: ar.x + 12, y: ar.y + 84, "font-size": PX.testo, "font-weight": 500, fill: C("errore", "testo") }, "");
+  V.inChiaro = tx({ x: ar.x + 12, y: ar.y + 108, "font-size": PX.testo, "font-weight": 500, fill: C("tenue") }, "");
+  V.vistaPrivacy = s_("g", {},
+    s_("rect", { x: rp.x, y: rp.y, width: rp.w, height: rp.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }), V.rigaPrivata,
+    ...etId("titolo_pallini"), ...etId("legenda_pallini", { fill: C("tenue") }), ...etId("legenda_rosso", { fill: C("errore", "testo") }),
+    s_("rect", { x: ar.x, y: ar.y, width: ar.w, height: ar.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }), ...etId("titolo_archivio"), V.conservate, V.erroriTenuti, V.inChiaro, V.pila, V.pallini);
+
+  // --- decidi
+  V.domande = sc.ordine_domande.map((id, i) => {
+    const q = sc.domande.find((x) => x.id === id);
+    const r = riquadroDomanda(i);
+    const righe = kit.aCapoPx(q.testo, PX.testo, limiti().domanda.max);
+    const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 });
+    const pillola = s_("g", {});
+    const segno = s_("g", {});
+    const g = s_("g", {}, box, s_("circle", { cx: r.x + 22, cy: r.y + r.h / 2, r: 13, fill: C("inchiostro") }),
+      tx({ x: r.x + 22, y: r.y + r.h / 2 + 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, String(i + 1)),
+      tx({ x: r.x + 46, y: r.y + (righe.length === 1 ? 29 : 20), "font-size": PX.testo, "font-weight": 500, fill: C("inchiostro") }, righe), pillola, segno);
+    return { id, g, box, pillola, segno, r };
+  });
+  V.vistaDecidi = s_("g", {}, ...V.domande.map((x) => x.g));
+
+  // --- banda
+  const bd = F.banda;
+  V.bandaFondo = s_("rect", { x: bd.x, y: bd.y, width: bd.w, height: bd.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 });
+  V.banda = s_("g", {});
+  V.note = s_("g", {});
+  V.volanti = s_("g", {});
+  cam.append(...Object.values(V.pilastri).map((x) => x.g), V.vistaLog, V.vistaTraccia, V.vistaMetriche, V.vistaPrivacy, V.vistaDecidi, V.bandaFondo, V.banda, V.note, V.volanti);
+  const VISTE = { log: V.vistaLog, traccia: V.vistaTraccia, metriche: V.vistaMetriche, privacy: V.vistaPrivacy, decidi: V.vistaDecidi };
+
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
+
+  // ------------------------------------------------ disegno dello stato
+  function scriviBanda(testo, ruolo) {
+    V.banda.replaceChildren();
+    V.bandaFondo.style.setProperty("stroke", ruolo && ruolo !== "neutro" ? C(ruolo) : C("linea"));
+    if (!testo) return;
+    const L = limiti().banda;
+    const righe = kit.aCapoPx(testo, L.px, L.max);
+    if (righe.length > L.righe) throw new Error(`banda: «${testo}» supera ${L.righe} righe`);
+    V.banda.append(tx({ x: bd.x + 12, y: bd.y + (righe.length === 1 ? 41 : 30), "font-size": L.px, "font-weight": 500, fill: C("inchiostro") }, righe));
+    R.anima(V.banda, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
   }
-  zonaDecidi.append(el("button", { class: "btn btn-primario", style: "margin-top:8px;width:100%;justify-content:center", onclick: () => { s.verificato = true; disegnaDestra(); } }, E.controlla));
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaPil, zonaDecidi);
-
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${VB.w} ${VB.h}`, role: "img", "aria-label": E.descrizione_scena });
-  svg.innerHTML = `<defs><filter id="tp-ombra" x="-10%" y="-20%" width="120%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#17203b" flood-opacity=".15"/></filter></defs>`;
-  const titolo = testoSvg({ x: VB.w / 2, y: 26, "text-anchor": "middle", "font-size": 12.5, "font-weight": 800, "letter-spacing": ".06em" }, "");
-  const gLog = svgEl("g"), gTraccia = svgEl("g"), gMetriche = svgEl("g"), gDecidi = svgEl("g");
-  svg.append(titolo, gLog, gTraccia, gMetriche, gDecidi);
-
-  // log
-  const RL = sc.log.map((r, i) => {
-    const y = RIGA.y0 + i * RIGA.passo;
-    const g = svgEl("g", { class: "riga-log" });
-    const fondo = svgEl("rect", { x: RIGA.x, y, width: RIGA.w, height: RIGA.h, rx: 8, fill: "#fff", stroke: "#e3e7f1" });
-    const segno = svgEl("rect", { x: RIGA.x, y, width: 5, height: RIGA.h, rx: 2.5, fill: "#cbd2e3" });
-    const ora = testoSvg({ x: RIGA.x + 14, y: y + 21, "font-size": 10.5, "font-weight": 700, fill: "#5b6684", "font-family": "monospace" }, r.ora);
-    const badge = svgEl("rect", { x: RIGA.x + 84, y: y + 8, width: 64, height: 18, rx: 9, fill: "#e3e7f1" });
-    const idTesto = testoSvg({ x: RIGA.x + 116, y: y + 21, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#fff" }, "");
-    const testo = testoSvg({ x: RIGA.x + 158, y: y + 21, "font-size": 10.5, fill: "#17203b" }, "");
-    g.append(fondo, segno, ora, badge, idTesto, testo);
-    gLog.append(g);
-    return { g, fondo, segno, badge, idTesto, testo };
-  });
-
-  // traccia: cartellini isolati
-  const gCart = svgEl("g");
-  for (const c of sc.cartellini) {
-    const g = svgEl("g", { transform: `rotate(${c.ruota} ${c.x + CARTELLINO.w / 2} ${c.y + CARTELLINO.h / 2})` });
-    g.append(svgEl("rect", { x: c.x, y: c.y, width: CARTELLINO.w, height: CARTELLINO.h, rx: 6, fill: "#fffbeb", stroke: "#f59e0b", filter: "url(#tp-ombra)" }));
-    g.append(svgEl("circle", { cx: c.x + CARTELLINO.w / 2, cy: c.y + 4, r: 4, fill: "#e11d48" }));
-    g.append(testoSvg({ x: c.x + 14, y: c.y + 29, "font-size": 11.5, "font-weight": 700, fill: "#78350f" }, c.testo));
-    gCart.append(g);
-  }
-  // traccia: cascata
-  const gCascata = svgEl("g");
-  const colTipo = { radice: "#94a3b8", modello: "#6366f1", strumento: "#0d9488", errore: "#e11d48" };
-  const SB = {};
-  barre(sc).forEach((b, i) => {
-    const sp = sc.span[i];
-    const g = svgEl("g", { class: "span-barra", tabindex: "0", role: "button", "aria-label": riempi(T.apri_span, { nome: sp.nome }) });
-    const etichetta = testoSvg({ x: 14 + sp.livello * 16, y: b.y + CASCATA.h / 2 + 4, "font-size": 11, "font-weight": 700, fill: "#17203b", "font-family": "monospace" }, sp.nome);
-    const r = svgEl("rect", { x: b.x, y: b.y, width: b.w, height: CASCATA.h, rx: 6, fill: colTipo[sp.tipo], stroke: "none" });
-    g.append(svgEl("rect", { x: 6, y: b.y - 4, width: VB.w - 12, height: CASCATA.h + 8, fill: "transparent" }), etichetta, r);
-    const apri = () => cambia({ span_aperto: sp.id }, true);
-    g.addEventListener("click", apri);
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(); } });
-    gCascata.append(g);
-    SB[sp.id] = r;
-  });
-  for (let t = 0; t <= Math.floor(sc.durata_totale); t++) {
-    const x = CASCATA.x0 + (t * (CASCATA.x1 - CASCATA.x0)) / sc.durata_totale;
-    gCascata.append(svgEl("line", { x1: x, y1: CASCATA.y0 - 8, x2: x, y2: CASCATA.assi - 12, stroke: "#e3e7f1", "stroke-dasharray": "3 3" }));
-    gCascata.append(testoSvg({ x, y: CASCATA.assi, "text-anchor": "middle", "font-size": 10, fill: "#5b6684" }, `${num(t)} s`));
-  }
-  const filoRosso = svgEl("path", { fill: "none", stroke: "#e11d48", "stroke-width": 2.5, "stroke-dasharray": "6 4" });
-  gCascata.append(filoRosso);
-  gTraccia.append(gCart, gCascata);
-
-  // metriche
-  gMetriche.append(testoSvg({ x: TILE.x, y: 62, "font-size": 10.5, "font-weight": 800, fill: "#166534", "letter-spacing": ".05em" }, E.titolo_sistema));
-  sc.metriche.sistema.forEach((m, i) => {
-    const y = TILE.y0 + i * TILE.passo;
-    gMetriche.append(svgEl("rect", { x: TILE.x, y, width: TILE.w, height: TILE.h, rx: 10, fill: "#ecfdf5", stroke: "#16a34a" }));
-    gMetriche.append(testoSvg({ x: TILE.x + 14, y: y + 22, "font-size": 10.5, "font-weight": 700, fill: "#166534" }, m.nome));
-    gMetriche.append(testoSvg({ x: TILE.x + 14, y: y + 50, "font-size": 18, "font-weight": 800, fill: "#14532d" }, m.valore));
-  });
-  gMetriche.append(testoSvg({ x: GRAFICO.x0 - 30, y: 62, "font-size": 10.5, "font-weight": 800, fill: "#9f1239", "letter-spacing": ".05em" }, E.titolo_qualita));
-  gMetriche.append(testoSvg({ x: GRAFICO.x0 - 30, y: 80, "font-size": 10, fill: "#5b6684" }, sc.metriche.qualita_nome));
-  gMetriche.append(svgEl("rect", { x: GRAFICO.x0 - 30, y: GRAFICO.y0 - 8, width: GRAFICO.x1 - GRAFICO.x0 + 50, height: GRAFICO.y1 - GRAFICO.y0 + 44, rx: 10, fill: "#fff", stroke: "#e3e7f1" }));
-  const pq = puntiQualita(sc);
-  gMetriche.append(svgEl("polyline", { points: pq.map((p) => `${p.x},${p.y}`).join(" "), fill: "none", stroke: "#6366f1", "stroke-width": 2.5 }));
-  pq.forEach((p, i) => {
-    const ultimo = i === pq.length - 1;
-    gMetriche.append(testoSvg({ x: p.x, y: GRAFICO.y1 + 26, "text-anchor": "middle", "font-size": 9.5, fill: "#5b6684" }, sc.metriche.giorni[i]));
-    gMetriche.append(testoSvg({ x: p.x, y: p.y - 10, "text-anchor": "middle", "font-size": 9, fill: ultimo ? "#be123c" : "#5b6684", "font-weight": ultimo ? 800 : 400 }, num(sc.metriche.qualita[i])));
-    if (!ultimo) gMetriche.append(svgEl("circle", { cx: p.x, cy: p.y, r: 4, fill: "#6366f1" }));
-  });
-  const ult = pq.at(-1);
-  const puntoCalo = svgEl("circle", { class: "punto-calo", cx: ult.x, cy: ult.y, r: 8, fill: "#e11d48", tabindex: "0", role: "button", "aria-label": E.apri_calo });
-  puntoCalo.addEventListener("click", () => cambia({ calo_aperto: true }, true));
-  puntoCalo.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cambia({ calo_aperto: true }, true); } });
-  gMetriche.append(puntoCalo, testoSvg({ x: VB.w / 2, y: 388, "text-anchor": "middle", "font-size": 10, fill: "#5b6684" }, E.nota_numeri));
-
-  // decidi
-  gDecidi.append(testoSvg({ x: VB.w / 2, y: 80, "text-anchor": "middle", "font-size": 11, fill: "#5b6684" }, ""));
-  sc.pilastri.forEach((p, i) => {
-    const x = CARTA.x0 + i * CARTA.passo;
-    gDecidi.append(svgEl("rect", { x, y: CARTA.y, width: CARTA.w, height: CARTA.h, rx: 16, fill: "#fff", stroke: p.colore, "stroke-width": 2.5 }));
-    gDecidi.append(svgEl("rect", { x, y: CARTA.y, width: CARTA.w, height: 10, rx: 5, fill: p.colore }));
-    gDecidi.append(testoSvg({ x: x + CARTA.w / 2, y: CARTA.y + 70, "text-anchor": "middle", "font-size": 24, "font-weight": 900, fill: p.colore }, p.nome));
-    gDecidi.append(testoSvg({ x: x + CARTA.w / 2, y: CARTA.y + 112, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: "#17203b" }, accorcia(p.formula, 32)));
-  });
-  scena.append(svg);
-
-  // ------------------------------------------------ destra
-  const destra = el("aside", { class: "pannello destra" });
-  const corpo = el("div", { "aria-live": "polite" });
-  destra.append(el("h3", {}, E.titolo_dettaglio), corpo);
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
-
-  // ------------------------------------------------ disegno
-  function disegnaScena() {
-    const p = pil(s.pilastro);
-    titolo.textContent = s.vista === "decidi" ? E.titolo_decidi : p.formula.toLocaleUpperCase(lingua);
-    titolo.setAttribute("fill", s.vista === "decidi" ? "#5b6684" : p.colore);
-    gLog.setAttribute("display", s.vista === "pilastri" && s.pilastro === "log" ? "inline" : "none");
-    gTraccia.setAttribute("display", s.vista === "pilastri" && s.pilastro === "traccia" ? "inline" : "none");
-    gMetriche.setAttribute("display", s.vista === "pilastri" && s.pilastro === "metriche" ? "inline" : "none");
-    gDecidi.setAttribute("display", s.vista === "decidi" ? "inline" : "none");
-    const L = righeLog(sc, s);
-    L.righe.forEach((r, i) => {
-      const R = RL[i];
-      R.testo.textContent = accorcia(r.testo, RIGA.maxCar);
-      R.testo.setAttribute("fill", r.pii_in_chiaro ? "#be123c" : "#17203b");
-      R.segno.setAttribute("fill", r.pii_in_chiaro ? "#e11d48" : r.evidenziata ? sc.colori_richieste[sc.richiesta_caso] : "#cbd2e3");
-      R.badge.setAttribute("fill", r.richiesta ? sc.colori_richieste[r.richiesta] : "#e3e7f1");
-      R.idTesto.textContent = r.richiesta || "";
-      R.fondo.setAttribute("fill", r.evidenziata ? "#eef2ff" : "#fff");
-      R.g.setAttribute("opacity", s.id_comune && !r.del_caso ? ".4" : "1");
-    });
-    gCart.setAttribute("display", s.filo ? "none" : "inline");
-    gCascata.setAttribute("display", s.filo ? "inline" : "none");
-    const bb = barre(sc);
-    for (const sp of sc.span) SB[sp.id].setAttribute("stroke", sp.id === s.span_aperto ? "#17203b" : "none");
-    for (const sp of sc.span) SB[sp.id].setAttribute("stroke-width", sp.id === s.span_aperto ? "3" : "0");
-    const iCausa = sc.span.findIndex((x) => x.causa), iErr = sc.span.findIndex((x) => x.tipo === "errore");
-    const a = bb[iErr], c = bb[iCausa];
-    const vedeFilo = s.span_aperto && (sc.span.find((x) => x.id === s.span_aperto).causa || sc.span.find((x) => x.id === s.span_aperto).tipo === "errore");
-    filoRosso.setAttribute("d", `M${a.x + a.w / 2} ${a.y} C ${a.x + a.w / 2} ${a.y - 30}, ${c.x + c.w / 2} ${c.y + CASCATA.h + 30}, ${c.x + c.w / 2} ${c.y + CASCATA.h}`);
-    filoRosso.setAttribute("display", vedeFilo ? "inline" : "none");
-    puntoCalo.setAttribute("r", s.calo_aperto ? "11" : "8");
-  }
-
+  let esito = null; // { testo, classe, righe: [{testo, classe}], dettaglio: [[titolo, testo]] }
   function disegnaDestra() {
-    if (s.vista === "decidi") {
-      const figli = [];
-      if (s.verificato) {
+    const figli = [h("h3", {}, E.titolo_destra)];
+    if (s.passo === "decidi") {
+      if (verificato) {
         const v = verifica(sc, s);
-        figli.push(el("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, style: "margin-bottom:8px" }, el("div", {}, v.sintesi)),
-          ...v.righe.map((x) => el("div", { class: `riquadro ${x.esito === "giusto" ? "ok" : "male"}` }, x.testo)));
-      } else figli.push(...sc.pilastri.map((p) => el("div", { class: "riquadro neutro" }, p.formula)));
-      corpo.replaceChildren(...figli);
-      return;
-    }
-    const p = pil(s.pilastro);
-    const figli = [el("div", { class: "formula", style: `color:${p.colore}` }, p.formula)];
-    if (s.pilastro === "log") {
-      const L = righeLog(sc, s);
-      figli.push(el("div", { class: `riquadro ${s.id_comune ? "neutro" : "avviso"}` }, s.id_comune ? riempi(T.righe_caso, { id: sc.richiesta_caso, n: L.del_caso, tot: L.tot }) : T.senza_id));
-    } else if (s.pilastro === "traccia") {
-      const x = esaminaSpan(sc, s);
-      if (!s.filo) figli.push(el("div", { class: "riquadro avviso" }, T.filo_spento));
-      else if (!x) figli.push(el("div", { class: "riquadro neutro" }, T.invito_span));
-      else {
-        figli.push(el("div", { class: "dettaglio" },
-          el("b", {}, x.span.nome),
-          el("span", { class: "etichetta-piccola" }, T.ingresso), el("code", {}, x.ingresso),
-          el("span", { class: "etichetta-piccola" }, T.uscita), el("code", {}, x.uscita),
-          el("span", { class: "nota" }, riempi(T.durata, { s: num(x.span.durata) }))));
-        figli.push(el("div", { class: `riquadro ${x.causa ? "ok" : x.sintomo ? "male" : "neutro"}` }, x.span.spiega));
-      }
+        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
+        figli.push(h("div", { class: "tp-righe" }, ...v.righe.map((r) => h("div", { class: r.esito }, r.testo))));
+      } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
-      const k = calo(sc);
-      if (!s.calo_aperto) figli.push(el("div", { class: "riquadro neutro" }, T.invito_calo));
-      else {
-        figli.push(el("div", { class: "riquadro male" }, riempi(T.calo, { prima: num(k.prima), dopo: num(k.dopo), calo: num(k.percento) })));
-        figli.push(el("span", { class: "etichetta-piccola" }, E.tracce_calo), el("div", { class: "elenco-tracce" }, sc.metriche.tracce_calo.map((id) => el("span", {}, id))));
-        figli.push(el("button", { class: "btn btn-primario", style: "width:100%;justify-content:center", onclick: () => cambia({ pilastro: "traccia", filo: true, span_aperto: "" }) }, riempi(T.apri_traccia, { id: sc.richiesta_caso })));
-      }
+      figli.push(h("div", { class: `esito-scheda ${esito ? esito.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, esito ? esito.testo : E.attesa)));
+      if (esito && esito.dettaglio) figli.push(h("div", { class: "tp-dettaglio" }, ...esito.dettaglio.map(([t, x]) => h("div", {}, h("b", {}, `${t}: `), x))));
+      if (esito && esito.righe) figli.push(h("div", { class: "tp-righe" }, ...esito.righe.map((r) => h("div", { class: r.classe || "" }, r.testo))));
     }
-    const L = righeLog(sc, s);
-    figli.push(el("div", { class: `riquadro ${L.pii ? "male" : "ok"}`, style: "margin-top:10px" }, L.pii ? riempi(T.pii_chiaro, { n: L.pii }) : T.pii_redatti));
-    const A = archivio(sc, s);
-    const M = sc.metriche;
-    figli.push(el("span", { class: "etichetta-piccola" }, E.titolo_archivio),
-      el("p", { class: "nota" }, s.campionamento === "tutto" ? riempi(T.archivio_tutto, { tot: num(M.richieste_giorno) }) : riempi(T.archivio_campione, { n: num(A.n), tot: num(M.richieste_giorno), succ: num(A.successi), err: num(A.errori) })));
-    corpo.replaceChildren(...figli);
-    if (!ridotto) corpo.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 250 });
+    destra.replaceChildren(...figli);
   }
-
   function aggiornaComandi() {
-    for (const [g, k] of [[segVista, "vista"], [segPil, "pilastro"], [segCamp, "campionamento"]]) g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s[k])));
-    cIdc.checked = s.id_comune; cFilo.checked = s.filo; cRed.checked = s.redazione;
-    zonaPil.classList.toggle("nascosto", s.vista !== "pilastri");
-    zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
+    for (const [p, g] of Object.entries(gruppi)) g.classList.toggle("nascosto", p !== s.passo);
+    intId.inp.checked = s.id_comune;
+    intFilo.inp.checked = s.filo;
+    intRed.inp.checked = s.redazione;
+    segCamp.g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === s.campionamento)));
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
   }
-
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaDestra(); }
-
-  function cambia(diff, soloScheda) {
-    Object.assign(s, diff);
-    if (!soloScheda) s.verificato = false;
-    if (!s.filo) s.span_aperto = "";
-    ridisegna();
+  function fermo() {
+    R.annulla();
+    V.note.replaceChildren();
+    V.volanti.replaceChildren();
+    const pilastro = { log: "log", traccia: "traccia", metriche: "metriche", privacy: "log", decidi: null }[s.passo];
+    for (const [id, p] of Object.entries(V.pilastri)) {
+      const acceso = !pilastro || id === pilastro;
+      p.g.style.setProperty("opacity", acceso ? "1" : String(kit.SCENA.sbiadito));
+      p.box.style.setProperty("stroke", pilastro && id === pilastro ? C("agente") : C("linea"));
+      p.box.style.setProperty("fill", pilastro && id === pilastro ? C("agente", "chiaro") : C("carta"));
+    }
+    for (const [p, g] of Object.entries(VISTE)) g.style.setProperty("display", p === s.passo ? "inline" : "none");
+    // registro vuoto
+    scritto = false;
+    V.righe.forEach((g) => { g.setAttribute("opacity", "0"); g.style.removeProperty("opacity"); R.posiziona(g, { x: 0, y: rigaLog(0).y }); });
+    V.parentesi.setAttribute("opacity", "0");
+    // traccia vuota
+    suonata = false;
+    spanAperto = null;
+    V.barre.forEach((b) => { b.pieno.style.setProperty("scale", "0 1"); b.valore.setAttribute("opacity", "0"); b.pieno.style.setProperty("stroke", C(RUOLO_SPAN[span.find((x) => x.id === b.id).tipo], "testo")); });
+    V.filo.setAttribute("opacity", "0");
+    V.testina.setAttribute("opacity", "0");
+    R.posiziona(V.testina, { x: 0, y: 0 });
+    // cruscotti spenti
+    contato = false;
+    calo_aperto = false;
+    tracciaAperta = null;
+    V.richieste.textContent = riempi(T.richieste, { n: 0 });
+    V.valoriSistema.forEach((v) => { v.textContent = E.trattino; });
+    V.lineaQ.setAttribute("opacity", "0");
+    V.puntiQ.forEach((p) => p.setAttribute("opacity", "0"));
+    V.ultimo.setAttribute("opacity", "0");
+    V.etichettaCalo.setAttribute("opacity", "0");
+    V.calo.setAttribute("opacity", "0");
+    // privacy
+    archiviato = false;
+    disegnaRiga();
+    archiviaFermo();
+    // decidi
+    segnaDomande(false);
+    esito = null;
+    const banda = { log: E.banda_log, traccia: E.banda_traccia, metriche: E.banda_metriche, privacy: E.banda_privacy, decidi: E.banda_decidi }[s.passo];
+    scriviBanda(banda, "neutro");
+    aggiornaComandi();
+    disegnaDestra();
   }
-  function scegli(id, valore) {
+
+  // ------------------------------------------------ log: le righe e l'identificativo comune
+  async function scriviRegistro() {
+    if (s.passo !== "log") return;
+    fermo();
+    const gen = R.generazione;
+    scriviBanda(T.scrive, "dato");
+    for (let k = 0; k < V.righe.length; k++) {
+      const g = V.righe[k];
+      const y = rigaLog(k).y;
+      R.posiziona(g, { x: 0, y });
+      g.setAttribute("opacity", "1");
+      if (!(await R.anima(g, [{ opacity: 0, translate: "40px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return;
+      if (!(await R.attendi(D.riga * 3))) return;
+    }
+    if (gen !== R.generazione) return;
+    scritto = true;
+    if (s.id_comune) await raggruppa(true);
+    else { scriviBanda(T.senza_id, "avviso"); esito = { testo: T.senza_id, classe: "avviso", righe: sc.log.map((r) => ({ testo: `${r.ora} · ${r.richiesta} · ${r.testo}` })) }; disegnaDestra(); }
+  }
+  async function raggruppa(anima) {
+    aggiornaComandi();
+    if (s.passo !== "log" || !scritto) return true;
+    const ordine = ordineRighe(sc, s.id_comune);
+    const n = righeCaso(sc);
+    const lavori = ordine.map((i, k) => {
+      const g = V.righe[i];
+      const da = kit.traslazioneDi(g.style.getPropertyValue("transform")) || { x: 0, y: rigaLog(i).y };
+      const a = { x: 0, y: rigaLog(k).y };
+      g.style.setProperty("opacity", !s.id_comune || sc.log[i].richiesta === sc.richiesta_caso ? "1" : "0.3");
+      if (!anima) { R.posiziona(g, a); return Promise.resolve(true); }
+      return R.viaggia(g, kit.tracciato([{ linea: [da, a] }]), { durata: D.lunga });
+    });
+    const ok = (await Promise.all(lavori)).every(Boolean);
+    if (s.id_comune) {
+      const y0 = rigaLog(0).y + 4, y1 = rigaLog(n - 1).y + F.riga.h - 4;
+      V.parentesi.setAttribute("d", `M${F.riga.x + 4},${y0} L${F.riga.x + 4},${y1}`);
+      V.parentesi.setAttribute("opacity", "1");
+      const testo = riempi(T.righe_caso, { id: sc.richiesta_caso, n, tot: sc.log.length });
+      scriviBanda(testo, "dato");
+      esito = { testo, classe: "ok", righe: sc.log.filter((r) => r.richiesta === sc.richiesta_caso).map((r) => ({ testo: `${r.ora} · ${r.testo}`, classe: r.errore ? "errore" : "" })) };
+    } else {
+      V.parentesi.setAttribute("opacity", "0");
+      scriviBanda(T.senza_id, "avviso");
+      esito = { testo: T.senza_id, classe: "avviso", righe: sc.log.map((r) => ({ testo: `${r.ora} · ${r.richiesta} · ${r.testo}` })) };
+    }
+    disegnaDestra();
+    return ok;
+  }
+
+  // ------------------------------------------------ traccia: la cascata nel tempo
+  async function suonaTraccia() {
+    if (s.passo !== "traccia") return;
+    fermo();
+    const gen = R.generazione;
+    V.testina.setAttribute("opacity", "1");
+    const corsa = R.anima(V.testina, [{ transform: "translate(0px, 0px)" }, { transform: `translate(${sc.durata_totale * A.scala}px, 0px)` }], { durata: D.lunga * 5, curva: kit.CURVE.lineare });
+    // ogni barra cresce quando la testina arriva al suo inizio; il valore compare alla sua fine
+    const lavori = V.barre.map(async (b, i) => {
+      const sp = span[i];
+      const t = D.lunga * 5;
+      if (!(await R.attendi((sp.inizio / sc.durata_totale) * t))) return false;
+      if (!(await R.anima(b.pieno, [{ scale: "0 1" }, { scale: "1 1" }], { durata: (sp.durata / sc.durata_totale) * t, curva: kit.CURVE.lineare }))) return false;
+      b.pieno.style.setProperty("scale", "1 1");
+      if (sp.valore) { b.valore.setAttribute("opacity", "1"); R.pulsa(b.valore, { scala: 1.12 }); }
+      if (sp.tipo === "errore") R.scuoti(b.g);
+      return true;
+    });
+    const ok = (await Promise.all([corsa, ...lavori])).every(Boolean);
+    if (!ok || gen !== R.generazione) return;
+    V.testina.setAttribute("opacity", "0");
+    suonata = true;
+    scriviBanda(T.traccia_fatta, "avviso");
+    esito = { testo: T.invito_span, classe: "neutro" };
+    disegnaDestra();
+    if (s.filo) disegnaFilo(true);
+  }
+  function disegnaFilo(anima) {
+    aggiornaComandi();
+    if (s.passo !== "traccia") return;
+    if (!s.filo || !suonata) { V.filo.setAttribute("opacity", "0"); if (s.filo && !suonata) scriviBanda(T.filo_prima, "neutro"); return; }
+    const catena = sc.catena.map((id) => V.barre.find((b) => b.id === id).b);
+    const segs = [];
+    for (let i = 1; i < catena.length; i++) {
+      const a = { x: catena[i - 1].x + catena[i - 1].w, y: catena[i - 1].y + catena[i - 1].h / 2 };
+      const b = { x: catena[i].x + 6, y: catena[i].y + catena[i].h / 2 };
+      segs.push({ cubica: [a, { x: a.x + 10, y: a.y + 14 }, { x: b.x - 10, y: b.y - 14 }, b] });
+    }
+    const tr = kit.tracciato(segs);
+    V.filo.setAttribute("d", tr.d);
+    V.filo.setAttribute("opacity", "1");
+    scriviBanda(T.filo_acceso, "errore");
+    if (anima) R.traccia(V.filo, tr.lunghezza, { durata: D.lunga * 1.5 });
+  }
+  function apriSpan(id) {
+    if (s.passo !== "traccia") return;
+    const { span: sp, causa } = esaminaSpan(sc, id);
+    spanAperto = id;
+    for (const b of V.barre) b.pieno.style.setProperty("stroke-width", b.id === id ? "3.5" : "1.5");
+    const b = V.barre.find((x) => x.id === id);
+    if (!suonata) { b.pieno.style.setProperty("scale", "1 1"); }
+    V.note.replaceChildren();
+    if (causa) {
+      b.pieno.style.setProperty("stroke", C("errore"));
+      R.nota(V.note, { x: b.b.x - 8, y: b.b.y + 18, testo: E.nota_causa, ruolo: "errore", grassetto: true, max: 200, maxRighe: 1, ancora: "end" });
+      scriviBanda(sp.spiega, "errore");
+    } else { R.pulsa(b.g, { scala: 1.02 }); scriviBanda(sp.spiega, sp.tipo === "errore" ? "avviso" : "neutro"); }
+    esito = { testo: `${sp.nome}: ${sp.spiega}`, classe: causa ? "male" : "neutro", dettaglio: [[T.ingresso, sp.ingresso], [T.uscita, sp.uscita], [T.durata_t, riempi(T.secondi, { s: sp.durata.toLocaleString(sc.locale) })]] };
+    disegnaDestra();
+  }
+
+  // ------------------------------------------------ metriche: i cruscotti
+  async function contaCruscotti() {
+    if (s.passo !== "metriche") return;
+    fermo();
+    const gen = R.generazione;
+    scriviBanda(T.contano, "dato");
+    // un flusso di richieste entra nei cruscotti mentre il contatore conta
+    const flusso = [];
+    for (let k = 0; k < 6; k++) {
+      const c = s_("circle", { cx: 0, cy: 0, r: 4, fill: C("azione") });
+      R.posiziona(c, { x: F.sistema.x + 16, y: F.sistema.y + 60 });
+      V.volanti.append(c);
+      flusso.push(R.attendi(k * D.breve).then((ok) => ok && R.viaggia(c, kit.tracciato([{ cubica: [{ x: F.sistema.x + 16, y: 120 }, { x: 240, y: 70 }, { x: 260, y: 80 }, { x: F.grafico.x + k * 40, y: F.grafico.y + 40 }] }]), { durata: D.viaggio })).then((ok) => { c.remove(); return ok; }));
+    }
+    const conta = R.contatore(V.richieste, 0, sc.metriche.richieste_giorno, { durata: D.lunga * 2, formatta: (n) => riempi(T.richieste, { n: fmt(n) }) });
+    if (!(await Promise.all([conta, ...flusso])).every(Boolean) || gen !== R.generazione) return;
+    for (let i = 0; i < V.valoriSistema.length; i++) {
+      V.valoriSistema[i].textContent = sc.metriche.sistema[i].valore;
+      if (!(await R.pulsa(V.valoriSistema[i], { scala: 1.1 }))) return;
+    }
+    V.lineaQ.setAttribute("opacity", "1");
+    V.puntiQ.slice(0, -1).forEach((p) => p.setAttribute("opacity", "1"));
+    if (!(await R.traccia(V.lineaQ, trQ.lunghezza, { durata: D.lunga * 2 })) || gen !== R.generazione) return;
+    V.ultimo.setAttribute("opacity", "1");
+    V.puntiQ.at(-1).setAttribute("opacity", "1");
+    V.etichettaCalo.setAttribute("opacity", "1");
+    R.pulsa(V.ultimo, { scala: 1.4 });
+    contato = true;
+    const c = calo(sc);
+    const testo = riempi(T.calo, { prima: c.prima.toLocaleString(sc.locale), dopo: c.dopo.toLocaleString(sc.locale), calo: c.perc });
+    scriviBanda(T.invito_calo, "avviso");
+    esito = { testo, classe: "avviso" };
+    disegnaDestra();
+  }
+  async function apriCalo() {
+    if (s.passo !== "metriche") return;
+    if (!contato) { scriviBanda(T.calo_prima, "neutro"); return; }
+    if (calo_aperto) return;
+    calo_aperto = true;
+    V.calo.setAttribute("opacity", "1");
+    const ult = punti.at(-1);
+    const lavori = V.miniature.map((g, i) => {
+      const r = miniatura(i);
+      return R.anima(g, [{ opacity: 0, transform: `translate(${ult.x - r.x - r.w / 2}px, ${ult.y - r.y}px)`, scale: "0.3" }, { opacity: 1, transform: "translate(0px, 0px)", scale: "1" }], { durata: D.lunga, ritardo: i * D.breve, curva: kit.CURVE.muove });
+    });
+    await Promise.all(lavori);
+    scriviBanda(T.calo_aperto, "ragiona");
+    esito = { testo: T.calo_aperto, classe: "neutro" };
+    disegnaDestra();
+  }
+  function apriTraccia(id) {
+    if (s.passo !== "metriche" || !calo_aperto) return;
+    tracciaAperta = id;
+    V.miniature.forEach((g, i) => g.firstChild.style.setProperty("stroke-width", sc.metriche.tracce_calo[i] === id ? "4" : "2"));
+    R.pulsa(V.miniature[sc.metriche.tracce_calo.indexOf(id)], { scala: 1.05 });
+    const testo = riempi(T.traccia_aperta, { id });
+    scriviBanda(testo, "errore");
+    esito = { testo, classe: "male", righe: span.map((sp) => ({ testo: `${sp.nome} · ${sp.uscita}`, classe: sp.tipo === "errore" || sp.causa ? "errore" : "" })) };
+    disegnaDestra();
+  }
+
+  // ------------------------------------------------ privacy: redazione e campione
+  const pezzi = [];
+  function disegnaRiga() {
+    V.rigaPrivata.replaceChildren();
+    pezzi.length = 0;
+    for (const p of disponiRiga(sc, s.redazione, kit)) {
+      const g = s_("g", {});
+      if (p.dato) {
+        const ruolo = s.redazione ? "neutro" : "errore";
+        g.append(s_("rect", { x: p.x, y: p.y - 17, width: p.w, height: 24, rx: 7, fill: C(ruolo, "chiaro"), stroke: C(ruolo, s.redazione ? "testo" : "tinta"), "stroke-width": 1.5 }),
+          tx({ x: p.x + 6, y: p.y, "font-size": PX.testo, "font-weight": 700, fill: C(ruolo, "testo") }, p.testo));
+      } else g.append(tx({ x: p.x, y: p.y, "font-size": PX.testo, "font-weight": 500, fill: C("inchiostro"), class: p.mono ? "ka-mono" : null }, p.testo));
+      V.rigaPrivata.append(g);
+      pezzi.push({ g, dato: p.dato });
+    }
+    V.inChiaro.textContent = riempi(T.in_chiaro, { n: datiInChiaro(sc, s.redazione) });
+    V.inChiaro.style.setProperty("fill", s.redazione ? C("tenue") : C("errore", "testo"));
+  }
+  async function redigi(anima) {
+    aggiornaComandi();
+    if (s.passo !== "privacy") return;
+    const prima = pezzi.filter((p) => p.dato).map((p) => p.g);
+    if (anima) await Promise.all(prima.map((g) => R.anima(g, [{ opacity: 1 }, { opacity: 0, translate: "0px -6px" }], { durata: D.breve })));
+    disegnaRiga();
+    if (anima) pezzi.filter((p) => p.dato).forEach((p) => R.anima(p.g, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }));
+    const testo = s.redazione ? T.pii_redatti : riempi(T.pii_chiaro, { n: datiInChiaro(sc, false) });
+    scriviBanda(testo, s.redazione ? "ok" : "errore");
+    esito = { testo, classe: s.redazione ? "ok" : "male", righe: [{ testo: segmentiRiga(sc, s.redazione).map((p) => p.testo).join(" "), classe: s.redazione ? "" : "errore" }] };
+    disegnaDestra();
+  }
+  function archiviaFermo() {
+    archiviato = false;
+    V.pallini.replaceChildren();
+    V.pila.replaceChildren();
+    for (const p of pallini(sc, s.campionamento)) {
+      const c = s_("circle", { cx: 0, cy: 0, r: F.pallini.r, fill: C(p.errore ? "errore" : "ok") });
+      R.posiziona(c, postoPallino(p.i));
+      V.pallini.append(c);
+    }
+    V.conservate.textContent = riempi(T.conservate, { n: 0 });
+    V.erroriTenuti.textContent = riempi(T.errori_tenuti, { n: 0, tot: sc.metriche.errori_giorno });
+  }
+  async function archivia() {
+    if (s.passo !== "privacy") return;
+    R.annulla();
+    archiviaFermo();
+    const gen = R.generazione;
+    const lista = pallini(sc, s.campionamento);
+    const a = archivio(sc, s.campionamento);
+    scriviBanda(s.campionamento === "tutto" ? T.archivia_tutto : T.archivia_campione, "dato");
+    const nodi = [...V.pallini.childNodes];
+    let k = 0;
+    const lavori = [];
+    for (const p of lista) {
+      const c = nodi[p.i];
+      if (!p.tenuto) { R.anima(c, [{ opacity: 1 }, { opacity: 0.15 }], { durata: D.media }); continue; }
+      const da = postoPallino(p.i), dove = postoPila(k);
+      const ritardo = k * 40;
+      k += 1;
+      lavori.push(R.attendi(ritardo).then((ok) => ok && R.viaggia(c, kit.tracciato([{ cubica: [da, { x: da.x + 80, y: da.y - 40 }, { x: dove.x - 40, y: dove.y - 60 }, dove] }]), { durata: D.viaggio })).then((ok) => { if (ok) c.setAttribute("r", String(F.pila.r)); return ok; }));
+    }
+    const conta = R.contatore(V.conservate, 0, a.conservate, { durata: D.lunga * 2, formatta: (n) => riempi(T.conservate, { n: fmt(n) }) });
+    const err = R.contatore(V.erroriTenuti, 0, a.errori, { durata: D.lunga * 2, formatta: (n) => riempi(T.errori_tenuti, { n, tot: sc.metriche.errori_giorno }) });
+    if (!(await Promise.all([conta, err, ...lavori])).every(Boolean) || gen !== R.generazione) return;
+    archiviato = true;
+    const testo = s.campionamento === "tutto" ? riempi(T.archivio_tutto, { tot: fmt(a.conservate) }) : riempi(T.archivio_campione, { n: fmt(a.conservate), tot: fmt(sc.metriche.richieste_giorno), succ: fmt(a.riuscite), err: a.errori });
+    scriviBanda(testo, s.campionamento === "tutto" ? "avviso" : "ok");
+    esito = { testo, classe: s.campionamento === "tutto" ? "avviso" : "ok" };
+    disegnaDestra();
+  }
+
+  // ------------------------------------------------ decidi
+  function segnaDomande(anima) {
+    const v = verificato ? verifica(sc, s) : null;
+    for (const d of V.domande) {
+      const scelta = s.scelte[d.id];
+      d.pillola.replaceChildren();
+      d.segno.replaceChildren();
+      d.box.style.setProperty("stroke", C("linea"));
+      if (scelta) {
+        const W = F.domanda.pillola_w;
+        const x = d.r.x + d.r.w - W - 10, y = d.r.y + (d.r.h - 26) / 2;
+        d.pillola.append(s_("rect", { x, y, width: W, height: 26, rx: 13, fill: C("agente", "chiaro"), stroke: C("agente"), "stroke-width": 1.5 }),
+          tx({ x: x + W / 2, y: y + 18, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 700, fill: C("agente", "testo") }, nomePilastro(scelta)));
+        if (anima === d.id) {
+          const p = V.pilastri[scelta].r;
+          const da = { x: p.x + p.w / 2 - x - W / 2, y: p.y + p.h / 2 - y - 13 };
+          R.anima(d.pillola, [{ transform: `translate(${da.x}px, ${da.y}px)` }, { transform: "translate(0px, 0px)" }], { durata: D.viaggio, curva: kit.CURVE.muove });
+        }
+      }
+      const riga = v && v.righe.find((r) => r.id === d.id);
+      if (riga) {
+        const ruolo = riga.esito === "giusto" ? "ok" : "errore";
+        d.box.style.setProperty("stroke", C(ruolo, "testo"));
+        const cx = d.r.x + d.r.w - F.domanda.pillola_w - 30, cy = d.r.y + d.r.h / 2;
+        d.segno.append(s_("circle", { cx, cy, r: 10, fill: C(ruolo, "testo") }),
+          s_("path", { d: ruolo === "ok" ? `M${cx - 5},${cy} l3,4 l7,-8` : `M${cx - 4},${cy - 4} l8,8 M${cx + 4},${cy - 4} l-8,8`, fill: "none", stroke: C("carta"), "stroke-width": 2.5 }));
+        if (ruolo === "ok") R.pulsa(d.g, { scala: 1.02 }); else R.scuoti(d.g);
+      }
+    }
+  }
+  function scegli(id, v) {
+    if (v && !PILASTRI.includes(v)) throw new Error(`pilastro sconosciuto: ${v}`);
     const scelte = { ...s.scelte };
-    if (valore) scelte[id] = valore; else delete scelte[id];
-    cambia({ scelte });
+    if (v) scelte[id] = v; else delete scelte[id];
+    s.scelte = scelte;
+    verificato = false;
+    if (s.passo !== "decidi") return;
+    segnaDomande(id);
+    disegnaDestra();
+  }
+  function controlla() {
+    if (s.passo !== "decidi") return;
+    verificato = true;
+    segnaDomande(null);
+    const v = verifica(sc, s);
+    scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    disegnaDestra();
   }
 
+  // ------------------------------------------------ stato
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const nuovo = { ...s, ...(stato || {}) };
-    if (!["pilastri", "decidi"].includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
-    if (!sc.pilastri.some((p) => p.id === nuovo.pilastro)) throw new Error(`stato_animazione: pilastro sconosciuto «${nuovo.pilastro}»`);
-    if (!["tutto", "campione"].includes(nuovo.campionamento)) throw new Error(`stato_animazione: campionamento sconosciuto «${nuovo.campionamento}»`);
-    if (nuovo.span_aperto && !sc.span.some((x) => x.id === nuovo.span_aperto)) throw new Error(`stato_animazione: span sconosciuto «${nuovo.span_aperto}»`);
+    const nuovo = { ...s, ...(stato || {}), scelte: { ...((stato && stato.scelte) || {}) } };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    for (const k of ["id_comune", "filo", "redazione"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
+    if (!CAMPIONI.includes(nuovo.campionamento)) throw new Error(`stato_animazione: campionamento «${nuovo.campionamento}»`);
     for (const [id, v] of Object.entries(nuovo.scelte)) {
-      if (!sc.domande.some((d) => d.id === id)) throw new Error(`stato_animazione: domanda sconosciuta «${id}»`);
-      if (!sc.pilastri.some((p) => p.id === v)) throw new Error(`stato_animazione: pilastro sconosciuto «${v}»`);
+      if (!sc.domande.some((q) => q.id === id)) throw new Error(`stato_animazione: domanda sconosciuta «${id}»`);
+      if (!PILASTRI.includes(v)) throw new Error(`stato_animazione: pilastro «${v}»`);
     }
-    Object.assign(s, nuovo, { scelte: { ...nuovo.scelte } });
-    ridisegna();
+    Object.assign(s, nuovo);
+    verificato = false;
+    fermo();
   }
 
   applica({});
   return {
     applica,
-    distruggi() { /* nessun ciclo di animazione attivo */ },
-    _prova: { stato: s, righeLog: () => righeLog(sc, s), span: () => esaminaSpan(sc, s), archivio: () => archivio(sc, s), verifica: () => verifica(sc, s) },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, scriviRegistro, suonaTraccia, contaCruscotti, apriCalo, archivia, controlla, regia: R },
   };
 }

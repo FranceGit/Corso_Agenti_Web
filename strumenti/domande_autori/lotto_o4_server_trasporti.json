@@ -166,9 +166,9 @@
   },
   "glossario": [
    {
-    "termine": "primitiva MCP",
-    "it": "Uno dei tre tipi di cose che un server MCP offre: strumenti (scelti dal modello), risorse (allegate dal client) e prompt (scelti dall'utente).",
-    "en": "One of the three kinds of things an MCP server offers: tools (chosen by the model), resources (attached by the client) and prompts (picked by the user)."
+    "termine": "MCP",
+    "it": "Model Context Protocol.",
+    "en": "Model Context Protocol."
    }
   ]
  },
@@ -339,9 +339,9 @@
   },
   "glossario": [
    {
-    "termine": "risorsa MCP",
-    "it": "Contenuto offerto da un server MCP con un indirizzo (URI), che il client allega come contesto: lo decide l'applicazione, non il modello.",
-    "en": "Content offered by an MCP server with an address (URI), which the client attaches as context: the application decides, not the model."
+    "termine": "contesto",
+    "it": "Il testo che il modello riceve insieme alla domanda.",
+    "en": "The text the model receives along with the question."
    }
   ]
  },
@@ -512,9 +512,9 @@
   },
   "glossario": [
    {
-    "termine": "prompt MCP",
-    "it": "Modello di messaggio offerto da un server MCP, con nome e argomenti, che l'utente sceglie come comando (per esempio dal menu).",
-    "en": "Message template offered by an MCP server, with a name and arguments, which the user picks as a command (for example from the menu)."
+    "termine": "CRM",
+    "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+    "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
    }
   ]
  },
@@ -608,8 +608,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Che cosa deve fare il server con quell'identificativo?",
-    "en": "What must the server do with that identifier?"
+    "it": "Che cosa deve fare il server con un identificativo che il client gli ripassa come argomento?",
+    "en": "What must the server do with an identifier the client passes back as an argument?"
    },
    "opzioni": [
     {
@@ -685,9 +685,9 @@
   },
   "glossario": [
    {
-    "termine": "sessione MCP",
-    "it": "Stato legato a una connessione, presente nel protocollo fino alla revisione 2025-11-25; dalla 2026-07-28 non c'è più: ogni richiesta porta con sé versione e capacità.",
-    "en": "State tied to a connection, present in the protocol up to revision 2025-11-25; from 2026-07-28 it is gone: every request carries its own version and capabilities."
+    "termine": "crea_offerta",
+    "it": "Strumento del server d'esempio che crea un'offerta nel CRM.",
+    "en": "Tool of the sample server that creates an offer in the CRM."
    }
   ]
  },
@@ -858,11 +858,6 @@
   },
   "glossario": [
    {
-    "termine": "additionalProperties",
-    "it": "Parola di JSON Schema: se vale false, un campo non elencato in properties rende l'oggetto non valido.",
-    "en": "JSON Schema keyword: when false, a field not listed in properties makes the object invalid."
-   },
-   {
     "termine": "JSON Schema",
     "it": "Formato che descrive i campi ammessi di un oggetto JSON, i loro tipi e quali sono obbligatori.",
     "en": "Format that describes the allowed fields of a JSON object, their types and which ones are required."
@@ -907,8 +902,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "La specifica mette gli errori di validazione fra quelli di esecuzione.",
-      "en": "The specification puts validation errors among execution errors."
+      "it": "La specifica non tratta così un argomento mancante.",
+      "en": "The specification does not treat a missing argument this way."
      }
     },
     {
@@ -959,8 +954,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché non un errore di protocollo?",
-    "en": "Why not a protocol error?"
+    "it": "Per un argomento mancante, perché conta la forma dell'errore?",
+    "en": "For a missing argument, why does the form of the error matter?"
    },
    "opzioni": [
     {
@@ -1037,8 +1032,8 @@
   "glossario": [
    {
     "termine": "isError",
-    "it": "Campo del risultato di uno strumento MCP: true dice che l'esecuzione è fallita, con un messaggio che il modello può usare per correggersi.",
-    "en": "Field of an MCP tool result: true says the execution failed, with a message the model can use to correct itself."
+    "it": "Campo del risultato di uno strumento MCP: se vale true, l'esecuzione dello strumento è fallita e il contenuto del risultato descrive l'errore.",
+    "en": "Field of an MCP tool result: when true, the tool's execution failed and the result content describes the error."
    }
   ]
  },
@@ -1132,8 +1127,8 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Allora dove si mette il vincolo «invia_email chiede conferma»?",
-    "en": "So where does the constraint «invia_email asks for confirmation» go?"
+    "it": "Dove si mette il vincolo «invia_email chiede conferma»?",
+    "en": "Where does the constraint «invia_email asks for confirmation» go?"
    },
    "opzioni": [
     {
@@ -1209,9 +1204,9 @@
   },
   "glossario": [
    {
-    "termine": "annotazione dello strumento",
-    "it": "Indizio dichiarato dal server su uno strumento (per esempio readOnlyHint): aiuta il client, ma non è affidabile se il server non lo è.",
-    "en": "Hint declared by the server about a tool (for example readOnlyHint): it helps the client, but it is not reliable unless the server is."
+    "termine": "readOnlyHint",
+    "it": "Annotazione che un server MCP può mettere su uno strumento.",
+    "en": "An annotation an MCP server can put on a tool."
    }
   ]
  },
@@ -1504,8 +1499,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché una print su stdout rompe il client?",
-    "en": "Why does a print on stdout break the client?"
+    "it": "Con stdio, che cosa succede se il server scrive una riga qualsiasi su stdout?",
+    "en": "With stdio, what happens if the server writes an arbitrary line to stdout?"
    },
    "opzioni": [
     {
@@ -1584,11 +1579,6 @@
     "termine": "stdio",
     "it": "Trasporto MCP in cui il client avvia il server come sottoprocesso e i due si scambiano un messaggio JSON-RPC per riga su stdin e stdout.",
     "en": "MCP transport in which the client launches the server as a subprocess and the two exchange one JSON-RPC message per line on stdin and stdout."
-   },
-   {
-    "termine": "stderr",
-    "it": "Il canale degli errori e dei log di un processo, separato da stdout.",
-    "en": "A process's channel for errors and logs, separate from stdout."
    }
   ]
  },
@@ -1656,8 +1646,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "L'endpoint è uno solo e le intestazioni sono obbligatorie.",
-      "en": "There is a single endpoint and the headers are required."
+      "it": "L'endpoint è uno solo.",
+      "en": "There is only one endpoint."
      }
     },
     {
@@ -1759,11 +1749,6 @@
   },
   "glossario": [
    {
-    "termine": "Streamable HTTP",
-    "it": "Trasporto MCP in rete: un solo endpoint che riceve ogni messaggio come POST e risponde con un JSON singolo o con un flusso SSE.",
-    "en": "MCP network transport: a single endpoint that receives every message as a POST and answers with a single JSON or an SSE stream."
-   },
-   {
     "termine": "SSE",
     "it": "Server-Sent Events: risposta HTTP che resta aperta e porta più eventi in fila, dal server al client.",
     "en": "Server-Sent Events: an HTTP response that stays open and carries several events in a row, from server to client."
@@ -1860,15 +1845,15 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché 127.0.0.1 da solo non basta in questo caso?",
-    "en": "Why is 127.0.0.1 alone not enough in this case?"
+    "it": "Una pagina ostile aperta nel tuo browser chiama il server. Da dove arriva la richiesta, per il server?",
+    "en": "A hostile page open in your browser calls the server. Where does the request come from, for the server?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "La richiesta parte dal browser sul tuo PC, quindi arriva da localhost",
-      "en": "The request leaves from the browser on your PC, so it comes from localhost"
+      "it": "Da localhost: parte dal browser sul tuo PC",
+      "en": "From localhost: it starts from the browser on your PC"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -1880,21 +1865,21 @@
     {
      "id": "b",
      "testo": {
-      "it": "127.0.0.1 apre comunque la porta del server a tutta la rete locale dell'ufficio",
-      "en": "127.0.0.1 still opens the server's port to the whole office network"
+      "it": "Da un PC della rete locale dell'ufficio",
+      "en": "From a PC on the office's local network"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È il contrario: 127.0.0.1 chiude la rete.",
-      "en": "It is the opposite: 127.0.0.1 shuts out the network."
+      "it": "La pagina gira nel tuo browser, non su un altro PC.",
+      "en": "The page runs in your browser, not on another PC."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Il browser cambia l'indirizzo del server in 0.0.0.0",
-      "en": "The browser changes the server's address to 0.0.0.0"
+      "it": "Da 0.0.0.0, l'indirizzo in cui il browser trasforma il server",
+      "en": "From 0.0.0.0, the address the browser turns the server into"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -1906,21 +1891,21 @@
     {
      "id": "d",
      "testo": {
-      "it": "Perché i server MCP ignorano l'indirizzo di ascolto",
-      "en": "Because MCP servers ignore the listening address"
+      "it": "Da nessun indirizzo: i server MCP lo ignorano",
+      "en": "From no address: MCP servers ignore it"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "La specifica chiede proprio 127.0.0.1 in locale.",
-      "en": "The specification asks precisely for 127.0.0.1 locally."
+      "it": "L'indirizzo conta: la specifica chiede proprio 127.0.0.1 in locale.",
+      "en": "The address matters: the specification asks precisely for 127.0.0.1 locally."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché il token del client resta salvato nella pagina",
-      "en": "Because the client's token stays saved in the page"
+      "it": "Dal token che la pagina ha salvato",
+      "en": "From the token the page has saved"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -1945,11 +1930,6 @@
     "termine": "DNS rebinding",
     "it": "Attacco in cui una pagina web fa risolvere il proprio nome all'indirizzo del tuo PC per parlare con un servizio locale dal browser.",
     "en": "Attack in which a web page makes its own name resolve to your PC's address to talk to a local service from the browser."
-   },
-   {
-    "termine": "Origin",
-    "it": "Intestazione con cui il browser dice da quale sito parte una richiesta; un server MCP risponde 403 a un Origin non ammesso.",
-    "en": "Header with which the browser says which site a request comes from; an MCP server answers 403 to a non-allowed Origin."
    }
   ]
  },
@@ -1991,8 +1971,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Per la 2026-07-28 il server non crea sessioni e risponde 405 al GET.",
-      "en": "For 2026-07-28 the server creates no sessions and answers 405 to GET."
+      "it": "Un server aggiornato non deve fare così.",
+      "en": "An updated server must not do that."
      }
     },
     {
@@ -2120,11 +2100,6 @@
   },
   "glossario": [
    {
-    "termine": "sessione MCP",
-    "it": "Stato legato a una connessione, presente nel protocollo fino alla revisione 2025-11-25; dalla 2026-07-28 non c'è più: ogni richiesta porta con sé versione e capacità.",
-    "en": "State tied to a connection, present in the protocol up to revision 2025-11-25; from 2026-07-28 it is gone: every request carries its own version and capabilities."
-   },
-   {
     "termine": "server/discover",
     "it": "Richiesta che ogni server MCP della revisione 2026-07-28 deve offrire: restituisce versioni supportate, capacità e identità.",
     "en": "Request every MCP server of revision 2026-07-28 must offer: it returns supported versions, capabilities and identity."
@@ -2182,8 +2157,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il server MCP non reindirizza: risponde 401 con i metadati.",
-      "en": "The MCP server does not redirect: it answers 401 with the metadata."
+      "it": "Il server MCP non reindirizza.",
+      "en": "The MCP server does not redirect."
      }
     },
     {
@@ -2195,8 +2170,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "L'autorizzazione si gestisce sul trasporto, con 401.",
-      "en": "Authorization is handled at the transport, with 401."
+      "it": "L'autorizzazione non si gestisce nei risultati degli strumenti.",
+      "en": "Authorization is not handled in tool results."
      }
     },
     {
@@ -2221,8 +2196,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "A che cosa servono quei metadati al client?",
-    "en": "What does the client use that metadata for?"
+    "it": "A che cosa servono al client i metadati di un server MCP protetto?",
+    "en": "What are a protected MCP server's metadata for, to the client?"
    },
    "opzioni": [
     {
@@ -2347,8 +2322,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il token è valido: manca solo un ambito, quindi 403.",
-      "en": "The token is valid: only a scope is missing, so 403."
+      "it": "Il token è valido.",
+      "en": "The token is valid."
      }
     },
     {
@@ -2479,11 +2454,6 @@
     "termine": "ambito",
     "it": "Permesso dentro un token d'accesso (per esempio crm:leggi): il server esegue solo le operazioni coperte dagli ambiti del token.",
     "en": "Permission inside an access token (for example crm:leggi): the server runs only the operations covered by the token's scopes."
-   },
-   {
-    "termine": "insufficient_scope",
-    "it": "Errore 403 con cui il server dice che il token non ha l'ambito per quell'operazione e indica quello che serve.",
-    "en": "403 error with which the server says the token lacks the scope for that operation and names the one needed."
    }
   ]
  },
@@ -2654,14 +2624,9 @@
   },
   "glossario": [
    {
-    "termine": "pubblico del token",
-    "it": "Il servizio per cui un token è stato emesso (audience): un server MCP accetta solo i token emessi per lui.",
-    "en": "The service a token was issued for (audience): an MCP server accepts only tokens issued for it."
-   },
-   {
-    "termine": "token passthrough",
-    "it": "Errore di progetto in cui un server accetta token non emessi per lui e li inoltra ad altri servizi; la specifica MCP lo vieta.",
-    "en": "Design error in which a server accepts tokens not issued for it and forwards them to other services; the MCP specification forbids it."
+    "termine": "server MCP",
+    "it": "Programma che offre funzioni a un agente con il protocollo MCP.",
+    "en": "A program that offers functions to an agent through the MCP protocol."
    }
   ]
  },
@@ -2835,11 +2800,6 @@
     "termine": "ambito",
     "it": "Permesso dentro un token d'accesso (per esempio crm:leggi): il server esegue solo le operazioni coperte dagli ambiti del token.",
     "en": "Permission inside an access token (for example crm:leggi): the server runs only the operations covered by the token's scopes."
-   },
-   {
-    "termine": "scopes_supported",
-    "it": "Campo dei metadati del server che elenca gli ambiti minimi per l'uso di base; gli altri si chiedono quando servono.",
-    "en": "Field of the server metadata listing the minimal scopes for basic use; the others are requested when needed."
    }
   ]
  }

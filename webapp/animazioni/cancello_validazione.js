@@ -1,86 +1,46 @@
-// Lezione interattiva "Output strutturati": lo stesso agente valuta un lead e scrive nel CRM.
-// Senza formato esce una frase che si incastra al cancello di validazione; con il formato (schema) esce un
-// blocco di dati che passa il cancello e compila da solo la scheda del CRM. Lo studente puo' rompere i dati
-// e decidere se l'agente riprova con il messaggio d'errore o se il caso passa a una persona.
-// Testi, schema, valori e tempi: dallo scenario della lezione.
+// Lezione interattiva P2.2 "Output strutturati", con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). A sinistra l'agente scrive il suo output (una frase, oppure quattro caselle con
+// nome e valore); al centro il cancello di validazione passa ogni casella allo scanner e accende un ✓ o un ✗; a
+// destra la scheda del CRM. I valori in regola attraversano il cancello uno alla volta e scivolano nella loro casella
+// del CRM; un valore sbagliato urta il cancello e torna indietro, il cancello diventa rosso e il messaggio d'errore
+// torna all'agente lungo la strada di ritorno (il contatore dei tentativi sale e l'agente corregge la casella). Senza
+// nuovi tentativi l'output scende alla persona. La frase intera urta e non entra in nessuna casella.
+// «Decidi tu»: cinque output, lo studente sceglie se passano o dove si fermano; il cancello li controlla uno per uno.
+// Tutti i testi arrivano dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
-const COMP = "cancello_validazione";
+const COMPONENTE = "cancello_validazione";
+const PASSI = ["frase", "formato", "cancello", "persona", "decidi"];
+const GRUPPI = ["invia", "formato", "grezzo", "guasto", "ritenta", "tentativi", "decidi"];
 const GUASTI_AMMESSI = ["nessuno", "fascia", "mancante", "testo", "fuori_scala"];
-const P = { agente: { x: 84, y: 120 }, cancello: { x: 360, y: 120 }, crm: { x: 636, y: 120 } };
-const COLORE = { agente: "#8b5cf6", ok: "#16a34a", male: "#e11d48", neutro: "#94a3b8", dati: "#4f46e5", frase: "#f59e0b", persona: "#d97706" };
-const ICONE = {
-  agente: '<rect x="-12" y="-10" width="24" height="20" rx="6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="-5" cy="0" r="2.6" fill="currentColor"/><circle cx="5" cy="0" r="2.6" fill="currentColor"/><path d="M0,-10 v-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="0" cy="-16" r="2.2" fill="currentColor"/>',
-  crm: '<ellipse cx="0" cy="-9" rx="12" ry="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-12,-9 v17 c0,6 24,6 24,0 v-17 M-12,0 c0,6 24,6 24,0" fill="none" stroke="currentColor" stroke-width="2.2"/>',
-  persona: '<circle cx="0" cy="-6" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-10,11 c0,-8 4,-11 10,-11 c6,0 10,3 10,11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-  ok: '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  male: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
-  avviso: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-};
-const CHI_COLORE = { agente: "#8b5cf6", cancello: "#4f46e5", crm: "#10b981", persona: "#d97706" };
+const PX = { titolo: 15, nome: 15, testo: 14, numero: 26 };
+
 const STILE = `
-.lz-cancello_validazione .schema-lista{display:grid;gap:5px;margin-top:6px}
-.lz-cancello_validazione .schema-riga{font-size:.76rem;background:var(--superficie-2);border:1px solid var(--bordo);border-radius:9px;padding:5px 8px;transition:opacity .3s}
-.lz-cancello_validazione .schema-riga b{font-family:var(--mono);font-size:.74rem;color:var(--primario)}
-.lz-cancello_validazione .schema-riga small{display:block;color:var(--tenue)}
-.lz-cancello_validazione .schema-spento .schema-riga{opacity:.35}
-.lz-cancello_validazione .schema-nota{font-size:.76rem;color:var(--tenue-2);margin-top:4px}
-.lz-cancello_validazione .sotto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 4px 4px}
-.lz-cancello_validazione .riquadro{background:#fff;border:1px solid var(--bordo);border-radius:12px;padding:10px 12px;min-height:150px}
-.lz-cancello_validazione .riquadro h5{margin:0 0 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--tenue)}
-.lz-cancello_validazione .fumetto{background:#fff7e6;border:1.5px solid #fde3b0;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:.88rem;animation:entra .35s ease}
-.lz-cancello_validazione .coppia{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:1.5px solid var(--bordo);border-radius:10px;padding:6px 8px;margin-bottom:6px;font-size:.84rem;animation:entra .35s ease;background:var(--superficie-2)}
-.lz-cancello_validazione .coppia .k{font-weight:700;color:var(--inchiostro)}
-.lz-cancello_validazione .coppia .v{overflow-wrap:anywhere}
-.lz-cancello_validazione .coppia .tipo{font-size:.66rem;font-weight:800;padding:.15em .55em;border-radius:999px;background:var(--primario-chiaro);color:var(--primario);white-space:nowrap}
-.lz-cancello_validazione .coppia.sbagliata{border-color:var(--male);background:var(--male-chiaro)}
-.lz-cancello_validazione .coppia.sbagliata .v{color:#9f1239;font-weight:700}
-.lz-cancello_validazione .coppia.assente .v{color:var(--male);font-style:italic}
-.lz-cancello_validazione pre.grezzo{margin:0;font-family:var(--mono);font-size:.78rem;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.lz-cancello_validazione pre.grezzo .rosso{color:#fda4af;font-weight:700}
-.lz-cancello_validazione .crm-testa{font-weight:800;font-size:.9rem}
-.lz-cancello_validazione .crm-sotto{font-size:.74rem;color:var(--tenue);margin-bottom:8px}
-.lz-cancello_validazione .campo-crm{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:.84rem}
-.lz-cancello_validazione .campo-crm span{color:var(--tenue);font-size:.78rem}
-.lz-cancello_validazione .campo-crm div{border:1.5px dashed var(--bordo);border-radius:8px;padding:4px 8px;min-height:28px;color:var(--tenue-2);transition:border-color .3s,background .3s,color .3s}
-.lz-cancello_validazione .campo-crm div.pieno{border-style:solid;border-color:var(--ok);background:var(--ok-chiaro);color:#166534;font-weight:600}
-.lz-cancello_validazione .campo-crm div.colpevole{border-style:solid;border-color:var(--male);background:var(--male-chiaro)}
-.lz-cancello_validazione .contatore{font-size:.78rem;color:var(--tenue);margin-left:auto}
-@media (max-width:960px){.lz-cancello_validazione .sotto{grid-template-columns:1fr}}
+.lz-${COMPONENTE} .cv-gruppo { display: grid; gap: 6px; margin: 4px 0 12px; }
+.lz-${COMPONENTE} .cv-nota { font-size: 14px; color: var(--ka-tenue); margin: 2px 0 8px; }
+.lz-${COMPONENTE} .cv-caso { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; font-size: 14px; padding: 4px; }
+.lz-${COMPONENTE} .cv-caso select { grid-column: 1 / -1; width: 100%; }
+.lz-${COMPONENTE} .cv-caso.visto { outline: 2px solid var(--ka-agente); outline-offset: 2px; border-radius: 8px; }
+.lz-${COMPONENTE} .cv-elenco { display: grid; gap: 6px; margin: 4px 0 10px; }
+.lz-${COMPONENTE} .cv-elenco div { font-size: 14px; padding: 6px 8px; border-radius: 8px; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .cv-elenco .agente { background: var(--ka-agente-chiaro); color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .cv-elenco .cancello { background: var(--ka-dato-chiaro); color: var(--ka-dato-testo); }
+.lz-${COMPONENTE} .cv-elenco .crm, .lz-${COMPONENTE} .cv-elenco .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .cv-elenco .persona, .lz-${COMPONENTE} .cv-elenco .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .cv-elenco .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .cv-elenco b { display: block; }
+.lz-${COMPONENTE} .cv-cursore { display: grid; gap: 4px; font-size: 14px; }
+.lz-${COMPONENTE} .cv-cursore .riga { display: flex; justify-content: space-between; }
 `;
 
-function svgEl(tag, attr, html) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  if (html) e.innerHTML = html;
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k === "html") e.innerHTML = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function riempi(modello, valori) {
+// ------------------------------------------------------------------ logica (pura)
+
+export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
   return modello.replace(/\{(\w+)\}/g, (_, k) => {
     if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
+    return String(valori[k]);
   });
 }
-function inietta(id, css) {
-  if (document.getElementById(id)) return;
-  document.head.append(el("style", { id }, css));
-}
-const attendi = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const morbido = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-
-// ------------------------------------------------------------------ logica (pura)
 
 /** Il blocco di dati che l'agente scrive al tentativo n (con formato). Dal secondo tentativo il guasto e' corretto. */
 export function datiAgente(sc, s, n) {
@@ -96,396 +56,701 @@ export function datiAgente(sc, s, n) {
   return dati;
 }
 
-/** Confronta un blocco di dati con lo schema: elenco degli errori (vuoto = valido). */
+/** Confronta un blocco di dati con lo schema: elenco degli errori (vuoto = valido), ognuno con testo lungo e breve. */
 export function valida(sc, dati) {
   const T = sc.testi;
   const errori = [];
+  const err = (c, k, v) => errori.push({ campo: c.id, tipo: k, testo: riempi(T[`err_${k}`], { campo: c.nome, ...v }), breve: riempi(T[`breve_${k}`], { campo: c.nome }) });
   for (const c of sc.schema) {
     const v = dati[c.id];
-    const base = { campo: c.id };
-    if (v === undefined || v === null) {
-      if (c.obbligatorio) errori.push({ ...base, testo: riempi(T.err_mancante, { campo: c.nome }) });
-      continue;
-    }
+    if (v === undefined || v === null) { if (c.obbligatorio) err(c, "mancante", {}); continue; }
     if (c.tipo === "numero") {
-      if (typeof v !== "number" || !Number.isFinite(v)) errori.push({ ...base, testo: riempi(T.err_numero, { campo: c.nome, valore: String(v) }) });
-      else if (v < c.min || v > c.max) errori.push({ ...base, testo: riempi(T.err_scala, { campo: c.nome, min: c.min, max: c.max, valore: v }) });
+      if (typeof v !== "number" || !Number.isFinite(v)) err(c, "numero", { valore: String(v) });
+      else if (v < c.min || v > c.max) err(c, "scala", { min: c.min, max: c.max, valore: v });
     } else if (c.tipo === "scelta") {
-      if (!c.ammessi.includes(v)) {
-        const ammessi = c.ammessi.map((a) => `«${a}»`).join(`, `);
-        errori.push({ ...base, testo: riempi(T.err_ammessi, { campo: c.nome, ammessi, valore: String(v) }) });
-      }
+      if (!c.ammessi.includes(v)) err(c, "ammessi", { ammessi: c.ammessi.map((a) => `«${a}»`).join(", "), valore: String(v) });
     } else if (c.tipo === "testo") {
-      if (typeof v !== "string" || !v.trim()) errori.push({ ...base, testo: riempi(T.err_testo, { campo: c.nome }) });
+      if (typeof v !== "string" || !v.trim()) err(c, "testo", {});
     } else throw new Error(`tipo di campo sconosciuto: ${c.tipo}`);
   }
   return errori;
 }
 
-/** Il viaggio completo dei dati: eventi da mostrare ed esito finale. */
+function controllaStato(s) {
+  if (!GUASTI_AMMESSI.includes(s.guasto)) throw new Error(`guasto non previsto: ${s.guasto}`);
+  for (const k of ["formato", "ritenta", "json_grezzo", "verificato"]) if (typeof s[k] !== "boolean") throw new Error(`stato: ${k} non booleano`);
+  if (!Number.isInteger(s.tentativi_max) || s.tentativi_max < 1) throw new Error(`tentativi non validi: ${s.tentativi_max}`);
+}
+
+/**
+ * Il viaggio completo dell'output: eventi {tipo, chi, testo, tentativo?, forma?, dati?, errori?} ed esito finale.
+ * tipi: pensa, uscita, cancello, ritorno, compila, persona.
+ */
 export function simula(sc, s) {
+  controllaStato(s);
   const T = sc.testi;
   const tx = (k, v) => riempi(T[k], v || {});
-  if (!GUASTI_AMMESSI.includes(s.guasto)) throw new Error(`guasto non previsto: ${s.guasto}`);
   const tentativiMax = s.ritenta ? s.tentativi_max : 1;
-  if (!Number.isInteger(tentativiMax) || tentativiMax < 1) throw new Error(`tentativi non validi: ${s.tentativi_max}`);
   const v = { azienda: sc.lead.azienda };
   const eventi = [{ tipo: "pensa", chi: "agente", testo: tx("pensa", v) }];
   if (s.formato) eventi.push({ tipo: "pensa", chi: "agente", testo: tx("pensa_schema") });
-  let compilato = null;
   let ultimiErrori = [];
   for (let n = 1; n <= tentativiMax; n++) {
-    if (n > 1) {
-      if (s.formato) for (const campo of new Set(ultimiErrori.map((e) => e.campo))) eventi.push({ tipo: "pensa", chi: "agente", testo: tx("corregge", { campo: sc.schema.find((c) => c.id === campo).nome }) });
-    }
+    if (n > 1 && s.formato) for (const campo of new Set(ultimiErrori.map((e) => e.campo))) eventi.push({ tipo: "pensa", chi: "agente", corregge: campo, testo: tx("corregge", { campo: sc.schema.find((c) => c.id === campo).nome }) });
+    let dati = null;
     if (!s.formato) {
-      const frase = tx(`frase_${Math.min(n, 3)}`);
-      eventi.push({ tipo: "uscita", chi: "agente", tentativo: n, forma: "frase", frase, testo: tx("uscita_frase", { n }) });
-      ultimiErrori = [{ campo: null, testo: tx("err_frase") }];
+      eventi.push({ tipo: "uscita", chi: "agente", tentativo: n, forma: "frase", frase: tx(`frase_${Math.min(n, 3)}`), testo: tx("uscita_frase", { n }) });
+      ultimiErrori = [{ campo: null, tipo: "frase", testo: tx("err_frase"), breve: tx("breve_frase") }];
     } else {
-      const dati = datiAgente(sc, s, n);
+      dati = datiAgente(sc, s, n);
       eventi.push({ tipo: "uscita", chi: "agente", tentativo: n, forma: "dati", dati, testo: tx("uscita_dati", { n, quanti: Object.keys(dati).length }) });
       ultimiErrori = valida(sc, dati);
-      if (!ultimiErrori.length) compilato = dati;
     }
     if (!ultimiErrori.length) {
-      eventi.push({ tipo: "cancello", chi: "cancello", tentativo: n, ok: true, errori: [], testo: tx("cancello_ok") });
-      eventi.push({ tipo: "compila", chi: "crm", dati: compilato, testo: tx("compila", v) });
-      return { eventi, compilato, tentativi: n, esito: { tipo: "ok", testo: tx(n === 1 ? "esito_ok" : "esito_ok_ritento") } };
+      eventi.push({ tipo: "cancello", chi: "cancello", tentativo: n, ok: true, errori: [], dati, testo: tx("cancello_ok") });
+      eventi.push({ tipo: "compila", chi: "crm", dati, testo: tx("compila", v) });
+      return { eventi, compilato: dati, tentativi: n, esito: { tipo: "ok", testo: tx(n === 1 ? "esito_ok" : "esito_ok_ritento") } };
     }
-    eventi.push({ tipo: "cancello", chi: "cancello", tentativo: n, ok: false, errori: ultimiErrori, testo: `${tx("cancello_ko", { quanti: ultimiErrori.length })} ${ultimiErrori.map((e) => e.testo).join(" ")}` });
-    if (n < tentativiMax) {
-      eventi.push({ tipo: "ritorno", chi: "cancello", tentativo: n, testo: s.formato ? tx("ritorno", { errori: ultimiErrori.map((e) => e.testo).join(" ") }) : tx("ritorno_frase") });
-    }
+    const q = ultimiErrori.length;
+    eventi.push({ tipo: "cancello", chi: "cancello", tentativo: n, ok: false, errori: ultimiErrori, dati, testo: `${q === 1 ? tx("cancello_ko_1") : tx("cancello_ko", { quanti: q })} ${ultimiErrori.map((e) => e.testo).join(" ")}` });
+    if (n < tentativiMax) eventi.push({ tipo: "ritorno", chi: "cancello", tentativo: n, testo: s.formato ? tx("ritorno", { errori: ultimiErrori.map((e) => e.testo).join(" ") }) : tx("ritorno_frase") });
   }
   eventi.push({ tipo: "persona", chi: "persona", testo: tx("persona") });
   return { eventi, compilato: null, tentativi: tentativiMax, esito: { tipo: s.formato ? "avviso" : "male", testo: tx(s.formato ? "esito_persona" : "esito_frase") } };
 }
 
+/** Verdetto vero del cancello su un output del «Decidi tu»: "passa" oppure il primo campo che sbaglia. */
+export function verdetto(sc, dati) {
+  const e = valida(sc, dati);
+  return e.length ? e[0].campo : "passa";
+}
+export function nomeVerdetto(sc, v) {
+  const E = sc.etichette;
+  if (v === "passa") return E.verdetto_passa;
+  const c = sc.schema.find((x) => x.id === v);
+  if (!c) throw new Error(`verdetto sconosciuto: ${v}`);
+  return riempi(E.verdetto_campo, { campo: c.nome });
+}
+/** Verifica del «Decidi tu». */
+export function verifica(sc, s) {
+  const E = sc.etichette;
+  const righe = sc.decidi.casi.map((c, i) => {
+    const vero = verdetto(sc, c.dati);
+    const scelto = s.scelte[c.id] || null;
+    const errori = valida(sc, c.dati);
+    const perche = errori.length ? errori[0].testo : E.perche_passa;
+    const esito = !scelto ? "vuoto_scelta" : scelto === vero ? "giusto" : "sbagliato";
+    return { id: c.id, vero, scelto, esito, testo: riempi(E[esito], { n: i + 1, perche, vero: nomeVerdetto(sc, vero), scelto: scelto ? nomeVerdetto(sc, scelto) : "" }) };
+  });
+  const giuste = righe.filter((r) => r.esito === "giusto").length;
+  const n = righe.length;
+  return { righe, giuste, totali: n, sintesi: giuste === n ? E.tutto_giusto : riempi(giuste === 1 ? E.punteggio_1 : E.punteggio, { giuste, totali: n }) };
+}
+/** Come si mostra un valore: breve (motivazione), con le virgolette JSON se grezzo e testo; null se manca. */
+export function mostraValore(sc, campo, valore, grezzo, breve) {
+  if (valore === undefined || valore === null) return null;
+  const c = sc.schema.find((x) => x.id === campo);
+  const corto = campo === "motivazione" && typeof valore === "string" && valore.trim() ? breve : valore;
+  if (!grezzo) return String(corto);
+  const sep = c === sc.schema.at(-1) ? "" : ",";
+  return typeof valore === "number" ? `${valore}${sep}` : `"${corto}"${sep}`;
+}
+
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 420 },
+    agente: { c: { x: 50, y: 112 }, r: 26, etichetta_y: 158 },
+    tentativi: { x: 12, titolo_y: 192, numero_y: 222, di_x: 40 },
+    pannello: { x: 92, y: 30, w: 230, h: 242 },
+    cancello: { x: 334, y: 30, w: 34, h: 242, etichetta_y: 20 },
+    crm: { x: 380, y: 30, w: 212, h: 242 },
+    riga0: 32, passo: 48, alta: 42,
+    ritorno_y: 292,
+    persona: { x: 392, y: 300, w: 200, h: 56 },
+    banda: { x: 8, y: 372, w: 584, h: 40 },
+    frase: { y: 104, h: 60 },
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+export function riquadroRiga(i, dove = "pannello") {
+  const b = F[dove];
+  const y0 = b.y + F.riga0 + i * F.passo;
+  return { x0: b.x + 8, y0, x1: b.x + b.w - 8, y1: y0 + F.alta };
+}
+export function limiti() {
+  return {
+    valore: { max: F.pannello.w - 16 - 10 - 26, px: PX.testo },
+    chiave: { max: F.pannello.w - 16 - 10 - 26, px: PX.testo },
+    slot: { max: F.crm.w - 16 - 20, px: PX.testo },
+    frase: { max: F.pannello.w - 36, righe: 2, px: PX.testo },
+    banda: { max: F.banda.w - 32, px: PX.nome },
+    tentativi: { max: F.pannello.x - 12 - 8, px: PX.testo },
+    persona: { max: F.persona.w - 64, px: PX.testo },
+  };
+}
+/** Strada di ritorno: dal piede del cancello all'agente, sotto il pannello. */
+export function segmentiRitorno() {
+  const g = F.cancello, a = F.agente;
+  const x = g.x + g.w / 2, y = F.ritorno_y;
+  return [
+    { linea: [{ x, y: g.y + g.h }, { x, y: y - 12 }] },
+    { cubica: [{ x, y: y - 12 }, { x, y }, { x, y }, { x: x - 12, y }] },
+    { linea: [{ x: x - 12, y }, { x: a.c.x + 12, y }] },
+    { cubica: [{ x: a.c.x + 12, y }, { x: a.c.x, y }, { x: a.c.x, y }, { x: a.c.x, y: y - 12 }] },
+    { linea: [{ x: a.c.x, y: y - 12 }, { x: a.c.x, y: F.tentativi.numero_y + 10 }] },
+  ];
+}
+/** Discesa alla persona: dal piede del cancello alla scheda della persona. */
+export function segmentiPersona() {
+  const g = F.cancello, p = F.persona;
+  const da = { x: g.x + g.w / 2, y: g.y + g.h };
+  const a = { x: p.x, y: p.y + p.h / 2 };
+  return [{ cubica: [da, { x: da.x, y: a.y }, { x: a.x - 40, y: a.y }, a] }];
+}
+/** Viaggio di un valore (gettone largo w) dalla riga i dell'output alla sua casella del CRM, attraverso il cancello. */
+export function segmentiValore(i, w = 60) {
+  const r = riquadroRiga(i, "pannello"), q = riquadroRiga(i, "crm");
+  const y = r.y0 + 29;
+  return [{ linea: [{ x: r.x0 - 2 + w / 2, y }, { x: q.x0 - 2 + w / 2, y }] }]; // testo del gettone allineato a quello delle righe
+}
+/** Frazione del viaggio a cui il gettone largo w tocca il cancello (per il rimbalzo). */
+export function frazioneCancello(i, w = 60) {
+  const [a, b] = segmentiValore(i, w)[0].linea;
+  return (F.cancello.x - w / 2 - 4 - a.x) / (b.x - a.x);
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+/** Etichette fisse della scena (titoli, nomi delle caselle, contatore, persona), per il disegno e le prove. */
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette;
+  const out = [];
+  const push = (e) => out.push({ px: PX.testo, grassetto: false, anchor: "start", ...e });
+  push({ id: "agente", x: F.agente.c.x, y: F.agente.etichetta_y, testo: E.agente, px: PX.nome, grassetto: true, anchor: "middle" });
+  push({ id: "tentativi", x: F.tentativi.x, y: F.tentativi.titolo_y, testo: E.tentativi_titolo });
+  push({ id: "uscita", x: F.pannello.x + 10, y: F.pannello.y + 22, testo: E.uscita, px: PX.titolo, grassetto: true });
+  push({ id: "cancello", x: F.cancello.x + F.cancello.w / 2, y: F.cancello.etichetta_y, testo: E.cancello, px: PX.nome, grassetto: true, anchor: "middle" });
+  push({ id: "crm", x: F.crm.x + 10, y: F.crm.y + 22, testo: riempi(E.scheda_crm, { azienda: sc.lead.azienda }), px: PX.titolo, grassetto: true });
+  sc.schema.forEach((c, i) => { const q = riquadroRiga(i, "crm"); push({ id: `slot_${c.id}`, x: q.x0 + 10, y: q.y0 + 16, testo: c.nome, riquadro: q }); });
+  const P = F.persona;
+  const rp = { x0: P.x, y0: P.y, x1: P.x + P.w, y1: P.y + P.h };
+  push({ id: "persona", x: P.x + 52, y: P.y + 23, testo: E.persona, px: PX.nome, grassetto: true, riquadro: rp });
+  push({ id: "persona_sotto", x: P.x + 52, y: P.y + 42, testo: E.persona_sotto, riquadro: rp });
+  return out;
+}
+
 // ------------------------------------------------------------------ componente visivo
 
-export function monta(radice, lez) {
-  inietta(`stile-${COMP}`, STILE);
+export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
   const sc = lez.scenario;
   const E = sc.etichette;
-  const tempi = sc.tempi;
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const s = { formato: false, guasto: "nessuno", ritenta: true, tentativi_max: sc.tentativi.min + 1, json_grezzo: false };
-  let piano = null, indice = 0, inRiproduzione = false, generazione = 0, occupato = false;
-  let velocita = tempi.velocita_iniziale;
-  let ultimaUscita = null;
-  const durata = (ms) => (ridotto ? 1 : ms / velocita);
-  const nomeCampo = Object.fromEntries(sc.schema.map((c) => [c.id, c]));
+  const T = sc.testi;
+  const TM = sc.tempi;
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const interruttore = (chiave, etichetta, pericolo, soloVista) => {
-    const input = el("input", { type: "checkbox", onchange: (e) => (soloVista ? cambiaVista({ [chiave]: e.target.checked }) : cambia({ [chiave]: e.target.checked })) });
-    return { nodo: el("label", { class: `interruttore ${pericolo ? "pericolo" : ""}` }, el("span", {}, etichetta), input), input };
-  };
-  const iFormato = interruttore("formato", E.formato);
-  const schemaLista = el("div", { class: "schema-lista" }, sc.schema.map((c) => el("div", { class: "schema-riga" },
-    el("b", {}, c.chiave), " · ", c.nome,
-    el("small", {}, [sc.tipi[c.tipo],
-      c.tipo === "numero" ? riempi(E.da_a, { min: c.min, max: c.max }) : null,
-      c.tipo === "scelta" ? c.ammessi.join(" / ") : null,
-      c.obbligatorio ? E.obbligatorio : null].filter(Boolean).join(" · ")))));
-  const schemaNota = el("div", { class: "schema-nota" });
-  const schemaBox = el("div", {}, schemaLista, schemaNota);
-  const segGuasto = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.rompi },
-    sc.guasti.map((g) => el("button", { "data-v": g.id, onclick: () => cambia({ guasto: g.id }) }, g.nome)));
-  const iRitenta = interruttore("ritenta", E.ritenta);
-  const valTent = el("b", {});
-  const inTent = el("input", { type: "range", min: sc.tentativi.min, max: sc.tentativi.max, step: 1, "aria-label": sc.tentativi.etichetta });
+  const s = { passo: "formato", comandi: [], formato: true, guasto: "nessuno", ritenta: true, tentativi_max: sc.tentativi.min + 1, json_grezzo: false, scelte: {}, verificato: false };
+  let casoVisto = null;
+  let esitoVerifica = null;
+  let primo = null;
+  let diario = [];
+  let esito = null;
+
+  // ------------------------------------------------ ③ comandi
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = Object.fromEntries(GRUPPI.map((g) => [g, h("div", { class: "cv-gruppo" })]));
+  const nessuno = h("p", { class: "cv-nota" }, E.comandi_nessuno);
+  comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
+  const interruttore = (testo, chiave) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => cambia({ [chiave]: e.target.checked }) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  gruppi.invia.append(h("button", { class: "btn btn-primario", onclick: () => invia() }, E.invia));
+  const inFormato = interruttore(E.formato, "formato");
+  const inGrezzo = interruttore(E.json_grezzo, "json_grezzo");
+  const inRitenta = interruttore(E.ritenta, "ritenta");
+  gruppi.formato.append(inFormato.nodo);
+  gruppi.grezzo.append(inGrezzo.nodo);
+  gruppi.ritenta.append(h("h4", {}, E.controllo), inRitenta.nodo);
+  const segGuasto = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.rompi }, ...sc.guasti.map((g) => h("button", { "data-v": g.id, onclick: () => cambia({ guasto: g.id }) }, g.nome)));
+  gruppi.guasto.append(h("h4", {}, E.rompi), segGuasto);
+  const valTent = h("b", {});
+  const inTent = h("input", { type: "range", min: sc.tentativi.min, max: sc.tentativi.max, step: 1, "aria-label": sc.tentativi.etichetta, onchange: (e) => cambia({ tentativi_max: Number(e.target.value) }) });
   inTent.addEventListener("input", () => { valTent.textContent = inTent.value; });
-  inTent.addEventListener("change", () => cambia({ tentativi_max: Number(inTent.value) }));
-  const cTent = el("div", { class: "cursore" }, el("div", { class: "riga" }, el("span", {}, sc.tentativi.etichetta), valTent), inTent);
-  const iGrezzo = interruttore("json_grezzo", E.json_grezzo, false, true);
-  const avvisoCambio = el("div", { class: "avviso-cambio", "aria-live": "polite" });
-  comandi.append(el("h3", {}, E.titolo_comandi), iFormato.nodo, el("h4", {}, E.schema), schemaBox,
-    el("h4", {}, E.rompi), segGuasto, el("h4", {}, E.controllo), iRitenta.nodo, cTent, iGrezzo.nodo, avvisoCambio);
+  gruppi.tentativi.append(h("div", { class: "cv-cursore" }, h("div", { class: "riga" }, h("span", {}, sc.tentativi.etichetta), valTent), inTent));
+  const tendine = {}, righeCaso = {};
+  gruppi.decidi.append(h("h4", {}, E.decidi_titolo));
+  sc.decidi.casi.forEach((c, i) => {
+    const sel = h("select", { class: "scelta", "aria-label": riempi(E.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
+      h("option", { value: "" }, E.scegli), ...sc.decidi.verdetti.map((v) => h("option", { value: v }, nomeVerdetto(sc, v))));
+    tendine[c.id] = sel;
+    righeCaso[c.id] = h("div", { class: "cv-caso" }, h("b", {}, riempi(E.output_n, { n: i + 1 })), h("button", { class: "btn", onclick: () => guarda(c.id) }, E.guarda), sel);
+    gruppi.decidi.append(righeCaso[c.id]);
+  });
+  gruppi.decidi.append(h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: "0 0 720 240", role: "img", "aria-label": E.descrizione_scena });
-  svg.innerHTML = `<defs>
-    <filter id="cv-ombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#17203b" flood-opacity=".14"/></filter>
-    <filter id="cv-bagliore" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>`;
-  const binario = svgEl("path", { d: `M${P.agente.x + 40},${P.agente.y} L${P.crm.x - 40},${P.crm.y}`, stroke: "#dbe1ef", "stroke-width": 10, "stroke-linecap": "round", fill: "none" });
-  const binarioPunti = svgEl("path", { d: `M${P.agente.x + 40},${P.agente.y} L${P.crm.x - 40},${P.crm.y}`, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "2 10", fill: "none" });
-  svg.append(binario, binarioPunti);
-  const nodo = (pos, icona, colore, nome) => {
-    const g = svgEl("g", { transform: `translate(${pos.x},${pos.y})` });
-    const disco = svgEl("circle", { r: 36, fill: "#fff", stroke: colore, "stroke-width": 3.5, filter: "url(#cv-ombra)" });
-    const ic = svgEl("g", { color: colore, transform: "scale(1.25)" }, icona);
-    const t = svgEl("text", { y: 60, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: colore });
-    t.textContent = nome;
-    g.append(disco, ic, t);
-    svg.append(g);
-    return { g, disco, ic, t };
-  };
-  const nAgente = nodo(P.agente, ICONE.agente, COLORE.agente, E.agente);
-  const nCrm = nodo(P.crm, ICONE.crm, "#10b981", E.crm);
-  // cancello: due pilastri, una sbarra e una spia
-  const gCancello = svgEl("g", { transform: `translate(${P.cancello.x},${P.cancello.y})` });
-  const pil1 = svgEl("rect", { x: -34, y: -54, width: 14, height: 98, rx: 5, fill: "#e4e9f4", stroke: "#c7cfe2" });
-  const pil2 = svgEl("rect", { x: 20, y: -54, width: 14, height: 98, rx: 5, fill: "#e4e9f4", stroke: "#c7cfe2" });
-  const sbarra = svgEl("rect", { x: -20, y: -40, width: 40, height: 8, rx: 4, fill: COLORE.neutro });
-  const spia = svgEl("circle", { cx: 0, cy: -66, r: 9, fill: COLORE.neutro, filter: "url(#cv-bagliore)" });
-  const tCancello = svgEl("text", { y: 66, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#4f46e5" });
-  tCancello.textContent = E.cancello;
-  gCancello.append(pil1, pil2, sbarra, spia, tCancello);
-  svg.append(gCancello);
-  // persona che compare sotto al cancello
-  const gPersona = svgEl("g", { transform: `translate(${P.cancello.x},${P.cancello.y + 98})`, opacity: 0 });
-  gPersona.append(svgEl("circle", { r: 18, fill: "#fff", stroke: COLORE.persona, "stroke-width": 3 }), svgEl("g", { color: COLORE.persona }, ICONE.persona));
-  svg.append(gPersona);
-  // pacchetto in viaggio
-  // nasce gia' sul nodo dell'agente (non nell'origine 0,0, dove sporgerebbe dal riquadro della scena)
-  const pacchetto = svgEl("g", { opacity: 0, transform: `translate(${P.agente.x},${P.agente.y})` });
-  const pacFondo = svgEl("rect", { x: -26, y: -16, width: 52, height: 32, rx: 9, fill: COLORE.dati });
-  const pacTesto = svgEl("text", { y: 5, "text-anchor": "middle", "font-size": 14, "font-weight": 900, fill: "#fff", "font-family": "Consolas, monospace" });
-  pacchetto.append(pacFondo, pacTesto);
-  svg.append(pacchetto);
-  const tTentativo = svgEl("text", { x: 360, y: 228, "text-anchor": "middle", "font-size": 12, fill: "#5b6684" });
-  svg.append(tTentativo);
+  // ------------------------------------------------ ② scena
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const geo = geometriaEtichette(sc, kit);
+  const et = (id, attr = {}) => { const e = geo.find((x) => x.id === id); return tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, fill: C("inchiostro"), ...attr }, e.testo); };
+  const V = { righe: [], slot: [] };
 
-  // sotto la scena: uscita dell'agente e scheda CRM
-  const vistaUscita = el("div", {});
-  const campiCrm = {};
-  const schedaCrm = el("div", {}, el("div", { class: "crm-testa" }, sc.lead.azienda), el("div", { class: "crm-sotto" }, sc.lead.riassunto),
-    sc.schema.map((c) => { campiCrm[c.id] = el("div", {}); return el("div", { class: "campo-crm" }, el("span", {}, c.nome), campiCrm[c.id]); }));
-  const sotto = el("div", { class: "sotto" },
-    el("div", { class: "riquadro" }, el("h5", {}, E.uscita), vistaUscita),
-    el("div", { class: "riquadro" }, el("h5", {}, E.scheda_crm), schedaCrm));
+  // strade: ritorno (sotto) e discesa alla persona
+  const trRitorno = kit.tracciato(segmentiRitorno());
+  const trPersona = kit.tracciato(segmentiPersona());
+  V.ritorno = s_("path", { d: trRitorno.d, fill: "none", stroke: C("linea"), "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  V.discesa = s_("path", { d: trPersona.d, fill: "none", stroke: C("linea"), "stroke-width": 4, "stroke-linecap": "round" });
+  cam.append(V.ritorno, V.discesa);
+  // agente e tentativi
+  const A0 = F.agente;
+  V.agente = s_("g", {}, s_("circle", { cx: A0.c.x, cy: A0.c.y, r: A0.r + 8, fill: C("agente", "chiaro") }), s_("circle", { cx: A0.c.x, cy: A0.c.y, r: A0.r, fill: C("agente", "testo") }));
+  const occhi = s_("g", { transform: `translate(${A0.c.x},${A0.c.y})` });
+  occhi.innerHTML = `<rect x="-12" y="-9" width="24" height="18" rx="5" fill="none" stroke="${C("carta")}" stroke-width="2.4"/><circle cx="-5" cy="0" r="2.6" fill="${C("carta")}"/><circle cx="5" cy="0" r="2.6" fill="${C("carta")}"/>`;
+  V.agente.append(occhi);
+  cam.append(V.agente, et("agente", { fill: C("agente", "testo") }), et("tentativi", { fill: C("tenue") }));
+  V.numTent = tx({ x: F.tentativi.x, y: F.tentativi.numero_y, "font-size": PX.numero, "font-weight": 800, fill: C("agente", "testo") }, "0");
+  V.diTent = tx({ x: F.tentativi.di_x, y: F.tentativi.numero_y, "font-size": PX.testo, "font-weight": 600, fill: C("tenue") }, " ");
+  cam.append(V.numTent, V.diTent);
+  // pannello dell'output
+  const Pn = F.pannello;
+  V.pannello = s_("rect", { x: Pn.x, y: Pn.y, width: Pn.w, height: Pn.h, rx: 14, fill: C("carta"), stroke: C("agente"), "stroke-width": 2 });
+  V.graffaA = tx({ class: "ka-mono", x: Pn.x + Pn.w - 22, y: Pn.y + 22, "font-size": PX.nome, "font-weight": 800, fill: C("agente", "testo"), opacity: 0 }, E.graffa_apri);
+  V.graffaC = tx({ class: "ka-mono", x: Pn.x + Pn.w - 22, y: Pn.y + Pn.h - 6, "font-size": PX.nome, "font-weight": 800, fill: C("agente", "testo"), opacity: 0 }, E.graffa_chiudi);
+  V.attesa = tx({ x: Pn.x + Pn.w / 2, y: Pn.y + Pn.h / 2, "text-anchor": "middle", "font-size": PX.testo, fill: C("tenue") }, E.in_attesa);
+  cam.append(V.pannello, et("uscita", { fill: C("agente", "testo") }), V.graffaA, V.graffaC, V.attesa);
+  V.gRighe = s_("g", {});
+  V.gFrase = s_("g", { opacity: 0 });
+  cam.append(V.gRighe, V.gFrase);
+  // cancello: due montanti, trave, lampada, scanner
+  const G = F.cancello;
+  V.cancello = s_("g", {});
+  V.montanti = [s_("rect", { x: G.x, y: G.y, width: 7, height: G.h, rx: 3, fill: C("dato", "testo") }), s_("rect", { x: G.x + G.w - 7, y: G.y, width: 7, height: G.h, rx: 3, fill: C("dato", "testo") })];
+  V.luce = s_("rect", { x: G.x + 7, y: G.y, width: G.w - 14, height: G.h, fill: C("dato", "chiaro") });
+  V.scanner = s_("rect", { x: G.x + 2, y: G.y + F.riga0, width: G.w - 4, height: F.alta, rx: 6, fill: C("dato"), opacity: 0 });
+  V.lampada = s_("circle", { cx: G.x + G.w / 2, cy: G.y + 26, r: 11, fill: C("neutro"), stroke: C("carta"), "stroke-width": 3 });
+  V.cancello.append(V.luce, ...V.montanti, V.scanner, V.lampada);
+  R.cliccabile(V.cancello, E.apri_cancello, () => apriSchema());
+  cam.append(V.cancello, et("cancello", { fill: C("dato", "testo") }));
+  // CRM
+  const Cr = F.crm;
+  V.crm = s_("rect", { x: Cr.x, y: Cr.y, width: Cr.w, height: Cr.h, rx: 14, fill: C("carta"), stroke: C("ok"), "stroke-width": 2 });
+  cam.append(V.crm, et("crm", { fill: C("ok", "testo") }));
+  sc.schema.forEach((c, i) => {
+    const q = riquadroRiga(i, "crm");
+    const fondo = s_("rect", { x: q.x0, y: q.y0, width: q.x1 - q.x0, height: q.y1 - q.y0, rx: 8, fill: C("fondo"), stroke: C("linea"), "stroke-width": 1.5, "stroke-dasharray": "5 4" });
+    const valore = tx({ x: q.x0 + 10, y: q.y0 + 34, "font-size": PX.testo, "font-weight": 700, fill: C("neutro", "testo") }, E.vuoto_crm);
+    cam.append(fondo, et(`slot_${c.id}`, { fill: C("tenue") }), valore);
+    V.slot.push({ fondo, valore });
+  });
+  // persona
+  const Pe = F.persona;
+  V.persona = s_("g", {});
+  V.personaFondo = s_("rect", { x: Pe.x, y: Pe.y, width: Pe.w, height: Pe.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 });
+  const icona = s_("g", { transform: `translate(${Pe.x + 26},${Pe.y + Pe.h / 2})` });
+  icona.innerHTML = `<circle cy="-6" r="7" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2.4"/><path d="M-12,14 C-12,3 12,3 12,14" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2.4"/>`;
+  V.persona.append(V.personaFondo, icona, et("persona", { fill: C("avviso", "testo") }), et("persona_sotto", { fill: C("tenue") }));
+  cam.append(V.persona);
+  // banda dei messaggi
+  const B = F.banda;
+  V.bandaFondo = s_("rect", { x: B.x, y: B.y, width: B.w, height: B.h, rx: 12, fill: C("fondo"), stroke: C("linea"), "stroke-width": 1.5 });
+  V.bandaTesto = tx({ x: B.x + B.w / 2, y: B.y + 26, "text-anchor": "middle", "font-size": PX.nome, "font-weight": 800, fill: C("tenue") }, " ");
+  cam.append(V.bandaFondo, V.bandaTesto);
+  // oggetti mobili: chip del valore, busta dell'errore, gettone verso la persona
+  V.chip = s_("g", { opacity: 0 });
+  V.chipFondo = s_("rect", { x: -54, y: -13, width: 108, height: 26, rx: 13, fill: C("agente", "testo") });
+  V.chipTesto = tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, " ");
+  V.chip.append(V.chipFondo, V.chipTesto);
+  R.posiziona(V.chip, kit.tracciato(segmentiValore(0)).inizio);
+  V.busta = s_("g", { opacity: 0 }, s_("rect", { x: -12, y: -9, width: 24, height: 18, rx: 3, fill: C("errore", "testo") }), s_("path", { d: "M-11,-7 L0,2 L11,-7", fill: "none", stroke: C("carta"), "stroke-width": 2 }));
+  R.posiziona(V.busta, trRitorno.inizio);
+  V.gettone = s_("g", { opacity: 0 }, s_("rect", { x: -14, y: -11, width: 28, height: 22, rx: 5, fill: C("avviso", "testo") }), s_("path", { d: "M-8,-4 h16 M-8,1 h16 M-8,6 h10", stroke: C("carta"), "stroke-width": 2 }));
+  R.posiziona(V.gettone, trPersona.inizio);
+  cam.append(V.chip, V.busta, V.gettone);
 
-  const btnAvvia = el("button", { class: "btn btn-primario", onclick: () => (inRiproduzione ? pausa() : riproduci()) });
-  const btnPasso = el("button", { class: "btn", onclick: () => passoSingolo() }, E.passo);
-  const btnCapo = el("button", { class: "btn", onclick: () => reimposta() }, E.ricomincia);
-  const vel = el("input", { type: "range", min: tempi.velocita_min, max: tempi.velocita_max, step: 0.25, value: velocita, "aria-label": E.velocita, oninput: (e) => { velocita = Number(e.target.value); } });
-  scena.append(svg, sotto, el("div", { class: "barra-riproduzione" }, btnAvvia, btnPasso, btnCapo, el("label", { class: "velocita" }, E.velocita, vel)));
-
-  // ------------------------------------------------ destra
-  const destra = el("aside", { class: "pannello destra" });
-  const diario = el("div", { class: "diario", "aria-live": "polite" });
-  const esitoBox = el("div", {});
-  destra.append(el("h3", {}, E.diario), diario, el("div", { style: "margin-top:12px" }, esitoBox));
-
-  radice.replaceChildren(el("div", { class: `banco lz-${COMP}` }, comandi, scena, destra));
+  // ------------------------------------------------ ④ risultati
+  const destra = h("aside", { class: "pannello destra" });
+  const boxDiario = h("div", { class: "cv-elenco", "aria-live": "polite" });
+  const boxEsito = h("div", { class: "cv-elenco" });
+  const titoloVer = h("h3", {}, E.titolo_verifica);
+  const boxVer = h("div", { class: "cv-elenco", "aria-live": "polite" });
+  const titoloDiario = h("h3", {}, E.diario);
+  destra.append(titoloDiario, boxDiario, boxEsito, titoloVer, boxVer);
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
   // ------------------------------------------------ disegno
-  function aggiornaComandi() {
-    iFormato.input.checked = s.formato; iRitenta.input.checked = s.ritenta; iGrezzo.input.checked = s.json_grezzo;
-    segGuasto.querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === s.guasto)); b.disabled = !s.formato && b.dataset.v !== "nessuno"; });
-    inTent.value = s.tentativi_max; valTent.textContent = String(s.tentativi_max); inTent.disabled = !s.ritenta;
-    schemaBox.classList.toggle("schema-spento", !s.formato);
-    schemaNota.textContent = s.formato ? "" : E.senza_schema;
-    btnAvvia.textContent = inRiproduzione ? E.pausa : E.avvia;
+  const datiCaso = (id) => sc.decidi.casi.find((c) => c.id === id);
+  function breveMotivazione(dati) {
+    if (casoVisto) return datiCaso(casoVisto).breve.motivazione;
+    return dati.motivazione === sc.output_corretto.motivazione ? sc.output_breve.motivazione : String(dati.motivazione);
   }
-
-  function mostraUscita(ev, errori) {
-    ultimaUscita = { ev, errori };
-    if (!ev) { vistaUscita.replaceChildren(el("div", { class: "schema-nota" }, E.uscita_vuota)); return; }
-    if (ev.forma === "frase") { vistaUscita.replaceChildren(el("div", { class: "fumetto" }, ev.frase)); return; }
-    const sbagliati = new Set((errori || []).map((e) => e.campo));
-    if (s.json_grezzo) {
-      const righe = sc.schema.filter((c) => c.id in ev.dati).map((c) => {
-        const v = ev.dati[c.id];
-        const val = typeof v === "number" ? String(v) : JSON.stringify(v);
-        const riga = `  "${c.chiave}": ${val}`;
-        return sbagliati.has(c.id) ? `<span class="rosso">${riga.replace(/</g, "&lt;")}</span>` : riga.replace(/</g, "&lt;");
-      });
-      vistaUscita.replaceChildren(el("pre", { class: "grezzo", html: `{\n${righe.join(",\n")}\n}` }));
+  /** Le quattro righe dell'output (o la frase). marchi: {campo: "ok"|"ko"}. */
+  function disegnaOutput(forma, contenuto, o = {}) {
+    V.gRighe.replaceChildren();
+    V.righe = [];
+    V.attesa.setAttribute("opacity", forma ? "0" : "1");
+    V.gFrase.replaceChildren();
+    V.gFrase.setAttribute("opacity", forma === "frase" ? "1" : "0");
+    V.gFrase.style.removeProperty("transform");
+    const grezzo = s.json_grezzo && forma === "dati";
+    V.graffaA.setAttribute("opacity", grezzo ? "1" : "0");
+    V.graffaC.setAttribute("opacity", grezzo ? "1" : "0");
+    if (forma === "frase") {
+      const fr = F.frase;
+      const righe = kit.aCapoPx(contenuto, PX.testo, limiti().frase.max);
+      V.gFrase.append(s_("rect", { x: Pn.x + 10, y: Pn.y + fr.y - Pn.y, width: Pn.w - 20, height: fr.h, rx: 14, fill: C("azione", "chiaro"), stroke: C("azione"), "stroke-width": 2 }),
+        tx({ x: Pn.x + 20, y: fr.y + 25, "font-size": PX.testo, "font-weight": 600, fill: C("inchiostro") }, righe));
       return;
     }
-    vistaUscita.replaceChildren(...sc.schema.map((c) => {
-      const presente = c.id in ev.dati;
-      return el("div", { class: `coppia ${sbagliati.has(c.id) ? "sbagliata" : ""} ${presente ? "" : "assente"}` },
-        el("span", { class: "k" }, c.nome), el("span", { class: "v" }, presente ? String(ev.dati[c.id]) : sc.testi.vuoto_campo), el("span", { class: "tipo" }, sc.tipi[c.tipo]));
-    }));
-  }
-
-  function svuotaCrm() {
-    for (const c of sc.schema) { campiCrm[c.id].className = ""; campiCrm[c.id].textContent = sc.testi.vuoto_campo; }
-  }
-
-  function cambia(diff) {
-    Object.assign(s, diff);
-    avvisoCambio.textContent = E.cambiato;
-    reimposta();
-    riproduci();
-  }
-  function cambiaVista(diff) {
-    Object.assign(s, diff);
-    aggiornaComandi();
-    if (ultimaUscita) mostraUscita(ultimaUscita.ev, ultimaUscita.errori);
-  }
-
-  function tween(ms, passo) {
-    const gen = generazione;
-    return new Promise((ok) => {
-      const t0 = performance.now();
-      const frame = (ora) => {
-        if (gen !== generazione) return ok(false);
-        const x = Math.min(1, (ora - t0) / ms);
-        passo(morbido(x));
-        if (x < 1) requestAnimationFrame(frame); else ok(true);
-      };
-      requestAnimationFrame(frame);
+    if (forma !== "dati") return;
+    sc.schema.forEach((c, i) => {
+      const q = riquadroRiga(i, "pannello");
+      const v = mostraValore(sc, c.id, contenuto[c.id], grezzo, breveMotivazione(contenuto));
+      const marchio = (o.marchi || {})[c.id];
+      const manca = v === null;
+      const ko = marchio === "ko";
+      const g = s_("g", { opacity: o.nascoste ? 0 : 1 });
+      const fondo = s_("rect", { x: q.x0, y: q.y0, width: q.x1 - q.x0, height: q.y1 - q.y0, rx: 8, fill: ko ? C("errore", "chiaro") : marchio === "ok" ? C("ok", "chiaro") : C("fondo"), stroke: ko ? C("errore", "testo") : marchio === "ok" ? C("ok") : C("linea"), "stroke-width": 1.5, "stroke-dasharray": manca ? "5 4" : "none" });
+      const chiave = grezzo ? tx({ class: "ka-mono", x: q.x0 + 10, y: q.y0 + 16, "font-size": PX.testo, fill: C("agente", "testo") }, `"${c.chiave}":`) : tx({ x: q.x0 + 10, y: q.y0 + 16, "font-size": PX.testo, fill: C("tenue") }, c.nome);
+      const valore = tx({ x: q.x0 + 10, y: q.y0 + 34, "font-size": PX.testo, "font-weight": 700, fill: manca || ko ? C("errore", "testo") : C("inchiostro") }, manca ? E.manca : v);
+      g.append(fondo, chiave, valore);
+      const segno = s_("g", { transform: `translate(${q.x1 - 13},${q.y0 + F.alta / 2})`, opacity: marchio ? 1 : 0 }, s_("circle", { r: 9, fill: ko ? C("errore", "testo") : C("ok", "testo") }), tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, ko ? E.segno_ko : E.segno_ok));
+      g.append(segno);
+      V.gRighe.append(g);
+      V.righe.push({ g, fondo, valore, segno, campo: c.id, testo: manca ? E.manca : v });
     });
   }
-  const posPacchetto = (x) => pacchetto.setAttribute("transform", `translate(${x},${P.agente.y})`);
-
-  function coloraCancello(stato) {
-    const c = stato === "ok" ? COLORE.ok : stato === "male" ? COLORE.male : COLORE.neutro;
-    spia.setAttribute("fill", c);
-    sbarra.setAttribute("fill", c);
-    for (const p of [pil1, pil2]) p.setAttribute("stroke", stato === "neutro" ? "#c7cfe2" : c);
+  function svuotaCrm() {
+    V.slot.forEach((x) => { x.valore.textContent = E.vuoto_crm; x.valore.setAttribute("fill", C("neutro", "testo")); x.fondo.setAttribute("fill", C("fondo")); x.fondo.setAttribute("stroke", C("linea")); x.fondo.setAttribute("stroke-dasharray", "5 4"); });
+  }
+  function riempiSlot(i, testo) {
+    const x = V.slot[i];
+    x.valore.textContent = testo;
+    x.valore.setAttribute("fill", C("ok", "testo"));
+    x.fondo.setAttribute("fill", C("ok", "chiaro"));
+    x.fondo.setAttribute("stroke", C("ok"));
+    x.fondo.setAttribute("stroke-dasharray", "none");
+  }
+  function lampada(stato) {
+    const col = { neutro: [C("neutro"), C("dato", "chiaro")], ok: [C("ok"), C("ok", "chiaro")], ko: [C("errore", "testo"), C("errore", "chiaro")] }[stato];
+    V.lampada.setAttribute("fill", col[0]);
+    V.luce.setAttribute("fill", col[1]);
+  }
+  function banda(testo, ruolo) {
+    V.bandaTesto.textContent = testo || " ";
+    V.bandaTesto.setAttribute("fill", ruolo ? C(ruolo, "testo") : C("tenue"));
+    V.bandaFondo.setAttribute("fill", ruolo ? C(ruolo, "chiaro") : C("fondo"));
+    V.bandaFondo.setAttribute("stroke", ruolo ? C(ruolo) : C("linea"));
+  }
+  function tentativi(n) {
+    V.numTent.textContent = String(n);
+    V.diTent.textContent = riempi(E.tentativi_di, { max: s.ritenta ? s.tentativi_max : 1 });
+    V.numTent.setAttribute("x", String(F.tentativi.x));
+    V.diTent.setAttribute("x", String(F.tentativi.x + kit.larghezzaStimata(String(n), PX.numero, { grassetto: true }) + 6));
+  }
+  function disegnaDestra() {
+    boxDiario.replaceChildren(...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : s.passo === "decidi" ? [] : [h("div", {}, E.diario_attesa)]));
+    titoloDiario.classList.toggle("nascosto", s.passo === "decidi" && !diario.length);
+    boxEsito.replaceChildren(...(esito ? [h("div", { class: esito.tipo === "ok" ? "ok" : esito.tipo === "avviso" ? "avviso" : "male" }, h("b", {}, E.esito), esito.testo)] : []));
+    const conVer = s.passo === "decidi";
+    titoloVer.classList.toggle("nascosto", !conVer);
+    boxVer.classList.toggle("nascosto", !conVer);
+    if (conVer) boxVer.replaceChildren(...(esitoVerifica
+      ? [...esitoVerifica.righe.map((r) => h("div", { class: r.esito === "giusto" ? "ok" : "male" }, r.testo)), h("div", { class: esitoVerifica.giuste === esitoVerifica.totali ? "ok" : "avviso" }, h("b", {}, esitoVerifica.sintesi))]
+      : [h("div", {}, E.verifica_attesa)]));
+  }
+  function aggiornaComandi() {
+    for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    for (const g of s.comandi) comandi.append(gruppi[g]);
+    nessuno.classList.toggle("nascosto", s.comandi.length > 0);
+    inFormato.inp.checked = s.formato; inGrezzo.inp.checked = s.json_grezzo; inRitenta.inp.checked = s.ritenta;
+    inTent.value = String(s.tentativi_max); valTent.textContent = String(s.tentativi_max);
+    segGuasto.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.guasto)));
+    for (const c of sc.decidi.casi) { tendine[c.id].value = s.scelte[c.id] || ""; righeCaso[c.id].classList.toggle("visto", casoVisto === c.id); }
+  }
+  /** Stato fermo: output in attesa (o il caso guardato), CRM vuoto, cancello spento. */
+  function disegnaFermo() {
+    if (primo) { primo.g.remove(); primo = null; }
+    if (casoVisto) disegnaOutput("dati", datiCaso(casoVisto).dati); else disegnaOutput(null);
+    svuotaCrm();
+    lampada("neutro");
+    banda(" ", null);
+    tentativi(0);
+    for (const x of [V.chip, V.busta, V.gettone, V.scanner]) x.setAttribute("opacity", "0");
+    V.personaFondo.setAttribute("stroke", C("linea"));
+    V.personaFondo.setAttribute("fill", C("carta"));
+    V.ritorno.setAttribute("stroke", C("linea"));
+    V.discesa.setAttribute("stroke", C("linea"));
+    disegnaDestra();
+    aggiornaComandi();
   }
 
-  function voce(ev) {
-    const nomi = { agente: E.chi_agente, cancello: E.chi_cancello, crm: E.chi_crm, persona: E.chi_persona };
-    const icona = { agente: ICONE.agente, cancello: ev.ok === false ? ICONE.male : ICONE.ok, crm: ICONE.crm, persona: ICONE.persona }[ev.chi];
-    const vb = ev.chi === "cancello" ? "0 0 24 24" : "-16 -16 32 32";
-    return el("div", { class: `voce-diario ${ev.ok === false ? "errore" : ""}` },
-      el("div", { class: "chip", style: `background:${ev.ok === false ? COLORE.male : CHI_COLORE[ev.chi]}`, html: `<svg viewBox="${vb}" style="color:#fff">${icona}</svg>` }),
-      el("div", {}, el("div", { class: "chi", style: `color:${CHI_COLORE[ev.chi]}` }, nomi[ev.chi]), el("div", { class: "testo" }, ev.testo)));
+  // ------------------------------------------------ animazioni
+  /** Comparsa con scala centrata su un gruppo messo al suo posto con l'attributo transform (traslazione). */
+  function comparsaScala(el, da, o = {}) {
+    const t = kit.traslazioneDi(el.getAttribute("transform") || "");
+    if (!t) throw new Error("comparsaScala: transform non di sola traslazione");
+    el.style.setProperty("transform-box", "fill-box");
+    el.style.setProperty("transform-origin", `calc(50% + ${t.x}px) calc(50% + ${t.y}px)`);
+    const fot = o.opacita ? [{ opacity: 0, scale: String(da) }, { opacity: 1, scale: "1" }] : [{ scale: String(da) }, { scale: "1" }];
+    return R.anima(el, fot, { durata: o.durata ?? D.breve * 1.6, curva: o.curva || kit.CURVE.rimbalzo, mantieni: false }).then((ok) => { el.style.removeProperty("transform-origin"); el.style.removeProperty("transform-box"); if (o.opacita) el.setAttribute("opacity", "1"); return ok; });
   }
-
+  const voce = (testo, classe) => { diario.push({ testo, classe }); disegnaDestra(); };
+  async function scriviRighe() {
+    for (const r of V.righe) if (!(await R.anima(r.g, [{ opacity: 0, translate: "-12px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: TM.ms_riga }))) return false;
+    return true;
+  }
+  /** Lo scanner scende sulle righe: ✓ verde o ✗ rosso su ognuna. */
+  async function scansione(errori) {
+    V.scanner.setAttribute("opacity", "0.55");
+    for (let i = 0; i < V.righe.length; i++) {
+      const r = V.righe[i];
+      const q = riquadroRiga(i, "pannello");
+      if (!(await R.anima(V.scanner, [{ transform: `translateY(${q.y0 - G.y - F.riga0}px)` }], { durata: TM.ms_scansione, curva: kit.CURVE.muove }))) return false;
+      const ko = errori.some((e) => e.campo === r.campo);
+      r.fondo.setAttribute("fill", ko ? C("errore", "chiaro") : C("ok", "chiaro"));
+      r.fondo.setAttribute("stroke", ko ? C("errore", "testo") : C("ok"));
+      r.segno.replaceChildren(s_("circle", { r: 9, fill: ko ? C("errore", "testo") : C("ok", "testo") }), tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, ko ? E.segno_ko : E.segno_ok));
+      if (ko) r.valore.setAttribute("fill", C("errore", "testo"));
+      if (!(await comparsaScala(r.segno, 0.4, { opacita: true }))) return false;
+    }
+    V.scanner.setAttribute("opacity", "0");
+    V.scanner.style.removeProperty("transform");
+    return true;
+  }
+  function preparaChip(i, testo, ruolo) {
+    V.chipTesto.textContent = testo;
+    const w = larghezzaGettone(testo);
+    V.chipFondo.setAttribute("x", String(-w / 2));
+    V.chipFondo.setAttribute("width", String(w));
+    V.chipFondo.setAttribute("fill", C(ruolo, "testo"));
+    R.posiziona(V.chip, kit.tracciato(segmentiValore(i, w)).inizio);
+    V.chip.setAttribute("opacity", "1");
+    return w;
+  }
+  const larghezzaGettone = (testo) => Math.max(48, kit.larghezzaStimata(testo, PX.testo, { grassetto: true }) + 24);
+  async function compila(dati) {
+    for (let i = 0; i < sc.schema.length; i++) {
+      const c = sc.schema[i];
+      const testo = mostraValore(sc, c.id, dati[c.id], false, breveMotivazione(dati));
+      const w = preparaChip(i, testo, "ok");
+      if (!(await R.viaggia(V.chip, kit.tracciato(segmentiValore(i, w)), { durata: TM.ms_valore }))) return false;
+      V.chip.setAttribute("opacity", "0");
+      riempiSlot(i, testo);
+      if (!(await R.pulsa(V.slot[i].fondo, { scala: 1.04, durata: D.breve * 1.5 }))) return false;
+    }
+    return true;
+  }
+  async function rimbalzaErrori(errori, dati) {
+    for (const e of errori) {
+      const i = sc.schema.findIndex((c) => c.id === e.campo);
+      const v = mostraValore(sc, e.campo, dati[e.campo], false, breveMotivazione(dati));
+      const w = preparaChip(i, v === null ? E.manca : v, "errore");
+      if (!(await R.rimbalza(V.chip, kit.tracciato(segmentiValore(i, w)), { fino: frazioneCancello(i, w), durata: TM.ms_valore * 0.8, suUrto: () => R.scuoti(V.cancello) }))) return false;
+      V.chip.setAttribute("opacity", "0");
+    }
+    return true;
+  }
   async function eseguiEvento(ev) {
-    const gen = generazione;
-    diario.querySelector(".vuoto")?.remove();
-    diario.append(voce(ev));
-    diario.scrollTop = diario.scrollHeight;
     if (ev.tipo === "pensa") {
-      nAgente.disco.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: durata(520) });
-      return true;
+      voce(ev.testo, "agente");
+      if (ev.corregge) {
+        const r = V.righe.find((x) => x.campo === ev.corregge);
+        if (r) R.trasforma(r.fondo, { opacity: 0.4 });
+      }
+      return R.pulsa(V.agente, { scala: 1.1 });
     }
     if (ev.tipo === "uscita") {
-      tTentativo.textContent = `${E.tentativo} ${ev.tentativo}`;
-      coloraCancello("neutro");
-      mostraUscita(ev, []);
-      pacFondo.setAttribute("fill", ev.forma === "frase" ? COLORE.frase : COLORE.dati);
-      pacFondo.setAttribute("rx", ev.forma === "frase" ? "16" : "9");
-      pacTesto.textContent = ev.forma === "frase" ? "« … »" : "{ }";
-      pacchetto.setAttribute("opacity", "1");
-      const da = P.agente.x + 40, a = P.cancello.x - 52;
-      return tween(durata(tempi.ms_viaggio), (x) => posPacchetto(da + (a - da) * x));
+      voce(ev.testo, "agente");
+      tentativi(ev.tentativo);
+      R.pulsa(V.numTent, { scala: 1.25 });
+      lampada("neutro");
+      banda(" ", null);
+      if (ev.forma === "frase") {
+        disegnaOutput("frase", T.frase_breve);
+        return R.anima(V.gFrase, [{ opacity: 0, translate: "-16px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
+      }
+      disegnaOutput("dati", ev.dati, { nascoste: true });
+      return scriviRighe();
     }
     if (ev.tipo === "cancello") {
-      coloraCancello(ev.ok ? "ok" : "male");
-      spia.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: durata(500) });
-      if (ev.ok) {
-        sbarra.animate([{ transform: "translateY(0)" }, { transform: "translateY(-30px)" }], { duration: durata(350), fill: "forwards" });
-        const da = P.cancello.x - 52, a = P.crm.x - 46;
-        const fatto = await tween(durata(tempi.ms_viaggio), (x) => posPacchetto(da + (a - da) * x));
-        pacchetto.setAttribute("opacity", "0");
-        return fatto;
+      voce(ev.testo, ev.ok ? "ok" : "male");
+      if (ev.dati) {
+        if (!(await scansione(ev.errori))) return false;
+      } else {
+        // la frase intera va verso il cancello, urta e torna indietro
+        const tr = kit.tracciato([{ linea: [{ x: 0, y: 0 }, { x: G.x - Pn.x - Pn.w + 6, y: 0 }] }]);
+        if (!(await R.rimbalza(V.gFrase, tr, { fino: 1, suUrto: () => R.scuoti(V.cancello) }))) return false;
       }
-      mostraUscita(ultimaUscita.ev, ev.errori);
-      for (const e of ev.errori) if (e.campo) campiCrm[e.campo].className = "colpevole";
-      gCancello.animate([{ transform: `translate(${P.cancello.x}px,${P.cancello.y}px)` }, { transform: `translate(${P.cancello.x - 5}px,${P.cancello.y}px)` }, { transform: `translate(${P.cancello.x + 5}px,${P.cancello.y}px)` }, { transform: `translate(${P.cancello.x}px,${P.cancello.y}px)` }], { duration: durata(380) });
-      pacFondo.setAttribute("fill", COLORE.male);
-      const da = P.cancello.x - 52, a = P.agente.x + 40;
-      const fatto = await tween(durata(tempi.ms_viaggio), (x) => posPacchetto(da + (a - da) * x));
-      pacchetto.setAttribute("opacity", "0");
-      return fatto;
+      lampada(ev.ok ? "ok" : "ko");
+      banda(ev.ok ? T.breve_ok : ev.errori[0].breve, ev.ok ? "ok" : "errore");
+      if (!ev.ok && ev.dati && !(await rimbalzaErrori(ev.errori, ev.dati))) return false;
+      return ev.ok ? R.pulsa(V.lampada, { scala: 1.3 }) : R.scuoti(V.bandaFondo);
     }
     if (ev.tipo === "ritorno") {
-      svuotaCrm();
-      nAgente.disco.animate([{ stroke: COLORE.male }, { stroke: COLORE.agente }], { duration: durata(700) });
-      return true;
+      voce(ev.testo, "cancello");
+      V.ritorno.setAttribute("stroke", C("errore"));
+      const flusso = R.nastro(V.ritorno, { tratteggio: [10, 8] });
+      V.busta.setAttribute("opacity", "1");
+      const ok = await R.viaggia(V.busta, trRitorno, { durata: TM.ms_ritorno });
+      flusso.ferma();
+      V.busta.setAttribute("opacity", "0");
+      V.ritorno.setAttribute("stroke", C("linea"));
+      return ok && R.pulsa(V.agente, { scala: 1.15 });
     }
     if (ev.tipo === "compila") {
-      nCrm.disco.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: durata(500) });
-      for (const c of sc.schema) {
-        if (gen !== generazione) return false;
-        const box = campiCrm[c.id];
-        box.className = "pieno";
-        box.textContent = String(ev.dati[c.id]);
-        box.animate([{ transform: "translateX(-14px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: durata(tempi.ms_campo * 1.4), easing: "cubic-bezier(.2,.8,.2,1)" });
-        await attendi(durata(tempi.ms_campo));
-      }
-      return gen === generazione;
+      voce(ev.testo, "crm");
+      return compila(ev.dati);
     }
     if (ev.tipo === "persona") {
-      gPersona.setAttribute("opacity", "1");
-      gPersona.animate([{ opacity: 0, transform: `translate(${P.cancello.x}px,${P.cancello.y + 118}px)` }, { opacity: 1, transform: `translate(${P.cancello.x}px,${P.cancello.y + 98}px)` }], { duration: durata(450), easing: "ease-out" });
-      return true;
+      voce(ev.testo, "persona");
+      V.discesa.setAttribute("stroke", C("avviso"));
+      V.gettone.setAttribute("opacity", "1");
+      if (!(await R.viaggia(V.gettone, trPersona, { durata: D.viaggio }))) return false;
+      V.gettone.setAttribute("opacity", "0");
+      V.personaFondo.setAttribute("stroke", C("avviso"));
+      V.personaFondo.setAttribute("fill", C("avviso", "chiaro"));
+      banda(T.breve_persona, "avviso");
+      return R.pulsa(V.persona, { scala: 1.06 });
     }
     throw new Error(`evento sconosciuto: ${ev.tipo}`);
   }
-
-  function mostraEsito() {
-    const e = piano.esito;
-    esitoBox.replaceChildren(el("div", { class: `esito-scheda ${e.tipo}`, html: `<svg viewBox="0 0 24 24" style="color:currentColor">${ICONE[e.tipo] || ICONE.ok}</svg>` },
-      el("div", {}, el("div", { style: "font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.8" }, E.esito), e.testo)));
-  }
-
-  async function riproduci() {
-    if (!piano) return;
-    if (indice >= piano.eventi.length) reimposta();
-    inRiproduzione = true;
-    aggiornaComandi();
-    const gen = generazione;
-    while (inRiproduzione && gen === generazione && indice < piano.eventi.length) {
-      const ev = piano.eventi[indice];
-      indice += 1;
-      if (!(await eseguiEvento(ev))) return;
-      if (indice >= piano.eventi.length) break;
-      await attendi(durata(tempi.ms_per_fase - tempi.ms_viaggio));
+  async function invia() {
+    R.annulla();
+    casoVisto = null;
+    diario = [];
+    esito = null;
+    disegnaFermo();
+    const sim = simula(sc, s);
+    for (const ev of sim.eventi) {
+      if (!(await eseguiEvento(ev))) return false;
+      if (!(await R.attendi(D.breve))) return false;
     }
-    if (gen !== generazione) return;
-    if (indice >= piano.eventi.length) mostraEsito();
-    inRiproduzione = false;
-    aggiornaComandi();
+    esito = sim.esito;
+    disegnaDestra();
+    return true;
   }
-  function pausa() { inRiproduzione = false; aggiornaComandi(); }
-  async function passoSingolo() {
-    if (!piano || occupato) return;
-    inRiproduzione = false;
-    aggiornaComandi();
-    if (indice >= piano.eventi.length) reimposta();
-    occupato = true;
-    const ev = piano.eventi[indice];
-    indice += 1;
-    const ok = await eseguiEvento(ev);
-    occupato = false;
-    if (ok && indice >= piano.eventi.length) mostraEsito();
+  function cambia(diff) {
+    Object.assign(s, diff);
+    R.annulla();
+    // «come lo vede il computer» cambia solo la scrittura dell'output: il CRM resta com'è
+    if (Object.keys(diff).length === 1 && "json_grezzo" in diff) {
+      aggiornaComandi();
+      disegnaOutput("dati", casoVisto ? datiCaso(casoVisto).dati : datiAgente(sc, s, 1));
+      R.anima(V.gRighe, [{ opacity: 0.2 }, { opacity: 1 }], { durata: D.media });
+      return R.pulsa(V.pannello, { scala: 1.02 });
+    }
+    casoVisto = null;
+    diario = [];
+    esito = null;
+    disegnaFermo();
+    // causa ed effetto subito: con il nuovo formato, guasto o tentativi l'agente rimanda l'output
+    return invia();
   }
-
-  function reimposta() {
-    generazione += 1;
-    inRiproduzione = false;
-    occupato = false;
-    piano = simula(sc, s);
-    indice = 0;
-    pacchetto.setAttribute("opacity", "0");
-    gPersona.setAttribute("opacity", "0");
-    sbarra.getAnimations().forEach((a) => a.cancel());
-    coloraCancello("neutro");
-    tTentativo.textContent = "";
-    mostraUscita(null);
-    svuotaCrm();
-    diario.replaceChildren(el("div", { class: "vuoto" }, E.vuoto));
-    esitoBox.replaceChildren();
+  async function guarda(id) {
+    R.annulla();
+    casoVisto = id;
+    diario = [];
+    esito = null;
+    disegnaFermo();
+    disegnaOutput("dati", datiCaso(id).dati, { nascoste: true });
     aggiornaComandi();
+    return scriviRighe();
+  }
+  function scegli(id, valore) {
+    const scelte = { ...s.scelte };
+    if (valore) scelte[id] = valore; else delete scelte[id];
+    s.scelte = scelte;
+    s.verificato = false;
+    esitoVerifica = null;
+    disegnaDestra();
+  }
+  async function controlla() {
+    R.annulla();
+    s.verificato = true;
+    esitoVerifica = verifica(sc, s);
+    const tutto = esitoVerifica;
+    diario = [];
+    esito = null;
+    for (let i = 0; i < sc.decidi.casi.length; i++) {
+      const c = sc.decidi.casi[i];
+      casoVisto = c.id;
+      disegnaFermo();
+      boxVer.replaceChildren(...tutto.righe.slice(0, i).map((r) => h("div", { class: r.esito === "giusto" ? "ok" : "male" }, r.testo)));
+      disegnaOutput("dati", c.dati, { nascoste: true });
+      if (!(await scriviRighe())) return false;
+      const errori = valida(sc, c.dati);
+      if (!(await scansione(errori))) return false;
+      lampada(errori.length ? "ko" : "ok");
+      if (errori.length) { if (!(await rimbalzaErrori(errori.slice(0, 1), c.dati))) return false; } else if (!(await compila(c.dati))) return false;
+      const r = tutto.righe[i];
+      banda(`${riempi(E.output_n, { n: i + 1 })}: ${r.esito === "giusto" ? E.nota_giusto : E.nota_sbagliato} · ${nomeVerdetto(sc, r.vero)}`, r.esito === "giusto" ? "ok" : "errore");
+      if (!(await R.attendi(D.pausa * 2))) return false;
+    }
+    casoVisto = null;
+    disegnaFermo();
+    banda(tutto.sintesi, tutto.giuste === tutto.totali ? "ok" : "avviso");
+    return true;
+  }
+  // primo piano: lo schema che il cancello usa
+  function apriSchema() {
+    if (primo) { const p = primo; primo = null; p.chiudi(); return; }
+    const a = { x: 30, y: 30, w: F.vb.w - 60, h: 300 };
+    primo = R.primoPiano(S.sopra, {
+      da: { x: G.x, y: G.y, w: G.w, h: G.h }, a, ruolo: "dato", sfondo: [cam],
+      costruisci: (g, box) => {
+        g.append(tx({ x: box.x + 20, y: box.y + 34, "font-size": kit.TIPO.titolo, "font-weight": 800, fill: C("dato", "testo") }, E.schema));
+        let y = box.y + 66;
+        for (const c of sc.schema) {
+          const det = c.tipo === "numero" ? riempi(E.da_a, { min: c.min, max: c.max }) : c.tipo === "scelta" ? c.ammessi.join(" / ") : sc.tipi.testo;
+          g.append(tx({ class: "ka-mono", x: box.x + 20, y, "font-size": PX.testo, "font-weight": 700, fill: C("agente", "testo") }, c.chiave));
+          g.append(tx({ x: box.x + 20, y: y + 20, "font-size": PX.testo, fill: C("inchiostro") }, `${sc.tipi[c.tipo]} · ${det}${c.obbligatorio ? ` · ${E.obbligatorio}` : ""}`));
+          y += 50;
+        }
+        g.append(tx({ x: box.x + box.w - 20, y: box.y + box.h - 14, "text-anchor": "end", "font-size": PX.testo, fill: C("tenue") }, E.chiudi));
+      },
+    });
+    R.cliccabile(primo.g, E.chiudi, () => apriSchema());
   }
 
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    Object.assign(s, stato || {});
-    avvisoCambio.textContent = "";
-    reimposta();
+    const nuovo = { ...s, ...(stato || {}) };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    if (!Array.isArray(nuovo.comandi)) throw new Error("stato_animazione: comandi deve essere un elenco");
+    for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
+    controllaStato(nuovo);
+    for (const [id, v] of Object.entries(nuovo.scelte || {})) {
+      if (!sc.decidi.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: output sconosciuto «${id}»`);
+      if (!sc.decidi.verdetti.includes(v)) throw new Error(`stato_animazione: verdetto sconosciuto «${v}»`);
+    }
+    Object.assign(s, nuovo, { comandi: [...nuovo.comandi], scelte: { ...(nuovo.scelte || {}) } });
+    R.annulla();
+    casoVisto = null;
+    diario = [];
+    esito = null;
+    esitoVerifica = s.verificato ? verifica(sc, s) : null;
+    disegnaFermo();
+    // ingresso: il cancello e il CRM si accendono, l'output resta in attesa del primo invio
+    R.pulsa(V.lampada, { scala: 1.3 });
+    R.anima(V.attesa, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media });
   }
 
-  if (Object.keys(nomeCampo).length !== sc.schema.length) throw new Error("schema con campi duplicati");
-  reimposta();
+  applica({});
   return {
     applica,
-    distruggi() { generazione += 1; inRiproduzione = false; },
-    _prova: { simula: () => simula(sc, s), stato: s },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, regia: R, invia, cambia, guarda, scegli, controlla, simula: () => simula(sc, s) },
   };
 }

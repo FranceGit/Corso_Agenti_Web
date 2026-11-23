@@ -1,412 +1,494 @@
-// Lezione interattiva "Anatomia di un agente": esploso in quattro blocchi (modello, strumenti,
-// orchestrazione, memoria). Lo studente spegne i blocchi e lancia "qualifica i nuovi lead" su una lista
-// in cui un lead arriva due volte: ogni blocco mancante produce il suo guasto tipico. In modalita'
-// "Trova il guasto" un blocco e' rotto di nascosto e lo studente lo individua dal sintomo.
-// Testi e numeri: dallo scenario della lezione.
+// Lezione interattiva P1.4 "Anatomia di un agente", con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). L'agente e' aperto in quattro pezzi disposti ad anello (orchestrazione, memoria,
+// strumenti, modello): al primo «Avvia» i pezzi si separano (vista esplosa). Il gettone di ogni lead parte dalla sua
+// scheda in basso, sale, attraversa i pezzi lungo l'anello e torna sulla scheda, che si trasforma (colore e stato).
+// Un pezzo spento si vede: il gettone rimbalza o si ferma davanti a lui, il pezzo trema; senza orchestrazione il giro
+// non riparte e le schede restano in coda; senza memoria il secondo arrivo di Alfa viene contattato di nuovo.
+// «Decidi tu»: quattro misteri, il pezzo rotto non si vede (nessun segno sui pezzi): chi studia lo trova dai sintomi;
+// conta il primo tentativo. Testi, lead, arrivi e misteri dallo scenario della lezione.
 
-const NS = "http://www.w3.org/2000/svg";
-const COMP = "anatomia_agente";
+const COMPONENTE = "anatomia_agente";
 const BLOCCHI = ["modello", "strumenti", "orchestrazione", "memoria"];
-const CENTRO = { x: 320, y: 150 };
-const POSTO = { modello: { x: 120, y: 62 }, strumenti: { x: 520, y: 62 }, orchestrazione: { x: 120, y: 238 }, memoria: { x: 520, y: 238 } };
-const COLORE = { modello: "#8b5cf6", strumenti: "#f59e0b", orchestrazione: "#0ea5e9", memoria: "#10b981" };
-const ICONE = {
-  modello: '<rect x="-10" y="-10" width="20" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" fill="currentColor"/><path d="M-6,-10 v-4 M0,-10 v-4 M6,-10 v-4 M-6,10 v4 M0,10 v4 M6,10 v4 M-10,-6 h-4 M-10,0 h-4 M-10,6 h-4 M10,-6 h4 M10,0 h4 M10,6 h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  strumenti: '<path d="M7,-12 a6,6 0 0 0 -6,8 L-11,8 a2.5,2.5 0 0 0 3.5,3.5 L4,-0.5 a6,6 0 0 0 8,-6 l-4,3 l-3,-1 l-1,-3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
-  orchestrazione: '<circle cx="-4" cy="-8" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-11,12 c0,-9 3,-14 7,-14 c4,0 7,5 7,14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2,-2 L13,-13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-  memoria: '<rect x="-11" y="-12" width="22" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-11,-4 h22 M-11,4 h22 M-3,-8 h6 M-3,0 h6 M-3,8 h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  nucleo: '<circle r="6" fill="currentColor"/>',
-};
-const STILE = `
-.lz-anatomia_agente .blocco{cursor:pointer}
-.lz-anatomia_agente .blocco:focus-visible{outline:none}
-.lz-anatomia_agente .blocco:focus-visible rect.cornice{stroke:#4f46e5;stroke-width:3.5}
-.lz-anatomia_agente .filo{stroke-dasharray:6 7}
-.lz-anatomia_agente .filo.vivo{animation:lzaa-flusso 1s linear infinite}
-@keyframes lzaa-flusso{to{stroke-dashoffset:-26}}
-.lz-anatomia_agente .lead-fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 6px 6px}
-.lz-anatomia_agente .lead-carta{background:#fff;border:1.5px solid var(--bordo);border-radius:12px;padding:8px 10px;font-size:.8rem;transition:border-color .3s,background .3s,transform .3s}
-.lz-anatomia_agente .lead-carta b{display:block;font-size:.86rem}
-.lz-anatomia_agente .lead-carta .stato{display:inline-block;margin-top:4px;font-size:.7rem;font-weight:800;padding:.15em .55em;border-radius:999px;background:var(--sfondo-2);color:var(--tenue)}
-.lz-anatomia_agente .lead-carta.attivo{transform:translateY(-3px);border-color:var(--primario)}
-.lz-anatomia_agente .lead-carta.fatto .stato{background:var(--ok-chiaro);color:#166534}
-.lz-anatomia_agente .lead-carta.saltato .stato{background:var(--primario-chiaro);color:#3730a3}
-.lz-anatomia_agente .lead-carta.doppio{border-color:var(--male);background:var(--male-chiaro)}
-.lz-anatomia_agente .lead-carta.doppio .stato{background:var(--male);color:#fff}
-.lz-anatomia_agente .lead-carta.ipotesi .stato,.lz-anatomia_agente .lead-carta.fermo .stato{background:var(--avviso-chiaro);color:#92400e}
-.lz-anatomia_agente .diagnosi{margin-top:10px;font-size:.86rem}
-@media (max-width:960px){.lz-anatomia_agente .lead-fila{grid-template-columns:repeat(2,minmax(0,1fr))}}
-`;
+const ANELLO = ["orchestrazione", "memoria", "strumenti", "modello"];
+const MODALITA = ["prova", "diagnosi"];
+const COMANDI = ["avvia", "pezzi", "diagnosi"];
+const RUOLO_BLOCCO = { modello: "ragiona", strumenti: "azione", orchestrazione: "agente", memoria: "dato" };
+const RUOLO_STATO = { in_coda: "neutro", fatto: "ok", saltato: "ok", doppio: "errore", ipotesi: "avviso", fermo: "avviso" };
+const PX = { testo: 14, nome: 15 };
 
-function svgEl(tag, attr, html) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  if (html) e.innerHTML = html;
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k === "html") e.innerHTML = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
-function inietta(id, css) {
-  if (document.getElementById(id)) return;
-  document.head.append(el("style", { id }, css));
-}
-const attendi = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const morbido = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const VIEWBOX = { w: 600, h: 364 };
+export const GEO = {
+  testata: { x: 8, y: 8, w: 584, h: 36 },
+  blocchi: {
+    orchestrazione: { x: 40, y: 58, w: 250, h: 78 },
+    memoria: { x: 310, y: 58, w: 250, h: 78 },
+    strumenti: { x: 310, y: 152, w: 250, h: 78 },
+    modello: { x: 40, y: 152, w: 250, h: 78 },
+  },
+  corridoio_x: 20,
+  sotto_y: 254,
+  schede: { y: 286, h: 66, x0: 8, passo: 148, w: 140 },
+};
+
+const ICONE = {
+  modello: '<path d="M-7,6 C-12,2 -12,-9 0,-11 C12,-9 12,2 7,6 L6,10 L-6,10Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M-4,14 h8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  strumenti: '<path d="M-9,9 L3,-3 M3,-3 a6,6 0 1,0 6,-6 l-4,4 -3,-1 -1,-3 4,-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  orchestrazione: '<path d="M-10,8 L6,-8 M6,-8 l4,-2 M-6,-6 a9,9 0 1,1 0,12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  memoria: '<rect x="-10" y="-11" width="20" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-10,0 h20 M-3,-6 h6 M-3,5 h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+
+const STILE = `
+.lz-${COMPONENTE} .an-diario { display: grid; gap: 5px; margin: 6px 0; }
+.lz-${COMPONENTE} .an-diario div { font-size: 14px; padding: 5px 8px; border-radius: 8px; overflow-wrap: anywhere; }
+.lz-${COMPONENTE} .an-diario .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .an-diario .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .an-diario .errore { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .an-diario .vuoto { color: var(--ka-tenue); }
+.lz-${COMPONENTE} .an-sintomi { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+.lz-${COMPONENTE} .an-scelte { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 6px 0; }
+.lz-${COMPONENTE} .an-avvia { margin: 6px 0 10px; width: 100%; justify-content: center; }
+`;
 
 // ------------------------------------------------------------------ logica (pura)
 
-export function blocchiEffettivi(s) {
-  if (s.modalita === "diagnosi") {
-    if (!BLOCCHI.includes(s.mistero)) throw new Error(`mistero sconosciuto: ${s.mistero}`);
-    return Object.fromEntries(BLOCCHI.map((b) => [b, b !== s.mistero]));
-  }
+export function riempi(modello, valori = {}) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
+}
+export const misteroDi = (sc, s) => {
+  const id = sc.misteri[s.mistero];
+  if (!BLOCCHI.includes(id)) throw new Error(`mistero sconosciuto: ${s.mistero}`);
+  return id;
+};
+/** Pezzi accesi: in prova li decide chi studia, nella diagnosi e' spento solo il pezzo del mistero (nascosto). */
+export function blocchiEffettivi(sc, s) {
+  if (s.modalita === "diagnosi") { const m = misteroDi(sc, s); return Object.fromEntries(BLOCCHI.map((b) => [b, b !== m])); }
   if (s.modalita !== "prova") throw new Error(`modalita sconosciuta: ${s.modalita}`);
   return Object.fromEntries(BLOCCHI.map((b) => [b, Boolean(s[b])]));
 }
-
+/**
+ * Il lavoro dell'agente sui lead in arrivo. Per ogni lead: i passaggi del gettone sull'anello ({blocco, esito:
+ * "ok" | "spento" | "salta"}), il diario e lo stato finale della scheda. Senza orchestrazione il giro si ferma dopo il
+ * primo lead. Restituisce anche i sintomi (un pezzo che si e' fatto notare) e l'esito.
+ */
 export function esegui(sc, s) {
   const T = sc.testi;
   const tx = (k, v) => riempi(T[k], v || {});
-  const on = blocchiEffettivi(s);
+  const on = blocchiEffettivi(sc, s);
   const perId = Object.fromEntries(sc.lead.map((l) => [l.id, l]));
-  const eventi = [];
+  const giri = [];
   const statiLead = sc.arrivi.map(() => "in_coda");
   const manifesti = new Set();
   const visti = new Set();
+  let fermato = null;
   for (let i = 0; i < sc.arrivi.length; i++) {
     const lead = perId[sc.arrivi[i]];
     if (!lead) throw new Error(`lead sconosciuto negli arrivi: ${sc.arrivi[i]}`);
     if (!on.orchestrazione && i >= 1) {
-      eventi.push({ indice: i, testo: tx("stop", { rimasti: sc.arrivi.length - i }), stato: "avviso", blocco: "orchestrazione" });
+      fermato = { indice: i, testo: tx("stop", { rimasti: sc.arrivi.length - i }) };
       manifesti.add("orchestrazione");
       break;
     }
     const v = { nome: lead.nome, dato: lead.dato, livello: lead.livello };
     const giaVisto = visti.has(lead.id);
+    const diario = [];
+    const passaggi = [{ blocco: "orchestrazione", esito: "ok" }];
+    let stato;
     if (!on.modello) {
-      eventi.push({ indice: i, testo: tx("nessuno_decide", v), stato: "avviso", blocco: "modello", esitoLead: "fermo" });
-      statiLead[i] = "fermo";
+      passaggi.push({ blocco: "memoria", esito: on.memoria ? "ok" : "spento" }, { blocco: "strumenti", esito: on.strumenti ? "ok" : "spento" }, { blocco: "modello", esito: "spento" });
+      diario.push({ testo: tx("nessuno_decide", v), classe: "avviso" });
+      stato = "fermo";
       manifesti.add("modello");
-      visti.add(lead.id);
-      continue;
-    }
-    if (giaVisto && on.memoria) {
-      eventi.push({ indice: i, testo: tx("memoria_salta", v), stato: "ok", blocco: "memoria", esitoLead: "saltato" });
-      statiLead[i] = "saltato";
-      continue;
-    }
-    if (giaVisto) eventi.push({ indice: i, testo: tx("memoria_doppio", v), stato: "errore", blocco: "memoria" });
-    if (!on.strumenti) {
-      eventi.push({ indice: i, testo: tx("ipotesi", v), stato: "avviso", blocco: "strumenti", esitoLead: giaVisto ? "doppio" : "ipotesi" });
-      statiLead[i] = giaVisto ? "doppio" : "ipotesi";
-      manifesti.add("strumenti");
+    } else if (giaVisto && on.memoria) {
+      passaggi.push({ blocco: "memoria", esito: "salta" });
+      diario.push({ testo: tx("memoria_salta", v), classe: "ok" });
+      stato = "saltato";
     } else {
-      eventi.push({ indice: i, testo: tx("leggi", v), stato: "ok", blocco: "strumenti" });
-      eventi.push({ indice: i, testo: tx("decide", v), stato: giaVisto ? "errore" : "ok", blocco: "modello", esitoLead: giaVisto ? "doppio" : "fatto" });
-      statiLead[i] = giaVisto ? "doppio" : "fatto";
+      passaggi.push({ blocco: "memoria", esito: giaVisto ? "spento" : on.memoria ? "ok" : "spento" });
+      if (giaVisto) { diario.push({ testo: tx("memoria_doppio", v), classe: "errore" }); manifesti.add("memoria"); }
+      if (!on.strumenti) {
+        passaggi.push({ blocco: "strumenti", esito: "spento" }, { blocco: "modello", esito: "ok" });
+        diario.push({ testo: tx("ipotesi", v), classe: "avviso" });
+        stato = giaVisto ? "doppio" : "ipotesi";
+        manifesti.add("strumenti");
+      } else {
+        passaggi.push({ blocco: "strumenti", esito: "ok" }, { blocco: "modello", esito: "ok" });
+        diario.push({ testo: tx("leggi", v), classe: "ok" }, { testo: tx("decide", v), classe: giaVisto ? "errore" : "ok" });
+        stato = giaVisto ? "doppio" : "fatto";
+      }
     }
-    if (giaVisto) manifesti.add("memoria");
+    statiLead[i] = stato;
+    giri.push({ indice: i, lead, passaggi, diario, stato });
     visti.add(lead.id);
   }
-  if (on.orchestrazione) eventi.push({ indice: null, testo: tx("fine"), stato: "ok", blocco: "orchestrazione" });
+  const fine = on.orchestrazione ? tx("fine") : null;
   const sintomi = BLOCCHI.filter((b) => manifesti.has(b)).map((b) => ({ blocco: b, testo: tx(`sintomo_${b}`) }));
-  const esito = sintomi.length ? { tipo: "male", testo: tx("esito_male") } : { tipo: "ok", testo: tx("esito_ok") };
-  return { eventi, statiLead, sintomi, esito, attivi: on };
+  const esito = sintomi.length ? { classe: "male", testo: tx("esito_male") } : { classe: "ok", testo: tx("esito_ok") };
+  return { giri, statiLead, sintomi, esito, attivi: on, fermato, fine };
 }
-
+/** Riscontro di una risposta del detective (solo in diagnosi). */
 export function diagnostica(sc, s, scelta) {
   if (s.modalita !== "diagnosi") throw new Error("la diagnosi vale solo in modalita «diagnosi»");
   const perId = Object.fromEntries(sc.blocchi.map((b) => [b.id, b]));
   if (!perId[scelta]) throw new Error(`blocco sconosciuto: ${scelta}`);
-  const giusto = scelta === s.mistero;
-  const testo = giusto
-    ? riempi(sc.testi.diagnosi_giusta, { spiegazione: perId[s.mistero].spiegazione })
-    : riempi(sc.testi.diagnosi_sbagliata, { blocco: perId[scelta].nome, indizio: perId[s.mistero].indizio });
-  return { giusto, testo };
+  const m = misteroDi(sc, s);
+  const giusto = scelta === m;
+  return { giusto, testo: giusto ? riempi(sc.testi.diagnosi_giusta, { spiegazione: perId[m].spiegazione }) : riempi(sc.testi.diagnosi_sbagliata, { blocco: perId[scelta].nome, indizio: perId[m].indizio }) };
+}
+/** Riepilogo dei misteri: conta il primo tentativo di ciascuno (risposte = { indice mistero: blocco }). */
+export function riepilogo(sc, risposte) {
+  const n = sc.misteri.filter((m, i) => risposte[i] === m).length;
+  const totale = sc.misteri.length;
+  return { n, totale, testo: n === totale ? sc.testi.risolti_tutti : riempi(sc.testi.risolti, { n, totale }) };
+}
+export const AVVIO_AL_PASSO = false;
+/** Quadro da fermo: schede in coda, nessun lead trattato, diario vuoto. */
+export function quadroIniziale(sc) {
+  return { trattati: 0, stati: sc.arrivi.map(() => "in_coda") };
 }
 
-export function prossimoMistero(attuale) {
-  const i = BLOCCHI.indexOf(attuale);
-  if (i < 0) throw new Error(`mistero sconosciuto: ${attuale}`);
-  return BLOCCHI[(i + 1) % BLOCCHI.length];
+// ------------------------------------------------------------------ geometria (pura)
+
+const G = GEO;
+const box = (r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h });
+/** Fermata del gettone su un pezzo: sotto l'icona, a sinistra dei testi (il gettone non copre le scritte). */
+export const centro = (b) => { const r = G.blocchi[b]; if (!r) throw new Error(`pezzo sconosciuto: ${b}`); return { x: r.x + 26, y: r.y + r.h - 14 }; };
+export const riquadroScheda = (i) => ({ x0: G.schede.x0 + i * G.schede.passo, x1: G.schede.x0 + i * G.schede.passo + G.schede.w, y0: G.schede.y, y1: G.schede.y + G.schede.h });
+/** Salita dalla scheda i fino al primo pezzo dell'anello (per il corridoio di sinistra). */
+export function segmentiSalita(i) {
+  const r = riquadroScheda(i);
+  const a = { x: (r.x0 + r.x1) / 2, y: r.y0 };
+  const c = centro(ANELLO[0]);
+  return [{ linea: [a, { x: a.x, y: G.sotto_y }] }, { linea: [{ x: a.x, y: G.sotto_y }, { x: G.corridoio_x, y: G.sotto_y }] }, { linea: [{ x: G.corridoio_x, y: G.sotto_y }, { x: G.corridoio_x, y: c.y }] }, { linea: [{ x: G.corridoio_x, y: c.y }, c] }];
+}
+/** Tratto dell'anello fra due pezzi consecutivi. */
+export function segmentiTratto(da, a) {
+  return [{ linea: [centro(da), centro(a)] }];
+}
+/** Discesa da un pezzo alla scheda i (sotto i pezzi, poi giu'). */
+export function segmentiDiscesa(da, i) {
+  const r = riquadroScheda(i);
+  const b = { x: (r.x0 + r.x1) / 2, y: r.y0 };
+  const c = centro(da);
+  const yb = G.blocchi[da].y + G.blocchi[da].h;
+  const ys = Math.max(G.sotto_y, yb + 12);
+  return [{ linea: [c, { x: c.x, y: ys }] }, { linea: [{ x: c.x, y: ys }, { x: b.x, y: ys }] }, { linea: [{ x: b.x, y: ys }, b] }];
+}
+export function limiti() {
+  return {
+    compito: { max: 330, px: PX.nome },
+    contatore: { max: 220, px: PX.testo },
+    ruolo: { max: G.blocchi.memoria.w - 60, righe: 2, px: PX.testo },
+    nome_scheda: { max: G.schede.w - 16, px: PX.testo },
+    stato_scheda: { max: G.schede.w - 16, righe: 2, px: PX.testo },
+  };
+}
+/** Etichette fisse (per il disegno e le prove dei bordi). */
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette;
+  const out = [{ id: "compito", x: G.testata.x + 12, y: G.testata.y + 24, anchor: "start", testo: E.compito, px: PX.nome, grassetto: true, riquadro: box(G.testata) }];
+  for (const b of sc.blocchi) {
+    const r = G.blocchi[b.id];
+    out.push({ id: `nome_${b.id}`, x: r.x + 50, y: r.y + 28, anchor: "start", testo: b.nome, px: PX.nome, grassetto: true, riquadro: box(r) });
+    kit.aCapoPx(b.ruolo, PX.testo, r.w - 60).forEach((t, k) => out.push({ id: `ruolo_${b.id}`, x: r.x + 50, y: r.y + 50 + k * 17, anchor: "start", testo: t, px: PX.testo, riquadro: box(r) }));
+  }
+  return out;
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
 }
 
 // ------------------------------------------------------------------ componente visivo
 
-export function monta(radice, lez) {
-  inietta(`stile-${COMP}`, STILE);
+export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
   const sc = lez.scenario;
   const E = sc.etichette;
   const T = sc.testi;
-  const tempi = sc.tempi;
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const s = { modello: true, strumenti: true, orchestrazione: true, memoria: true, modalita: "prova", mistero: BLOCCHI[0] };
-  for (const b of sc.blocchi) if (!BLOCCHI.includes(b.id)) throw new Error(`blocco non previsto nello scenario: ${b.id}`);
-  let piano = null, indice = 0, inRiproduzione = false, generazione = 0, occupato = false;
-  let velocita = tempi.velocita_iniziale;
-  const risolti = new Set();
-  const durata = (ms) => (ridotto ? 1 : ms / velocita);
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
   const nomeBlocco = Object.fromEntries(sc.blocchi.map((b) => [b.id, b.nome]));
 
-  // comandi
-  const comandi = el("aside", { class: "pannello" });
-  const segModo = el("div", { class: "segmentato", role: "group", "aria-label": E.modalita },
-    el("button", { "data-v": "prova", onclick: () => cambia({ modalita: "prova" }) }, E.prova),
-    el("button", { "data-v": "diagnosi", onclick: () => cambia({ modalita: "diagnosi" }) }, E.diagnosi));
-  const INT = {};
-  const gruppoProva = el("div", {}, el("h4", {}, E.pezzi));
-  for (const b of sc.blocchi) {
-    const input = el("input", { type: "checkbox", onchange: (e) => cambia({ [b.id]: e.target.checked }) });
-    INT[b.id] = input;
-    gruppoProva.append(el("label", { class: "interruttore" }, el("span", {}, el("b", { style: `color:${COLORE[b.id]}` }, b.nome), ` · ${b.ruolo}`), input));
+  const s = { modalita: "prova", modello: true, strumenti: true, orchestrazione: true, memoria: true, mistero: 0, risposte: {}, comandi: ["avvia"] };
+  let esploso = false;
+  let corsa = null;      // esito di esegui per la corsa in scena
+  let diario = [];
+  let finita = false;
+  let inCorsa = false;
+  let verdetto = null;
+  let trattati = 0;
+
+  // ------------------------------------------------ comandi (finestra 3)
+  const comandi = h("aside", { class: "pannello" });
+  const zona = {};
+  zona.avvia = h("button", { class: "btn btn-primario an-avvia", onclick: () => avvia() }, E.avvia);
+  const interruttori = {};
+  zona.pezzi = h("div", {}, h("h4", {}, E.pezzi), ...sc.blocchi.map((b) => {
+    const input = h("input", { type: "checkbox", "aria-label": b.nome, onchange: (e) => cambia({ [b.id]: e.target.checked }) });
+    interruttori[b.id] = input;
+    return h("label", { class: "interruttore" }, h("span", {}, b.nome), input);
+  }));
+  const bottoniRotto = sc.blocchi.map((b) => h("button", { class: "btn", "data-v": b.id, onclick: () => rispondi(b.id) }, b.nome));
+  zona.diagnosi = h("div", {}, h("h4", {}, E.scegli_rotto), h("div", { class: "an-scelte" }, ...bottoniRotto),
+    h("button", { class: "btn an-avvia", onclick: () => nuovoMistero() }, E.nuovo_mistero));
+  comandi.append(h("h3", {}, E.titolo_comandi), zona.avvia, zona.pezzi, zona.diagnosi);
+
+  // ------------------------------------------------ scena (finestra 2)
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: VIEWBOX, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const V = {};
+  (function costruisci() {
+    const rett = (r, attr) => s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 14, ...attr });
+    const geo = geometriaEtichette(sc, kit);
+    cam.append(rett(G.testata, { fill: C("carta"), stroke: C("linea"), "stroke-width": 2 }));
+    const et = geo.find((e) => e.id === "compito");
+    cam.append(tx({ x: et.x, y: et.y, "font-size": et.px, "font-weight": 800, fill: C("inchiostro") }, et.testo));
+    V.contatore = tx({ x: G.testata.x + G.testata.w - 12, y: G.testata.y + 24, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("agente", "testo") }, " ");
+    cam.append(V.contatore);
+    // anello e corridoi
+    const pts = ANELLO.map(centro);
+    V.anello = s_("path", { d: `M${pts.map((p) => `${p.x},${p.y}`).join(" L")} Z`, fill: "none", stroke: C("linea"), "stroke-width": 6, "stroke-linejoin": "round" });
+    V.corridoio = s_("path", { d: `M${G.corridoio_x},${centro(ANELLO[0]).y} L${G.corridoio_x},${G.sotto_y} L${riquadroScheda(3).x1 - 70},${G.sotto_y}`, fill: "none", stroke: C("linea"), "stroke-width": 3, "stroke-dasharray": "4 6" });
+    cam.append(V.anello, V.corridoio);
+    // pezzi
+    V.blocchi = {};
+    for (const b of sc.blocchi) {
+      const r = G.blocchi[b.id];
+      const ruolo = RUOLO_BLOCCO[b.id];
+      const g = s_("g", { "data-blocco": b.id });
+      const sposta = s_("g", {});
+      const fondo = rett(r, { class: "ka-bordo-fuoco", fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2.5 });
+      const ic = s_("g", { transform: `translate(${r.x + 26},${r.y + 30})`, color: C(ruolo, "testo") });
+      ic.innerHTML = ICONE[b.id];
+      const testi = geo.filter((e) => e.id === `nome_${b.id}` || e.id === `ruolo_${b.id}`).map((e) => tx({ x: e.x, y: e.y, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, fill: e.grassetto ? C(ruolo, "testo") : C("tenue") }, e.testo));
+      const wsp = kit.larghezzaStimata(E.spento, PX.testo, { grassetto: true }) + 16;
+      const spento = s_("g", { opacity: 0 });
+      spento.append(s_("rect", { x: r.x + r.w - wsp - 12, y: r.y - 11, width: wsp, height: 22, rx: 11, fill: C("errore", "testo") }),
+        tx({ x: r.x + r.w - 12 - wsp / 2, y: r.y + 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, E.spento));
+      sposta.append(fondo, ic, ...testi, spento);
+      g.append(sposta);
+      R.cliccabile(g, riempi(E.apri_blocco, { nome: b.nome }), () => { if (s.modalita === "diagnosi") rispondi(b.id); });
+      cam.append(g);
+      V.blocchi[b.id] = { g, sposta, fondo, ic, spento, ruolo, testi };
+    }
+    // schede dei lead
+    V.schede = sc.arrivi.map((id, i) => {
+      const lead = sc.lead.find((l) => l.id === id);
+      const r = riquadroScheda(i);
+      const g = s_("g", {});
+      const fondo = s_("rect", { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, rx: 12, fill: C("carta"), stroke: C("neutro"), "stroke-width": 2 });
+      const stato = s_("g", {});
+      g.append(fondo, tx({ x: r.x0 + 8, y: r.y0 + 20, "font-size": PX.testo, "font-weight": 800, fill: C("inchiostro") }, lead.nome), stato);
+      cam.append(g);
+      return { g, fondo, stato, r };
+    });
+    V.gettone = s_("g", { opacity: 0 });
+    V.gettoneF = s_("circle", { r: 11, fill: C("dato"), stroke: C("carta"), "stroke-width": 3 });
+    V.gettone.append(V.gettoneF);
+    R.posiziona(V.gettone, centro(ANELLO[0]));
+    V.stop = s_("g", { opacity: 0 });
+    const co = G.blocchi.orchestrazione;
+    V.stop.append(s_("rect", { x: co.x - 30, y: co.y + co.h / 2 - 16, width: 24, height: 32, rx: 6, fill: C("errore", "testo") }), s_("path", { d: `M${co.x - 24},${co.y + co.h / 2} h12`, stroke: C("carta"), "stroke-width": 4, "stroke-linecap": "round" }));
+    cam.append(V.gettone, V.stop);
+  })();
+
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
+
+  // ------------------------------------------------ disegno dello stato
+  function scriviScheda(i, stato) {
+    const sch = V.schede[i];
+    const ruolo = RUOLO_STATO[stato];
+    sch.fondo.style.setProperty("stroke", C(ruolo, ruolo === "neutro" ? "tinta" : "testo"));
+    sch.fondo.style.setProperty("fill", stato === "in_coda" ? C("carta") : C(ruolo, "chiaro"));
+    sch.stato.replaceChildren(tx({ x: sch.r.x0 + 8, y: sch.r.y0 + 40, "font-size": PX.testo, "font-weight": 700, fill: C(ruolo, "testo") }, kit.aCapoPx(sc.stati_lead[stato], PX.testo, G.schede.w - 16).slice(0, 2)));
   }
-  const contaRisolti = el("div", { class: "nota", style: "font-size:.8rem;color:var(--tenue);margin-top:8px" });
-  const gruppoDiagnosi = el("div", {}, el("p", { style: "font-size:.84rem;margin:10px 0" }, T.diagnosi_istruzioni),
-    el("button", { class: "btn", onclick: () => cambia({ mistero: prossimoMistero(s.mistero) }) }, E.nuovo_mistero), contaRisolti);
-  const avvisoCambio = el("div", { class: "avviso-cambio", "aria-live": "polite" });
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.modalita), segModo, gruppoProva, gruppoDiagnosi, avvisoCambio);
-
-  // scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: "0 0 640 300", role: "img", "aria-label": E.descrizione_scena });
-  svg.innerHTML = `<defs><radialGradient id="aa-nucleo" cx="40%" cy="35%"><stop offset="0" stop-color="#818cf8"/><stop offset=".6" stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></radialGradient>
-    <filter id="aa-ombra" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#17203b" flood-opacity=".14"/></filter></defs>`;
-  const compito = svgEl("text", { x: CENTRO.x, y: 18, "text-anchor": "middle", "font-size": 12.5, "font-weight": 800, fill: "#5b6684" });
-  compito.textContent = E.compito;
-  svg.append(compito);
-  const NODI = {};
-  const gFili = svgEl("g");
-  svg.append(gFili);
-  for (const b of sc.blocchi) {
-    const p = POSTO[b.id];
-    const filo = svgEl("line", { x1: CENTRO.x, y1: CENTRO.y, x2: p.x, y2: p.y, stroke: COLORE[b.id], "stroke-width": 3, class: "filo", opacity: ".6" });
-    gFili.append(filo);
-    const g = svgEl("g", { class: "blocco", tabindex: "0", role: "button", "aria-label": `${b.nome}: ${b.ruolo}`, transform: `translate(${p.x},${p.y})` });
-    const cornice = svgEl("rect", { class: "cornice", x: -92, y: -36, width: 184, height: 72, rx: 16, fill: "#fff", stroke: COLORE[b.id], "stroke-width": 2.5, filter: "url(#aa-ombra)" });
-    const disco = svgEl("circle", { cx: -58, cy: 0, r: 22, fill: COLORE[b.id], opacity: ".14" });
-    const ic = svgEl("g", { transform: "translate(-58,0)", color: COLORE[b.id] }, ICONE[b.id]);
-    const nome = svgEl("text", { x: -28, y: -4, "font-size": 15, "font-weight": 800, fill: "#17203b" });
-    nome.textContent = b.nome;
-    const ruolo = svgEl("text", { x: -28, y: 14, "font-size": 11, fill: "#5b6684" });
-    ruolo.textContent = b.ruolo;
-    const spento = svgEl("text", { x: 82, y: -20, "text-anchor": "end", "font-size": 10, "font-weight": 900, fill: "#e11d48", opacity: 0 });
-    spento.textContent = E.spento;
-    g.append(cornice, disco, ic, nome, ruolo, spento);
-    const clic = () => cliccaBlocco(b.id);
-    g.addEventListener("click", clic);
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clic(); } });
-    svg.append(g);
-    NODI[b.id] = { g, cornice, ic, spento, filo, p };
+  function posaBlocchi(aperti) {
+    // vista chiusa: i pezzi stretti verso il centro dell'anello; vista esplosa: al loro posto
+    const c = { x: 300, y: 144 };
+    for (const b of BLOCCHI) {
+      const p = centro(b);
+      const k = aperti ? 0 : 0.18;
+      V.blocchi[b].sposta.style.setProperty("transform", `translate(${(c.x - p.x) * k}px, ${(c.y - p.y) * k}px)`);
+    }
+    V.anello.style.setProperty("opacity", aperti ? "1" : "0");
   }
-  const nucleo = svgEl("circle", { cx: CENTRO.x, cy: CENTRO.y, r: 44, fill: "url(#aa-nucleo)", filter: "url(#aa-ombra)" });
-  const testoNucleo = svgEl("text", { x: CENTRO.x, y: CENTRO.y + 5, "text-anchor": "middle", "font-size": 14, "font-weight": 900, fill: "#fff", "letter-spacing": "1.2" });
-  svg.append(nucleo, testoNucleo);
-  const fila = el("div", { class: "lead-fila" });
-  const carte = sc.arrivi.map((id) => {
-    const l = sc.lead.find((x) => x.id === id);
-    const stato = el("span", { class: "stato" });
-    const c = el("div", { class: "lead-carta" }, el("b", {}, l.nome), el("span", {}, l.dato), el("br"), stato);
-    fila.append(c);
-    return { c, stato };
-  });
-  const btnAvvia = el("button", { class: "btn btn-primario", onclick: () => (inRiproduzione ? pausa() : riproduci()) });
-  const btnPasso = el("button", { class: "btn", onclick: () => passoSingolo() }, E.passo);
-  const btnCapo = el("button", { class: "btn", onclick: () => reimposta(true) }, E.ricomincia);
-  const vel = el("input", { type: "range", min: tempi.velocita_min, max: tempi.velocita_max, step: 0.25, value: velocita, "aria-label": E.velocita, oninput: (e) => { velocita = Number(e.target.value); } });
-  scena.append(svg, fila, el("div", { class: "barra-riproduzione" }, btnAvvia, btnPasso, btnCapo, el("label", { class: "velocita" }, E.velocita, vel)));
-
-  // destra
-  const destra = el("aside", { class: "pannello destra" });
-  const diario = el("div", { class: "diario", "aria-live": "polite" });
-  const esitoBox = el("div", {});
-  const diagnosiBox = el("div", { class: "diagnosi", "aria-live": "polite" });
-  destra.append(el("h3", {}, E.diario), diario, el("div", { style: "margin-top:12px" }, esitoBox), diagnosiBox);
-
-  radice.replaceChildren(el("div", { class: `banco lz-${COMP}` }, comandi, scena, destra));
-
+  function disegnaBlocchi() {
+    const on = blocchiEffettivi(sc, s);
+    for (const b of BLOCCHI) {
+      const v = V.blocchi[b];
+      const visibileSpento = s.modalita === "prova" && !on[b];
+      v.fondo.style.setProperty("fill", visibileSpento ? C("neutro", "chiaro") : C(v.ruolo, "chiaro"));
+      v.fondo.style.setProperty("stroke", visibileSpento ? C("neutro") : C(v.ruolo));
+      v.fondo.style.setProperty("stroke-dasharray", visibileSpento ? "7 6" : "none");
+      v.ic.setAttribute("color", visibileSpento ? C("neutro", "testo") : C(v.ruolo, "testo"));
+      v.spento.setAttribute("opacity", visibileSpento ? "1" : "0");
+      v.g.classList.toggle("ka-cliccabile", s.modalita === "diagnosi");
+      v.g.setAttribute("tabindex", s.modalita === "diagnosi" ? "0" : "-1");
+    }
+  }
+  function scriviContatore() {
+    V.contatore.textContent = s.modalita === "diagnosi" ? riempi(T.mistero_n, { n: s.mistero + 1, totale: sc.misteri.length }) : riempi(T.trattati, { n: trattati, totale: sc.arrivi.length });
+  }
   function aggiornaComandi() {
-    segModo.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.modalita)));
-    for (const b of BLOCCHI) INT[b].checked = s[b];
-    gruppoProva.classList.toggle("nascosto", s.modalita !== "prova");
-    gruppoDiagnosi.classList.toggle("nascosto", s.modalita !== "diagnosi");
-    contaRisolti.textContent = riempi(T.risolti, { n: risolti.size, totale: BLOCCHI.length });
-    btnAvvia.textContent = inRiproduzione ? E.pausa : E.avvia;
+    const vis = new Set(s.comandi);
+    for (const k of COMANDI) zona[k].classList.toggle("nascosto", !vis.has(k) || (k === "diagnosi" && s.modalita !== "diagnosi") || (k === "pezzi" && s.modalita === "diagnosi"));
+    for (const [id, inp] of Object.entries(interruttori)) inp.checked = !!s[id];
+    const risposta = s.risposte[s.mistero];
+    bottoniRotto.forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === risposta)); if (finita) b.removeAttribute("disabled"); else b.setAttribute("disabled", ""); });
   }
-  function cambia(diff) {
-    Object.assign(s, diff);
-    avvisoCambio.textContent = E.cambiato;
-    reimposta(true);
-    riproduci();
+  function disegnaDestra() {
+    const figli = [h("h3", {}, E.titolo_destra)];
+    const es = finita && corsa ? corsa.esito : null;
+    if (s.modalita === "diagnosi") {
+      const rip = riepilogo(sc, s.risposte);
+      const classe = verdetto ? (verdetto.giusto ? "ok" : "avviso") : "neutro";
+      figli.push(h("div", { class: `esito-scheda ${classe}`, "aria-live": "polite" }, h("div", {}, verdetto ? verdetto.testo : inCorsa ? E.in_corso : finita ? T.diagnosi_istruzioni : T.prima_avvia)));
+      figli.push(h("div", { class: `esito-scheda ${Object.keys(s.risposte).length === sc.misteri.length ? (rip.n === rip.totale ? "ok" : "avviso") : "neutro"}` }, h("div", {}, rip.testo)));
+    } else {
+      figli.push(h("div", { class: `esito-scheda ${es ? es.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, es ? es.testo : inCorsa ? E.in_corso : E.in_attesa)));
+      if (es && corsa.sintomi.length) figli.push(h("h4", {}, E.sintomi), h("ul", { class: "an-sintomi" }, ...corsa.sintomi.map((x) => h("li", {}, `${nomeBlocco[x.blocco]}: ${x.testo}`))));
+    }
+    figli.push(h("h4", {}, E.diario), h("div", { class: "an-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.in_attesa)])));
+    destra.replaceChildren(...figli);
   }
-  function cliccaBlocco(id) {
-    if (s.modalita === "prova") { cambia({ [id]: !s[id] }); return; }
-    const d = diagnostica(sc, s, id);
-    if (d.giusto) risolti.add(s.mistero);
-    diagnosiBox.replaceChildren(el("div", { class: `esito-scheda ${d.giusto ? "ok" : "avviso"}` }, el("div", {}, d.testo)));
-    const N = NODI[id];
-    N.g.animate(d.giusto
-      ? [{ transform: `translate(${N.p.x}px,${N.p.y}px) scale(1)` }, { transform: `translate(${N.p.x}px,${N.p.y}px) scale(1.08)` }, { transform: `translate(${N.p.x}px,${N.p.y}px) scale(1)` }]
-      : [{ transform: `translate(${N.p.x}px,${N.p.y}px)` }, { transform: `translate(${N.p.x - 6}px,${N.p.y}px)` }, { transform: `translate(${N.p.x + 6}px,${N.p.y}px)` }, { transform: `translate(${N.p.x}px,${N.p.y}px)` }],
-    { duration: durata(420) });
-    if (d.giusto) disegnaBlocchi(true);
+  function disegnaFermo() {
+    inCorsa = false;
+    corsa = esegui(sc, s);
+    finita = false;
+    trattati = 0;
+    diario = [];
+    posaBlocchi(esploso);
+    disegnaBlocchi();
+    V.schede.forEach((x, i) => scriviScheda(i, "in_coda"));
+    V.gettone.style.setProperty("opacity", "0");
+    V.stop.style.setProperty("opacity", "0");
+    scriviContatore();
     aggiornaComandi();
+    disegnaDestra();
   }
 
-  // In diagnosi i blocchi sembrano tutti accesi finche' il mistero non e' risolto.
-  function disegnaBlocchi(rivela) {
-    const on = piano.attivi;
-    for (const b of BLOCCHI) {
-      const visibileSpento = s.modalita === "prova" ? !on[b] : (rivela && !on[b]);
-      const N = NODI[b];
-      N.g.setAttribute("opacity", visibileSpento ? "0.45" : "1");
-      N.cornice.setAttribute("stroke-dasharray", visibileSpento ? "6 5" : "none");
-      N.cornice.setAttribute("stroke", visibileSpento ? "#94a3b8" : COLORE[b]);
-      N.ic.setAttribute("color", visibileSpento ? "#94a3b8" : COLORE[b]);
-      N.spento.setAttribute("opacity", visibileSpento ? "1" : "0");
-      N.filo.setAttribute("opacity", visibileSpento ? "0.12" : "0.6");
-    }
-    testoNucleo.textContent = s.modalita === "diagnosi" && !rivela ? E.mistero_centro : E.agente_centro;
+  // ------------------------------------------------ la corsa
+  async function passaggio(p) {
+    const v = V.blocchi[p.blocco];
+    const visibile = s.modalita === "prova";
+    if (p.esito === "spento" && visibile) { await R.scuoti(v.g); return true; }
+    if (p.esito === "salta") { v.fondo.style.setProperty("stroke", C("ok", "testo")); await R.pulsa(v.fondo, { scala: 1.04, durata: D.media }); v.fondo.style.setProperty("stroke", C(v.ruolo)); return true; }
+    if (p.esito === "ok") return R.pulsa(v.fondo, { scala: 1.03, durata: D.breve });
+    return R.attendi(D.breve);
   }
-
-  // L'esploso ha un suo contatore: un nuovo esploso interrompe il precedente, la riproduzione no.
-  let esplosione = 0;
-  function posa(x) {
-    for (const b of BLOCCHI) {
-      const p = NODI[b].p;
-      NODI[b].g.setAttribute("transform", `translate(${CENTRO.x + (p.x - CENTRO.x) * x},${CENTRO.y + (p.y - CENTRO.y) * x}) scale(${0.4 + 0.6 * x})`);
+  async function giro(g) {
+    const i = g.indice;
+    V.gettoneF.style.setProperty("fill", C("dato"));
+    V.gettone.style.setProperty("opacity", "1");
+    const sal = kit.tracciato(segmentiSalita(i));
+    R.posiziona(V.gettone, sal.inizio);
+    if (!(await R.viaggia(V.gettone, sal, { durata: sc.tempi.ms_viaggio * 1.4 }))) return false;
+    let ultimo = ANELLO[0];
+    for (let k = 0; k < g.passaggi.length; k++) {
+      const p = g.passaggi[k];
+      if (k > 0) {
+        const tr = kit.tracciato(segmentiTratto(ultimo, p.blocco));
+        if (!(await R.viaggia(V.gettone, tr, { durata: sc.tempi.ms_viaggio }))) return false;
+      }
+      ultimo = p.blocco;
+      if (!(await passaggio(p))) return false;
+      if (p.esito === "spento" && p.blocco === "strumenti" && s.modalita === "prova") V.gettoneF.style.setProperty("fill", C("avviso"));
     }
+    const ruolo = RUOLO_STATO[g.stato];
+    V.gettoneF.style.setProperty("fill", C(ruolo, ruolo === "neutro" ? "tinta" : "testo"));
+    const dis = kit.tracciato(segmentiDiscesa(ultimo, i));
+    if (!(await R.viaggia(V.gettone, dis, { durata: sc.tempi.ms_viaggio * 1.4 }))) return false;
+    V.gettone.style.setProperty("opacity", "0");
+    scriviScheda(i, g.stato);
+    for (const d of g.diario) diario.push(d);
+    trattati += 1;
+    scriviContatore();
+    disegnaDestra();
+    const sch = V.schede[i];
+    if (g.stato === "doppio") await R.scuoti(sch.g); else await R.pulsa(sch.fondo, { scala: 1.05 });
+    return R.attendi(sc.tempi.ms_pausa);
   }
-  function esplodi() {
-    const mio = ++esplosione;
-    const ms = durata(tempi.ms_esploso);
-    posa(0);
-    const t0 = performance.now();
-    const frame = (ora) => {
-      if (mio !== esplosione) return;
-      const x = Math.min(1, (ora - t0) / ms);
-      posa(morbido(x));
-      if (x < 1) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  }
-
-  function voce(ev) {
-    const colore = ev.stato === "errore" ? "#e11d48" : COLORE[ev.blocco];
-    const v = el("div", { class: `voce-diario ${ev.stato === "errore" ? "errore" : ""}` },
-      el("div", { class: "chip", style: `background:${colore}`, html: `<svg viewBox="-16 -16 32 32" style="color:#fff">${ICONE[ev.blocco]}</svg>` }),
-      el("div", {}, el("div", { class: "chi", style: `color:${colore}` }, nomeBlocco[ev.blocco]), el("div", { class: "testo" }, ev.testo)));
-    const vuoto = diario.querySelector(".vuoto");
-    if (vuoto) vuoto.remove();
-    diario.append(v);
-    diario.scrollTop = diario.scrollHeight;
-  }
-
-  async function eseguiEvento(ev) {
-    carte.forEach((c, i) => c.c.classList.toggle("attivo", i === ev.indice));
-    voce(ev);
-    const N = NODI[ev.blocco];
-    if (piano.attivi[ev.blocco]) {
-      N.filo.classList.add("vivo");
-      N.cornice.animate([{ strokeWidth: 2.5 }, { strokeWidth: 5 }, { strokeWidth: 2.5 }], { duration: durata(500) });
+  async function avvia() {
+    R.annulla();
+    verdetto = null;
+    disegnaFermo();
+    inCorsa = true; disegnaDestra();
+    if (!esploso) {
+      // vista esplosa: i pezzi si separano e l'anello compare
+      const c = { x: 300, y: 144 };
+      const ok = await Promise.all([...BLOCCHI.map((b) => { const p = centro(b); return R.anima(V.blocchi[b].sposta, [{ transform: `translate(${(c.x - p.x) * 0.18}px, ${(c.y - p.y) * 0.18}px)` }, { transform: "translate(0px, 0px)" }], { durata: sc.tempi.ms_esploso, curva: kit.CURVE.muove }); }), R.anima(V.anello, [{ opacity: 0 }, { opacity: 1 }], { durata: sc.tempi.ms_esploso })]);
+      if (!ok.every(Boolean)) return false;
+      esploso = true;
     }
-    nucleo.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }], { duration: durata(400) });
-    if (ev.esitoLead) {
-      const c = carte[ev.indice];
-      c.c.className = `lead-carta ${ev.esitoLead}`;
-      c.stato.textContent = sc.stati_lead[ev.esitoLead];
-      if (ev.esitoLead === "doppio") c.c.animate([{ transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: durata(400) });
-    }
-    await attendi(durata(tempi.ms_per_evento / 2));
-    N.filo.classList.remove("vivo");
+    for (const g of corsa.giri) if (!(await giro(g))) return false;
+    if (corsa.fermato) {
+      diario.push({ testo: corsa.fermato.testo, classe: "avviso" });
+      V.stop.style.setProperty("opacity", "1");
+      const ok = await R.anima(V.stop, [{ opacity: 0, transform: "translate(-10px, 0px)" }, { opacity: 1, transform: "translate(0px, 0px)" }], { durata: D.media, curva: kit.CURVE.rimbalzo });
+      if (!ok) return false;
+      if (s.modalita === "prova") await R.scuoti(V.blocchi.orchestrazione.g);
+    } else if (corsa.fine) diario.push({ testo: corsa.fine, classe: "ok" });
+    inCorsa = false;
+    finita = true;
+    aggiornaComandi();
+    disegnaDestra();
     return true;
   }
-
-  function mostraEsito() {
-    carte.forEach((c) => c.c.classList.remove("attivo"));
-    const e = piano.esito;
-    esitoBox.replaceChildren(el("div", { class: `esito-scheda ${e.tipo}` }, el("div", {},
-      el("div", { style: "font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.8" }, E.esito), e.testo,
-      piano.sintomi.length ? el("ul", { class: "elenco-errori" }, piano.sintomi.map((x) => el("li", {}, x.testo))) : null)));
+  function rispondi(id) {
+    if (s.modalita !== "diagnosi" || !finita) return;
+    const v = diagnostica(sc, s, id);
+    if (s.risposte[s.mistero] === undefined) s.risposte = { ...s.risposte, [s.mistero]: id };
+    verdetto = s.risposte[s.mistero] !== id ? { giusto: v.giusto, testo: `${v.testo} ${T.gia_risposto}` } : v;
+    const b = V.blocchi[id];
+    if (v.giusto) { b.fondo.style.setProperty("stroke", C("ok", "testo")); R.pulsa(b.fondo, { scala: 1.06 }); }
+    else R.scuoti(b.g);
+    aggiornaComandi();
+    disegnaDestra();
+  }
+  function nuovoMistero() {
+    R.annulla();
+    s.mistero = (s.mistero + 1) % sc.misteri.length;
+    verdetto = null;
+    disegnaFermo();
   }
 
-  async function riproduci() {
-    if (!piano) return;
-    if (indice >= piano.eventi.length) reimposta(false);
-    inRiproduzione = true;
-    aggiornaComandi();
-    const gen = generazione;
-    while (inRiproduzione && gen === generazione && indice < piano.eventi.length) {
-      const ev = piano.eventi[indice];
-      indice += 1;
-      if (!(await eseguiEvento(ev))) return;
-      if (gen !== generazione) return;
-      if (indice >= piano.eventi.length) break;
-      await attendi(durata(tempi.ms_per_evento / 2));
-    }
-    if (gen !== generazione) return;
-    if (indice >= piano.eventi.length) mostraEsito();
-    inRiproduzione = false;
-    aggiornaComandi();
+  // ------------------------------------------------ comandi -> stato -> animazione
+  function cambia(diff) {
+    R.annulla();
+    Object.assign(s, diff);
+    return avvia();
   }
-  function pausa() { inRiproduzione = false; aggiornaComandi(); }
-  async function passoSingolo() {
-    if (!piano || occupato) return;
-    inRiproduzione = false;
-    aggiornaComandi();
-    if (indice >= piano.eventi.length) reimposta(false);
-    occupato = true;
-    const gen = generazione;
-    const ev = piano.eventi[indice];
-    indice += 1;
-    await eseguiEvento(ev);
-    occupato = false;
-    if (gen === generazione && indice >= piano.eventi.length) mostraEsito();
-  }
-
-  function reimposta(conEsploso) {
-    generazione += 1;
-    inRiproduzione = false;
-    occupato = false;
-    piano = esegui(sc, s);
-    indice = 0;
-    disegnaBlocchi(false);
-    carte.forEach((c) => { c.c.className = "lead-carta"; c.stato.textContent = sc.stati_lead.in_coda; });
-    diario.replaceChildren(el("div", { class: "vuoto" }, E.vuoto));
-    esitoBox.replaceChildren();
-    diagnosiBox.replaceChildren();
-    for (const b of BLOCCHI) NODI[b].filo.classList.remove("vivo");
-    if (conEsploso) esplodi();
-    aggiornaComandi();
-  }
-
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    Object.assign(s, stato || {});
-    avvisoCambio.textContent = "";
-    reimposta(true);
+    const nuovo = { ...s, ...(stato || {}) };
+    if (!MODALITA.includes(nuovo.modalita)) throw new Error(`stato_animazione: modalita sconosciuta «${nuovo.modalita}»`);
+    for (const b of BLOCCHI) if (typeof nuovo[b] !== "boolean") throw new Error(`stato_animazione: ${b} non booleano`);
+    if (!Number.isInteger(nuovo.mistero) || !sc.misteri[nuovo.mistero]) throw new Error(`stato_animazione: mistero fuori dall'elenco ${nuovo.mistero}`);
+    if (!Array.isArray(nuovo.comandi) || nuovo.comandi.some((c) => !COMANDI.includes(c))) throw new Error("stato_animazione: comandi non validi");
+    for (const [i, b] of Object.entries(nuovo.risposte || {})) if (!sc.misteri[Number(i)] || !BLOCCHI.includes(b)) throw new Error(`stato_animazione: risposta non valida ${i}=${b}`);
+    R.annulla();
+    Object.assign(s, nuovo, { risposte: { ...(nuovo.risposte || {}) }, comandi: [...nuovo.comandi] });
+    verdetto = null;
+    disegnaFermo();
   }
 
-  reimposta(true);
+  applica({});
   return {
     applica,
-    distruggi() { generazione += 1; esplosione += 1; inRiproduzione = false; },
-    _prova: { esegui: () => esegui(sc, s), stato: s },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, esegui: () => esegui(sc, s), regia: R, avvia, rispondi, nuovoMistero },
   };
 }

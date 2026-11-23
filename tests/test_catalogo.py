@@ -20,10 +20,10 @@ def test_rapporto_erogabilita(catalogo_vero):
     r = catalogo_vero.rapporto()
     assert r["pillole"] == 40 and r["concetti"] == 79 and r["archi"] == 128
     # lezioni interattive: il dimostratore (P1.3, P4.1) + il batch 1 (tutte le altre pillole dei moduli M1 e M2)
-    # + il modulo M3 (tutte tranne P3.3) con il laboratorio "Trova l'errore" in P3.5 + i moduli M4 e M5 interi.
+    # + il modulo M3 intero (P3.3 dal cantiere V4) con il laboratorio "Trova l'errore" in P3.5 + i moduli M4 e M5 interi.
     # Altri moduli ricevono lezioni in cantieri paralleli: qui si controlla il minimo garantito, non un elenco chiuso.
     minimo = {"P1.1", "P1.2", "P1.3", "P1.4", "P1.5", "P1.6", "P2.1", "P2.2", "P2.3", "P2.4",
-              "P3.1", "P3.2", "P3.4", "P3.5", "P4.1", "P4.2", "P4.3", "P4.4", "P4.5",
+              "P3.1", "P3.2", "P3.3", "P3.4", "P3.5", "P4.1", "P4.2", "P4.3", "P4.4", "P4.5",
               "P5.1", "P5.2", "P5.3", "P5.4", "P5.5"}
     assert minimo <= set(r["lezioni_interattive"]), sorted(minimo - set(r["lezioni_interattive"]))
     assert r["lezioni_interattive"] == sorted(r["lezioni_interattive"], key=lambda p: tuple(map(int, p[1:].split("."))))
@@ -69,8 +69,11 @@ def test_identificativi_inesistenti(catalogo_vero):
         catalogo_vero.pillola("P9.9")
 
 
-def copia_dati(tmp_path, dati_config, modifica_corso=None, modifica_kg=None, modifica_lezione=None, componente_assente=False):
-    """Copia corso, KG e lezioni in tmp_path applicando modifiche, e restituisce una Config che li punta."""
+def copia_dati(tmp_path, dati_config, modifica_corso=None, modifica_kg=None, modifica_lezione=None, componente_assente=False, senza_lezioni=()):
+    """Copia corso, KG e lezioni in tmp_path applicando modifiche, e restituisce una Config che li punta.
+
+    senza_lezioni: nomi di file di dati/lezioni da NON copiare (per avere una pillola senza lezione interattiva:
+    dal cantiere V4 ogni pillola del livello 1 ne ha una)."""
     corso = json.loads((DATI / "corso_v1.json").read_text(encoding="utf-8"))
     kg = json.loads((DATI / "knowledge_graph.json").read_text(encoding="utf-8"))
     lez = json.loads((DATI / "lezioni" / "ciclo_agente.json").read_text(encoding="utf-8"))
@@ -84,7 +87,7 @@ def copia_dati(tmp_path, dati_config, modifica_corso=None, modifica_kg=None, mod
     # anche le altre lezioni, invariate: molte domande (benchmark di P4.1, autori di M1-M2) rimandano ai loro
     # segmenti come aiuto, e un aiuto che non porta da nessuna parte ferma il caricamento
     for f in sorted((DATI / "lezioni").glob("*.json")):
-        if f.name != "ciclo_agente.json":
+        if f.name != "ciclo_agente.json" and f.name not in senza_lezioni:
             (tmp_path / "lezioni" / f"z_{f.name}").write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
     dati = copy.deepcopy(dati_config)
     dati["percorsi_file"]["corso"] = str(tmp_path / "corso.json")

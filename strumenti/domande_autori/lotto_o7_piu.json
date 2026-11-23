@@ -1,0 +1,4206 @@
+[
+  {
+    "id": "DO7.1-9",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO42"
+    ],
+    "concetto_principale": "CO42",
+    "segmento_aiuto": "alias",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa distingue «qwen2.5:3b» da «qwen2.5:latest» nel campo «modello» della ricetta?",
+        "en": "What sets «qwen2.5:3b» apart from «qwen2.5:latest» in the recipe's «modello» field?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il secondo è più sicuro perché riceve subito le correzioni del fornitore",
+            "en": "The second is safer because it gets the provider's fixes at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ricevere il modello nuovo senza toccare la ricetta è proprio il guaio: cambia l'agente e nessuno lo misura.",
+            "en": "Getting the new model without touching the recipe is exactly the trouble: the agent changes and nobody measures it."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il primo funziona solo in locale, il secondo anche su Groq",
+            "en": "The first works only locally, the second on Groq too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il backend non c'entra: la differenza è fra un nome fermo e un'etichetta che si sposta.",
+            "en": "The backend is not the point: the difference is between a fixed name and a label that moves."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Cambia solo la dimensione del file scaricato, non il comportamento",
+            "en": "Only the size of the downloaded file changes, not the behaviour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Due modelli diversi rispondono in modo diverso: non è una questione di spazio su disco.",
+            "en": "Two different models answer differently: it is not a matter of disk space."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il primo indica sempre lo stesso modello, il secondo no",
+            "en": "The first always points to the same model, the second does not"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un nome con la taglia esatta non viene spostato; un'etichetta come latest sì.",
+            "en": "Right: a name with the exact size is not moved; a label like latest is."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuna differenza: sono due modi di scrivere lo stesso nome",
+            "en": "No difference: they are two ways of writing the same name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Oggi possono coincidere, domani no: è questo che rende fragile la ricetta.",
+            "en": "Today they may match, tomorrow not: that is what makes the recipe fragile."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa succede a quel nome il giorno in cui il fornitore pubblica un modello nuovo: resta dov'è o si sposta?",
+        "en": "Ask yourself what happens to that name the day the provider publishes a new model: does it stay put or move?"
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Se il campo «modello» indica un nome esatto, come entra in produzione un modello più nuovo?",
+        "en": "If the «modello» field gives an exact name, how does a newer model reach production?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Si scrive nel file: impronta e versione cambiano, poi si misura",
+            "en": "It is written in the file: fingerprint and version change, then it is measured"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il cambio diventa un commit visibile, che il cancello controlla prima del rilascio.",
+            "en": "Right: the change becomes a visible commit, which the gate checks before release."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Lo scarica Ollama, ma solo se è citato in una ricetta firmata",
+            "en": "Ollama downloads it, but only if a signed recipe names it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ollama non legge la ricetta: il vincolo nasce dal processo, non dallo strumento.",
+            "en": "Ollama does not read the recipe: the constraint comes from the process, not the tool."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Arriva da solo, dopo un'email di avviso del fornitore",
+            "en": "It arrives by itself, after a notice email from the provider"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessun avviso automatico: conta che il cambio passi da un file che si controlla.",
+            "en": "No automatic notice: what matters is that the change goes through a file that is checked."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Non entra mai: i modelli nuovi sono peggiori e vanno bloccati a priori",
+            "en": "It never does: new models are worse and must be blocked up front"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un modello nuovo può essere migliore: va misurato, non vietato.",
+            "en": "A new model may be better: it must be measured, not forbidden."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "La ricetta si ricompila e scarica il modello da sola",
+            "en": "The recipe recompiles and downloads the model by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La ricetta è un file di dati, non un programma che si esegue.",
+            "en": "The recipe is a data file, not a program that runs."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a quale strada percorre un cambiamento per diventare visibile: un file che cambia lascia traccia, un'etichetta spostata no.",
+        "en": "Think about which road a change travels to become visible: a file that changes leaves a trace, a moved label does not."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "Ollama",
+        "it": "Programma che fa girare modelli linguistici sul proprio computer, scaricandoli per nome.",
+        "en": "Program that runs language models on your own computer, downloading them by name."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-10",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO42"
+    ],
+    "concetto_principale": "CO42",
+    "segmento_aiuto": "ricetta",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel ricetta.iniziale.json dell'esercizio 13 trovi «temperatura»: 0.7. Devi confrontare la ricetta con la linea di base. Che cosa fai?",
+        "en": "In exercise 13's ricetta.iniziale.json you find «temperatura»: 0.7. You must compare the recipe with the baseline. What do you do?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La tolgo dalla ricetta e lascio decidere al backend",
+            "en": "I remove it from the recipe and let the backend decide"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un valore lasciato al backend può cambiare senza che la ricetta lo dica: i parametri stanno nella ricetta.",
+            "en": "A value left to the backend can change without the recipe saying so: parameters belong in the recipe."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La alzo a 1, così il set di valutazione copre più risposte",
+            "en": "I raise it to 1, so the evaluation set covers more answers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Più variabilità rende il confronto meno affidabile, non più completo.",
+            "en": "More variability makes the comparison less reliable, not more complete."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La porto a 0 nella ricetta, così i giri si confrontano",
+            "en": "I set it to 0 in the recipe, so the runs can be compared"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con temperatura 0 le risposte cambiano meno da un giro all'altro, e il valore resta scritto nella ricetta.",
+            "en": "Right: at temperature 0 answers change less between runs, and the value stays written in the recipe."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La lascio a 0.7: conta solo il modello, i parametri non incidono sull'esito",
+            "en": "I leave it at 0.7: only the model matters, parameters do not affect the result"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I parametri fanno parte della ricetta proprio perché cambiano le risposte.",
+            "en": "Parameters are part of the recipe precisely because they change the answers."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La sposto nel workflow come segreto del repo",
+            "en": "I move it into the workflow as a repo secret"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non è un valore riservato: è un ingrediente dell'agente, da versionare.",
+            "en": "It is not a confidential value: it is an ingredient of the agent, to be versioned."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un confronto con la base ha senso solo se ripetendo lo stesso caso ottieni quasi la stessa risposta, e se il valore che lo decide è scritto dove si versiona.",
+        "en": "A comparison with the baseline makes sense only if repeating the same case gives almost the same answer, and if the value deciding it is written where it is versioned."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Un collega imposta la temperatura con una variabile d'ambiente sul server, lasciando la ricetta com'era. Che problema crea?",
+        "en": "A colleague sets the temperature with an environment variable on the server, leaving the recipe as it was. What problem does this create?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Nessuno: le variabili d'ambiente sono il posto giusto per le configurazioni",
+            "en": "None: environment variables are the right place for settings"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sono il posto giusto per le chiavi, non per un ingrediente che decide le risposte.",
+            "en": "They are the right place for keys, not for an ingredient that decides the answers."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La variabile d'ambiente rallenta l'avvio del servizio",
+            "en": "The environment variable slows down the service's start-up"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La velocità non c'entra: il guaio è un cambiamento che non lascia traccia.",
+            "en": "Speed is not the point: the trouble is a change that leaves no trace."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il problema c'è solo se il valore nuovo è più alto di quello della ricetta",
+            "en": "The problem exists only if the new value is higher than the recipe's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche abbassarla cambia l'agente: conta dove sta il valore, non la direzione.",
+            "en": "Lowering it also changes the agent: what matters is where the value lives, not the direction."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "L'agente cambia ma ricetta, impronta e versione no",
+            "en": "The agent changes but recipe, fingerprint and version do not"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il comportamento si sposta fuori dal file che si versiona, e nessun controllo se ne accorge.",
+            "en": "Right: behaviour moves outside the versioned file, and no check notices."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "La ricetta si aggiorna da sola leggendo la variabile",
+            "en": "The recipe updates itself by reading the variable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La ricetta è un file: nessuno la riscrive da solo.",
+            "en": "The recipe is a file: nobody rewrites it by itself."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti se, guardando solo il repo, qualcuno potrebbe ricostruire l'agente che sta rispondendo davvero ai lead.",
+        "en": "Ask yourself whether, looking only at the repo, someone could rebuild the agent that is really answering the leads."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "variabile d'ambiente",
+        "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
+        "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-11",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO42"
+    ],
+    "concetto_principale": "CO42",
+    "segmento_aiuto": "ricetta",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste modifiche NON cambia la ricetta dell'agente che risponde ai lead?",
+        "en": "Which of these changes does NOT change the recipe of the agent answering the leads?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un caso nuovo aggiunto a valutazione/casi.jsonl",
+            "en": "A new case added to valutazione/casi.jsonl"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il set di valutazione è uno degli ingredienti: cambiarlo cambia la ricetta.",
+            "en": "The evaluation set is one of the ingredients: changing it changes the recipe."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "cerca_lead che passa dalla versione 1 alla versione 2",
+            "en": "cerca_lead moving from version 1 to version 2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni strumento sta nella ricetta con la sua versione.",
+            "en": "Each tool sits in the recipe with its version."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "max_token portato da 400 a 800",
+            "en": "max_token raised from 400 to 800"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "max_token è un parametro, e i parametri stanno nella ricetta.",
+            "en": "max_token is a parameter, and parameters live in the recipe."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un lead nuovo, Marco Ruggeri, entra nel CRM",
+            "en": "A new lead, Marco Ruggeri, enters the CRM"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: i dati dei clienti stanno nel CRM e arrivano a ogni richiesta, fuori dalla ricetta.",
+            "en": "Right: customer data lives in the CRM and arrives with each request, outside the recipe."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una frase ritoccata in istruzioni/risposte_lead.md",
+            "en": "A sentence reworded in istruzioni/risposte_lead.md"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le istruzioni sono il primo ingrediente della ricetta, anche una frase conta.",
+            "en": "Instructions are the recipe's first ingredient; even one sentence counts."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Distingui ciò che decide come l'agente si comporta da ciò su cui l'agente lavora: solo il primo gruppo si versiona con lui.",
+        "en": "Tell apart what decides how the agent behaves from what the agent works on: only the first group is versioned with it."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché anche un caso aggiunto a casi.jsonl conta come modifica della ricetta, se l'agente risponde uguale?",
+        "en": "Why does even a case added to casi.jsonl count as a recipe change, if the agent answers the same?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché casi.jsonl contiene anche le istruzioni di sistema dell'agente",
+            "en": "Because casi.jsonl also contains the system instructions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le istruzioni stanno in un loro file: casi.jsonl contiene solo casi.",
+            "en": "The instructions live in their own file: casi.jsonl contains only cases."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché un esito vale solo con i casi su cui è stato misurato",
+            "en": "Because a result is only meaningful together with the cases it was measured on"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con casi diversi due esiti non si confrontano più, quindi l'arbitro va versionato con l'agente.",
+            "en": "Right: with different cases two results no longer compare, so the referee is versioned with the agent."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché ogni file del repo fa parte della ricetta",
+            "en": "Because every file in the repo is part of the recipe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "No: README e dati dei clienti, per esempio, restano fuori.",
+            "en": "No: the README and customer data, for instance, stay out."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il modello impara dai casi e quindi cambia",
+            "en": "Because the model learns from the cases and therefore changes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La valutazione misura, non addestra: il modello resta lo stesso.",
+            "en": "Evaluation measures, it does not train: the model stays the same."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché casi.jsonl è più grande degli altri file",
+            "en": "Because casi.jsonl is bigger than the other files"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La dimensione non decide nulla.",
+            "en": "Size decides nothing."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa diresti a chi confronta il «90%» di oggi con il «90%» di un mese fa, se nel frattempo i casi sono cambiati.",
+        "en": "Think about what you would tell someone comparing today's «90%» with the «90%» of a month ago, if the cases changed in between."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "casi.jsonl",
+        "it": "Il file del set di valutazione: una riga JSON per caso.",
+        "en": "The evaluation set file: one JSON line per case."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-12",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO42"
+    ],
+    "concetto_principale": "CO42",
+    "segmento_aiuto": "ricetta",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Due server servono la stessa ricetta 1.4.0, con la stessa impronta, ma rispondono in modo diverso. Su uno cerca_lead è stato aggiornato a mano. Che cosa mancava?",
+        "en": "Two servers run the same recipe 1.4.0, with the same fingerprint, but answer differently. On one, cerca_lead was updated by hand. What was missing?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un nome di modello esatto al posto di un alias",
+            "en": "An exact model name instead of an alias"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello qui non è cambiato: è cambiato uno strumento.",
+            "en": "The model did not change here: a tool did."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Una temperatura più bassa sul secondo server",
+            "en": "A lower temperature on the second server"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La differenza nasce dallo strumento aggiornato, non dalla variabilità.",
+            "en": "The difference comes from the updated tool, not from variability."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La versione di ogni strumento scritta nella ricetta",
+            "en": "Each tool's version written in the recipe"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: se la versione dello strumento sta nella ricetta, aggiornarlo cambia file, impronta e versione.",
+            "en": "Right: if the tool's version is in the recipe, updating it changes file, fingerprint and version."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un caso nuovo in casi.jsonl dedicato apposta a cerca_lead",
+            "en": "A new case in casi.jsonl dedicated to cerca_lead"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un caso aiuta a misurare, ma senza la versione nella ricetta il cambio resta invisibile.",
+            "en": "A case helps measure, but without the version in the recipe the change stays invisible."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una chiave Groq diversa per ogni server",
+            "en": "A different Groq key for each server"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La chiave non cambia il comportamento dello strumento.",
+            "en": "The key does not change the tool's behaviour."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Se due agenti con la stessa impronta si comportano in modo diverso, c'è un ingrediente che decide il comportamento ma non entra nel calcolo.",
+        "en": "If two agents with the same fingerprint behave differently, some ingredient decides behaviour but is left out of the calculation."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Quale altro cambiamento, fatto allo stesso modo, darebbe lo stesso guaio?",
+        "en": "Which other change, made the same way, would cause the same trouble?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Un lead cancellato dal CRM su richiesta",
+            "en": "A lead deleted from the CRM on request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I dati dei clienti non sono un ingrediente dell'agente.",
+            "en": "Customer data is not an ingredient of the agent."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il riavvio del server dopo un aggiornamento di sistema",
+            "en": "Restarting the server after a system update"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Riavviare non cambia la ricetta che il server serve.",
+            "en": "Restarting does not change the recipe the server runs."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Un caso nuovo aggiunto a casi.jsonl con un commit",
+            "en": "A new case added to casi.jsonl with a commit"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Passa dal repo con un commit: è proprio la strada giusta, non il guaio.",
+            "en": "It goes through the repo with a commit: that is the right road, not the trouble."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Le istruzioni corrette direttamente sul server",
+            "en": "The instructions edited directly on the server"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: anche lì l'agente cambia mentre il file versionato resta uguale.",
+            "en": "Right: there too the agent changes while the versioned file stays the same."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Una nuova chiave Groq messa nella variabile d'ambiente",
+            "en": "A new Groq key put in the environment variable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le chiavi stanno fuori dalla ricetta di proposito.",
+            "en": "Keys stay outside the recipe on purpose."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Cerca il cambiamento che tocca un ingrediente dell'agente senza passare dal file che si versiona.",
+        "en": "Look for the change that touches an ingredient of the agent without going through the versioned file."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "ricetta",
+        "it": "Il file versionato che descrive l'agente (nel corso, ricetta.json).",
+        "en": "The versioned file describing the agent (in the course, ricetta.json)."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-13",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO43"
+    ],
+    "concetto_principale": "CO43",
+    "segmento_aiuto": "versione",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Nella regola MAGGIORE.MINORE.CORREZIONE del corso, quale modifica fa salire la CORREZIONE?",
+        "en": "In the course's MAJOR.MINOR.PATCH rule, which change raises the PATCH?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Una frase ritoccata con il formato dell'output uguale",
+            "en": "A reworded sentence with the same output format"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il comportamento si affina, chi legge l'output non deve cambiare nulla.",
+            "en": "Right: behaviour is refined, whoever reads the output need change nothing."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Uno strumento nuovo che non cambia i campi dell'output",
+            "en": "A new tool that does not change the output fields"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Uno strumento nuovo compatibile è una minore, non una correzione.",
+            "en": "A new compatible tool is a minor, not a patch."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un campo facoltativo nuovo nell'output",
+            "en": "A new optional field in the output"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un campo nuovo compatibile fa salire la minore.",
+            "en": "A new compatible field raises the minor."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il passaggio da qwen2.5:3b a qwen2.5:7b",
+            "en": "Moving from qwen2.5:3b to qwen2.5:7b"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Cambiare modello non è il ritocco di una frase.",
+            "en": "Changing model is not rewording a sentence."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Qualunque modifica, purché fatta di venerdì",
+            "en": "Any change, as long as it is made on a Friday"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La cifra dipende dal tipo di modifica, mai dal calendario.",
+            "en": "The digit depends on the kind of change, never on the calendar."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti chi legge l'output dell'agente e se, dopo la modifica, deve cambiare qualcosa o accorgersi di qualcosa di nuovo.",
+        "en": "Ask yourself who reads the agent's output and whether, after the change, they must change something or notice something new."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché, quando sale la minore, la correzione torna a 0 (1.3.2 diventa 1.4.0)?",
+        "en": "Why, when the minor goes up, does the patch return to 0 (1.3.2 becomes 1.4.0)?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché le correzioni della 1.3 vengono annullate dalla 1.4",
+            "en": "Because the 1.3 patches are undone by 1.4"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le correzioni restano nel codice: si azzera solo il contatore.",
+            "en": "The patches stay in the code: only the counter resets."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché 1.4.2 sarebbe una versione non valida",
+            "en": "Because 1.4.2 would be an invalid version"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "1.4.2 è valida: verrà dopo due correzioni della 1.4.",
+            "en": "1.4.2 is valid: it will come after two 1.4 patches."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché le correzioni si contano dentro ogni minore",
+            "en": "Because patches are counted within each minor"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con una minore nuova si riparte, e il numero dice subito che tipo di salto è stato l'ultimo.",
+            "en": "Right: with a new minor you start over, and the number tells at once what kind of jump came last."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché così l'impronta torna quella della 1.4.0 precedente",
+            "en": "Because that way the fingerprint goes back to the previous 1.4.0's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'impronta dipende dal contenuto, non dalle cifre della versione.",
+            "en": "The fingerprint depends on the content, not on the version digits."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché il CRM accetta solo versioni che finiscono con 0",
+            "en": "Because the CRM accepts only versions ending in 0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessun limite del genere.",
+            "en": "No such limit."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa ti dice una versione come 1.4.0 rispetto a 1.4.3, senza aprire nessun file.",
+        "en": "Think about what a version like 1.4.0 tells you compared with 1.4.3, without opening any file."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "Semantic Versioning",
+        "it": "Convenzione per numerare le versioni con tre cifre, MAGGIORE.MINORE.CORREZIONE.",
+        "en": "Convention for numbering versions with three digits, MAJOR.MINOR.PATCH."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-14",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO43"
+    ],
+    "concetto_principale": "CO43",
+    "segmento_aiuto": "decidi_cifra",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "La ricetta è alla 1.4.2. Aggiungi lo strumento nuovo «cerca_azienda», compatibile con l'output di prima. Quale versione scrivi?",
+        "en": "The recipe is at 1.4.2. You add the new tool «cerca_azienda», compatible with the previous output. Which version do you write?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "1.5.2",
+            "en": "1.5.2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La minore sale, ma la cifra a destra deve ripartire da 0.",
+            "en": "The minor goes up, but the digit on the right must restart from 0."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "1.4.3",
+            "en": "1.4.3"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Uno strumento nuovo non è il ritocco di una frase.",
+            "en": "A new tool is not rewording a sentence."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "1.5.0",
+            "en": "1.5.0"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: strumento nuovo e compatibile, sale la minore e la correzione torna a 0.",
+            "en": "Right: a new compatible tool, the minor goes up and the patch returns to 0."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "2.0.0",
+            "en": "2.0.0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il formato dell'output resta compatibile: il CRM non va aggiornato.",
+            "en": "The output format stays compatible: the CRM needs no update."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "2.4.2",
+            "en": "2.4.2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sale la cifra sbagliata e non si azzera nulla.",
+            "en": "The wrong digit goes up and nothing resets."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "1.4.2, invariata",
+            "en": "1.4.2, unchanged"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ogni modifica della ricetta fa salire una cifra.",
+            "en": "Every recipe change raises a digit."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "1.4.2-cerca_azienda",
+            "en": "1.4.2-cerca_azienda"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La regola del corso usa solo le tre cifre.",
+            "en": "The course rule uses only the three digits."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Prima decidi chi deve accorgersi della modifica (nessuno, chi vuole usare la novità, chi legge l'output), poi ricorda che cosa succede alle cifre a destra.",
+        "en": "First decide who must notice the change (nobody, whoever wants the new feature, whoever reads the output), then remember what happens to the digits on the right."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Sulla ricetta così aggiornata correggi solo una virgola nelle istruzioni. Che cosa cambia nel sigillo?",
+        "en": "On the recipe thus updated you fix only a comma in the instructions. What changes in the seal?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Sale la correzione, l'impronta resta quella di prima",
+            "en": "The patch goes up, the fingerprint stays as before"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'impronta copre anche il testo delle istruzioni: una virgola basta a cambiarla.",
+            "en": "The fingerprint also covers the instruction text: one comma is enough to change it."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: una virgola non è una modifica",
+            "en": "Nothing: a comma is not a change"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Per l'impronta ogni carattere conta.",
+            "en": "For the fingerprint every character counts."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Sale la correzione e l'impronta è del tutto nuova",
+            "en": "The patch goes up and the fingerprint is completely new"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una virgola è un ritocco, ma è un carattere diverso, quindi impronta diversa.",
+            "en": "Right: a comma is a touch-up, but it is a different character, so a different fingerprint."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Sale la minore, perché le istruzioni sono cambiate",
+            "en": "The minor goes up, because the instructions changed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il formato e le funzioni restano uguali: è la cifra più a destra.",
+            "en": "Format and features stay the same: it is the rightmost digit."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Cambia solo l'impronta, la versione si tocca solo per gli strumenti",
+            "en": "Only the fingerprint changes, the version is touched only for tools"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La versione sale per ogni tipo di modifica, con la cifra giusta.",
+            "en": "The version goes up for every kind of change, with the right digit."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Versione e impronta rispondono a due domande diverse: che tipo di modifica è, e se il contenuto è identico a prima.",
+        "en": "Version and fingerprint answer two different questions: what kind of change it is, and whether the content is identical to before."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "cerca_azienda",
+        "it": "Strumento immaginario di questa domanda: cerca nel CRM i dati dell'azienda di un lead.",
+        "en": "Imaginary tool in this question: looks up a lead's company data in the CRM."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-15",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO43"
+    ],
+    "concetto_principale": "CO43",
+    "segmento_aiuto": "impronta",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste affermazioni sull'impronta della ricetta NON è vera?",
+        "en": "Which of these statements about the recipe fingerprint is NOT true?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Tornare alla ricetta di partenza ridà esattamente l'impronta di partenza",
+            "en": "Going back to the starting recipe gives back the starting fingerprint"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È vera: stesso contenuto, stessa impronta.",
+            "en": "It is true: same content, same fingerprint."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il testo delle istruzioni entra nel calcolo dell'impronta",
+            "en": "The instruction text enters the fingerprint calculation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È vera: nell'esercizio l'impronta copre anche istruzioni/risposte_lead.md.",
+            "en": "It is true: in the exercise the fingerprint also covers istruzioni/risposte_lead.md."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un solo carattere cambiato dà un'impronta del tutto nuova",
+            "en": "A single changed character gives a completely new fingerprint"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È vera: è la proprietà che rende l'impronta utile.",
+            "en": "It is true: that is the property that makes the fingerprint useful."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Impronte con gli stessi primi caratteri vengono da ricette simili",
+            "en": "Fingerprints sharing the first characters indicate nearly identical recipes"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto, è falsa: due ricette quasi uguali danno impronte del tutto diverse fin dal primo carattere.",
+            "en": "Right, it is false: two nearly identical recipes give completely different fingerprints from the first character."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Per riconoscere un'impronta bastano i primi 12 caratteri",
+            "en": "The first 12 characters are enough to recognise a fingerprint"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È vera: la lezione usa proprio i primi 12.",
+            "en": "It is true: the lesson uses exactly the first 12."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ricorda come si comporta SHA-256 quando il contenuto cambia di poco: la somiglianza del contenuto si vede o no nel risultato?",
+        "en": "Remember how SHA-256 behaves when the content changes slightly: does the content's similarity show in the result or not?"
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Una ricetta torna esattamente al contenuto di ieri. Che impronta ha?",
+        "en": "A recipe goes back exactly to yesterday's content. What fingerprint does it have?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Una nuova, perché l'impronta cambia a ogni salvataggio del file",
+            "en": "A new one, because the fingerprint changes at every file save"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Conta il contenuto, non il salvataggio.",
+            "en": "Content counts, not saving."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Una nuova, perché l'impronta contiene la data del giorno",
+            "en": "A new one, because the fingerprint contains the day's date"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "L'impronta non contiene date.",
+            "en": "The fingerprint contains no dates."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Una simile a quella di ieri, con gli stessi primi caratteri",
+            "en": "One similar to yesterday's, with the same first characters"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non simile: identica, perché il contenuto è identico.",
+            "en": "Not similar: identical, because the content is identical."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Esattamente quella di ieri: stesso contenuto, stessa impronta",
+            "en": "Exactly yesterday's: same content, same fingerprint"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'impronta dipende solo dal contenuto.",
+            "en": "Right: the fingerprint depends only on content."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Nessuna: va rigenerata a mano con un comando nuovo",
+            "en": "None: it must be regenerated by hand with a new command"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Si ricalcola con lo stesso comando, e torna uguale.",
+            "en": "It is recomputed with the same command, and comes out the same."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'impronta dipende solo dal contenuto: stesso contenuto, stessa impronta.",
+        "en": "The fingerprint depends only on content: same content, same fingerprint."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "SHA-256",
+        "it": "Funzione che da un contenuto qualsiasi calcola una stringa di 64 caratteri esadecimali.",
+        "en": "Function that computes a 64-hexadecimal-character string from any content."
+      }
+    ]
+  },
+  {
+    "id": "DO7.1-16",
+    "origine": "autori",
+    "pillola": "PO7.1",
+    "concetti": [
+      "CO43"
+    ],
+    "concetto_principale": "CO43",
+    "segmento_aiuto": "impronta",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il campo «impronta» di ricetta.json non coincide con quella che stampa «python strumenti/ricetta.py impronta». Causa più probabile?",
+        "en": "The «impronta» field of ricetta.json does not match the one printed by «python strumenti/ricetta.py impronta». Most likely cause?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il file è stato salvato con le chiavi in un altro ordine",
+            "en": "The file was saved with the keys in another order"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La forma canonica ordina le chiavi: l'ordine non cambia l'impronta.",
+            "en": "The canonical form sorts the keys: order does not change the fingerprint."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Ricetta o istruzioni modificate dopo aver copiato l'impronta",
+            "en": "Recipe or instructions changed after the fingerprint was copied"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'impronta va calcolata e copiata per ultima, dopo ogni modifica.",
+            "en": "Right: the fingerprint must be computed and copied last, after every change."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Lo script calcola un'impronta diversa a ogni esecuzione",
+            "en": "The script computes a different fingerprint on every run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Stesso contenuto, stessa impronta: SHA-256 è deterministico.",
+            "en": "Same content, same fingerprint: SHA-256 is deterministic."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il campo impronta viene incluso, per errore, nel calcolo di sé stesso",
+            "en": "The fingerprint field is included in its own calculation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il campo resta fuori dal calcolo, proprio per evitarlo.",
+            "en": "The field is left out of the calculation, precisely to avoid that."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "SHA-256 cambia risultato a seconda del computer",
+            "en": "SHA-256 changes result depending on the computer"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Su ogni computer lo stesso contenuto dà la stessa impronta.",
+            "en": "On every computer the same content gives the same fingerprint."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'impronta descrive un contenuto preciso in un momento preciso: chiediti che cosa può essere successo fra quel momento e adesso.",
+        "en": "The fingerprint describes a precise content at a precise moment: ask yourself what may have happened between that moment and now."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Questa volta ricetta.json è identico byte per byte a quello di ieri, ma l'impronta calcolata è diversa. Dove guardi?",
+        "en": "This time ricetta.json is byte-for-byte identical to yesterday's, but the computed fingerprint differs. Where do you look?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Nel file delle istruzioni, che l'impronta copre",
+            "en": "In the instructions file, which the fingerprint covers"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'impronta dell'esercizio copre ricetta e testo di istruzioni/risposte_lead.md.",
+            "en": "Right: the exercise fingerprint covers the recipe and the text of istruzioni/risposte_lead.md."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "In casi.jsonl, perché lo script lo legge per primo",
+            "en": "In casi.jsonl, because the script reads it first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Nell'esercizio l'impronta copre ricetta e istruzioni: la ricetta nomina casi.jsonl, non ne include il testo.",
+            "en": "In the exercise the fingerprint covers recipe and instructions: the recipe names casi.jsonl, it does not include its text."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Nell'orologio del computer, perché l'impronta include la data",
+            "en": "In the computer clock, because the fingerprint includes the date"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessuna data entra nel calcolo.",
+            "en": "No date enters the calculation."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Nella variabile GROQ_API_KEY, che fa parte della forma canonica",
+            "en": "In the GROQ_API_KEY variable, which is part of the canonical form"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le chiavi restano fuori dalla ricetta e quindi dall'impronta.",
+            "en": "Keys stay out of the recipe and so out of the fingerprint."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Da nessuna parte: è un errore dello script",
+            "en": "Nowhere: it is a script bug"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Prima di incolpare lo script, controlla che cosa copre il calcolo.",
+            "en": "Before blaming the script, check what the calculation covers."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Elenca tutto ciò che entra nel calcolo, non solo il file che hai sotto gli occhi.",
+        "en": "List everything that enters the calculation, not only the file in front of you."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "forma canonica",
+        "it": "Una sola scrittura standard di un contenuto, che non dipende da spazi o ordine delle chiavi.",
+        "en": "A single standard writing of a content, independent of spacing or key order."
+      }
+    ]
+  },
+  {
+    "id": "DO7.2-5",
+    "origine": "autori",
+    "pillola": "PO7.2",
+    "concetti": [
+      "CO44"
+    ],
+    "concetto_principale": "CO44",
+    "segmento_aiuto": "casi",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa contiene ogni riga di valutazione/casi.jsonl?",
+        "en": "What does each line of valutazione/casi.jsonl contain?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Una risposta di un lead, l'esito atteso e i limiti da rispettare",
+            "en": "A lead's reply, with the expected outcome and the limits to respect"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: risposta, etichetta attesa, passi massimi, strumenti vietati.",
+            "en": "Right: reply, expected label, maximum steps, forbidden tools."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La risposta che l'agente ha dato ieri, da ricopiare uguale",
+            "en": "The answer the agent gave yesterday, to be copied identically"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il caso dice che cosa ci si aspetta, non la frase precisa di ieri.",
+            "en": "The case says what is expected, not yesterday's exact sentence."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il punteggio finale della ricetta stabile",
+            "en": "The final score of the stable recipe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Quello sta nella linea di base, non nei casi.",
+            "en": "That lives in the baseline, not in the cases."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un lead vero del CRM, con tutti i suoi dati completi di contatto e azienda",
+            "en": "A real CRM lead, with full data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I casi usano lead inventati: i dati veri non entrano nel repo.",
+            "en": "Cases use invented leads: real data does not enter the repo."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un comando di shell da eseguire nel workflow",
+            "en": "A shell command to run in the workflow"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "casi.jsonl è un file di dati, non di comandi.",
+            "en": "casi.jsonl is a data file, not a command file."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un caso deve permettere di decidere da solo, senza un umano, se la risposta dell'agente va bene: che cosa serve sapere per farlo?",
+        "en": "A case must let you decide on its own, without a human, whether the agent's answer is fine: what do you need to know to do that?"
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Un agente dà l'etichetta giusta, ma solo dopo molti giri inutili. Che cosa deve dire il caso di valutazione?",
+        "en": "An agent gives the right label, but only after many useless rounds. What should the evaluation case say?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Riuscito: i passi servono solo a calcolare l'esattezza dell'etichetta",
+            "en": "Passed: steps only serve to compute label accuracy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'esattezza si calcola dalle etichette: i passi sono una misura a parte.",
+            "en": "Accuracy is computed from labels: steps are a separate measure."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Non riuscito, se supera il massimo di passi: l'etichetta non basta",
+            "en": "Failed, if it exceeds the maximum steps: the label is not enough"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: senza il limite una candidata più lenta e costosa passerebbe come buona.",
+            "en": "Right: without the limit a slower, costlier candidate would pass as good."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Dipende da GitHub Actions, che accetta pochi passi per job",
+            "en": "It depends on GitHub Actions, which allows few steps per job"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I passi del caso sono quelli dell'agente, non del workflow.",
+            "en": "The case's steps are the agent's, not the workflow's."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Riuscito, purché finisca prima del timeout del job",
+            "en": "Passed, as long as it ends before the job timeout"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il timeout protegge il credito; il limite dei passi misura la qualità dell'agente.",
+            "en": "The timeout protects the credit; the step limit measures the agent's quality."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Riuscito, e meglio: più passi vuol dire risposta migliore",
+            "en": "Passed, and better: more steps means a better answer"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Spesso è il contrario: passi in più sono costo senza beneficio.",
+            "en": "Often the opposite: extra steps are cost without benefit."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a due candidate con la stessa etichetta finale: che cosa potrebbe renderne una peggiore dell'altra?",
+        "en": "Think of two candidates with the same final label: what could make one worse than the other?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "etichetta attesa",
+        "it": "La classificazione che il caso considera corretta per quella risposta del lead.",
+        "en": "The classification the case considers correct for that lead reply."
+      }
+    ]
+  },
+  {
+    "id": "DO7.2-6",
+    "origine": "autori",
+    "pillola": "PO7.2",
+    "concetti": [
+      "CO44"
+    ],
+    "concetto_principale": "CO44",
+    "segmento_aiuto": "soglie",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Linea di base dell'esercizio 13: esattezza 1,0, tolleranza 0,05, minima 0,9 (illustrativi). Sui 6 casi la candidata ne sbaglia uno (circa 0,83). Che cosa risponde lo script?",
+        "en": "Exercise 13 baseline: accuracy 1.0, tolerance 0.05, minimum 0.9 (illustrative). On the 6 cases the candidate gets one wrong (about 0.83). What does the script answer?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "1, ma solo per la tolleranza: la minima è rispettata",
+            "en": "1, but only for the tolerance: the minimum is met"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Rifai il confronto fra 0,83 e la minima.",
+            "en": "Redo the comparison between 0.83 and the minimum."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "0: un errore su sei è accettabile",
+            "en": "0: one error out of six is acceptable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Lo decidono soglia e tolleranza scritte, non un'impressione.",
+            "en": "The written threshold and tolerance decide, not an impression."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "0, perché nessuno strumento vietato è stato usato",
+            "en": "0, because no forbidden tool was used"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gli strumenti vietati sono una sola delle condizioni.",
+            "en": "Forbidden tools are only one of the conditions."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Nessun codice: lo script chiede conferma a chi lo lancia",
+            "en": "No code: the script asks whoever runs it for confirmation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Lo script decide da solo e lo dice con il codice d'uscita.",
+            "en": "The script decides by itself and says so with the exit code."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "1: sotto la minima e oltre la tolleranza",
+            "en": "1: below the minimum and beyond the tolerance"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: 0,83 è sotto 0,9 e dista 0,17 dalla base, più di 0,05.",
+            "en": "Right: 0.83 is below 0.9 and 0.17 away from the baseline, more than 0.05."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Fai due conti separati: il valore rispetto alla soglia minima, e la distanza dalla base rispetto alla tolleranza.",
+        "en": "Do two separate calculations: the value against the minimum threshold, and the distance from the baseline against the tolerance."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Porti i casi a 40 e rifai la base: la stabile resta a 1,0, la candidata ne sbaglia uno solo (0,975). Che cosa cambia?",
+        "en": "You raise the cases to 40 and redo the baseline: the stable stays at 1.0, the candidate gets only one wrong (0.975). What changes?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Esce ancora con 1: un errore resta un errore",
+            "en": "It still exits with 1: an error is still an error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le soglie sono quote, non conteggi assoluti.",
+            "en": "Thresholds are shares, not absolute counts."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Esce con 0: sopra la minima e dentro la tolleranza",
+            "en": "It exits with 0: above the minimum and within the tolerance"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: 1,0 − 0,975 = 0,025, meno di 0,05; e 0,975 supera 0,9.",
+            "en": "Right: 1.0 − 0.975 = 0.025, less than 0.05; and 0.975 exceeds 0.9."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Esce con 1, perché ogni errore costa 0,05",
+            "en": "It exits with 1, because each error costs 0.05"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Su 40 casi un errore pesa 0,025, non 0,05.",
+            "en": "Over 40 cases one error weighs 0.025, not 0.05."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Esce con 0, ma solo perché la tolleranza si allarga da sola",
+            "en": "It exits with 0, but only because the tolerance widens by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La tolleranza è scritta in configurazione e non cambia da sola.",
+            "en": "The tolerance is written in configuration and does not change by itself."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Lo script rifiuta più di 6 casi",
+            "en": "The script refuses more than 6 cases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessun limite del genere: più casi rendono la misura più fine.",
+            "en": "No such limit: more cases make the measure finer."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ripeti gli stessi due confronti con la nuova quota: che cosa pesa un errore su 40 rispetto a uno su 6?",
+        "en": "Repeat the same two comparisons with the new share: how much does one error in 40 weigh compared with one in 6?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "esattezza",
+        "it": "Quota dei casi in cui l'etichetta della candidata coincide con quella attesa.",
+        "en": "Share of cases where the candidate's label matches the expected one."
+      }
+    ]
+  },
+  {
+    "id": "DO7.2-7",
+    "origine": "autori",
+    "pillola": "PO7.2",
+    "concetti": [
+      "CO44"
+    ],
+    "concetto_principale": "CO44",
+    "segmento_aiuto": "soglie",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste soglie NON sta nel posto giusto?",
+        "en": "Which of these thresholds is NOT in the right place?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La tolleranza in linea_base.json, accanto all'esattezza della stabile",
+            "en": "The tolerance in linea_base.json, next to the stable's accuracy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È un file di configurazione versionato: va bene.",
+            "en": "It is a versioned configuration file: that is fine."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La minima in un file di configurazione letto dallo script",
+            "en": "The minimum in a configuration file read by the script"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È esattamente dove le soglie devono stare.",
+            "en": "That is exactly where thresholds should live."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il massimo di passi dentro ogni riga di casi.jsonl",
+            "en": "The step maximum inside each line of casi.jsonl"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È un limite del caso, dichiarato nel file dei casi: va bene.",
+            "en": "It is a per-case limit, declared in the cases file: fine."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Gli strumenti vietati elencati nei casi",
+            "en": "The forbidden tools listed in the cases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Anche questo è un dato del caso, non della logica.",
+            "en": "This too is case data, not logic."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una minima scritta come 0.75 dentro valuta.py",
+            "en": "A minimum written as 0.75 inside valuta.py"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una soglia nel codice si cambia solo toccando la logica, e il cambio si confonde con il resto.",
+            "en": "Right: a threshold in code changes only by touching the logic, and the change blends in with the rest."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti dove dovrebbe guardare chi vuole sapere, senza leggere il programma, quanto è severo il cancello.",
+        "en": "Ask yourself where someone should look to know, without reading the program, how strict the gate is."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Dove conviene tenere soglie e tolleranza dello script, e perché?",
+        "en": "Where is it best to keep the script's thresholds and tolerance, and why?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "In configurazione: cambiano senza toccare la logica, e si vede",
+            "en": "In configuration: they change without touching the logic, and it shows"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un commit su un file di configurazione dice chiaramente che il cancello è diventato più o meno severo.",
+            "en": "Right: a commit on a configuration file clearly says the gate became more or less strict."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Fuori dal repo, così nessuno può alterarle di nascosto",
+            "en": "Outside the repo, so nobody can tamper with them secretly"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Qui la configurazione sta nel repo proprio perché ogni cambio si veda.",
+            "en": "Here the configuration is in the repo precisely so that every change shows."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Nel codice, perché Python legge male i decimali in un file",
+            "en": "In the code, because Python reads decimals badly from a file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Python legge benissimo i decimali, ovunque.",
+            "en": "Python reads decimals perfectly well, anywhere."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "In un file che lo script riscrive da solo se la candidata è buona",
+            "en": "In a file the script rewrites by itself if the candidate is good"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo script le legge, non le riscrive.",
+            "en": "The script reads them, it does not rewrite them."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Nel codice, perché lo script così gira più veloce",
+            "en": "In the code, because the script then runs faster"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le prestazioni non c'entrano.",
+            "en": "Performance is irrelevant."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa alla revisione di una pull request: che cosa deve saltare all'occhio se qualcuno rende il cancello più permissivo?",
+        "en": "Think of reviewing a pull request: what must jump out if someone makes the gate more permissive?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "linea_base.json",
+        "it": "Il file dell'esercizio 13 che salva come andava la ricetta stabile sui casi.",
+        "en": "The exercise 13 file that stores how the stable recipe did on the cases."
+      }
+    ]
+  },
+  {
+    "id": "DO7.2-8",
+    "origine": "autori",
+    "pillola": "PO7.2",
+    "concetti": [
+      "CO44"
+    ],
+    "concetto_principale": "CO44",
+    "segmento_aiuto": "uscita",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il workflow è rosso e il log dice solo «exit 1». Nessuno sa da dove cominciare. Che cosa manca allo script di valutazione?",
+        "en": "The workflow is red and the log says only «exit 1». Nobody knows where to start. What is the evaluation script missing?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un codice d'uscita diverso per ogni caso fallito",
+            "en": "A different exit code for each failed case"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il codice resta 0 o 1: i dettagli vanno nel testo stampato.",
+            "en": "The code stays 0 or 1: details go in the printed text."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un'email automatica al responsabile del rilascio",
+            "en": "An automatic email to the release owner"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Avvisare non basta se il messaggio non dice che cosa è peggiorato.",
+            "en": "Notifying is not enough if the message does not say what got worse."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Una ripetizione automatica del job finché diventa verde",
+            "en": "An automatic job rerun until it turns green"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Con il backend finto l'esito è sempre uguale: ripetere non spiega nulla.",
+            "en": "With the fake backend the result is always the same: rerunning explains nothing."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "L'elenco dei casi peggiorati, ognuno con il motivo",
+            "en": "The list of worsened cases, each with its reason"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il codice dice se fermarsi, l'elenco dice dove guardare.",
+            "en": "Right: the code says whether to stop, the list says where to look."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "continue-on-error, per non bloccare il lavoro",
+            "en": "continue-on-error, so as not to block work"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Così il cancello non chiude più: il problema resta.",
+            "en": "Then the gate never closes: the problem remains."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un «1» risponde alla domanda «si può rilasciare?». Chiediti quale domanda resta senza risposta per chi deve correggere.",
+        "en": "A «1» answers the question «can we release?». Ask yourself which question stays unanswered for whoever must fix it."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il log di un altro script dice: «caso L-0457: atteso Needs Follow-up, ottenuto interessato». Che cosa puoi fare subito?",
+        "en": "Another script's log says: «case L-0457: expected Needs Follow-up, got interessato». What can you do straight away?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente: senza rilanciare tutto in locale non sai ancora quale caso guardare",
+            "en": "Nothing: without rerunning everything locally you do not yet know which case to look at"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Caso e motivo sono già scritti nel log.",
+            "en": "Case and reason are already written in the log."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Solo cambiare il codice d'uscita, che deve diventare 3",
+            "en": "Only change the exit code, which must become 3"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il codice d'uscita resta 1: il testo dice dove guardare.",
+            "en": "The exit code stays 1: the text says where to look."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo salvare una nuova linea di base",
+            "en": "Only save a new baseline"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La base non c'entra: il log indica il caso da riguardare.",
+            "en": "The baseline is irrelevant: the log points to the case to recheck."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Solo rendere ripetibile la valutazione",
+            "en": "Only make the evaluation repeatable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La ripetibilità dipende dal backend, non dal log.",
+            "en": "Repeatability depends on the backend, not the log."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Riaprire il caso L-0457 e cercare perché l'etichetta è cambiata",
+            "en": "Reopen case L-0457 and look for why the label changed"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: id e motivo sono il punto di partenza.",
+            "en": "Right: id and reason are the starting point."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un log che nomina caso e motivo dice da dove cominciare.",
+        "en": "A log naming case and reason says where to start."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "log del workflow",
+        "it": "Il testo che GitHub Actions registra per ogni passo di un job eseguito.",
+        "en": "The text GitHub Actions records for each step of a job that ran."
+      }
+    ]
+  },
+  {
+    "id": "DO7.3-5",
+    "origine": "autori",
+    "pillola": "PO7.3",
+    "concetti": [
+      "CO45"
+    ],
+    "concetto_principale": "CO45",
+    "segmento_aiuto": "continua",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "In un job di GitHub Actions, quando un passo «run» risulta fallito?",
+        "en": "In a GitHub Actions job, when does a «run» step count as failed?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Quando il comando esce con un codice diverso da 0",
+            "en": "When the command exits with a code other than 0"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è il codice d'uscita a decidere, e un passo fallito fa fallire il job.",
+            "en": "Right: the exit code decides, and a failed step makes the job fail."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Quando il comando stampa la parola «errore» nel log",
+            "en": "When the command prints the word «error» in the log"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il testo stampato non decide l'esito del passo.",
+            "en": "The printed text does not decide the step's outcome."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Quando dura più di un minuto",
+            "en": "When it lasts more than a minute"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La durata conta solo col timeout del job, che è un'altra cosa.",
+            "en": "Duration matters only with the job timeout, which is something else."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Quando scrive qualcosa su stderr invece che su stdout",
+            "en": "When it writes something to stderr instead of stdout"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Molti programmi scrivono avvisi su stderr e finiscono bene.",
+            "en": "Many programs write warnings to stderr and end fine."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Mai: un passo «run» riesce sempre se il comando esiste",
+            "en": "Never: a «run» step always succeeds if the command exists"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un comando che esiste può comunque finire con un errore.",
+            "en": "A command that exists can still end with an error."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti come un programma comunica al sistema che lo ha lanciato com'è andata, senza che nessuno legga quello che stampa.",
+        "en": "Ask yourself how a program tells the system that launched it how things went, without anyone reading what it prints."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Nel valuta_agente.yml iniziale il job «rilascia» ha solo «if: github.ref == 'refs/heads/main'». Perché non è un cancello?",
+        "en": "In the initial valuta_agente.yml the «rilascia» job has only «if: github.ref == 'refs/heads/main'». Why is it not a gate?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché «if» funziona solo nei passi, non nei job",
+            "en": "Because «if» works only in steps, not in jobs"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "«if» funziona anche nei job: il punto è che cosa controlla.",
+            "en": "«if» works in jobs too: the point is what it checks."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché il ramo main nei repo privati non esiste",
+            "en": "Because the main branch does not exist in private repos"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il ramo esiste ovunque: il problema è un altro.",
+            "en": "The branch exists everywhere: the problem is another."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché va scritto «if: success()» e allora basta, anche senza altro",
+            "en": "Because it should say «if: success()» and then that is enough, with nothing else"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Senza un legame con «valuta», success() guarda solo i passi precedenti dello stesso job.",
+            "en": "Without a link to «valuta», success() looks only at the earlier steps of the same job."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché i rilasci da main sono vietati da GitHub",
+            "en": "Because releases from main are forbidden by GitHub"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessun divieto del genere.",
+            "en": "No such ban."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Controlla il ramo, non l'esito della valutazione",
+            "en": "It checks the branch, not the evaluation result"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: su main parte comunque, anche se «valuta» è rossa.",
+            "en": "Right: on main it starts anyway, even if «valuta» is red."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un cancello deve dipendere da un esito: cerca nel job la riga che lo lega alla valutazione, e chiediti se c'è.",
+        "en": "A gate must depend on a result: look in the job for the line linking it to the evaluation, and ask whether it is there."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "job",
+        "it": "Un lavoro di un workflow di GitHub Actions, fatto di passi eseguiti su un runner.",
+        "en": "A unit of work in a GitHub Actions workflow, made of steps run on a runner."
+      }
+    ]
+  },
+  {
+    "id": "DO7.3-6",
+    "origine": "autori",
+    "pillola": "PO7.3",
+    "concetti": [
+      "CO45"
+    ],
+    "concetto_principale": "CO45",
+    "segmento_aiuto": "continua",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel valuta_agente.yml iniziale il job «valuta» usa ASSISTENTE_BACKEND: groq e il segreto GROQ_API_KEY. Che cosa cambi?",
+        "en": "In the initial valuta_agente.yml the «valuta» job uses ASSISTENTE_BACKEND: groq and the GROQ_API_KEY secret. What do you change?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Lascio groq ma passo a un modello più piccolo",
+            "en": "I keep groq but switch to a smaller model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un modello vero resta variabile e chiede comunque la chiave.",
+            "en": "A real model stays variable and still needs the key."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Scrivo la chiave in chiaro nel workflow, così non dipende dai segreti",
+            "en": "I write the key in clear in the workflow, so it does not depend on secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una chiave in chiaro nel repo è un incidente, non una correzione.",
+            "en": "A key in clear in the repo is an incident, not a fix."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Uso Ollama nel runner, così è gratis",
+            "en": "I use Ollama in the runner, so it is free"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gratis forse, ma non risponde sempre uguale: in CI l'esito tornerebbe capriccioso.",
+            "en": "Free perhaps, but it does not always answer the same: in CI the result would turn erratic."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Metto il backend finto e tolgo la chiave dal job",
+            "en": "I set the fake backend and remove the key from the job"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: esito ripetibile, nessuna chiave da esporre, nessun costo per giro.",
+            "en": "Right: repeatable result, no key to expose, no cost per run."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Niente: con il segreto del repo la chiave è al sicuro e basta",
+            "en": "Nothing: with the repo secret the key is safe and that is all"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il segreto protegge la chiave, ma non rende la valutazione ripetibile né gratuita.",
+            "en": "The secret protects the key, but does not make the evaluation repeatable or free."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a tre richieste per una valutazione in CI: stesso caso stesso esito, niente da proteggere, niente da pagare. Quale scelta le soddisfa tutte?",
+        "en": "Think of three requirements for an evaluation in CI: same case same result, nothing to protect, nothing to pay. Which choice meets them all?"
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Una pull request arriva da un fork: GitHub non le passa i segreti del repo. Che cosa succede alla valutazione?",
+        "en": "A pull request comes from a fork: GitHub does not pass it the repo's secrets. What happens to the evaluation?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Fallisce sempre, perché ogni job ha bisogno di almeno un segreto",
+            "en": "It always fails, because every job needs at least one secret"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un job può girare benissimo senza segreti.",
+            "en": "A job can run perfectly well without secrets."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Viene saltata e la pull request si unisce da sola",
+            "en": "It is skipped and the pull request merges itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessuna fusione automatica: la valutazione parte normalmente.",
+            "en": "No automatic merge: the evaluation starts normally."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Gira, ma con esito diverso da quello del repo principale",
+            "en": "It runs, but with a result different from the main repo's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il backend finto risponde uguale ovunque.",
+            "en": "The fake backend answers the same everywhere."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Gira, se il job non ha bisogno di nessuna chiave",
+            "en": "It runs, if the job needs no key"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con il backend finto il cancello funziona anche per chi contribuisce da fuori.",
+            "en": "Right: with the fake backend the gate works for outside contributors too."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Chiede la chiave a chi ha aperto la pull request",
+            "en": "It asks whoever opened the pull request for the key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un workflow non chiede chiavi alle persone.",
+            "en": "A workflow does not ask people for keys."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti di che cosa ha bisogno il backend finto per rispondere, e se quella cosa manca in una pull request da fork.",
+        "en": "Ask yourself what the fake backend needs in order to answer, and whether that is missing in a pull request from a fork."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "fork",
+        "it": "Copia di un repo sotto un altro account, da cui si possono proporre modifiche con una pull request.",
+        "en": "Copy of a repo under another account, from which changes can be proposed with a pull request."
+      }
+    ]
+  },
+  {
+    "id": "DO7.3-7",
+    "origine": "autori",
+    "pillola": "PO7.3",
+    "concetti": [
+      "CO45"
+    ],
+    "concetto_principale": "CO45",
+    "segmento_aiuto": "paths",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Con il filtro paths completo, quale di questi commit NON fa partire il workflow, e va bene così?",
+        "en": "With the full paths filter, which of these commits does NOT start the workflow, and rightly so?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un caso nuovo in valutazione/casi.jsonl",
+            "en": "A new case in valutazione/casi.jsonl"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I casi cambiano l'arbitro: il filtro completo li include.",
+            "en": "Cases change the referee: the full filter includes them."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Una frase nuova in istruzioni/risposte_lead.md",
+            "en": "A new sentence in istruzioni/risposte_lead.md"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le istruzioni cambiano l'agente: devono far partire la valutazione.",
+            "en": "Instructions change the agent: they must start the evaluation."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La temperatura cambiata in ricetta.json",
+            "en": "The temperature changed in ricetta.json"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La ricetta è nel filtro: ogni sua modifica va valutata.",
+            "en": "The recipe is in the filter: every change to it must be evaluated."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un errore di battitura corretto nel README.md",
+            "en": "A typo fixed in README.md"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il README non cambia il comportamento dell'agente, non serve valutare.",
+            "en": "Right: the README does not change the agent's behaviour, no evaluation needed."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una funzione corretta in strumenti/cerca.py",
+            "en": "A function fixed in strumenti/cerca.py"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il codice degli strumenti è nel filtro due volte: strumenti/** e **.py.",
+            "en": "Tool code is in the filter twice: strumenti/** and **.py."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il filtro deve far partire la valutazione per tutto ciò che può cambiare come l'agente risponde, e solo per quello.",
+        "en": "The filter must start the evaluation for everything that can change how the agent answers, and only for that."
+      }
+    },
+    "livello2": {
+      "tipo": "contro-esempio",
+      "domanda": {
+        "it": "Quale di questi job NON è protetto dal cancello della valutazione?",
+        "en": "Which of these jobs is NOT protected by the evaluation gate?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "«rilascia», con needs: valuta",
+            "en": "«rilascia», with needs: valuta"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Questo è proprio il job protetto.",
+            "en": "This is exactly the protected job."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "«pubblica», con needs: rilascia, che ha needs: valuta",
+            "en": "«pubblica», with needs: rilascia, which has needs: valuta"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La catena di needs lo lega comunque alla valutazione.",
+            "en": "The needs chain still ties it to the evaluation."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "«valuta» stesso, che è il cancello",
+            "en": "«valuta» itself, which is the gate"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La valutazione non ha bisogno di essere protetta da sé stessa.",
+            "en": "The evaluation does not need protecting from itself."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Nessuno: tutti i job di un workflow aspettano sempre il primo",
+            "en": "None: all jobs in a workflow wait for the first one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Senza indicazioni i job girano in parallelo.",
+            "en": "Without directions jobs run in parallel."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "«notifica», senza needs, che invia la ricetta al server",
+            "en": "«notifica», without needs, which sends the recipe to the server"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un job senza needs parte insieme a «valuta» e non ne aspetta l'esito.",
+            "en": "Right: a job without needs starts together with «valuta» and does not wait for its result."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Per ogni job chiediti: se la valutazione diventa rossa, questo job parte lo stesso?",
+        "en": "For each job ask yourself: if the evaluation turns red, does this job start anyway?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "filtro paths",
+        "it": "Elenco di percorsi del workflow: il workflow parte solo se il commit cambia almeno un file che vi corrisponde.",
+        "en": "A workflow list of paths: the workflow starts only if the commit changes at least one matching file."
+      }
+    ]
+  },
+  {
+    "id": "DO7.3-8",
+    "origine": "autori",
+    "pillola": "PO7.3",
+    "concetti": [
+      "CO45"
+    ],
+    "concetto_principale": "CO45",
+    "segmento_aiuto": "needs",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Nel registro delle esecuzioni «rilascia» è finito alle 10:02 e «valuta» è fallito alle 10:05. Che cosa manca nel workflow?",
+        "en": "In the run log «rilascia» finished at 10:02 and «valuta» failed at 10:05. What is missing in the workflow?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un timeout-minutes più breve sulla valutazione",
+            "en": "A shorter timeout-minutes on the evaluation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il timeout protegge i minuti, non l'ordine dei job.",
+            "en": "The timeout protects minutes, not the order of jobs."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "continue-on-error: false sul passo della valutazione",
+            "en": "continue-on-error: false on the evaluation step"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La valutazione è fallita davvero: il guaio è che nessuno la aspettava.",
+            "en": "The evaluation really failed: the trouble is nobody waited for it."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "needs: valuta nel job «rilascia»",
+            "en": "needs: valuta in the «rilascia» job"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: i due job sono partiti insieme e il rilascio non ha aspettato.",
+            "en": "Right: the two jobs started together and the release did not wait."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "ricetta.json nel filtro paths",
+            "en": "ricetta.json in the paths filter"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il workflow è partito: il filtro non c'entra.",
+            "en": "The workflow did start: the filter is irrelevant."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un runner più veloce per la valutazione, così finisce prima",
+            "en": "A faster runner for the evaluation, so it finishes first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Vincere la gara per caso non è un cancello.",
+            "en": "Winning the race by chance is not a gate."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Guarda gli orari: un job che dipende da un altro non può finire prima che l'altro abbia un esito.",
+        "en": "Look at the times: a job that depends on another cannot finish before the other has a result."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "In un altro workflow il cancello c'è, ma non chiude mai. La riga è «run: python strumenti/valuta.py … || true». Perché?",
+        "en": "In another workflow the gate is there, but it never closes. The line is «run: python strumenti/valuta.py … || true». Why?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "«|| true» fa ripetere lo script finché esce con 0",
+            "en": "«|| true» makes the script repeat until it exits with 0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non ripete nulla: se il primo comando fallisce esegue true, che riesce.",
+            "en": "It repeats nothing: if the first command fails it runs true, which succeeds."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "«|| true» manda l'uscita dello script nel log degli avvisi",
+            "en": "«|| true» sends the script's output to the warnings log"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non tocca il log: tocca il codice d'uscita.",
+            "en": "It does not touch the log: it touches the exit code."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "«|| true» vale solo su Windows, quindi sul runner Linux viene ignorato",
+            "en": "«|| true» works only on Windows, so on the Linux runner it is ignored"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È sintassi della shell Linux e funziona proprio lì.",
+            "en": "It is Linux shell syntax and works right there."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il legame funziona solo se il job si chiama «test»",
+            "en": "The link works only if the job is called «test»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il nome del job è libero.",
+            "en": "The job name is free."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "«|| true» trasforma ogni uscita in 0: «valuta» riesce sempre",
+            "en": "«|| true» turns every exit into 0: «valuta» always succeeds"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è lo stesso effetto di continue-on-error, scritto nel comando.",
+            "en": "Right: it is the same effect as continue-on-error, written in the command."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale codice d'uscita vede GitHub alla fine di quella riga, qualunque cosa faccia lo script prima.",
+        "en": "Ask yourself which exit code GitHub sees at the end of that line, whatever the script does before."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "runner",
+        "it": "La macchina che esegue un job di GitHub Actions.",
+        "en": "The machine that runs a GitHub Actions job."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-9",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO46"
+    ],
+    "concetto_principale": "CO46",
+    "segmento_aiuto": "quota",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa stabilisce il campo «quota_candidata» di rilascio.json?",
+        "en": "What does the «quota_candidata» field of rilascio.json set?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La parte dei casi di valutazione su cui provare la candidata",
+            "en": "The share of evaluation cases on which to try the candidate"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I casi si valutano tutti in CI: la quota riguarda le richieste vere.",
+            "en": "All cases are evaluated in CI: the share concerns real requests."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La parte delle richieste che va alla candidata",
+            "en": "The share of requests that goes to the candidate"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il resto continua ad andare alla stabile.",
+            "en": "Right: the rest keeps going to the stable."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il costo massimo che la candidata può spendere al giorno",
+            "en": "The maximum cost the candidate can spend per day"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I limiti di costo sono criteri di arresto, non la quota.",
+            "en": "Cost limits are stopping criteria, not the share."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La percentuale di lead che verranno cancellati dalla stabile",
+            "en": "The percentage of leads that will be deleted from the stable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Nessun lead viene cancellato: cambia solo chi gli risponde.",
+            "en": "No lead is deleted: only who answers changes."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il numero di versione della candidata",
+            "en": "The candidate's version number"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La versione ha un suo campo.",
+            "en": "The version has its own field."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Nel canarino due ricette servono insieme: chiediti che cosa bisogna dire al sistema per dividere il lavoro fra loro.",
+        "en": "In the canary two recipes serve together: ask yourself what the system must be told to split the work between them."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché si sale per gradini (5, 25, 50, 100%, illustrativi) e non con un salto diretto al 100%?",
+        "en": "Why go up in steps (5, 25, 50, 100%, illustrative) rather than one jump to 100%?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché la candidata deve scaldarsi, come un motore, prima di servire tutti",
+            "en": "Because the candidate must warm up, like an engine, before serving everyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un modello non si scalda: i gradini servono a raccogliere prove.",
+            "en": "A model does not warm up: steps serve to gather evidence."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché GitHub Actions non permette rilasci al 100%",
+            "en": "Because GitHub Actions does not allow 100% releases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il canarino è in produzione, non nel workflow.",
+            "en": "The canary is in production, not in the workflow."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché a ogni gradino si rifà la valutazione in CI da capo",
+            "en": "Because at each step the CI evaluation is redone from scratch"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La CI è già passata: i gradini guardano le richieste vere.",
+            "en": "CI has already passed: steps look at real requests."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Per verificare i criteri su sempre più richieste prima di esporre tutti",
+            "en": "To check the criteria on more and more requests before exposing everyone"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ogni gradino aggiunge prove, e un difetto raro emerge mentre colpisce ancora pochi.",
+            "en": "Right: each step adds evidence, and a rare defect surfaces while it still hits few."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché così il rilascio dura di più e sembra più serio",
+            "en": "Because then the release takes longer and looks more serious"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La durata non è lo scopo.",
+            "en": "Duration is not the goal."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a un difetto che si presenta una volta ogni cento richieste: a quale quota lo vedi presto senza fare danni grandi?",
+        "en": "Think of a defect that shows up once every hundred requests: at what share do you see it early without great damage?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "candidata",
+        "it": "La versione nuova della ricetta che si vuole portare in produzione.",
+        "en": "The new version of the recipe you want to bring to production."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-10",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO46"
+    ],
+    "concetto_principale": "CO46",
+    "segmento_aiuto": "decidi_gradini",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel rilascio.iniziale.json dell'esercizio 13 i gradini sono [50, 100]. Che cosa proponi?",
+        "en": "In exercise 13's rilascio.iniziale.json the steps are [50, 100]. What do you propose?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "[5, 25, 50, 100], con la quota che parte dal primo",
+            "en": "[5, 25, 50, 100], with the share starting from the first"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: si parte bassi e si sale solo se i criteri restano verdi.",
+            "en": "Right: start low and go up only if the criteria stay green."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "[50, 100], ma con criteri di arresto più severi",
+            "en": "[50, 100], but with stricter stopping criteria"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Criteri severi aiutano, ma al 50% un difetto colpisce già metà dei lead.",
+            "en": "Strict criteria help, but at 50% a defect already hits half the leads."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "[100]: tanto la valutazione in CI è passata",
+            "en": "[100]: the CI evaluation passed anyway"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La CI usa casi scelti; le richieste vere possono mostrare altro.",
+            "en": "CI uses chosen cases; real requests can show something else."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "[1, 2, 3, 4, …, 100], un punto al giorno, per massima prudenza",
+            "en": "[1, 2, 3, 4, …, 100], one point a day, for maximum caution"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Così il rilascio dura mesi senza aggiungere prove utili a ogni gradino.",
+            "en": "Then the release takes months without adding useful evidence at each step."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "[0, 0, 0]: la candidata resta spenta",
+            "en": "[0, 0, 0]: the candidate stays off"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Senza richieste la candidata non si misura mai.",
+            "en": "Without requests the candidate is never measured."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il primo gradino decide quanti lead rischiano se la candidata ha un difetto; i successivi decidono quante prove raccogli prima di esporre tutti.",
+        "en": "The first step decides how many leads are at risk if the candidate has a defect; the next ones decide how much evidence you gather before exposing everyone."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Con 200 lead al giorno (illustrativo), quanti lead vedono circa la candidata con una quota del 5%?",
+        "en": "With 200 leads a day (illustrative), about how many leads see the candidate with a 5% share?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Circa 5",
+            "en": "About 5"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "5 è la percentuale, non il numero di lead.",
+            "en": "5 is the percentage, not the number of leads."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Circa 20",
+            "en": "About 20"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sarebbe il 10%.",
+            "en": "That would be 10%."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Circa 50",
+            "en": "About 50"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sarebbe il 25%, il gradino dopo.",
+            "en": "That would be 25%, the next step."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Circa 10",
+            "en": "About 10"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il 5% di 200 è 10.",
+            "en": "Right: 5% of 200 is 10."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Circa 100",
+            "en": "About 100"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sarebbe il 50%.",
+            "en": "That would be 50%."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "Nessuno",
+            "en": "None"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Con quota 5 la candidata riceve richieste.",
+            "en": "With share 5 the candidate receives requests."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "Circa 190, gli altri",
+            "en": "About 190, the others"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Quelli sono i lead serviti dalla stabile.",
+            "en": "Those are the leads served by the stable."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Calcola la quota sul totale dei lead del giorno.",
+        "en": "Compute the share of the day's total leads."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "gradino",
+        "it": "Una delle quote previste per la candidata, da salire una alla volta.",
+        "en": "One of the planned shares for the candidate, climbed one at a time."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-11",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO46"
+    ],
+    "concetto_principale": "CO46",
+    "segmento_aiuto": "quota",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale quota iniziale NON fa un canarino utile?",
+        "en": "Which starting share does NOT make a useful canary?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "2%, con molte richieste al giorno",
+            "en": "2%, with many requests a day"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Bassa ma utile, se le richieste bastano a misurare.",
+            "en": "Low but useful, if requests suffice to measure."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "10%, con criteri di arresto scritti",
+            "en": "10%, with written stopping criteria"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Prudente e misurabile.",
+            "en": "Cautious and measurable."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "5% con assegnazione per lead",
+            "en": "5% with per-lead assignment"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È la partenza consigliata.",
+            "en": "It is the recommended start."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "0% per una settimana, per prudenza",
+            "en": "0% for a week, to be safe"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con zero richieste non si misura nulla, e dopo una settimana non sai più di prima.",
+            "en": "Right: with zero requests nothing is measured, and after a week you know no more than before."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "1% con un minimo di richieste prima di salire",
+            "en": "1% with a minimum of requests before going up"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Bassa ma va bene: il minimo protegge da conclusioni affrettate.",
+            "en": "Low but fine: the minimum guards against hasty conclusions."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un canarino deve esporre poco e insieme misurare qualcosa: verifica entrambe le condizioni per ogni quota.",
+        "en": "A canary must expose little and still measure something: check both conditions for each share."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Con 20 lead al giorno (illustrativo), perché un 5% iniziale può essere troppo poco?",
+        "en": "With 20 leads a day (illustrative), why can an initial 5% be too little?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché con poco traffico la stabile si spegne da sola",
+            "en": "Because with little traffic the stable shuts down by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La stabile resta accesa qualunque sia il traffico.",
+            "en": "The stable stays on whatever the traffic."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché il 5% di 20 non è un numero intero e il sistema si blocca",
+            "en": "Because 5% of 20 is not a whole number and the system stops"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "5% di 20 fa esattamente 1.",
+            "en": "5% of 20 is exactly 1."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Fa un lead al giorno: il minimo arriva dopo settimane",
+            "en": "It makes one lead a day: the minimum of requests arrives after weeks"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con poco traffico la quota iniziale va scelta guardando il minimo da raggiungere.",
+            "en": "Right: with little traffic the starting share must be chosen with the minimum to reach in mind."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché con pochi lead l'assegnazione per lead non funziona",
+            "en": "Because with few leads per-lead assignment does not work"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'assegnazione funziona con qualunque numero di lead.",
+            "en": "Assignment works with any number of leads."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché sotto i 100 lead il canarino è vietato",
+            "en": "Because below 100 leads the canary is forbidden"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessun divieto: cambia solo quanto serve aspettare.",
+            "en": "No ban: only how long you must wait changes."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Confronta quante richieste arrivano alla candidata ogni giorno con quante ne servono prima di decidere.",
+        "en": "Compare how many requests reach the candidate each day with how many are needed before deciding."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "gradino",
+        "it": "Una delle quote previste per la candidata, da salire una alla volta.",
+        "en": "One of the planned shares for the candidate, climbed one at a time."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-12",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO46"
+    ],
+    "concetto_principale": "CO46",
+    "segmento_aiuto": "assegnazione",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Elena Vitale era sulla candidata. Dopo il ritorno indietro riceve un sollecito dalla stabile, con un tono diverso. È un difetto dell'assegnazione?",
+        "en": "Elena Vitale was on the candidate. After the rollback she gets a follow-up from the stable, in a different tone. Is it an assignment defect?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Sì: l'assegnazione per lead deve tenerla sulla candidata per sempre",
+            "en": "Yes: per-lead assignment must keep her on the candidate forever"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Tenerla su una candidata ritirata vorrebbe dire esporla al difetto.",
+            "en": "Keeping her on a withdrawn candidate would expose her to the defect."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Sì: il sollecito andava sospeso finché la candidata non torna",
+            "en": "Yes: the follow-up should have been paused until the candidate comes back"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il CRM continua a lavorare: lo fa con la versione disponibile.",
+            "en": "The CRM keeps working: it does so with the available version."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Sì: è il segno che l'assegnazione era casuale per richiesta",
+            "en": "Yes: it is the sign that assignment was random per request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Qui il cambio ha una causa precisa e voluta, non casuale.",
+            "en": "Here the switch has a precise, intended cause, not a random one."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "No: le email dei solleciti non passano mai dall'agente",
+            "en": "No: follow-up emails never go through the agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Passano dall'agente, ed è proprio per questo che il tono cambia.",
+            "en": "They do go through the agent, which is exactly why the tone changes."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "No: col ritorno indietro tutti passano alla stabile, è voluto",
+            "en": "No: with the rollback everyone moves to the stable, by design"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'assegnazione per lead vale finché il canarino è in corso; il ritorno indietro la supera.",
+            "en": "Right: per-lead assignment holds while the canary runs; the rollback overrides it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale evento è successo fra le due email e quale regola prevale in quel caso.",
+        "en": "Ask yourself which event happened between the two emails and which rule prevails in that case."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Dopo un ritorno indietro alcuni lead cambiano versione e tono. Come va giudicato?",
+        "en": "After a rollback some leads change version and tone. How should it be judged?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Accettabile: i lead non si accorgono mai di un cambio di tono",
+            "en": "Acceptable: leads never notice a change of tone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Se ne accorgono, ed è per questo che di solito si evita.",
+            "en": "They do notice, which is why it is usually avoided."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Accettabile: proteggerli da una candidata difettosa conta più del tono",
+            "en": "Acceptable: protecting them from a faulty candidate matters more than tone"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la coerenza è un obiettivo, la sicurezza dei lead viene prima.",
+            "en": "Right: consistency is a goal, the leads' safety comes first."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Un difetto: stabile e candidata dovrebbero avere lo stesso modello",
+            "en": "A defect: stable and candidate should have the same model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il modello non c'entra: col ritorno indietro c'è una sola versione per tutti.",
+            "en": "The model is irrelevant: after the rollback there is one version for everyone."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Un difetto: dopo il ritorno l'assegnazione è diventata casuale",
+            "en": "A defect: after the rollback the assignment became random"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non diventa casuale: c'è una sola versione, per tutti.",
+            "en": "It does not become random: there is a single version, for everyone."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Accettabile solo se è il lead ad aver chiesto il cambio al servizio clienti",
+            "en": "Acceptable only if the lead asked customer service for the change"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I lead non scelgono la versione.",
+            "en": "Leads do not choose the version."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Metti in fila le due esigenze in gioco e chiediti quale delle due fa danni più seri se trascurata.",
+        "en": "Line up the two needs at play and ask which one causes more serious harm if neglected."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "assegnazione per lead",
+        "it": "Regola del canarino per cui l'impronta dell'id del lead decide la versione: lo stesso lead va sempre sulla stessa.",
+        "en": "The canary rule whereby the hash of the lead id decides the version: the same lead always goes to the same one."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-13",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO47"
+    ],
+    "concetto_principale": "CO47",
+    "segmento_aiuto": "arresto",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa vuol dire che il canarino «si ferma da solo»?",
+        "en": "What does it mean that the canary «stops by itself»?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Superato un limite, la quota torna alla stabile senza attendere",
+            "en": "Once a limit is exceeded, the share goes back to the stable without waiting for decisions"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il criterio scritto prima fa scattare il ritorno indietro.",
+            "en": "Right: the criterion written beforehand triggers the rollback."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il servizio si spegne del tutto finché qualcuno non lo riaccende a mano",
+            "en": "The service shuts down entirely until someone turns it back on by hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Spegnere tutto lascerebbe i lead senza risposta: la stabile resta.",
+            "en": "Shutting everything down would leave leads unanswered: the stable stays."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La candidata si corregge da sola e riparte",
+            "en": "The candidate fixes itself and restarts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessuna ricetta si corregge da sola: serve un nuovo giro dal cancello.",
+            "en": "No recipe fixes itself: a new round through the gate is needed."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il canarino resta fermo al gradino attuale per sempre",
+            "en": "The canary stays at the current step forever"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Restare fermi non protegge: i lead sulla candidata continuano a subire il difetto.",
+            "en": "Standing still does not protect: leads on the candidate keep suffering the defect."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il sistema manda un sondaggio ai lead per sapere se continuare",
+            "en": "The system sends leads a survey asking whether to continue"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I lead non decidono i rilasci.",
+            "en": "Leads do not decide releases."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ricorda chi decide nel momento in cui un numero supera il limite: una persona sul momento, o qualcosa stabilito prima?",
+        "en": "Remember who decides at the moment a number exceeds the limit: a person on the spot, or something set beforehand?"
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché la lezione chiama il superamento di un criterio un'anomalia e non un'opinione?",
+        "en": "Why does the lesson call a criterion being exceeded an anomaly rather than an opinion?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché le anomalie le decide un modello linguistico, le opinioni le persone",
+            "en": "Because anomalies are decided by a language model, opinions by people"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Nessun modello giudica: è un confronto fra numeri.",
+            "en": "No model judges: it is a comparison of numbers."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché un'opinione richiede più richieste per essere valida",
+            "en": "Because an opinion needs more requests to be valid"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il numero di richieste non trasforma un'opinione in misura.",
+            "en": "The number of requests does not turn an opinion into a measure."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché il limite è scritto e misurato: nessuno lo interpreta sul momento",
+            "en": "Because the limit is written and measured: nobody interprets it on the spot"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il dato confrontato con un limite deciso prima non lascia spazio a discussioni.",
+            "en": "Right: data compared with a limit decided beforehand leaves no room for argument."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché un'anomalia si scopre solo dopo il rilascio completo",
+            "en": "Because an anomaly is discovered only after the full release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il criterio scatta durante il canarino, proprio per non arrivare al 100%.",
+            "en": "The criterion fires during the canary, precisely to avoid reaching 100%."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché le opinioni non si possono scrivere in JSON",
+            "en": "Because opinions cannot be written in JSON"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il formato non c'entra.",
+            "en": "The format is irrelevant."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa succede alle tre di notte, quando nessuno guarda i grafici.",
+        "en": "Think about what happens at three in the morning, when nobody watches the graphs."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "rilascio.json",
+        "it": "Il file dell'esercizio 13 che descrive il canarino: versioni, quota, assegnazione.",
+        "en": "The exercise 13 file describing the canary: versions, share, assignment."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-14",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO47"
+    ],
+    "concetto_principale": "CO47",
+    "segmento_aiuto": "arresto",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel registro dell'esercizio 13 la candidata costa in media circa l'80% più della stabile; il criterio scritto ammette al massimo +20% (illustrativo). Che cosa succede?",
+        "en": "In the exercise 13 log the candidate costs on average about 80% more than the stable; the written criterion allows at most +20% (illustrative). What happens?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Si resta al gradino attuale finché il costo non scende",
+            "en": "It stays at the current step until the cost drops"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Restare significa continuare a pagare oltre il limite scritto.",
+            "en": "Staying means continuing to pay beyond the written limit."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il canarino si ferma e le richieste tornano alla stabile",
+            "en": "The canary stops and requests go back to the stable"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un criterio superato basta, anche se gli altri sono verdi.",
+            "en": "Right: one exceeded criterion is enough, even if the others are green."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Si sale di gradino: il costo non riguarda la qualità",
+            "en": "It goes up a step: cost does not concern quality"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il costo è uno dei criteri di arresto, scritto apposta.",
+            "en": "Cost is one of the stopping criteria, written on purpose."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Si ferma solo se anche gli errori superano il loro limite",
+            "en": "It stops only if errors also exceed their limit"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni criterio vale da solo: non serve che scattino insieme.",
+            "en": "Each criterion counts on its own: they need not fire together."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Niente: i criteri si leggono solo a fine rilascio",
+            "en": "Nothing: criteria are read only at the end of the release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Si controllano durante il canarino, è il loro scopo.",
+            "en": "They are checked during the canary, that is their purpose."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Confronta il numero osservato con il limite scritto, e ricorda se i criteri valgono uno per uno o tutti insieme.",
+        "en": "Compare the observed number with the written limit, and remember whether criteria count one by one or all together."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Durante un rilascio in corso qualcuno propone di alzare un limite scritto, per esempio a +100%, per far passare la candidata. Che cosa rispondi?",
+        "en": "During a release in progress someone proposes raising a written limit, for example to +100%, to let the candidate pass. What do you answer?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "No: i limiti si decidono prima, cambiarli ora annulla il criterio",
+            "en": "No: limits are decided beforehand, changing them during the release voids the criterion"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: se il costo più alto è accettabile, lo si decide a freddo per il prossimo rilascio.",
+            "en": "Right: if the higher cost is acceptable, it is decided calmly for the next release."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Sì, se lo approva il responsabile del progetto con una firma per iscritto",
+            "en": "Yes, if the project owner approves it in writing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La firma non cambia il problema: il limite viene adattato al risultato.",
+            "en": "The signature does not change the problem: the limit is fitted to the result."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Sì, purché si cambi anche la versione della ricetta",
+            "en": "Yes, as long as the recipe version also changes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La versione della ricetta non c'entra con i criteri del rilascio.",
+            "en": "The recipe version has nothing to do with release criteria."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Sì, ma solo per il costo: errori e passi restano fissi",
+            "en": "Yes, but only for cost: errors and steps stay fixed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Vale per ogni criterio: nessuno si sposta a partita in corso.",
+            "en": "It holds for every criterion: none moves mid-game."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Sì: i criteri sono suggerimenti, non regole",
+            "en": "Yes: criteria are suggestions, not rules"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sono regole scritte apposta per non discutere sul momento.",
+            "en": "They are rules written precisely to avoid arguing on the spot."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti a che cosa serve un limite se lo si può spostare ogni volta che lo si supera.",
+        "en": "Ask yourself what a limit is for if it can be moved every time it is exceeded."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "registro_richieste.jsonl",
+        "it": "Il registro illustrativo dell'esercizio 13: per ogni richiesta, esito, costo e passi delle due versioni.",
+        "en": "The illustrative log of exercise 13: for each request, outcome, cost and steps of both versions."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-15",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO47"
+    ],
+    "concetto_principale": "CO47",
+    "segmento_aiuto": "arresto",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "In quale caso NON serve tornare indietro, anche se un contatore della candidata sale?",
+        "en": "In which case is a rollback NOT needed, even though a candidate counter rises?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il costo sale nella stessa misura anche per la stabile",
+            "en": "Cost rises by the same amount for the stable too"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: i criteri confrontano le due versioni; ciò che sale per entrambe non dipende dalla candidata.",
+            "en": "Right: criteria compare the two versions; what rises for both does not depend on the candidate."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Gli errori della candidata raddoppiano, quelli della stabile no",
+            "en": "Candidate errors double, the stable's do not"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Qui la differenza è della candidata: il criterio scatta.",
+            "en": "Here the difference is the candidate's: the criterion fires."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "I passi medi della candidata superano il limite scritto",
+            "en": "The candidate's average steps exceed the written limit"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È esattamente un criterio superato.",
+            "en": "It is exactly an exceeded criterion."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La candidata costa il triplo della stabile",
+            "en": "The candidate costs triple the stable"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Oltre ogni limite ragionevole di costo.",
+            "en": "Beyond any reasonable cost limit."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Costo uguale, ma errori della candidata oltre il limite",
+            "en": "Same cost, but candidate errors beyond the limit"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Basta un criterio superato.",
+            "en": "One exceeded criterion is enough."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ricorda contro che cosa si misura la candidata: chiediti in quale opzione la differenza fra le due versioni resta la stessa.",
+        "en": "Remember what the candidate is measured against: ask yourself in which option the difference between the two versions stays the same."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché stabile e candidata si misurano nello stesso periodo?",
+        "en": "Why are stable and candidate measured over the same period?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché nello stesso periodo le richieste sono identiche per le due versioni",
+            "en": "Because in the same period requests are identical for both versions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le richieste sono diverse (lead diversi), ma vivono le stesse condizioni.",
+            "en": "The requests differ (different leads), but they share the same conditions."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Ciò che cambia per tutti, come un listino o un picco, le colpisce entrambe",
+            "en": "What changes for everyone, like a price list or a spike, hits both"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la differenza fra le due resta pulita e dice solo ciò che dipende dalla candidata.",
+            "en": "Right: the difference between them stays clean and says only what depends on the candidate."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché la stabile non ha mai errori",
+            "en": "Because the stable never has errors"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche la stabile ne ha: per questo è il termine di paragone.",
+            "en": "The stable has some too: that is why it is the benchmark."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché così il costo della candidata si sottrae da quello della stabile",
+            "en": "Because that way the candidate's cost is subtracted from the stable's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non si sottrae nulla dal conto: si confrontano due misure.",
+            "en": "Nothing is subtracted from the bill: two measures are compared."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché di notte i modelli costano meno",
+            "en": "Because models cost less at night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'orario non c'entra con il confronto.",
+            "en": "The time of day is irrelevant to the comparison."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a un aumento del prezzo del fornitore a metà rilascio: come si vede in un confronto assoluto e in uno fra le due versioni?",
+        "en": "Think of a provider price rise mid-release: how does it show in an absolute comparison and in one between the two versions?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "stabile",
+        "it": "La versione della ricetta già in produzione, che serve la maggior parte dei lead durante il canarino.",
+        "en": "The recipe version already in production, serving most leads during the canary."
+      }
+    ]
+  },
+  {
+    "id": "DO7.4-16",
+    "origine": "autori",
+    "pillola": "PO7.4",
+    "concetti": [
+      "CO47"
+    ],
+    "concetto_principale": "CO47",
+    "segmento_aiuto": "indietro",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il canarino è tornato indietro da solo alle 3 di notte. Al mattino, che cosa guardi per primo?",
+        "en": "The canary rolled back by itself at 3 a.m. In the morning, what do you look at first?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Se la stabile risponde, per riportare subito la quota al 5%",
+            "en": "Whether the stable answers, to put the share back to 5% right away"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ripartire senza capire riproduce lo stesso difetto.",
+            "en": "Restarting without understanding reproduces the same defect."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Chi ha scritto la candidata, per chiedergli spiegazioni",
+            "en": "Who wrote the candidate, to ask them for explanations"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Prima i fatti misurati: la ricerca di colpe non trova la causa.",
+            "en": "Measured facts first: looking for blame does not find the cause."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il workflow della CI, per vedere se è stato rosso",
+            "en": "The CI workflow, to see whether it was red"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Se fosse stato rosso la candidata non sarebbe partita: la risposta è nei criteri.",
+            "en": "Had it been red the candidate would not have started: the answer is in the criteria."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Quale criterio ha superato il limite, su quante richieste",
+            "en": "Which criterion exceeded the limit, and over how many requests"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il criterio indica dove cercare la causa, il numero di richieste quanto è solido il segnale.",
+            "en": "Right: the criterion shows where to look for the cause, the request count how solid the signal is."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Niente: se è tornato indietro, è tutto a posto",
+            "en": "Nothing: if it rolled back, all is well"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I lead sono protetti, ma la candidata ha ancora un difetto da capire.",
+            "en": "Leads are protected, but the candidate still has a defect to understand."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il ritorno automatico ti protegge; ora ti serve sapere che cosa lo ha fatto scattare e quanto fidarti di quel segnale.",
+        "en": "The automatic rollback protects you; now you need to know what triggered it and how much to trust that signal."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Si scopre che le istruzioni nuove hanno tolto la regola sul lead senza email e l'agente gira a vuoto. Dove deve entrare quel caso prima di riprovare?",
+        "en": "It turns out the new instructions removed the rule on the lead without email and the agent loops uselessly. Where must that case go before trying again?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "In casi.jsonl, così il cancello lo ferma già in CI",
+            "en": "In casi.jsonl, so the gate already stops it in CI"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un difetto visto in produzione diventa un caso del set di valutazione.",
+            "en": "Right: a defect seen in production becomes a case in the evaluation set."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "In rilascio.json, con un criterio di arresto più severo",
+            "en": "In rilascio.json, with a stricter stopping criterion"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il criterio ha già funzionato: serve fermare il difetto prima della produzione.",
+            "en": "The criterion already worked: the defect must be stopped before production."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Nel README, come avvertenza per chi rilascia",
+            "en": "In the README, as a warning for whoever releases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un'avvertenza scritta non ferma nessun rilascio.",
+            "en": "A written warning stops no release."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Nella linea di base, abbassando l'esattezza attesa",
+            "en": "In the baseline, lowering the expected accuracy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Abbassare la base rende il cancello più permissivo, non più attento.",
+            "en": "Lowering the baseline makes the gate more permissive, not more careful."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Da nessuna parte: basta rimettere la regola tolta",
+            "en": "Nowhere: just put the removed rule back"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Va rimessa, ma senza un caso nulla impedisce che sparisca di nuovo.",
+            "en": "It must be put back, but without a case nothing stops it from disappearing again."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale controllo, se avesse conosciuto quel caso, avrebbe fermato la candidata prima che toccasse un lead.",
+        "en": "Ask yourself which check, had it known that case, would have stopped the candidate before it reached a lead."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "ritorno indietro",
+        "it": "Tornare alla versione della ricetta che girava prima.",
+        "en": "Going back to the recipe version that ran before."
+      }
+    ]
+  }
+]

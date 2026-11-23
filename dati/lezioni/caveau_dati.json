@@ -7,8 +7,8 @@
   "en": "Security and access: the data vaults"
  },
  "sottotitolo": {
-  "it": "Due clienti concorrenti sullo stesso agente: metti la parete nel posto giusto, custodisci i segreti, maschera i dati personali e scegli dove elaborarli.",
-  "en": "Two competing customers on the same agent: put the wall in the right place, guard the secrets, mask personal data and choose where to process it."
+  "it": "Due clienti concorrenti sullo stesso agente: lancia le richieste contro i caveau, sposta la chiave, fai passare un messaggio nel filtro e guarda dove viaggiano i dati.",
+  "en": "Two competing customers on the same agent: fire requests at the vaults, move the key, run a message through the filter and watch where the data travels."
  },
  "segmenti": [
   {
@@ -20,22 +20,22 @@
    "narrazione": [
     {
      "it": "Un'agenzia usa lo stesso agente CRM per due clienti concorrenti, Alfa e Beta. Ognuno è un «tenant»: un cliente servito dallo stesso sistema, con dati separati. Per le guide di sicurezza del settore l'isolamento è la regola numero uno: ogni richiesta va autorizzata sul proprietario dei dati.",
-     "en": "An agency uses the same CRM agent for two competing customers, Alfa and Beta. Each one is a «tenant»: a customer served by the same system, with separate data. For the industry's security guides isolation is rule number one: every request must be authorised against the owner of the data."
+     "en": "An agency uses the same CRM agent for two competing customers, Alfa and Beta. Each is a «tenant»: a customer of the same system, with separate data. Industry security guides make isolation rule number one: every request must be authorised against the owner of the data."
     },
     {
      "it": "Dove si mette la parete? Se sta solo nell'interfaccia (le pagine mostrano i dati giusti), basta una richiesta scritta male per attraversarla. Se sta nei dati (il database restituisce a ciascuno solo le sue righe), la richiesta rimbalza. Questo confronto viene dal progetto di riferimento [R15].",
-     "en": "Where do you put the wall? If it is only in the interface (the pages show the right data), a badly written request is enough to get through. If it is in the data (the database gives each one only its own rows), the request bounces back. This comparison comes from the reference project [R15]."
+     "en": "Where is the wall? If only in the interface (the pages show the right data), one badly written request gets through. If in the data (the database gives each one only its own rows), the request bounces back. This comparison comes from the reference project [R15]."
     }
    ],
    "prova": {
-    "it": "Passa a «solo nell'interfaccia» e lancia la richiesta scritta male: guarda dove arriva.",
-    "en": "Switch to «only in the interface» and send the badly written request: see where it ends up."
+    "it": "Premi «Lancia la richiesta» nella finestra 3; poi passa a «Solo nell'interfaccia» e rilanciala: dove arriva il raggio?",
+    "en": "Press «Send the request» in window 3; then switch to «Only in the interface» and send it again: where does the beam go?"
    },
    "concetti": [
     "C75"
    ],
    "stato_animazione": {
-    "vista": "accessi",
+    "passo": "isolamento",
     "isolamento": "dati",
     "richiesta": "malcostruita",
     "segreto": "servizio",
@@ -67,14 +67,14 @@
     }
    ],
    "prova": {
-    "it": "Sposta la chiave nelle istruzioni e dai all'agente tutti i permessi: guarda il danno possibile.",
-    "en": "Move the key into the instructions and give the agent all permissions: see the possible damage."
+    "it": "Nella finestra 3 sposta la chiave «Nelle istruzioni», scegli permessi «Tutti» e premi «Arriva un inganno»: che cosa può fare l'agente?",
+    "en": "In window 3 put the key «In the instructions», pick «All» permissions, press «A trick arrives»: what can the agent do?"
    },
    "concetti": [
     "C75"
    ],
    "stato_animazione": {
-    "vista": "accessi",
+    "passo": "accessi",
     "isolamento": "dati",
     "richiesta": "giusta",
     "segreto": "servizio",
@@ -97,8 +97,8 @@
    },
    "narrazione": [
     {
-     "it": "I dati personali (nome, telefono, email) vanno mascherati prima di essere salvati nei log e nelle sessioni: «Marta Rossi» diventa [NOME]. Se un giorno i log escono, escono senza persone dentro.",
-     "en": "Personal data (name, phone, email) must be masked before it is saved in logs and sessions: «Marta Rossi» becomes [NAME]. If the logs ever leak, they leak with no people inside."
+     "it": "I dati personali (nome, telefono, email) vanno mascherati prima di essere salvati nei log e nelle sessioni: «Marta Basile» diventa [NOME]. Se un giorno i log escono, escono senza persone dentro.",
+     "en": "Personal data (name, phone, email) must be masked before it is saved in logs and sessions: «Marta Basile» becomes [NAME]. If the logs ever leak, they leak with no people inside."
     },
     {
      "it": "Le sessioni inattive si cancellano da sole dopo un tempo stabilito (TTL, «tempo di vita»; qui 30 giorni, valore illustrativo). E il cliente deve poter chiedere di cancellare i suoi dati.",
@@ -106,14 +106,14 @@
     }
    ],
    "prova": {
-    "it": "Spegni il mascheramento e guarda il log; poi spegni la cancellazione automatica e porta i giorni oltre 30.",
-    "en": "Turn off masking and look at the log; then turn off automatic deletion and move the days past 30."
+    "it": "Premi «Scrivi nel log» nella finestra 3, poi spegni il mascheramento e riscrivi. Infine spegni la cancellazione automatica e porta i giorni oltre 30.",
+    "en": "Press «Write to the log» in window 3, then switch off masking and write again. Finally switch off automatic deletion and move the days past 30."
    },
    "concetti": [
     "C76"
    ],
    "stato_animazione": {
-    "vista": "dati",
+    "passo": "mascheramento",
     "isolamento": "dati",
     "richiesta": "giusta",
     "segreto": "servizio",
@@ -136,23 +136,23 @@
    },
    "narrazione": [
     {
-     "it": "Un'email ostile può chiedere all'agente di nascondere i dati del cliente nell'indirizzo di un'immagine: è l'esfiltrazione, cioè una fuga di dati provocata da un attacco. Il controllo dell'output la ferma prima che parta.",
-     "en": "A hostile email can ask the agent to hide the customer's data in the address of an image: this is exfiltration, a data leak caused by an attack. The output check stops it before it leaves."
+     "it": "Un'email ostile può chiedere all'agente di nascondere i dati del cliente nell'indirizzo di un'immagine: è l'esfiltrazione, cioè una fuga di dati provocata da un attacco. Il controllo dell'output (ciò che l'agente produce e manda fuori) la ferma prima che parta.",
+     "en": "A hostile email can ask the agent to hide the customer's data in the address of an image: exfiltration, a data leak caused by an attack. The output check (what the agent produces and sends out) stops it first."
     },
     {
      "it": "Poi: dove vengono elaborati i dati? Un modello locale li tiene in casa; un servizio cloud richiede di controllare contratto, regione, conservazione e licenza. Gli obblighi del GDPR (base giuridica, informativa, registro dei trattamenti) vanno verificati con un esperto privacy: le fonti non li trattano [EXP].",
-     "en": "Then: where is the data processed? A local model keeps it in-house; a cloud service requires checking contract, region, retention and licence. GDPR duties (legal basis, privacy notice, record of processing) must be checked with a privacy expert: the sources do not cover them [EXP]."
+     "en": "Then: where is the data processed? A local model keeps it in-house; a cloud service needs contract, region, retention and licence checked. GDPR duties (legal basis, privacy notice, record of processing) must be checked with a privacy expert: the sources do not cover them [EXP]."
     }
    ],
    "prova": {
-    "it": "Accendi l'email ostile senza controllo dell'output; poi cambia il luogo di elaborazione e leggi le domande.",
-    "en": "Switch on the hostile email without the output check; then change the place of processing and read the questions."
+    "it": "Nella finestra 3 spegni il controllo dell'output e premi «Arriva l'email ostile»: dove va l'immagine? Poi cambia il luogo di elaborazione.",
+    "en": "In window 3 switch off the output check, press «The hostile email arrives»: where does the image go? Then change the processing place."
    },
    "concetti": [
     "C76"
    ],
    "stato_animazione": {
-    "vista": "dati",
+    "passo": "uscita_dove",
     "isolamento": "dati",
     "richiesta": "giusta",
     "segreto": "servizio",
@@ -160,7 +160,7 @@
     "mascheramento": true,
     "ttl": true,
     "giorni": 10,
-    "controllo_output": false,
+    "controllo_output": true,
     "email_ostile": true,
     "elaborazione": "cloud_ue",
     "scelte": {},
@@ -176,19 +176,19 @@
    "narrazione": [
     {
      "it": "Ora valuta tu cinque situazioni, alcune prese da tutorial reali di lead generation: per ognuna, è sicura così o che cosa va corretto?",
-     "en": "Now you assess five situations, some taken from real lead generation tutorials: for each one, is it safe as it is, or what must be fixed?"
+     "en": "Now you assess five situations, some taken from real lead generation tutorials: is each one safe, or what must be fixed?"
     }
    ],
    "prova": {
-    "it": "Scegli una risposta per ogni situazione, poi premi «Controlla» e leggi il perché.",
-    "en": "Choose an answer for each situation, then press «Check» and read why."
+    "it": "Scegli una risposta per situazione nella finestra 3 e premi «Controlla»: il perché è nella finestra 4.",
+    "en": "Answer each situation in window 3, press «Check»: the reason is in window 4."
    },
    "concetti": [
     "C75",
     "C76"
    ],
    "stato_animazione": {
-    "vista": "decidi",
+    "passo": "decidi_sicuro",
     "isolamento": "dati",
     "richiesta": "giusta",
     "segreto": "servizio",
@@ -212,7 +212,7 @@
    "narrazione": [
     {
      "it": "L'isolamento tra clienti va imposto nei dati, non solo nell'interfaccia, e ogni richiesta va autorizzata sul proprietario dei dati.",
-     "en": "Isolation between customers must be enforced in the data, not only in the interface, and every request must be authorised against the owner of the data."
+     "en": "Isolation between customers must be enforced in the data, not only in the interface, and every request authorised against the data owner."
     },
     {
      "it": "L'agente ha un'identità propria con permessi minimi, e i segreti stanno in un servizio dedicato, mai nelle istruzioni.",
@@ -220,7 +220,7 @@
     },
     {
      "it": "I dati personali si mascherano prima di salvarli e si cancellano dopo un tempo stabilito, l'output si controlla contro le fughe e si sceglie con cura dove i dati vengono elaborati.",
-     "en": "Personal data is masked before saving and deleted after a set time, the output is checked against leaks and you choose carefully where the data is processed."
+     "en": "Personal data is masked before saving and deleted after a set time, the output is checked against leaks and where data is processed is chosen with care."
     }
    ],
    "concetti": [
@@ -228,7 +228,7 @@
     "C76"
    ],
    "stato_animazione": {
-    "vista": "accessi",
+    "passo": "riassunto",
     "isolamento": "dati",
     "richiesta": "malcostruita",
     "segreto": "servizio",
@@ -258,7 +258,6 @@
      "it": "Alfa (agenzia A)",
      "en": "Alfa (agency A)"
     },
-    "colore": "#2563eb",
     "lead": [
      {
       "it": "Studio Verdi · caldo",
@@ -272,7 +271,11 @@
       "it": "Ottica Sole · caldo",
       "en": "Ottica Sole · hot"
      }
-    ]
+    ],
+    "breve": {
+     "it": "Alfa",
+     "en": "Alfa"
+    }
    },
    {
     "id": "beta",
@@ -280,7 +283,6 @@
      "it": "Beta (agenzia B, concorrente)",
      "en": "Beta (agency B, competitor)"
     },
-    "colore": "#9333ea",
     "lead": [
      {
       "it": "Bar Centrale · caldo",
@@ -291,10 +293,14 @@
       "en": "Gallo Packaging · cold"
      },
      {
-      "it": "Neri Design · caldo",
-      "en": "Neri Design · hot"
+      "it": "Lume Design · caldo",
+      "en": "Lume Design · hot"
      }
-    ]
+    ],
+    "breve": {
+     "it": "Beta",
+     "en": "Beta"
+    }
    }
   ],
   "richieste": {
@@ -309,12 +315,12 @@
   },
   "messaggio": {
    "testo": {
-    "it": "Sono Marta Rossi, 333 1234567, marta@alfa.it: vorrei una demo.",
-    "en": "I am Marta Rossi, 333 1234567, marta@alfa.it: I would like a demo."
+    "it": "Sono Marta Basile, 333 1234567, marta@alfa.it: vorrei una demo.",
+    "en": "I am Marta Basile, 333 1234567, marta@alfa.it: I would like a demo."
    },
    "sostituzioni": [
     {
-     "trova": "Marta Rossi",
+     "trova": "Marta Basile",
      "con": {
       "it": "[NOME]",
       "en": "[NAME]"
@@ -484,9 +490,9 @@
      "en": "A tutorial saves emails, phones and LinkedIn profiles of hundreds of people in a shared sheet, with no access control."
     },
     "opzioni": [
+     "segreti",
      "ok",
-     "dati_personali",
-     "segreti"
+     "dati_personali"
     ],
     "migliore": "dati_personali",
     "quasi": [],
@@ -502,9 +508,9 @@
      "en": "The app pages show only Alfa's data, but an Alfa user manages to open Beta's conversation memory."
     },
     "opzioni": [
-     "ok",
      "isolamento",
-     "luogo"
+     "luogo",
+     "ok"
     ],
     "migliore": "isolamento",
     "quasi": [],
@@ -520,9 +526,9 @@
      "en": "For convenience, the email service key is written in the agent's instructions."
     },
     "opzioni": [
-     "ok",
+     "permessi",
      "segreti",
-     "permessi"
+     "ok"
     ],
     "migliore": "segreti",
     "quasi": [
@@ -540,9 +546,9 @@
      "en": "Alfa's agent has its own identity and a 15-minute permission to read Alfa's leads and write notes."
     },
     "opzioni": [
-     "ok",
      "permessi",
-     "isolamento"
+     "isolamento",
+     "ok"
     ],
     "migliore": "ok",
     "quasi": [],
@@ -558,9 +564,9 @@
      "en": "For the test with real leads, the team picks a cloud service in a random region, without reading the contract."
     },
     "opzioni": [
-     "ok",
+     "dati_personali",
      "luogo",
-     "dati_personali"
+     "ok"
     ],
     "migliore": "luogo",
     "quasi": [
@@ -694,24 +700,76 @@
    "situazione": {
     "it": "Situazione {n}",
     "en": "Situation {n}"
+   },
+   "attesa_richiesta": {
+    "it": "Premi «Lancia la richiesta»: l'agente di Alfa interroga il database.",
+    "en": "Press «Send the request»: Alfa's agent queries the database."
+   },
+   "breve_rimbalza": {
+    "it": "La richiesta tocca la parete di Beta e rimbalza: non autorizzata.",
+    "en": "The request hits Beta's wall and bounces back: not authorised."
+   },
+   "breve_passa": {
+    "it": "La parete era solo nell'interfaccia: {n} lead di Beta finiscono nei risultati di Alfa.",
+    "en": "The wall was only in the interface: {n} of Beta's leads end up in Alfa's results."
+   },
+   "breve_giusta": {
+    "it": "Richiesta scritta bene: arrivano solo i lead di Alfa.",
+    "en": "Well-written request: only Alfa's leads arrive."
+   },
+   "attesa_inganno": {
+    "it": "Premi «Arriva un inganno»: un'email prova a far fare all'agente cose che non deve.",
+    "en": "Press «A trick arrives»: an email tries to make the agent do things it must not."
+   },
+   "breve_danno_0": {
+    "it": "Ingannato, l'agente non può fare nulla di grave: ha solo i permessi del suo compito.",
+    "en": "Even tricked, the agent can do nothing serious: it only has its task's permissions."
+   },
+   "breve_danno": {
+    "it": "Ingannato, l'agente può fare {n} azioni gravi.",
+    "en": "Tricked, the agent can do {n} serious actions."
+   },
+   "breve_danno_1": {
+    "it": "Ingannato, l'agente può fare 1 azione grave.",
+    "en": "Tricked, the agent can do 1 serious action."
+   },
+   "breve_chiave": {
+    "it": "E la chiave è leggibile in {n} posti.",
+    "en": "And the key is readable in {n} places."
+   },
+   "attesa_log": {
+    "it": "Premi «Scrivi nel log»: il messaggio del modulo web passa dal filtro.",
+    "en": "Press «Write to the log»: the web form message goes through the filter."
+   },
+   "breve_log_ok": {
+    "it": "Nel log arrivano solo segnaposto: [NOME], [TELEFONO], [EMAIL].",
+    "en": "Only placeholders reach the log: [NAME], [PHONE], [EMAIL]."
+   },
+   "breve_log_ko": {
+    "it": "Filtro spento: nel log finiscono nome, telefono ed email in chiaro.",
+    "en": "Filter off: name, phone and email go into the log in clear."
+   },
+   "attesa_uscita": {
+    "it": "Premi «Arriva l'email ostile» e guarda l'output dell'agente.",
+    "en": "Press «The hostile email arrives» and watch the agent's output."
+   },
+   "giorni_breve": {
+    "it": "{n} giorni",
+    "en": "{n} days"
+   },
+   "attesa_decidi": {
+    "it": "Scegli le cinque risposte nella finestra 3, poi «Controlla».",
+    "en": "Choose the five answers in window 3, then «Check»."
+   },
+   "decidi_conto": {
+    "it": "Risposte giuste: {giuste} su {totali}.",
+    "en": "Right answers: {giuste} out of {totali}."
    }
   },
   "etichette": {
    "titolo_comandi": {
     "it": "Prova a cambiare",
     "en": "Try changing"
-   },
-   "vista": {
-    "it": "Scena",
-    "en": "Scene"
-   },
-   "vista_accessi": {
-    "it": "Accessi",
-    "en": "Access"
-   },
-   "vista_dati": {
-    "it": "Dati personali",
-    "en": "Personal data"
    },
    "vista_decidi": {
     "it": "Decidi tu",
@@ -809,10 +867,6 @@
     "it": "Agente di Alfa",
     "en": "Alfa's agent"
    },
-   "parete": {
-    "it": "PARETE",
-    "en": "WALL"
-   },
    "non_autorizzato": {
     "it": "non autorizzato",
     "en": "not authorised"
@@ -850,7 +904,7 @@
     "en": "Session"
    },
    "uscita": {
-    "it": "Uscita dell'agente",
+    "it": "Output dell'agente",
     "en": "Agent output"
    },
    "perimetro": {
@@ -869,13 +923,125 @@
     "it": "Confronto interfaccia/dati e «sicurezza a livello di riga»: dal progetto di riferimento [R15].",
     "en": "Interface/data comparison and «row-level security»: from the reference project [R15]."
    },
-   "descrizione_accessi": {
-    "it": "Due caveau con i lead di Alfa e di Beta, l'agente di Alfa al centro, la chiave del servizio email e i permessi dell'agente.",
-    "en": "Two vaults with Alfa's and Beta's leads, Alfa's agent in the middle, the email service key and the agent's permissions."
+   "email_ostile_breve": {
+    "it": "Email ostile",
+    "en": "Hostile email"
    },
-   "descrizione_dati": {
-    "it": "Un messaggio passa nel filtro di mascheramento verso il log, un'email ostile verso l'uscita, e una freccia mostra dove vengono elaborati i dati.",
-    "en": "A message goes through the masking filter to the log, a hostile email towards the output, and an arrow shows where the data is processed."
+   "lancia": {
+    "it": "Lancia la richiesta",
+    "en": "Send the request"
+   },
+   "inganno": {
+    "it": "Arriva un inganno",
+    "en": "A trick arrives"
+   },
+   "scrivi_log": {
+    "it": "Scrivi nel log",
+    "en": "Write to the log"
+   },
+   "arriva_ostile": {
+    "it": "Arriva l'email ostile",
+    "en": "The hostile email arrives"
+   },
+   "titolo_decidi": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "interfaccia": {
+    "it": "Interfaccia",
+    "en": "Interface"
+   },
+   "database": {
+    "it": "Database",
+    "en": "Database"
+   },
+   "agente_alfa": {
+    "it": "Agente di Alfa",
+    "en": "Alfa's agent"
+   },
+   "segreti_box": {
+    "it": "Servizio dei segreti",
+    "en": "Secrets service"
+   },
+   "log_tracce": {
+    "it": "Log e tracce",
+    "en": "Logs and traces"
+   },
+   "chiave": {
+    "it": "chiave email",
+    "en": "email key"
+   },
+   "permessi_titolo": {
+    "it": "Permessi",
+    "en": "Permissions"
+   },
+   "controllo": {
+    "it": "Controllo output",
+    "en": "Output check"
+   },
+   "attaccante": {
+    "it": "Sito attaccante",
+    "en": "Attacker site"
+   },
+   "cestino": {
+    "it": "Cancellata",
+    "en": "Deleted"
+   },
+   "dati_su": {
+    "it": "Dove si elaborano i dati",
+    "en": "Where data is processed"
+   },
+   "descrizione_scena": {
+    "it": "Scena in tre viste: due caveau con i lead di Alfa e di Beta e la parete fra loro; l'agente con la sua identità, la chiave e i permessi; il filtro dei dati personali, l'output dell'agente e il perimetro aziendale.",
+    "en": "Scene in three views: two vaults with Alfa's and Beta's leads and the wall between them; the agent with its identity, key and permissions; the personal-data filter, the agent's output and the company perimeter."
+   }
+  },
+  "opzioni_breve": {
+   "ok": {
+    "it": "Sicura così",
+    "en": "Safe as is"
+   },
+   "isolamento": {
+    "it": "Isolamento",
+    "en": "Isolation"
+   },
+   "dati_personali": {
+    "it": "Dati personali",
+    "en": "Personal data"
+   },
+   "segreti": {
+    "it": "Segreti",
+    "en": "Secrets"
+   },
+   "permessi": {
+    "it": "Permessi",
+    "en": "Permissions"
+   },
+   "luogo": {
+    "it": "Luogo dei dati",
+    "en": "Data location"
+   }
+  },
+  "situazioni_breve": {
+   "g1": {
+    "it": "Tutorial e contatti",
+    "en": "Tutorial and contacts"
+   },
+   "g2": {
+    "it": "App di Alfa",
+    "en": "Alfa's app"
+   },
+   "g3": {
+    "it": "Chiave comoda",
+    "en": "Handy key"
+   },
+   "g4": {
+    "it": "Permesso a tempo",
+    "en": "Timed permission"
+   },
+   "g5": {
+    "it": "Prova nel cloud",
+    "en": "Cloud test"
    }
   }
  },

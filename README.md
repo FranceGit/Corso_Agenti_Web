@@ -11,24 +11,24 @@ Documenti del progetto:
 | `MANUTENZIONE.md` | ricette passo-passo (domande, testi, lezioni, esercizi, repo studente, collaudo) e cosa non fare |
 | `CONTRATTO_CONTENUTI_OFFICINA.md` | regole vincolanti per scrivere lezioni e domande del livello 2 |
 | `PROGRESSI.md` | storia del lavoro, cantiere per cantiere, con esiti dei test e punti aperti |
-| `KT_CORSO_v03.md` | documento di passaggio più recente (stato, comandi pronti, decisioni da prendere); `KT_CORSO_v02.md` e `KT_CORSO_v01.md` restano come storia |
+| `KT_CORSO_v04.md` | documento di passaggio più recente (stato, comandi pronti, decisioni da prendere); `KT_CORSO_v03.md`, `KT_CORSO_v02.md` e `KT_CORSO_v01.md` restano come storia |
 
 ## Che cos'è
 
 - **Solo web, protetto.** I contenuti restano sul server ed escono solo dalle API, dopo l'accesso (cookie HttpOnly, intestazioni `no-store`). La cartella `dati/` non è mai servita. Non c'è niente da scaricare. Ciò che il browser mostra si può sempre fotografare: la protezione impedisce la distribuzione dei file, non la visione.
 - **Bilingue IT/EN.** Ogni testo del modello è `{it, en}`. Se un testo manca in una lingua il server lo dichiara: non mostra mai l'altra lingua al suo posto.
 - **La lezione è l'animazione interattiva.** Ogni pillola ha un banco a quattro finestre numerate a colonne (1 Leggi, 2 Guarda l'animazione, 3 Prova i comandi, 4 Risultati): lo studente cambia i comandi e vede l'agente comportarsi in modo diverso. Passi numerati con «Prova tu», riassunto finale in 3 frasi, al massimo 500 parole.
-- **Verifiche mai aperte.** Ogni domanda ha due livelli a scelta multipla: livello 1 la risposta, livello 2 il perché (posto solo se il livello 1 è giusto).
+- **Verifiche mai aperte.** Ogni domanda ha due livelli a scelta multipla: livello 1 la risposta, livello 2 il perché, posto anche dopo un livello 1 sbagliato (decisione di France A.3.3 del 22/11/2026, `domande.l2_dopo_l1_errata`): il livello 1 sbagliato resta un errore, il livello 2 serve a ragionare e dà un secondo riscontro.
 - **Salute al posto del punteggio**, record personale al posto delle classifiche, ripasso distanziato.
 - **Due livelli.**
 
   | Livello | Contenuto | Numeri |
   |---|---|---|
-  | 1 | 8 moduli M1-M8 (dall'agente alla produzione e governance) + esercizi pratici 1-6 | 40 pillole, 39 lezioni + 2 laboratori, 309 domande erogabili (298 in `corso_v1.json` + 11 nelle due lezioni del dimostratore), 79 concetti |
-  | 2 «Officina» | 10 unità O1-O10 da 4 pillole (Docker da vicino, Adotta un repo, Dentro un CRM enterprise, MCP in pratica, L'assistente su modelli gratuiti, Il laboratorio in cloud, AgentOps 1: rilasciare senza regressioni, AgentOps 2: sorvegliare e diagnosticare, Difendere l'agente, Progetto finale: l'agente CRM completo) + esercizi 7-16 (uno per unità); ogni unità ha la sua cornice (promessa, gancio, consegna, pezzo del progetto finale) | 40 pillole, 40 lezioni, 316 domande, 64 concetti, 20 personaggi di fantasia |
+  | 1 | 8 moduli M1-M8 (dall'agente alla produzione e governance) + esercizi pratici 1-6 | 40 pillole, 40 lezioni + 2 laboratori, 309 domande erogabili (298 in `corso_v1.json` + 11 nelle due lezioni del dimostratore), 79 concetti |
+  | 2 «Officina» | 10 unità O1-O10 da 4 pillole (Docker da vicino, Adotta un repo, Dentro un CRM enterprise, MCP in pratica, L'assistente su modelli gratuiti, Il laboratorio in cloud, AgentOps 1: rilasciare senza regressioni, AgentOps 2: sorvegliare e diagnosticare, Difendere l'agente, Progetto finale: l'agente CRM completo) + esercizi 7-16 (uno per unità); ogni unità ha la sua cornice (promessa, gancio, consegna, pezzo del progetto finale) | 40 pillole, 40 lezioni, 638 domande, 64 concetti, 20 personaggi di fantasia |
 
   L'Officina si apre dopo il livello 1 (in modalità alpha è aperta per il collaudo e lo dichiara). Alla prima entrata un briefing presenta il livello, le unità e il progetto finale; ogni pillola porta all'esercizio della sua unità e la fine di un'unità ha una scheda di chiusura con i concetti imparati e il passo successivo. Ogni parte si spegne da `config/piattaforma.json` → `presentazione` (dettagli in `ARCHITETTURA.md` §4).
-- **Contro la memorizzazione delle risposte**: il ripasso usa un'altra domanda dello stesso concetto, il nuovo tentativo preferisce domande non viste, e si può nascondere l'opzione giusta dopo un errore (`domande.riscontro_dopo_errore`). La robustezza si misura con `strumenti/misura_gaming.py` (bot casuale e bot che ricorda le risposte).
+- **Contro la memorizzazione delle risposte**: il ripasso usa un'altra domanda dello stesso concetto, il nuovo tentativo preferisce domande non viste, e dopo un errore lo studente vede la sua scelta e il perché ma non l'opzione giusta (default `solo_perche` di `domande.riscontro_dopo_errore`, decisione di France del 22/11/2026; `opzione_e_perche` riporta il comportamento storico). La robustezza si misura con `strumenti/misura_gaming.py` (bot casuale e bot che ricorda le risposte).
 
 ## Avvio rapido (Windows, PowerShell)
 
@@ -49,7 +49,7 @@ cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
 .\.venv\Scripts\python.exe server.py
 ```
 
-Il browser **non** si apre da solo: il server stampa `Apri nel tuo browser: http://127.0.0.1:8780`. Se la porta è occupata lo dice ed esce (codice 3).
+Il browser **non** si apre da solo: il server stampa `Apri nel tuo browser: http://127.0.0.1:8780`. Se la porta è occupata lo dice ed esce (codice 3). Se si aggiornano i file del corso con il server acceso, la pagina mostra solo l'avviso «Il server in esecuzione è di una versione precedente…»: chiudere il server, riavviarlo e ricaricare la pagina (`server.controllo_versione`).
 
 **Accesso**: email qualsiasi, codice `DEMO-AGENTI`. È un accesso provvisorio (stub): i codici validi sono in `config/piattaforma.json` → `account.codici_stub`.
 

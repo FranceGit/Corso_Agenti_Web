@@ -647,7 +647,7 @@ export function monta(radice, lez, contesto) {
     ultimoEsito = { classe: "avviso", testo: riempi(T.lead_fine, { n: sc.numero_lead, secondi: sc.attesa_lead_secondi }) };
     await R.pulsa(V.chip.summary.g, { scala: 1.15 });
     if (!(await R.attendi(D.pausa * 2))) return false;
-    await R.anima(V.scheda, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
+    if (!(await R.anima(V.scheda, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media }))) return false;
     V.lead.setAttribute("opacity", "0");
     disegnaDestra();
     return true;
@@ -688,7 +688,7 @@ export function monta(radice, lez, contesto) {
       if (!(await R.attendi(D.pausa * 1.8))) return false;
       for (const id of c.file) { V.chip[id].fondo.style.setProperty("stroke", C("neutro")); V.chip[id].fondo.style.setProperty("stroke-width", "1.5"); }
     }
-    await R.ripristina(tutti);
+    if (!(await R.ripristina(tutti))) return false;
     V.bandaTesto.textContent = v.sintesi;
     V.bandaTesto.setAttribute("fill", C(v.giuste === v.totali ? "ok" : "avviso", "testo"));
     return true;

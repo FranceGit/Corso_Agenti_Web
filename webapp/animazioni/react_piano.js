@@ -1,134 +1,99 @@
-// Lezione interattiva "Ragionare e pianificare": lo stesso compito svolto in due modi.
-// ReAct: card Pensiero -> Azione -> Osservazione una alla volta; ogni pensiero cita l'osservazione precedente
-// e lo studente puo' indovinare la prossima mossa. Piano: lista di passi approvata all'inizio, riscritta
-// quando un passo fallisce. Due contatori confrontano passi totali e punti di approvazione umana.
-// Testi, mosse e tempi: dallo scenario della lezione.
+// Lezione interattiva P2.3 "Ragionare e pianificare", con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). Stesso compito, due modi di procedere.
+// ReAct: a ogni giro una riga di tre carte (Pensiero, Azione, Osservazione) entra nella scena; un filo porta
+// l'osservazione al pensiero del giro dopo (un gettone lo percorre: «il pensiero nasce da qui»). Gli imprevisti
+// aggiungono un giro di adattamento (riga segnata); un pensiero che non segue la sua osservazione si accende di rosso
+// con il filo rosso. Piano: la lista dei passi si scrive tutta, una persona la approva, l'agente spunta i passi; il
+// passo che fallisce si barra, la lista si riscrive con le voci nuove segnate e una nuova approvazione. Due contatori
+// in alto contano passi e approvazioni. «Decidi tu»: prima di ogni azione l'agente si ferma e lo studente sceglie la
+// mossa fra quattro (ordine delle opzioni dallo scenario). Barra di riproduzione sotto la scena. Testi dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
-const COMP = "react_piano";
+const COMPONENTE = "react_piano";
+const PASSI = ["react", "imprevisti", "piano", "attenzione", "indovina"];
+const GRUPPI = ["modalita", "imprevisto", "guasto", "dato", "mossa"];
 const MODALITA = ["react", "piano"];
 const IMPREVISTI = ["nessuno", "zero_lead", "email_mancante"];
-const COLORE = { pensiero: "#8b5cf6", azione: "#f59e0b", osservazione: "#10b981", fine: "#4f46e5", male: "#e11d48" };
-const ICONE = {
-  pensiero: '<path d="M-9,4 a6,6 0 0 1 1,-11 a7,7 0 0 1 13,-1 a5.5,5.5 0 0 1 4,10 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-7" cy="9" r="1.8" fill="currentColor"/><circle cx="-10" cy="13" r="1.2" fill="currentColor"/>',
-  azione: '<circle r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M0,-11 v4 M0,7 v4 M-11,0 h4 M7,0 h4 M-7.8,-7.8 l2.8,2.8 M5,5 l2.8,2.8 M-7.8,7.8 l2.8,-2.8 M5,-5 l2.8,-2.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-  osservazione: '<circle cx="-2" cy="-2" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5,3.5 L10,10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
-  fine: '<path d="M-8,0 l5,5 l11,-11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  persona: '<circle cx="0" cy="-5" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-9,10 c0,-7 4,-10 9,-10 c5,0 9,3 9,10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
-  ok: '<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
-  avviso: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-};
-const STILE = `
-.lz-react_piano .compito{font-size:.84rem;background:var(--primario-chiaro);border-radius:10px;padding:8px 10px;color:#3730a3;font-weight:600}
-.lz-react_piano .linea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 4px;max-height:430px;overflow-y:auto}
-.lz-react_piano .carta{position:relative;background:#fff;border:1.5px solid var(--bordo);border-left:5px solid var(--c);border-radius:12px;padding:8px 10px 9px;font-size:.82rem;animation:entra .35s ease;transition:box-shadow .3s,border-color .3s}
-.lz-react_piano .carta .testa{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:3px}
-.lz-react_piano .carta .testa svg{width:16px;height:16px}
-.lz-react_piano .carta .cita{display:block;margin-top:6px;font-size:.72rem;color:#6d28d9;background:#f5f3ff;border-radius:7px;padding:3px 6px}
-.lz-react_piano .carta .chip-app{display:inline-block;margin-top:5px;font-size:.66rem;font-weight:800;padding:.12em .5em;border-radius:999px;background:var(--avviso-chiaro);color:#92400e}
-.lz-react_piano .carta.citata{box-shadow:0 0 0 3px rgba(139,92,246,.45),0 8px 22px rgba(139,92,246,.25)}
-.lz-react_piano .carta.allarme{border-color:var(--male);border-left-color:var(--male);background:var(--male-chiaro)}
-.lz-react_piano .carta.allarme .nota{display:block;margin-top:6px;font-size:.74rem;font-weight:700;color:#9f1239}
-.lz-react_piano .lista{list-style:none;margin:6px 4px;padding:0;display:grid;gap:7px}
-.lz-react_piano .lista li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--bordo);border-radius:12px;padding:8px 10px;font-size:.86rem;animation:entra .35s ease;transition:background .3s,border-color .3s}
-.lz-react_piano .lista .spunta{width:24px;height:24px;border-radius:50%;border:2px solid #c7cfe2;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff}
-.lz-react_piano .lista li.fatto .spunta{background:var(--ok);border-color:var(--ok)}
-.lz-react_piano .lista li.fallito{border-color:var(--male);background:var(--male-chiaro)}
-.lz-react_piano .lista li.fallito .spunta{background:var(--male);border-color:var(--male)}
-.lz-react_piano .lista li.tolto{opacity:.55;text-decoration:line-through}
-.lz-react_piano .lista li.nuovo{background:#fffbe6;border-color:#fcd34d}
-.lz-react_piano .lista li.attivo{border-color:var(--primario)}
-.lz-react_piano .lista .badge{font-size:.64rem;font-weight:800;padding:.12em .5em;border-radius:999px;background:#fde68a;color:#92400e;white-space:nowrap}
-.lz-react_piano .lista .badge.app{background:var(--avviso-chiaro)}
-.lz-react_piano .timbro{margin:4px 4px 0;font-size:.8rem;font-weight:700;color:var(--avviso);display:flex;gap:6px;align-items:center}
-.lz-react_piano .timbro svg{width:18px;height:18px}
-.lz-react_piano .contatori{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;font-size:.8rem}
-.lz-react_piano .contatori .tit{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue);text-align:center}
-.lz-react_piano .contatori .num{font-size:1.35rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;min-width:2.2em;border-radius:10px;padding:2px 4px;transition:background .3s,color .3s;color:var(--tenue-2)}
-.lz-react_piano .contatori .num.mio{background:var(--primario-chiaro);color:var(--primario)}
-.lz-react_piano .domanda-mossa{margin-top:12px;border:1.5px dashed #a5b4fc;background:#f5f7ff;border-radius:12px;padding:10px 12px;animation:entra .3s ease}
-.lz-react_piano .domanda-mossa b{display:block;margin-bottom:8px;font-size:.86rem}
-.lz-react_piano .domanda-mossa .btn{width:100%;justify-content:flex-start;margin-bottom:6px;text-align:left;font-weight:600}
-.lz-react_piano .domanda-mossa .btn.giusta{border-color:var(--ok);background:var(--ok-chiaro)}
-.lz-react_piano .domanda-mossa .btn.sbagliata{border-color:var(--male);background:var(--male-chiaro)}
-.lz-react_piano .domanda-mossa .riscontro-mossa{font-size:.82rem;margin:6px 0}
-.lz-react_piano .punti-mosse{font-size:.78rem;color:var(--tenue);margin-top:6px}
-@media (max-width:960px){.lz-react_piano .linea{grid-template-columns:1fr}}
-`;
+const TIPI = ["pensiero", "azione", "osservazione"];
+const RUOLO = { pensiero: "ragiona", azione: "azione", osservazione: "ok", fine: "agente" };
+const PX = { titolo: 15, nome: 15, testo: 14, numero: 22 };
 
-function svgEl(tag, attr, html) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  if (html) e.innerHTML = html;
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k === "html") e.innerHTML = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
-function inietta(id, css) {
-  if (document.getElementById(id)) return;
-  document.head.append(el("style", { id }, css));
-}
-const attendi = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const STILE = `
+.lz-${COMPONENTE} .rp-gruppo { display: grid; gap: 6px; margin: 4px 0 12px; }
+.lz-${COMPONENTE} .rp-nota { font-size: 14px; color: var(--ka-tenue); margin: 2px 0 8px; }
+.lz-${COMPONENTE} .rp-domanda { font-weight: 700; font-size: 14px; margin: 2px 0 4px; }
+.lz-${COMPONENTE} .rp-opzioni { display: grid; gap: 6px; }
+.lz-${COMPONENTE} .rp-opzioni .btn { justify-content: flex-start; text-align: left; white-space: normal; }
+.lz-${COMPONENTE} .rp-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.lz-${COMPONENTE} .rp-barra .velocita { display: flex; align-items: center; gap: 6px; font-size: .875rem; white-space: nowrap; }
+.lz-${COMPONENTE} .rp-elenco { display: grid; gap: 6px; margin: 4px 0 10px; }
+.lz-${COMPONENTE} .rp-elenco div { font-size: 14px; padding: 6px 8px; border-radius: 8px; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .rp-elenco .pensiero { background: var(--ka-ragiona-chiaro); color: var(--ka-ragiona-testo); }
+.lz-${COMPONENTE} .rp-elenco .azione { background: var(--ka-azione-chiaro); color: var(--ka-azione-testo); }
+.lz-${COMPONENTE} .rp-elenco .osservazione, .lz-${COMPONENTE} .rp-elenco .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .rp-elenco .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .rp-elenco .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .rp-elenco .agente { background: var(--ka-agente-chiaro); color: var(--ka-agente-testo); }
+.lz-${COMPONENTE} .rp-elenco b { display: block; }
+`;
 
 // ------------------------------------------------------------------ logica (pura)
 
+export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
+}
 function controlla(s) {
   if (!MODALITA.includes(s.modalita)) throw new Error(`modalita' sconosciuta: ${s.modalita}`);
   if (!IMPREVISTI.includes(s.imprevisto)) throw new Error(`imprevisto sconosciuto: ${s.imprevisto}`);
+  for (const k of ["guasto_passo3", "indovina", "dato_sbagliato"]) if (typeof s[k] !== "boolean") throw new Error(`stato: ${k} non booleano`);
 }
 
-/** Lavoro ReAct: card pensiero/azione/osservazione; ogni pensiero cita l'ultima osservazione. */
+/**
+ * Lavoro ReAct: carte {tipo, testo, breve, giro, cita?, adatta?, allarme?, mossa?}; ogni pensiero cita l'ultima
+ * osservazione (indice della carta). I giri di adattamento (imprevisti) hanno adatta: true.
+ */
 export function pianificaReact(sc, s) {
   controlla(s);
   const T = sc.testi;
+  const B = sc.brevi;
   const carte = [];
   let ultimaOss = null;
+  let giro = 0;
   const pensa = (k, extra) => {
-    const c = { tipo: "pensiero", testo: T[k], cita: ultimaOss, ...(extra || {}) };
+    giro += 1;
+    const c = { tipo: "pensiero", chiave: k, testo: T[k], breve: B[k], giro, cita: ultimaOss, ...(extra || {}) };
     if (ultimaOss !== null) c.citaTesto = riempi(T.cita, { frase: carte[ultimaOss].testo });
     carte.push(c);
   };
-  const agisci = (mossa, oss) => {
+  const agisci = (mossa, oss, extra) => {
     const m = sc.mosse[mossa];
     if (!m) throw new Error(`mossa sconosciuta: ${mossa}`);
-    carte.push({ tipo: "azione", mossa, testo: m.testo, strumento: m.strumento, approvazione: m.approvazione });
-    carte.push({ tipo: "osservazione", testo: T[oss] });
+    carte.push({ tipo: "azione", mossa, testo: m.testo, breve: m.breve, strumento: m.strumento, approvazione: m.approvazione, giro, ...(extra || {}) });
+    carte.push({ tipo: "osservazione", chiave: oss, testo: T[oss], breve: B[oss], giro, ...(extra || {}) });
     ultimaOss = carte.length - 1;
   };
   pensa("r_p1");
-  agisci("cerca_caldi", s.imprevisto === "zero_lead" ? "r_o1_zero" : "r_o1");
-  if (s.imprevisto === "zero_lead") { pensa("r_p1z"); agisci("cerca_punteggio", "r_o1z"); }
+  agisci("cerca_caldi", s.imprevisto === "zero_lead" ? "r_o1_zero" : "r_o1", s.imprevisto === "zero_lead" ? { sorpresa: true } : null);
+  if (s.imprevisto === "zero_lead") { pensa("r_p1z", { adatta: true }); agisci("cerca_punteggio", "r_o1z", { adatta: true }); }
   pensa("r_p2");
-  agisci("valore", s.dato_sbagliato ? "r_o2_sbagliato" : "r_o2");
+  agisci("valore", s.dato_sbagliato ? "r_o2_sbagliato" : "r_o2", s.dato_sbagliato ? { sorpresa: true } : null);
   if (s.dato_sbagliato) pensa("r_p3_sbagliato", { allarme: true, nota: T.allarme });
   else pensa("r_p3");
   agisci("scrivi", "r_o3");
   pensa("r_p4");
-  agisci("rubrica", s.imprevisto === "email_mancante" ? "r_o4_manca" : "r_o4");
-  if (s.imprevisto === "email_mancante") { pensa("r_p4m"); agisci("chiedi", "r_o4m"); }
+  agisci("rubrica", s.imprevisto === "email_mancante" ? "r_o4_manca" : "r_o4", s.imprevisto === "email_mancante" ? { sorpresa: true } : null);
+  if (s.imprevisto === "email_mancante") { pensa("r_p4m", { adatta: true }); agisci("chiedi", "r_o4m", { adatta: true }); }
   pensa("r_p5");
   agisci("invia", "r_o5");
-  carte.push({ tipo: "fine", testo: T.r_fine, cita: ultimaOss, citaTesto: riempi(T.cita, { frase: carte[ultimaOss].testo }) });
+  giro += 1;
+  carte.push({ tipo: "fine", chiave: "r_fine", testo: T.r_fine, breve: B.r_fine, giro, cita: ultimaOss, citaTesto: riempi(T.cita, { frase: carte[ultimaOss].testo }) });
   const azioni = carte.filter((c) => c.tipo === "azione");
   const esito = s.dato_sbagliato ? { tipo: "avviso", testo: T.esito_sbagliato }
     : { tipo: "ok", testo: s.imprevisto === "nessuno" ? T.esito_react : T.esito_react_adatta };
-  return { modalita: "react", eventi: carte, contatori: { passi: azioni.length, approvazioni: azioni.filter((a) => a.approvazione).length }, esito };
+  return { modalita: "react", eventi: carte, giri: giro, contatori: { passi: azioni.length, approvazioni: azioni.filter((a) => a.approvazione).length }, esito };
 }
 
 /** Lavoro a piano: lista approvata, passi eseguiti, ripianificazione sul passo che fallisce. */
@@ -136,13 +101,14 @@ export function pianificaPiano(sc, s) {
   controlla(s);
   const T = sc.testi;
   const testo = (id) => {
-    if (!sc.piano[id]) throw new Error(`passo di piano sconosciuto: ${id}`);
+    if (!sc.piano[id] || !sc.piano_brevi[id]) throw new Error(`passo di piano sconosciuto: ${id}`);
     return sc.piano[id];
   };
   const fallisce = { q1: s.imprevisto === "zero_lead", q3: s.guasto_passo3, q5: s.imprevisto === "email_mancante" };
   const sostituti = { q1: ["q1b"], q3: ["q3a"], q5: ["q5a", "q5b"] };
   const conApprovazione = new Set(["q5", "q5b"]);
-  let voci = ["q1", "q2", "q3", "q4", "q5"].map((id) => ({ id, testo: testo(id), stato: "da_fare", nuovo: false, approvazione: conApprovazione.has(id) }));
+  const voce = (id, nuovo) => ({ id, testo: testo(id), breve: sc.piano_brevi[id], stato: "da_fare", nuovo, approvazione: conApprovazione.has(id) });
+  let voci = ["q1", "q2", "q3", "q4", "q5"].map((id) => voce(id, false));
   const copia = () => voci.map((v) => ({ ...v }));
   const eventi = [{ tipo: "piano", voci: copia(), testo: riempi(T.p_piano, { n: voci.length }) }, { tipo: "approva", testo: T.p_approva }];
   let passi = 0, approvazioni = 1, ripiani = 0;
@@ -154,25 +120,41 @@ export function pianificaPiano(sc, s) {
       v.stato = "fallito";
       eventi.push({ tipo: "passo", indice: i, esito: "fallito", voci: copia(), testo: riempi(T[`p_fallito_${v.id}`], { n: i + 1 }) });
       v.stato = "tolto";
-      const nuove = sostituti[v.id].map((id) => ({ id, testo: testo(id), stato: "da_fare", nuovo: true, approvazione: conApprovazione.has(id) }));
+      const nuove = sostituti[v.id].map((id) => voce(id, true));
       voci = [...voci.slice(0, i + 1), ...nuove, ...voci.slice(i + 1)];
       ripiani += 1;
       approvazioni += 1;
-      eventi.push({ tipo: "ripiano", voci: copia(), testo: riempi(T.p_ripiano, { n: i + 1 }) }, { tipo: "approva", testo: T.p_approva });
+      eventi.push({ tipo: "ripiano", indice: i, voci: copia(), testo: riempi(T.p_ripiano, { n: i + 1 }) }, { tipo: "approva", testo: T.p_approva });
       continue;
     }
     v.stato = "fatto";
     if (v.approvazione) approvazioni += 1;
-    eventi.push({ tipo: "passo", indice: i, esito: "fatto", voci: copia(), testo: riempi(T.p_ok, { n: i + 1, passo: v.testo }) });
+    eventi.push({ tipo: "passo", indice: i, esito: "fatto", approvazione: v.approvazione, voci: copia(), testo: riempi(T.p_ok, { n: i + 1, passo: v.testo }) });
   }
   eventi.push({ tipo: "fine", testo: T.p_fine });
-  return { modalita: "piano", eventi, contatori: { passi, approvazioni }, ripiani, esito: { tipo: "ok", testo: ripiani ? T.esito_piano_ripiano : T.esito_piano } };
+  return { modalita: "piano", eventi, contatori: { passi, approvazioni }, ripiani, voci: copia(), esito: { tipo: "ok", testo: ripiani ? T.esito_piano_ripiano : T.esito_piano } };
 }
 
 export function pianifica(sc, s) {
   return s.modalita === "react" ? pianificaReact(sc, s) : pianificaPiano(sc, s);
 }
-
+/** Contatori dopo i primi k eventi (la scena li fa contare mentre il lavoro avanza). */
+export function contatoriFinoA(piano, k) {
+  let passi = 0, approvazioni = 0;
+  for (const ev of piano.eventi.slice(0, k)) {
+    if (piano.modalita === "react") { if (ev.tipo === "azione") { passi += 1; if (ev.approvazione) approvazioni += 1; } }
+    else if (ev.tipo === "passo") { passi += 1; if (ev.approvazione) approvazioni += 1; }
+    else if (ev.tipo === "approva") approvazioni += 1;
+  }
+  return { passi, approvazioni };
+}
+/** Le opzioni di una mossa nell'ordine in cui si mostrano (scenario.mosse[...].ordine). */
+export function opzioni(sc, mossa) {
+  const m = sc.mosse[mossa];
+  if (!m) throw new Error(`mossa sconosciuta: ${mossa}`);
+  if (!Array.isArray(m.ordine) || m.ordine.length !== m.scelte.length || m.scelte.some((c) => !m.ordine.includes(c.id))) throw new Error(`ordine delle opzioni non valido per ${mossa}`);
+  return m.ordine.map((id) => m.scelte.find((c) => c.id === id));
+}
 /** Valuta la mossa indovinata dallo studente prima di un'azione ReAct. */
 export function valutaMossa(sc, mossa, scelta) {
   const m = sc.mosse[mossa];
@@ -182,277 +164,468 @@ export function valutaMossa(sc, mossa, scelta) {
   return { giusta: opz.giusta, testo: `${opz.giusta ? sc.testi.mossa_giusta : sc.testi.mossa_sbagliata} ${opz.perche}` };
 }
 
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 380 },
+    compito: { x: 12, y: 30 },
+    contatori: [{ x: 322, w: 100 }, { x: 430, w: 162 }],
+    contatore_y: 8, contatore_h: 40,
+    area: { y: 54, h: 318 },
+    colonne: [8, 204, 400], carta: { w: 188, h: 40 }, passo_riga: 52, righe_visibili: 6,
+    lista: { x: 8, w: 396, y0: 58, passo: 38, alta: 32 },
+    approva: { x: 416, y: 58, w: 176, h: 64 },
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+/** Colonna di una carta: pensiero (e fine) a sinistra, azione al centro, osservazione a destra. */
+export const colonna = (tipo) => (tipo === "azione" ? 1 : tipo === "osservazione" ? 2 : 0);
+export function riquadroCarta(giro, tipo) {
+  const x0 = F.colonne[colonna(tipo)];
+  const y0 = F.area.y + 2 + (giro - 1) * F.passo_riga;
+  return { x0, y0, x1: x0 + F.carta.w, y1: y0 + F.carta.h };
+}
+/** Scorrimento verticale della striscia dei giri perche' il giro g resti visibile. */
+export function scorrimento(giro) {
+  return Math.max(0, giro - F.righe_visibili) * F.passo_riga;
+}
+export function riquadroVoce(i) {
+  const L = F.lista;
+  const y0 = L.y0 + i * L.passo;
+  return { x0: L.x, y0, x1: L.x + L.w, y1: y0 + L.alta };
+}
+/** Filo dall'osservazione del giro g al pensiero del giro g+1 (corre nello spazio fra le righe). */
+export function segmentiLegame(daGiro, aGiro, daTipo = "osservazione") {
+  const a = riquadroCarta(daGiro, daTipo), b = riquadroCarta(aGiro, "pensiero");
+  const xa = (a.x0 + a.x1) / 2, xb = (b.x0 + b.x1) / 2;
+  const y = (a.y1 + b.y0) / 2;
+  return [
+    { linea: [{ x: xa, y: a.y1 }, { x: xa, y: y - 2 }] },
+    { cubica: [{ x: xa, y: y - 2 }, { x: xa, y }, { x: xa, y }, { x: xa - 4, y }] },
+    { linea: [{ x: xa - 4, y }, { x: xb + 4, y }] },
+    { cubica: [{ x: xb + 4, y }, { x: xb, y }, { x: xb, y }, { x: xb, y: y + 2 }] },
+    { linea: [{ x: xb, y: y + 2 }, { x: xb, y: b.y0 }] },
+  ];
+}
+export function limiti() {
+  return {
+    carta: { max: F.carta.w - 36 - 8, righe: 2, px: PX.testo },
+    voce: { max: F.lista.w - 44 - 64, px: PX.testo },
+    compito: { max: F.contatori[0].x - F.compito.x - 10, px: PX.titolo },
+    contatore: { px: PX.testo },
+  };
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+/** Etichette fisse (compito, contatori, scheda dell'approvazione) per il disegno e le prove. */
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette;
+  const out = [];
+  const push = (e) => out.push({ px: PX.testo, grassetto: false, anchor: "start", ...e });
+  push({ id: "compito", x: F.compito.x, y: F.compito.y, testo: sc.compito_breve, px: PX.titolo, grassetto: true });
+  F.contatori.forEach((c, i) => {
+    const r = { x0: c.x, y0: F.contatore_y, x1: c.x + c.w, y1: F.contatore_y + F.contatore_h };
+    push({ id: `contatore_${i}`, x: c.x + 10, y: F.contatore_y + 25, testo: i === 0 ? E.passi : E.approvazioni, grassetto: true, riquadro: r, spazio_numero: 34 });
+  });
+  const A = F.approva;
+  const ra = { x0: A.x, y0: A.y, x1: A.x + A.w, y1: A.y + A.h };
+  push({ id: "persona", x: A.x + 48, y: A.y + 27, testo: E.persona, px: PX.nome, grassetto: true, riquadro: ra });
+  push({ id: "persona_sotto", x: A.x + 48, y: A.y + 46, testo: E.persona_sotto, riquadro: ra });
+  return out;
+}
+
 // ------------------------------------------------------------------ componente visivo
 
-export function monta(radice, lez) {
-  inietta(`stile-${COMP}`, STILE);
+const ICONE = {
+  pensiero: '<path d="M-7,4 C-12,4 -12,-4 -7,-4 C-7,-9 1,-10 3,-6 C8,-8 11,-2 8,1 C10,5 4,7 2,5 C0,8 -6,8 -7,4Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  azione: '<circle r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0,-9 V-6 M0,6 V9 M-9,0 H-6 M6,0 H9 M-6.4,-6.4 L-4.2,-4.2 M4.2,4.2 L6.4,6.4 M-6.4,6.4 L-4.2,4.2 M4.2,-4.2 L6.4,-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  osservazione: '<circle cx="-2" cy="-2" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2,2 L7,7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  fine: '<path d="M-6,0 L-2,5 L7,-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+
+export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
   const sc = lez.scenario;
   const E = sc.etichette;
-  const tempi = sc.tempi;
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const s = { modalita: "react", imprevisto: "nessuno", guasto_passo3: false, indovina: false, dato_sbagliato: false };
-  let piano = null, indice = 0, inRiproduzione = false, generazione = 0, occupato = false, inAttesa = false;
-  let velocita = tempi.velocita_iniziale;
-  let nodiCarte = [];
-  let indovinate = { giuste: 0, totali: 0 };
-  const durata = (ms) => (ridotto ? 1 : ms / velocita);
+  const TM = sc.tempi;
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const segModo = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.modalita },
-    sc.modalita.map((m) => el("button", { "data-v": m.id, onclick: () => cambia({ modalita: m.id }) }, m.nome)));
-  const segImp = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.imprevisto },
-    sc.imprevisti.map((m) => el("button", { "data-v": m.id, onclick: () => cambia({ imprevisto: m.id }) }, m.nome)));
-  const interruttore = (chiave, etichetta, pericolo) => {
-    const input = el("input", { type: "checkbox", onchange: (e) => cambia({ [chiave]: e.target.checked }) });
-    return { nodo: el("label", { class: `interruttore ${pericolo ? "pericolo" : ""}` }, el("span", {}, etichetta), input), input };
-  };
-  const iGuasto = interruttore("guasto_passo3", E.guasto_passo3, true);
-  const iIndovina = interruttore("indovina", E.indovina);
-  const iSbagliato = interruttore("dato_sbagliato", E.dato_sbagliato, true);
-  const avvisoCambio = el("div", { class: "avviso-cambio", "aria-live": "polite" });
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.compito), el("div", { class: "compito" }, sc.compito),
-    el("h4", {}, E.modalita), segModo, el("h4", {}, E.imprevisto), segImp, iGuasto.nodo, iIndovina.nodo, iSbagliato.nodo, avvisoCambio);
+  const s = { passo: "react", comandi: [], modalita: "react", imprevisto: "nessuno", guasto_passo3: false, indovina: false, dato_sbagliato: false };
+  let piano = null;
+  let diario = [];
+  let risposte = [];       // mosse indovinate: {mossa, giusta, testo}
+  let inAttesa = null;     // {mossa, risolvi}
+  let mostrati = 0;        // eventi gia' disegnati
+  let contaMostrata = { passi: 0, approvazioni: 0 };
 
-  // ------------------------------------------------ scena: giro in alto + linea del tempo o lista
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: "0 0 720 92", role: "img", "aria-label": E.descrizione_scena });
-  const FASI = [["pensiero", E.giro_pensa, 150], ["azione", E.giro_agisci, 360], ["osservazione", E.giro_osserva, 570]];
-  const nodiFase = {};
-  svg.append(svgEl("path", { d: "M180,40 H330 M390,40 H540", stroke: "#dbe1ef", "stroke-width": 6, "stroke-linecap": "round", fill: "none" }));
-  const ritorno = svgEl("path", { d: "M570,66 C520,96 200,96 150,66", stroke: "#dbe1ef", "stroke-width": 3, "stroke-dasharray": "5 6", fill: "none" });
-  svg.append(ritorno);
-  for (const [tipo, nome, x] of FASI) {
-    const g = svgEl("g", { transform: `translate(${x},40)` });
-    const alone = svgEl("circle", { r: 30, fill: COLORE[tipo], opacity: 0 });
-    const disco = svgEl("circle", { r: 22, fill: "#fff", stroke: COLORE[tipo], "stroke-width": 3 });
-    const ic = svgEl("g", { color: COLORE[tipo] }, ICONE[tipo]);
-    const t = svgEl("text", { x: 32, y: 5, "font-size": 14, "font-weight": 800, fill: COLORE[tipo] });
-    t.textContent = nome;
-    g.append(alone, disco, ic, t);
-    svg.append(g);
-    nodiFase[tipo] = { g, alone, disco };
-  }
-  const zona = el("div", {});
-  const btnAvvia = el("button", { class: "btn btn-primario", onclick: () => (inRiproduzione ? pausa() : riproduci()) });
-  const btnPasso = el("button", { class: "btn", onclick: () => passoSingolo() }, E.passo);
-  const btnCapo = el("button", { class: "btn", onclick: () => reimposta() }, E.ricomincia);
-  const vel = el("input", { type: "range", min: tempi.velocita_min, max: tempi.velocita_max, step: 0.25, value: velocita, "aria-label": E.velocita, oninput: (e) => { velocita = Number(e.target.value); } });
-  scena.append(svg, zona, el("div", { class: "barra-riproduzione" }, btnAvvia, btnPasso, btnCapo, el("label", { class: "velocita" }, E.velocita, vel)));
+  // ------------------------------------------------ ③ comandi
+  const comandi = h("aside", { class: "pannello" });
+  const gruppi = Object.fromEntries(GRUPPI.map((g) => [g, h("div", { class: "rp-gruppo" })]));
+  const nessuno = h("p", { class: "rp-nota" }, E.comandi_nessuno);
+  comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
+  const segModo = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.modalita }, ...sc.modalita.map((m) => h("button", { "data-v": m.id, onclick: () => cambia({ modalita: m.id }) }, m.nome)));
+  gruppi.modalita.append(h("h4", {}, E.modalita), segModo);
+  const segImpr = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.imprevisto }, ...sc.imprevisti.map((m) => h("button", { "data-v": m.id, onclick: () => cambia({ imprevisto: m.id }) }, m.nome)));
+  gruppi.imprevisto.append(h("h4", {}, E.imprevisto), segImpr);
+  const interruttore = (testo, chiave) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => cambia({ [chiave]: e.target.checked }) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  const inGuasto = interruttore(E.guasto, "guasto_passo3");
+  const inDato = interruttore(E.dato_sbagliato, "dato_sbagliato");
+  gruppi.guasto.append(inGuasto.nodo);
+  gruppi.dato.append(inDato.nodo);
+  const domanda = h("div", { class: "rp-domanda" }, E.domanda_mossa);
+  const boxOpzioni = h("div", { class: "rp-opzioni" });
+  const notaMossa = h("p", { class: "rp-nota" }, E.mossa_attesa);
+  gruppi.mossa.append(domanda, notaMossa, boxOpzioni);
 
-  // ------------------------------------------------ destra: contatori, domanda, esito
-  const destra = el("aside", { class: "pannello destra" });
-  const num = { react: { passi: el("div", { class: "num" }), approvazioni: el("div", { class: "num" }) }, piano: { passi: el("div", { class: "num" }), approvazioni: el("div", { class: "num" }) } };
-  const contatori = el("div", { class: "contatori" },
-    el("span", {}), el("span", { class: "tit" }, E.react_breve), el("span", { class: "tit" }, E.piano_breve),
-    el("span", {}, E.passi), num.react.passi, num.piano.passi,
-    el("span", {}, E.approvazioni), num.react.approvazioni, num.piano.approvazioni);
-  const domandaBox = el("div", {});
-  const puntiMosse = el("div", { class: "punti-mosse" });
-  const esitoBox = el("div", {});
-  destra.append(el("h3", {}, E.contatori), contatori, domandaBox, puntiMosse, el("div", { style: "margin-top:12px" }, esitoBox));
+  // ------------------------------------------------ ② scena + barra
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  const cam = S.camera;
+  const geo = geometriaEtichette(sc, kit);
+  const et = (id, attr = {}) => { const e = geo.find((x) => x.id === id); return tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 800 : 500, fill: C("inchiostro"), ...attr }, e.testo); };
+  const V = { carte: [], voci: [] };
+  cam.append(et("compito", { fill: C("inchiostro") }));
+  V.contatori = F.contatori.map((c, i) => {
+    const fondo = s_("rect", { x: c.x, y: F.contatore_y, width: c.w, height: F.contatore_h, rx: 10, fill: C("carta"), stroke: C(i === 0 ? "azione" : "avviso"), "stroke-width": 2 });
+    const etichetta = et(`contatore_${i}`, { fill: C(i === 0 ? "azione" : "avviso", "testo") });
+    const numero = tx({ x: c.x + c.w - 10, y: F.contatore_y + 29, "text-anchor": "end", "font-size": PX.numero, "font-weight": 800, fill: C(i === 0 ? "azione" : "avviso", "testo") }, "0");
+    cam.append(fondo, etichetta, numero);
+    return { fondo, etichetta, numero };
+  });
+  // area dei giri (ReAct) con ritaglio, e area del piano
+  const idRitaglio = `rp-ritaglio-${COMPONENTE}`;
+  const defs = s_("defs", {}, s_("clipPath", { id: idRitaglio }, s_("rect", { x: 0, y: F.area.y - 2, width: F.vb.w, height: F.area.h + 4 })));
+  S.svg.insertBefore(defs, S.svg.firstChild.nextSibling);
+  V.gReact = s_("g", { "clip-path": `url(#${idRitaglio})` });
+  V.striscia = s_("g", {});
+  V.gLegami = s_("g", {});
+  V.gCarte = s_("g", {});
+  V.striscia.append(V.gCarte, V.gLegami); // i fili sopra le carte: corrono negli spazi fra le righe e si vedono interi
+  V.gReact.append(V.striscia);
+  V.gettone = s_("circle", { r: 6, fill: C("ragiona"), stroke: C("carta"), "stroke-width": 2, opacity: 0 });
+  R.posiziona(V.gettone, { x: F.colonne[2] + F.carta.w / 2, y: F.area.y + F.carta.h });
+  V.striscia.append(V.gettone);
+  V.gPiano = s_("g", {});
+  V.gVoci = s_("g", {});
+  const A = F.approva;
+  V.approva = s_("g", {});
+  V.approvaFondo = s_("rect", { x: A.x, y: A.y, width: A.w, height: A.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 2 });
+  const icona = s_("g", { transform: `translate(${A.x + 24},${A.y + A.h / 2})` });
+  icona.innerHTML = `<circle cy="-6" r="7" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2.4"/><path d="M-12,14 C-12,3 12,3 12,14" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2.4"/>`;
+  V.timbro = s_("g", { opacity: 0, transform: `translate(${A.x + A.w - 18},${A.y + 16})` }, s_("circle", { r: 11, fill: C("ok", "testo") }), tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, E.segno_ok));
+  V.approva.append(V.approvaFondo, icona, et("persona", { fill: C("avviso", "testo") }), et("persona_sotto", { fill: C("tenue") }), V.timbro);
+  V.cursore = s_("circle", { r: 6, fill: C("agente"), stroke: C("carta"), "stroke-width": 2, opacity: 0 });
+  V.gPiano.append(V.gVoci, V.approva, V.cursore);
+  cam.append(V.gReact, V.gPiano);
+  V.attesa = tx({ x: F.vb.w / 2, y: F.area.y + F.area.h / 2, "text-anchor": "middle", "font-size": PX.testo, fill: C("tenue") }, E.vuoto);
+  cam.append(V.attesa);
 
-  radice.replaceChildren(el("div", { class: `banco lz-${COMP}` }, comandi, scena, destra));
+  const btnAvvia = h("button", { class: "btn btn-primario", onclick: () => (seq.inCorso ? seq.pausa() : seq.avvia()) }, E.avvia);
+  const btnPasso = h("button", { class: "btn", onclick: () => seq.passo() }, E.passo);
+  const btnCapo = h("button", { class: "btn", onclick: () => seq.ricomincia() }, E.ricomincia);
+  const vel = h("input", { type: "range", min: TM.velocita_min, max: TM.velocita_max, step: 0.25, value: TM.velocita_iniziale, "aria-label": E.velocita, oninput: (e) => { R.velocita = Number(e.target.value); } });
+  R.velocita = TM.velocita_iniziale;
+  const barra = h("div", { class: "rp-barra barra-riproduzione" }, btnAvvia, btnPasso, btnCapo, h("label", { class: "velocita" }, E.velocita, vel));
+  scena.append(S.svg, barra);
+
+  // ------------------------------------------------ ④ risultati
+  const destra = h("aside", { class: "pannello destra" });
+  const boxDiario = h("div", { class: "rp-elenco", "aria-live": "polite" });
+  const boxEsito = h("div", { class: "rp-elenco" });
+  destra.append(h("h3", {}, E.diario), boxDiario, boxEsito);
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
   // ------------------------------------------------ disegno
-  function aggiornaComandi() {
-    segModo.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.modalita)));
-    segImp.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.imprevisto)));
-    iGuasto.input.checked = s.guasto_passo3; iIndovina.input.checked = s.indovina; iSbagliato.input.checked = s.dato_sbagliato;
-    iGuasto.input.disabled = s.modalita !== "piano";
-    iIndovina.input.disabled = s.modalita !== "react";
-    iSbagliato.input.disabled = s.modalita !== "react";
-    btnAvvia.textContent = inRiproduzione ? E.pausa : E.avvia;
-    puntiMosse.textContent = s.modalita === "react" && s.indovina ? riempi(E.punteggio_mosse, indovinate) : "";
-  }
-
-  function contaFinora() {
-    if (piano.modalita === "react") {
-      const fatte = piano.eventi.slice(0, indice).filter((c) => c.tipo === "azione");
-      return { passi: fatte.length, approvazioni: fatte.filter((a) => a.approvazione).length };
-    }
-    let passi = 0, approvazioni = 0;
-    for (const ev of piano.eventi.slice(0, indice)) {
-      if (ev.tipo === "passo") { passi += 1; if (ev.esito === "fatto" && ev.voci[ev.indice].approvazione) approvazioni += 1; }
-      if (ev.tipo === "approva") approvazioni += 1;
-    }
-    return { passi, approvazioni };
-  }
-
-  function aggiornaContatori() {
-    const altro = s.modalita === "react" ? "piano" : "react";
-    const finale = pianifica(sc, { ...s, modalita: altro }).contatori;
-    const mio = contaFinora();
-    for (const k of ["passi", "approvazioni"]) {
-      num[s.modalita][k].textContent = String(mio[k]);
-      num[s.modalita][k].className = "num mio";
-      num[altro][k].textContent = String(finale[k]);
-      num[altro][k].className = "num";
-    }
-  }
-
-  function accendiFase(tipo) {
-    for (const k of Object.keys(nodiFase)) nodiFase[k].alone.setAttribute("opacity", "0");
-    const n = nodiFase[tipo];
-    if (!n) return;
-    n.alone.animate([{ opacity: 0.35 }, { opacity: 0.12 }], { duration: durata(600), fill: "forwards" });
-    n.alone.setAttribute("opacity", "0.12");
-    n.disco.animate([{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: durata(450) });
-  }
-
-  function nomeTipo(tipo) {
-    return { pensiero: E.pensiero, azione: E.azione, osservazione: E.osservazione, fine: E.pensiero }[tipo];
-  }
-
-  function cartaReact(c) {
-    const colore = c.allarme ? COLORE.male : COLORE[c.tipo];
-    return el("div", { class: `carta ${c.allarme ? "allarme" : ""}`, style: `--c:${colore}` },
-      el("div", { class: "testa", html: `<svg viewBox="-16 -16 32 32" style="color:${colore}">${ICONE[c.tipo]}</svg>` }, nomeTipo(c.tipo)),
-      el("div", {}, c.tipo === "azione" ? `${c.strumento} · ${c.testo}` : c.testo),
-      c.citaTesto ? el("span", { class: "cita" }, `↩ ${c.citaTesto}`) : null,
-      c.approvazione ? el("span", { class: "chip-app" }, E.approvazione) : null,
-      c.allarme ? el("span", { class: "nota" }, c.nota) : null);
-  }
-
-  function disegnaLista(voci, attivo) {
-    const ol = el("ol", { class: "lista" }, voci.map((v, i) => el("li", { class: `${v.stato} ${v.nuovo ? "nuovo" : ""} ${i === attivo ? "attivo" : ""}` },
-      el("span", { class: "spunta" }, v.stato === "fatto" ? "✓" : v.stato === "fallito" ? "✕" : ""),
-      el("span", {}, `${i + 1}. ${v.testo}`),
-      el("span", {}, v.nuovo ? el("span", { class: "badge" }, E.nuovo) : null, v.approvazione ? el("span", { class: "badge app" }, E.approvazione) : null))));
-    return ol;
-  }
-
-  function eseguiEvento(ev) {
-    if (piano.modalita === "react") {
-      zona.querySelector(".vuoto")?.remove();
-      for (const n of nodiCarte) n.classList.remove("citata");
-      const nodo = cartaReact(ev);
-      linea.append(nodo);
-      nodiCarte.push(nodo);
-      if (ev.cita !== null && ev.cita !== undefined) nodiCarte[ev.cita].classList.add("citata");
-      linea.scrollTop = linea.scrollHeight;
-      accendiFase(ev.tipo === "fine" ? "pensiero" : ev.tipo);
-      if (ev.tipo === "osservazione") ritorno.animate([{ stroke: COLORE.osservazione }, { stroke: "#dbe1ef" }], { duration: durata(900) });
+  function disegnaContatori(c) {
+    V.contatori[0].numero.textContent = String(c.passi);
+    if (s.indovina) {
+      V.contatori[1].etichetta.textContent = E.indovinate;
+      V.contatori[1].numero.textContent = riempi(E.su, { n: risposte.filter((r) => r.giusta).length, m: risposte.length });
     } else {
-      if (ev.tipo === "piano" || ev.tipo === "ripiano" || ev.tipo === "passo") {
-        const lista = disegnaLista(ev.voci, ev.tipo === "passo" ? ev.indice : -1);
-        listaBox.replaceChildren(lista);
-        accendiFase(ev.tipo === "passo" ? (ev.esito === "fatto" ? "azione" : "osservazione") : "pensiero");
-      }
-      timbro.replaceChildren(el("span", { html: `<svg viewBox="-16 -16 32 32" style="color:currentColor">${ev.tipo === "approva" ? ICONE.persona : ICONE.fine}</svg>` }), ev.testo);
-      timbro.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: durata(tempi.ms_comparsa) });
+      V.contatori[1].etichetta.textContent = E.approvazioni;
+      V.contatori[1].numero.textContent = String(c.approvazioni);
     }
-    aggiornaContatori();
   }
-
-  // la domanda "indovina la prossima mossa": restituisce una promessa che si risolve quando lo studente continua
-  function chiediMossa(ev) {
-    const gen = generazione;
-    inAttesa = true;
-    return new Promise((ok) => {
-      const m = sc.mosse[ev.mossa];
-      const riscontro = el("div", { class: "riscontro-mossa", "aria-live": "polite" });
-      const continua = el("button", { class: "btn btn-primario", style: "display:none", onclick: () => { domandaBox.replaceChildren(); inAttesa = false; ok(gen === generazione); } }, E.continua);
-      const bottoni = m.scelte.map((x) => el("button", { class: "btn", onclick: (e) => {
-        const r = valutaMossa(sc, ev.mossa, x.id);
-        indovinate = { giuste: indovinate.giuste + (r.giusta ? 1 : 0), totali: indovinate.totali + 1 };
-        bottoni.forEach((b) => { b.disabled = true; });
-        e.currentTarget.classList.add(r.giusta ? "giusta" : "sbagliata");
-        riscontro.textContent = r.testo;
-        continua.style.display = "";
-        aggiornaComandi();
-      } }, x.testo));
-      domandaBox.replaceChildren(el("div", { class: "domanda-mossa" }, el("b", {}, E.domanda_mossa), bottoni, riscontro, continua));
+  async function contaFino(c) {
+    const da = contaMostrata;
+    contaMostrata = c;
+    const lavori = [];
+    if (c.passi !== da.passi) { lavori.push(R.contatore(V.contatori[0].numero, da.passi, c.passi, { durata: D.media })); R.pulsa(V.contatori[0].fondo, { scala: 1.06 }); }
+    if (!s.indovina && c.approvazioni !== da.approvazioni) { lavori.push(R.contatore(V.contatori[1].numero, da.approvazioni, c.approvazioni, { durata: D.media })); R.pulsa(V.contatori[1].fondo, { scala: 1.06 }); }
+    return (await Promise.all(lavori)).every(Boolean);
+  }
+  function testoCarta(ev) { return kit.aCapoPx(ev.breve, PX.testo, limiti().carta.max); }
+  /** Una carta (pensiero, azione, osservazione o fine) nel suo posto della striscia. */
+  function costruisciCarta(ev, o = {}) {
+    const tipo = ev.tipo;
+    const r = riquadroCarta(ev.giro, tipo);
+    const ruolo = ev.allarme ? "errore" : RUOLO[tipo];
+    const g = s_("g", { opacity: o.nascosta ? 0 : 1 });
+    const segnata = ev.adatta || ev.sorpresa;
+    const fondo = s_("rect", { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, rx: 10, fill: C(ev.allarme ? "errore" : segnata ? "avviso" : RUOLO[tipo], "chiaro"), stroke: C(ruolo, ev.allarme ? "testo" : "tinta"), "stroke-width": ev.allarme ? 2.5 : 2, "stroke-dasharray": o.domanda ? "6 5" : "none" });
+    const ic = s_("g", { transform: `translate(${r.x0 + 17},${(r.y0 + r.y1) / 2})`, color: C(ruolo, "testo") });
+    ic.innerHTML = ICONE[tipo];
+    g.append(fondo, ic);
+    if (o.domanda) {
+      const righe = kit.aCapoPx(E.attesa_mossa, PX.testo, limiti().carta.max);
+      g.append(tx({ x: r.x0 + 34, y: righe.length === 1 ? r.y0 + 25 : r.y0 + 17, "font-size": PX.testo, "font-weight": 700, fill: C("azione", "testo") }, righe));
+    } else {
+      const righe = testoCarta(ev);
+      const y0 = righe.length === 1 ? r.y0 + 25 : r.y0 + 17;
+      g.append(tx({ x: r.x0 + 34, y: y0, "font-size": PX.testo, "font-weight": 600, fill: C(ev.allarme ? "errore" : "inchiostro", ev.allarme ? "testo" : "tinta") }, righe));
+    }
+    let segno = null;
+    if (ev.allarme || o.marchio) {
+      const giusta = o.marchio === "giusta";
+      segno = s_("g", { transform: `translate(${r.x1 - 4},${r.y0 + 4})` }, s_("circle", { r: 10, fill: C(ev.allarme ? "errore" : giusta ? "ok" : "errore", "testo"), stroke: C("carta"), "stroke-width": 2 }),
+        tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("carta") }, ev.allarme ? E.segno_allarme : giusta ? E.segno_ok : E.segno_ko));
+      g.append(segno);
+    }
+    V.gCarte.append(g);
+    return { g, fondo, segno, r };
+  }
+  function costruisciLegame(ev, idx) {
+    if (ev.tipo !== "pensiero" && ev.tipo !== "fine") return null;
+    if (ev.cita === null || ev.cita === undefined) return null;
+    const oss = piano.eventi[ev.cita];
+    const tr = kit.tracciato(segmentiLegame(oss.giro, ev.giro));
+    const p = s_("path", { d: tr.d, fill: "none", stroke: ev.allarme ? C("errore") : C("ragiona"), "stroke-width": 2.5, "stroke-dasharray": ev.allarme ? "6 5" : "none", opacity: 0.85, "stroke-linejoin": "round" });
+    V.gLegami.append(p);
+    return { p, tr, idx };
+  }
+  function costruisciVoci(voci, o = {}) {
+    V.gVoci.replaceChildren();
+    V.voci = voci.map((v, i) => {
+      const r = riquadroVoce(i);
+      const stato = v.stato;
+      const ruolo = stato === "fatto" ? "ok" : stato === "fallito" ? "errore" : stato === "tolto" ? "neutro" : v.nuovo ? "avviso" : "linea";
+      const g = s_("g", { opacity: (o.nascoste && !o.mostra?.includes(i)) ? 0 : stato === "tolto" ? 0.55 : 1 });
+      const fondo = s_("rect", { x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, rx: 8, fill: ruolo === "linea" ? C("carta") : C(ruolo, "chiaro"), stroke: ruolo === "linea" ? C("linea") : C(ruolo, ruolo === "neutro" ? "tinta" : "testo"), "stroke-width": 1.8 });
+      const num = s_("g", { transform: `translate(${r.x0 + 18},${(r.y0 + r.y1) / 2})` }, s_("circle", { r: 11, fill: stato === "fatto" ? C("ok", "testo") : stato === "fallito" ? C("errore", "testo") : C("agente", "chiaro") }),
+        tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: stato === "fatto" || stato === "fallito" ? C("carta") : C("agente", "testo") }, stato === "fatto" ? E.segno_ok : stato === "fallito" ? E.segno_ko : String(i + 1)));
+      const testo = tx({ x: r.x0 + 38, y: r.y0 + 21, "font-size": PX.testo, "font-weight": 600, fill: stato === "tolto" ? C("tenue") : C("inchiostro") }, v.breve);
+      g.append(fondo, num, testo);
+      if (stato === "tolto" || stato === "fallito") {
+        const w = kit.larghezzaStimata(v.breve, PX.testo);
+        g.append(s_("line", { x1: r.x0 + 36, x2: r.x0 + 40 + w, y1: r.y0 + 16, y2: r.y0 + 16, stroke: C(stato === "fallito" ? "errore" : "tenue", "testo"), "stroke-width": 2 }));
+      }
+      let xd = r.x1 - 8;
+      if (v.approvazione) {
+        const pi = s_("g", { transform: `translate(${xd - 10},${(r.y0 + r.y1) / 2})` });
+        pi.innerHTML = `<circle cy="-4" r="4" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2"/><path d="M-8,9 C-8,2 8,2 8,9" fill="none" stroke="${C("avviso", "testo")}" stroke-width="2"/>`;
+        g.append(pi);
+        xd -= 26;
+      }
+      if (v.nuovo) g.append(tx({ x: xd, y: r.y0 + 21, "text-anchor": "end", "font-size": PX.testo, "font-weight": 800, fill: C("avviso", "testo") }, E.nuovo));
+      V.gVoci.append(g);
+      return { g, fondo, r };
     });
   }
-
-  function mostraEsito() {
-    const e = piano.esito;
-    esitoBox.replaceChildren(el("div", { class: `esito-scheda ${e.tipo}`, html: `<svg viewBox="0 0 24 24" style="color:currentColor">${ICONE[e.tipo]}</svg>` },
-      el("div", {}, el("div", { style: "font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.8" }, E.esito), e.testo)));
+  function voceDiario(testo, classe) { diario.push({ testo, classe }); disegnaDestra(); }
+  function disegnaDestra() {
+    boxDiario.replaceChildren(...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", {}, E.vuoto)]));
+    if (boxDiario.lastElementChild && boxDiario.lastElementChild.scrollIntoView && diario.length) boxDiario.lastElementChild.scrollIntoView({ block: "nearest" });
+    const finito = seq && seq.indice >= seq.totale && piano;
+    const blocchi = [];
+    if (finito) blocchi.push(h("div", { class: piano.esito.tipo === "ok" ? "ok" : "avviso" }, h("b", {}, E.esito), piano.esito.testo));
+    if (s.indovina && risposte.length) blocchi.push(h("div", { class: "agente" }, h("b", {}, riempi(E.punteggio_mosse, { giuste: risposte.filter((r) => r.giusta).length, totali: risposte.length }))));
+    boxEsito.replaceChildren(...blocchi);
   }
-
-  async function prossimo() {
-    const ev = piano.eventi[indice];
-    if (piano.modalita === "react" && s.indovina && ev.tipo === "azione") {
-      if (!(await chiediMossa(ev))) return false;
+  function disegnaMossa() {
+    if (!inAttesa) {
+      boxOpzioni.replaceChildren();
+      domanda.classList.add("nascosto");
+      notaMossa.classList.remove("nascosto");
+      return;
     }
-    indice += 1;
-    eseguiEvento(ev);
-    return true;
+    domanda.classList.remove("nascosto");
+    notaMossa.classList.add("nascosto");
+    boxOpzioni.replaceChildren(...opzioni(sc, inAttesa.mossa).map((o) => h("button", { class: "btn", "data-v": o.id, onclick: () => rispondi(o.id) }, o.testo)));
   }
-
-  async function riproduci() {
-    if (!piano || inAttesa) return;
-    if (indice >= piano.eventi.length) reimposta();
-    inRiproduzione = true;
-    aggiornaComandi();
-    const gen = generazione;
-    while (inRiproduzione && gen === generazione && indice < piano.eventi.length) {
-      if (!(await prossimo())) return;
-      if (indice >= piano.eventi.length) break;
-      await attendi(durata(tempi.ms_per_fase));
-    }
-    if (gen !== generazione) return;
-    if (indice >= piano.eventi.length) mostraEsito();
-    inRiproduzione = false;
-    aggiornaComandi();
+  function aggiornaComandi() {
+    for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    for (const g of s.comandi) comandi.append(gruppi[g]);
+    nessuno.classList.toggle("nascosto", s.comandi.length > 0);
+    segModo.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.modalita)));
+    segImpr.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.imprevisto)));
+    inGuasto.inp.checked = s.guasto_passo3;
+    inDato.inp.checked = s.dato_sbagliato;
+    btnAvvia.textContent = seq && seq.inCorso ? E.pausa : E.avvia;
+    disegnaMossa();
   }
-  function pausa() { inRiproduzione = false; aggiornaComandi(); }
-  async function passoSingolo() {
-    if (!piano || occupato || inAttesa) return;
-    inRiproduzione = false;
-    aggiornaComandi();
-    if (indice >= piano.eventi.length) reimposta();
-    occupato = true;
-    const ok = await prossimo();
-    occupato = false;
-    if (ok && indice >= piano.eventi.length) mostraEsito();
-  }
-
-  let linea = el("div", { class: "linea" });
-  const listaBox = el("div", {});
-  const timbro = el("div", { class: "timbro", "aria-live": "polite" });
-
-  function reimposta() {
-    generazione += 1;
-    inRiproduzione = false;
-    occupato = false;
-    inAttesa = false;
+  function statoIniziale() {
+    if (inAttesa) { const r = inAttesa.risolvi; inAttesa = null; r(false); }
     piano = pianifica(sc, s);
-    indice = 0;
-    nodiCarte = [];
-    indovinate = { giuste: 0, totali: 0 };
-    for (const k of Object.keys(nodiFase)) nodiFase[k].alone.setAttribute("opacity", "0");
-    linea = el("div", { class: "linea" }, el("div", { class: "vuoto", style: "grid-column:1/-1;color:var(--tenue-2);font-size:.86rem" }, E.vuoto));
-    listaBox.replaceChildren(el("div", { class: "vuoto", style: "color:var(--tenue-2);font-size:.86rem;padding:6px" }, E.vuoto));
-    timbro.replaceChildren();
-    zona.replaceChildren(...(piano.modalita === "react" ? [linea] : [el("h4", { style: "margin:6px 4px" }, E.piano_titolo), listaBox, timbro]));
-    ritorno.setAttribute("opacity", piano.modalita === "react" ? "1" : "0.3");
-    domandaBox.replaceChildren();
-    esitoBox.replaceChildren();
-    aggiornaContatori();
+    diario = [];
+    risposte = [];
+    mostrati = 0;
+    contaMostrata = { passi: 0, approvazioni: 0 };
+    V.gCarte.replaceChildren();
+    V.gLegami.replaceChildren();
+    V.carte = [];
+    V.striscia.style.removeProperty("transform");
+    V.gettone.setAttribute("opacity", "0");
+    V.cursore.setAttribute("opacity", "0");
+    V.timbro.setAttribute("opacity", "0");
+    V.approvaFondo.setAttribute("stroke", C("linea"));
+    V.approvaFondo.setAttribute("fill", C("carta"));
+    const react = s.modalita === "react";
+    V.gReact.style.setProperty("display", react ? "inline" : "none");
+    V.gPiano.style.setProperty("display", react ? "none" : "inline");
+    V.gVoci.replaceChildren();
+    V.attesa.setAttribute("opacity", "1");
+    disegnaContatori(contaMostrata);
+    disegnaDestra();
     aggiornaComandi();
   }
 
+  // ------------------------------------------------ i passi del racconto
+  /** Comparsa con scala centrata su un gruppo messo al suo posto con l'attributo transform (traslazione). */
+  function comparsaScala(el, da, o = {}) {
+    const t = kit.traslazioneDi(el.getAttribute("transform") || "");
+    if (!t) throw new Error("comparsaScala: transform non di sola traslazione");
+    el.style.setProperty("transform-box", "fill-box");
+    el.style.setProperty("transform-origin", `calc(50% + ${t.x}px) calc(50% + ${t.y}px)`);
+    const fot = o.opacita ? [{ opacity: 0, scale: String(da) }, { opacity: 1, scale: "1" }] : [{ scale: String(da) }, { scale: "1" }];
+    return R.anima(el, fot, { durata: o.durata ?? D.breve * 1.6, curva: o.curva || kit.CURVE.rimbalzo, mantieni: false }).then((ok) => { el.style.removeProperty("transform-origin"); el.style.removeProperty("transform-box"); if (o.opacita) el.setAttribute("opacity", "1"); return ok; });
+  }
+  async function scorri(giro) {
+    const y = scorrimento(giro);
+    const attuale = V.striscia.dataset.scorrimento ? Number(V.striscia.dataset.scorrimento) : 0;
+    if (y === attuale) return true;
+    V.striscia.dataset.scorrimento = String(y);
+    return R.anima(V.striscia, [{ transform: `translateY(${-attuale}px)` }, { transform: `translateY(${-y}px)` }], { durata: D.media, curva: kit.CURVE.muove });
+  }
+  function attendiScelta(mossa) {
+    return new Promise((risolvi) => { inAttesa = { mossa, risolvi }; disegnaMossa(); });
+  }
+  function rispondi(id) {
+    if (!inAttesa) return;
+    const { mossa, risolvi } = inAttesa;
+    const v = valutaMossa(sc, mossa, id);
+    risposte.push({ mossa, giusta: v.giusta, testo: v.testo });
+    voceDiario(riempi(E.risposta, { n: risposte.length, testo: v.testo }), v.giusta ? "ok" : "male");
+    inAttesa = null;
+    disegnaMossa();
+    disegnaContatori(contaMostrata);
+    risolvi(true);
+  }
+  async function eventoReact(ev, idx) {
+    V.attesa.setAttribute("opacity", "0");
+    if (!(await scorri(ev.giro))) return false;
+    const tipoDiario = ev.tipo === "fine" ? "agente" : ev.tipo;
+    // il filo dall'osservazione precedente: il gettone lo percorre, poi nasce il pensiero
+    const legame = costruisciLegame(ev, idx);
+    V.gettone.parentNode.append(V.gettone); // il gettone resta sopra fili e carte
+    if (legame) {
+      legame.p.setAttribute("opacity", "0.85");
+      const okT = await R.traccia(legame.p, legame.tr.lunghezza, { durata: TM.ms_legame * 0.6 });
+      if (!okT) return false;
+      V.gettone.setAttribute("fill", ev.allarme ? C("errore") : C("ragiona"));
+      V.gettone.setAttribute("opacity", "1");
+      const okV = await R.viaggia(V.gettone, legame.tr, { durata: TM.ms_legame });
+      V.gettone.setAttribute("opacity", "0");
+      if (!okV) return false;
+    }
+    let marchio = null;
+    if (ev.tipo === "azione" && s.indovina) {
+      const attesa = costruisciCarta(ev, { domanda: true });
+      R.pulsa(attesa.g, { scala: 1.04 });
+      voceDiario(E.domanda_mossa, "azione");
+      const ok = await attendiScelta(ev.mossa);
+      attesa.g.remove();
+      if (!ok) return false;
+      marchio = risposte.at(-1).giusta ? "giusta" : "sbagliata";
+    }
+    const carta = costruisciCarta(ev, { nascosta: true, marchio });
+    V.carte.push(carta);
+    const da = ev.tipo === "osservazione" ? "16px" : "-16px";
+    if (!(await R.anima(carta.g, [{ opacity: 0, translate: `${da} 0px` }, { opacity: 1, translate: "0px 0px" }], { durata: TM.ms_carta }))) return false;
+    voceDiario(ev.citaTesto ? `${ev.testo} (${ev.citaTesto})` : ev.testo, tipoDiario);
+    if (ev.allarme) { voceDiario(ev.nota, "male"); if (!(await R.scuoti(carta.g, { ampiezza: 8 }))) return false; }
+    if (ev.sorpresa || ev.adatta) R.pulsa(carta.fondo, { scala: 1.04 });
+    mostrati = idx + 1;
+    return contaFino(contatoriFinoA(piano, mostrati));
+  }
+  async function eventoPiano(ev, idx) {
+    V.attesa.setAttribute("opacity", "0");
+    if (ev.tipo === "piano") {
+      costruisciVoci(ev.voci, { nascoste: true });
+      for (const v of V.voci) if (!(await R.anima(v.g, [{ opacity: 0, translate: "-12px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.riga * 4 }))) return false;
+    } else if (ev.tipo === "approva") {
+      V.approvaFondo.setAttribute("stroke", C("avviso"));
+      V.approvaFondo.setAttribute("fill", C("avviso", "chiaro"));
+      V.timbro.setAttribute("opacity", "1");
+      if (!(await comparsaScala(V.timbro, 1.8, { opacita: true, durata: D.media }))) return false;
+      if (!(await R.pulsa(V.approva, { scala: 1.05 }))) return false;
+      V.approvaFondo.setAttribute("stroke", C("linea"));
+      V.approvaFondo.setAttribute("fill", C("carta"));
+    } else if (ev.tipo === "passo") {
+      const r = riquadroVoce(ev.indice);
+      V.cursore.setAttribute("opacity", "1");
+      const da = V.cursore.style.transform ? null : { x: r.x0 + 4, y: F.lista.y0 };
+      if (da) R.posiziona(V.cursore, da);
+      if (!(await R.anima(V.cursore, [{ transform: `translate(${r.x0 + 4}px, ${(r.y0 + r.y1) / 2}px)` }], { durata: D.media, curva: kit.CURVE.muove }))) return false;
+      costruisciVoci(ev.voci);
+      const v = V.voci[ev.indice];
+      if (ev.esito === "fallito") { if (!(await R.scuoti(v.g, { ampiezza: 8 }))) return false; }
+      else if (!(await R.pulsa(v.fondo, { scala: 1.03 }))) return false;
+    } else if (ev.tipo === "ripiano") {
+      const prima = V.voci.length;
+      const nuove = ev.voci.map((v, i) => (v.nuovo && i > ev.indice ? i : -1)).filter((i) => i >= 0);
+      costruisciVoci(ev.voci, { nascoste: true, mostra: ev.voci.map((_, i) => i).filter((i) => !nuove.includes(i)) });
+      // le voci sotto scendono per fare posto, poi le nuove entrano segnate
+      const lavori = V.voci.map((v, i) => (i > ev.indice && !nuove.includes(i) ? R.anima(v.g, [{ translate: `0px ${-F.lista.passo * (ev.voci.length - prima)}px` }, { translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.muove }) : null)).filter(Boolean);
+      if (!(await Promise.all(lavori)).every(Boolean)) return false;
+      for (const i of nuove) if (!(await R.anima(V.voci[i].g, [{ opacity: 0, translate: "-16px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
+    } else if (ev.tipo === "fine") {
+      V.cursore.setAttribute("opacity", "0");
+    }
+    voceDiario(ev.testo, ev.tipo === "approva" ? "avviso" : ev.esito === "fallito" ? "male" : ev.tipo === "ripiano" ? "avviso" : "agente");
+    mostrati = idx + 1;
+    return contaFino(contatoriFinoA(piano, mostrati));
+  }
+
+  const seq = R.sequenza({
+    passi: () => piano.eventi.map((ev, i) => () => (piano.modalita === "react" ? eventoReact(ev, i) : eventoPiano(ev, i))),
+    pausa: TM.ms_pausa,
+    suReset: statoIniziale,
+    suFine: () => disegnaDestra(),
+    suStato: () => aggiornaComandi(),
+  });
+
+  function cambia(diff) {
+    Object.assign(s, diff);
+    seq.ricomincia();
+    seq.avvia();
+  }
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    Object.assign(s, stato || {});
-    avvisoCambio.textContent = "";
-    reimposta();
-  }
-  function cambia(diff) {
-    Object.assign(s, diff);
-    avvisoCambio.textContent = E.cambiato;
-    reimposta();
-    if (!s.indovina || s.modalita !== "react") riproduci();
+    const nuovo = { ...s, ...(stato || {}) };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    if (!Array.isArray(nuovo.comandi)) throw new Error("stato_animazione: comandi deve essere un elenco");
+    for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
+    controlla(nuovo);
+    Object.assign(s, nuovo, { comandi: [...nuovo.comandi] });
+    seq.ricomincia();
   }
 
-  reimposta();
+  applica({});
   return {
     applica,
-    distruggi() { generazione += 1; inRiproduzione = false; },
-    _prova: { pianifica: () => pianifica(sc, s), stato: s },
+    distruggi() { if (inAttesa) { const r = inAttesa.risolvi; inAttesa = null; r(false); } R.annulla(); },
+    _prova: { stato: s, regia: R, sequenza: seq, cambia, rispondi, pianifica: () => pianifica(sc, s), inAttesa: () => inAttesa },
   };
 }

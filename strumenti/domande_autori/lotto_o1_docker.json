@@ -76,8 +76,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il container non copia gli strati: li usa in sola lettura e scrive solo nel suo strato sopra.",
-      "en": "The container does not copy the layers: it uses them read-only and writes only in its own layer on top."
+      "it": "Il container non copia gli strati dell'immagine: parte da quelli, senza staccarsene.",
+      "en": "The container does not copy the image layers: it starts from them, without breaking away."
      }
     }
    ],
@@ -166,16 +166,6 @@
   },
   "glossario": [
    {
-    "termine": "immagine",
-    "it": "Pacchetto in sola lettura, costruito dal Dockerfile, da cui partono i container.",
-    "en": "Read-only package, built from the Dockerfile, from which containers start."
-   },
-   {
-    "termine": "container",
-    "it": "Un'esecuzione di un'immagine, con sopra un suo strato scrivibile.",
-    "en": "A run of an image, with its own writable layer on top."
-   },
-   {
     "termine": "strato scrivibile",
     "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
     "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
@@ -246,8 +236,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "c2 ha il suo strato scrivibile, vuoto: non vede ciò che scrive c1.",
-      "en": "c2 has its own empty writable layer: it does not see what c1 writes."
+      "it": "c2 non vede ciò che scrive c1.",
+      "en": "c2 does not see what c1 writes."
      }
     },
     {
@@ -374,11 +364,6 @@
    }
   },
   "glossario": [
-   {
-    "termine": "strato scrivibile",
-    "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
-    "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
-   },
    {
     "termine": "immagine",
     "it": "Pacchetto in sola lettura, costruito dal Dockerfile, da cui partono i container.",
@@ -543,16 +528,6 @@
     "termine": "docker exec",
     "it": "Comando che esegue un programma dentro un container già in esecuzione.",
     "en": "Command that runs a program inside an already running container."
-   },
-   {
-    "termine": "strato scrivibile",
-    "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
-    "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
-   },
-   {
-    "termine": "immagine",
-    "it": "Pacchetto in sola lettura, costruito dal Dockerfile, da cui partono i container.",
-    "en": "Read-only package, built from the Dockerfile, from which containers start."
    }
   ]
  },
@@ -646,15 +621,15 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché, se si rifà lo strato 3, si rifanno anche il 4 e il 5?",
-    "en": "Why, if layer 3 is rebuilt, are layers 4 and 5 rebuilt too?"
+    "it": "Alla nuova build cambia un file letto dallo strato 3 di 5. Che cosa succede agli strati 4 e 5, e perché?",
+    "en": "At the new build a file read by layer 3 of 5 changes. What happens to layers 4 and 5, and why?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché Docker non sa quali file leggono il 4 e il 5, e per prudenza li rifà tutti",
-      "en": "Because Docker does not know which files layers 4 and 5 read, and rebuilds them all to be safe"
+      "it": "Si rifanno per prudenza: Docker non sa quali file leggono il 4 e il 5",
+      "en": "They are rebuilt to be safe: Docker does not know which files layers 4 and 5 read"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -666,8 +641,8 @@
     {
      "id": "b",
      "testo": {
-      "it": "Perché la cache si svuota appena uno strato fallisce",
-      "en": "Because the cache empties as soon as a layer fails"
+      "it": "Si rifanno perché la cache si svuota appena uno strato fallisce",
+      "en": "They are rebuilt because the cache empties as soon as a layer fails"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -679,8 +654,8 @@
     {
      "id": "c",
      "testo": {
-      "it": "Perché il 4 e il 5 contengono una copia dello strato 3",
-      "en": "Because layers 4 and 5 contain a copy of layer 3"
+      "it": "Si rifanno perché il 4 e il 5 contengono una copia dello strato 3",
+      "en": "They are rebuilt because layers 4 and 5 contain a copy of layer 3"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -692,8 +667,8 @@
     {
      "id": "d",
      "testo": {
-      "it": "Perché ogni strato è costruito sopra il precedente: cambiato quello, va rifatto",
-      "en": "Because each layer is built on top of the previous one: once that changes, it must be redone"
+      "it": "Si rifanno: ognuno sta sopra il precedente, che è cambiato",
+      "en": "They are rebuilt: each sits on the previous one, which changed"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -705,14 +680,14 @@
     {
      "id": "e",
      "testo": {
-      "it": "Perché il Dockerfile si rilegge da capo appena una riga cambia",
-      "en": "Because the Dockerfile is reread from the start as soon as a line changes"
+      "it": "Restano in cache: le loro righe e i file che leggono non sono cambiati",
+      "en": "They stay cached: their lines and the files they read have not changed"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Si rilegge, sì, ma gli strati 1 e 2 restano in cache: la cascata parte dal primo strato cambiato.",
-      "en": "It is reread, yes, but layers 1 and 2 stay cached: the cascade starts from the first changed layer."
+      "it": "Riga e file uguali non bastano perché uno strato resti in cache.",
+      "en": "The same line and files are not enough for a layer to stay cached."
      }
     }
    ],
@@ -726,11 +701,6 @@
     "termine": "strato",
     "it": "Il risultato di un'istruzione del Dockerfile, salvato in sola lettura dentro l'immagine.",
     "en": "The result of one Dockerfile instruction, saved read-only inside the image."
-   },
-   {
-    "termine": "cache di build",
-    "it": "Gli strati già costruiti che Docker riusa se la riga e i file letti non sono cambiati.",
-    "en": "The layers already built that Docker reuses if the line and the files read have not changed."
    }
   ]
  },
@@ -824,34 +794,34 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Quale ordine delle righe risolve, senza cambiare altro?",
-    "en": "Which order of the lines fixes it, without changing anything else?"
+    "it": "Che cosa cambi nel Dockerfile perché, cambiando solo app.py, la build torni a circa 1 secondo?",
+    "en": "What do you change in the Dockerfile so that, when only app.py changes, the build goes back to about 1 second?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "RUN pip install prima di qualunque COPY",
-      "en": "RUN pip install before any COPY"
+      "it": "Aggiungere --no-cache-dir a pip install",
+      "en": "Add --no-cache-dir to pip install"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "pip install ha bisogno di requirements.txt: senza una copia prima, il file non c'è.",
-      "en": "pip install needs requirements.txt: without a copy before it, the file is not there."
+      "it": "--no-cache-dir riguarda la cache di pip dentro l'immagine (ne riduce il peso), non la cache degli strati.",
+      "en": "--no-cache-dir concerns pip's cache inside the image (it reduces its size), not the layer cache."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "COPY . . due volte, prima e dopo pip install",
-      "en": "COPY . . twice, before and after pip install"
+      "it": "Fissare le versioni in requirements.txt",
+      "en": "Pin the versions in requirements.txt"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "La prima copia legge ancora app.py: pip install si rifà come prima.",
-      "en": "The first copy still reads app.py: pip install is rebuilt as before."
+      "it": "Le versioni fisse sono buona pratica, ma la cache non le guarda: guarda se il file letto è cambiato e che cosa c'è sotto.",
+      "en": "Pinned versions are good practice, but the cache does not look at them: it looks at whether the file read changed and what lies below."
      }
     },
     {
@@ -976,8 +946,8 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quale soluzione tiene davvero la chiave fuori dall'immagine?",
-    "en": "Which solution really keeps the key out of the image?"
+    "it": "Quale soluzione tiene la chiave fuori dall'immagine?",
+    "en": "Which solution keeps the key out of the image?"
    },
    "opzioni": [
     {
@@ -1167,8 +1137,8 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quale comando, invece, farebbe sparire i 3 lead?",
-    "en": "Which command, instead, would make the 3 leads disappear?"
+    "it": "Sempre senza volume, quale comando fa sparire i lead salvati?",
+    "en": "Still without a volume, which command makes the saved leads disappear?"
    },
    "opzioni": [
     {
@@ -1423,8 +1393,8 @@
   "glossario": [
    {
     "termine": "volume nominato",
-    "it": "Volume con un nome dichiarato nel compose: ogni nuovo container lo ritrova.",
-    "en": "Volume with a name declared in compose: every new container finds it again."
+    "it": "Spazio per i dati gestito da Docker, a cui si dà un nome.",
+    "en": "A data space managed by Docker, given a name."
    },
    {
     "termine": "volume",
@@ -1587,14 +1557,9 @@
   },
   "glossario": [
    {
-    "termine": "volume anonimo",
-    "it": "Volume senza nome, creato per un container: un container nuovo ne riceve un altro.",
-    "en": "Nameless volume, created for one container: a new container gets another one."
-   },
-   {
     "termine": "volume nominato",
-    "it": "Volume con un nome dichiarato nel compose: ogni nuovo container lo ritrova.",
-    "en": "Volume with a name declared in compose: every new container finds it again."
+    "it": "Spazio per i dati gestito da Docker, a cui si dà un nome.",
+    "en": "A data space managed by Docker, given a name."
    }
   ]
  },
@@ -1688,8 +1653,8 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa aggiungi perché il CRM parta solo a database pronto?",
-    "en": "What do you add so that the CRM starts only once the database is ready?"
+    "it": "Che cosa aggiungi perché il CRM non si fermi più con quell'errore all'avvio, in modo affidabile?",
+    "en": "What do you add so that the CRM reliably stops failing with that error at startup?"
    },
    "opzioni": [
     {
@@ -1764,11 +1729,6 @@
    }
   },
   "glossario": [
-   {
-    "termine": "depends_on",
-    "it": "Voce del compose che stabilisce l'ordine di avvio fra servizi; con condition: service_healthy aspetta anche la salute.",
-    "en": "Compose entry that sets the start order between services; with condition: service_healthy it also waits for health."
-   },
    {
     "termine": "healthcheck",
     "it": "Comando che Docker ripete a intervalli per sapere se un servizio è pronto (healthy).",
@@ -1892,8 +1852,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché «8000:8000» non basta, se il CRM serve solo a te?",
-    "en": "Why is «8000:8000» not enough, if the CRM is only for you?"
+    "it": "Perché, per un CRM che serve solo a te, conta come scrivi la riga sotto «ports:»?",
+    "en": "Why, for a CRM that only serves you, does it matter how you write the line under «ports:»?"
    },
    "opzioni": [
     {
@@ -1969,14 +1929,9 @@
   },
   "glossario": [
    {
-    "termine": "0.0.0.0",
-    "it": "Indirizzo che significa «tutte le interfacce di rete»: chi è sulla rete può collegarsi.",
-    "en": "Address meaning «every network interface»: anyone on the network can connect."
-   },
-   {
-    "termine": "127.0.0.1",
-    "it": "Indirizzo del computer stesso (localhost): solo chi sta su quel computer può collegarsi.",
-    "en": "Address of the computer itself (localhost): only whoever is on that computer can connect."
+    "termine": "localhost",
+    "it": "Il nome con cui un computer indica sé stesso.",
+    "en": "The name a computer uses for itself."
    }
   ]
  },
@@ -2057,8 +2012,8 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quando ha senso, invece, pubblicare la porta del database?",
-    "en": "When does it make sense, instead, to publish the database port?"
+    "it": "In quale caso ha senso pubblicare la porta del database?",
+    "en": "In which case does it make sense to publish the database port?"
    },
    "opzioni": [
     {
@@ -2317,11 +2272,6 @@
   },
   "glossario": [
    {
-    "termine": "strato scrivibile",
-    "it": "Lo strato sottile in cima a un container dove finiscono i file che scrive; sparisce con il container.",
-    "en": "The thin layer on top of a container where the files it writes end up; it disappears with the container."
-   },
-   {
     "termine": "volume",
     "it": "Spazio di dati gestito da Docker, montato in una cartella del container e separato dal suo ciclo di vita.",
     "en": "Data space managed by Docker, mounted on a container folder and separate from its life cycle."
@@ -2353,8 +2303,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Si rifà anche COPY requirements.txt, che legge il file, e tutto ciò che sta sopra.",
-      "en": "COPY requirements.txt, which reads the file, is rebuilt too, and everything above."
+      "it": "Non si rifà solo l'installazione: conta quale riga legge per prima il file cambiato.",
+      "en": "It is not only the install that is rebuilt: what matters is which line first reads the changed file."
      }
     },
     {
@@ -2379,8 +2329,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Manca COPY requirements.txt: è lui a leggere il file.",
-      "en": "COPY requirements.txt is missing: it is the one reading the file."
+      "it": "Si parte troppo in alto: conta quale riga legge per prima il file cambiato.",
+      "en": "That starts too high: what matters is which line first reads the changed file."
      }
     },
     {
@@ -2622,8 +2572,8 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Dopo il primo up e tre giri di down e up -d con il volume anonimo, che cosa mostra docker volume ls?",
-    "en": "After the first up and three rounds of down and up -d with the anonymous volume, what does docker volume ls show?"
+    "it": "Con la riga «- /app/dati» nel servizio crm, dopo il primo up e tre giri di down e up -d, che cosa mostra docker volume ls?",
+    "en": "With the line «- /app/dati» in the crm service, after the first up and three rounds of down and up -d, what does docker volume ls show?"
    },
    "opzioni": [
     {
@@ -2699,14 +2649,9 @@
   },
   "glossario": [
    {
-    "termine": "volume anonimo",
-    "it": "Volume senza nome, creato per un container: un container nuovo ne riceve un altro.",
-    "en": "Nameless volume, created for one container: a new container gets another one."
-   },
-   {
     "termine": "volume nominato",
-    "it": "Volume con un nome dichiarato nel compose: ogni nuovo container lo ritrova.",
-    "en": "Volume with a name declared in compose: every new container finds it again."
+    "it": "Spazio per i dati gestito da Docker, a cui si dà un nome.",
+    "en": "A data space managed by Docker, given a name."
    }
   ]
  },
@@ -2880,11 +2825,6 @@
     "termine": "healthcheck",
     "it": "Comando che Docker ripete a intervalli per sapere se un servizio è pronto (healthy).",
     "en": "Command Docker repeats at intervals to know whether a service is ready (healthy)."
-   },
-   {
-    "termine": "depends_on",
-    "it": "Voce del compose che stabilisce l'ordine di avvio fra servizi; con condition: service_healthy aspetta anche la salute.",
-    "en": "Compose entry that sets the start order between services; with condition: service_healthy it also waits for health."
    }
   ]
  }

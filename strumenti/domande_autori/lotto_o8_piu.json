@@ -1,0 +1,4336 @@
+[
+  {
+    "id": "DO8.1-9",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO48"
+    ],
+    "concetto_principale": "CO48",
+    "segmento_aiuto": "attributi",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa sono gli attributi di uno span?",
+        "en": "What are a span's attributes?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Coppie chiave = valore che descrivono quell'operazione",
+            "en": "Key = value pairs describing that operation"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: per esempio quale modello, quanti token, quale strumento.",
+            "en": "Right: for instance which model, how many tokens, which tool."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "I figli dello span, cioè le operazioni aperte dentro di lui",
+            "en": "The span's children, that is the operations opened inside it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I figli sono altri span legati dal genitore, non attributi.",
+            "en": "Children are other spans linked by the parent, not attributes."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Le righe di log che il programma stampa durante lo span",
+            "en": "The log lines the program prints during the span"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il log è un'altra cosa: gli attributi stanno sullo span stesso.",
+            "en": "The log is something else: attributes sit on the span itself."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Inizio e fine dello span, e nient'altro",
+            "en": "The span's start and end, and nothing else"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Inizio e fine ci sono sempre; gli attributi aggiungono il resto.",
+            "en": "Start and end are always there; attributes add the rest."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Le impostazioni di Jaeger che decidono il colore della barra",
+            "en": "The Jaeger settings deciding the bar's colour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Gli attributi li scrive il programma, non l'interfaccia.",
+            "en": "Attributes are written by the program, not the interface."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa leggi quando apri con un clic una barra della traccia, oltre alla sua durata.",
+        "en": "Think about what you read when you click open a bar in the trace, besides its duration."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché nel corso i nomi di span e attributi delle convenzioni GenAI stanno in configurazione e non scritti nel codice?",
+        "en": "Why are the GenAI convention span and attribute names kept in configuration in the course rather than written in code?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché Jaeger accetta solo nomi letti da un file JSON",
+            "en": "Because Jaeger accepts only names read from a JSON file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Jaeger riceve qualunque nome: il motivo è la stabilità delle convenzioni.",
+            "en": "Jaeger receives any name: the reason is the conventions' stability."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché in Python non si possono scrivere stringhe con il punto",
+            "en": "Because in Python you cannot write strings with a dot"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Python le scrive senza problemi.",
+            "en": "Python writes them without trouble."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché le convenzioni sono in sviluppo e i nomi possono cambiare",
+            "en": "Because the conventions are still in development and names may change"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: se cambiano si aggiorna un file, non ogni riga del codice.",
+            "en": "Right: if they change you update one file, not every line of code."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché ogni agente deve inventare i suoi nomi, diversi da quelli degli altri agenti",
+            "en": "Because each agent must invent its own names, different from the others"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Al contrario: si seguono nomi comuni, perché gli strumenti li capiscano.",
+            "en": "On the contrary: common names are followed so tools understand them."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché i nomi nel codice rallentano l'esportazione",
+            "en": "Because names in code slow down exporting"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Le prestazioni non c'entrano.",
+            "en": "Performance is irrelevant."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quanto sono stabili oggi quelle convenzioni, e che cosa costa adeguarsi se un nome cambia.",
+        "en": "Ask yourself how stable those conventions are today, and what it costs to adapt if a name changes."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "convenzioni GenAI",
+        "it": "Nomi comuni proposti da OpenTelemetry per span e attributi degli agenti e dei modelli; ancora in sviluppo.",
+        "en": "Common names proposed by OpenTelemetry for agent and model spans and attributes; still in development."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-10",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO48"
+    ],
+    "concetto_principale": "CO48",
+    "segmento_aiuto": "attributi",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nella strumentazione iniziale, lo span di chiama_modello porta solo gen_ai.request.model. Per sapere chi ha servito il modello, Ollama o Groq, che cosa aggiungi?",
+        "en": "In the initial instrumentation, chiama_modello's span carries only gen_ai.request.model. To know who served the model, Ollama or Groq, what do you add?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "gen_ai.request.model, ripetuto",
+            "en": "gen_ai.request.model, repeated"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello chiesto non dice chi lo ha servito.",
+            "en": "The requested model does not say who served it."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "gen_ai.provider.name",
+            "en": "gen_ai.provider.name"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dice chi serve il modello.",
+            "en": "Right: it says who serves the model."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "gen_ai.operation.name",
+            "en": "gen_ai.operation.name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Dice l'operazione (chat), non il fornitore.",
+            "en": "It says the operation (chat), not the provider."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "gen_ai.tool.name",
+            "en": "gen_ai.tool.name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Serve agli span degli strumenti.",
+            "en": "It belongs on tool spans."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "ricetta.versione",
+            "en": "ricetta.versione"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Lega alla ricetta, non al fornitore.",
+            "en": "It links to the recipe, not the provider."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "lead.email",
+            "en": "lead.email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È un dato personale e non dice nulla del fornitore.",
+            "en": "It is personal data and says nothing about the provider."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "prompt, con il testo intero inviato",
+            "en": "prompt, with the full text sent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un contenuto, non un'informazione sul fornitore.",
+            "en": "A content, not information about the provider."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Fra gli attributi delle convenzioni, cerca quello che risponde alla domanda «chi», non «che cosa».",
+        "en": "Among the convention attributes, look for the one answering «who», not «what»."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "E sullo span di esegui_strumento, quale attributo permette di contare le chiamate per strumento?",
+        "en": "And on esegui_strumento's span, which attribute lets you count calls per tool?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "gen_ai.operation.name",
+            "en": "gen_ai.operation.name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Vale execute_tool per tutti: non distingue gli strumenti.",
+            "en": "It is execute_tool for all: it does not tell tools apart."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "gen_ai.tool.name",
+            "en": "gen_ai.tool.name"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con il nome dello strumento le chiamate si raggruppano.",
+            "en": "Right: with the tool name calls can be grouped."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "gen_ai.provider.name",
+            "en": "gen_ai.provider.name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Riguarda il modello, non lo strumento.",
+            "en": "It concerns the model, not the tool."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "gen_ai.request.model",
+            "en": "gen_ai.request.model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Uno strumento non ha un modello.",
+            "en": "A tool has no model."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "lead.id",
+            "en": "lead.id"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Ritrova il lead, non lo strumento.",
+            "en": "It finds the lead, not the tool."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "gen_ai.usage.output_tokens",
+            "en": "gen_ai.usage.output_tokens"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Gli strumenti non consumano token.",
+            "en": "Tools consume no tokens."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "Nessuno: basta il nome «tool»",
+            "en": "None: the name «tool» is enough"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "«tool» è uguale per tutti gli strumenti.",
+            "en": "«tool» is the same for every tool."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Per contare per strumento serve un valore che cambia da uno strumento all'altro.",
+        "en": "To count per tool you need a value that changes from one tool to another."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "span",
+        "it": "Un'operazione registrata in una traccia OpenTelemetry, con nome, inizio, fine, attributi e un genitore.",
+        "en": "An operation recorded in an OpenTelemetry trace, with name, start, end, attributes and a parent."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-11",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO48"
+    ],
+    "concetto_principale": "CO48",
+    "segmento_aiuto": "albero",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi nomi di span NON segue le convenzioni GenAI?",
+        "en": "Which of these span names does NOT follow the GenAI conventions?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "chat qwen2.5:3b",
+            "en": "chat qwen2.5:3b"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Segue la regola: operazione chat più modello.",
+            "en": "It follows the rule: chat operation plus model."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "llm qwen2.5:3b",
+            "en": "llm qwen2.5:3b"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto, non le segue: per la chiamata al modello l'operazione si chiama chat.",
+            "en": "Right, it does not: for the model call the operation is called chat."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "execute_tool cerca_lead",
+            "en": "execute_tool cerca_lead"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Segue la regola: operazione più strumento.",
+            "en": "It follows the rule: operation plus tool."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "execute_tool crea_bozza",
+            "en": "execute_tool crea_bozza"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Segue la regola anche questo.",
+            "en": "This follows the rule too."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "invoke_agent smistatore_risposte",
+            "en": "invoke_agent smistatore_risposte"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È il nome dello span radice secondo le convenzioni.",
+            "en": "It is the root span name under the conventions."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "chat llama3.2:1b",
+            "en": "chat llama3.2:1b"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Modello diverso, stessa regola rispettata.",
+            "en": "Different model, same rule respected."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "execute_tool aggiorna_stato_lead",
+            "en": "execute_tool aggiorna_stato_lead"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Strumento diverso, stessa regola rispettata.",
+            "en": "Different tool, same rule respected."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni nome è fatto di operazione più oggetto: controlla che l'operazione sia uno dei nomi previsti dalle convenzioni.",
+        "en": "Each name is made of operation plus object: check that the operation is one of the names the conventions define."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché un nome come «tool», usato nella strumentazione iniziale, non basta?",
+        "en": "Why is a name like «tool», used in the initial instrumentation, not enough?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché è in inglese e il corso chiede nomi in italiano",
+            "en": "Because it is in English and the course asks for Italian names"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le convenzioni sono in inglese: il problema è che il nome è vago.",
+            "en": "The conventions are in English: the problem is that the name is vague."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Non dice quale strumento: in un albero lungo non trovi niente",
+            "en": "It does not say which tool: in a long tree nothing can be found"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: operazione e oggetto insieme permettono di leggere l'albero senza aprire ogni barra.",
+            "en": "Right: operation and object together let you read the tree without opening every bar."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché Jaeger scarta gli span con nomi corti",
+            "en": "Because Jaeger discards spans with short names"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Jaeger li mostra: solo che non dicono nulla.",
+            "en": "Jaeger shows them: they just say nothing."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché gli span degli strumenti non devono avere un nome, solo attributi",
+            "en": "Because tool spans must have no name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni span ha un nome: deve essere informativo.",
+            "en": "Every span has a name: it must be informative."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché «tool» è una parola riservata di Python",
+            "en": "Because «tool» is a Python reserved word"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non lo è.",
+            "en": "It is not."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Immagina di cercare la chiamata che fallisce fra cinquanta barre che si chiamano tutte allo stesso modo.",
+        "en": "Imagine looking for the failing call among fifty bars all named the same way."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "span",
+        "it": "Un'operazione registrata in una traccia OpenTelemetry, con nome, inizio, fine, attributi e un genitore.",
+        "en": "An operation recorded in an OpenTelemetry trace, with name, start, end, attributes and a parent."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-12",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO48"
+    ],
+    "concetto_principale": "CO48",
+    "segmento_aiuto": "attributi",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Durante il canarino il cruscotto non sa separare le tracce della 1.3.0 da quelle della 1.4.0. Che cosa manca sugli span?",
+        "en": "During the canary the dashboard cannot separate 1.3.0 traces from 1.4.0 ones. What is missing on the spans?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "ricetta.versione, che lega la traccia alla ricetta",
+            "en": "ricetta.versione, the attribute linking the trace to the recipe"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è un attributo nostro, non delle convenzioni, e serve proprio a questo.",
+            "en": "Right: it is our own attribute, not a convention one, and it serves exactly this."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "gen_ai.request.model, che distingue le due versioni",
+            "en": "gen_ai.request.model, which tells the two versions apart"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le due ricette possono usare lo stesso modello.",
+            "en": "The two recipes can use the same model."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "lead.email, per sapere a chi ha risposto ciascuna",
+            "en": "lead.email, to know whom each answered"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un dato personale non separa le versioni, e non va nella traccia.",
+            "en": "Personal data does not separate versions, and does not belong in the trace."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "gen_ai.provider.name, che è sempre diverso per stabile e candidata",
+            "en": "gen_ai.provider.name, different for stable and candidate"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il fornitore può essere lo stesso per le due ricette.",
+            "en": "The provider can be the same for both recipes."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Una porta OTLP diversa per ogni versione",
+            "en": "A different OTLP port for each version"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La porta decide dove arrivano le tracce, non quale ricetta le ha prodotte.",
+            "en": "The port decides where traces arrive, not which recipe produced them."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale informazione distingue davvero le due ricette, e se gli attributi delle convenzioni la conoscono.",
+        "en": "Ask yourself which piece of information really tells the two recipes apart, and whether the convention attributes know it."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Perché non basta guardare il modello indicato sugli span chat per separarle?",
+        "en": "Why is looking at the model shown on chat spans not enough to separate them?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché il nome del modello compare solo sullo span radice invoke_agent",
+            "en": "Because the model appears only on the root span"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello sta sugli span chat, ma qui non distingue.",
+            "en": "The model is on chat spans, but here it does not distinguish."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché Ollama non comunica il nome del modello",
+            "en": "Because Ollama does not report the model name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il nome si scrive dalla ricetta, non lo deve dire Ollama.",
+            "en": "The name is written from the recipe, Ollama need not report it."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Le due usano lo stesso modello: cambiano le istruzioni",
+            "en": "The two recipes use the same model: the instructions change"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: nel materiale entrambe usano qwen2.5:3b.",
+            "en": "Right: in the material both use qwen2.5:3b."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il nome del modello è un dato personale",
+            "en": "Because the model name is personal data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non riguarda nessuna persona.",
+            "en": "It concerns no person."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché gli span chat non hanno attributi",
+            "en": "Because chat spans have no attributes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ne hanno: modello, fornitore, token.",
+            "en": "They have some: model, provider, tokens."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Confronta le due ricette campo per campo: dove sta la differenza?",
+        "en": "Compare the two recipes field by field: where is the difference?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "span",
+        "it": "Un'operazione registrata in una traccia OpenTelemetry, con nome, inizio, fine, attributi e un genitore.",
+        "en": "An operation recorded in an OpenTelemetry trace, with name, start, end, attributes and a parent."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-13",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO49"
+    ],
+    "concetto_principale": "CO49",
+    "segmento_aiuto": "contenuti",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Oltre ai messaggi scambiati con il modello, che cos'altro le convenzioni GenAI trattano come contenuto, da registrare solo su decisione esplicita?",
+        "en": "Besides the messages exchanged with the model, what else do the GenAI conventions treat as content, to be recorded only on explicit decision?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Solo le istruzioni di sistema, perché sono segrete e vanno protette",
+            "en": "Only the system instructions, because they are secret"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I messaggi non sono gli unici contenuti delicati.",
+            "en": "Messages are not the only sensitive content."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "I nomi degli span e la loro durata",
+            "en": "Span names and their duration"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sono la struttura della traccia, sempre presenti.",
+            "en": "They are the trace's structure, always present."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Istruzioni di sistema, argomenti e risultati di strumenti",
+            "en": "System instructions, tool arguments and tool results"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: anche lì possono passare dati dei clienti.",
+            "en": "Right: customer data can pass through there too."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "I token in ingresso e in uscita di ogni chiamata",
+            "en": "Input and output tokens of each call"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I token sono numeri, non testi: si registrano sempre.",
+            "en": "Tokens are numbers, not texts: they are always recorded."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il nome del modello e del fornitore",
+            "en": "The model and provider names"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sono attributi da mettere sempre.",
+            "en": "They are attributes to always include."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti in quali punti del giro di un agente può comparire il testo scritto da un cliente o un dato che lo riguarda.",
+        "en": "Ask yourself at which points of an agent's run a customer's text or data about them can appear."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "In una traccia, che cosa rende delicata una chiamata a cerca_lead?",
+        "en": "In a trace, what makes a cerca_lead call sensitive?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Il nome dello strumento, che viene registrato",
+            "en": "The tool's name, which gets recorded"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il nome dello strumento si registra sempre: non è delicato.",
+            "en": "The tool name is always recorded: it is not sensitive."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "I dati passati, troppo lunghi per uno span",
+            "en": "The data passed, too long for a span"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il problema è il contenuto, non la lunghezza.",
+            "en": "The problem is the content, not the length."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "I token in più che fa consumare al modello",
+            "en": "The extra tokens it makes the model use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gli argomenti di uno strumento non sono token del modello.",
+            "en": "A tool's arguments are not model tokens."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "L'email del lead cercato, che le viene passata",
+            "en": "The searched lead's email, which is passed to it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: lo strumento cerca per email, quindi l'argomento è proprio quel dato.",
+            "en": "Right: the tool searches by email, so the argument is that very data."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Niente: gli strumenti non vedono mai dati dei clienti",
+            "en": "Nothing: tools never see customer data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Gli strumenti del CRM lavorano proprio sui lead.",
+            "en": "CRM tools work precisely on leads."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Guarda come cerca_lead trova un lead: che cosa gli viene passato?",
+        "en": "Look at how cerca_lead finds a lead: what is passed to it?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "argomenti dello strumento",
+        "it": "I valori che l'agente passa a uno strumento quando lo chiama.",
+        "en": "The values the agent passes to a tool when calling it."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-14",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO49"
+    ],
+    "concetto_principale": "CO49",
+    "segmento_aiuto": "contenuti",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nel telemetria.iniziale.json trovi cattura_contenuti: SPAN_AND_EVENT. Un collega propone SPAN_ONLY come compromesso. Che cosa rispondi?",
+        "en": "In telemetria.iniziale.json you find cattura_contenuti: SPAN_AND_EVENT. A colleague suggests SPAN_ONLY as a compromise. What do you answer?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Sì: sugli span i contenuti sono più protetti che negli eventi",
+            "en": "Yes: content on spans is better protected than in events"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Span ed eventi finiscono nello stesso servizio, letti dalle stesse persone.",
+            "en": "Spans and events end up in the same service, read by the same people."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Sì, purché Jaeger giri in locale",
+            "en": "Yes, as long as Jaeger runs locally"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche in locale le tracce sono un'altra copia dei dati dei clienti.",
+            "en": "Even locally traces are another copy of customer data."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "No: anche SPAN_ONLY registra i contenuti, va spenta",
+            "en": "No: SPAN_ONLY records content too, it must be switched off entirely"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: cambia solo dove finiscono i testi, non se ci finiscono.",
+            "en": "Right: it changes only where texts end up, not whether they do."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Meglio EVENT_ONLY: gli eventi si cancellano da soli",
+            "en": "Better EVENT_ONLY: events delete themselves"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gli eventi non si cancellano da soli, e restano contenuti.",
+            "en": "Events do not delete themselves, and remain content."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Va bene qualunque valore: il campionamento a 1.0 li filtra",
+            "en": "Any value is fine: sampling at 1.0 filters them"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Campionare a 1.0 vuol dire tenere tutte le tracce.",
+            "en": "Sampling at 1.0 means keeping every trace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti se il valore proposto cambia il fatto che i testi dei clienti escano dal CRM, o solo il punto della traccia in cui finiscono.",
+        "en": "Ask yourself whether the proposed value changes the fact that customer texts leave the CRM, or only the point in the trace where they land."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il collega propone allora di mettere sullo span l'email «oscurata», per esempio s***@visione-tech.local. Che cosa rispondi?",
+        "en": "The colleague then suggests putting a «masked» email on the span, e.g. s***@visione-tech.local. What do you answer?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Va bene: oscurata non è più un dato personale",
+            "en": "Fine: masked it is no longer personal data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Con il dominio dell'azienda e un'iniziale una persona resta spesso riconoscibile.",
+            "en": "With the company domain and an initial a person often stays recognisable."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Va bene se si oscura anche il dominio",
+            "en": "Fine if the domain is masked too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "A quel punto il valore non serve a nulla: tanto vale non metterlo.",
+            "en": "At that point the value is useless: better not to include it."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Meglio metterla intera, ma solo sugli span che finiscono con un errore",
+            "en": "Better put it in full, but only on error spans"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un errore non rende lecito copiare un dato personale.",
+            "en": "An error does not make copying personal data acceptable."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Meglio metterla nel nome dello span",
+            "en": "Better put it in the span name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il nome dello span è letto da tutti, è anche peggio.",
+            "en": "The span name is read by everyone, it is even worse."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Basta lead.id: l'email parziale indica ancora la persona",
+            "en": "lead.id is enough: the partial email still points to the person and does not help"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: iniziale e dominio possono bastare a riconoscere qualcuno, e la diagnosi non ne ha bisogno.",
+            "en": "Right: initial and domain can be enough to recognise someone, and diagnosis does not need it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti a che cosa serve quel valore nella diagnosi, e se un'informazione già presente fa lo stesso lavoro senza rischi.",
+        "en": "Ask yourself what that value is for in diagnosis, and whether information already present does the same job without risk."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "telemetria.json",
+        "it": "Il file dell'esercizio 14 con le scelte sulle tracce: esportatore, indirizzo, cattura dei testi.",
+        "en": "The exercise 14 file with the trace choices: exporter, address, text capture."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-15",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO49"
+    ],
+    "concetto_principale": "CO49",
+    "segmento_aiuto": "contenuti",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi dati PUÒ stare in una traccia dell'agente del CRM senza portare fuori dati dei clienti?",
+        "en": "Which of these data CAN stay in a CRM agent trace without taking customer data out?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "ricetta.versione = 1.4.0 sullo span radice",
+            "en": "ricetta.versione = 1.4.0 on the root span"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: descrive l'agente, non il cliente.",
+            "en": "Right: it describes the agent, not the customer."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "gen_ai.tool.call.arguments con l'email cercata",
+            "en": "gen_ai.tool.call.arguments with the searched email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gli argomenti contengono l'email: è un contenuto.",
+            "en": "The arguments contain the email: it is content."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Un attributo «prompt» con il testo mandato al modello",
+            "en": "A «prompt» attribute with the text sent to the model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il prompt contiene il messaggio del lead.",
+            "en": "The prompt contains the lead's message."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "gen_ai.output.messages con la bozza dell'email",
+            "en": "gen_ai.output.messages with the email draft"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La bozza è scritta per un cliente preciso, con i suoi dati.",
+            "en": "The draft is written for a specific customer, with their data."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "lead.nome = Sara Conti",
+            "en": "lead.nome = Sara Conti"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un nome è il dato personale più evidente.",
+            "en": "A name is the most obvious personal data."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Per ogni dato chiediti se descrive l'agente o una persona.",
+        "en": "For each datum ask whether it describes the agent or a person."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "cerca_lead fallisce con «nessun lead con email sara.conti@visione-tech.local» e il codice chiama record_exception. Che cosa finisce nella traccia?",
+        "en": "cerca_lead fails with «no lead with email sara.conti@visione-tech.local» and the code calls record_exception. What ends up in the trace?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente: con NO_CONTENT anche le eccezioni restano fuori dalla traccia",
+            "en": "Nothing: with NO_CONTENT exceptions stay out too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'impostazione governa messaggi e argomenti, non il testo delle eccezioni.",
+            "en": "The setting governs messages and arguments, not exception text."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il messaggio dell'eccezione, con l'email dentro",
+            "en": "The exception message, email included: it must be written without data"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: record_exception copia il messaggio; lo strumento deve produrre errori senza dati personali.",
+            "en": "Right: record_exception copies the message; the tool must produce errors without personal data."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo il tipo dell'eccezione, mai il messaggio",
+            "en": "Only the exception type, never the message"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche il messaggio viene registrato come attributo dell'evento.",
+            "en": "The message is also recorded as an event attribute."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "L'email, ma Jaeger la oscura automaticamente",
+            "en": "The email, but Jaeger masks it automatically"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Jaeger mostra ciò che riceve, senza oscurare nulla.",
+            "en": "Jaeger shows what it receives, masking nothing."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "L'intero record del lead preso dal CRM",
+            "en": "The whole lead record taken from the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Finisce solo ciò che sta nel messaggio.",
+            "en": "Only what is in the message ends up there."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa copia record_exception dall'eccezione, e chi decide il testo di quel messaggio.",
+        "en": "Ask yourself what record_exception copies from the exception, and who decides the text of that message."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "record_exception",
+        "it": "Metodo dello span che registra un'eccezione come evento; con set_status(StatusCode.ERROR) segna lo span come fallito.",
+        "en": "Span method that records an exception as an event; with set_status(StatusCode.ERROR) it marks the span as failed."
+      }
+    ]
+  },
+  {
+    "id": "DO8.1-16",
+    "origine": "autori",
+    "pillola": "PO8.1",
+    "concetti": [
+      "CO49"
+    ],
+    "concetto_principale": "CO49",
+    "segmento_aiuto": "contenuti",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "cattura_contenuti vale NO_CONTENT, eppure in Jaeger, su uno span «llm» di una traccia appena registrata, leggi il testo del messaggio di Sara Conti. Da dove arriva?",
+        "en": "cattura_contenuti is NO_CONTENT, yet in Jaeger, on an «llm» span of a trace just recorded, you read Sara Conti's message text. Where does it come from?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Da un set_attribute scritto a mano nel codice",
+            "en": "From a hand-written set_attribute, which the setting does not govern"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: nella strumentazione iniziale chiama_modello scrive l'attributo «prompt» a mano.",
+            "en": "Right: in the initial instrumentation chiama_modello writes the «prompt» attribute by hand."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Da Jaeger, che conserva le tracce di prima della modifica",
+            "en": "From Jaeger, which keeps traces from before the change"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Le tracce vecchie restano, ma questa è appena registrata.",
+            "en": "Old traces stay, but this one was just recorded."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Dal modello, che rimanda indietro il messaggio",
+            "en": "From the model, which sends the message back"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il modello non scrive attributi sugli span.",
+            "en": "The model writes no attributes on spans."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Da OTLP, che aggiunge il prompt quando manca",
+            "en": "From OTLP, which adds the prompt when missing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il protocollo trasporta, non aggiunge.",
+            "en": "The protocol carries, it does not add."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Da un errore di Jaeger nella lettura di NO_CONTENT",
+            "en": "From a Jaeger bug reading NO_CONTENT"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Jaeger non legge telemetria.json.",
+            "en": "Jaeger does not read telemetria.json."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'impostazione governa ciò che registra la strumentazione automatica. Chiediti chi altro può scrivere attributi su quello span.",
+        "en": "The setting governs what automatic instrumentation records. Ask yourself who else can write attributes on that span."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Come ti accorgi, prima che arrivino in Jaeger, di attributi con dati personali sugli span?",
+        "en": "How do you notice, before they reach Jaeger, attributes with personal data on spans?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Guardando Jaeger ogni mattina",
+            "en": "By looking at Jaeger every morning"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo scopri dopo che i dati sono già usciti.",
+            "en": "You find out after the data has already left."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Spegnendo Jaeger durante gli orari di lavoro, quando arrivano più richieste",
+            "en": "By switching Jaeger off during working hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Così perdi le tracce, non il difetto.",
+            "en": "That loses the traces, not the defect."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Con un test sugli attributi, con l'esportatore in memoria",
+            "en": "With a test that, using the in-memory exporter, checks the attributes"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: InMemorySpanExporter tiene gli span e il test verifica che non ci siano contenuti.",
+            "en": "Right: InMemorySpanExporter holds the spans and the test checks there is no content."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Abbassando il campionamento a 0.1",
+            "en": "By lowering sampling to 0.1"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Meno tracce, ma quelle tenute portano ancora il testo.",
+            "en": "Fewer traces, but the kept ones still carry the text."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Mettendo NO_CONTENT due volte nel file",
+            "en": "By writing NO_CONTENT twice in the file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il valore ripetuto non cambia ciò che il codice scrive.",
+            "en": "A repeated value does not change what the code writes."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Cerca un controllo che giri prima del rilascio e guardi ciò che il codice produce davvero.",
+        "en": "Look for a check that runs before release and inspects what the code actually produces."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "esportatore",
+        "it": "La parte della strumentazione che manda gli span a una destinazione, per esempio Jaeger o la console.",
+        "en": "The part of the instrumentation that sends spans to a destination, for example Jaeger or the console."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-9",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO50"
+    ],
+    "concetto_principale": "CO50",
+    "segmento_aiuto": "giro",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Secondo la lezione, quando un giro dell'agente è «a vuoto»?",
+        "en": "According to the lesson, when is an agent run «idle»?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Quando l'agente chiama più di uno strumento diverso nello stesso giro",
+            "en": "When the agent calls more than one different tool in the same run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Strumenti diversi uno dopo l'altro sono un giro normale.",
+            "en": "Different tools one after another are a normal run."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Quando il giro costa zero perché gira su Ollama locale",
+            "en": "When the run costs zero because it runs on local Ollama"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il costo in denaro non dice se il giro gira a vuoto.",
+            "en": "Monetary cost does not say whether the run is idle."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Quando la risposta finale ha l'etichetta sbagliata",
+            "en": "When the final answer has the wrong label"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un'etichetta sbagliata è un errore di qualità, non un giro a vuoto.",
+            "en": "A wrong label is a quality error, not an idle run."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Stesso strumento, stessi argomenti, più volte di fila",
+            "en": "Same tool, same arguments, several times in a row"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: oppure un giro che supera il tetto di passi della ricetta.",
+            "en": "Right: or a run that exceeds the recipe's step cap."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Quando il lead non risponde alla campagna entro una settimana",
+            "en": "When the lead does not answer the campaign within a week"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il comportamento del lead non c'entra con i giri dell'agente.",
+            "en": "The lead's behaviour has nothing to do with the agent's runs."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa vedresti nella traccia: una sequenza che avanza o una che si ripete?",
+        "en": "Think about what you would see in the trace: a sequence that moves on or one that repeats?"
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché un errore restituito da uno strumento può far nascere un giro a vuoto?",
+        "en": "Why can an error returned by a tool give rise to an idle run?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "L'agente riprova invece di fermarsi",
+            "en": "The agent retries instead of stopping"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: se nulla gli dice di fermarsi, ogni tentativo ripete il precedente.",
+            "en": "Right: if nothing tells it to stop, each attempt repeats the previous one."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché l'errore fa ripartire l'agente dalla prima istruzione",
+            "en": "Because the error makes the agent restart from the first instruction"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Non riparte da capo: insiste sullo stesso passo.",
+            "en": "It does not start over: it insists on the same step."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché OpenTelemetry duplica gli span degli errori",
+            "en": "Because OpenTelemetry duplicates error spans"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Gli span ripetuti sono chiamate vere, non copie.",
+            "en": "The repeated spans are real calls, not copies."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché lo strumento in errore chiama di nuovo il modello da solo",
+            "en": "Because the failing tool calls the model again by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo strumento non chiama il modello: è l'agente che decide di riprovare.",
+            "en": "The tool does not call the model: the agent decides to retry."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Non può: gli errori fermano sempre l'agente",
+            "en": "It cannot: errors always stop the agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Lo fermano solo se le istruzioni o il codice lo prevedono.",
+            "en": "They stop it only if the instructions or code provide for it."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti chi decide, dopo un errore, se fare un altro tentativo, e che cosa lo farebbe smettere.",
+        "en": "Ask yourself who decides, after an error, whether to try again, and what would make it stop."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "tetto di passi",
+        "it": "Il numero massimo di passi che la ricetta concede a un giro dell'agente.",
+        "en": "The maximum number of steps the recipe allows an agent run."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-10",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO50"
+    ],
+    "concetto_principale": "CO50",
+    "segmento_aiuto": "costo",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Esercizio 14 (illustrativo): circa 0,002 € per richiesta normale; un giro a vuoto ne costa circa venti volte tanto. Quanto costa un giro a vuoto?",
+        "en": "Exercise 14 (illustrative): about €0.002 per normal request; an idle run costs about twenty times as much. How much does an idle run cost?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Circa 0,4 €",
+            "en": "About €0.4"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una virgola fuori posto: sarebbe duecento volte.",
+            "en": "A misplaced decimal point: that would be two hundred times."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Circa 0,022 €",
+            "en": "About €0.022"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Hai sommato 0,02 invece di moltiplicare per venti.",
+            "en": "You added 0.02 instead of multiplying by twenty."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Circa 0,002 €",
+            "en": "About €0.002"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È il costo di una richiesta normale.",
+            "en": "That is the cost of a normal request."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Circa 0,04 €",
+            "en": "About €0.04"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: 0,002 × 20 = 0,04.",
+            "en": "Right: 0.002 × 20 = 0.04."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Circa 2 €",
+            "en": "About €2"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Mille volte tanto: troppo.",
+            "en": "A thousand times as much: too much."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "Zero: non produce risposte",
+            "en": "Zero: it produces no answers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Ogni chiamata consuma token, anche senza risposta utile.",
+            "en": "Every call consumes tokens, even without a useful answer."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "Venti euro",
+            "en": "Twenty euros"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Hai preso il fattore come prezzo.",
+            "en": "You took the factor as the price."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Moltiplica il costo di una richiesta normale per il fattore indicato.",
+        "en": "Multiply the cost of a normal request by the stated factor."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "In un'ora arrivano 100 richieste normali e 30 giri a vuoto, con gli stessi prezzi. Quanto costa l'ora?",
+        "en": "In one hour 100 normal requests and 30 idle runs arrive, at the same prices. How much does the hour cost?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Circa 1,20 €",
+            "en": "About €1.20"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Hai contato solo i giri a vuoto.",
+            "en": "You counted only the idle runs."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Circa 0,26 €",
+            "en": "About €0.26"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Hai pagato i giri a vuoto come richieste normali.",
+            "en": "You priced the idle runs as normal requests."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Circa 1,40 €",
+            "en": "About €1.40"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: 100 × 0,002 + 30 × 0,04 = 0,2 + 1,2.",
+            "en": "Right: 100 × 0.002 + 30 × 0.04 = 0.2 + 1.2."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Circa 0,20 €",
+            "en": "About €0.20"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sono solo le richieste normali.",
+            "en": "Those are only the normal requests."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Circa 5,20 €",
+            "en": "About €5.20"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il conto non torna con questi prezzi.",
+            "en": "The sum does not work with these prices."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "Zero, con Ollama",
+            "en": "Zero, with Ollama"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La domanda dà prezzi in euro: si usano quelli.",
+            "en": "The question gives prices in euros: use them."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "Non si può calcolare senza i token di ogni giro",
+            "en": "It cannot be computed without each run's tokens"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Qui il prezzo è già dato per richiesta e per giro.",
+            "en": "Here the price is already given per request and per run."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Calcola separatamente le due voci e sommale.",
+        "en": "Compute the two items separately and add them."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "prezzo illustrativo",
+        "it": "Un prezzo inventato per l'esercizio, che non viene da un listino reale.",
+        "en": "A price invented for the exercise, not taken from a real price list."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-11",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO50"
+    ],
+    "concetto_principale": "CO50",
+    "segmento_aiuto": "metriche",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste misure NON aiuta a vedere un giro a vuoto?",
+        "en": "Which of these measures does NOT help to spot an idle run?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Le chiamate a strumenti per invocazione",
+            "en": "Tool calls per invocation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La coda di questo istogramma è proprio dove si vede il giro.",
+            "en": "This histogram's tail is exactly where the run shows."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il numero di lead presenti nel CRM",
+            "en": "The number of leads in the CRM"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: non dice nulla di come lavora l'agente in ogni invocazione.",
+            "en": "Right: it says nothing about how the agent works in each invocation."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Le chiamate al modello per invocazione",
+            "en": "Model calls per invocation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un giro a vuoto moltiplica anche queste.",
+            "en": "An idle run multiplies these too."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "I token consumati per giro",
+            "en": "Tokens consumed per run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un giro più lungo consuma più token.",
+            "en": "A longer run consumes more tokens."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La durata di ogni giro",
+            "en": "The duration of each run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un giro che si ripete dura di più.",
+            "en": "A repeating run lasts longer."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una misura utile cambia quando un singolo giro si allunga; chiediti quale resta uguale qualunque cosa faccia l'agente.",
+        "en": "A useful measure changes when a single run gets longer; ask yourself which one stays the same whatever the agent does."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Le richieste all'ora raddoppiano e anche il costo all'ora raddoppia. È probabile un giro a vuoto?",
+        "en": "Requests per hour double and cost per hour doubles too. Is an idle run likely?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Sì: ogni raddoppio del costo è un giro a vuoto",
+            "en": "Yes: every doubling of cost is an idle run"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il costo totale segue anche il numero di richieste.",
+            "en": "Total cost also follows the number of requests."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Sì, se nel frattempo è cambiato il listino del fornitore",
+            "en": "Yes, if the provider's price list changed meanwhile"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un listino nuovo cambierebbe il costo per richiesta: qui non è cambiato.",
+            "en": "A new price list would change cost per request: here it did not."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Probabilmente no: il costo per richiesta è uguale",
+            "en": "Probably not: cost per request stayed the same"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: cresce il traffico, non lo sforzo di ogni giro.",
+            "en": "Right: traffic grows, not each run's effort."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Non si può dire senza guardare il canarino",
+            "en": "It cannot be said without looking at the canary"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il rapporto fra costo e richieste basta già a orientarsi.",
+            "en": "The ratio between cost and requests is already enough to orient yourself."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Sì: il traffico doppio fa girare a vuoto l'agente",
+            "en": "Yes: double traffic makes the agent loop"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Più richieste non rendono più lunga ciascuna.",
+            "en": "More requests do not make each one longer."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Dividi il costo per il numero di richieste prima e dopo, e confronta.",
+        "en": "Divide cost by the number of requests before and after, and compare."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "istogramma",
+        "it": "Grafico che conta quanti valori cadono in ogni fascia: mostra la forma della distribuzione, coda compresa.",
+        "en": "Chart that counts how many values fall into each band: it shows the shape of the distribution, tail included."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-12",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO50"
+    ],
+    "concetto_principale": "CO50",
+    "segmento_aiuto": "metriche",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "L'istogramma delle chiamate a strumenti mostra una colonnina isolata attorno a 23, con poche invocazioni, tutte della 1.4.0. Che cosa ne deduci?",
+        "en": "The tool-call histogram shows a small isolated bar around 23, with few invocations, all from 1.4.0. What do you infer?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Un giro a vuoto della ricetta nuova su un tipo di richiesta",
+            "en": "An idle run of the new recipe on one kind of request"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: pochi casi, lontani dalla massa, tutti della stessa versione.",
+            "en": "Right: few cases, far from the bulk, all from the same version."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un rumore statistico: con poche invocazioni non vuol dire niente",
+            "en": "Statistical noise: with few invocations it means nothing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Poche, ma tutte della stessa versione e tutte lontane dalla massa: non è un caso.",
+            "en": "Few, but all from the same version and all far from the bulk: no coincidence."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Che la 1.4.0 lavora meglio perché usa più strumenti",
+            "en": "That 1.4.0 works better because it uses more tools"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Più chiamate non vuol dire risposte migliori.",
+            "en": "More calls do not mean better answers."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un difetto di Jaeger, che raggruppa male le tracce lunghe",
+            "en": "A Jaeger bug that groups long traces badly"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'istogramma conta le chiamate dell'agente, non dipende da come Jaeger mostra le tracce.",
+            "en": "The histogram counts the agent's calls, it does not depend on how Jaeger shows traces."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Che il CRM ha ricevuto 23 lead nuovi",
+            "en": "That the CRM received 23 new leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'asse conta chiamate per invocazione, non lead.",
+            "en": "The axis counts calls per invocation, not leads."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Guarda tre cose insieme: dove sta la colonnina rispetto alla massa, quante invocazioni contiene e da quale versione vengono.",
+        "en": "Look at three things together: where the bar sits relative to the bulk, how many invocations it holds and which version they come from."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché quella colonnina conta anche se contiene poche invocazioni?",
+        "en": "Why does that bar matter even though it holds few invocations?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché la media delle chiamate la mette in evidenza da sola",
+            "en": "Because the average of the calls highlights it by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È il contrario: nella media quei pochi giri spariscono.",
+            "en": "It is the opposite: in the average those few runs vanish."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché ogni colonnina dell'istogramma vale uguale",
+            "en": "Because every histogram bar is worth the same"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Le colonne contano frequenze diverse: qui conta il peso di ognuno.",
+            "en": "Bars count different frequencies: here each one's weight matters."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché le invocazioni lunghe sono sempre le più importanti per i lead",
+            "en": "Because long invocations are always the most important for leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'importanza per il lead non c'entra: conta lo spreco.",
+            "en": "Importance to the lead is not the point: waste is."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Pochi giri lunghissimi pesano sul costo quanto molte richieste",
+            "en": "A few very long runs weigh on cost as much as many requests"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ogni giro a vuoto costa molte volte una richiesta normale.",
+            "en": "Right: each idle run costs many times a normal request."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Non conta: si guarda solo la colonna più alta",
+            "en": "It does not matter: only the tallest bar is looked at"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La colonna più alta è il funzionamento normale.",
+            "en": "The tallest bar is normal operation."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Moltiplica: quanto costa una di quelle invocazioni rispetto a una della colonna più alta?",
+        "en": "Multiply: how much does one of those invocations cost compared with one in the tallest bar?"
+      }
+    },
+    "glossario": [
+      {
+        "termine": "costo stimato",
+        "it": "Token moltiplicati per il prezzo per token letto dalla configurazione.",
+        "en": "Tokens multiplied by the price per token read from configuration."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-13",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO51"
+    ],
+    "concetto_principale": "CO51",
+    "segmento_aiuto": "pochi_allarmi",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Quali allarmi propone la lezione come «pochi allarmi utili»?",
+        "en": "Which alarms does the lesson propose as «a few useful alarms»?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Uno per ogni strumento e uno per ogni modello",
+            "en": "One for each tool and one for each model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Molti allarmi diventano rumore: meglio pochi che colgono i guasti veri.",
+            "en": "Many alarms become noise: better a few that catch real faults."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Costo orario, tetto di chiamate, tasso di errori",
+            "en": "Hourly cost, call cap, error rate"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: tre allarmi, ognuno con destinatario e primo passo.",
+            "en": "Right: three alarms, each with a recipient and first step."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Solo il tasso di errori, gli altri sono ridondanti",
+            "en": "Only the error rate, the others are redundant"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un giro a vuoto può non produrre errori, ma costi e chiamate sì.",
+            "en": "An idle run may produce no errors, but it does produce costs and calls."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Un allarme per ogni span rosso che compare in Jaeger",
+            "en": "An alarm for every red span appearing in Jaeger"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ogni singolo errore sveglierebbe qualcuno: troppo rumore.",
+            "en": "Every single error would wake someone up: too much noise."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il numero di lead nuovi entrati nel CRM ogni ora",
+            "en": "The number of new leads entering the CRM each hour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non dice nulla dei guasti dell'agente.",
+            "en": "It says nothing about the agent's faults."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa ai guasti che costano davvero: chi spende troppo, chi gira troppo, chi sbaglia troppo spesso.",
+        "en": "Think of the faults that really cost: what spends too much, what loops too much, what fails too often."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché pochi allarmi utili valgono più di tanti?",
+        "en": "Why are a few useful alarms worth more than many?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Con troppi, quelli veri si perdono e nessuno guarda più",
+            "en": "With too many, the real ones get lost and nobody looks any more"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dopo qualche falso allarme l'attenzione cala.",
+            "en": "Right: after a few false alarms attention drops."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché ogni allarme in più costa minuti di GitHub Actions",
+            "en": "Because every extra alarm costs GitHub Actions minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Gli allarmi non girano su Actions: il costo è l'attenzione.",
+            "en": "Alarms do not run on Actions: the cost is attention."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché il file allarmi.json accetta al massimo tre voci",
+            "en": "Because allarmi.json accepts at most three entries"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Nessun limite tecnico: è una scelta di buon senso.",
+            "en": "No technical limit: it is a common-sense choice."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché i guasti veri sono sempre al massimo tre",
+            "en": "Because real faults are always three at most"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I guasti possono essere tanti: pochi allarmi ben scelti li colgono.",
+            "en": "Faults can be many: a few well-chosen alarms catch them."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché gli allarmi rallentano l'agente",
+            "en": "Because alarms slow down the agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Gli allarmi leggono metriche, non toccano l'agente.",
+            "en": "Alarms read metrics, they do not touch the agent."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Mettiti nei panni di chi riceve la decima notifica della settimana senza guasti.",
+        "en": "Put yourself in the shoes of whoever receives the week's tenth notification with no fault."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "destinatario dell'allarme",
+        "it": "Chi riceve l'allarme, per turno o per nome: insieme al primo passo dice chi fa che cosa.",
+        "en": "Who receives the alert, by shift or by name: together with the first step it says who does what."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-14",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO51"
+    ],
+    "concetto_principale": "CO51",
+    "segmento_aiuto": "pochi_allarmi",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Normalmente l'agente costa circa 0,20 €/h; un'ora con un giro a vuoto supera 1 €/h (illustrativi). Quale budget scegli per l'allarme costo_orario?",
+        "en": "Normally the agent costs about €0.20/h; an hour with an idle run exceeds €1/h (illustrative). Which budget do you choose for the costo_orario alarm?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "0,25 €/h",
+            "en": "€0.25/h"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Troppo vicino al normale: un'ora un po' più piena lo fa suonare.",
+            "en": "Too close to normal: a slightly busier hour sets it off."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "2 €/h",
+            "en": "€2/h"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Troppo alto: un giro a vuoto da poco più di 1 €/h non lo raggiunge.",
+            "en": "Too high: an idle run of just over €1/h does not reach it."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "0,1 €/h",
+            "en": "€0.1/h"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sotto il costo normale: suona sempre.",
+            "en": "Below normal cost: it always rings."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "10 €/h",
+            "en": "€10/h"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non suonerebbe mai.",
+            "en": "It would never ring."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "0,5 €/h",
+            "en": "€0.5/h"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: sopra il costo normale, sotto quello di un giro a vuoto.",
+            "en": "Right: above normal cost, below that of an idle run."
+          }
+        },
+        {
+          "id": "F",
+          "testo": {
+            "it": "0 €/h",
+            "en": "€0/h"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Suonerebbe a ogni richiesta.",
+            "en": "It would ring at every request."
+          }
+        },
+        {
+          "id": "G",
+          "testo": {
+            "it": "Nessun budget: basta guardare la fattura",
+            "en": "No budget: just check the bill"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La fattura arriva a danno fatto.",
+            "en": "The bill arrives after the damage is done."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il budget giusto sta fra due valori: quello di un'ora normale e quello di un'ora con il guasto.",
+        "en": "The right budget lies between two values: a normal hour's and an hour with the fault."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "E l'allarme sul tetto di chiamate: se un giro normale ne fa 3 e quello dell'incidente 23, quale tetto scegli?",
+        "en": "And the call-cap alarm: if a normal run makes 3 and the incident's makes 23, which cap do you choose?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "4",
+            "en": "4"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Troppo vicino al normale: un giro con un passo in più suona.",
+            "en": "Too close to normal: a run with one extra step rings."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "25",
+            "en": "25"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sopra l'incidente: non lo coglierebbe.",
+            "en": "Above the incident: it would miss it."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "128",
+            "en": "128"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non suona mai.",
+            "en": "It never rings."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "3",
+            "en": "3"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Suona anche per i giri normali.",
+            "en": "It rings for normal runs too."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "0",
+            "en": "0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Suona sempre.",
+            "en": "It always rings."
+          }
+        },
+        {
+          "id": "f",
+          "testo": {
+            "it": "10",
+            "en": "10"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ben sopra il normale, ben sotto l'incidente.",
+            "en": "Right: well above normal, well below the incident."
+          }
+        },
+        {
+          "id": "g",
+          "testo": {
+            "it": "Nessun tetto, solo il costo",
+            "en": "No cap, only cost"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Con Ollama il costo è zero: il tetto coglie il giro anche lì.",
+            "en": "With Ollama cost is zero: the cap catches the run there too."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Stesso ragionamento: cerca un valore lontano da entrambi gli estremi.",
+        "en": "Same reasoning: look for a value far from both extremes."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "allarmi.json",
+        "it": "Il file dell'esercizio 14 con le regole di allarme: metrica, soglia, durata, destinatario, primo passo.",
+        "en": "The exercise 14 file with the alarm rules: metric, threshold, duration, recipient, first step."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-15",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO51"
+    ],
+    "concetto_principale": "CO51",
+    "segmento_aiuto": "pochi_allarmi",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di questi allarmi NON conviene tenere?",
+        "en": "Which of these alarms is NOT worth keeping?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Costo all'ora oltre il budget, per 2 minuti",
+            "en": "Hourly cost over budget, for 2 minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È uno dei pochi allarmi utili.",
+            "en": "It is one of the few useful alarms."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Chiamate per invocazione oltre il tetto, per 2 minuti",
+            "en": "Calls per invocation over the cap, for 2 minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Coglie i giri a vuoto: utile.",
+            "en": "It catches idle runs: useful."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Tasso di errori oltre la soglia, con destinatario",
+            "en": "Error rate over the threshold, with a recipient"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Guarda la quota, non il singolo errore: utile.",
+            "en": "It looks at the share, not the single error: useful."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Uno per ogni chiamata al modello fallita",
+            "en": "One for every failed model call"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un errore isolato capita; così l'allarme diventa rumore.",
+            "en": "Right: an isolated error happens; this way the alarm becomes noise."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Costo orario con primo passo «aprire le tracce»",
+            "en": "Hourly cost with first step «open the traces»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Completo e utile.",
+            "en": "Complete and useful."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale allarme suonerebbe anche in una giornata senza nessun guasto vero.",
+        "en": "Ask yourself which alarm would ring even on a day with no real fault."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Singolo errore o tasso di errori: che cosa conviene sorvegliare con un allarme, e perché?",
+        "en": "Single error or error rate: what is it best to watch with an alert, and why?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Il singolo errore, perché il tasso non si può misurare",
+            "en": "The single error, because the rate cannot be measured"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il tasso si misura benissimo; un allarme su ogni errore fa solo rumore.",
+            "en": "The rate is measured fine; an alert on each error is just noise."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il tasso, perché costa meno da calcolare",
+            "en": "The rate, because it is cheaper to compute"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il motivo è il rumore, non il calcolo.",
+            "en": "The reason is noise, not computation."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il tasso: un errore isolato capita, conta la quota anomala",
+            "en": "The rate: an isolated error happens, the abnormal share matters"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la quota distingue l'incidente dal caso sfortunato.",
+            "en": "Right: the share tells an incident from bad luck."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il singolo errore, perché l'agente non li corregge mai da solo",
+            "en": "The single error, because the agent never fixes them by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Uno solo non basta a dire che c'è un guasto.",
+            "en": "One alone is not enough to say there is a fault."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Il singolo errore, perché Jaeger non mostra i tassi",
+            "en": "The single error, because Jaeger does not show rates"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il punto non è Jaeger: un errore isolato capita.",
+            "en": "Jaeger is not the point: an isolated error happens."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa alla differenza fra un errore al giorno su mille richieste e cento errori in un'ora.",
+        "en": "Think about the difference between one error a day out of a thousand requests and a hundred errors in an hour."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "tasso di errori",
+        "it": "La quota di richieste finite con un errore in un intervallo di tempo.",
+        "en": "The share of requests ending in an error over a time interval."
+      }
+    ]
+  },
+  {
+    "id": "DO8.2-16",
+    "origine": "autori",
+    "pillola": "PO8.2",
+    "concetti": [
+      "CO51"
+    ],
+    "concetto_principale": "CO51",
+    "segmento_aiuto": "allarme",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il giro a vuoto è cominciato alle 22:36 e da subito il costo orario era sopra il budget, ma l'allarme costo_orario è diventato attivo alle 23:40. Che cosa correggi?",
+        "en": "The idle run began at 22:36 and the hourly cost was above budget right away, but the costo_orario alarm became active at 23:40. What do you fix?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La durata «per», da portare a zero",
+            "en": "The «for» duration, to be set to zero"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "A zero ogni picco sveglia qualcuno: serve breve, non nulla.",
+            "en": "At zero every spike wakes someone: it must be short, not nil."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il destinatario, che dormiva",
+            "en": "The recipient, who was asleep"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Prima delle 23:40 l'allarme non era ancora attivo: non c'era niente da ricevere.",
+            "en": "Before 23:40 the alarm was not yet active: there was nothing to receive."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il budget, da alzare per evitare falsi allarmi",
+            "en": "The budget, to be raised to avoid false alarms"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Alzarlo farebbe arrivare l'allarme ancora più tardi.",
+            "en": "Raising it would make the alarm arrive even later."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Niente: un'ora di ritardo è normale",
+            "en": "Nothing: an hour's delay is normal"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un'ora di giro a vuoto è proprio il danno che l'allarme deve evitare.",
+            "en": "An hour of idle running is exactly the damage the alarm must prevent."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La durata «per», troppo lunga",
+            "en": "The «for» duration, too long"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la condizione era vera da subito, ma l'allarme ha aspettato troppo.",
+            "en": "Right: the condition was true from the start, but the alarm waited too long."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il costo era sopra il budget fin dall'inizio: chiediti quale parte della regola ha fatto aspettare.",
+        "en": "The cost was above budget from the start: ask yourself which part of the rule made it wait."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Come scegli una durata adatta?",
+        "en": "How do you choose a suitable duration?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La più lunga possibile, così non ci sono mai falsi allarmi",
+            "en": "As long as possible, so there are never false alarms"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Così l'allarme arriva tardi, come stanotte.",
+            "en": "Then the alarm arrives late, like last night."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Uguale al timeout-minutes del workflow",
+            "en": "Equal to the workflow's timeout-minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sono due cose diverse: una protegge i minuti di CI, l'altra filtra i picchi.",
+            "en": "They are two different things: one protects CI minutes, the other filters spikes."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Tanto da filtrare i picchi, prima del budget bruciato",
+            "en": "Long enough to filter spikes, before the budget is burnt"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la durata è un compromesso fra rumore e ritardo.",
+            "en": "Right: the duration is a trade-off between noise and delay."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Una sola volta, poi non la si tocca più",
+            "en": "Once, and then never touch it again"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Si rivede quando i falsi allarmi o i ritardi lo chiedono.",
+            "en": "It is revised when false alarms or delays call for it."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "A caso: tanto la durata non cambia nulla",
+            "en": "At random: duration changes nothing anyway"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Cambia proprio quando l'allarme diventa attivo.",
+            "en": "It changes exactly when the alarm becomes active."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa ai due errori opposti che hai già visto: la sirena che suona per niente e quella che arriva troppo tardi.",
+        "en": "Think of the two opposite mistakes you have already seen: the siren ringing for nothing and the one arriving too late."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "budget orario",
+        "it": "La spesa massima all'ora oltre la quale la regola sul costo considera vera la sua condizione.",
+        "en": "The maximum hourly spend beyond which the cost rule considers its condition true."
+      }
+    ]
+  },
+  {
+    "id": "DO8.3-5",
+    "origine": "autori",
+    "pillola": "PO8.3",
+    "concetti": [
+      "CO52"
+    ],
+    "concetto_principale": "CO52",
+    "segmento_aiuto": "albero",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Aperta la traccia sospetta, con quali tre domande la lezione propone di leggerla dall'alto?",
+        "en": "With the suspicious trace open, which three questions does the lesson suggest reading it with, from the top?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Qual è lo span più lungo, chi l'ha scritto, quando è stato rilasciato",
+            "en": "Which span is longest, who wrote it, when it was released"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il più lungo non è sempre il guasto, e chi l'ha scritto non è una domanda della traccia.",
+            "en": "The longest is not always the fault, and who wrote it is not a trace question."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Dove si allunga il tempo, che cosa si ripete, qual è il primo errore",
+            "en": "Where time stretches, what repeats, which is the first error"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: tempo, ripetizioni e primo span rosso con la sua eccezione.",
+            "en": "Right: time, repetitions and the first red span with its exception."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Quanti lead ci sono, quanti token, quanti euro",
+            "en": "How many leads, how many tokens, how many euros"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Sono numeri delle metriche, non la lettura di una traccia.",
+            "en": "These are metric numbers, not reading a trace."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Qual è l'ultimo span rosso, quanto costa, quale modello usa",
+            "en": "Which is the last red span, what it costs, which model it uses"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "L'ultimo rosso è spesso una conseguenza: si cerca il primo.",
+            "en": "The last red one is often a consequence: you look for the first."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Se il colore delle barre è giusto, se la traccia è completa, se Jaeger è aggiornato",
+            "en": "Whether the bar colours are right, whether the trace is complete, whether Jaeger is up to date"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Domande sullo strumento, non sul guasto.",
+            "en": "Questions about the tool, not the fault."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa ti serve per passare da «qualcosa non va» a «nasce qui»: dove si perde tempo, dove l'agente insiste, dove compare il primo problema.",
+        "en": "Think about what you need to go from «something is wrong» to «it starts here»: where time is lost, where the agent insists, where the first problem appears."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Leggendo una traccia, che cosa mostra uno span che si ripete?",
+        "en": "Reading a trace, what does a repeating span show?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché gli span ripetuti sono sempre quelli più costosi",
+            "en": "Because repeated spans are always the most expensive"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Possono costare poco uno per uno: conta che si ripetano.",
+            "en": "They may cost little each: what matters is that they repeat."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché Jaeger nasconde gli span ripetuti, che vanno cercati a mano",
+            "en": "Because Jaeger hides repeated spans, which must be searched by hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Jaeger li mostra tutti.",
+            "en": "Jaeger shows them all."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché la ripetizione è già la causa radice",
+            "en": "Because the repetition is already the root cause"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È un sintomo del ciclo: la radice sta in ciò che è cambiato.",
+            "en": "It is a symptom of the loop: the root lies in what changed."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché uno span ripetuto è un errore di OpenTelemetry",
+            "en": "Because a repeated span is an OpenTelemetry error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sono chiamate vere dell'agente.",
+            "en": "They are real agent calls."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Mostra dove l'agente ha insistito invece di fermarsi",
+            "en": "A repetition shows where the agent insisted instead of stopping"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è la firma di un ciclo e porta vicino al punto del guasto.",
+            "en": "Right: it is the signature of a loop and leads close to the fault."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa racconta, del comportamento dell'agente, una pila di barre tutte uguali.",
+        "en": "Ask yourself what a stack of identical bars tells about the agent's behaviour."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "albero della traccia",
+        "it": "La forma della traccia: lo span radice in alto e, sotto, gli span aperti dentro di lui.",
+        "en": "The shape of the trace: the root span at the top and, below, the spans opened inside it."
+      }
+    ]
+  },
+  {
+    "id": "DO8.3-6",
+    "origine": "autori",
+    "pillola": "PO8.3",
+    "concetti": [
+      "CO52"
+    ],
+    "concetto_principale": "CO52",
+    "segmento_aiuto": "albero",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Nella traccia dell'incidente ci sono 23 span execute_tool cerca_lead quasi identici, tutti rossi, uno dopo l'altro. Che cosa ti dice questa pila?",
+        "en": "In the incident trace there are 23 almost identical execute_tool cerca_lead spans, all red, one after another. What does this stack tell you?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Lo strumento è lento e ogni chiamata viene spezzata in 23 parti",
+            "en": "The tool is slow and each call is split into 23 parts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sono chiamate distinte, non pezzi di una sola.",
+            "en": "They are separate calls, not pieces of one."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La traccia è stata campionata male e duplica gli span",
+            "en": "The trace was badly sampled and duplicates spans"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il campionamento sceglie tracce intere, non duplica span.",
+            "en": "Sampling picks whole traces, it does not duplicate spans."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Ventitré lead diversi sono stati smistati nella stessa traccia",
+            "en": "Twenty-three different leads were sorted in the same trace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una traccia è una richiesta, per un solo lead.",
+            "en": "A trace is one request, for one lead."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "L'agente riprova dopo ogni errore invece di fermarsi",
+            "en": "The agent retries after each error instead of stopping"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: richiama lo stesso strumento e riceve ogni volta lo stesso errore.",
+            "en": "Right: it calls the same tool again and gets the same error every time."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "È il comportamento normale con qwen2.5:3b",
+            "en": "It is normal behaviour with qwen2.5:3b"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La stabile usa lo stesso modello e fa una traccia corta.",
+            "en": "The stable uses the same model and makes a short trace."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa succede fra due chiamate allo stesso strumento finite in errore.",
+        "en": "Ask yourself what happens between two calls to the same tool that ended in error."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Nella stessa traccia lo span execute_tool crea_bozza non compare. Che cosa ne deduci?",
+        "en": "In the same trace the execute_tool crea_bozza span does not appear. What do you infer?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Il giro non è arrivato alla bozza: si è fermato prima",
+            "en": "The run never reached the draft: it stopped earlier"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il ciclo ha esaurito i passi prima di quel punto.",
+            "en": "Right: the loop used up its steps before that point."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La bozza è stata creata, ma senza span perché è riuscita",
+            "en": "The draft was created, but without a span because it succeeded"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche le chiamate riuscite hanno il loro span.",
+            "en": "Successful calls have their span too."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "crea_bozza è stato tolto dalla ricetta 1.4.0",
+            "en": "crea_bozza was removed from recipe 1.4.0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Gli strumenti delle due ricette sono uguali.",
+            "en": "The two recipes' tools are the same."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Lo span di crea_bozza è finito in un'altra traccia",
+            "en": "The crea_bozza span ended up in another trace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Con il contesto propagato resta nella stessa traccia.",
+            "en": "With propagated context it stays in the same trace."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Jaeger mostra solo i primi 20 span",
+            "en": "Jaeger shows only the first 20 spans"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Nessun limite del genere.",
+            "en": "No such limit."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Uno span assente può voler dire che quell'operazione non è mai partita: chiediti perché il giro non ci è arrivato.",
+        "en": "A missing span can mean that operation never started: ask yourself why the run did not get there."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "traccia_incidente.json",
+        "it": "La traccia illustrativa dell'esercizio 14, con valori inventati e solo identificativi.",
+        "en": "The illustrative trace of exercise 14, with invented values and only identifiers."
+      }
+    ]
+  },
+  {
+    "id": "DO8.3-7",
+    "origine": "autori",
+    "pillola": "PO8.3",
+    "concetti": [
+      "CO52"
+    ],
+    "concetto_principale": "CO52",
+    "segmento_aiuto": "confronto",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Confronti le due ricette dell'incidente. Quale di queste NON può essere la causa radice?",
+        "en": "You compare the incident's two recipes. Which of these CANNOT be the root cause?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il modello, qwen2.5:3b in entrambe",
+            "en": "The model, qwen2.5:3b in both"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ciò che è uguale nelle due ricette non spiega una differenza di comportamento.",
+            "en": "Right: what is the same in both recipes does not explain a difference in behaviour."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "La riga sul lead senza email, tolta nella 1.4.0",
+            "en": "The line on the lead without email, removed in 1.4.0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È cambiata: può esserlo, e va verificata con un caso.",
+            "en": "It changed: it can be, and must be checked with a case."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il campo facoltativo priorita, aggiunto all'output",
+            "en": "The optional priorita field, added to the output"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È cambiato anche questo: va escluso con una prova, non a priori.",
+            "en": "This changed too: it must be ruled out with a test, not in advance."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La numerazione rivista dei passi nelle istruzioni",
+            "en": "The renumbered steps in the instructions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Improbabile, ma è una differenza: rientra fra i sospetti.",
+            "en": "Unlikely, but it is a difference: it is among the suspects."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Le istruzioni della 1.4.0 nel loro insieme",
+            "en": "The 1.4.0 instructions as a whole"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Sono cambiate: la radice sta lì dentro.",
+            "en": "They changed: the root is in there."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La causa radice è qualcosa che è cambiato: elimina ciò che è identico nelle due versioni.",
+        "en": "The root cause is something that changed: eliminate what is identical in the two versions."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Due ricette differiscono solo per una riga delle istruzioni, e la nuova sbaglia. Dove cerchi la causa?",
+        "en": "Two recipes differ only by one instruction line, and the new one fails. Where do you look for the cause?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "In tutto ciò che hanno in comune, partendo dal modello",
+            "en": "In everything they share, starting from the model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ciò che è uguale in entrambe non spiega la differenza.",
+            "en": "What is the same in both does not explain the difference."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Nella ricetta più corta, che si legge prima",
+            "en": "In the shorter recipe, which reads faster"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La lunghezza non decide dove sta la causa.",
+            "en": "Length does not decide where the cause is."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "In quella riga: ciò che è uguale nelle due si esclude",
+            "en": "In that line: what is the same in both is ruled out"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: restano solo le differenze.",
+            "en": "Right: only the differences remain."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Nella ricetta vecchia, che contiene già la correzione",
+            "en": "In the old recipe, which already holds the fix"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La vecchia serve al confronto, non contiene il guasto.",
+            "en": "The old one serves the comparison, it does not hold the fault."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Dove Jaeger evidenzia le righe cambiate",
+            "en": "Where Jaeger highlights the changed lines"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Jaeger non conosce le ricette.",
+            "en": "Jaeger does not know recipes."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Togli ciò che le due versioni hanno in comune: la causa sta nelle differenze.",
+        "en": "Remove what the two versions share: the cause lies in the differences."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "ricette_a_confronto.md",
+        "it": "Il file dell'esercizio 14 che mette fianco a fianco le ricette 1.3.0 e 1.4.0.",
+        "en": "The exercise 14 file setting recipes 1.3.0 and 1.4.0 side by side."
+      }
+    ]
+  },
+  {
+    "id": "DO8.3-8",
+    "origine": "autori",
+    "pillola": "PO8.3",
+    "concetti": [
+      "CO52"
+    ],
+    "concetto_principale": "CO52",
+    "segmento_aiuto": "conferma",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Hai aggiunto al set il caso dell'incidente, ma con le istruzioni 1.4.0 la valutazione resta verde. Che cosa controlli?",
+        "en": "You added the incident's case to the set, but with the 1.4.0 instructions the evaluation stays green. What do you check?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Niente: se è verde la causa radice è un'altra",
+            "en": "Nothing: if it is green the root cause is something else"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Prima di cambiare ipotesi verifica che il caso riproduca davvero la situazione.",
+            "en": "Before changing hypothesis, check the case really reproduces the situation."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Se il lead del caso è davvero senza email",
+            "en": "Whether the case's lead really has no email"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un caso con l'email non tocca la riga tolta e non riproduce l'incidente.",
+            "en": "Right: a case with an email does not touch the removed line and does not reproduce the incident."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Che il backend finto non ignori i casi nuovi",
+            "en": "That the fake backend is not ignoring new cases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il backend finto esegue ogni riga del file.",
+            "en": "The fake backend runs every line of the file."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Se la tolleranza è abbastanza larga da assorbire un caso",
+            "en": "Whether the tolerance is wide enough to absorb one case"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Allargarla nasconderebbe il guasto: il sospetto va sul caso.",
+            "en": "Widening it would hide the fault: suspicion falls on the case."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Che Jaeger sia acceso durante la valutazione",
+            "en": "That Jaeger is running during the evaluation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La valutazione non dipende dalle tracce.",
+            "en": "The evaluation does not depend on traces."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un caso conferma una causa solo se ricrea le condizioni dell'incidente: verifica prima il caso, poi l'ipotesi.",
+        "en": "A case confirms a cause only if it recreates the incident's conditions: check the case first, then the hypothesis."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Perché un caso d'incidente resta nel set anche dopo la correzione?",
+        "en": "Why does an incident case stay in the set even after the fix?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Per far salire l'esattezza della ricetta corretta",
+            "en": "To raise the fixed recipe's accuracy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Lo scopo non è il numero, è fermare una regressione futura.",
+            "en": "The goal is not the number, it is stopping a future regression."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché i casi, una volta scritti, non si possono più togliere da casi.jsonl",
+            "en": "Because cases cannot be removed from casi.jsonl"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Si possono togliere: qui non conviene.",
+            "en": "They can be removed: here it is not wise."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché serve al post mortem come prova di colpa",
+            "en": "Because it serves the post mortem as proof of blame"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il post mortem cerca cause nel sistema, non colpe.",
+            "en": "The post mortem seeks causes in the system, not blame."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il backend finto lo pretende",
+            "en": "Because the fake backend demands it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il backend esegue i casi che trova, nulla di più.",
+            "en": "The backend runs whatever cases it finds, nothing more."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Se la regola sparisce, il cancello lo vede prima del rilascio",
+            "en": "If the rule disappears again, the gate sees it before production"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il caso diventa una guardia permanente.",
+            "en": "Right: the case becomes a permanent guard."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti che cosa impedirebbe, senza quel caso, che lo stesso errore torni con una ricetta futura.",
+        "en": "Ask yourself what would stop the same error returning with a future recipe, without that case."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "casi.jsonl",
+        "it": "Il file del set di valutazione: una riga JSON per caso.",
+        "en": "The evaluation set file: one JSON line per case."
+      }
+    ]
+  },
+  {
+    "id": "DO8.4-5",
+    "origine": "autori",
+    "pillola": "PO8.4",
+    "concetti": [
+      "CO53"
+    ],
+    "concetto_principale": "CO53",
+    "segmento_aiuto": "registro",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Di quali parti è fatto il post mortem della lezione?",
+        "en": "Which parts make up the lesson's post mortem?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Impatto, cronologia e nome di chi ha sbagliato",
+            "en": "Impact, timeline and the name of whoever made the mistake"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un nome non è una causa e non produce un file da cambiare.",
+            "en": "A name is not a cause and produces no file to change."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Solo la causa radice, il resto è burocrazia",
+            "en": "Only the root cause, the rest is bureaucracy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Mancano parti essenziali del racconto.",
+            "en": "Essential parts of the account are missing."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Cronologia e promesse di stare più attenti",
+            "en": "Timeline and promises to be more careful"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una promessa non è un'azione verificabile.",
+            "en": "A promise is not a verifiable action."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La traccia completa con i testi dei clienti",
+            "en": "The full trace with customer texts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I testi dei clienti non entrano né nelle tracce né nel registro.",
+            "en": "Customer texts go neither into traces nor into the log."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Impatto, cronologia, causa radice, azioni",
+            "en": "Impact, timeline, root cause, actions"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ognuna presa da ciò che hai già, contatori, tracce, catena.",
+            "en": "Right: each taken from what you already have, counters, traces, chain."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Pensa a che cosa deve sapere chi legge tra sei mesi: quanto è stato grave, come è andata, perché, che cosa è cambiato.",
+        "en": "Think about what someone reading in six months must know: how serious it was, how it went, why, what changed."
+      }
+    },
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Da dove si prendono i numeri di un incidente, e perché?",
+        "en": "Where are an incident's numbers taken from, and why?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Dal racconto di chi era di turno, che li ha visti con i suoi occhi",
+            "en": "From the account of whoever was on duty, who saw them first-hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il ricordo di una notte difficile ingrandisce o rimpicciolisce.",
+            "en": "The memory of a hard night enlarges or shrinks things."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Dai contatori: i numeri misurati non dipendono dalla memoria",
+            "en": "From the counters: measured numbers do not depend on memory"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il ricordo di una notte difficile ingrandisce o rimpicciolisce.",
+            "en": "Right: the memory of a hard night enlarges or shrinks things."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Dai contatori, perché sono più veloci da copiare",
+            "en": "From the counters, because they are quicker to copy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La velocità non è il punto.",
+            "en": "Speed is not the point."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Da chiunque tranne chi era di turno, che non partecipa",
+            "en": "From anyone but whoever was on duty, who does not take part"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Partecipa eccome: racconta che cosa ha visto.",
+            "en": "They certainly take part: they tell what they saw."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Dal formato JSON del registro, che li impone",
+            "en": "From the log's JSON format, which imposes them"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il formato non decide la fonte.",
+            "en": "The format does not decide the source."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quale fonte darebbe lo stesso risultato a due persone diverse.",
+        "en": "Ask yourself which source would give the same result to two different people."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "post mortem",
+        "it": "Rapporto scritto dopo un incidente per capire che cosa è successo.",
+        "en": "A report written after an incident to understand what happened."
+      }
+    ]
+  },
+  {
+    "id": "DO8.4-6",
+    "origine": "autori",
+    "pillola": "PO8.4",
+    "concetti": [
+      "CO53"
+    ],
+    "concetto_principale": "CO53",
+    "segmento_aiuto": "prima_mossa",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Allarme attivo: dopo un aggiornamento lo strumento cerca_lead risponde sempre con un errore, con qualunque ricetta. Qual è la prima mossa?",
+        "en": "Alarm active: after an update the cerca_lead tool always answers with an error, with any recipe. What is the first move?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Riportare la quota del canarino a 0",
+            "en": "Set the canary share back to 0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Utile se il guasto è nella ricetta nuova: qui colpisce anche la stabile.",
+            "en": "Useful if the fault is in the new recipe: here it hits the stable too."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Disattivare lo strumento",
+            "en": "Disable the tool"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il guasto sta nello strumento, ed è lì che si ferma il danno.",
+            "en": "Right: the fault is in the tool, and that is where the damage is stopped."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Scrivere subito il post mortem",
+            "en": "Write the post mortem right away"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Prima si ferma il danno, poi si scrive.",
+            "en": "First stop the damage, then write."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Correggere lo strumento in produzione",
+            "en": "Fix the tool in production"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una correzione di fretta non passa da nessun controllo, e il danno continua mentre la scrivi.",
+            "en": "A rushed fix goes through no check, and the damage continues while you write it."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Alzare il tetto delle chiamate nell'allarme",
+            "en": "Raise the call cap in the alarm"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Spegne la sirena, non il guasto.",
+            "en": "It silences the siren, not the fault."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La prima mossa ferma il danno nel punto in cui nasce, con il minimo rischio: chiediti dove nasce qui.",
+        "en": "The first move stops the damage where it originates, with minimum risk: ask yourself where it originates here."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Perché in questo caso tornare alla ricetta stabile può non bastare?",
+        "en": "Why might going back to the stable recipe not be enough in this case?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché il ritorno indietro richiede un nuovo rilascio completo",
+            "en": "Because rollback requires a new full release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È una riga di configurazione: il punto è dove sta il guasto.",
+            "en": "It is one configuration line: the point is where the fault lies."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché la stabile non esiste più dopo il canarino",
+            "en": "Because the stable no longer exists after the canary"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Resta disponibile finché il rilascio non è concluso.",
+            "en": "It stays available until the release is concluded."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "La stabile usa lo stesso strumento: il guasto resterebbe",
+            "en": "The stable uses the same tool: the fault would remain"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il ritorno indietro aiuta solo se il guasto sta nella ricetta.",
+            "en": "Right: rolling back helps only if the fault is in the recipe."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché la stabile ha un modello diverso",
+            "en": "Because the stable has a different model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello non c'entra con il guasto dello strumento.",
+            "en": "The model has nothing to do with the tool's fault."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Perché il ritorno indietro cancella i lead",
+            "en": "Because rollback deletes leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non cancella nulla.",
+            "en": "It deletes nothing."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Chiediti quali pezzi cambiano davvero fra stabile e candidata, e se lo strumento guasto è fra questi.",
+        "en": "Ask yourself which pieces really change between stable and candidate, and whether the broken tool is one of them."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "prima mossa",
+        "it": "Il primo intervento davanti a un allarme attivo, scelto per fermare il danno con il minimo rischio.",
+        "en": "The first intervention facing an active alarm, chosen to stop the damage with minimum risk."
+      }
+    ]
+  },
+  {
+    "id": "DO8.4-7",
+    "origine": "autori",
+    "pillola": "PO8.4",
+    "concetti": [
+      "CO53"
+    ],
+    "concetto_principale": "CO53",
+    "segmento_aiuto": "senza_colpe",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste frasi per il post mortem NON è senza colpe?",
+        "en": "Which of these post mortem sentences is NOT blameless?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Nel set di valutazione non c'era nessun lead senza email",
+            "en": "There was no lead without email in the evaluation set"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Indica un buco del sistema, che diventa un caso da aggiungere.",
+            "en": "It points at a system gap, which becomes a case to add."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il riassunto della modifica non citava la riga tolta",
+            "en": "The change summary did not mention the removed line"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Descrive un fatto del processo, senza accusare.",
+            "en": "It describes a process fact, without accusing."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "L'allarme sui giri aveva durata zero e tetto 128",
+            "en": "The loop alarm had zero duration and cap 128"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Descrive la configurazione, e porta a cambiare allarmi.json.",
+            "en": "It describes configuration, and leads to changing allarmi.json."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Chi ha tolto la riga è stato superficiale",
+            "en": "Whoever removed the line was careless"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: indica una persona e produce solo un buon proposito.",
+            "en": "Right: it points at a person and produces only a good intention."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessun controllo confrontava riassunto e differenza",
+            "en": "No check compared summary and diff"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È un buco del sistema, e si chiude con un controllo.",
+            "en": "It is a system gap, closed with a check."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Per ogni frase chiediti se, dopo averla scritta, sapresti quale file cambiare.",
+        "en": "For each sentence ask whether, having written it, you would know which file to change."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Una frase di post mortem accusa una persona. Come la riscrivi perché produca un'azione?",
+        "en": "A post-mortem sentence blames a person. How do you rewrite it so that it produces an action?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Chi ha tolto la riga deve stare più attento la prossima volta",
+            "en": "Whoever removed the line must be more careful next time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È ancora un buon proposito: non si verifica.",
+            "en": "It is still a good intention: it cannot be verified."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La riga è stata tolta, punto",
+            "en": "The line was removed, full stop"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Descrive il fatto ma non porta a nessun cambiamento.",
+            "en": "It describes the fact but leads to no change."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "D'ora in poi le istruzioni le modifica solo la persona più esperta del gruppo",
+            "en": "From now on only the team's most experienced person edits the instructions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sposta il rischio su una persona invece di chiudere il buco.",
+            "en": "It shifts the risk onto a person instead of closing the gap."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il modello avrebbe dovuto accorgersene da solo",
+            "en": "The model should have noticed by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Scarica la colpa su un altro attore, senza azione.",
+            "en": "It shifts blame onto another actor, with no action."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Nessun controllo segnala righe tolte che il riassunto non cita",
+            "en": "No check flags removed lines the summary does not mention"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: indica un buco del sistema, che si chiude con un controllo in revisione.",
+            "en": "Right: it points at a system gap, closed by a review check."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Una buona frase nomina un pezzo del sistema che si può cambiare e verificare.",
+        "en": "A good sentence names a piece of the system that can be changed and verified."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "revisione",
+        "it": "Il controllo di una modifica da parte di un'altra persona, prima che entri nel repo.",
+        "en": "The check of a change by another person, before it enters the repo."
+      }
+    ]
+  },
+  {
+    "id": "DO8.4-8",
+    "origine": "autori",
+    "pillola": "PO8.4",
+    "concetti": [
+      "CO53"
+    ],
+    "concetto_principale": "CO53",
+    "segmento_aiuto": "decidi_azioni",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Tre mesi dopo l'incidente si ripete. Il post mortem conteneva l'azione «aggiungere il caso al set», senza responsabile né scadenza. Che cosa è andato storto?",
+        "en": "Three months later the incident recurs. The post mortem contained the action «add the case to the set», with no owner or deadline. What went wrong?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "L'azione era sbagliata: il caso nel set non serve",
+            "en": "The action was wrong: the case in the set is useless"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il caso serviva: il problema è che non è mai stato aggiunto.",
+            "en": "The case was needed: the problem is it was never added."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il post mortem era troppo corto",
+            "en": "The post mortem was too short"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La lunghezza non c'entra: mancava chi e quando.",
+            "en": "Length is irrelevant: who and when were missing."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La causa radice era un'altra, quindi l'azione era inutile",
+            "en": "The root cause was another, so the action was useless"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È lo stesso incidente: la causa era giusta.",
+            "en": "It is the same incident: the cause was right."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il canarino non funziona con le correzioni",
+            "en": "The canary does not work with fixes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il canarino non c'entra con un'azione mai eseguita.",
+            "en": "The canary has nothing to do with an action never carried out."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "L'azione giusta, ma nessuno l'ha firmata né fatta",
+            "en": "The right action, but nobody signed or did it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: senza responsabile e scadenza un'azione giusta resta sulla carta.",
+            "en": "Right: without owner and deadline a right action stays on paper."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'azione era giusta nel contenuto: chiediti che cosa le mancava per essere davvero eseguita.",
+        "en": "The action was right in content: ask yourself what it lacked to actually be carried out."
+      }
+    },
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Come scrivi l'azione la prossima volta?",
+        "en": "How do you write the action next time?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Aggiungere il caso al set, appena possibile",
+            "en": "Add the case to the set, as soon as possible"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "«Appena possibile» non è una scadenza e manca il responsabile.",
+            "en": "«As soon as possible» is not a deadline and the owner is missing."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il gruppo si impegna a non ripetere l'errore",
+            "en": "The team commits to not repeating the mistake"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un impegno generico non si verifica.",
+            "en": "A generic commitment cannot be verified."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Laura Donati controllerà le istruzioni, d'ora in poi",
+            "en": "Laura Donati will check the instructions, from now on"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "C'è una persona, ma nessun file da cambiare né scadenza.",
+            "en": "There is a person, but no file to change nor deadline."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "casi.jsonl: caso L-0457; Laura Donati; entro venerdì",
+            "en": "casi.jsonl: case L-0457; Laura Donati; by Friday"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: file da cambiare, responsabile, scadenza.",
+            "en": "Right: file to change, owner, deadline."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Rileggere il post mortem ogni mese, tutti insieme in riunione",
+            "en": "Reread the post mortem every month, all together in a meeting"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Rileggere non chiude il buco.",
+            "en": "Rereading does not close the gap."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Controlla che l'azione dica che cosa cambia, chi lo fa e per quando.",
+        "en": "Check that the action says what changes, who does it and by when."
+      }
+    },
+    "glossario": [
+      {
+        "termine": "scadenza",
+        "it": "La data entro cui un'azione del post mortem va completata e verificata.",
+        "en": "The date by which a post mortem action must be completed and verified."
+      }
+    ]
+  }
+]

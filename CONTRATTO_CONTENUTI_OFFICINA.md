@@ -2,7 +2,7 @@
 
 Il cantiere OFFICINA-FONDAMENTA ha costruito l'impalcatura: modello, dati strutturali, motore, cancello, API,
 navigazione, esercizi con correttore, assistente di O5, kit Codespaces. Il cantiere OFFICINA-V2 (20/11/2026) ha portato
-l'Officina a **10 unità da 4 pillole** (40 pillole, 40 lezioni interattive, 316 domande, 64 concetti) e a 10 esercizi (7-16).
+l'Officina a **10 unità da 4 pillole** (40 pillole, 40 lezioni interattive, 638 domande, 64 concetti) e a 10 esercizi (7-16).
 Il cantiere OFFICINA-V3 (22/11/2026) ha aggiunto la **cornice** delle unità (promesse, ganci, consegne, pezzi del progetto finale),
 il **cast** dei personaggi di fantasia, titoli nuovi per 6 unità e 5 pillole, e la citazione dell'esercizio in ogni lezione.
 Questo documento dice dove stanno i contenuti, con quali regole si scrivono o si correggono e come verificarli.
@@ -34,6 +34,8 @@ Identificativi (vincolanti, controllati da `corso/modello.py`):
 - concetti `CO<nn>`;
 - domande: `DO<u>.<n>-<k>`, per esempio `DO2.2-3` (prefisso libero, ma diverso da quelli del livello 1);
 - il file del corso ha `"livello": 2`.
+
+**I prerequisiti delle pillole decidono l'apertura** (dal 22/11/2026, `officina.override_config` con `percorso.politica_sblocco` = `prerequisiti`): una pillola dell'Officina si apre quando i suoi `prerequisiti` risultano superati nello storico dello studente, e le pillole di O10 (`percorso.moduli_aperti_dopo_tutti`) solo dopo tutte quelle di O1-O9. Cambiare un prerequisito in `corso_officina.json` cambia quindi anche che cosa vede aperto lo studente (e le tappe del progetto finale, §2.1). Le pillole senza prerequisiti (oggi PO1.1, PO3.1, PO4.1) sono quelle aperte a uno studente nuovo.
 
 **Perché file separati**: `dati/corso_v1.json` e `dati/knowledge_graph.json` li rigenera `strumenti/estrai_corso.py` dal documento benchmark. Messe lì, le pillole dell'Officina sparirebbero alla prossima estrazione.
 
@@ -67,7 +69,7 @@ Titoli: quelli qui sotto sono i titoli nuovi di OFFICINA-V3 (riscritti come prom
 Fabbisogno (raggiunto):
 
 - **40 lezioni**, una per pillola;
-- **128 domande erogabili come minimo**: 64 concetti × il minimo di 2 per concetto (`percorso.strisce_per_concetto.minimo`). Senza, lo spicchio resta «in preparazione». Oggi le domande sono 316;
+- **128 domande erogabili come minimo**: 64 concetti × il minimo di 2 per concetto (`percorso.strisce_per_concetto.minimo`). Senza, lo spicchio resta «in preparazione». Oggi le domande sono 638 (contate il 23/11/2026 in dati/officina/corso_officina.json, uguali ai lotti `lotto_o*.json`);
 - obiettivo di 3 domande per concetto (`strisce_obiettivo_autori`), ognuna da una striscia diversa fra definizione, esempio pratico, contro-esempio e diagnosi.
 
 Le lezioni devono preparare all'esercizio dell'unità, senza dare la soluzione riga per riga. Per esempio, PO2.2 spiega perché l'ordine dei controlli conta, ma non mostra il classificatore corretto.
@@ -105,8 +107,8 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
    | 91-150 (lunghe) | **4** |
    | oltre 150 (le più lunghe) | **3** |
 
-3. Ogni distrattore ha `tipo_distrattore` (`quasi` / `poco` / `errata`), da cui dipende il danno alla salute. La corretta **non** deve essere l'opzione più lunga (anti-indizio, come nel livello 1).
-4. Ogni livello ha il suo `perche` e, preferibilmente, la `spiegazione` di ogni opzione.
+3. Ogni distrattore ha `tipo_distrattore` (`quasi` / `poco` / `errata`), da cui dipende il danno alla salute (lo studente vede la barra che cala e il tipo d'errore, non il numero: `presentazione.danno_salute.mostra_numero` = `false` dal 22/11/2026). La corretta **non** deve essere l'opzione più lunga (anti-indizio, come nel livello 1).
+4. Ogni livello ha il suo `perche` e, preferibilmente, la `spiegazione` di ogni opzione. Dal 22/11/2026 (`domande.riscontro_dopo_errore` = `solo_perche`) dopo un errore lo studente vede la spiegazione della sua scelta e il `perche`, ma **non** l'opzione giusta: la domanda può tornare. Il `perche` del livello 2 non si mostra se il livello 2 non è stato posto.
 5. Campi obbligatori per l'erogabilità:
    - `concetto_principale`, fra i concetti della pillola;
    - `striscia`;

@@ -834,7 +834,7 @@ export function monta(radice, lez, contesto) {
     cesto.box.style.setProperty("stroke", C(ruolo));
     if (!esito.verde) {
       // l'inciampo: il perche' compare nel display in alto, al posto dell'etichetta, e il controllo colpevole si scuote
-      await R.scuoti(ferma);
+      if (!(await R.scuoti(ferma))) return false;
       V.dispEtichetta.textContent = " ";
       V.dispAtteso.textContent = " ";
       V.dispPerche.textContent = percheBreve(sc, esito);

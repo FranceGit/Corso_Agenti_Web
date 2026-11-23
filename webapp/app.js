@@ -117,12 +117,22 @@ async function api(metodo, url, corpo) {
     mostraAccesso();
     throw new Error("accesso richiesto");
   }
-  return { ok: risposta.ok, status: risposta.status, dati };
+  return { ok: risposta.ok, status: risposta.status, dati, metodo, indirizzo: instrada(url) };
+}
+
+/** Testo di una risposta HTTP di errore: indirizzo chiamato, stato e messaggio del server (testi errore_http*).
+ *  Il {"detail": "Not Found"} di FastAPI vuol dire rotta inesistente: tipico di un server vecchio, lo si dice. */
+function testoErrore(r) {
+  const d = r.dati || {};
+  let dettaglio = "";
+  if (d.messaggio) dettaglio = `: ${d.messaggio}`;
+  else if (d.detail === "Not Found") dettaglio = t("errore_http_rotta_assente");
+  else if (d.detail !== undefined) dettaglio = `: ${typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail)}`;
+  return t("errore_http", { metodo: r.metodo, indirizzo: r.indirizzo, stato: r.status, dettaglio });
 }
 
 function errore(r) {
-  const msg = r.dati && (r.dati.messaggio || r.dati.detail) ? (r.dati.messaggio || JSON.stringify(r.dati.detail)) : `HTTP ${r.status}`;
-  avvisa(`${t("errore")}: ${msg}`, "male");
+  avvisa(`${t("errore")}: ${testoErrore(r)}`, "male");
 }
 
 // ------------------------------------------------------------------ presentazione e cornice (OFFICINA-V3)
@@ -148,8 +158,22 @@ function pres(percorso) {
   return v;
 }
 
-/** Interruttore di presentazione: vero solo se la chiave c'e' ed e' true (se manca: avviso e la parte non si disegna). */
-const acceso = (percorso) => pres(percorso) === true;
+/** Interruttore di presentazione: vero solo se la chiave c'e' ed e' true. Se manca: avviso (da pres) e la parte non si
+ *  disegna; se non e' un booleano: avviso che lo dice (mai un falso muto). */
+function acceso(percorso) {
+  const v = pres(percorso);
+  if (v === undefined) return false;  // gia' segnalata da pres
+  if (typeof v !== "boolean") {
+    const chiave = `presentazione.${percorso}`;
+    if (!mancantiSegnalati.has(chiave)) {
+      mancantiSegnalati.add(chiave);
+      console.error("presentazione: interruttore non booleano", chiave, v);
+      avvisa(t("presentazione_tipo_errato", { chiave }), "male");
+    }
+    return false;
+  }
+  return v;
+}
 
 async function caricaPresentazione() {
   const r = await api("GET", "/api/presentazione");
@@ -358,10 +382,23 @@ async function avvia() {
 function disegnaTutto() {
   // uscendo dalla pagina degli esercizi lo stato «superato» puo' essere cambiato (verifica fatta li'): si rilegge al bisogno
   if (S.vistaDisegnata === "esercizi" && S.vista !== "esercizi") S.eserciziStato = null;
+  // V4 FIX-FINALI (F2.1 del collaudo): cambiando vista, livello o pillola la pagina riparte dall'alto; un ridisegno
+  // della stessa vista (es. domanda successiva dello stesso quiz) lascia lo scorrimento dov'e'
+  const altraPagina = S.vistaDisegnata !== S.vista || S.livelloDisegnato !== S.livello || S.pidDisegnato !== S.pid;
   S.vistaDisegnata = S.vista;
+  S.livelloDisegnato = S.livello;
+  S.pidDisegnato = S.pid;
   distruggiModulo();
   radice.replaceChildren(testata(), h("div", { class: "corpo" }, laterale(), h("main", { class: "principale", id: "principale" })));
+  if (altraPagina) paginaInCima();
   disegnaPrincipale();
+}
+
+/** Porta la pagina in cima: la finestra del browser (documento) e la colonna principale, che nella lezione scorre da sola. */
+function paginaInCima() {
+  for (const el of [document.scrollingElement || document.documentElement, document.body, document.getElementById("principale")]) {
+    if (el) el.scrollTop = 0;
+  }
 }
 
 function testata() {
@@ -393,12 +430,15 @@ function aggiornaSalute(nuova, delta) {
   if (!riemp) return;
   riemp.style.width = `${Math.round((nuova / S.stato.salute_massima) * 100)}%`;
   val.textContent = `${nuova}/${S.stato.salute_massima}`;
-  if (delta) {
+  // V4-REGOLE (A.3.5): il danno si vede solo dalla barra che cala; numero rosso e scossa solo con
+  // presentazione.danno_salute.mostra_numero. Il recupero (+N, in verde) resta sempre.
+  const numeroDanno = delta < 0 && acceso("danno_salute.mostra_numero");
+  if (delta > 0 || numeroDanno) {
     const v = h("span", { class: `salute-volante ${delta > 0 ? "su" : ""}` }, `${delta > 0 ? "+" : ""}${delta}`);
     box.append(v);
     setTimeout(() => v.remove(), 1500);
-    if (delta < 0) { box.classList.remove("colpita"); void box.offsetWidth; box.classList.add("colpita"); }
   }
+  if (numeroDanno) { box.classList.remove("colpita"); void box.offsetWidth; box.classList.add("colpita"); }
 }
 
 async function esci() {
@@ -434,6 +474,59 @@ function etichettaAnello(a) {
   return "";
 }
 
+// ------------------------------------------------------------------ sblocco (V4-REGOLE, A.3.2)
+// Il server dice per ogni pillola e unita' se e' aperta allo studente (sbloccato), se si puo' aprire (apribile: anche per
+// la deroga del collaudo alpha) e, se chiusa, il motivo (si_apre_dopo). La shell lo scrive in chiaro, mai una porta muta.
+
+/** Motivo della chiusura in una riga («Si apre dopo PO1.2, il completamento di O1, O2»); con lungo, anche i titoli. */
+function motivoChiusura(m, lungo) {
+  if (!m) return "";
+  if (m.tipo === "anello") return t("si_apre_dopo_anello");
+  const pillole = m.pillole.map((p) => (lungo ? `${p.id} «${p.titolo}»` : p.id));
+  const unita = m.moduli.length ? [t("si_apre_dopo_unita", { unita: m.moduli.map((x) => x.id).join(", ") })] : [];
+  return t("si_apre_dopo", { elenco: [...pillole, ...unita].join(", ") });
+}
+
+/** Stato di sblocco di un'unita' (modulo) dal percorso caricato; un id sconosciuto e' un errore esplicito. */
+function moduloSblocco(id) {
+  const m = S.percorso.moduli.find((x) => x.id === id);
+  if (!m) console.error("sblocco: modulo sconosciuto al percorso", id);
+  return m || null;
+}
+
+/** Prossima pillola (e unita') consigliata, calcolata dal server (percorso.consigliata.*): null se spenta o se non c'e'.
+ *  Un percorso senza il campo viene da un server di un'altra versione: avviso esplicito, una volta. */
+function consigliata() {
+  const c = S.percorso.consigliata;
+  if (c === undefined) {
+    if (!mancantiSegnalati.has("percorso.consigliata")) {
+      mancantiSegnalati.add("percorso.consigliata");
+      console.error("percorso: manca il campo consigliata");
+      avvisa(t("consigliata_mancante"), "male");
+    }
+    return null;
+  }
+  return c.attiva && c.pillola ? c : null;
+}
+
+/** Riquadro «Prossima unita' consigliata» in testa alla legenda della mappa, con il pulsante che apre la pillola. */
+function riquadroConsigliata(c) {
+  if (!c) return null;
+  return h("div", { class: "consigliata-riquadro", id: "consigliata", "data-pillola": c.pillola, "data-unita": c.modulo },
+    icona("stella", "consigliata-icona"),
+    h("div", { class: "consigliata-testo" },
+      h("b", {}, t("consigliata_titolo")),
+      h("span", {}, t("consigliata_testo", { unita: c.modulo, titolo_unita: c.titolo_modulo, pillola: c.pillola, titolo: c.titolo }))),
+    h("button", { class: "btn btn-primario", id: "consigliata-apri", onclick: () => apriPillola(c.pillola) },
+      t("consigliata_apri", { pillola: c.pillola }), icona("avanti")));
+}
+
+/** Riga «chiusa: si apre dopo …» (lucchetto + testo) per un'unita' o una pillola chiusa; null se aperta. */
+function rigaChiusura(m, classe, lungo) {
+  if (!m) return null;
+  return h("span", { class: `motivo-chiusura ${classe || ""}` }, icona("lucchetto"), h("span", {}, motivoChiusura(m, lungo)));
+}
+
 function laterale() {
   return h("aside", { class: "laterale", id: "laterale" },
     // esercizi pratici (cantiere esercizi/): la pagina e' un modulo a parte, caricato dopo l'accesso
@@ -446,12 +539,16 @@ function laterale() {
       h("h3", {}, coloreAnello(i) ? h("span", { class: "pallino", style: `background:${coloreAnello(i)}` }) : null,
         `${t("anello")} ${a.numero}`, h("small", {}, etichettaAnello(a)), !a.sbloccato ? icona("lucchetto", "icona-stato") : null),
       h("div", { class: "unita-anello" }, unitaAnello(a).join(" · ")),
+      // unita' chiusa: il motivo sotto il titolo del gruppo (una pillola chiusa lo ripete in piccolo)
+      moduliAnello(a).map((m) => { const ms = moduloSblocco(m.id); return ms && !ms.sbloccato ? rigaChiusura(ms.si_apre_dopo, "motivo-unita") : null; }),
       a.spicchi.map((s) => h("button", {
-        class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""}`,
-        disabled: !a.sbloccato,
-        title: `${s.pillola} · ${t("stato_" + s.stato)}`,
+        class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""} ${s.sbloccato ? "" : "chiusa"}`,
+        disabled: !s.apribile,
+        title: `${s.pillola} · ${s.sbloccato ? t("stato_" + s.stato) : motivoChiusura(s.si_apre_dopo, true)}`,
         onclick: () => apriPillola(s.pillola),
-      }, iconaStato(s.stato), h("span", {}, h("span", { class: "sigla" }, s.pillola), " ", s.titolo),
+      }, s.sbloccato ? iconaStato(s.stato) : icona("lucchetto", "icona-stato"),
+        h("span", {}, h("span", { class: "sigla" }, s.pillola), " ", s.titolo,
+          !s.sbloccato ? h("small", { class: "motivo-pillola" }, motivoChiusura(s.si_apre_dopo)) : null),
         s.ha_lezione ? h("span", { class: "distintivo" }, t("interattiva")) : "")))),
     voceLivelli());
 }
@@ -567,29 +664,35 @@ function vistaMappa() {
   const n = S.percorso.anelli.length;
   const banda = (rMax - rMin) / n;
   const tip = document.getElementById("suggerimento");
+  const cons = consigliata();
   S.percorso.anelli.forEach((a, i) => {
     const r2 = rMax - i * banda, r1 = r2 - banda + 3;
     const k = a.spicchi.length;
     const passo = (Math.PI * 2) / k;
     const scarto = Math.min(0.025, passo * 0.08);
     const gruppo = document.createElementNS(NS, "g");
-    if (!a.sbloccato) gruppo.setAttribute("opacity", "0.35");
     a.spicchi.forEach((s, j) => {
       const a1 = -Math.PI / 2 + j * passo + scarto, a2 = a1 + passo - 2 * scarto;
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", arco(cx, cy, r1, r2, a1, a2));
       path.setAttribute("fill", coloreSpicchio(s, i));
       path.setAttribute("stroke-width", "1.5");
-      path.setAttribute("class", `spicchio ${s.ha_lezione && s.stato === "da_iniziare" ? "attesa" : ""}`);
-      path.setAttribute("tabindex", a.sbloccato ? "0" : "-1");
+      const eConsigliata = Boolean(cons) && cons.pillola === s.pillola;
+      path.setAttribute("class", `spicchio ${s.ha_lezione && s.stato === "da_iniziare" ? "attesa" : ""} ${eConsigliata ? "consigliata" : ""}`);
+      if (eConsigliata) path.setAttribute("data-consigliata", "si");
+      // pillola chiusa allo studente (A.3.2): spicchio spento, motivo nell'etichetta e nel suggerimento
+      const statoTesto = (s.sbloccato ? t("stato_" + s.stato) : `${t("pillola_chiusa")} — ${motivoChiusura(s.si_apre_dopo)}`)
+        + (eConsigliata ? ` — ${t("consigliata_distintivo")}` : "");
+      if (!s.sbloccato) path.setAttribute("opacity", "0.35");
+      path.setAttribute("tabindex", s.apribile ? "0" : "-1");
       path.setAttribute("role", "button");
-      path.setAttribute("aria-label", `${s.pillola} ${s.titolo}: ${t("stato_" + s.stato)}`);
+      path.setAttribute("aria-label", `${s.pillola} ${s.titolo}: ${statoTesto}`);
       if (s.stato === "da_iniziare" && !s.ha_lezione) path.setAttribute("fill-opacity", "0.55");
-      const apri = () => { if (a.sbloccato) apriPillola(s.pillola); };
+      const apri = () => { if (s.apribile) apriPillola(s.pillola); };
       path.addEventListener("click", apri);
       path.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(); } });
       path.addEventListener("mousemove", (e) => {
-        tip.textContent = `${s.pillola} · ${s.titolo} — ${t("stato_" + s.stato)}`;
+        tip.textContent = `${s.pillola} · ${s.titolo} — ${statoTesto}`;
         tip.style.left = `${e.clientX + 14}px`;
         tip.style.top = `${e.clientY + 14}px`;
         tip.classList.add("visibile");
@@ -627,9 +730,10 @@ function vistaMappa() {
   const lato = h("div", {},
     h("h1", {}, t("mappa_titolo")),
     h("p", {}, t("mappa_spiega")),
+    riquadroConsigliata(cons),
     // legenda delle unita': i nomi si leggono senza passare il mouse (regge 10 anelli e piu' unita' per anello)
     // nel livello 2 ogni voce porta anche la promessa dell'unita' e l'esercizio con il suo stato (cornice), e si apre al clic
-    h("ol", { class: `legenda-anelli ${corniceVisibile() ? "con-cornice" : ""}`, "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => vocelegendaAnello(a, i))),
+    h("ol", { class: `legenda-anelli ${corniceVisibile() ? "con-cornice" : ""}`, "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => vocelegendaAnello(a, i, cons))),
     h("div", { class: "legenda" },
       [...STATI_LEGENDA, "in_preparazione"].map((k) => h("div", {},
         h("i", { class: `campione-stato campione-${k}`, style: k === "in_preparazione"
@@ -660,14 +764,19 @@ function moduliAnello(a) {
   return [...visti.entries()].map(([id, titolo]) => ({ id, titolo }));
 }
 
-function vocelegendaAnello(a, i) {
+function vocelegendaAnello(a, i, cons) {
   const superati = a.spicchi.filter((x) => x.stato === "superato").length;
   const numero = h("span", { class: "numero-anello", style: `border-color:${coloreAnello(i)}` }, String(a.numero));
-  const conteggio = h("small", {}, t("spicchi_superati", { n: superati, totale: a.spicchi.length }));
+  // prossima unita' consigliata: voce marcata e distintivo (una sola in tutta la legenda)
+  const eConsigliata = Boolean(cons) && a.spicchi.some((x) => x.modulo === cons.modulo);
+  const distintivo = eConsigliata ? h("span", { class: "distintivo distintivo-consigliata" }, t("consigliata_distintivo")) : null;
+  const conteggio = h("small", {}, t("spicchi_superati", { n: superati, totale: a.spicchi.length }), distintivo);
   const unita = corniceVisibile() ? moduliAnello(a).map((m) => ({ m, u: unitaCornice(m.id) })).filter((x) => x.u) : [];
-  if (!unita.length) return h("li", { class: a.sbloccato ? "" : "bloccato" }, numero, h("span", {}, unitaAnello(a).join(" · ")), conteggio);
-  // livello 2: titolo, promessa (piccola) e distintivo dell'esercizio; il clic apre il riquadro dell'unita'
-  return h("li", { class: a.sbloccato ? "" : "bloccato" },
+  if (!unita.length) return h("li", { class: `${a.sbloccato ? "" : "bloccato"} ${eConsigliata ? "consigliata" : ""}`, "data-consigliata": eConsigliata ? "si" : null }, numero, h("span", {}, unitaAnello(a).join(" · ")), conteggio);
+  // livello 2: titolo, promessa (piccola) e distintivo dell'esercizio; il clic apre il riquadro dell'unita'.
+  // Unita' chiusa (A.3.2): sotto la promessa (che dice che cosa si guadagnera') il lucchetto e «si apre dopo …»
+  const chiuse = unita.map((x) => moduloSblocco(x.m.id)).filter((ms) => ms && !ms.sbloccato);
+  return h("li", { class: `${chiuse.length === unita.length ? "bloccato" : ""} ${eConsigliata ? "consigliata" : ""}`, "data-chiusa": chiuse.length ? "si" : null, "data-consigliata": eConsigliata ? "si" : null },
     h("button", { class: "voce-cornice", type: "button", "data-unita": unita.map((x) => x.u.id).join(" "),
       "aria-label": t("cornice_apri_dettagli", { unita: unita.map((x) => x.m.titolo).join(" · ") }), onclick: () => riquadroUnita(unita[0].u) },
       numero,
@@ -675,7 +784,8 @@ function vocelegendaAnello(a, i) {
         h("span", { class: "voce-cornice-riga" },
           h("span", { class: "voce-cornice-titolo" }, unita.map((x) => x.m.titolo).join(" · ")),
           conteggio, unita.map((x) => distintivoEsercizio(x.u))),
-        unita.map((x) => h("span", { class: "voce-cornice-promessa", title: x.u.promessa }, x.u.promessa)))));
+        unita.map((x) => h("span", { class: "voce-cornice-promessa", title: x.u.promessa }, x.u.promessa)),
+        chiuse.map((ms) => rigaChiusura(ms.si_apre_dopo, "voce-cornice-motivo")))));
 }
 
 /** Distintivo «Esercizio N» con lo stato (superato o no) dell'esercizio dell'unita'. */
@@ -695,22 +805,24 @@ function aggiornaDistintiviEsercizi(radiceVista) {
 
 /** Prima pillola di un'unita' nel percorso dello studente (l'ordine dentro l'anello e' personale). */
 function primaPillolaUnita(idUnita) {
-  for (const a of S.percorso.anelli) for (const s of a.spicchi) if (s.modulo === idUnita) return { pillola: s.pillola, sbloccato: a.sbloccato };
+  for (const a of S.percorso.anelli) for (const s of a.spicchi) if (s.modulo === idUnita) return { pillola: s.pillola, apribile: s.apribile, sbloccato: s.sbloccato };
   return null;
 }
 
 /** Riquadro dell'unita' (clic sulla legenda): promessa, gancio, consegna, pezzo del progetto, esercizio. */
 function riquadroUnita(u) {
   const prima = primaPillolaUnita(u.id);
+  const ms = moduloSblocco(u.id);
   const m = modale(`${u.id} · ${u.titolo}`,
     h("div", { class: "cornice-riquadro" },
       h("p", { class: "cornice-promessa" }, u.promessa),
+      ms && !ms.sbloccato ? h("p", { id: "riquadro-chiusa" }, rigaChiusura(ms.si_apre_dopo, "", true)) : null,
       h("dl", { class: "cornice-voci" },
         h("dt", {}, t("cornice_gancio")), h("dd", {}, u.gancio),
         h("dt", {}, t("cornice_consegna")), h("dd", {}, u.consegna),
         u.pezzo_progetto ? [h("dt", {}, u.tappa_progetto ? t("cornice_pezzo_tappa", { tappa: u.tappa_progetto }) : t("cornice_pezzo")), h("dd", {}, u.pezzo_progetto)] : null),
       h("div", { class: "azioni-quiz" },
-        prima ? h("button", { class: "btn", id: "riquadro-apri-unita", disabled: !prima.sbloccato, onclick: () => { m.chiudi(); apriPillola(prima.pillola); } },
+        prima ? h("button", { class: "btn", id: "riquadro-apri-unita", disabled: !prima.apribile, onclick: () => { m.chiudi(); apriPillola(prima.pillola); } },
           icona("avanti"), t("cornice_apri_unita")) : null,
         (() => { const b = pulsantePonte(u, "riquadro-ponte"); if (b) b.addEventListener("click", () => m.chiudi()); return b; })())));
 }
@@ -787,7 +899,8 @@ function vistaBriefing() {
         h("h2", {}, t("briefing_unita", { n: C.unita.length })),
         h("ol", { class: "briefing-unita", id: "briefing-unita" }, C.unita.map((u) => h("li", { "data-unita": u.id },
           sigla(u.id),
-          h("span", { class: "briefing-unita-testo" }, h("b", {}, u.titolo), h("span", {}, u.promessa)),
+          h("span", { class: "briefing-unita-testo" }, h("b", {}, u.titolo), h("span", {}, u.promessa),
+            (() => { const ms = moduloSblocco(u.id); return ms && !ms.sbloccato ? rigaChiusura(ms.si_apre_dopo, "briefing-chiusa") : null; })()),
           h("span", { class: "briefing-unita-esercizio" }, t("esercizio_n", { n: u.esercizio }))))))),
     // in fondo, per chi ha letto tutto: di nuovo l'inizio (stessa azione del pulsante in testa)
     primo ? h("div", { class: "briefing-piede" },
@@ -868,6 +981,9 @@ function strumentiAlpha(pid, sp) {
   const erogabile = sp && sp.stato !== "in_preparazione";
   return h("div", { class: "strumenti-alpha", role: "group", "aria-label": t("alpha_etichetta") },
     h("span", { class: "alpha-etichetta" }, t("alpha_etichetta")),
+    // compatta (la riga delle schede ospita anche il ponte verso l'esercizio): il motivo e la deroga stanno nel title
+    sp && !sp.sbloccato ? h("span", { class: "alpha-chiusa", id: "alpha-chiusa", title: `${t("aperta_collaudo")} — ${motivoChiusura(sp.si_apre_dopo, true)}` },
+      icona("lucchetto"), t("pillola_chiusa")) : null,
     h("button", { class: "btn", id: "riassumi-spicchio", onclick: () => apriRiassunto(pid) }, icona("libro"), t("riassumi_spicchio")),
     h("button", { class: "btn btn-alpha", id: "assumi-superato", disabled: !erogabile || sp.stato === "superato",
       onclick: () => confermaAssumi(pid) }, icona("lampo"), t("assumi_superato")));
@@ -961,11 +1077,12 @@ async function apriRiepilogo(pid) {
           : h("i", {}, L._l1Sbagliata ? t("non_posta") : t("non_risposta")),
         data && !L.corretta && data.spiegazione ? h("span", { class: "spiega-scelta" }, "→ ", data.spiegazione) : null),
       L.risposta_giusta !== undefined ? h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, L.risposta_giusta)) : null,
-      h("p", {}, h("span", { class: "etichetta" }, t("perche")), L.perche));
+      L.perche !== undefined ? h("p", {}, h("span", { class: "etichetta" }, t("perche")), L.perche) : null);
   };
   el.replaceChildren(h("div", { class: "riepilogo-spicchio entra" },
     h("div", { class: "pillola-testa" },
-      h("div", {}, h("div", { class: "sopratitolo" }, pid), h("h1", {}, t("riepilogo_titolo")), h("p", { class: "sottotitolo" }, t("riepilogo_spiega")),
+      h("div", {}, h("div", { class: "sopratitolo" }, pid), h("h1", {}, t("riepilogo_titolo")),
+        h("p", { class: "sottotitolo", id: "riepilogo-spiega" }, R.riscontro_dopo_errore === "solo_perche" ? t("riepilogo_spiega_solo_perche") : t("riepilogo_spiega")),
         R.assunto ? h("p", { class: "alpha-etichetta" }, t("spicchio_assunto")) : null),
       h("div", { class: "azioni" },
         dalQuiz ? h("button", { class: "btn btn-primario", id: "riepilogo-torna-quiz", onclick: tornaAlQuiz }, icona("indietro"), t("riprendi_verifica")) : null,
@@ -1167,6 +1284,67 @@ function montaSegnaleLettura(corpo, segnale) {
 }
 // SEGNALE-LETTURA fine
 
+// SEGNALE-COMANDI inizio (cantiere V4, COMANDI-COPERTI)
+// Finestra ③ Prova nella disposizione a colonne: scorre quando i comandi del passo non ci stanno. Due aiuti comuni a
+// tutte le lezioni, senza toccarle una per una:
+//  - la linguetta «continua ↓» (testo continua_lettura di config/interfaccia.json) appesa sotto il bordo inferiore della
+//    finestra, fuori dall'area che scorre (non copre nessun comando): visibile solo se sotto c'e' altro; il clic scorre di
+//    una schermata utile (altezza visibile meno gli spazi riservati dallo scroll-padding);
+//  - --comandi-incollato-alto = altezza misurata del gruppo incollato in basso dei componenti (position: sticky con bottom,
+//    es. «Esegui il compito»): app.css la usa nello scroll-padding, cosi' Tab, scrollIntoView e la linguetta portano un
+//    comando SOPRA il gruppo incollato, mai sotto.
+// Ricalcolo: allo scorrimento, a ogni cambio di misura della finestra, a ogni cambio del suo contenuto (passo nuovo, gruppo
+// «Altri comandi» aperto). Misure in app.css (:root): --comandi-soglia-fondo, --comandi-margine-scorri.
+function montaSegnaleComandi(finestra, linguetta) {
+  const SOGLIA_FONDO_PX = misuraCssPx("--comandi-soglia-fondo");
+  misuraCssPx("--comandi-margine-scorri"); // letta da app.css nello scroll-padding: deve esistere
+  let attesa = 0;
+  // il gruppo incollato si posa a «bottom» dal bordo interno della finestra, cioe' sopra il suo padding inferiore:
+  // la fascia riservata e' altezza del gruppo + bottom + padding inferiore della finestra
+  const altoIncollati = () => {
+    let alto = 0;
+    for (const el of finestra.querySelectorAll("*")) {
+      const cs = window.getComputedStyle(el);
+      if (cs.position !== "sticky" || cs.bottom === "auto" || cs.display === "none") continue;
+      alto = Math.max(alto, el.getBoundingClientRect().height + parseFloat(cs.bottom));
+    }
+    return alto ? Math.ceil(alto + parseFloat(window.getComputedStyle(finestra).paddingBottom)) : 0;
+  };
+  const aggiorna = () => {
+    attesa = 0;
+    finestra.style.setProperty("--comandi-incollato-alto", `${altoIncollati()}px`);
+    const resto = finestra.scrollHeight - finestra.clientHeight - finestra.scrollTop;
+    const visibile = resto > SOGLIA_FONDO_PX;
+    linguetta.classList.toggle("visibile", visibile);
+    linguetta.setAttribute("aria-hidden", String(!visibile));
+    linguetta.tabIndex = visibile ? 0 : -1;
+  };
+  const piuTardi = () => { if (!attesa) attesa = window.requestAnimationFrame(aggiorna); };
+  const vaiGiu = () => {
+    const cs = window.getComputedStyle(finestra);
+    const passo = finestra.clientHeight - parseFloat(cs.scrollPaddingTop) - parseFloat(cs.scrollPaddingBottom);
+    finestra.scrollBy({ top: Math.max(passo, SOGLIA_FONDO_PX), behavior: window.matchMedia(MEDIA_MENO_MOTO).matches ? "auto" : "smooth" });
+  };
+  linguetta.addEventListener("click", vaiGiu);
+  finestra.addEventListener("scroll", piuTardi, { passive: true });
+  const misure = new ResizeObserver(piuTardi);
+  misure.observe(finestra);
+  const cambi = new MutationObserver(piuTardi);
+  cambi.observe(finestra, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "open", "hidden"] });
+  aggiorna();
+  return {
+    distruggi() {
+      if (attesa) window.cancelAnimationFrame(attesa);
+      misure.disconnect();
+      cambi.disconnect();
+      finestra.removeEventListener("scroll", piuTardi);
+      linguetta.removeEventListener("click", vaiGiu);
+      linguetta.remove();
+    },
+  };
+}
+// SEGNALE-COMANDI fine
+
 /** "Rivedi l'animazione": rilancia la sequenza del passo corrente dal suo stato di partenza. */
 function rivediAnimazione(lez) {
   const seg = lez.segmenti[S.segmento];
@@ -1238,6 +1416,18 @@ function etichettaComando(bersaglio) {
   return testo.length > 48 ? `${testo.slice(0, 47).trimEnd()}…` : testo;
 }
 
+// comandi che cambiano uno stato (interruttori, cursori, selettori, caselle): la guida dice «Hai cambiato…»;
+// ogni altro bottone e' un'azione e la guida dice «Hai premuto…»
+const SELETTORE_COMANDO_DI_STATO = "input[type=range], input[type=checkbox], input[type=radio], select, [aria-pressed], [aria-checked], [aria-selected], [role=switch], [role=radio], [role=tab], [role=option]";
+
+/** Tipo di comando per la riga-guida: "cambiato" (stato) oppure "premuto" (azione). */
+function tipoComando(bersaglio) {
+  const el = bersaglio.closest("button, label, select, input, [role=button], [role=switch], [role=radio], [role=tab], [role=option], [aria-label]") || bersaglio;
+  if (el.matches(SELETTORE_COMANDO_DI_STATO)) return "cambiato";
+  const dentro = el.matches("label") ? el.querySelector(SELETTORE_COMANDO_DI_STATO) : null;
+  return dentro ? "cambiato" : "premuto";
+}
+
 /** Elenco delle finestre toccate per la guida: «2 (Guarda)», «2 (Guarda) e 4 (Risultati)». */
 function elencoFinestre(finestre) {
   const segni = finestre.map((w) => t("finestra_rif", { n: w.numero, nome: w.etichetta }));
@@ -1273,9 +1463,18 @@ function applicaCanone(narr, banco, messaggio, aula) {
       w.nodo.dataset.numero = NUMERI_FINESTRA[w.numero - 1];
     }
   }
+  // linguetta «continua ↓» della finestra ③ (solo a colonne: nella classica le finestre non scorrono da sole)
+  const comandiW = aula ? finestre.find((w) => w.ruolo === "comandi") : null;
+  const segnaleComandi = comandiW ? montaSegnaleComandi(comandiW.nodo, (() => {
+    const b = h("button", { class: "comandi-segnale", type: "button", tabindex: "-1", "aria-hidden": "true",
+      "aria-label": t("continua_comandi", { finestra: t("finestra_rif", { n: comandiW.numero, nome: comandiW.etichetta }) }) }, t("continua_lettura"));
+    aula.append(b);
+    return b;
+  })()) : null;
   let toccate = new Set();
   let origine = null;
   let cosa = "";
+  let tipo = "";
   let timer = null;
   const timerLuce = new Map();
   const osservatori = finestre.filter((w) => w.ruolo !== "concetto").map((w) => {
@@ -1300,7 +1499,8 @@ function applicaCanone(narr, banco, messaggio, aula) {
     if (!numeri.length || !cosa) return;
     const cambiate = finestre.filter((w) => numeri.includes(w.numero)).sort((a, b) => a.numero - b.numero);
     cambiate.forEach(illumina);
-    messaggio.textContent = t(numeri.length === 1 ? "guida_una" : "guida_piu", { cosa, n: elencoFinestre(cambiate) });
+    const chiave = `${numeri.length === 1 ? "guida_una" : "guida_piu"}${tipo === "premuto" ? "_premuto" : ""}`;
+    messaggio.textContent = t(chiave, { cosa, n: elencoFinestre(cambiate) });
     messaggio.classList.remove("anticipa", "nuovo"); void messaggio.offsetWidth; messaggio.classList.add("nuovo");
   };
   const suInterazione = (ev) => {
@@ -1309,6 +1509,7 @@ function applicaCanone(narr, banco, messaggio, aula) {
     if (ev.type === "input" && !ev.target.matches("input[type=range]")) return;
     origine = w.numero;
     cosa = etichettaComando(ev.target);
+    tipo = tipoComando(ev.target);
     toccate = new Set();
     clearTimeout(timer);
     timer = setTimeout(concludi, ATTESA_GUIDA_MS);
@@ -1349,6 +1550,7 @@ function applicaCanone(narr, banco, messaggio, aula) {
     finestre: () => finestre.map((w) => ({ numero: w.numero, ruolo: w.ruolo })),
     distruggi() {
       finestre.forEach((w) => { if (w.targa) w.targa.remove(); });
+      if (segnaleComandi) segnaleComandi.distruggi();
       if (osservaEsiti) osservaEsiti.disconnect();
       clearTimeout(timerEsito);
       osservatori.forEach((o) => o.disconnect());
@@ -1485,7 +1687,7 @@ async function disegnaRevisione(indice) {
   const el = document.getElementById("principale");
   const opzioni = h("div", { class: "opzioni revisione", id: "opzioni" },
     v.opzioni.map((o, i) => {
-      const classe = o.posizione === v.posizione_corretta ? "giusta" : o.posizione === v.posizione_scelta ? "sbagliata" : "spenta";
+      const classe = v.posizione_corretta !== undefined && o.posizione === v.posizione_corretta ? "giusta" : o.posizione === v.posizione_scelta ? "sbagliata" : "spenta";
       return h("button", { class: `opzione ${classe} ${o.posizione === v.posizione_scelta ? "scelta" : ""}`, disabled: true, "data-pos": String(o.posizione) },
         h("span", { class: "lettera" }, String.fromCharCode(65 + i)), h("span", {}, o.testo),
         o.posizione === v.posizione_scelta ? h("span", { class: "segno-scelta" }, t("tua_risposta")) : null);
@@ -1505,7 +1707,8 @@ async function disegnaRevisione(indice) {
       h("div", { class: `riscontro ${v.corretta ? "ok" : "male"}` },
         h("p", {}, h("span", { class: "etichetta" }, t("tua_risposta")), v.scelta.testo,
           !v.corretta && v.scelta.spiegazione ? h("span", { class: "spiega-scelta" }, "→ ", v.scelta.spiegazione) : null),
-        !v.corretta ? h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, v.opzioni.find((o) => o.posizione === v.posizione_corretta).testo)) : null,
+        // con domande.riscontro_dopo_errore = "solo_perche" la posizione giusta di una risposta sbagliata non arriva: la riga non c'e'
+        !v.corretta && v.posizione_corretta !== undefined ? h("p", { id: "rivedi-giusta" }, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, v.opzioni.find((o) => o.posizione === v.posizione_corretta).testo)) : null,
         h("p", {}, h("span", { class: "etichetta" }, t("perche")), v.perche)))));
 }
 
@@ -1555,15 +1758,18 @@ function disegnaRiscontro(e) {
   const parti = [
     h("h3", {}, giusta ? icona("spunta") : icona("croce"), giusta ? t("giusto") : t("sbagliato"),
       !giusta && e.scelta.tipo_distrattore ? h("span", { class: "tipo-chip", style: "color:var(--male)" }, t("tipo_" + e.scelta.tipo_distrattore)) : null,
-      e.danno ? h("span", { class: "danno-chip" }, `−${e.danno} ${t("danno")}`) : null),
+      e.danno && acceso("danno_salute.mostra_numero") ? h("span", { class: "danno-chip" }, `−${e.danno} ${t("danno")}`) : null),
   ];
   if (!giusta) {
     parti.push(h("p", {}, h("span", { class: "etichetta" }, t("hai_scelto")), e.scelta.testo, e.scelta.spiegazione ? h("span", { style: "display:block;color:var(--tenue)" }, "→ ", e.scelta.spiegazione) : null));
     // con domande.riscontro_dopo_errore = "solo_perche" il server non manda la risposta giusta: la riga non c'e'
     if (e.risposta_corretta) parti.push(h("p", { id: "riscontro-giusta" }, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, e.risposta_corretta.testo)));
   }
-  if (e.prossimo !== "livello2" || !giusta) parti.push(h("p", {}, h("span", { class: "etichetta" }, t("perche")), e.perche));
-  if (e.prossimo === "livello2") parti.push(h("p", { class: "ora-il-perche" }, t("ora_il_perche")));
+  // con il livello 2 in arrivo il perche' del livello 1 non si mostra (darebbe la risposta del livello 2): dopo un livello 1
+  // sbagliato il server non lo manda e arriva nell'esito del livello 2 (perche_livello1, domande.l2_dopo_l1_errata)
+  if (e.prossimo !== "livello2") parti.push(h("p", {}, h("span", { class: "etichetta" }, t("perche")), e.perche));
+  if (e.perche_livello1 !== undefined) parti.push(h("p", { id: "riscontro-perche-l1" }, h("span", { class: "etichetta" }, t("perche_livello1")), e.perche_livello1));
+  if (e.prossimo === "livello2") parti.push(h("p", { class: "ora-il-perche" }, giusta ? t("ora_il_perche") : t("ora_il_perche_dopo_errore")));
   if (e.striscia_pulita) parti.push(h("p", { style: "color:var(--ok);font-weight:600" }, t("striscia_pulita")));
   if (e.recuperato) parti.push(h("p", { style: "color:var(--ok);font-weight:700" }, t("recuperato", { n: e.recuperato })));
   if (e.aiuto) {
@@ -1639,6 +1845,8 @@ function disegnaConclusione(e) {
         !superato ? h("button", { class: "btn btn-primario", onclick: () => avviaVerifica(sp.pillola) }, t("ripeti_verifica")) : null,
         rp ? h("button", { class: "btn btn-primario", onclick: ricominciaPercorso }, t("ricomincia_percorso")) : null))));
     if (superato && acceso("celebrazione.su_spicchio")) coriandoli();
+    // livello 1: nessuna chiusura di modulo, si celebra il percorso completo (presentazione.celebrazione.su_percorso)
+    else if (rp && acceso("celebrazione.su_percorso")) coriandoli();
   });
 }
 
@@ -1709,7 +1917,8 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
           h("b", {}, u.tappa_progetto ? t("unita_pezzo", { tappa: u.tappa_progetto }) : t("cornice_pezzo")), " ", u.pezzo_progetto) : null,
         prossima ? h("div", { class: "chiusura-prossima" },
           h("p", {}, h("b", {}, `${prossima.id} · ${prossima.titolo}`), h("span", {}, prossima.gancio)),
-          primaProssima ? h("button", { class: "btn btn-primario", id: "chiusura-prossima", disabled: !primaProssima.sbloccato,
+          (() => { const ms = moduloSblocco(prossima.id); return ms && !ms.sbloccato ? h("p", { id: "chiusura-prossima-chiusa" }, rigaChiusura(ms.si_apre_dopo, "", true)) : null; })(),
+          primaProssima && primaProssima.apribile ? h("button", { class: "btn btn-primario", id: "chiusura-prossima",
             onclick: () => apriPillola(primaProssima.pillola) }, t("unita_prossima_apri", { unita: prossima.id }), icona("avanti")) : null) : null)),
     rp ? h("div", { class: "scheda chiusura-percorso" },
       h("p", {}, h("b", {}, t("percorso_completo"))),
@@ -1722,6 +1931,7 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
   // accessibilita': il focus va al titolo della vista nuova (chi usa la tastiera o un lettore di schermo parte da li')
   document.getElementById("chiusura-titolo").focus({ preventScroll: true });
   if (!ridisegno && acceso("celebrazione.su_unita")) coriandoli();
+  else if (!ridisegno && rp && acceso("celebrazione.su_percorso")) coriandoli();
 }
 
 async function ricominciaPercorso() {

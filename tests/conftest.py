@@ -113,6 +113,16 @@ def posizione(motore: Motore, email: str, giusta: bool, tipo: str | None = None)
     raise AssertionError(f"nessuna opzione {'giusta' if giusta else tipo} nella domanda {d.id}")
 
 
+def rispondi_errore(motore: Motore, email: str, tipo: str | None = None, l2_giusta: bool = True,
+                    lingua: str = "it") -> tuple[dict, dict]:
+    """Livello 1 sbagliato (distrattore del tipo dato) e, se arriva (domande.l2_dopo_l1_errata, default true dal
+    22/11/2026), il livello 2 giusto o sbagliato. Restituisce (esito del livello 1, esito finale della domanda)."""
+    e1 = motore.rispondi(email, posizione(motore, email, False, tipo), lingua)
+    if e1.get("prossimo") != "livello2":
+        return e1, e1
+    return e1, motore.rispondi(email, posizione(motore, email, l2_giusta), lingua)
+
+
 def striscia_pulita(motore: Motore, email: str, pid: str, lingua: str = "it") -> dict:
     motore.domanda_spicchio(email, pid, lingua)
     e1 = motore.rispondi(email, posizione(motore, email, True), lingua)

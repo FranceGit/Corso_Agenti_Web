@@ -102,6 +102,11 @@ class StatoStudente(Base):
     debriefing: Optional[Debriefing] = None
     record: Optional[Record] = None
     percorsi_completati: int = 0
+    # storico delle pillole (sblocco per prerequisiti, V4-REGOLE): superate o aperte in qualsiasi giro, conservate da
+    # «ricomincia». Default vuoti: gli stati salvati prima restano leggibili senza migrazione (il motore ricava il
+    # resto da spicchi e percorsi_completati).
+    storico_superati: list[str] = Field(default_factory=list)
+    storico_aperti: list[str] = Field(default_factory=list)
 
 
 class Archivio:

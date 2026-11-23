@@ -401,7 +401,7 @@ export function monta(radice, lez, contesto) {
   async function scegliAzione(id) {
     if (!V.porte.length) return false;
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     s.azione = id;
     aggiornaComandi();
     costruisci(); disegnaFermo();
@@ -414,7 +414,7 @@ export function monta(radice, lez, contesto) {
     V.freccia.setAttribute("opacity", "1");
     if (a.permesso) {
       if (!(await R.viaggia(V.freccia, tr))) return false;
-      await R.trasforma(pv.sbarra, { fill: C("ok"), transform: "translate(0px, -18px)" }, { durata: D.media });
+      if (!(await R.trasforma(pv.sbarra, { fill: C("ok"), transform: "translate(0px, -18px)" }, { durata: D.media }))) return false;
       V.verdetto.textContent = E.via_libera;
       V.verdetto.style.setProperty("fill", C("ok", "testo"));
       await R.pulsa(pv.sbarra, { scala: 1.1 });
@@ -430,7 +430,7 @@ export function monta(radice, lez, contesto) {
   }
   async function leggi() {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     s.letto = false;
     disegnaFermo();
     V.raggio.setAttribute("opacity", "0.8");
@@ -450,7 +450,7 @@ export function monta(radice, lez, contesto) {
   }
   async function scansiona() {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     s.scansione = false;
     disegnaFermo();
     if (!(await raggio())) return false;
@@ -463,7 +463,7 @@ export function monta(radice, lez, contesto) {
   }
   async function togli() {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     if (!s.scansione) { s.scansione = true; disegnaFermo(); if (!(await raggio())) return false; }
     const da = daAggiornare(sc, s);
     s.tolte = true;
@@ -480,7 +480,7 @@ export function monta(radice, lez, contesto) {
   }
   async function audit() {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     s.audit = false;
     disegnaFermo();
     V.auditT.textContent = " ";
@@ -501,7 +501,7 @@ export function monta(radice, lez, contesto) {
   }
   async function cambiaPosta(p) {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     const prima = s.posta;
     s.posta = p;
     aggiornaComandi();
@@ -511,9 +511,9 @@ export function monta(radice, lez, contesto) {
       disegnaSatellite(sv);
       await R.anima(sv.g, [{ opacity: 1 }, { opacity: 0.55 }], { durata: D.lunga * 1.5 });
     } else if (prima !== p) {
-      await R.anima(sv.g, [{ opacity: 0.55 }, { opacity: 0.1 }], { durata: D.media });
+      if (!(await R.anima(sv.g, [{ opacity: 0.55 }, { opacity: 0.1 }], { durata: D.media }))) return false;
       disegnaSatellite(sv);
-      await R.anima(sv.g, [{ opacity: 0.1 }, { opacity: 1 }], { durata: D.media });
+      if (!(await R.anima(sv.g, [{ opacity: 0.1 }, { opacity: 1 }], { durata: D.media }))) return false;
       await R.pulsa(sv.box, { scala: 1.08 });
     }
     ultimo = null;
@@ -528,7 +528,7 @@ export function monta(radice, lez, contesto) {
   }
   async function controlla() {
     R.annulla();
-    await chiudiPassaporto();
+    if (!(await chiudiPassaporto())) return false;
     s.verificato = true;
     const v = verifica(sc, s);
     disegnaDestra();
@@ -545,17 +545,19 @@ export function monta(radice, lez, contesto) {
       await R.pulsa(bersaglio, { scala: 1.08 });
       if (!(await R.attendi(D.pausa * 1.8))) return false;
     }
-    await R.ripristina(tutti);
+    if (!(await R.ripristina(tutti))) return false;
     V.verdetto2.textContent = " ";
     V.verdetto.textContent = riempi(E.punteggio_scena, { giuste: v.giuste, totali: v.totali });
     V.verdetto.style.setProperty("fill", C(v.giuste === v.totali ? "ok" : "avviso", "testo"));
     return true;
   }
+  /** Chiude il passaporto aperto. false = mentre si chiudeva un altro comando ha annullato la corsa (scena ridisegnata). */
   async function chiudiPassaporto() {
     if (!lente) return true;
     const l = lente; lente = null;
+    const gen = R.generazione;
     await l.chiudi();
-    return true;
+    return gen === R.generazione;
   }
   function apriPassaporto(i) {
     if (lente) { chiudiPassaporto(); return; }

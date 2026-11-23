@@ -43,6 +43,10 @@
   --lettura-soglia-fondo: 4px;  /* testo ancora da scorrere sotto il quale il passo si considera letto fino in fondo */
   --lettura-margine-prova: 8px; /* spazio attorno al «Prova tu» quando «continua ↓» lo porta in vista */
   --lettura-sfuma-durata: .2s;   /* comparsa/scomparsa della fascia «continua ↓» (annullata da prefers-reduced-motion) */
+  /* V4 COMANDI-COPERTI — finestra ③ Prova che scorre (app.js, montaSegnaleComandi) */
+  --comandi-soglia-fondo: 1px;    /* comandi ancora da scorrere sotto i quali la linguetta «continua ↓» della finestra ③ sparisce */
+  --comandi-margine-scorri: 8px;  /* spazio fra un comando portato in vista e il gruppo incollato in basso (o la fascia sotto la targa) */
+  --comandi-linguetta-alto: 20px; /* altezza della linguetta «continua ↓» appesa sotto la finestra ③: sta nello spazio fra le righe */
   /* OFFICINA-V3 — colori neutri del tema usati da app.js (i colori «di presentazione» stanno in config: presentazione.*) */
   --icona-cuore: #f43f5e;        /* cuore della salute */
   --icona-coppa: #d97706;        /* coppa del record */
@@ -572,6 +576,28 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   background: inherit; pointer-events: none;
 }
 
+/* V4 COMANDI-COPERTI: la finestra ③ scorre quando i comandi del passo non ci stanno (app.js, montaSegnaleComandi).
+   - scroll-padding: Tab, scrollIntoView e la linguetta portano un comando sopra il gruppo incollato in basso dei componenti
+     (position: sticky; bottom), mai sotto; --comandi-incollato-alto e' la sua altezza misurata da app.js (0 senza gruppo);
+   - linguetta «continua ↓» appesa sotto il bordo inferiore della finestra, nello spazio fra ③ e ④: fuori dall'area che
+     scorre, non copre nessun comando; visibile solo se sotto c'e' altro. */
+#aula .finestra-comandi {
+  --comandi-incollato-alto: 0px;
+  scroll-padding-top: calc(var(--targa-alto) / 2 + 10px + var(--comandi-margine-scorri));
+  scroll-padding-bottom: calc(var(--comandi-incollato-alto) + var(--comandi-margine-scorri));
+}
+.aula > .comandi-segnale {
+  grid-area: comandi; align-self: end; justify-self: end; position: relative; z-index: 6;
+  height: var(--comandi-linguetta-alto); margin: 0 14px calc(-1 * var(--comandi-linguetta-alto) - 1px) 0;
+  display: inline-flex; align-items: center; padding: 0 .8em; cursor: pointer; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--primario) 30%, transparent); border-top: 0; border-radius: 0 0 10px 10px;
+  background: var(--primario-chiaro); color: var(--primario); font: inherit; font-size: .78rem; font-weight: 700; line-height: 1;
+  box-shadow: var(--ombra);
+  opacity: 0; visibility: hidden; transition: opacity var(--lettura-sfuma-durata) ease, visibility var(--lettura-sfuma-durata);
+}
+.aula > .comandi-segnale.visibile { opacity: 1; visibility: visible; }
+.aula > .comandi-segnale:hover { background: var(--primario); color: var(--su-primario); }
+
 
 /* ---------------------------------------------------------------- OFFICINA-V3: valori di presentazione e cornice del livello 2
    Classi legate a #principale / .mappa / .laterale (mai nude: misura_testi.mjs parte 2). Colori: variabili del tema qui
@@ -717,3 +743,40 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 /* conclusione dello spicchio: con il pulsante dell'esercizio i bottoni possono essere cinque; vanno a capo interi, mai spezzati */
 #principale .conclusione .azioni-quiz { flex-wrap: wrap; }
 #principale .conclusione .azioni-quiz .btn { white-space: nowrap; }
+
+/* V4-REGOLE (A.3.2): pillole e unita' chiuse con il motivo in chiaro (lucchetto + «Si apre dopo …»), in tono neutro */
+.motivo-chiusura { display: inline-flex; gap: 5px; align-items: flex-start; color: var(--tenue); font-size: .78rem; font-weight: 600; line-height: 1.3; }
+.motivo-chiusura svg { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+.laterale .motivo-unita { display: flex; margin: 0 0 4px 4px; }
+.laterale .voce.chiusa { color: var(--tenue); }
+.laterale .voce .motivo-pillola { display: block; font-size: .72rem; font-weight: 600; color: var(--tenue-2); }
+.mappa .legenda-anelli .voce-cornice-motivo { font-size: .76rem; }
+#principale .briefing-unita-testo > .briefing-chiusa { font-size: .76rem; }
+.alpha-chiusa { display: inline-flex; gap: 4px; align-items: center; font-size: .72rem; font-weight: 800; color: var(--tenue); }
+.alpha-chiusa svg { width: 12px; height: 12px; }
+
+/* V4 INTEGRAZIONE-2: prossima unita' consigliata (percorso.consigliata.*): riquadro sopra la legenda, spicchio e voce marcati */
+/* V4 FIX-FINALI (F2.2 del collaudo): nella colonna stretta della legenda il bottone va a capo sotto il testo (allineato
+   al testo) invece di stringerlo in una colonna di poche parole (in EN 6 righe). Griglia icona | testo | bottone; sotto
+   la soglia del @container (larghezza utile del riquadro) il bottone passa alla seconda riga. Soglia = spazio per il
+   bottone (~140 px) + icona e spazi (~46 px) + un testo di almeno ~230 px (16 em a .9rem): sotto, il testo resterebbe
+   in una colonna stretta. Le query @container non accettano var(): il numero sta qui, con il suo motivo. */
+.consigliata-riquadro {
+  --consigliata-icona: 22px; --consigliata-spazio: 12px;
+  container-type: inline-size;
+  display: grid; grid-template-columns: var(--consigliata-icona) minmax(0, 1fr) auto; align-items: center; gap: 8px var(--consigliata-spazio);
+  margin: 0 0 14px; padding: 12px 14px; border: 2px solid var(--primario); border-radius: 12px; background: var(--primario-chiaro);
+}
+.consigliata-riquadro .consigliata-icona { width: var(--consigliata-icona); height: var(--consigliata-icona); color: var(--primario); }
+.consigliata-riquadro .consigliata-testo { display: flex; flex-direction: column; gap: 2px; font-size: .9rem; min-width: 0; }
+.consigliata-riquadro .btn { justify-self: end; }
+@container (max-width: 420px) {
+  .consigliata-riquadro .btn { grid-column: 2 / 4; grid-row: 2; justify-self: start; }
+}
+.mappa-svg .spicchio.consigliata { stroke: var(--primario); stroke-width: 5; paint-order: stroke; filter: drop-shadow(0 0 6px var(--primario)); animation: consigliata-pulsa 2.2s ease-in-out infinite; }
+.mappa .legenda-anelli li.consigliata { outline: 2px solid var(--primario); outline-offset: 3px; border-radius: 8px; background: var(--primario-chiaro); }
+.distintivo-consigliata { margin-left: 6px; background: var(--primario); color: var(--su-primario); }
+@keyframes consigliata-pulsa { 0%, 100% { filter: drop-shadow(0 0 2px var(--primario)); } 50% { filter: drop-shadow(0 0 9px var(--primario)); } }
+@media (prefers-reduced-motion: reduce) { .mappa-svg .spicchio.consigliata { animation: none; } }
+/* V4 INTEGRAZIONE-2: avviso del server vecchio (modulo mandato dal server al posto di app.js) */
+.server-vecchio { max-width: 640px; margin: 48px auto; border: 2px solid var(--male); background: var(--male-chiaro); font-weight: 600; }

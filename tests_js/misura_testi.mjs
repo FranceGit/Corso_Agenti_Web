@@ -275,11 +275,41 @@ await prova("disposizione «colonne»: la riga-guida del passo e i messaggi di c
   for (const chiave of ["guida_passo", "guida_passo_senza_prova"]) for (const l of ["it", "en"]) {
     for (const seg of ["{guarda}", "{prova}", "{risultati}"]) assert.ok(interfaccia[chiave][l].includes(seg), `${chiave}.${l} senza ${seg}`);
   }
-  for (const chiave of ["guida_una", "guida_piu"]) for (const l of ["it", "en"]) for (const seg of ["{cosa}", "{n}"]) assert.ok(interfaccia[chiave][l].includes(seg), `${chiave}.${l} senza ${seg}`);
+  for (const chiave of ["guida_una", "guida_piu", "guida_una_premuto", "guida_piu_premuto"]) for (const l of ["it", "en"]) for (const seg of ["{cosa}", "{n}"]) assert.ok(interfaccia[chiave][l].includes(seg), `${chiave}.${l} senza ${seg}`);
   for (const l of ["it", "en"]) for (const seg of ["{n}", "{nome}"]) assert.ok(interfaccia.finestra_rif[l].includes(seg), `finestra_rif.${l} senza ${seg}`);
   assert.match(appJs, /t\(seg\.prova \? "guida_passo" : "guida_passo_senza_prova"/);
   // dopo un comando la guida non manda mai alla finestra dei comandi; la scena resta citata anche se il comando sta nella scena
   assert.match(appJs, /ruoloDi\(n\) !== "comandi" && \(n !== origine \|\| ruoloDi\(n\) === "scena"\)/);
+});
+// V4 (22/11/2026): dopo un bottone d'azione la guida dice «Hai premuto…», dopo interruttori, cursori e selettori «Hai cambiato…»
+await prova("riga-guida dopo un comando: «Hai premuto» per i bottoni d'azione, «Hai cambiato» per interruttori, cursori e selettori (IT/EN)", () => {
+  for (const l of ["it", "en"]) {
+    const [cambiato, premuto] = [interfaccia.guida_una[l], interfaccia.guida_una_premuto[l]];
+    assert.notEqual(cambiato.split("{cosa}")[0], premuto.split("{cosa}")[0], `guida_una e guida_una_premuto.${l} dicono la stessa cosa`);
+    assert.equal(interfaccia.guida_piu_premuto[l].split("{cosa}")[0], premuto.split("{cosa}")[0], `guida_piu_premuto.${l} non comincia come guida_una_premuto`);
+  }
+  assert.match(interfaccia.guida_una_premuto.it, /^Hai premuto /);
+  assert.match(interfaccia.guida_una_premuto.en, /^You pressed /);
+  assert.match(interfaccia.guida_una.it, /^Hai cambiato /);
+  assert.match(appJs, /tipo = tipoComando\(ev\.target\)/);
+  assert.match(appJs, /tipo === "premuto" \? "_premuto" : ""/);
+  if (!JSDOM) { console.log("jsdom non installato: classificazione dei comandi nel DOM saltata"); return; }
+  // la funzione vera di app.js, estratta dal sorgente ed eseguita su elementi DOM simulati
+  const sel = appJs.match(/^const SELETTORE_COMANDO_DI_STATO = .+;$/m);
+  const fun = appJs.match(/^function tipoComando\(bersaglio\) \{[\s\S]+?^\}$/m);
+  assert.ok(sel && fun, "SELETTORE_COMANDO_DI_STATO o tipoComando non trovati in app.js");
+  const d = new JSDOM(`<!doctype html><body>
+    <button id="avvia"><span id="avvia-testo">Avvia</span></button>
+    <button id="int" aria-pressed="false">Strumenti</button>
+    <div role="group"><button id="sel" aria-pressed="true">Alfa</button></div>
+    <input id="cur" type="range" aria-label="Temperatura">
+    <label id="lab"><input id="cas" type="checkbox"> Memoria</label>
+    <select id="sce"><option>Uno</option></select>
+    <div id="sw" role="switch" aria-checked="false">Interruttore</div>
+    <div id="rb" role="button">Controlla</div></body>`).window;
+  const tipoComando = new d.Function(`${sel[0]}\n${fun[0]}\nreturn tipoComando;`)();
+  const atteso = { "avvia-testo": "premuto", avvia: "premuto", rb: "premuto", int: "cambiato", sel: "cambiato", cur: "cambiato", lab: "cambiato", cas: "cambiato", sce: "cambiato", sw: "cambiato" };
+  for (const [id, tipo] of Object.entries(atteso)) assert.equal(tipoComando(d.document.getElementById(id)), tipo, `#${id}`);
 });
 await prova("disposizione «colonne»: il banco sta nello schermo (altezza legata alla finestra, colonne che scorrono, testata compatta)", () => {
   assert.match(regolaCss("#principale.con-aula") || "", /height:\s*calc\(100vh - var\(--alto-testata\)\)/);

@@ -1,8 +1,8 @@
 # verifica_esercizio.ps1 — corregge un esercizio di uno studente (come il bottone «Verifica» del portale).
 #
 # Esempi:
-#   ... verifica_esercizio.ps1 -N 1 -Studente rossi@scuola.it            (nel laboratorio Docker acceso)
-#   ... verifica_esercizio.ps1 -N 3 -Studente rossi@scuola.it -Json      (verbale completo in JSON)
+#   ... verifica_esercizio.ps1 -N 1 -Studente studente@scuola.it            (nel laboratorio Docker acceso)
+#   ... verifica_esercizio.ps1 -N 3 -Studente studente@scuola.it -Json      (verbale completo in JSON)
 #   ... verifica_esercizio.ps1 -N 2 -Studente prova@prova.it -Locale     (senza Docker, con il .venv del progetto)
 # Esce con 0 se l'esercizio e' superato, 1 se non ancora, 2 per errori.
 param(

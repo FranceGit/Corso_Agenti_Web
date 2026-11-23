@@ -436,7 +436,8 @@ export function monta(radice, lez, contesto) {
         }
         if (!(await R.viaggia(V.tok.g, tratti[k]))) return false;
       }
-      if (c.arriva) { V.tok.f.style.setProperty("fill", C(c.id === "crm_db" ? "ok" : "avviso", c.id === "crm_db" ? "testo" : "tinta")); await R.pulsa(V.tok.g, { scala: 1.3 }); }
+      // pulsazione annullata = un comando ha ridisegnato la scena: V.tok non e' piu' questo gettone
+      if (c.arriva) { V.tok.f.style.setProperty("fill", C(c.id === "crm_db" ? "ok" : "avviso", c.id === "crm_db" ? "testo" : "tinta")); if (!(await R.pulsa(V.tok.g, { scala: 1.3 }))) return false; }
       V.tok.g.setAttribute("opacity", "0");
       righe.push({ testo: T[`rete_${c.id}_${c.arriva ? "si" : "no"}`], classe: c.arriva ? (c.id === "crm_db" ? "qs-verde" : "qs-rosso") : "qs-grigio" });
       if (!(await R.attendi(D.breve))) return false;

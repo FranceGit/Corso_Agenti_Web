@@ -46,7 +46,8 @@ def test_rivedere_una_risposta_non_tocca_la_salute(motore):
 
     v = motore.rivedi_risposta(EMAIL, PID, 0, "it")
     assert v["posizione_scelta"] == sbagliata
-    assert v["posizione_corretta"] == esito["posizione_corretta"]
+    # V4-REGOLE (A.1.1, default "solo_perche"): ne' l'esito ne' la revisione rivelano la risposta giusta
+    assert "posizione_corretta" not in v and "posizione_corretta" not in esito
     assert v["corretta"] is False and v["perche"] and v["indice"] == 0 and v["totale"] == 1
     assert v["opzioni"] and v["scelta"]["testo"]
     # nessuna scrittura: salute, domanda in corso e file di stato identici

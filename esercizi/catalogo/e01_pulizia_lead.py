@@ -22,9 +22,9 @@ SEGMENTI = ["PMI", "Mid-market", "Enterprise"]
 NOMI = ["Marco", "Giulia", "Luca", "Sara", "Paolo", "Elena", "Andrea", "Chiara", "Matteo", "Francesca",
         "Davide", "Valentina", "Simone", "Federica", "Stefano", "Martina", "Alessio", "Silvia", "Roberto",
         "Laura", "Giorgio", "Anna", "Fabio", "Irene", "Nicola", "Beatrice", "Claudio", "Marta"]
-COGNOMI = ["Rossi", "Bianchi", "Ferri", "Costa", "Greco", "Galli", "Conti", "Marino", "Fontana", "Moretti",
+COGNOMI = ["Mantovani", "Castelli", "Ferri", "Costa", "Greco", "Galli", "Zucchi", "Marino", "Fontana", "Moretti",
            "Barbieri", "Lombardi", "Rinaldi", "Caruso", "Ferrara", "Testa", "Villa", "Serra", "Mancini",
-           "Gentile", "Longo", "Leone", "Martini", "Vitale", "Sala", "De Luca", "Pellegrini", "Fabbri"]
+           "Gentile", "Longo", "Leone", "Martini", "Pavan", "Sala", "De Luca", "Pellegrini", "Fabbri"]
 AZIENDE = [("Ottica Sole", "retail"), ("Pasticceria Dolce Vita", "ristorazione"), ("Studio Verde", "servizi"),
            ("Palestra Forma", "servizi"), ("Agenzia Viaggi Mare", "turismo"), ("ShopModa", "ecommerce"),
            ("CasaVerde Online", "ecommerce"), ("Logica Software", "software"), ("Trasporti Alpini", "logistica"),

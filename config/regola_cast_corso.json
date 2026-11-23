@@ -1,0 +1,35 @@
+{
+  "_why": "Regola «un cognome = un solo personaggio in tutto il corso» (decisione di France del 22/11/2026, cantiere V4 A.3.4): nei testi del Livello 1 nessuna persona o azienda porta il cognome di un personaggio del cast dell'Officina senza essere quel personaggio; altrimenti uno studente che fa il Livello 1 e poi l'Officina li scambia per parenti o per la stessa persona. Il cast (nomi e cognomi) si legge da officina.file_cast di config/piattaforma.json; qui ci sono solo i dati che il cast non dice e le fonti del Livello 1 da scandire. La prova e' tests/test_cast_corso.py; nessun valore e' scritto nel test.",
+  "nomi_solo_cognome": {
+    "_why": "Nel cast alcuni personaggi hanno un nome di una sola parola: il file del cast non dice se e' un nome di battesimo o un cognome. «Rossi» e' un cognome (il cliente che il server memory ricorda, chiamato per cognome); Marta, Ivo, Ada, Bruno e Carla sono nomi di battesimo e non entrano nella regola dei cognomi. Ogni voce deve essere un personaggio del cast di una sola parola (la prova lo controlla).",
+    "nomi": [
+      "Rossi"
+    ]
+  },
+  "fonti_livello1": {
+    "_why": "Testi del Livello 1 che uno studente legge o che finiscono nei dati degli esercizi 1-6: lezioni (e le animazioni dei loro componenti), domande e pillole del corso, lotti delle domande d'autore, traduzioni delle pillole, dati, schede e generatori degli esercizi 1-6, istruzioni del laboratorio Docker. Ogni voce deve produrre almeno un testo: una voce vuota (percorso cambiato) fa fallire la prova invece di passare in silenzio. «corso» e «cartella_lezioni» vengono da percorsi_file, le animazioni da percorsi_file.cartella_animazioni + il campo componente di ogni lezione.",
+    "glob": [
+      "strumenti/domande_autori/lotto_m*.json",
+      "strumenti/traduzioni_en_pillole.json",
+      "esercizi/catalogo/dati/e0[1-6]_*.json",
+      "esercizi/catalogo/e0[1-6]_*.py",
+      "esercizi/strumenti/*.json",
+      "esercizi/strumenti/genera_dati_e0[1-6].py",
+      "esercizi/finto_llm/tabelle.json",
+      "esercizi/LEGGIMI_DOCKER.md",
+      "esercizi/ambiente/*.ps1",
+      "esercizi/ambiente/*.sh"
+    ]
+  },
+  "eccezioni": {
+    "_why": "Comparse di un cognome del cast ammesse nei testi del Livello 1, ognuna col suo motivo: {\"file\": percorso relativo, \"frammento\": testo esatto che contiene la comparsa, \"_why\": motivo}. Oggi nessuna. Un'eccezione che non serve piu' fa fallire la prova (va tolta).",
+    "voci": []
+  },
+  "parole_comuni": {
+    "_why": "La prova cerca i cognomi del cast senza distinguere maiuscole e minuscole (V4 FIX-FINALI, 23/11/2026: «giulia NERI» in P3.1 era sfuggito alla prova che guardava solo «Neri»). Alcuni cognomi del cast sono anche parole comuni (aggettivi, nomi, variabili del codice: «casi rossi», «i due conti», «fili neri»). Regola: una comparsa scritta TUTTA in minuscolo di una parola di questo elenco e' la parola comune e non si conta; ogni altra forma (Iniziale maiuscola, TUTTO MAIUSCOLO, mista) e' il cognome. Gli identificativi derivati (nome.cognome@...) si controllano sempre, in qualunque forma. Ogni voce deve essere un cognome del cast scritto in minuscolo (la prova lo controlla). Si elenca solo una parola che compare davvero in minuscolo nei testi del Livello 1 (una voce che non serve piu' fa fallire la prova): cosi' un cognome che oggi non e' una parola usata (es. «neri») resta controllato anche in minuscolo. Oggi: «rossi» (casi/fili/campi rossi, variabili rossi) e «conti» (i due conti di P4.3, variabili conti).",
+    "parole": [
+      "conti",
+      "rossi"
+    ]
+  }
+}

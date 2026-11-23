@@ -35,6 +35,14 @@ PILLOLE_DI[UNITA_FINALE].forEach((p, i) => { for (const pre of p.prerequisiti) {
 const CONCETTI_DI = (u) => [...new Set(PILLOLE_DI[u].flatMap((p) => p.concetti))];
 const ESERCIZIO_DI = (u) => CONFIG.officina.esercizi_per_unita[u];
 const PRIMA_UNITA = CORSO_L2.moduli[0].id;
+// V4-REGOLE (A.3.2): sblocco per prerequisiti dell'Officina, ricavato dai dati e dall'override di config (mai scritto qui).
+// Uno studente nuovo ha aperte le pillole senza prerequisiti; un'unita' e' aperta se lo e' una sua pillola; le unita' di
+// percorso.moduli_aperti_dopo_tutti (override) aspettano anche tutte le altre.
+const OVERRIDE_PERCORSO = CONFIG.officina.override_config.percorso;
+const MODULI_DOPO_TUTTI = OVERRIDE_PERCORSO.moduli_aperti_dopo_tutti;
+const apertaDa = (p, superate) => p.prerequisiti.every((x) => superate.has(x))
+  && (!MODULI_DOPO_TUTTI.includes(UNITA_DI[p.id]) || CORSO_L2.moduli.filter((m) => !MODULI_DOPO_TUTTI.includes(m.id)).every((m) => m.pillole.every((q) => superate.has(q.id))));
+const unitaAperte = (superate) => CORSO_L2.moduli.filter((m) => m.pillole.some((p) => apertaDa(p, superate))).map((m) => m.id);
 const UNITA_PONTE = UNITA_DI["PO2.2"];  // la pillola del gancio d'esempio del piano (PO2.2, unita' O2)
 const ganciDi = (pid, l) => CORNICE.unita.flatMap((u) => u.pillole).find((p) => p.id === pid).gancio[l];
 const [PRIMO_L1, ULTIMO_L1] = [ESERCIZI_L1[0], ESERCIZI_L1[ESERCIZI_L1.length - 1]];
@@ -113,6 +121,10 @@ globalThis.fetch = fetchConCookie;
 w.fetch = fetchConCookie;
 globalThis.__importa = importa;
 const d = w.document;
+// V4 FIX-FINALI (F2.1 del collaudo finale): jsdom non scorre; lo scorrimento della pagina si simula su documentElement
+// (lo stesso elemento che la shell riporta a 0) per vedere se un cambio di livello o di vista riparte dall'alto
+let scorrimentoPagina = 0;
+Object.defineProperty(d.documentElement, "scrollTop", { configurable: true, get: () => scorrimentoPagina, set: (v) => { scorrimentoPagina = Number(v); } });
 const $ = (s) => d.querySelector(s);
 const $$ = (s) => [...d.querySelectorAll(s)];
 
@@ -149,8 +161,10 @@ controlla(gruppi[gruppi.length - 1].classList.contains("gruppo-livelli"), "la vo
 controlla(!$("#voce-livello-2").disabled && $("#voce-livello-2").textContent.includes("aperta per il collaudo"), "in alpha l'Officina e' aperta e lo dichiara");
 
 // ---------------------------------------------------------------- passaggio al livello 2
+d.documentElement.scrollTop = 600;  // pagina del livello 1 scorsa in basso (F2.1)
 vai("#voce-livello-2");
 await aspetta(() => $("#voce-livello-1") && $(".sottotitolo")?.textContent.startsWith("Officina"), "livello 2: testata con il titolo dell'Officina", 10000);
+controlla(d.documentElement.scrollTop === 0, "(F2.1) cambio di livello: la pagina riparte dall'alto");
 controlla($$(".laterale .gruppo-anello:not(.gruppo-livelli)").length === N_UNITA, `livello 2: ${N_UNITA} anelli, uno per unita'`);
 controlla($$(".laterale .voce .sigla").map((s) => s.textContent).every((x) => x.startsWith("PO")), "livello 2: solo pillole PO");
 controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce .sigla").filter((s) => s.textContent.startsWith("PO")).length === N_PILLOLE, `livello 2: ${N_PILLOLE} spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)`);
@@ -165,9 +179,17 @@ controlla($$("#briefing-unita li").map((li) => li.dataset.unita).join(",") === C
 controlla($$("#briefing-progetto li").length === PILLOLE_DI[UNITA_FINALE].length && $("#briefing").textContent.includes(CORNICE.livello.promessa.it),
   `(a) briefing: promessa del livello e ${PILLOLE_DI[UNITA_FINALE].length} tappe del progetto finale`);
 controlla($("#briefing-inizia")?.textContent.includes(testo("briefing_inizia", "it", { unita: PRIMA_UNITA })), `(a) briefing: pulsante «Inizia da ${PRIMA_UNITA}»`);
+// V4-REGOLE (A.3.2): nel briefing le unita' chiuse dicono che lo sono e perche'
+controlla(OVERRIDE_PERCORSO.politica_sblocco === "prerequisiti" && MODULI_DOPO_TUTTI.includes(UNITA_FINALE), "(h) config: Officina con sblocco per prerequisiti e progetto finale dopo le altre unita'");
+controlla($$("#briefing-unita li").filter((li) => li.querySelector(".briefing-chiusa")).map((li) => li.dataset.unita).join(",")
+  === CORSO_L2.moduli.map((m) => m.id).filter((u) => !unitaAperte(new Set()).includes(u)).join(","), `(h) briefing: chiuse tutte le unita' tranne ${unitaAperte(new Set()).join(", ")}`);
+controlla($(`#briefing-unita li[data-unita="${UNITA_FINALE}"] .briefing-chiusa`)?.textContent.includes(testo("si_apre_dopo_unita", "it", { unita: CORSO_L2.moduli.filter((m) => m.id !== UNITA_FINALE).map((m) => m.id).join(", ") })),
+  `(h) briefing: ${UNITA_FINALE} «si apre dopo il completamento di» tutte le altre unita'`);
 controlla(d.activeElement && d.activeElement.id === "briefing-titolo", "(a) briefing: il focus e' sul titolo della vista");
+d.documentElement.scrollTop = 600;  // briefing letto fino in fondo (F2.1)
 vai("#briefing-mappa");
 await aspetta(() => !$("#briefing") && $(".legenda-anelli.con-cornice"), "(a) «Vai alla mappa» chiude il briefing");
+controlla(d.documentElement.scrollTop === 0, "(F2.1) dal briefing alla mappa: la mappa si apre in cima, col riquadro consigliato intero");
 vai("#voce-livello-1");
 await aspetta(() => $("#voce-livello-2") && !$(".legenda-anelli.con-cornice"), "(b) di nuovo al livello 1: niente cornice sulla mappa");
 vai("#voce-livello-2");
@@ -211,6 +233,14 @@ for (const p of PILLOLE_DI[PRIMA_UNITA]) {
   await aspetta(() => $("#chiusura-unita") || $("#principale .legenda-anelli") || (S_pid() && S_pid() !== p.id && $("#area-scheda")), `(e) dopo ${p.id} la shell ha aperto la vista successiva`, 10000);
 }
 await aspetta(() => $(`#chiusura-unita[data-unita="${PRIMA_UNITA}"]`), `(e) scheda di chiusura dell'unita' ${PRIMA_UNITA}`, 10000);
+// V4-REGOLE (A.3.2): superate le pillole della prima unita' si aprono quelle che le richiedono; la prossima unita' e' aperta
+const superatePrima = new Set(PILLOLE_DI[PRIMA_UNITA].map((p) => p.id));
+const secondaUnita = CORSO_L2.moduli[1].id;
+controlla(unitaAperte(superatePrima).includes(secondaUnita) && $("#chiusura-prossima") && !$("#chiusura-prossima-chiusa"), `(h) chiusura di ${PRIMA_UNITA}: ${secondaUnita} aperta, pulsante «Apri ${secondaUnita}» senza motivo di chiusura`);
+const pilloleAperteOra = CORSO_L2.moduli.flatMap((m) => m.pillole).filter((p) => apertaDa(p, superatePrima)).map((p) => p.id);
+controlla(pilloleAperteOra.every((pid) => { const b = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === pid); return b && !b.classList.contains("chiusa"); })
+  && $$(".laterale .voce.chiusa").length === N_PILLOLE - pilloleAperteOra.length,
+  `(h) barra laterale: dopo ${PRIMA_UNITA} aperte ${pilloleAperteOra.join(", ")}, le altre chiuse con il motivo`);
 controlla($$("#chiusura-concetti li").map((x) => x.dataset.concetto).join(",") === CONCETTI_DI(PRIMA_UNITA).join(","), `(e) chiusura: concetti ${CONCETTI_DI(PRIMA_UNITA).join(", ")}`);
 controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "it", { tappa: TAPPA_DI[PRIMA_UNITA] })), `(e) chiusura: pezzo guadagnato per la tappa ${TAPPA_DI[PRIMA_UNITA]}`);
 controlla($("#ponte-chiusura")?.textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(PRIMA_UNITA) })) && $("#chiusura-prossima"), "(e) chiusura: esercizio dell'unita' e pulsante della prossima unita'");
@@ -234,6 +264,94 @@ apriVoce("PO2.2");
 await aspetta(() => $("#gancio-pillola")?.textContent === ganciDi("PO2.2", "en") && $("#ponte-pillola")?.textContent.includes(testo("ponte_esercizio", "en", { n: ESERCIZIO_DI(UNITA_PONTE) })), "(f) [en] PO2.2: gancio e pulsante in inglese", 10000);
 $$(".lingue button").find((b) => b.textContent === "IT").click();
 await aspetta(() => $("#gancio-pillola")?.textContent === ganciDi("PO2.2", "it"), "di nuovo in italiano", 10000);
+
+// ---------------------------------------------------------------- V4-REGOLE: unita' chiuse in mappa e barra, alpha, errore senza numero
+vai(".btn-missioni + .btn");  // «Torna alla mappa» dalla testata della pillola
+await aspetta(() => $(".legenda-anelli.con-cornice") && $$(".voce-cornice-promessa").length === N_UNITA, "(h) di nuovo sulla mappa");
+const aperteLegenda = unitaAperte(superatePrima);
+controlla($$(".legenda-anelli li").filter((li) => li.dataset.chiusa === "si").map((li) => li.querySelector(".voce-cornice")?.dataset.unita).join(",")
+  === CORSO_L2.moduli.map((m) => m.id).filter((u) => !aperteLegenda.includes(u)).join(","), `(h) legenda: lucchetto e motivo sulle unita' chiuse (aperte: ${aperteLegenda.join(", ")})`);
+const motivoFinale = $(`.voce-cornice[data-unita="${UNITA_FINALE}"] .voce-cornice-motivo`)?.textContent || "";
+controlla(motivoFinale.startsWith(testo("si_apre_dopo", "it", { elenco: "" }).trim()) && motivoFinale.includes(UNITA_FINALE === "O10" ? "O9" : CORSO_L2.moduli[CORSO_L2.moduli.length - 2].id),
+  `(h) legenda: ${UNITA_FINALE} «Si apre dopo …» le unita' precedenti`);
+controlla($$(".legenda-anelli .voce-cornice-promessa").length === N_UNITA, "(h) legenda: la promessa resta anche sulle unita' chiuse");
+const pathChiusi = $$(".mappa-svg path.spicchio").filter((x) => x.getAttribute("opacity") === "0.35");
+controlla(pathChiusi.length === N_PILLOLE - pilloleAperteOra.length && pathChiusi.every((x) => x.getAttribute("aria-label").includes(testo("pillola_chiusa", "it"))),
+  "(h) mappa: spicchi chiusi spenti, con «chiusa — Si apre dopo …» nell'etichetta");
+// (i) V4 INTEGRAZIONE-2: una sola prossima unita' consigliata (percorso.consigliata), la prima pillola aperta e non superata
+// in ordine O1 -> O10, evidenziata sulla mappa: riquadro sopra la legenda, spicchio e voce della legenda marcati
+controlla(OVERRIDE_PERCORSO.consigliata && OVERRIDE_PERCORSO.consigliata.attiva === true, "(i) config: prossima unita' consigliata accesa nell'Officina");
+const consigliataAttesa = CORSO_L2.moduli.flatMap((m) => m.pillole.map((p) => ({ p, m }))).find(({ p }) => apertaDa(p, superatePrima) && !superatePrima.has(p.id));
+controlla($("#consigliata")?.dataset.pillola === consigliataAttesa.p.id && $("#consigliata").dataset.unita === consigliataAttesa.m.id
+  && $("#consigliata").textContent.includes(testo("consigliata_titolo", "it")), `(i) mappa: riquadro «Prossima unita' consigliata» = ${consigliataAttesa.m.id} da ${consigliataAttesa.p.id}`);
+controlla($$(".mappa-svg path.spicchio.consigliata").length === 1 && $(".mappa-svg path.spicchio.consigliata").getAttribute("aria-label").startsWith(`${consigliataAttesa.p.id} `)
+  && $(".mappa-svg path.spicchio.consigliata").getAttribute("aria-label").endsWith(testo("consigliata_distintivo", "it")), "(i) mappa: un solo spicchio marcato, quello della pillola consigliata");
+controlla($$(".legenda-anelli li.consigliata").length === 1 && $(".legenda-anelli li.consigliata .voce-cornice")?.dataset.unita === consigliataAttesa.m.id
+  && $(".legenda-anelli li.consigliata .distintivo-consigliata")?.textContent === testo("consigliata_distintivo", "it"), "(i) legenda: una sola unita' marcata «consigliata»");
+vai("#consigliata-apri");
+await aspetta(() => S_pid() === consigliataAttesa.p.id, `(i) «Apri ${consigliataAttesa.p.id}» apre la pillola consigliata`, 10000);
+// pillola chiusa nella barra: motivo in chiaro; in alpha resta cliccabile (deroga del collaudo) e la striscia alpha lo dichiara
+const vocePillolaChiusa = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === "PO10.1");
+controlla(vocePillolaChiusa && vocePillolaChiusa.classList.contains("chiusa") && !vocePillolaChiusa.disabled
+  && vocePillolaChiusa.querySelector(".motivo-pillola")?.textContent.includes("PO3.2"), "(h) barra: PO10.1 chiusa, «Si apre dopo … PO3.2 …», cliccabile in alpha");
+apriVoce("PO10.1");
+await aspetta(() => S_pid() === "PO10.1" && $("#alpha-chiusa")?.textContent === testo("pillola_chiusa", "it")
+  && $("#alpha-chiusa").getAttribute("title").startsWith(testo("aperta_collaudo", "it")), "(h) PO10.1 aperta per il collaudo: la striscia alpha dice «chiusa» (deroga e motivo nel title)", 10000);
+// esito di un errore: tipo d'errore si', numero del danno e risposta giusta no; la barra della salute cala
+const primaAperta = CORSO_L2.moduli.flatMap((m) => m.pillole).find((p) => p.prerequisiti.length === 0 && !superatePrima.has(p.id)).id;
+apriVoce(primaAperta);
+await aspetta(() => S_pid() === primaAperta && $$("#principale .pillola-testa .azioni .btn-primario").some((b) => b.textContent.includes(testo("vai_verifica", "it"))), `(h) ${primaAperta}: «Vai alla verifica»`, 10000);
+$$("#principale .pillola-testa .azioni .btn-primario").find((b) => b.textContent.includes(testo("vai_verifica", "it"))).click();
+const saluteDi = () => Number(($("#salute-valore")?.textContent || "").split("/")[0]);
+let errato = false;
+for (let i = 0; i < 24 && !errato; i++) {
+  await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro"), `(h) domanda ${i + 1} pronta`, 8000);
+  const prima = saluteDi();
+  // (i) A.3.3: anche dopo un livello 1 giusto arriva il livello 2; l'errore da esaminare e' quello del livello 1
+  const alLivello2 = Boolean($(".quiz-testa .livello-badge.l2"));
+  $("#opzioni .opzione").click();
+  await aspetta(() => $("#riscontro .riscontro"), `(h) riscontro ${i + 1}`, 8000);
+  if ($("#riscontro .riscontro.male") && !alLivello2) {
+    errato = true;
+    await aspetta(() => saluteDi() < prima, "(h) errore: la barra della salute cala", 4000);
+    controlla($("#riscontro .tipo-chip") && !$("#riscontro .danno-chip") && !/−\d/.test($("#riscontro").textContent), "(h) errore: tipo d'errore mostrato, nessun numero del danno");
+    controlla(!$(".salute-volante") && !$("#salute.colpita"), "(h) errore: nessun numero rosso ne' scossa accanto alla barra");
+    controlla(!$("#riscontro-giusta") && !$("#opzioni .opzione.giusta") && !$("#riscontro").textContent.includes(testo("risposta_giusta", "it")), "(h) errore: la risposta giusta non compare (ne' testo ne' evidenza)");
+    // (i) V4 INTEGRAZIONE-2, A.3.3 (domande.l2_dopo_l1_errata): dopo il livello 1 sbagliato arriva il livello 2; il perche'
+    // del livello 1 non compare ora (darebbe la risposta del livello 2) ma con l'esito del livello 2
+    const etichettePerche = () => $$("#riscontro .etichetta").filter((x) => x.textContent === testo("perche", "it"));
+    controlla($("#riscontro").textContent.includes(testo("ora_il_perche_dopo_errore", "it")) && etichettePerche().length === 0,
+      "(i) errore al livello 1: «la prima risposta resta sbagliata, ma ragiona sul perché», nessun perché anticipato");
+    vai("#continua");
+    await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro")
+      && $(".quiz-testa .livello-badge.l2"), "(i) segue la domanda di livello 2 della stessa striscia", 8000);
+    $("#opzioni .opzione").click();
+    await aspetta(() => $("#riscontro .riscontro"), "(i) riscontro del livello 2", 8000);
+    controlla($("#riscontro-perche-l1")?.textContent.startsWith(testo("perche_livello1", "it")) && etichettePerche().length === 1,
+      "(i) esito del livello 2: il suo perché e il perché della prima domanda");
+    controlla(!$("#riscontro-giusta") || $("#riscontro .riscontro.ok"), "(i) esito del livello 2: nessuna risposta giusta se sbagliato");
+    controlla(!$("#riscontro").textContent.includes(testo("striscia_pulita", "it")), "(i) striscia non pulita anche con il livello 2 giusto");
+    // «Domanda precedente» rivede l'ultima risposta data (il livello 2); «Più indietro» porta al livello 1 sbagliato
+    vai("#continua");
+    await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro") && !$("#domanda-precedente").disabled, "(h) domanda successiva pronta", 8000);
+    vai("#domanda-precedente");
+    await aspetta(() => $(".opzioni.revisione") && $(".quiz-testa .livello-badge.l2"), "(i) «Domanda precedente» aperta sul livello 2");
+    vai("#revisione-indietro");
+    await aspetta(() => $(".opzioni.revisione") && $(".quiz-testa .livello-badge") && !$(".quiz-testa .livello-badge.l2"), "(i) «Più indietro»: il livello 1 sbagliato");
+    controlla(!$("#rivedi-giusta") && !$(".opzioni.revisione .opzione.giusta") && $(".opzioni.revisione .opzione.sbagliata") && $(".riscontro.male"), "(h) «Domanda precedente»: la scelta sbagliata evidenziata, la giusta no");
+    vai("#torna-domanda");
+    await aspetta(() => $$("#opzioni .opzione").length && !$(".opzioni.revisione"), "(h) di nuovo sulla domanda in corso");
+    vai("#riepilogo-quiz");
+    await aspetta(() => $("#riepilogo-spiega"), "(h) riepilogo aperto dal quiz");
+    controlla($("#riepilogo-spiega").textContent === testo("riepilogo_spiega_solo_perche", "it") && $$(".riepilogo-livello.male").length >= 1
+      && $$(".riepilogo-livello.male").every((x) => !x.textContent.includes(testo("risposta_giusta", "it"))), "(h) riepilogo: introduzione senza promessa, nessuna risposta giusta sui livelli sbagliati");
+  } else {
+    vai("#continua");
+    await aspetta(() => !$("#riscontro .riscontro") || $(".conclusione"), `(h) avanti dopo la risposta ${i + 1}`, 8000);
+    if ($(".conclusione")) break;
+  }
+}
+controlla(errato, "(h) e' arrivato un errore da controllare");
 
 // ---------------------------------------------------------------- esercizi dell'Officina
 vai("#voce-esercizi");

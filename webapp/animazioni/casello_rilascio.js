@@ -519,10 +519,10 @@ export function monta(radice, lez, contesto) {
     if (!e.valutaVerde && !s.continua) {
       // la sbarra resta giu', il rilascio e' saltato
       flusso.ferma();
-      await R.scuoti(V.caselli.valuta.asta, { ampiezza: 3 });
-      await R.trasforma(V.caselli.rilascia.luce, { fill: C("neutro") });
+      if (!(await R.scuoti(V.caselli.valuta.asta, { ampiezza: 3 }))) return false;
+      if (!(await R.trasforma(V.caselli.rilascia.luce, { fill: C("neutro") }))) return false;
       scriviCartelloSaltato(true);
-      await R.anima(V.cartelloSaltato, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
+      if (!(await R.anima(V.cartelloSaltato, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
       return fine(e, opz);
     }
     if (!e.valutaVerde && s.continua) {

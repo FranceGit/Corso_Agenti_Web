@@ -19,7 +19,7 @@ from corso.migrazioni import migra_corso
 from corso.modello import VERSIONE_SCHEMA_CORSO, Domanda
 from corso.percorsi import genera_strisce
 from corso.regole_domande import fascia_budget, media_caratteri
-from tests.conftest import EMAIL, posizione
+from tests.conftest import EMAIL, rispondi_errore
 from tests.test_catalogo import copia_dati, pillola
 from tests.test_estrazione import documento
 
@@ -143,9 +143,10 @@ def test_riferimento_aiuto(catalogo_vero):
     ("fasi", "non ha lezione"),
 ])
 def test_riferimento_aiuto_invalido_ferma_il_caricamento(tmp_path, dati_config, riferimento, messaggio):
-    # P3.3 resta senza lezione interattiva per scelta (vedi tests/test_lezioni.py): copia_dati copia tutte le
-    # lezioni vere, e le altre pillole (prima P1.1, poi P8.6) via via ne hanno ricevuta una
-    cfg = copia_dati(tmp_path, dati_config, modifica_corso=lambda c: pillola(c, "P3.3")["domande"][0].update(segmento_aiuto=riferimento))
+    # dal cantiere V4 ogni pillola del livello 1 ha la sua lezione (P3.3 per ultima, strati_scheda): per il caso
+    # «non ha lezione» la copia dei dati lascia fuori la lezione di P3.3
+    cfg = copia_dati(tmp_path, dati_config, senza_lezioni=("strati_scheda.json",),
+                     modifica_corso=lambda c: pillola(c, "P3.3")["domande"][0].update(segmento_aiuto=riferimento))
     with pytest.raises(ErroreDati, match=messaggio):
         Catalogo(cfg)
 
@@ -157,7 +158,7 @@ def test_aiuto_su_pillola_senza_lezione_porta_al_passo_di_scaletta(motore):
     for _ in range(2):
         motore.domanda_spicchio(EMAIL, "P2.2", "it")
         d = motore.cat.domanda(motore.stato(EMAIL).in_corso.domanda)
-        e = motore.rispondi(EMAIL, posizione(motore, EMAIL, False), "it")
+        _, e = rispondi_errore(motore, EMAIL)  # A.3.3: l'aiuto arriva a striscia chiusa, dopo il livello 2
         aiuti.append((d, e["aiuto"]))
     (_, primo), (d, secondo) = aiuti
     assert primo is None  # un solo errore: nessun aiuto

@@ -27,6 +27,9 @@ REGOLE_RIEPILOGO_BETA = ("solo_superato", "sempre", "mai")
 # Valori ammessi (schema, non valori di funzionamento: quelli stanno in config, motivati nei _why)
 POLITICHE_DOMANDA_RIPASSO = ("stessa_domanda", "stesso_concetto_altra_domanda")
 RISCONTRI_DOPO_ERRORE = ("opzione_e_perche", "solo_perche")
+POLITICHE_SBLOCCO = ("libero", "sequenziale", "prerequisiti")
+POLITICA_PREREQUISITI = "prerequisiti"
+CRITERI_CONSIGLIATA = ("ordine_corso", "ordine_percorso")
 
 
 class Motore:
@@ -39,6 +42,30 @@ class Motore:
         self.politica_ripasso = self._ammesso(("ripasso", "politica_domanda"), POLITICHE_DOMANDA_RIPASSO)
         self.riscontro = self._ammesso(("domande", "riscontro_dopo_errore"), RISCONTRI_DOPO_ERRORE)
         self.preferisci_non_viste = self.cfg.prendi("percorso", "nuovo_tentativo_preferisce_non_viste", tipo=bool)
+        # sblocco (percorso.politica_sblocco, moduli_aperti_dopo_tutti, deroga_alpha_sblocco): controllato all'avvio
+        self.politica_sblocco = self._ammesso(("percorso", "politica_sblocco"), POLITICHE_SBLOCCO)
+        self.moduli_dopo_tutti = self._moduli_dopo_tutti()
+        self.deroga_sblocco = self.cfg.prendi("percorso", "deroga_alpha_sblocco", tipo=bool)
+        self.l2_dopo_l1_errata = self.cfg.prendi("domande", "l2_dopo_l1_errata", tipo=bool)
+        # prossima unita' consigliata (percorso.consigliata.*): controllata all'avvio
+        self.consigliata_attiva = self.cfg.prendi("percorso", "consigliata", "attiva", tipo=bool)
+        self.consigliata_criterio = self._ammesso(("percorso", "consigliata", "criterio"), CRITERI_CONSIGLIATA)
+
+    def _moduli_dopo_tutti(self) -> list[str]:
+        moduli = self.cfg.prendi("percorso", "moduli_aperti_dopo_tutti", tipo=list)
+        noti = [m.id for m in self.cat.corso.moduli]
+        ignoti = [m for m in moduli if m not in noti]
+        if ignoti:
+            raise ErroreConfigurazione(
+                f"percorso.moduli_aperti_dopo_tutti: {ignoti} non sono moduli del corso {noti}")
+        if moduli and self.politica_sblocco != POLITICA_PREREQUISITI:
+            raise ErroreConfigurazione(
+                f"percorso.moduli_aperti_dopo_tutti {moduli} vale solo con politica_sblocco '{POLITICA_PREREQUISITI}' "
+                f"(trovata '{self.politica_sblocco}')")
+        if moduli and set(moduli) == set(noti):
+            raise ErroreConfigurazione(
+                "percorso.moduli_aperti_dopo_tutti: non possono esserci tutti i moduli (nessuno si aprirebbe mai)")
+        return list(moduli)
 
     def _ammesso(self, chiavi: tuple[str, ...], ammessi: tuple[str, ...]) -> str:
         valore = self.cfg.prendi(*chiavi, tipo=str)
@@ -86,11 +113,12 @@ class Motore:
         return esito
 
     def _anelli_sbloccati(self, st: StatoStudente, anelli: list[Anello], erogabili: dict[str, Strisce]) -> dict[int, bool]:
-        politica = self.cfg.prendi("percorso", "politica_sblocco", tipo=str)
-        if politica == "libero":
+        """Anelli aperti con le politiche 'libero' e 'sequenziale' (con 'prerequisiti' decide la singola pillola)."""
+        if self.politica_sblocco == "libero":
             return {a.numero: True for a in anelli}
-        if politica != "sequenziale":
-            raise ErroreConfigurazione(f"percorso.politica_sblocco '{politica}' non prevista (libero | sequenziale)")
+        if self.politica_sblocco == POLITICA_PREREQUISITI:
+            chiusure = self._chiusure_prerequisiti(st, erogabili)
+            return {a.numero: any(chiusure[pid] is None for pid in a.spicchi) for a in anelli}
         sbloccati: dict[int, bool] = {}
         precedenti_superati = True
         for a in anelli:
@@ -102,13 +130,106 @@ class Motore:
                         precedenti_superati = False
         return sbloccati
 
+    # ---------------------------------------------------------------- storico e sblocco per prerequisiti
+
+    def superati_storico(self, st: StatoStudente) -> set[str]:
+        """Pillole superate in QUALSIASI tentativo passato: quelle registrate nello storico (anche dei giri chiusi da
+        «ricomincia»), quelle superate nel giro in corso e, se il percorso e' stato completato almeno una volta,
+        tutte (per completarlo erano superate tutte le erogabili). Gli stati salvati prima dello storico restano
+        leggibili: i campi nuovi hanno default vuoto e il resto si ricava da spicchi e percorsi_completati."""
+        superati = set(st.storico_superati)
+        superati |= {pid for pid, sp in st.spicchi.items() if sp.stato == "superato"}
+        if st.percorsi_completati >= 1:
+            superati |= {p.id for p in self.cat.corso.pillole()}
+        return superati
+
+    def aperti_storico(self, st: StatoStudente) -> set[str]:
+        """Pillole gia' aperte (iniziate) in qualsiasi giro, o superate: non si richiudono mai."""
+        return set(st.storico_aperti) | set(st.spicchi) | self.superati_storico(st)
+
+    @staticmethod
+    def _registra(lista: list[str], pid: str) -> None:
+        if pid not in lista:
+            lista.append(pid)
+            lista.sort()
+
+    def _chiusure_prerequisiti(self, st: StatoStudente, erogabili: dict[str, Strisce]) -> dict[str, dict | None]:
+        """Politica 'prerequisiti': per ogni pillola None (aperta) o il motivo della chiusura.
+
+        Aperta se gia' aperta o superata nello storico, oppure se: (1) ogni prerequisito dichiarato risulta superato
+        nello storico e (2) per i moduli di percorso.moduli_aperti_dopo_tutti, ogni pillola degli altri moduli
+        risulta superata. Una pillola in preparazione (non erogabile e mai aperta) non si puo' superare: non blocca
+        nessuno (niente vicoli ciechi)."""
+        superati = self.superati_storico(st)
+        aperti = self.aperti_storico(st)
+        richiesta = {pid for pid, s in erogabili.items() if s.erogabile or pid in aperti}
+        incompleti = [m.id for m in self.cat.corso.moduli if m.id not in self.moduli_dopo_tutti
+                      and any(p.id in richiesta and p.id not in superati for p in m.pillole)]
+        esito: dict[str, dict | None] = {}
+        for m in self.cat.corso.moduli:
+            for p in m.pillole:
+                if p.id in aperti:
+                    esito[p.id] = None
+                    continue
+                pillole = [pre for pre in p.prerequisiti if pre in richiesta and pre not in superati]
+                moduli = incompleti if m.id in self.moduli_dopo_tutti else []
+                esito[p.id] = {"tipo": POLITICA_PREREQUISITI, "pillole": pillole, "moduli": moduli} if pillole or moduli else None
+        return esito
+
+    def _chiusure(self, st: StatoStudente, anelli: list[Anello] | None = None,
+                  erogabili: dict[str, Strisce] | None = None) -> dict[str, dict | None]:
+        """Per ogni pillola: None se aperta allo studente, altrimenti il motivo (anello chiuso o prerequisiti)."""
+        anelli = anelli if anelli is not None else self.anelli(st)
+        erogabili = erogabili if erogabili is not None else self._erogabili(st)
+        if self.politica_sblocco == POLITICA_PREREQUISITI:
+            return self._chiusure_prerequisiti(st, erogabili)
+        sblocco = self._anelli_sbloccati(st, anelli, erogabili)
+        return {pid: None if sblocco[a.numero] else {"tipo": "anello", "anello": a.numero, "pillole": [], "moduli": []}
+                for a in anelli for pid in a.spicchi}
+
+    def deroga_sblocco_attiva(self) -> bool:
+        """percorso.deroga_alpha_sblocco con alpha.modalita_alpha: le pillole chiuse si aprono comunque per il
+        collaudo (la vista lo dichiara: sbloccato false, apribile true)."""
+        return self.deroga_sblocco and self.modalita_alpha()
+
     def _verifica_sbloccato(self, st: StatoStudente, pid: str) -> None:
         self.cat.pillola(pid)
-        anelli = self.anelli(st)
-        sblocco = self._anelli_sbloccati(st, anelli, self._erogabili(st))
-        numero = self.cat.corso.anello_di(pid)
-        if not sblocco[numero]:
-            raise ErroreFlusso("anello_bloccato", f"l'anello {numero} si apre dopo aver superato gli anelli precedenti")
+        chiusura = self._chiusure(st)[pid]
+        if chiusura is None or self.deroga_sblocco_attiva():
+            return
+        if chiusura["tipo"] == "anello":
+            raise ErroreFlusso("anello_bloccato",
+                               f"l'anello {chiusura['anello']} si apre dopo aver superato gli anelli precedenti")
+        raise ErroreFlusso("pillola_bloccata",
+                           f"la pillola {pid} si apre dopo: pillole {chiusura['pillole']}, moduli completi {chiusura['moduli']}")
+
+    def _motivo_vista(self, chiusura: dict | None, lingua: str) -> dict | None:
+        if chiusura is None:
+            return None
+        titolo_modulo = {m.id: m.titolo for m in self.cat.corso.moduli}
+        return {
+            "tipo": chiusura["tipo"],
+            "anello": chiusura.get("anello"),
+            "pillole": [{"id": p, "titolo": risolvi(self.cat.pillola(p).titolo, lingua)} for p in chiusura["pillole"]],
+            "moduli": [{"id": m, "titolo": risolvi(titolo_modulo[m], lingua)} for m in chiusura["moduli"]],
+        }
+
+    def _vista_moduli(self, chiusure: dict[str, dict | None], apribile: bool, lingua: str) -> list[dict]:
+        """Stato di ogni modulo (unita'): aperto se almeno una sua pillola e' aperta; se chiuso, il motivo e' quello
+        della pillola d'ingresso (senza prerequisiti nel modulo) a cui manca meno, cosi' «si apre dopo …» dice
+        davvero che cosa la apre."""
+        vista = []
+        for m in self.cat.corso.moduli:
+            ids = [p.id for p in m.pillole]
+            sbloccato = any(chiusure[pid] is None for pid in ids)
+            motivo = None
+            if not sbloccato:
+                ingressi = [p for p in m.pillole if not any(pre in ids for pre in p.prerequisiti)] or list(m.pillole)
+                scelta = min(ingressi, key=lambda p: len(chiusure[p.id]["pillole"]) + len(chiusure[p.id]["moduli"]))
+                motivo = self._motivo_vista(chiusure[scelta.id], lingua)
+            vista.append({"id": m.id, "titolo": risolvi(m.titolo, lingua), "sbloccato": sbloccato,
+                          "apribile": sbloccato or apribile, "si_apre_dopo": motivo})
+        return vista
 
     # ------------------------------------------------------------ viste
 
@@ -144,6 +265,8 @@ class Motore:
         anelli = self.anelli(st)
         erogabili = self._erogabili(st)
         sblocco = self._anelli_sbloccati(st, anelli, erogabili)
+        chiusure = self._chiusure(st, anelli, erogabili)
+        deroga = self.deroga_sblocco_attiva()
         modulo_di = {p.id: m for m in self.cat.corso.moduli for p in m.pillole}
         vista = []
         for a in anelli:
@@ -172,14 +295,49 @@ class Motore:
                     "puliti": sum(1 for e in sp.esiti if e.pulito) if sp else 0,
                     "risposte": len(sp.esiti) if sp else 0,
                     "strisce": len(sp.strisce) if sp else 0,
+                    # sblocco della singola pillola: aperta allo studente, apribile (anche per la deroga del collaudo
+                    # alpha) e, se chiusa, il motivo in chiaro («si apre dopo …»)
+                    "sbloccato": chiusure[pid] is None,
+                    "apribile": chiusure[pid] is None or deroga,
+                    "si_apre_dopo": self._motivo_vista(chiusure[pid], lingua),
                 })
-            vista.append({"numero": a.numero, "sbloccato": sblocco[a.numero], "spicchi": spicchi})
+            vista.append({"numero": a.numero, "sbloccato": sblocco[a.numero],
+                          "apribile": sblocco[a.numero] or deroga, "spicchi": spicchi})
         return {
             "corso": risolvi(self.cat.corso.titolo, lingua),
             "giro": st.giro,
             "soglia_superamento": self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float)),
+            "sblocco": {"politica": self.politica_sblocco, "deroga_alpha": deroga},
+            "moduli": self._vista_moduli(chiusure, deroga, lingua),
+            "consigliata": self._consigliata(st, anelli, erogabili, chiusure, lingua),
             "anelli": vista,
         }
+
+    def _consigliata(self, st: StatoStudente, anelli: list[Anello], erogabili: dict[str, Strisce],
+                     chiusure: dict[str, dict | None], lingua: str) -> dict:
+        """Prossima pillola (e unita') consigliata, una sola (percorso.consigliata.*): la prima, secondo il criterio,
+        fra le pillole aperte allo studente (sblocco vero: la deroga alpha non conta), erogabili o gia' iniziate e non
+        superate nel giro in corso. pillola None se non ce n'e' (tutto superato) o se la funzione e' spenta."""
+        vista = {"attiva": self.consigliata_attiva, "criterio": self.consigliata_criterio,
+                 "pillola": None, "titolo": None, "modulo": None, "titolo_modulo": None}
+        if not self.consigliata_attiva:
+            return vista
+        if self.consigliata_criterio == "ordine_corso":
+            ordine = [p.id for m in self.cat.corso.moduli for p in m.pillole]
+        else:  # ordine_percorso (valori controllati all'avvio)
+            ordine = [pid for a in anelli for pid in a.spicchi]
+        modulo_di = {p.id: m for m in self.cat.corso.moduli for p in m.pillole}
+        for pid in ordine:
+            sp = st.spicchi.get(pid)
+            if chiusure[pid] is not None or (sp is not None and sp.stato == "superato"):
+                continue
+            if sp is None and not erogabili[pid].erogabile:
+                continue  # in preparazione: non si puo' fare
+            m = modulo_di[pid]
+            vista.update({"pillola": pid, "titolo": risolvi(self.cat.pillola(pid).titolo, lingua),
+                          "modulo": m.id, "titolo_modulo": risolvi(m.titolo, lingua)})
+            break
+        return vista
 
     def contenuto_pillola(self, email: str, pid: str, lingua: str) -> dict:
         st = self.stato(email)
@@ -340,6 +498,10 @@ class Motore:
                 }
                 if self.riscontro == "solo_perche" and not (data and data.corretta):
                     del voce_livello["risposta_giusta"]  # sbagliata o non risposta: la domanda puo' tornare
+                    if data is None:
+                        # livello mai posto (o domanda non ancora affrontata): il suo perche' spiegherebbe la risposta
+                        # giusta di una domanda che puo' ancora tornare (il livello 2 ripete il contenuto del livello 1)
+                        del voce_livello["perche"]
                 livelli.append(voce_livello)
             voci.append({"numero": n, "domanda": did, "livelli": livelli, "glossario": self._glossario(d, lingua)})
         return {
@@ -347,6 +509,7 @@ class Motore:
             "stato": stato,
             "assunto": bool(sp and sp.assunto),
             "modalita_alpha": self.modalita_alpha(),
+            "riscontro_dopo_errore": self.riscontro,  # la shell sceglie il testo d'introduzione giusto
             "voci": voci,
         }
 
@@ -358,8 +521,7 @@ class Motore:
         ordine = self._ordine_percorso(st)
         anelli = self.anelli(st)
         erogabili = self._erogabili(st)
-        sblocco = self._anelli_sbloccati(st, anelli, erogabili)
-        anello_di = {p: a.numero for a in anelli for p in a.spicchi}
+        chiusure = self._chiusure(st, anelli, erogabili)  # sempre lo sblocco dello studente, anche con la deroga alpha
         i = ordine.index(pid) if pid in ordine else -1
         for cand in ordine[i + 1:] + ordine[:i + 1]:
             if cand == pid:
@@ -367,7 +529,7 @@ class Motore:
             sp = st.spicchi.get(cand)
             if sp is not None and sp.stato == "superato":
                 continue
-            if not sblocco[anello_di[cand]]:
+            if chiusure[cand] is not None:
                 continue
             if sp is not None or erogabili[cand].erogabile:
                 return cand
@@ -391,6 +553,7 @@ class Motore:
         sp.indice = len(sp.strisce)
         sp.stato = "superato"
         sp.assunto = True
+        self._registra(st.storico_superati, pid)
         if st.in_corso is not None and st.in_corso.contesto == "spicchio" and st.in_corso.pillola == pid:
             st.in_corso = None
         risultato_percorso = self._forse_record(st)
@@ -476,12 +639,21 @@ class Motore:
                 if zero:
                     st.convalescenza = True
         danno_totale = ic.danno + esito["danno"]
-        l2_comunque = self.cfg.prendi("domande", "l2_dopo_l1_errata", tipo=bool)
+        # domande.l2_dopo_l1_errata: il livello 2 si pone anche dopo un livello 1 sbagliato (per ragionare e avere un
+        # secondo riscontro), ma non se l'errore ha appena azzerato la salute (prima il debriefing di convalescenza)
+        l2_comunque = self.l2_dopo_l1_errata and not st.convalescenza
         if ic.livello == 1 and (scelta.corretta or l2_comunque):
+            if not scelta.corretta:
+                # il perche' del livello 1 darebbe la risposta del livello 2 (che chiede proprio il perche'):
+                # arriva nell'esito del livello 2 come perche_livello1
+                del esito["perche"]
             esito["prossimo"] = "livello2"
             esito["livello2"] = self._presenta(st, ic.contesto, d, 2, lingua,
                                                errore_precedente=not scelta.corretta, danno_accumulato=danno_totale)
         else:
+            if ic.livello == 2 and ic.errore_precedente:
+                # livello 1 sbagliato: la striscia resta non pulita anche con il livello 2 giusto (sotto, `pulito`)
+                esito["perche_livello1"] = risolvi(d.livello1.perche, lingua)
             pulito = scelta.corretta and not ic.errore_precedente
             st.in_corso = None
             if ic.contesto == "spicchio":
@@ -529,6 +701,8 @@ class Motore:
             puliti = sum(1 for e in sp.esiti if e.pulito)
             soglia = self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float))
             sp.stato = "superato" if puliti / len(sp.esiti) >= soglia else "non_superato"
+            if sp.stato == "superato":
+                self._registra(st.storico_superati, sp.pillola)  # lo storico sopravvive a «ricomincia»
             risultato["spicchio_concluso"] = True
             risultato["prossimo"] = "spicchio_concluso"
             risultato["risultato_percorso"] = self._forse_record(st)
@@ -596,6 +770,12 @@ class Motore:
     def ricomincia(self, email: str) -> dict:
         """Nuovo giro del percorso (ordine e strisce diversi): salute piena, record e ripassi conservati."""
         st = self.stato(email)
+        # prima di azzerare il giro, lo storico conserva che cosa era aperto o superato (sblocco per prerequisiti:
+        # mai richiedere di rifare pillole gia' superate per aprire le successive)
+        for pid, sp in st.spicchi.items():
+            self._registra(st.storico_aperti, pid)
+            if sp.stato == "superato":
+                self._registra(st.storico_superati, pid)
         st.giro += 1
         st.spicchi = {}
         st.salute = self.cfg.prendi("salute", "iniziale", tipo=int)

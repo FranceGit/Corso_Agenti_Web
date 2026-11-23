@@ -9,7 +9,10 @@
 //     ogni chiave minima del contratto (PIANO_IMPLEMENTAZIONE_v01 §2.4) e' letta da app.js;
 //  4. ogni testo t("...") usato da app.js esiste in config/interfaccia.json, in tutte le lingue, non vuoto;
 //  5. ogni variabile CSS var(--x) usata da app.js e' dichiarata in webapp/app.css;
-//  6. le parti nuove sono spegnibili: coriandoli dello spicchio e dell'unita', briefing, chiusura, ponte passano da acceso("...").
+//  6. le parti nuove sono spegnibili: coriandoli dello spicchio e dell'unita', briefing, chiusura, ponte passano da acceso("...");
+//  7. V4-REGOLE (decisioni di France del 22/11/2026): danno senza numero se presentazione.danno_salute.mostra_numero e' spento,
+//     nessun punto mostra la risposta giusta quando il server non la manda, celebrazione del percorso completo, pillole e
+//     unita' chiuse con il motivo in chiaro in barra laterale, mappa, legenda, riquadro, briefing e chiusura d'unita'.
 // Codice d'uscita 0 = tutto verde, 1 = almeno una prova fallita.
 import fs from "node:fs";
 import path from "node:path";
@@ -22,8 +25,8 @@ const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ECCEZIONI_COLORI = new Map([]);
 const NUMERI_VIETATI = [140, 2600];  // pezzi e durata dei coriandoli prima di OFFICINA-V3: ora presentazione.coriandoli
 // chiavi minime del blocco presentazione (contratto §2.4) che la shell deve leggere
-const CHIAVI_CONTRATTO = ["colori_anelli", "colori_stati", "coriandoli", "celebrazione", "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio"];
-const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "cornice.attiva"];
+const CHIAVI_CONTRATTO = ["colori_anelli", "colori_stati", "coriandoli", "celebrazione", "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "danno_salute"];
+const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "cornice.attiva", "danno_salute.mostra_numero"];
 
 const leggi = (...p) => fs.readFileSync(path.join(RADICE, ...p), "utf8");
 const appJs = leggi("webapp", "app.js");
@@ -182,6 +185,159 @@ prova("viste nuove: stato degli esercizi riletto, chiusura senza ripieghi muti, 
   // barre dei concetti: progressbar con valore e testo visibile accanto
   assert.match(codice, /role: "progressbar", "aria-labelledby": idNome, "aria-valuemin": "0", "aria-valuemax": "100",\s*"aria-valuenow": String\(quota\), "aria-valuetext": valore/);
   assert.match(codice, /h\("span", \{ class: "chiusura-concetto-valore" \}, valore\)/);
+});
+
+prova("V4-REGOLE: danno senza numero, risposta giusta mai inventata, celebrazione del percorso (A.1.1, A.3.1, A.3.5)", () => {
+  // il numero del danno (chip nell'esito, numero volante e scossa accanto alla barra) solo con danno_salute.mostra_numero
+  assert.match(codice, /e\.danno && acceso\("danno_salute\.mostra_numero"\) \? h\("span", \{ class: "danno-chip" \}/);
+  assert.match(codice, /const numeroDanno = delta < 0 && acceso\("danno_salute\.mostra_numero"\);/);
+  assert.match(codice, /if \(delta > 0 \|\| numeroDanno\) \{/);
+  assert.match(codice, /if \(numeroDanno\) \{ box\.classList\.remove\("colpita"\)/);
+  assert.equal([...codice.matchAll(/danno-chip/g)].length, 1, "un solo punto disegna il chip del danno");
+  // risposta giusta: nell'esito solo se c'e' risposta_corretta, nel riepilogo solo se c'e' risposta_giusta, in «rivedi» solo
+  // se c'e' posizione_corretta (con «solo il perche'» il server non le manda: mai un ripiego che le ricostruisca)
+  assert.match(codice, /if \(e\.risposta_corretta\) parti\.push\(h\("p", \{ id: "riscontro-giusta" \}/);
+  assert.match(codice, /L\.risposta_giusta !== undefined \? h\("p"/);
+  assert.match(codice, /!v\.corretta && v\.posizione_corretta !== undefined \? h\("p", \{ id: "rivedi-giusta" \}/);
+  assert.match(codice, /const classe = v\.posizione_corretta !== undefined && o\.posizione === v\.posizione_corretta \? "giusta"/);
+  assert.match(codice, /L\.perche !== undefined \? h\("p", \{\}, h\("span", \{ class: "etichetta" \}, t\("perche"\)\), L\.perche\) : null/);
+  assert.match(codice, /R\.riscontro_dopo_errore === "solo_perche" \? t\("riepilogo_spiega_solo_perche"\) : t\("riepilogo_spiega"\)/);
+  // celebrazione: il percorso completo si celebra anche con su_spicchio spento (livello 1: nessuna chiusura di modulo)
+  assert.match(codice, /else if \(rp && acceso\("celebrazione\.su_percorso"\)\) coriandoli\(\);/);
+  assert.match(codice, /else if \(!ridisegno && rp && acceso\("celebrazione\.su_percorso"\)\) coriandoli\(\);/);
+  assert.equal(config.presentazione.celebrazione.su_spicchio, false, "decisione A.3.1: coriandoli non a ogni spicchio");
+  assert.equal(config.presentazione.danno_salute.mostra_numero, false, "decisione A.3.5: numero del danno nascosto");
+  assert.equal(config.domande.riscontro_dopo_errore, "solo_perche", "decisione A.1.1: dopo un errore solo il perche'");
+});
+
+prova("V4-REGOLE: pillole e unita' chiuse si vedono come tali, con il motivo, ovunque (A.3.2)", () => {
+  // nessuna porta decisa dall'anello intero: ogni pillola usa il suo apribile/sbloccato
+  assert.doesNotMatch(codice, /disabled: !a\.sbloccato/);
+  assert.doesNotMatch(codice, /if \(a\.sbloccato\) apriPillola/);
+  assert.match(codice, /disabled: !s\.apribile,/, "barra laterale: pillola chiusa disabilitata (salvo deroga alpha)");
+  assert.match(codice, /!s\.sbloccato \? h\("small", \{ class: "motivo-pillola" \}, motivoChiusura\(s\.si_apre_dopo\)\)/, "barra laterale: motivo della pillola");
+  assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "motivo-unita"\)/, "barra laterale: motivo dell'unita'");
+  assert.match(codice, /path\.setAttribute\("tabindex", s\.apribile \? "0" : "-1"\);/, "mappa: spicchio chiuso non raggiungibile");
+  assert.match(codice, /const apri = \(\) => \{ if \(s\.apribile\) apriPillola\(s\.pillola\); \};/);
+  assert.match(codice, /tip\.textContent = `\$\{s\.pillola\} · \$\{s\.titolo\} — \$\{statoTesto\}`;/, "mappa: motivo nel suggerimento");
+  assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "voce-cornice-motivo"\)/, "legenda: motivo dell'unita'");
+  assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "briefing-chiusa"\)/, "briefing: motivo dell'unita'");
+  assert.match(codice, /h\("p", \{ id: "riquadro-chiusa" \}, rigaChiusura\(ms\.si_apre_dopo, "", true\)\)/, "riquadro dell'unita': motivo");
+  assert.match(codice, /h\("p", \{ id: "chiusura-prossima-chiusa" \}, rigaChiusura\(ms\.si_apre_dopo, "", true\)\)/, "chiusura d'unita': motivo della prossima");
+  assert.match(codice, /primaProssima && primaProssima\.apribile \? h\("button", \{ class: "btn btn-primario", id: "chiusura-prossima"/, "chiusura: niente pulsante morto");
+  assert.match(codice, /disabled: !prima\.apribile/, "riquadro: pulsante secondo la pillola");
+  assert.match(codice, /sp && !sp\.sbloccato \? h\("span", \{ class: "alpha-chiusa", id: "alpha-chiusa"/, "alpha: aperta per il collaudo, dichiarato");
+  for (const k of ["si_apre_dopo", "si_apre_dopo_unita", "si_apre_dopo_anello", "pillola_chiusa", "aperta_collaudo", "riepilogo_spiega_solo_perche"]) {
+    assert.match(codice, new RegExp(`t\\("${k}"`), `testo ${k} non usato da app.js`);
+  }
+  for (const l of config.lingue.disponibili) assert.match(interfaccia.si_apre_dopo[l], /\{elenco\}/, `si_apre_dopo.${l}: serve {elenco}`);
+});
+
+// ---------------------------------------------------------------- V4 INTEGRAZIONE-2: funzioni vere estratte da app.js
+/** Sorgente di una funzione dichiarata in app.js (function nome(...) { ... } fino alla graffa che la chiude). */
+function sorgenteFunzione(nome) {
+  const inizio = appJs.search(new RegExp(`^(async )?function ${nome}\\(`, "m"));
+  assert.ok(inizio >= 0, `app.js: funzione ${nome} non trovata`);
+  let i = appJs.indexOf("{", appJs.indexOf(")", inizio)), profondita = 0;
+  for (; i < appJs.length; i++) {
+    if (appJs[i] === "{") profondita++;
+    if (appJs[i] === "}" && --profondita === 0) return appJs.slice(inizio, i + 1);
+  }
+  throw new Error(`app.js: funzione ${nome} non chiusa`);
+}
+/** Ambiente minimo della shell (testi dell'interfaccia veri in italiano, avvisi raccolti) con le funzioni estratte. */
+function ambienteShell(nomi, S) {
+  const avvisi = [];
+  const errori = [];
+  const testi = Object.fromEntries(Object.entries(interfaccia).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, v.it]));
+  const corpo = `${sorgenteFunzione("t")}\n${nomi.map(sorgenteFunzione).join("\n")}\nreturn { ${nomi.join(", ")} };`;
+  const S2 = { testi, ...S };
+  const fabbrica = new Function("S", "avvisa", "console", "mancantiSegnalati", "h", "icona", "apriPillola", corpo);
+  const finti = { error: (...a) => errori.push(a.join(" ")) };
+  const h = (tag, attr, ...figli) => ({ tag, attr: attr || {}, figli: figli.flat().filter((f) => f !== null && f !== undefined && f !== false) });
+  const fn = fabbrica(S2, (testo, tipo) => avvisi.push({ testo, tipo }), finti, new Set(), h, (n) => ({ icona: n }), () => {});
+  return { fn, avvisi, errori, S: S2 };
+}
+const testoDi = (nodo) => (typeof nodo === "string" ? nodo : nodo && nodo.figli ? nodo.figli.map(testoDi).join("") : "");
+
+prova("V4 INTEGRAZIONE-2: errore() mostra indirizzo e stato (testi errore_http*), mai «Not Found» nudo", () => {
+  const { fn, avvisi } = ambienteShell(["testoErrore", "errore"], {});
+  fn.errore({ ok: false, status: 404, dati: { detail: "Not Found" }, metodo: "GET", indirizzo: "/api/presentazione" });
+  fn.errore({ ok: false, status: 409, dati: { errore: "pillola_bloccata", messaggio: "la pillola PO2.1 si apre dopo" }, metodo: "POST", indirizzo: "/api/officina/spicchi/PO2.1/inizia" });
+  fn.errore({ ok: false, status: 422, dati: { detail: [{ loc: ["body", "posizione"] }] }, metodo: "POST", indirizzo: "/api/risposta?lingua=it" });
+  fn.errore({ ok: false, status: 500, dati: {}, metodo: "GET", indirizzo: "/api/stato" });
+  const [a, b, c, d] = avvisi.map((x) => x.testo);
+  assert.equal(a, `Errore: la richiesta GET /api/presentazione ha risposto 404${interfaccia.errore_http_rotta_assente.it}`);
+  assert.ok(!a.includes('"Not Found"') && !a.includes("Not Found"), a);
+  assert.equal(b, "Errore: la richiesta POST /api/officina/spicchi/PO2.1/inizia ha risposto 409: la pillola PO2.1 si apre dopo");
+  assert.equal(c, 'Errore: la richiesta POST /api/risposta?lingua=it ha risposto 422: [{"loc":["body","posizione"]}]');
+  assert.equal(d, "Errore: la richiesta GET /api/stato ha risposto 500");
+  assert.ok(avvisi.every((x) => x.tipo === "male"));
+  // api() restituisce metodo e indirizzo instradato (quello davvero chiamato, anche /api/officina/...)
+  assert.match(codice, /return \{ ok: risposta\.ok, status: risposta\.status, dati, metodo, indirizzo: instrada\(url\) \};/);
+  for (const l of config.lingue.disponibili) for (const k of ["{metodo}", "{indirizzo}", "{stato}", "{dettaglio}"]) assert.ok(interfaccia.errore_http[l].includes(k), `errore_http.${l}: serve ${k}`);
+});
+
+prova("V4 INTEGRAZIONE-2: acceso() non risponde falso in silenzio (chiave mancante o non booleana = avviso)", () => {
+  const { fn, avvisi, errori } = ambienteShell(["segnalaMancante", "pres", "acceso"],
+    { presentazione: { celebrazione: { su_unita: true, su_spicchio: false, su_percorso: "true" } } });
+  assert.equal(fn.acceso("celebrazione.su_unita"), true);
+  assert.equal(fn.acceso("celebrazione.su_spicchio"), false);
+  assert.equal(avvisi.length, 0, "un interruttore valido non da' avvisi");
+  assert.equal(fn.acceso("celebrazione.su_percorso"), false);  // stringa: non e' un booleano
+  assert.equal(fn.acceso("celebrazione.su_percorso"), false);  // una volta sola per chiave
+  assert.equal(fn.acceso("cornice.attiva"), false);            // chiave assente
+  assert.deepEqual(avvisi.map((a) => a.testo), [
+    interfaccia.presentazione_tipo_errato.it.replace("{chiave}", "presentazione.celebrazione.su_percorso"),
+    interfaccia.presentazione_mancante.it.replace("{chiave}", "presentazione.cornice.attiva"),
+  ]);
+  assert.equal(errori.length, 2);
+  // presentazione non caricata: avviso «presentazione», falso
+  const vuoto = ambienteShell(["segnalaMancante", "pres", "acceso"], { presentazione: null });
+  assert.equal(vuoto.fn.acceso("celebrazione.su_unita"), false);
+  assert.equal(vuoto.avvisi.length, 1);
+});
+
+prova("V4 INTEGRAZIONE-2: prossima unita' consigliata, una sola, evidenziata (riquadro, spicchio, legenda)", () => {
+  const percorso = { consigliata: { attiva: true, criterio: "ordine_corso", pillola: "PO1.1", titolo: "Immagini e container", modulo: "O1", titolo_modulo: "Docker da vicino" } };
+  const { fn, avvisi } = ambienteShell(["consigliata", "riquadroConsigliata"], { percorso });
+  const c = fn.consigliata();
+  assert.equal(c.pillola, "PO1.1");
+  const r = fn.riquadroConsigliata(c);
+  assert.equal(r.attr.id, "consigliata");
+  assert.equal(r.attr["data-pillola"], "PO1.1");
+  const testo = testoDi(r);
+  assert.ok(testo.includes(interfaccia.consigliata_titolo.it), testo);
+  assert.ok(testo.includes("O1 «Docker da vicino», dalla pillola PO1.1 «Immagini e container»"), testo);
+  assert.ok(testo.includes(interfaccia.consigliata_apri.it.replace("{pillola}", "PO1.1")), testo);
+  assert.equal(fn.riquadroConsigliata(null), null);
+  assert.equal(avvisi.length, 0);
+  // spenta o finita: niente riquadro, nessun avviso
+  for (const altro of [{ ...percorso.consigliata, attiva: false, pillola: null }, { ...percorso.consigliata, pillola: null }]) {
+    const a = ambienteShell(["consigliata"], { percorso: { consigliata: altro } });
+    assert.equal(a.fn.consigliata(), null);
+    assert.equal(a.avvisi.length, 0);
+  }
+  // campo assente (server di un'altra versione): avviso esplicito, una volta
+  const vecchio = ambienteShell(["consigliata"], { percorso: {} });
+  assert.equal(vecchio.fn.consigliata(), null);
+  assert.equal(vecchio.fn.consigliata(), null);
+  assert.deepEqual(vecchio.avvisi.map((a) => a.testo), [interfaccia.consigliata_mancante.it]);
+  // resa sulla mappa: riquadro sopra la legenda, spicchio marcato, voce della legenda marcata con il distintivo
+  assert.match(codice, /h\("p", \{\}, t\("mappa_spiega"\)\),\s*riquadroConsigliata\(cons\),/);
+  assert.match(codice, /const eConsigliata = Boolean\(cons\) && cons\.pillola === s\.pillola;/);
+  assert.match(codice, /`spicchio \$\{[^`]*\} \$\{eConsigliata \? "consigliata" : ""\}`/);
+  assert.match(codice, /const eConsigliata = Boolean\(cons\) && a\.spicchi\.some\(\(x\) => x\.modulo === cons\.modulo\);/);
+  assert.equal([...codice.matchAll(/riquadroConsigliata\(/g)].length, 2, "il riquadro si disegna in un solo punto");
+  assert.match(appCss, /\.mappa-svg \.spicchio\.consigliata \{/);
+  assert.match(appCss, /prefers-reduced-motion: reduce\) \{ \.mappa-svg \.spicchio\.consigliata \{ animation: none; \}/);
+});
+
+prova("V4 INTEGRAZIONE-2: livello 2 dopo un livello 1 sbagliato (A.3.3): niente perche' anticipato, perche' del livello 1 dopo", () => {
+  assert.equal(config.domande.l2_dopo_l1_errata, true, "decisione A.3.3: livello 2 anche dopo un livello 1 sbagliato");
+  assert.match(codice, /if \(e\.prossimo !== "livello2"\) parti\.push\(h\("p", \{\}, h\("span", \{ class: "etichetta" \}, t\("perche"\)\), e\.perche\)\);/);
+  assert.match(codice, /if \(e\.perche_livello1 !== undefined\) parti\.push\(h\("p", \{ id: "riscontro-perche-l1" \}/);
+  assert.match(codice, /giusta \? t\("ora_il_perche"\) : t\("ora_il_perche_dopo_errore"\)/);
 });
 
 prova("CSS: ogni var(--x) usata da app.js e' dichiarata in webapp/app.css", () => {

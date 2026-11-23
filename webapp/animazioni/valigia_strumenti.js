@@ -1,61 +1,56 @@
-// Lezione interattiva "Tanti strumenti, poco contesto" (P4.4): la finestra di contesto come una valigia che si
-// riempie con le descrizioni degli strumenti (tutto caricato / specialista / scoperta progressiva a tre ripiani);
-// i risultati intermedi filtrati o no in una sandbox; il pannello "dichiarato o misurato?" con le cifre del
-// repository di esempio. Dimensioni dei blocchi, costi e qualita' sono illustrativi (dichiarati nello scenario).
+// Lezione interattiva "La valigia che scoppia" (P4.4), con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). La finestra di contesto è una valigia: ogni descrizione di strumento è un blocco che
+// entra e la riempie (larghezza proporzionale ai token); oltre il bordo i blocchi cadono fuori e la chiamata fallisce.
+// Sotto, tre lancette (spazio, qualità delle scelte, compiti coperti) e il costo per richiesta. La scoperta
+// progressiva sostituisce i blocchi con sottili etichette e apre solo due manuali. Nella sandbox 83 trattative
+// passano dall'imbuto del codice e al modello arrivano 5 righe (o tutte, senza filtro). Poi le tre tappe dei
+// risparmi (dichiarato, ricalcolato, misurato) e il «Decidi tu». Numeri illustrativi e testi dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "valigia_strumenti";
-const VISTE = ["valigia", "sandbox", "misure"];
+const PASSI = ["conto", "specialista", "progressiva", "sandbox", "misure", "decidi"];
+const VISTA = { conto: "lancette", specialista: "lancette", progressiva: "lancette", sandbox: "sandbox", misure: "misure", decidi: "decidi" };
 const MODALITA = ["tutto", "specialista", "progressiva"];
-const BARRA = { x: 20, y: 70, w: 680, h: 54 };
+const RIMEDI = ["specialista", "progressiva", "sandbox"];
+const PX = { titolo: 15, nome: 15, testo: 14, numero: 28, mono: 14 };
+const RUOLO_BLOCCO = { base: "tenue", strumento: "azione", etichette: "dato", manuale: "ragiona", allegato: "identita_3", risultato: "ok", grezzo: "avviso" };
+const RUOLO_RIMEDIO = { specialista: "identita_1", progressiva: "dato", sandbox: "identita_3" };
 
 const STILE = `
-.lz-valigia_strumenti .contatori { display: grid; gap: 10px; }
-.lz-valigia_strumenti .contatore { font-size: .82rem; }
-.lz-valigia_strumenti .contatore .riga { display: flex; justify-content: space-between; gap: 8px; }
-.lz-valigia_strumenti .contatore b { font-variant-numeric: tabular-nums; }
-.lz-valigia_strumenti .barra { height: 9px; border-radius: 9px; background: #eef1f8; overflow: hidden; margin-top: 4px; }
-.lz-valigia_strumenti .barra span { display: block; height: 100%; border-radius: 9px; transition: width .5s ease; }
-.lz-valigia_strumenti .nota { font-size: .78rem; color: var(--tenue); margin: 6px 0 0; }
-.lz-valigia_strumenti .entra-svg { animation: lzvs-entra .35s ease; }
-@keyframes lzvs-entra { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .lz-valigia_strumenti .barra span { transition: none; } }
+.lz-${COMPONENTE} .vs-gruppo { display: grid; gap: 6px; margin: 6px 0 10px; }
+.lz-${COMPONENTE} .vs-gruppo .btn { justify-content: center; width: 100%; }
+.lz-${COMPONENTE} .vs-scelta { display: grid; gap: 3px; margin: 6px 0; font-size: 14px; }
+.lz-${COMPONENTE} .vs-nota { font-size: 13px; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .vs-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; margin: 5px 0; font-size: 14px; background: var(--ka-carta); }
+.lz-${COMPONENTE} .vs-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
+.lz-${COMPONENTE} .vs-caso.sbagliato, .lz-${COMPONENTE} .vs-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
 `;
-
-function svgEl(tag, attr, html) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  if (html) e.innerHTML = html;
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function testoSvg(attr, testo) {
-  const t = svgEl("text", attr);
-  t.textContent = testo;
-  return t;
-}
-export function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
 
 // ------------------------------------------------------------------ logica (pura)
 
-/** Che cosa entra nella finestra di contesto con il numero di strumenti e la modalita' scelti. */
-export function contesto(sc, s) {
+/** Valore obbligatorio dello scenario: chiave mancante = errore chiaro (niente ripieghi). */
+function serve(o, k, dove) {
+  if (!o || typeof o[k] !== "number") throw new Error(`${COMPONENTE}: manca il numero «${dove}.${k}» nello scenario`);
+  return o[k];
+}
+/** Colore di una lancetta (soglie da scenario.colori_lancette): spazio giallo oltre spazio_avviso, rosso se trabocca;
+ *  qualita' e copertura verdi da ok_da, gialle da avviso_da, sotto rosse. */
+export function ruoloLancetta(sc, k, v, c) {
+  const S = sc.colori_lancette;
+  if (k === "spazio") return c.trabocca ? "errore" : c.pct > serve(S, "spazio_avviso", "colori_lancette") ? "avviso" : "ok";
+  return v >= serve(S, "ok_da", "colori_lancette") ? "ok" : v >= serve(S, "avviso_da", "colori_lancette") ? "avviso" : "errore";
+}
+
+export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
+}
+/** Che cosa entra nella finestra di contesto con il numero di strumenti e la modalità scelti (più il risultato, se c'è). */
+export function carico(sc, s, risultato = 0) {
   const P = sc.parametri;
+  if (!MODALITA.includes(s.modalita)) throw new Error(`modalità sconosciuta: ${s.modalita}`);
   const blocchi = [{ tipo: "base", token: P.token_base }];
   let inValigia;
   if (s.modalita === "tutto") {
@@ -66,10 +61,11 @@ export function contesto(sc, s) {
     for (let i = 0; i < inValigia; i++) blocchi.push({ tipo: "strumento", token: P.token_strumento });
   } else {
     inValigia = P.manuali_aperti;
-    blocchi.push({ tipo: "etichette", token: s.strumenti * P.token_etichetta });
+    for (let i = 0; i < s.strumenti; i++) blocchi.push({ tipo: "etichette", token: P.token_etichetta });
     for (let i = 0; i < P.manuali_aperti; i++) blocchi.push({ tipo: "manuale", token: P.token_strumento });
     blocchi.push({ tipo: "allegato", token: P.token_allegato });
   }
+  if (risultato) blocchi.push({ tipo: s.filtro ? "risultato" : "grezzo", token: risultato });
   const usati = blocchi.reduce((a, b) => a + b.token, 0);
   const trabocca = usati > P.capienza;
   const pct = Math.round((usati / P.capienza) * 100);
@@ -83,8 +79,7 @@ export function contesto(sc, s) {
   const avviso = s.modalita === "tutto" && s.strumenti > P.soglia_avviso;
   return { blocchi, usati, capienza: P.capienza, pct, trabocca, costo, qualita, copertura, avviso, inValigia };
 }
-
-/** Il risultato di uno strumento (83 trattative): quante righe arrivano al modello e quanto pesano nei passi successivi. */
+/** Il risultato dello strumento (83 trattative): quante righe arrivano al modello e quanto pesano nei passi successivi. */
 export function sandbox(sc, s) {
   const P = sc.parametri;
   const dentro = P.righe_risultato;
@@ -92,232 +87,484 @@ export function sandbox(sc, s) {
   const tokenChiamata = alModello * P.token_per_riga;
   return { dentro, alModello, tokenChiamata, tokenPassi: tokenChiamata * P.passi_successivi, passi: P.passi_successivi };
 }
-
-/** Tappa del pannello "dichiarato o misurato?". */
 export function misura(sc, s) {
   const t = sc.tappe[s.tappa];
   if (!t) throw new Error(`tappa sconosciuta «${s.tappa}»`);
   return { ...t, mostraTempo: t.id === "misurato" };
 }
+export function verifica(sc, s) {
+  const T = sc.testi, E = sc.etichette;
+  const righe = sc.decidi.map((c, i) => {
+    const scelta = s.scelte[c.id] || "";
+    const esito = !scelta ? "vuoto" : scelta === c.rimedio ? "giusto" : "sbagliato";
+    return { id: c.id, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, rimedio: E[`rimedio_${c.rimedio}`], spiega: c.spiega }) };
+  });
+  const giuste = righe.filter((r) => r.esito === "giusto").length;
+  const n = righe.length;
+  return { righe, giuste, totali: n, sintesi: giuste === n ? T.ver_tutto_giusto : riempi(giuste === 1 ? T.ver_punteggio_1 : T.ver_punteggio, { giuste, totali: n }) };
+}
+
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 440 },
+    valigia: { x: 16, y: 52, w: 568, h: 124, manico: { x: 252, w: 96, y: 38 } },
+    nastro: { x: 31, y: 61, w: 538, righe: 3, h: 34, gap: 2 },
+    fuori: { x: 31, y: 186, w: 538, righe: 2, h: 26, gap: 4 },
+    lancette: { y: [290, 318, 346], barra_x: 230, barra_w: 280, barra_h: 12, costo_y: 374 },
+    sandbox: { x: 16, y: 192, w: 260, h: 184 },
+    righe: { x: 30, y: 230, colonne: 4, w: 54, passo_x: 58, passo_y: 5 },
+    imbuto: { x: 290, y: 250, w: 44, h: 60 },
+    sb_testo: { x: 348, y: 236, max: 236 },
+    tappe: { y: [214, 254, 294], barra_x: 150, barra_w: 330, barra_h: 16 },
+    tempo: { y: 340, barra_x: 220, barra_w: 200 },
+    rimedi: { x: [16, 208, 400], y: 264, w: 184, h: 116 },
+    gettoni: { r: 12, passo: 30, attesa_y: 238, attesa_x: 40, riga_y: 352 },
+    banda: { x: 8, y: 388, w: 584, h: 44 },
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+export function limiti() { return { banda: { max: F.banda.w - 24, righe: 2, px: PX.testo }, sb: { max: F.sb_testo.max, righe: 2, px: PX.testo } }; }
+/** Unità di nastro per token: i token della capienza riempiono esattamente le righe della valigia. */
+export const unitaPerToken = (sc) => (F.nastro.righe * F.nastro.w) / sc.parametri.capienza;
+/**
+ * Dispone i blocchi sul nastro della valigia, riga dopo riga (un blocco a cavallo di due righe si spezza). Ciò che va
+ * oltre la capienza scende nella zona «fuori» (2 righe); quello che non ci sta più si conta in `oltre` (token).
+ */
+export function disposizione(sc, blocchi) {
+  const u = unitaPerToken(sc);
+  const N = F.nastro, O = F.fuori;
+  const capV = N.righe * N.w, capF = O.righe * O.w;
+  const pezzi = [];
+  let pos = 0;
+  let oltre = 0;
+  blocchi.forEach((b, i) => {
+    let resto = b.token * u;
+    while (resto > 0.001) {
+      if (pos < capV) {
+        const riga = Math.floor(pos / N.w), x = pos % N.w;
+        const w = Math.min(resto, N.w - x, capV - pos);
+        pezzi.push({ i, tipo: b.tipo, x: N.x + x, y: N.y + riga * (N.h + N.gap), w, h: N.h, fuori: false });
+        pos += w; resto -= w;
+      } else if (pos < capV + capF) {
+        const p = pos - capV;
+        const riga = Math.floor(p / O.w), x = p % O.w;
+        const w = Math.min(resto, O.w - x, capV + capF - pos);
+        pezzi.push({ i, tipo: b.tipo, x: O.x + x, y: O.y + riga * (O.h + O.gap), w, h: O.h, fuori: true });
+        pos += w; resto -= w;
+      } else { oltre += resto / u; resto = 0; }
+    }
+  });
+  return { pezzi, oltre: Math.round(oltre) };
+}
+export const posRiga = (k) => ({ x: F.righe.x + (k % F.righe.colonne) * F.righe.passo_x, y: F.righe.y + Math.floor(k / F.righe.colonne) * F.righe.passo_y });
+export function tracciatoRiga(k, arrivo) {
+  const p = posRiga(k);
+  const a = { x: p.x + F.righe.w / 2, y: p.y };
+  const im = { x: F.imbuto.x + F.imbuto.w / 2, y: F.imbuto.y + F.imbuto.h };
+  return [{ cubica: [a, { x: a.x + 60, y: a.y + 30 }, { x: im.x - 30, y: F.imbuto.y - 20 }, { x: im.x, y: F.imbuto.y }] },
+    { cubica: [{ x: im.x, y: F.imbuto.y }, { x: im.x + 20, y: F.imbuto.y - 70 }, { x: arrivo.x, y: arrivo.y + 60 }, arrivo] }];
+}
+export function postoGettone(sc, s, id) {
+  const G = F.gettoni;
+  const i = sc.decidi.findIndex((c) => c.id === id);
+  if (i < 0) throw new Error(`caso sconosciuto: ${id}`);
+  const r = s.scelte[id];
+  if (!r) return { x: G.attesa_x + i * G.passo, y: G.attesa_y };
+  const j = RIMEDI.indexOf(r);
+  if (j < 0) throw new Error(`rimedio sconosciuto: ${r}`);
+  const nel = sc.decidi.filter((c) => s.scelte[c.id] === r);
+  const k = nel.findIndex((c) => c.id === id);
+  return { x: F.rimedi.x[j] + F.rimedi.w / 2 - ((nel.length - 1) * G.passo) / 2 + k * G.passo, y: G.riga_y };
+}
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette, T = sc.testi;
+  const out = [];
+  const box = (r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h });
+  out.push({ id: "valigia", vista: "tutte", x: 16, y: 26, anchor: "start", testo: E.valigia, px: PX.titolo, grassetto: true });
+  const L = F.lancette;
+  ["spazio", "qualita", "copertura"].forEach((k, j) => out.push({ id: `lancetta_${k}`, vista: "lancette", x: 16, y: L.y[j], anchor: "start", testo: E[k], px: PX.testo }));
+  out.push({ id: "illustrativo", vista: "lancette", x: 584, y: L.costo_y, anchor: "end", testo: E.illustrativo, px: PX.testo });
+  out.push({ id: "sandbox", vista: "sandbox", x: F.sandbox.x + 10, y: F.sandbox.y + 22, anchor: "start", testo: E.sandbox, px: PX.testo, grassetto: true, riquadro: box(F.sandbox) });
+  out.push({ id: "codice_filtra", vista: "sandbox", x: F.sandbox.x + 10, y: F.sandbox.y + F.sandbox.h - 12, anchor: "start", testo: E.codice_filtra, px: PX.testo, riquadro: box(F.sandbox) });
+  sc.tappe.forEach((t, j) => out.push({ id: `tappa_${t.id}`, vista: "misure", x: 16, y: F.tappe.y[j] + 4, anchor: "start", testo: t.nome, px: PX.testo, grassetto: true }));
+  out.push({ id: "tempo", vista: "misure", x: 16, y: F.tempo.y + 4, anchor: "start", testo: E.tempo, px: PX.testo, grassetto: true });
+  RIMEDI.forEach((r, j) => kit.aCapoPx(E[`rimedio_${r}`], PX.nome, F.rimedi.w - 24, { grassetto: true }).forEach((t, k) => out.push({ id: `rimedio_${r}_${k}`, vista: "decidi", x: F.rimedi.x[j] + 12, y: F.rimedi.y + 24 + k * 19, anchor: "start", testo: t, px: PX.nome, grassetto: true, riquadro: box({ x: F.rimedi.x[j], y: F.rimedi.y, w: F.rimedi.w, h: F.rimedi.h }) })));
+  return out;
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto, mono: e.mono });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
+export function postoNota(chiave) {
+  if (chiave === "trabocca") return { x: 584, y: F.fuori.y + F.fuori.h * 2 + F.fuori.gap + 22, ancora: "end", max: 300 };
+  throw new Error(`nota sconosciuta: ${chiave}`);
+}
 
 // ------------------------------------------------------------------ componente visivo
 
-export function monta(radice, lez, contesto_) {
+export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
-  const E = sc.etichette;
-  const T = sc.testi;
-  const P = sc.parametri;
-  const lingua = contesto_ && contesto_.lingua;
-  if (!lingua) throw new Error("contesto.lingua mancante: serve per scrivere i numeri nel formato della lingua");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
-  const num = (x, d = 0) => x.toLocaleString(lingua, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const E = sc.etichette, T = sc.testi, P = sc.parametri;
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const numero = new Intl.NumberFormat(sc.locale, { maximumFractionDigits: 3 });
+  const nf = (n) => numero.format(n);
 
-  const s = { vista: "valigia", strumenti: sc.strumenti.partenza, modalita: "tutto", filtro: true, tappa: 0 };
+  const s = { passo: PASSI[0], strumenti: sc.strumenti.partenza, modalita: "tutto", filtro: true, tappa: 0, scelte: {} };
+  let risultato = 0; // token del risultato dello strumento in valigia (vista sandbox, dopo la chiamata)
+  let chiamato = false;
+  let verificato = false;
 
-  // ------------------------------------------------ comandi
-  const comandi = el("aside", { class: "pannello" });
-  const seg = (chiave, voci, verticale) => {
-    const g = el("div", { class: `segmentato${verticale ? " verticale" : ""}`, role: "group", "aria-label": E[`grp_${chiave}`] },
-      ...voci.map(([v, t]) => el("button", { "data-v": String(v), onclick: () => cambia({ [chiave]: v }) }, t)));
-    g.dataset.chiave = chiave;
-    return g;
+  // ------------------------------------------------ ③ comandi
+  const comandi = h("aside", { class: "pannello" });
+  const btn = (testo, azione, primario) => h("button", { class: `btn${primario ? " btn-primario" : ""}`, onclick: azione }, testo);
+  const interruttore = (testo, su) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => su(e.target.checked) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  const segmentato = (titolo, valori, nome, su) => {
+    const g = h("div", { class: "segmentato verticale", role: "group", "aria-label": titolo }, ...valori.map((v) => h("button", { "data-v": String(v), onclick: () => su(v) }, nome(v))));
+    return { nodo: h("div", {}, h("h4", {}, titolo), g), g };
   };
-  const segVista = seg("vista", VISTE.map((v) => [v, E[`vista_${v}`]]));
-  const segModo = seg("modalita", MODALITA.map((m) => [m, E[`modo_${m}`]]), true);
-  const valStr = el("b", {});
-  const inStr = el("input", { type: "range", min: sc.strumenti.min, max: sc.strumenti.max, step: 1, "aria-label": E.strumenti });
-  inStr.addEventListener("input", () => cambia({ strumenti: Number(inStr.value) }));
-  const zonaValigia = el("div", {}, el("div", { class: "cursore" }, el("div", { class: "riga" }, el("span", {}, E.strumenti), valStr), inStr),
-    el("h4", {}, E.grp_modalita), segModo);
-  const inFiltro = el("input", { type: "checkbox", onchange: (e) => cambia({ filtro: e.target.checked }) });
-  const zonaSandbox = el("div", {}, el("label", { class: "interruttore" }, el("span", {}, E.filtro), inFiltro), el("p", { class: "nota" }, T.nota_sandbox));
-  const segTappa = seg("tappa", sc.tappe.map((t, i) => [i, t.nome]), true);
-  const zonaMisure = el("div", {}, el("h4", {}, E.grp_tappa), segTappa);
-  comandi.append(el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaValigia, zonaSandbox, zonaMisure);
+  const cursore = () => {
+    const val = h("b", {});
+    const inp = h("input", { type: "range", min: sc.strumenti.min, max: sc.strumenti.max, step: 1, "aria-label": E.strumenti });
+    inp.addEventListener("input", () => { val.textContent = inp.value; cambia({ strumenti: Number(inp.value) }, true); });
+    inp.addEventListener("change", () => cambia({ strumenti: Number(inp.value) }));
+    return { nodo: h("div", { class: "cursore" }, h("div", { class: "riga" }, h("span", {}, E.strumenti), val), inp), inp, val };
+  };
+  const cur = { conto: cursore(), specialista: cursore(), progressiva: cursore() };
+  const segMod2 = segmentato(E.grp_modalita, ["tutto", "specialista"], (v) => E[`modo_${v}`], (v) => cambia({ modalita: v }));
+  const segMod3 = segmentato(E.grp_modalita, MODALITA, (v) => E[`modo_${v}`], (v) => cambia({ modalita: v }));
+  const intFiltro = interruttore(E.filtro, (v) => { s.filtro = v; risultato = 0; chiamato = false; fermo(); });
+  const segTappa = segmentato(E.grp_tappa, sc.tappe.map((_, i) => i), (i) => sc.tappe[i].nome, (i) => { s.tappa = i; fermo(); mostraTappe(true); });
+  const gruppi = {
+    conto: h("div", { class: "vs-gruppo" }, cur.conto.nodo),
+    specialista: h("div", { class: "vs-gruppo" }, cur.specialista.nodo, segMod2.nodo),
+    progressiva: h("div", { class: "vs-gruppo" }, cur.progressiva.nodo, segMod3.nodo),
+    sandbox: h("div", { class: "vs-gruppo" }, btn(E.chiama, () => chiama(), true), intFiltro.nodo),
+    misure: h("div", { class: "vs-gruppo" }, segTappa.nodo),
+    decidi: h("div", { class: "vs-gruppo" }),
+  };
+  const tendine = {};
+  sc.decidi.forEach((c, i) => {
+    const sel = h("select", { class: "scelta", "aria-label": riempi(E.scegli_per, { n: i + 1 }), onchange: (e) => scegli(c.id, e.target.value) },
+      h("option", { value: "" }, E.scegli), ...RIMEDI.map((r) => h("option", { value: r }, E[`rimedio_${r}`])));
+    tendine[c.id] = sel;
+    gruppi.decidi.append(h("label", { class: "vs-scelta" }, h("span", {}, riempi(E.caso, { n: i + 1, testo: c.testo })), sel));
+  });
+  gruppi.decidi.append(btn(E.controlla, () => { verificato = true; segnaGettoni(); disegnaDestra(); }, true));
+  comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(gruppi));
 
-  // ------------------------------------------------ scena
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: "0 0 720 420", role: "img", "aria-label": E.descrizione_scena });
-  const gScena = svgEl("g");
-  svg.append(gScena);
-  scena.append(svg);
-  const destra = el("aside", { class: "pannello destra" });
-  const titoloDestra = el("h3", {});
-  const corpo = el("div", { "aria-live": "polite" });
-  destra.append(titoloDestra, corpo);
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
+  // ------------------------------------------------ ② scena
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const cam = S.camera;
+  const geo = geometriaEtichette(sc, kit);
+  const etichetta = (e, extra = {}) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 700 : 500, fill: C("inchiostro"), ...extra }, e.testo);
+  const et = (filtro, extra) => geo.filter(filtro).map((e) => etichetta(e, extra));
+  const etId = (id, extra) => et((e) => e.id === id, extra);
+  const V = {};
+  const vg = F.valigia;
+  V.valigiaBox = s_("rect", { x: vg.x, y: vg.y, width: vg.w, height: vg.h, rx: 14, fill: C("carta"), stroke: C("inchiostro"), "stroke-width": 3 });
+  V.manico = s_("path", { d: `M${vg.manico.x},${vg.y} v-8 q0,-6 6,-6 h${vg.manico.w - 12} q6,0 6,6 v8`, fill: "none", stroke: C("inchiostro"), "stroke-width": 4 });
+  V.blocchi = s_("g", {});
+  V.contaToken = tx({ x: 584, y: 26, "text-anchor": "end", "font-size": PX.titolo, "font-weight": 700, fill: C("inchiostro") }, " ");
+  V.oltre = tx({ x: F.fuori.x, y: F.fuori.y + F.fuori.h * 2 + F.fuori.gap + 22, "font-size": PX.testo, "font-weight": 700, fill: C("errore", "testo") }, " ");
+  V.note = s_("g", {});
+  V.valigia = s_("g", {}, ...etId("valigia"), V.contaToken, V.manico, V.valigiaBox, V.blocchi, V.oltre);
+  // lancette
+  const L = F.lancette;
+  V.lancette = ["spazio", "qualita", "copertura"].map((k, j) => {
+    const fondo = s_("rect", { x: L.barra_x, y: L.y[j] - 11, width: L.barra_w, height: L.barra_h, rx: 6, fill: C("neutro", "chiaro") });
+    const pieno = s_("rect", { x: L.barra_x, y: L.y[j] - 11, width: 0, height: L.barra_h, rx: 6, fill: C("ok") });
+    const val = tx({ x: 584, y: L.y[j], "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
+    return { k, pieno, val, g: s_("g", {}, ...etId(`lancetta_${k}`, { fill: C("tenue") }), fondo, pieno, val) };
+  });
+  V.costo = tx({ x: 16, y: L.costo_y, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
+  V.vistaLancette = s_("g", {}, ...V.lancette.map((l) => l.g), V.costo, ...etId("illustrativo", { fill: C("tenue"), "font-style": "italic" }));
+  // sandbox
+  const sb = F.sandbox, im = F.imbuto;
+  V.righe = s_("g", {});
+  V.sbTesto = s_("g", {});
+  V.voli = s_("g", {});
+  V.vistaSandbox = s_("g", {}, s_("rect", { x: sb.x, y: sb.y, width: sb.w, height: sb.h, rx: 12, fill: C("identita_3", "chiaro"), stroke: C("identita_3", "testo"), "stroke-width": 2, "stroke-dasharray": "7 5" }),
+    ...etId("sandbox", { fill: C("identita_3", "testo") }), ...etId("codice_filtra", { fill: C("tenue") }), V.righe,
+    s_("path", { d: `M${im.x},${im.y} h${im.w} l-14,${im.h * 0.6} v${im.h * 0.4} h-16 v-${im.h * 0.4} z`, fill: C("identita_3", "chiaro"), stroke: C("identita_3", "testo"), "stroke-width": 2 }), V.sbTesto);
+  // misure
+  V.tappe = sc.tappe.map((t, j) => {
+    const pieno = s_("rect", { x: F.tappe.barra_x, y: F.tappe.y[j] - 8, width: 0, height: F.tappe.barra_h, rx: 8, fill: C(t.ruolo) });
+    const val = tx({ x: 584, y: F.tappe.y[j] + 5, "text-anchor": "end", "font-size": PX.nome, "font-weight": 800, fill: C(t.ruolo, "testo") }, " ");
+    return { pieno, val, g: s_("g", {}, ...etId(`tappa_${t.id}`, { fill: C(t.ruolo, "testo") }), s_("rect", { x: F.tappe.barra_x, y: F.tappe.y[j] - 8, width: F.tappe.barra_w, height: F.tappe.barra_h, rx: 8, fill: C("neutro", "chiaro") }), pieno, val) };
+  });
+  V.tempoClassico = s_("rect", { x: F.tempo.barra_x, y: F.tempo.y - 14, width: 0, height: 8, rx: 4, fill: C("neutro") });
+  V.tempoCodice = s_("rect", { x: F.tempo.barra_x, y: F.tempo.y - 2, width: 0, height: 8, rx: 4, fill: C("dato") });
+  V.tempoTesto = tx({ x: 584, y: F.tempo.y + 4, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
+  V.tempo = s_("g", {}, ...etId("tempo", { fill: C("tenue") }), V.tempoClassico, V.tempoCodice, V.tempoTesto);
+  V.vistaMisure = s_("g", {}, ...V.tappe.map((t) => t.g), V.tempo);
+  // decidi
+  V.gettoni = s_("g", {});
+  V.vistaDecidi = s_("g", {}, ...RIMEDI.map((r, j) => s_("g", {}, s_("rect", { x: F.rimedi.x[j], y: F.rimedi.y, width: F.rimedi.w, height: F.rimedi.h, rx: 12, fill: C(RUOLO_RIMEDIO[r], "chiaro"), stroke: C(RUOLO_RIMEDIO[r]), "stroke-width": 2 }), ...et((e) => e.id.startsWith(`rimedio_${r}_`), { fill: C(RUOLO_RIMEDIO[r], "testo") }))), V.gettoni);
+  const bd = F.banda;
+  V.bandaFondo = s_("rect", { x: bd.x, y: bd.y, width: bd.w, height: bd.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 });
+  V.bandaTesto = s_("g", {});
+  V.viste = { lancette: V.vistaLancette, sandbox: V.vistaSandbox, misure: V.vistaMisure, decidi: V.vistaDecidi };
+  cam.append(V.valigia, ...Object.values(V.viste), V.note, V.bandaFondo, V.bandaTesto, V.voli);
 
-  const scritta = (x, y, testo, attr) => testoSvg({ x, y, "font-size": 11, fill: "#17203b", ...attr }, testo);
-  const COL = { base: "#64748b", strumento: "#8b5cf6", etichette: "#c4b5fd", manuale: "#7c3aed", allegato: "#f59e0b", risultato: "#0ea5e9" };
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
-  function barraContesto(g, blocchi, capienza, y = BARRA.y) {
-    g.append(svgEl("rect", { x: BARRA.x, y, width: BARRA.w, height: BARRA.h, rx: 12, fill: "#fff", stroke: "#17203b", "stroke-width": 2 }));
-    let x = BARRA.x;
-    const scala = BARRA.w / capienza;
-    for (const b of blocchi) {
-      const w = b.token * scala;
-      const fine = Math.min(x + w, BARRA.x + BARRA.w);
-      if (fine > x) g.append(svgEl("rect", { x: x + 0.5, y: y + 5, width: Math.max(0.5, fine - x - 1), height: BARRA.h - 10, rx: 3, fill: COL[b.tipo] }));
-      x += w;
-    }
-    if (x > BARRA.x + BARRA.w) {
-      g.append(svgEl("rect", { x: BARRA.x + BARRA.w - 70, y: y - 6, width: 76, height: BARRA.h + 12, rx: 8, fill: "#e11d48", "fill-opacity": ".85" }));
-      g.append(scritta(BARRA.x + BARRA.w - 32, y + BARRA.h / 2 + 4, E.trabocca, { "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: "#fff" }));
-    }
+  // ------------------------------------------------ disegno
+  function scriviBanda(testo, ruolo) {
+    V.bandaTesto.replaceChildren();
+    V.bandaFondo.style.setProperty("stroke", ruolo && ruolo !== "neutro" ? C(ruolo) : C("linea"));
+    if (!testo) return;
+    const Lb = limiti().banda;
+    const righe = kit.aCapoPx(testo, Lb.px, Lb.max).slice(0, Lb.righe);
+    V.bandaTesto.append(tx({ x: bd.x + 12, y: bd.y + (righe.length === 1 ? 27 : 18), "font-size": Lb.px, "font-weight": 600, fill: ruolo && ruolo !== "neutro" ? C(ruolo, "testo") : C("inchiostro") }, righe));
   }
-  function disegnaValigia(g) {
-    const c = contesto(sc, s);
-    g.append(scritta(BARRA.x, 60, riempi(T.finestra, { usati: num(c.usati), capienza: num(c.capienza) }), { "font-size": 11, "font-weight": 700, fill: "#5b6684" }));
-    barraContesto(g, c.blocchi, c.capienza);
-    const legenda = s.modalita === "progressiva" ? ["base", "etichette", "manuale", "allegato"] : ["base", "strumento"];
-    legenda.forEach((k, i) => {
-      g.append(svgEl("rect", { x: BARRA.x + i * 170, y: 136, width: 12, height: 12, rx: 3, fill: COL[k] }));
-      g.append(scritta(BARRA.x + 18 + i * 170, 146, E[`leg_${k}`], { "font-size": 10 }));
+  function disegnaValigia(anima) {
+    const c = carico(sc, s, risultato);
+    const disp = disposizione(sc, c.blocchi);
+    V.blocchi.replaceChildren(...disp.pezzi.map((p, k) => {
+      const ruolo = p.fuori ? "errore" : RUOLO_BLOCCO[p.tipo];
+      const sottile = p.tipo === "etichette";
+      const r = s_("rect", { x: p.x + (sottile ? 0.3 : 1), y: p.y, width: Math.max(0.8, p.w - (sottile ? 0.6 : 2)), height: p.h, rx: sottile ? 1 : 4, fill: C(ruolo, sottile ? "tinta" : "chiaro"), stroke: C(ruolo, ruolo === "tenue" ? "tinta" : "tinta"), "stroke-width": sottile ? 0 : 1.5 });
+      if (anima && p.fuori) R.anima(r, [{ translate: "0px -30px", opacity: 0 }, { translate: "0px 0px", opacity: 1 }], { durata: D.media, ritardo: Math.min(k, 60) * 8, curva: kit.CURVE.rimbalzo, mantieni: false });
+      return r;
+    }));
+    V.valigiaBox.style.setProperty("stroke", c.trabocca ? C("errore", "testo") : C("inchiostro"));
+    V.manico.style.setProperty("stroke", c.trabocca ? C("errore", "testo") : C("inchiostro"));
+    V.contaToken.textContent = riempi(E.conta_token, { usati: nf(c.usati), capienza: nf(c.capienza) });
+    V.contaToken.setAttribute("fill", c.trabocca ? C("errore", "testo") : C("inchiostro"));
+    V.oltre.textContent = disp.oltre > 0 ? riempi(T.oltre, { n: nf(disp.oltre) }) : " ";
+    V.note.replaceChildren();
+    if (c.trabocca) {
+      const p = postoNota("trabocca");
+      R.nota(V.note, { x: p.x, y: p.y, testo: E.trabocca, ruolo: "errore", grassetto: true, ancora: p.ancora, max: p.max, maxRighe: 1 });
+      if (anima) R.scuoti(V.valigiaBox, { ampiezza: 5 });
+    }
+    return c;
+  }
+  function disegnaLancette(c, anima) {
+    const valori = { spazio: Math.min(100, c.pct), qualita: c.qualita, copertura: c.copertura };
+    for (const l of V.lancette) {
+      const v = valori[l.k];
+      const ruolo = ruoloLancetta(sc, l.k, v, c);
+      const w = (L.barra_w * v) / 100;
+      l.pieno.style.setProperty("fill", C(ruolo));
+      if (anima) R.trasforma(l.pieno, { width: `${w}px` }, { durata: D.media }); else l.pieno.style.setProperty("width", `${w}px`);
+      l.val.textContent = l.k === "spazio" ? riempi(E.percento, { n: c.pct }) : riempi(E.percento, { n: v });
+      l.val.setAttribute("fill", C(ruolo, "testo"));
+    }
+    V.costo.textContent = riempi(T.euro, { euro: nf(c.costo) });
+  }
+  function disegnaSandbox() {
+    V.righe.replaceChildren(...Array.from({ length: P.righe_risultato }, (_, k) => { const p = posRiga(k); return s_("rect", { x: p.x, y: p.y, width: F.righe.w, height: 3, rx: 1.5, fill: C("identita_3") }); }));
+    const sbx = sandbox(sc, s);
+    const righe = [];
+    if (chiamato) {
+      righe.push(riempi(sbx.alModello === 1 ? T.righe_arrivano_1 : T.righe_arrivano, { n: sbx.alModello }));
+      righe.push(riempi(T.token_passi, { token: nf(sbx.tokenPassi), passi: sbx.passi }));
+    }
+    const Ls = limiti().sb;
+    let y = F.sb_testo.y;
+    V.sbTesto.replaceChildren(...righe.map((t, k) => { const linee = kit.aCapoPx(t, Ls.px, Ls.max, { grassetto: k === 0 }).slice(0, 2); const n = tx({ x: F.sb_testo.x, y, "font-size": Ls.px, "font-weight": k === 0 ? 700 : 500, fill: C(k === 0 ? (s.filtro ? "ok" : "avviso") : "inchiostro", "testo") }, linee); y += linee.length * 18 + 14; return n; }));
+  }
+  function mostraTappe(anima) {
+    sc.tappe.forEach((t, j) => {
+      const visibile = j <= s.tappa;
+      const w = visibile ? (F.tappe.barra_w * t.pct) / 100 : 0;
+      if (anima && visibile && j === s.tappa) { R.anima(V.tappe[j].pieno, [{ width: "0px" }, { width: `${w}px` }], { durata: D.lunga }); R.contatore(V.tappe[j].val, 0, Math.round(t.pct), { durata: D.lunga, formatta: () => riempi(E.percento, { n: nf(t.pct) }) }); }
+      else V.tappe[j].pieno.style.setProperty("width", `${w}px`);
+      V.tappe[j].val.textContent = visibile ? riempi(E.percento, { n: nf(t.pct) }) : " ";
     });
-    if (c.trabocca) g.append(scritta(360, 176, T.chiamata_fallita, { "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#e11d48" }));
-    if (s.modalita === "progressiva") {
-      const ripiani = [
-        { y: 196, nome: E.ripiano_1, n: s.strumenti, w: 10, col: COL.etichette },
-        { y: 276, nome: E.ripiano_2, n: P.manuali_aperti, w: 60, col: COL.manuale },
-        { y: 346, nome: E.ripiano_3, n: 1, w: 60, col: COL.allegato },
-      ];
-      for (const r of ripiani) {
-        g.append(svgEl("rect", { x: 20, y: r.y, width: 680, height: r.y === 196 ? 66 : 56, rx: 10, fill: "#faf5ff", stroke: "#ddd6fe" }));
-        g.append(scritta(32, r.y + 18, r.nome, { "font-size": 10.5, "font-weight": 800, fill: "#5b21b6" }));
-        for (let i = 0; i < r.n; i++) {
-          const x = 32 + (i % 50) * (r.w + 3), y = r.y + 26 + Math.floor(i / 50) * 14;
-          g.append(svgEl("rect", { x, y, width: r.w, height: r.w === 10 ? 10 : 22, rx: 2, fill: r.col }));
-        }
-      }
-    } else {
-      g.append(scritta(20, 200, riempi(T.cassetta, { n: s.strumenti, dentro: c.inValigia }), { "font-size": 10.5, "font-weight": 700, fill: "#5b6684" }));
-      for (let i = 0; i < s.strumenti; i++) {
-        const x = 20 + (i % 20) * 34, y = 212 + Math.floor(i / 20) * 34;
-        const dentro = i < c.inValigia;
-        g.append(svgEl("rect", { x, y, width: 28, height: 28, rx: 6, fill: dentro ? COL.strumento : "#e5e7eb", stroke: dentro ? "none" : "#cbd2e3" }));
-      }
-    }
-  }
-  function disegnaSandbox(g) {
-    const r = sandbox(sc, s);
-    g.append(svgEl("rect", { x: 16, y: 50, width: 300, height: 330, rx: 14, fill: "#f8fafc", stroke: "#0ea5e9", "stroke-width": 2, "stroke-dasharray": "7 5" }));
-    g.append(scritta(30, 72, E.sandbox, { "font-size": 11.5, "font-weight": 800, fill: "#0369a1" }));
-    g.append(scritta(30, 88, riempi(T.dentro_sandbox, { n: r.dentro }), { "font-size": 10, fill: "#5b6684" }));
-    for (let i = 0; i < r.dentro; i++) {
-      const x = 30 + (i % 10) * 27, y = 100 + Math.floor(i / 10) * 24;
-      const scelta = s.filtro && i < sc.righe_filtrate.length;
-      g.append(svgEl("rect", { x, y, width: 22, height: 18, rx: 3, fill: scelta ? "#0ea5e9" : "#cbd5e1" }));
-    }
-    if (s.filtro) {
-      g.append(svgEl("path", { d: "M 250 316 L 300 316 L 282 340 L 282 362 L 268 362 L 268 340 Z", fill: "#0ea5e9" }));
-      g.append(scritta(30, 360, E.codice_filtra, { "font-size": 10, "font-weight": 700, fill: "#0369a1" }));
-    }
-    g.append(svgEl("path", { d: "M 320 215 L 392 215", stroke: s.filtro ? "#0ea5e9" : "#e11d48", "stroke-width": s.filtro ? 3 : 9, "stroke-linecap": "round" }));
-    g.append(svgEl("rect", { x: 400, y: 50, width: 304, height: 330, rx: 14, fill: "#fff", stroke: "#17203b", "stroke-width": 2 }));
-    g.append(scritta(414, 72, E.contesto_modello, { "font-size": 11.5, "font-weight": 800 }));
-    g.append(scritta(414, 88, riempi(T.righe_arrivano, { n: r.alModello }), { "font-size": 10, fill: s.filtro ? "#166534" : "#9f1239", "font-weight": 700 }));
-    if (s.filtro) sc.righe_filtrate.forEach((t, i) => g.append(scritta(414, 116 + i * 22, `${i + 1}. ${t}`, { "font-size": 11 })));
-    else for (let i = 0; i < 24; i++) g.append(svgEl("rect", { x: 414, y: 98 + i * 11, width: 276, height: 7, rx: 2, fill: "#fda4af" }));
-    g.append(scritta(552, 400, riempi(T.token_passi, { token: num(r.tokenPassi), passi: r.passi }), { "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: s.filtro ? "#166534" : "#9f1239" }));
-  }
-  function disegnaMisure(g) {
     const m = misura(sc, s);
-    sc.tappe.forEach((t, i) => {
-      const y = 60 + i * 66;
-      const att = i === s.tappa;
-      g.append(scritta(20, y + 14, `${t.nome}: ${num(t.pct, 1)}%`, { "font-size": att ? 13 : 11.5, "font-weight": 800, fill: att ? "#17203b" : "#8a94ae" }));
-      g.append(svgEl("rect", { x: 20, y: y + 22, width: 680, height: 18, rx: 9, fill: "#eef1f8" }));
-      g.append(svgEl("rect", { x: 20, y: y + 22, width: Math.round(680 * t.pct / 100), height: 18, rx: 9, fill: att ? t.colore : "#cbd2e3" }));
-    });
-    if (m.mostraTempo) {
-      const M = sc.misura_reale;
-      const riga = (y, nome, a, b, unita, max) => {
-        g.append(scritta(20, y, nome, { "font-size": 11, "font-weight": 800 }));
-        g.append(svgEl("rect", { x: 170, y: y - 12, width: Math.round(500 * a / max), height: 12, rx: 6, fill: "#94a3b8" }));
-        g.append(svgEl("rect", { x: 170, y: y + 3, width: Math.round(500 * b / max), height: 12, rx: 6, fill: "#0ea5e9" }));
-        g.append(scritta(176 + Math.round(500 * a / max), y - 2, `${num(a, unita === "$" ? 3 : 1)} ${unita}`, { "font-size": 9.5 }));
-        g.append(scritta(176 + Math.round(500 * b / max), y + 13, `${num(b, unita === "$" ? 3 : 1)} ${unita}`, { "font-size": 9.5, "font-weight": 700 }));
-      };
-      riga(286, E.tempo, M.tempo_classico, M.tempo_codice, "s", 60);
-      riga(330, E.costo, M.costo_classico, M.costo_codice, "$", 0.4);
-      g.append(scritta(170, 368, E.legenda_misura, { "font-size": 9.5, fill: "#5b6684" }));
+    const mr = sc.misura_reale;
+    const scala = F.tempo.barra_w / Math.max(mr.tempo_classico, mr.tempo_codice);
+    V.tempo.setAttribute("opacity", m.mostraTempo ? "1" : String(kit.SCENA.sbiadito));
+    const wc = m.mostraTempo ? mr.tempo_classico * scala : 0, wk = m.mostraTempo ? mr.tempo_codice * scala : 0;
+    if (anima && m.mostraTempo) { R.anima(V.tempoClassico, [{ width: "0px" }, { width: `${wc}px` }], { durata: D.lunga }); R.anima(V.tempoCodice, [{ width: "0px" }, { width: `${wk}px` }], { durata: D.lunga * 1.4 }); }
+    else { V.tempoClassico.style.setProperty("width", `${wc}px`); V.tempoCodice.style.setProperty("width", `${wk}px`); }
+    V.tempoTesto.textContent = m.mostraTempo ? riempi(T.tempo, { classico: nf(mr.tempo_classico), codice: nf(mr.tempo_codice) }) : " ";
+  }
+  function disegnaGettoni(anima) {
+    if (VISTA[s.passo] !== "decidi") { V.gettoni.replaceChildren(); V.gmap = null; return; }
+    if (!V.gmap) {
+      V.gmap = {};
+      sc.decidi.forEach((c, i) => {
+        const cerchio = s_("circle", { cx: 0, cy: 0, r: F.gettoni.r, fill: C("carta"), stroke: C("tenue"), "stroke-width": 2 });
+        const segno = s_("g", {});
+        const g = s_("g", {}, cerchio, tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C("inchiostro") }, String(i + 1)), segno);
+        R.posiziona(g, postoGettone(sc, s, c.id));
+        V.gettoni.append(g);
+        V.gmap[c.id] = { g, cerchio, segno };
+      });
     }
-    g.append(scritta(360, 404, T.principio, { "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#3730a3" }));
+    for (const c of sc.decidi) {
+      const t = V.gmap[c.id];
+      const a = postoGettone(sc, s, c.id);
+      const da = kit.traslazioneDi(t.g.style.getPropertyValue("transform")) || a;
+      if (!anima || (Math.abs(da.x - a.x) < 0.5 && Math.abs(da.y - a.y) < 0.5)) R.posiziona(t.g, a);
+      else R.viaggia(t.g, kit.tracciato([{ linea: [da, a] }]), { durata: D.media });
+    }
   }
-  function disegnaScena() {
-    gScena.replaceChildren();
-    const g = svgEl("g", { class: ridotto ? "" : "entra-svg" });
-    gScena.append(g);
-    g.append(scritta(360, 22, E[`titolo_scena_${s.vista}`], { "text-anchor": "middle", "font-size": 11.5, "font-weight": 800, fill: "#5b6684", "letter-spacing": ".06em" }));
-    if (s.vista === "valigia") disegnaValigia(g);
-    else if (s.vista === "sandbox") disegnaSandbox(g);
-    else disegnaMisure(g);
-  }
-  const barra = (v, max, col) => el("div", { class: "barra" }, el("span", { style: `width:${Math.min(100, Math.round((v / max) * 100))}%;background:${col}` }));
-  function contatore(nome, valore, v, max, col, nota) {
-    return el("div", { class: "contatore" }, el("div", { class: "riga" }, el("span", {}, nome), el("b", {}, valore)), barra(v, max, col), nota ? el("p", { class: "nota" }, nota) : null);
+  function segnaGettoni() {
+    if (!V.gmap) return;
+    const v = verificato ? verifica(sc, s) : null;
+    for (const c of sc.decidi) {
+      const t = V.gmap[c.id];
+      const riga = v && v.righe.find((r) => r.id === c.id);
+      const ruolo = !riga ? null : riga.esito === "giusto" ? "ok" : "errore";
+      t.cerchio.style.setProperty("stroke", ruolo ? C(ruolo, "testo") : C("tenue"));
+      t.cerchio.style.setProperty("fill", ruolo ? C(ruolo, "chiaro") : C("carta"));
+      t.segno.replaceChildren();
+      if (ruolo) {
+        t.segno.append(s_("circle", { cx: 10, cy: -10, r: 7, fill: C(ruolo, "testo") }), s_("path", { d: ruolo === "ok" ? "M6,-10 l3,3 l5,-6" : "M7,-13 l6,6 M13,-13 l-6,6", fill: "none", stroke: C("carta"), "stroke-width": 2 }));
+        R.pulsa(t.g, { scala: 1.15 });
+      }
+    }
   }
   function disegnaDestra() {
-    const figli = [];
-    if (s.vista === "valigia") {
-      titoloDestra.textContent = E.titolo_lancette;
-      const c = contesto(sc, s);
-      figli.push(el("div", { class: "contatori" },
-        contatore(E.spazio, `${num(c.pct)}%`, c.pct, 100, c.trabocca ? "#e11d48" : "#8b5cf6"),
-        contatore(E.costo, riempi(T.euro, { euro: num(c.costo, 3) }), c.costo, P.costo_scala, "#f59e0b"),
-        contatore(E.qualita, c.trabocca ? E.fallita : `${num(c.qualita)}/100`, c.qualita, 100, "#16a34a"),
-        s.modalita === "specialista" ? contatore(E.copertura, `${num(c.copertura)}%`, c.copertura, 100, "#0ea5e9", T.nota_specialista) : null));
-      if (c.avviso) figli.push(el("div", { class: "esito-scheda avviso", style: "margin-top:10px" }, el("div", {}, T.avviso_tanti)));
-      if (c.trabocca) figli.push(el("div", { class: "esito-scheda male", style: "margin-top:10px" }, el("div", {}, T.spiega_fallita)));
-      figli.push(el("p", { class: "nota" }, T[`nota_${s.modalita}`]), el("p", { class: "nota" }, E.illustrativo));
-    } else if (s.vista === "sandbox") {
-      titoloDestra.textContent = E.titolo_sandbox;
-      const r = sandbox(sc, s);
-      figli.push(el("div", { class: "contatori" },
-        contatore(E.righe_modello, `${r.alModello} / ${r.dentro}`, r.alModello, r.dentro, s.filtro ? "#16a34a" : "#e11d48"),
-        contatore(riempi(T.token_in_passi, { passi: r.passi }), num(r.tokenPassi), r.tokenPassi, P.capienza, s.filtro ? "#0ea5e9" : "#e11d48", riempi(T.rispetto_capienza, { capienza: num(P.capienza) }))));
-      figli.push(el("div", { class: `esito-scheda ${s.filtro ? "ok" : "avviso"}`, style: "margin-top:10px" }, el("div", {}, s.filtro ? T.filtro_si : T.filtro_no)));
-      figli.push(el("div", { class: "esito-scheda neutro", style: "margin-top:10px" }, el("div", {}, T.non_fidato)));
-    } else {
-      titoloDestra.textContent = E.titolo_misure;
+    const figli = [h("h3", {}, E.titolo_destra)];
+    const vista = VISTA[s.passo];
+    const c = carico(sc, s, risultato);
+    if (vista === "lancette") {
+      figli.push(h("div", { class: `esito-scheda ${c.trabocca ? "male" : c.avviso ? "avviso" : "neutro"}`, "aria-live": "polite" }, h("div", {}, c.trabocca ? T.spiega_fallita : T[`nota_${s.modalita}`])));
+      figli.push(h("p", {}, riempi(T.finestra, { usati: nf(c.usati), capienza: nf(c.capienza) })));
+      if (c.avviso && !c.trabocca) figli.push(h("p", { class: "vs-nota" }, T.avviso_tanti));
+    } else if (vista === "sandbox") {
+      figli.push(h("div", { class: `esito-scheda ${!chiamato ? "neutro" : s.filtro ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, !chiamato ? E.attesa_sandbox : s.filtro ? T.filtro_si : T.filtro_no)));
+      figli.push(h("p", { class: "vs-nota" }, T.non_fidato));
+    } else if (vista === "misure") {
       const m = misura(sc, s);
-      figli.push(el("div", { class: `esito-scheda ${m.id === "misurato" ? "ok" : "neutro"}` }, el("div", {}, m.spiega)));
-      if (m.mostraTempo) figli.push(el("p", { class: "nota" }, T.compromesso));
-      figli.push(el("p", { class: "nota" }, T.fonte_misure));
-    }
-    corpo.replaceChildren(...figli);
-    if (!ridotto) corpo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+      figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, m.spiega)));
+      figli.push(h("p", {}, m.mostraTempo ? T.compromesso : T.principio), h("p", { class: "vs-nota" }, T.fonte_misure));
+    } else if (verificato) {
+      const v = verifica(sc, s);
+      figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
+      v.righe.forEach((r) => figli.push(h("div", { class: `vs-caso ${r.esito}` }, r.testo)));
+    } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
+    destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
-    for (const g of [segVista, segModo, segTappa]) g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(s[g.dataset.chiave]))));
-    inStr.value = s.strumenti;
-    valStr.textContent = String(s.strumenti);
-    inFiltro.checked = s.filtro;
-    zonaValigia.classList.toggle("nascosto", s.vista !== "valigia");
-    zonaSandbox.classList.toggle("nascosto", s.vista !== "sandbox");
-    zonaMisure.classList.toggle("nascosto", s.vista !== "misure");
+    for (const [p, g] of Object.entries(gruppi)) g.classList.toggle("nascosto", p !== s.passo);
+    for (const c of Object.values(cur)) { c.inp.value = String(s.strumenti); c.val.textContent = String(s.strumenti); }
+    const premi = (g, v) => g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === String(v))));
+    premi(segMod2.g, s.modalita); premi(segMod3.g, s.modalita); premi(segTappa.g, s.tappa);
+    intFiltro.inp.checked = s.filtro;
+    for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
   }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaDestra(); }
-  function cambia(diff) { Object.assign(s, diff); ridisegna(); }
+  function fermo(anima) {
+    R.annulla();
+    V.voli.replaceChildren();
+    const vista = VISTA[s.passo];
+    for (const [k, g] of Object.entries(V.viste)) g.setAttribute("opacity", k === vista ? "1" : "0");
+    V.valigia.style.setProperty("opacity", vista === "misure" || vista === "decidi" ? String(kit.SCENA.sbiadito) : "1");
+    const c = disegnaValigia(anima);
+    disegnaLancette(c, anima);
+    disegnaSandbox();
+    mostraTappe(false);
+    disegnaGettoni(false);
+    segnaGettoni();
+    const banda = { lancette: c.trabocca ? T.spiega_fallita : T[`nota_${s.modalita}`], sandbox: chiamato ? (s.filtro ? T.filtro_si : T.filtro_no) : T.nota_sandbox, misure: T.fonte_misure, decidi: E.banda_decidi }[vista];
+    scriviBanda(banda, vista === "lancette" && c.trabocca ? "errore" : "neutro");
+    aggiornaComandi();
+    disegnaDestra();
+  }
 
+  // ------------------------------------------------ animazioni
+  async function chiama() {
+    risultato = 0;
+    chiamato = false;
+    fermo();
+    const gen = R.generazione;
+    const sbx = sandbox(sc, s);
+    // le righe che arrivano al modello volano dall'imbuto alla valigia, dove il risultato occupa il suo spazio
+    const prima = carico(sc, s, 0);
+    const disp = disposizione(sc, [...prima.blocchi, { tipo: s.filtro ? "risultato" : "grezzo", token: sbx.tokenChiamata }]);
+    const arrivo = disp.pezzi.filter((p) => p.i === prima.blocchi.length);
+    const meta = arrivo.length ? { x: arrivo[0].x + Math.min(20, arrivo[0].w / 2), y: arrivo[0].y + arrivo[0].h / 2 } : { x: F.nastro.x + F.nastro.w - 10, y: F.nastro.y + 10 };
+    const indici = s.filtro ? Array.from({ length: sbx.alModello }, (_, k) => Math.floor((k * P.righe_risultato) / sbx.alModello)) : Array.from({ length: sbx.alModello }, (_, k) => k);
+    R.pulsa(V.vistaSandbox.firstChild, { scala: 1.01 });
+    const lavori = indici.map(async (k, n) => {
+      if (!(await R.attendi(n * (s.filtro ? D.breve : D.riga / 4)))) return false;
+      const riga = V.righe.childNodes[k];
+      if (riga) riga.style.setProperty("opacity", String(kit.SCENA.sbiadito));
+      const g = s_("rect", { x: -8, y: -2, width: 16, height: 4, rx: 2, fill: C(s.filtro ? "ok" : "avviso") });
+      const tr = kit.tracciato(tracciatoRiga(k, meta));
+      R.posiziona(g, tr.inizio);
+      V.voli.append(g);
+      const ok = await R.viaggia(g, tr, { durata: D.viaggio * 1.2 });
+      g.remove();
+      return ok;
+    });
+    const ok = (await Promise.all(lavori)).every(Boolean);
+    if (!ok || gen !== R.generazione) return;
+    risultato = sbx.tokenChiamata;
+    chiamato = true;
+    const c = disegnaValigia(true);
+    disegnaSandbox();
+    V.righe.childNodes.forEach((r, k) => { if (!indici.includes(k) && s.filtro) r.style.setProperty("opacity", String(kit.SCENA.sbiadito)); });
+    disegnaLancette(c, true);
+    scriviBanda(s.filtro ? T.filtro_si : T.filtro_no, s.filtro ? "ok" : "avviso");
+    disegnaDestra();
+  }
+
+  // ------------------------------------------------ comandi
+  function cambia(diff, leggero) {
+    Object.assign(s, diff);
+    if (leggero) { const c = disegnaValigia(false); disegnaLancette(c, false); for (const k of Object.values(cur)) k.val.textContent = String(s.strumenti); return; }
+    fermo(true);
+  }
+  function scegli(id, valore) {
+    if (valore) s.scelte = { ...s.scelte, [id]: valore };
+    else { const { [id]: _, ...resto } = s.scelte; s.scelte = resto; }
+    verificato = false;
+    segnaGettoni();
+    disegnaGettoni(true);
+    disegnaDestra();
+  }
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const nuovo = { ...s, ...(stato || {}) };
-    if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
-    if (!MODALITA.includes(nuovo.modalita)) throw new Error(`stato_animazione: modalita sconosciuta «${nuovo.modalita}»`);
-    if (!(nuovo.strumenti >= sc.strumenti.min && nuovo.strumenti <= sc.strumenti.max)) throw new Error(`stato_animazione: strumenti fuori scala «${nuovo.strumenti}»`);
-    if (!(nuovo.tappa >= 0 && nuovo.tappa < sc.tappe.length)) throw new Error(`stato_animazione: tappa fuori scala «${nuovo.tappa}»`);
-    if (typeof nuovo.filtro !== "boolean") throw new Error("stato_animazione: filtro deve essere vero o falso");
+    const nuovo = { ...s, ...(stato || {}), scelte: { ...((stato && stato.scelte) || {}) } };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    if (!MODALITA.includes(nuovo.modalita)) throw new Error(`stato_animazione: modalità «${nuovo.modalita}»`);
+    if (!(nuovo.strumenti >= sc.strumenti.min && nuovo.strumenti <= sc.strumenti.max)) throw new Error(`stato_animazione: strumenti ${nuovo.strumenti}`);
+    if (typeof nuovo.filtro !== "boolean") throw new Error("stato_animazione: filtro non booleano");
+    misura(sc, nuovo);
+    for (const [id, v] of Object.entries(nuovo.scelte)) {
+      if (!sc.decidi.some((c) => c.id === id)) throw new Error(`stato_animazione: caso sconosciuto «${id}»`);
+      if (!RIMEDI.includes(v)) throw new Error(`stato_animazione: rimedio sconosciuto «${v}»`);
+    }
     Object.assign(s, nuovo);
-    ridisegna();
+    risultato = 0;
+    chiamato = false;
+    verificato = false;
+    V.gmap = null;
+    V.gettoni.replaceChildren();
+    fermo(true);
+    if (VISTA[s.passo] === "lancette") {
+      // ingresso: i blocchi entrano nella valigia uno dopo l'altro
+      [...V.blocchi.childNodes].forEach((b, k) => R.anima(b, [{ translate: "0px -24px", opacity: 0 }, { translate: "0px 0px", opacity: 1 }], { durata: D.media, ritardo: Math.min(k, 80) * D.riga / 3, mantieni: false }));
+    }
+    if (VISTA[s.passo] === "misure") mostraTappe(true);
   }
 
   applica({});
   return {
     applica,
-    distruggi() { /* nessun ciclo di animazione attivo */ },
-    _prova: { stato: s, contesto: () => contesto(sc, s), sandbox: () => sandbox(sc, s) },
+    distruggi() { R.annulla(); },
+    _prova: { stato: s, regia: R },
   };
 }

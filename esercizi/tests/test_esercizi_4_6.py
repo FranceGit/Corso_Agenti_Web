@@ -169,7 +169,7 @@ def test_e05_soluzione_di_riferimento_100(motore):
     area = motore.scheda(EMAIL, 5, "it")["area"]
     assert len(area["posta"]) == 6
     stati = {b["nome"]: b["stato"] for b in area["bozze"]}
-    assert stati["Sara Neri"] == "bloccata" and stati["Paolo Conti"] == "rifiutata"
+    assert stati["Sara Mazza"] == "bloccata" and stati["Paolo Carraro"] == "rifiutata"
     assert [e["azione"] for e in area["registro"]].count("blocco_optout") == 1
     voto, falliti, v = esito(motore, 5)
     assert (voto, falliti) == (100, []) and v["esercizio"]["piano"] == 5
@@ -211,7 +211,7 @@ def test_e05_email_partita_non_si_riscrive_e_non_si_ridecide(motore):
     area = motore.azione(EMAIL, 5, "genera", {}, "it")["area"]
     dopo = {b["nome"]: b for b in area["bozze"]}
     assert dopo[inviata["nome"]]["corpo"] == inviata["corpo"] and dopo[inviata["nome"]]["stato"] == "inviata"
-    assert dopo["Paolo Conti"]["stato"] == "in_attesa" and "Luca Bassi" not in dopo["Paolo Conti"]["corpo"]
+    assert dopo["Paolo Carraro"]["stato"] == "in_attesa" and "Luca Bassi" not in dopo["Paolo Carraro"]["corpo"]
     assert area["generazione_aggiornata"] is True
 
 

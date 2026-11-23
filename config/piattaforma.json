@@ -8,7 +8,12 @@
     "porta": 8780,
     "titolo_api": "Corso Agenti AI - piattaforma web",
     "livello_log": "warning",
-    "codice_uscita_porta_occupata": 3
+    "codice_uscita_porta_occupata": 3,
+    "controllo_versione": {
+      "_why": "Diagnosi V4 del 22/11/2026: con i file aggiornati e il server di prima ancora acceso il browser riceveva l'app.js nuovo (letto dal disco) e il server rispondeva con il codice vecchio: errori sparsi («Presentazione mancante», «Not Found»). All'avvio il server calcola l'impronta dei file della shell (index.html, app.js, app.css) e di altri_file (schemi glob relativi alla radice: il codice del server e la configurazione, che il server legge solo all'avvio); se quando serve app.js l'impronta su disco e' cambiata, al posto della shell manda solo l'avviso server_vecchio di config/interfaccia.json (in tutte le lingue) e lo scrive nel log. Uno schema che non trova nessun file ferma l'avvio. attivo false = nessun controllo.",
+      "attivo": true,
+      "altri_file": ["corso/*.py", "config/*.json"]
+    }
   },
 
   "percorsi_file": {
@@ -62,7 +67,10 @@
     "_why_file_cast": "Personaggi di fantasia ricorrenti dell'Officina (un solo lead d'esempio: Sofia Bianchi) e nomi vietati perche' presi da file reali. Il server lo valida all'avvio (ruoli, un solo lead_esempio, nomi e cognomi non ripetuti); i test (tests/test_contenuti_officina_v3.py) controllano che ogni personaggio compaia in lezioni o domande, che nelle lezioni e nelle domande un cognome del cast non stia accanto a un altro nome, e che nessun nome vietato compaia in dati/officina, webapp/animazioni, strumenti/domande_autori, esercizi/officina/materiale e codespaces_modello. Il materiale degli esercizi non e' vincolato al cast, solo ai nomi vietati.",
     "unita_progetto_finale": "O10",
     "_why_unita_progetto_finale": "L'unita' le cui pillole, con i loro prerequisiti, definiscono le tappe del progetto finale e da quali unita' arrivano i pezzi: tappe, unita_fonte e tappa_progetto si derivano dal corso (corso/cornice.py), mai elencate a mano.",
-    "override_config": {},
+    "override_config": {
+      "_why": "Decisione di France A.3.2 del 22/11/2026: unita' dell'Officina in sequenza, tenendo conto dei progressi storicizzati (mai richiedere domande o pillole gia' superate). Si usano i prerequisiti gia' dichiarati in corso_officina.json (quelli di PO10.x dicono quali unita' alimentano ogni tappa) e il progetto finale O10 si apre solo dopo O1-O9. In alpha la deroga apre tutto per il collaudo e lo dichiara. consigliata.attiva (richiesta di France del 22/11/2026): una sola prossima pillola consigliata, in ordine O1->O10, evidenziata sulla mappa.",
+      "percorso": {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"], "deroga_alpha_sblocco": true, "consigliata": {"attiva": true}}
+    },
     "_why_override_config": "Parametri sostituiti SOLO per l'Officina, sezione per sezione: ammesse percorso, aiuti, ripasso (es. {\"percorso\": {\"politica_sblocco\": \"sequenziale\"}}). Vuoto = stessa config del livello 1. Una chiave che non esiste nella config base, o con tipo diverso, e' un errore all'avvio che la nomina. I valori per la beta li decide France (AUDIT_CORSO_v01 §3.9)."
   },
 
@@ -97,10 +105,10 @@
   "domande": {
     "_why": "Domande MAI aperte: due livelli a scelta multipla. Livello 1 = la risposta, livello 2 = il PERCHE' (anch'esso a scelta).",
     "tipi_distrattore": ["quasi", "poco", "errata"],
-    "l2_dopo_l1_errata": false,
-    "_why_l2_dopo_l1_errata": "Come nel corso benchmark: il livello 2 si pone solo se il livello 1 e' corretto (se il livello 1 e' sbagliato si mostra subito la correzione con il perche').",
-    "riscontro_dopo_errore": "opzione_e_perche",
-    "_why_riscontro_dopo_errore": "Che cosa vede lo studente dopo un errore. 'opzione_e_perche' (comportamento storico) = l'opzione giusta, il perche' e la spiegazione della sua scelta. 'solo_perche' = la sua scelta con la spiegazione e il perche', ma NON l'opzione giusta (l'esito non contiene risposta_corretta): la domanda puo' tornare e la risposta non va memorizzata (CAP05 D5 punto 3, D9; visione di France). Scelta di France da prendere con i numeri di strumenti/misura_gaming.py.",
+    "l2_dopo_l1_errata": true,
+    "_why_l2_dopo_l1_errata": "Decisione di France A.3.3 del 22/11/2026 (visione originale: «se sbaglia viene comunque portato nel secondo livello»): true = il livello 2 si pone anche dopo un livello 1 sbagliato, per far ragionare sul perche' e dare un secondo riscontro. Il livello 1 sbagliato resta sbagliato: la striscia non e' pulita anche con il livello 2 giusto, la domanda va nel ripasso, il danno del livello 1 resta e un errore anche al livello 2 aggiunge il suo. Il perche' del livello 1 non compare subito (darebbe la risposta del livello 2) ma nell'esito del livello 2 (perche_livello1). Se l'errore al livello 1 azzera la salute il livello 2 non si pone: prima il debriefing di convalescenza. false = come nel corso benchmark (livello 2 solo dopo un livello 1 giusto).",
+    "riscontro_dopo_errore": "solo_perche",
+    "_why_riscontro_dopo_errore": "Che cosa vede lo studente dopo un errore. 'solo_perche' (decisione di France del 22/11/2026, A.1.1) = la sua scelta con la spiegazione e il perche', ma NON l'opzione giusta: l'esito non contiene risposta_corretta ne' posizione_corretta, il riepilogo non contiene risposta_giusta (ne' il perche' dei livelli mai posti) e «rivedi» non contiene posizione_corretta sulle risposte sbagliate; la domanda puo' tornare e la risposta non va memorizzata (CAP05 D5 punto 3, D9; visione di France). 'opzione_e_perche' = comportamento storico (l'opzione giusta, il perche' e la spiegazione della scelta): reversibile con questa riga. Numeri dei bot: strumenti/misura_gaming.py.",
     "budget_lettura": {
       "_why": "Regola di France sul numero di risposte: piu' le opzioni sono lunghe, meno opzioni (il tempo di lettura resta simile). Misura = media dei caratteri delle opzioni nella lingua indicata. Le fasce vanno in ordine crescente; l'ultima ha fino_a_caratteri null = nessun limite superiore.",
       "lingua_misura": "it",
@@ -150,6 +158,8 @@
     "quota_massima_bot_casuale": 0.01,
     "quota_massima_bot_memoria": 0.05,
     "ore_simulate_fra_tentativi": 24,
+    "politica_sblocco_misura": "libero",
+    "_why_politica_sblocco_misura": "La misura simula ogni pillola da sola, con uno studente nuovo: lo sblocco delle unita' (Officina: 'prerequisiti' con O10 dopo O1-O9) non deve entrare nei numeri, che dipendono solo dalle domande e dalle difese anti-memorizzazione. La misura sostituisce percorso.politica_sblocco con questo valore e svuota percorso.moduli_aperti_dopo_tutti (dichiarato nel JSON d'uscita, campo sblocco_misura). Valori ammessi: quelli di percorso.politica_sblocco.",
     "_why_ore_simulate_fra_tentativi": "Ore che l'orologio simulato avanza prima di ogni nuovo tentativo dello stesso spicchio (misura deterministica): cosi' gli errori del tentativo precedente scadono e il bot affronta anche il ripasso a scadenza, come uno studente che torna il giorno dopo. 24 = primo intervallo di ripasso.intervalli_ore; 0 = orologio fermo (solo le convalescenze)."
   },
 
@@ -164,7 +174,16 @@
     "peso_base_candidato": 1,
     "_why_peso_base": "Nella scelta del prossimo spicchio ogni candidato ha almeno questo peso, piu' la forza del legame (pesi degli archi del knowledge graph) con lo spicchio precedente: i legami forti sono preferiti ma non obbligati.",
     "politica_sblocco": "libero",
-    "_why_politica_sblocco": "Fase dimostratore: France deve poter aprire subito entrambe le pillole complete. 'sequenziale' = un anello si apre solo quando gli spicchi erogabili dell'anello precedente sono superati (valore previsto in produzione).",
+    "_why_politica_sblocco": "Fase dimostratore: France deve poter aprire subito entrambe le pillole complete. 'sequenziale' = un anello si apre solo quando gli spicchi erogabili dell'anello precedente sono superati (valore previsto in produzione). 'prerequisiti' = una pillola si apre quando i suoi prerequisiti dichiarati nel corso risultano superati nello STORICO dello studente (qualsiasi tentativo, anche di giri chiusi da «ricomincia», o percorso completato almeno una volta); una pillola gia' aperta o superata non si richiude mai; una pillola in preparazione non blocca nessuno. Valori ammessi controllati all'avvio. Il Livello 2 usa 'prerequisiti' tramite officina.override_config (decisione di France A.3.2 del 22/11/2026).",
+    "moduli_aperti_dopo_tutti": [],
+    "_why_moduli_aperti_dopo_tutti": "Solo con politica_sblocco 'prerequisiti': moduli (unita') le cui pillole si aprono soltanto quando tutte le pillole degli ALTRI moduli risultano superate nello storico, oltre ai loro prerequisiti. Serve al progetto finale dell'Officina (O10 dopo O1-O9, via officina.override_config). Vuoto = nessun modulo. Un id che non e' un modulo del corso, una lista non vuota con un'altra politica o tutti i moduli insieme fermano l'avvio con un errore che li nomina.",
+    "deroga_alpha_sblocco": false,
+    "consigliata": {
+      "_why": "Prossima unita' consigliata (richiesta di France del 22/11/2026 sullo sblocco dell'Officina): resta la politica di sblocco, ma lo studente vede UNA sola pillola consigliata, con la sua unita', ben evidenziata sulla mappa (riquadro sopra la legenda, spicchio e voce della legenda marcati). Calcolata dal server (GET .../percorso, campo consigliata) fra le pillole APERTE allo studente (sblocco vero, mai la deroga alpha), erogabili o gia' iniziate, non superate nel giro in corso. attiva: false nel livello 1 (politica 'libero', nessuna richiesta), true nell'Officina tramite officina.override_config. criterio: 'ordine_corso' = ordine del corso (unita' O1->O10, poi pillole nell'ordine dell'unita'); 'ordine_percorso' = ordine della mappa dello studente (anelli dall'esterno, spicchi nell'ordine personale). Valori controllati all'avvio.",
+      "attiva": false,
+      "criterio": "ordine_corso"
+    },
+    "_why_deroga_alpha_sblocco": "Con alpha.modalita_alpha = true le pillole chiuse si aprono comunque per il collaudo di France (lezione, verifica, «Assumi superato»), ma la vista le DICHIARA chiuse per lo studente (sbloccato false, apribile true, motivo in chiaro). false nel livello 1 (politica 'libero': non serve); true nell'Officina tramite officina.override_config. In beta, spenta modalita_alpha, la deroga non vale piu' da sola.",
     "nuovo_tentativo_preferisce_non_viste": true,
     "_why_nuovo_tentativo_preferisce_non_viste": "Con circa 4 domande per concetto il nuovo tentativo di uno spicchio ripescava quelle appena corrette. true = le domande del tentativo precedente vanno in coda al bacino: si estrae prima fra le non viste e solo se non bastano fra le viste (sempre deterministico per seme e tentativo). false = comportamento storico. Default nuovo, reversibile, da ratificare."
   },
@@ -180,12 +199,14 @@
   },
 
   "regole_lezioni": {
-    "_why": "Regole di France per le lezioni interattive, controllate dai test (tests/test_lezioni.py) e non usate dal server: passi numerati, riassunto finale in 3 frasi, pillola di 5-6 minuti. Le due lezioni del dimostratore (P1.3, P4.1) sono nate prima della regola del riassunto e restano escluse finche' non vengono riviste.",
+    "_why": "Regole di France per le lezioni interattive, controllate dai test (tests/test_lezioni.py) e non usate dal server: passi numerati, riassunto finale in 3 frasi, pillola di 5-6 minuti. Dal cantiere V4 (22/11/2026) anche le due lezioni del dimostratore (P1.3 ciclo_agente, P4.1 strumenti_agente) hanno il riassunto in 3 frasi: nessuna lezione e' piu' esclusa. La lista resta per dichiarare in modo esplicito un'eventuale lezione nuova non ancora conforme.",
     "id_segmento_riassunto": "riassunto",
     "frasi_riassunto": 3,
     "parole_massime_lezione": 500,
     "_why_parole_massime_lezione": "Parole italiane di narrazione + 'Prova tu' di tutta la lezione. A circa 150 parole al minuto sono ~3 minuti di lettura: il resto dei 5-6 minuti e' il tempo per manipolare l'animazione.",
-    "componenti_senza_riassunto": ["ciclo_agente", "strumenti_agente"]
+    "componenti_senza_riassunto": [],
+    "_why_concetti_prerequisiti_ammessi": "Concetti che una lezione puo' citare nei segmenti pur non essendo della sua pillola, purche' appartengano a una pillola prerequisito (lo controlla tests/test_lezioni.py). P1.3 ciclo_agente: i passi intro, cambia_lead, cambia_obiettivo e osservare richiamano C02 (chatbot contro agente, P1.1) per far vedere che il ciclo e' cio' che distingue l'agente. P4.1 strumenti_agente: i passi senza_strumenti, collegare e guasti richiamano C11 (strumenti come componente, P1.4), come nella versione originale, e le domande DX4.1-1 e DX4.1-2 che portano a quei passi citano C11. Prima le due lezioni erano escluse da tutte le regole; ora l'eccezione riguarda un solo concetto ciascuna.",
+    "concetti_prerequisiti_ammessi": {"ciclo_agente": ["C02"], "strumenti_agente": ["C11"]}
   },
 
   "record": {
@@ -203,8 +224,10 @@
     "_why_colori_in_preparazione": "Tratteggio degli spicchi 'in preparazione' (non erogabili): sfondo e tratto. Chiave in piu' rispetto al minimo del contratto (PIANO §2.4), offerta perche' la shell possa togliere anche questi due colori dal codice.",
     "coriandoli": {"pezzi": 140, "durata_ms": 2600, "colori": ["#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#f43f5e"]},
     "_why_coriandoli": "Celebrazione: numero di pezzi, durata e colori. La shell rispetta sempre prefers-reduced-motion (niente coriandoli a chi ha chiesto meno movimento).",
-    "celebrazione": {"su_spicchio": true, "su_unita": true},
-    "_why_celebrazione": "Dove si celebra. CAP05 L5/L3: meta-traguardi distanziati; spegnere su_spicchio (coriandoli solo alla chiusura d'unita': 10 traguardi veri invece di 40) riduce l'inflazione. Default = comportamento di oggi (coriandoli a ogni spicchio); spegnerlo e' da ratificare (PIANO §7 punto 5).",
+    "celebrazione": {"su_spicchio": false, "su_unita": true, "su_percorso": true},
+    "_why_celebrazione": "Dove si celebra (coriandoli; booleani controllati all'avvio). Decisione di France A.3.1 del 22/11/2026: coriandoli solo alla chiusura di un'unita' (CAP05 L5/L3: 10 traguardi veri invece di 40), quindi su_spicchio = false (true = coriandoli a ogni spicchio superato, come prima). su_unita = alla scheda di chiusura d'unita' dell'Officina. Il Livello 1 non ha una chiusura di modulo: li' si celebra solo il percorso completo, con su_percorso (true = coriandoli quando un percorso completo si chiude, in entrambi i livelli, anche con su_spicchio spento).",
+    "danno_salute": {"mostra_numero": false},
+    "_why_danno_salute": "Decisione di France A.3.5 del 22/11/2026 (la Bibbia sconsiglia i punti persi in rosso): dopo un errore la barra della salute cala e resta il tipo d'errore, ma senza il numero del danno e senza il rosso (niente «-25» nell'esito ne' accanto alla barra, nessuna scossa rossa). true = comportamento di prima (numero in rosso nell'esito e accanto alla barra). Il valore di salute nella testata (es. 75/100) resta.",
     "icone_esito": {"superato": "🎯", "non_superato": "🔁", "convalescenza": "🛟", "ripasso": "🧠", "fine_ripasso": "💚", "chiusura_unita": "🏁"},
     "_why_icone_esito": "Icone delle schermate d'esito (spicchio superato o no, convalescenza, ripasso, fine ripasso, chiusura d'unita').",
     "briefing_ingresso": {"attivo": true, "chiave_memoria_locale": "officina_briefing_visto_v1"},

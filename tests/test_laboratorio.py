@@ -48,10 +48,10 @@ def test_due_laboratori_per_la_stessa_pillola(tmp_path, dati_config):
 
 
 def test_laboratorio_senza_lezione_principale(tmp_path, dati_config):
-    # una pillola con domande che rimandano solo alla scaletta: il laboratorio da solo non basta
+    # una pillola senza lezione principale (la copia lascia fuori quella di P3.3): il laboratorio da solo non basta
     orfano = laboratorio_vero() | {"id": "L_orfano", "pillola": "P3.3"}
     with pytest.raises(ErroreDati, match="non ha la lezione principale"):
-        Catalogo(config_con_lezioni(tmp_path, dati_config, aggiungi={"zz_orfano.json": orfano}))
+        Catalogo(config_con_lezioni(tmp_path, dati_config, aggiungi={"zz_orfano.json": orfano}, togli=("strati_scheda.json",)))
 
 
 def test_aiuto_che_porta_al_laboratorio(catalogo_vero):

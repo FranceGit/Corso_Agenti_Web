@@ -24,8 +24,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Degli stadi precedenti arriva solo ciò che copi esplicitamente.",
-      "en": "From the earlier stages only what you copy explicitly arrives."
+      "it": "Gli stadi non si sommano nell'immagine finale.",
+      "en": "The stages do not add up in the final image."
      }
     },
     {
@@ -37,8 +37,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Vale l'ultimo, o quello scelto con --target.",
-      "en": "The last one applies, or the one chosen with --target."
+      "it": "Il nome di uno stadio non decide quale stadio si consegna.",
+      "en": "A stage's name does not decide which stage is delivered."
      }
     },
     {
@@ -166,11 +166,6 @@
   },
   "glossario": [
    {
-    "termine": "multi-stage",
-    "it": "Dockerfile con più FROM: si costruisce in uno stadio e si consegna l'ultimo, che copia solo ciò che serve.",
-    "en": "Dockerfile with several FROM lines: you build in one stage and ship the last, which copies only what it needs."
-   },
-   {
     "termine": "COPY --from",
     "it": "Istruzione che copia file da un altro stadio (o da un'altra immagine) invece che dal contesto.",
     "en": "Instruction that copies files from another stage (or another image) instead of from the context."
@@ -254,15 +249,15 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Nello stadio finale scrivi «COPY --from=costruzione /opt/venv /opt/venv». Che cosa serve perché uvicorn parta dal venv?",
-    "en": "In the final stage you write «COPY --from=build /opt/venv /opt/venv». What is needed for uvicorn to start from the venv?"
+    "it": "Copi un venv già pronto in /opt/venv dell'immagine. Che cosa serve perché uvicorn parta dal venv?",
+    "en": "You copy a ready venv into /opt/venv in the image. What is needed for uvicorn to start from the venv?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "ENV PATH=/opt/venv/bin:$PATH, o il percorso completo nel CMD",
-      "en": "ENV PATH=/opt/venv/bin:$PATH, or the full path in CMD"
+      "it": "ENV PATH=/opt/venv/bin:$PATH o il percorso nel CMD",
+      "en": "ENV PATH=/opt/venv/bin:$PATH or the full path in CMD"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -274,8 +269,8 @@
     {
      "id": "b",
      "testo": {
-      "it": "RUN pip install -r requirements.txt anche nello stadio finale",
-      "en": "RUN pip install -r requirements.txt in the final stage too"
+      "it": "RUN pip install -r requirements.txt anche dopo la copia",
+      "en": "RUN pip install -r requirements.txt after the copy too"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -287,8 +282,8 @@
     {
      "id": "c",
      "testo": {
-      "it": "Un secondo COPY --from per la cache di pip",
-      "en": "A second COPY --from for the pip cache"
+      "it": "Un secondo COPY per la cache di pip",
+      "en": "A second COPY for the pip cache"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -313,14 +308,14 @@
     {
      "id": "e",
      "testo": {
-      "it": "Niente: COPY --from attiva il venv da solo",
-      "en": "Nothing: COPY --from activates the venv by itself"
+      "it": "Niente: copiare il venv lo attiva da solo",
+      "en": "Nothing: copying the venv activates it by itself"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Copia file, non cambia le variabili d'ambiente.",
-      "en": "It copies files, it does not change environment variables."
+      "it": "Copiare file non cambia le variabili d'ambiente.",
+      "en": "Copying files does not change environment variables."
      }
     }
    ],
@@ -330,11 +325,6 @@
    }
   },
   "glossario": [
-   {
-    "termine": "multi-stage",
-    "it": "Dockerfile con più FROM: si costruisce in uno stadio e si consegna l'ultimo, che copia solo ciò che serve.",
-    "en": "Dockerfile with several FROM lines: you build in one stage and ship the last, which copies only what it needs."
-   },
    {
     "termine": "stadio",
     "it": "Una parte del Dockerfile che comincia con FROM; può avere un nome (AS) ed essere usata da un altro stadio.",
@@ -458,8 +448,8 @@
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "In quale caso lo stadio test viene invece eseguito?",
-    "en": "In which case is the test stage run instead?"
+    "it": "In quale caso lo stadio test è il bersaglio della build?",
+    "en": "In which case is the test stage the build target?"
    },
    "opzioni": [
     {
@@ -534,11 +524,6 @@
    }
   },
   "glossario": [
-   {
-    "termine": "BuildKit",
-    "it": "Il motore di build predefinito di Docker: costruisce in parallelo e solo gli stadi che servono al bersaglio.",
-    "en": "Docker's default build engine: it builds in parallel and only the stages the target needs."
-   },
    {
     "termine": "--target",
     "it": "Opzione di docker build che sceglie lo stadio a cui fermarsi, invece dell'ultimo.",
@@ -814,8 +799,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché un .env nel contesto è un rischio anche se il Dockerfile non lo nomina mai?",
-    "en": "Why is a .env in the context a risk even if the Dockerfile never names it?"
+    "it": "Nella cartella c'è un .env che il Dockerfile non nomina mai. Perché può essere un rischio?",
+    "en": "The folder holds a .env that the Dockerfile never names. Why can it be a risk?"
    },
    "opzioni": [
     {
@@ -891,9 +876,9 @@
   },
   "glossario": [
    {
-    "termine": "contesto di build",
-    "it": "La cartella che docker build invia al builder; .dockerignore ne esclude dei file.",
-    "en": "The folder docker build sends to the builder; .dockerignore excludes files from it."
+    "termine": "docker build",
+    "it": "Comando che costruisce un'immagine a partire da un Dockerfile.",
+    "en": "Command that builds an image from a Dockerfile."
    }
   ]
  },
@@ -922,8 +907,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Restano dentro i lead di prova di dati/.",
-      "en": "The test leads in dati/ stay in."
+      "it": "Una delle tre cose chieste resta dentro l'immagine.",
+      "en": "One of the three things asked for stays in the image."
      }
     },
     {
@@ -935,8 +920,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Resta dentro la chiave.",
-      "en": "The key stays in."
+      "it": "Una delle tre cose chieste resta dentro l'immagine.",
+      "en": "One of the three things asked for stays in the image."
      }
     },
     {
@@ -1364,8 +1349,8 @@
   "livello2": {
    "tipo": "diagnosi",
    "domanda": {
-    "it": "Come verifichi che dopo la correzione il .env non sia più nell'immagine?",
-    "en": "How do you check that after the fix the .env is no longer in the image?"
+    "it": "Come verifichi che un file, per esempio .env, non sia nell'immagine?",
+    "en": "How do you check that a file, for example .env, is not in the image?"
    },
    "opzioni": [
     {
@@ -1537,8 +1522,8 @@
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché nel DATABASE_URL del CRM si scrive db:5432 e non localhost:5432?",
-    "en": "Why does the CRM's DATABASE_URL say db:5432 and not localhost:5432?"
+    "it": "Dal container del CRM, perché localhost:5432 non porta al database?",
+    "en": "From the CRM container, why does localhost:5432 not lead to the database?"
    },
    "opzioni": [
     {
@@ -1614,9 +1599,9 @@
   },
   "glossario": [
    {
-    "termine": "rete del progetto",
-    "it": "La rete che compose crea per i servizi di un file (es. o1_default): dentro, ogni servizio si raggiunge per nome.",
-    "en": "The network compose creates for a file's services (e.g. o1_default): inside it, each service is reached by name."
+    "termine": "compose",
+    "it": "Strumento che descrive e accende più servizi da un file docker-compose.yml.",
+    "en": "Tool that describes and starts several services from a docker-compose.yml file."
    }
   ]
  },
@@ -1684,8 +1669,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Porta giusta, ma localhost è il CRM.",
-      "en": "Right port, but localhost is the CRM."
+      "it": "Dentro il container localhost è il CRM.",
+      "en": "Inside the container localhost is the CRM."
      }
     },
     {
@@ -2364,8 +2349,8 @@
   "glossario": [
    {
     "termine": "interpolazione",
-    "it": "Sostituzione delle variabili ${…} del docker-compose.yml con i valori del terminale o del file .env accanto.",
-    "en": "Substitution of the ${…} variables in docker-compose.yml with values from the terminal or the .env file next to it."
+    "it": "Sostituzione delle variabili ${…} del docker-compose.yml con i loro valori, fatta da compose prima di avviare i servizi.",
+    "en": "Replacement of the ${…} variables in docker-compose.yml with their values, done by compose before starting the services."
    }
   ]
  },
@@ -2459,8 +2444,8 @@
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Il CRM legge la chiave con os.environ['GROQ_API_KEY']. Che cosa cambi passando a secrets:?",
-    "en": "The CRM reads the key with os.environ['GROQ_API_KEY']. What do you change when moving to secrets:?"
+    "it": "Il CRM legge la chiave con os.environ['GROQ_API_KEY']. Che cosa cambia nel codice se la chiave arriva come segreto di compose (secrets:)?",
+    "en": "The CRM reads the key with os.environ['GROQ_API_KEY']. What changes in the code if the key arrives as a compose secret (secrets:)?"
    },
    "opzioni": [
     {
@@ -2539,11 +2524,6 @@
     "termine": "variabile d'ambiente",
     "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
     "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
-   },
-   {
-    "termine": "secrets",
-    "it": "Voce del compose che consegna un valore riservato come file in /run/secrets/<nome>, solo ai servizi a cui è concesso.",
-    "en": "Compose entry that delivers a confidential value as a file in /run/secrets/<name>, only to the services it is granted to."
    }
   ]
  },

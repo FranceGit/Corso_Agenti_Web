@@ -110,7 +110,6 @@ const cartellaLezioni = path.join(radice, "tests_js", "lezioni");
 const fileLezioni = fs.readdirSync(cartellaLezioni).filter((f) => f.endsWith(".mjs")).sort();
 const componentiConLezione = CARTELLE_LEZIONI.flatMap((c) => fs.existsSync(c) ? fs.readdirSync(c).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(c, f), "utf8")).componente) : []);
 for (const comp of componentiConLezione) {
-  if (["ciclo_agente", "strumenti_agente"].includes(comp)) continue;
   assert.ok(fileLezioni.includes(`${comp}.mjs`), `la lezione ${comp} non ha le sue prove in tests_js/lezioni/${comp}.mjs`);
 }
 for (const f of fileLezioni) {

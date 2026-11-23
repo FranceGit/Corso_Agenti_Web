@@ -782,8 +782,10 @@ export function monta(radice, lez, contesto) {
         if (anima) lavori.push(R.trasforma(Pg.anello, v, { durata: D.media })); else { Pg.anello.style.setProperty("stroke", v.stroke); Pg.anello.style.setProperty("opacity", String(v.opacity)); }
         continue;
       }
-      // la sbarra accesa sta in piedi sulla catena; spenta si alza come una sbarra di passaggio a livello
-      const v = { transform: on ? "rotate(0deg)" : "rotate(-80deg)", fill: colore, opacity: on ? 1 : 0.55 };
+      // la sbarra accesa sta in piedi sulla catena; spenta si alza come una sbarra di passaggio a livello. Proprieta'
+      // CSS `rotate`, non `transform`: la sbarra che ferma la catena pulsa (kit.pulsa accetta rotate 0deg, non un
+      // transform con rotazione: V4 FIX-FINALI, errore visto premendo un comando a catena in corsa)
+      const v = { rotate: on ? "0deg" : "-80deg", fill: colore, opacity: on ? 1 : 0.55 };
       if (anima) lavori.push(R.trasforma(Pg.sbarre[d.id], v, { durata: D.lunga, curva: on ? kit.CURVE.rimbalzo : kit.CURVE.muove }));
       else for (const [k, x] of Object.entries(v)) Pg.sbarre[d.id].style.setProperty(k, String(x));
     }

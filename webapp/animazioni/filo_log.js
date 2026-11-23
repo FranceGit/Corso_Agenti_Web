@@ -605,7 +605,7 @@ export function monta(radice, lez, contesto) {
     let risposto = false;
     const rispondi = async () => {
       if (!(await R.viaggia(V.richiesta, versoServer, { durata: D.viaggio * 0.6 }))) return false;
-      await R.pulsa(V.server, { scala: 1.08 });
+      if (!(await R.pulsa(V.server, { scala: 1.08 }))) return false;
       V.richiesta.querySelector("rect").style.setProperty("fill", C("ok"));
       if (!(await R.viaggia(V.richiesta, kit.tracciato([{ linea: [{ x: SERVER.x, y: y2 }, { x: 24, y: y2 }] }]), { durata: D.viaggio * 0.8 }))) return false;
       V.rispostaT.textContent = `${E.risposta_report}: ${riempi(E.secondi, { n: q.risposta })}`;

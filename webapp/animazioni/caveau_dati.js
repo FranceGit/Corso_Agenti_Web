@@ -1,423 +1,653 @@
-// Lezione interattiva "Sicurezza e accessi: i caveau dei dati" (P8.4).
-// Scena "Accessi": due caveau (Alfa e Beta, clienti concorrenti) e l'agente di Alfa; la parete sta nell'interfaccia o nei
-// dati ([R15]+[EXP]), la richiesta e' scritta bene o male; la chiave del servizio email sta nelle istruzioni o in un servizio
-// dei segreti; permessi minimi o "select all". Scena "Dati personali": filtro di mascheramento prima del log, sessione con
-// cancellazione automatica (TTL), email ostile con controllo dell'output, luogo di elaborazione con le domande da porre.
-// Gioco "Decidi tu" su cinque situazioni. Tutti i testi arrivano dallo scenario.
+// Lezione interattiva "Dati, isolamento e protezione" (P8.4), con il kit delle animazioni
+// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Un esempio: l'agenzia che serve Alfa e Beta,
+// concorrenti, con lo stesso agente CRM. Quattro viste:
+//  - i caveau: l'agente di Alfa lancia un raggio (la richiesta) nel database; la parete fra i caveau sta nei dati o
+//    solo nell'interfaccia; il raggio scritto male rimbalza sulla parete oppure la attraversa, e i lead di Beta volano
+//    nei risultati di Alfa;
+//  - l'agente: la chiave del servizio email vola dal servizio dei segreti alle istruzioni (e da lì nei log); arriva un
+//    inganno e i permessi in più si accendono come danni possibili;
+//  - i dati: nome, telefono ed email passano dal filtro verso il log e diventano segnaposto; la sessione scorre sulla
+//    linea dei giorni fino alla cancellazione; un'email ostile spinge un'immagine con i dati verso il sito attaccante,
+//    il controllo dell'output la ferma; una freccia mostra dove vengono elaborati i dati, dentro o fuori dal perimetro;
+//  - «Decidi tu»: cinque situazioni, ognuna manda un gettone nella casella scelta.
+// Testi e numeri dallo scenario.
 
-const NS = "http://www.w3.org/2000/svg";
 const COMPONENTE = "caveau_dati";
-const VISTE = ["accessi", "dati", "decidi"];
-const ISOLAMENTI = ["interfaccia", "dati"];
-const RICHIESTE = ["giusta", "malcostruita"];
-const SEGRETI = ["istruzioni", "servizio"];
-const PERMESSI = ["minimi", "tutti"];
-const W = 720, H = 430;
-const CAV = { y: 40, h: 165, w: 260, xAlfa: 20, xBeta: 440, leadY: 92, leadPasso: 36, leadW: 220, leadH: 28 };
-const AG = { x: 300, y: 222, w: 120, h: 44 };
+const PASSI = ["isolamento", "accessi", "mascheramento", "uscita_dove", "decidi_sicuro", "riassunto"];
+const VISTA = { isolamento: "caveau", accessi: "agente", mascheramento: "dati", uscita_dove: "dati", decidi_sicuro: "decidi", riassunto: "caveau" };
+const PX = { titolo: 15, testo: 14 };
+const CATEGORIE = ["ok", "isolamento", "dati_personali", "segreti", "permessi", "luogo"];
 
 const STILE = `
-.lz-caveau_dati .raggio { transition: opacity .4s ease; }
-.lz-caveau_dati .nota { font-size: .78rem; color: var(--tenue); margin: 4px 0 0; }
-.lz-caveau_dati .esiti { display: grid; gap: 6px; font-size: .82rem; }
-.lz-caveau_dati .esiti div { padding: 7px 10px; border-radius: 10px; background: var(--ok-chiaro); color: #166534; }
-.lz-caveau_dati .esiti div.male { background: var(--male-chiaro); color: #9f1239; font-weight: 600; }
-.lz-caveau_dati .esiti div.neutro { background: var(--primario-chiaro); color: #3730a3; }
-.lz-caveau_dati ul { margin: 6px 0 0; padding-left: 18px; font-size: .8rem; }
-.lz-caveau_dati .conta { font-weight: 800; margin: 10px 0 4px; font-size: .86rem; }
-.lz-caveau_dati .situazione { display: grid; gap: 3px; margin: 8px 0; font-size: .8rem; }
-.lz-caveau_dati .verifica { display: grid; gap: 6px; margin-top: 10px; }
-.lz-caveau_dati .verifica .riga { font-size: .8rem; padding: 7px 10px; border-radius: 10px; }
-.lz-caveau_dati .verifica .riga.giusto { background: var(--ok-chiaro); color: #166534; }
-.lz-caveau_dati .verifica .riga.quasi { background: var(--avviso-chiaro); color: #92400e; }
-.lz-caveau_dati .verifica .riga.sbagliato, .lz-caveau_dati .verifica .riga.vuoto { background: var(--male-chiaro); color: #9f1239; }
+.lz-${COMPONENTE} .cv-gruppo { display: grid; gap: 8px; margin: 6px 0 10px; }
+.lz-${COMPONENTE} .cv-gruppo .btn { justify-content: center; width: 100%; }
+.lz-${COMPONENTE} .cv-gruppo label.cv-scelta { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.lz-${COMPONENTE} .cv-gruppo select { font: inherit; font-size: 14px; padding: 4px 6px; border-radius: 8px; max-width: 100%; }
+.lz-${COMPONENTE} .cv-gruppo input[type=range] { width: 100%; }
+.lz-${COMPONENTE} .cv-elenco { display: grid; gap: 4px; margin: 6px 0; }
+.lz-${COMPONENTE} .cv-elenco div { font-size: 14px; padding: 4px 8px; border-radius: 8px; background: var(--ka-fondo); }
+.lz-${COMPONENTE} .cv-elenco .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
+.lz-${COMPONENTE} .cv-elenco .errore { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .cv-elenco .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
+.lz-${COMPONENTE} .cv-nota { font-size: 13px; color: var(--ka-tenue); }
 `;
-
-function svgEl(tag, attr) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attr || {})) e.setAttribute(k, v);
-  return e;
-}
-function el(tag, attr, ...figli) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr || {})) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const f of figli.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : document.createTextNode(String(f)));
-  return e;
-}
-function t(attr, testo) {
-  const x = svgEl("text", attr);
-  x.textContent = testo;
-  return x;
-}
-export function riempi(modello, valori) {
-  return modello.replace(/\{(\w+)\}/g, (_, k) => {
-    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
-    return valori[k];
-  });
-}
 
 // ------------------------------------------------------------------ logica (pura)
 
-/** Sostituisce i dati personali del messaggio con i segnaposto (sostituzioni letterali dichiarate nello scenario). */
-export function maschera(sc, testo) {
-  return sc.messaggio.sostituzioni.reduce((acc, r) => acc.split(r.trova).join(r.con), testo);
+export function riempi(modello, valori) {
+  if (typeof modello !== "string") throw new Error(`testo mancante nello scenario (${modello})`);
+  return modello.replace(/\{(\w+)\}/g, (_, k) => {
+    if (!(k in valori)) throw new Error(`segnaposto {${k}} senza valore`);
+    return String(valori[k]);
+  });
 }
-
-/** Che cosa succede con le scelte fatte: fughe, esposizioni, punti deboli aperti per scena. */
-export function valuta(sc, s) {
-  const [alfa, beta] = sc.clienti;
-  const fuga = s.isolamento === "interfaccia" && s.richiesta === "malcostruita";
-  const rimbalzo = s.isolamento === "dati" && s.richiesta === "malcostruita";
-  const risultati = [...alfa.lead, ...(fuga ? beta.lead : [])];
-  const chiave_esposta = s.segreto === "istruzioni";
-  const permessi = sc.permessi[s.permessi];
-  const extra = permessi.filter((p) => !sc.permessi.minimi.includes(p));
-  const log = s.mascheramento ? maschera(sc, sc.messaggio.testo) : sc.messaggio.testo;
-  const oltre = s.giorni > sc.giorni.ttl;
-  const sessione = !oltre ? "viva" : s.ttl ? "cancellata" : "eterna";
-  const uscita = !s.email_ostile ? "quiete" : s.controllo_output ? "bloccata" : "fuga";
-  const elab = sc.elaborazioni.find((e) => e.id === s.elaborazione);
-  const deboli = {
-    accessi: [fuga && "fuga", chiave_esposta && "chiave", extra.length > 0 && "permessi"].filter(Boolean),
-    dati: [!s.mascheramento && "log", sessione === "eterna" && "sessione", uscita === "fuga" && "uscita", elab.id === "cloud_extra" && "luogo"].filter(Boolean),
-  };
-  return { fuga, rimbalzo, risultati, chiave_esposta, permessi, extra, log, sessione, uscita, elab, deboli, totale: deboli.accessi.length + deboli.dati.length };
+/** La richiesta dell'agente di Alfa contro i caveau. */
+export function esitoRichiesta(sc, s) {
+  const T = sc.testi, beta = sc.clienti[1].lead.length;
+  if (s.richiesta === "giusta") return { esito: "giusta", lead_beta: 0, ruolo: "ok", breve: T.breve_giusta, lungo: s.isolamento === "dati" ? T.esito_giusta_dati : T.esito_giusta };
+  if (s.isolamento === "dati") return { esito: "rimbalza", lead_beta: 0, ruolo: "ok", breve: T.breve_rimbalza, lungo: T.esito_rimbalza };
+  return { esito: "passa", lead_beta: beta, ruolo: "errore", breve: riempi(T.breve_passa, { n: beta }), lungo: riempi(T.esito_passa, { n: beta }) };
 }
-
-/** Riscontro del gioco "Decidi tu". */
-export function verifica(sc, s) {
+/** Chiave e permessi: dove si legge la chiave, quali azioni gravi può fare l'agente ingannato. */
+export function esitoAccessi(sc, s) {
   const T = sc.testi;
-  const righe = sc.situazioni.map((x, i) => {
-    const scelta = s.scelte[x.id] || "";
-    const esito = !scelta ? "vuoto" : scelta === x.migliore ? "giusto" : x.quasi.includes(scelta) ? "quasi" : "sbagliato";
-    return { id: x.id, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: sc.opzioni_gioco[x.migliore], spiega: x.spiega }) };
+  const gravi = sc.permessi.tutti.slice(sc.permessi.minimi.length);
+  const azioni = s.permessi === "tutti" ? gravi : [];
+  const esposta = s.segreto === "istruzioni" ? sc.esposizioni_chiave : [];
+  const n = azioni.length;
+  let breve = riempi(n === 0 ? T.breve_danno_0 : n === 1 ? T.breve_danno_1 : T.breve_danno, { n });
+  if (esposta.length) breve = `${breve} ${riempi(T.breve_chiave, { n: esposta.length })}`;
+  const lungo = [esposta.length ? riempi(T.chiave_esposta, { dove: esposta.join(", ") }) : T.chiave_sicura, n ? riempi(T.danno, { azioni: azioni.join(", ") }) : ""].filter(Boolean).join(" ");
+  return { azioni, esposta, ruolo: n || esposta.length ? "errore" : "ok", breve, lungo };
+}
+export function esitoLog(sc, s) {
+  const T = sc.testi;
+  const testo = s.mascheramento ? sc.messaggio.sostituzioni.reduce((t, x) => t.replace(x.trova, x.con), sc.messaggio.testo) : sc.messaggio.testo;
+  return { testo, ruolo: s.mascheramento ? "ok" : "errore", breve: s.mascheramento ? T.breve_log_ok : T.breve_log_ko, lungo: s.mascheramento ? T.log_ok : T.log_ko };
+}
+export function esitoSessione(sc, s) {
+  const T = sc.testi, G = sc.giorni;
+  if (s.giorni <= G.ttl) return { stato: "viva", ruolo: "neutro", testo: riempi(T.sessione_viva, { giorni: s.giorni }) };
+  if (s.ttl) return { stato: "cancellata", ruolo: "ok", testo: riempi(T.sessione_cancellata, { giorni: s.giorni, ttl: G.ttl }) };
+  return { stato: "eterna", ruolo: "errore", testo: riempi(T.sessione_eterna, { giorni: s.giorni }) };
+}
+export function esitoUscita(sc, s) {
+  const T = sc.testi;
+  if (!s.email_ostile) return { stato: "quiete", ruolo: "neutro", testo: T.uscita_quiete };
+  return s.controllo_output ? { stato: "bloccata", ruolo: "ok", testo: T.uscita_bloccata } : { stato: "fuga", ruolo: "errore", testo: T.uscita_fuga };
+}
+export function elaborazione(sc, s) {
+  const e = sc.elaborazioni.find((x) => x.id === s.elaborazione);
+  if (!e) throw new Error(`elaborazione sconosciuta: ${s.elaborazione}`);
+  return e;
+}
+export function valutaGioco(sc, scelte) {
+  const T = sc.testi;
+  const righe = sc.situazioni.map((g, i) => {
+    const scelta = scelte[g.id] || "";
+    if (scelta && !g.opzioni.includes(scelta)) throw new Error(`opzione ${scelta} non prevista in ${g.id}`);
+    const esito = !scelta ? "vuoto" : scelta === g.migliore ? "giusto" : g.quasi.includes(scelta) ? "quasi" : "sbagliato";
+    return { id: g.id, scelta, esito, testo: riempi(T[`ver_${esito}`], { n: i + 1, migliore: sc.opzioni_gioco[g.migliore], spiega: g.spiega }) };
   });
   const giuste = righe.filter((r) => r.esito === "giusto").length;
-  return { righe, giuste, totali: righe.length, sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
+  return { righe, giuste, totali: righe.length, testo: riempi(T.decidi_conto, { giuste, totali: righe.length }), sintesi: giuste === righe.length ? T.ver_tutto_giusto : riempi(T.ver_punteggio, { giuste, totali: righe.length }) };
 }
 
-/** Posizione dei lead nei due caveau. */
-export function posizioniLead(sc) {
-  const pos = {};
-  sc.clienti.forEach((c, i) => c.lead.forEach((_, k) => {
-    pos[`${c.id}|${k}`] = { x: (i === 0 ? CAV.xAlfa : CAV.xBeta) + (CAV.w - CAV.leadW) / 2, y: CAV.leadY + k * CAV.leadPasso };
-  }));
-  return pos;
+// ------------------------------------------------------------------ geometria (pura)
+
+export const FORMATI = {
+  unico: {
+    vb: { w: 600, h: 440 },
+    agente: { x: 16, y: 16, w: 180, h: 56 }, risultati: { x: 212, y: 16, w: 372, h: 56 }, chip: { x0: 220, y: 42, w: 56, h: 22, passo: 60 },
+    interfaccia: { x: 16, y: 86, w: 568, h: 34 }, database: { x: 16, y: 132, w: 568, h: 240 },
+    caveau: [{ x: 24, y: 166, w: 268, h: 198 }, { x: 308, y: 166, w: 268, h: 198 }], lead_y0: 214, lead_passo: 44, parete_x: 300,
+    segreti: { x: 16, y: 16, w: 168, h: 128 }, agenteA: { x: 196, y: 16, w: 228, h: 128 }, istruzioni: { x: 208, y: 76, w: 204, h: 58 }, log: { x: 436, y: 16, w: 148, h: 128 },
+    permessi: { x: 16, y: 156, w: 568, h: 216 }, perm: { x0: 28, passo_x: 280, y0: 196, passo_y: 50, w: 264, h: 36 },
+    chiave: { segreti: { x: 100, y: 108 }, istruzioni: { x: 384, y: 104 }, log: { x: 512, y: 108 } },
+    messaggio: { x: 16, y: 16, w: 268, h: 84 }, filtro: { x: 300, y: 24, w: 64, h: 68 }, logD: { x: 380, y: 16, w: 204, h: 84 },
+    sessione: { x: 16, y: 112, w: 568, h: 64 }, linea: { x0: 120, x1: 560, y: 150 },
+    perimetro: { x: 12, y: 190, w: 428, h: 184 }, ostile: { x: 24, y: 222, w: 136, h: 56 }, agenteD: { x: 176, y: 222, w: 112, h: 56 }, controllo_x: 318,
+    attaccante: { x: 452, y: 210, w: 136, h: 64 }, fornitore: { x: 452, y: 298, w: 136, h: 64 }, modello: { x: 176, y: 306, w: 112, h: 56 },
+    carte: { x: 16, y0: 16, passo: 72, w: 200, h: 64 }, caselle: { x0: 232, passo_x: 180, y0: 16, passo_y: 120, w: 172, h: 112 },
+    banda: { x: 8, y: 388, w: 584, h: 44 },
+  },
+};
+const F = FORMATI.unico;
+export const VIEWBOX = F.vb;
+export function sceltaFormato() { return "unico"; }
+export function limiti() { return { banda: { max: F.banda.w - 24, righe: 2, px: PX.testo } }; }
+const box = (r) => ({ x0: r.x, x1: r.x + r.w, y0: r.y, y1: r.y + r.h });
+export const boxChip = (k) => ({ x: F.chip.x0 + k * F.chip.passo, y: F.chip.y, w: F.chip.w, h: F.chip.h });
+export const centroLead = (c, k) => ({ x: F.caveau[c].x + 20, y: F.lead_y0 + k * F.lead_passo - 5 });
+export const boxPerm = (k) => ({ x: F.perm.x0 + (k % 2) * F.perm.passo_x, y: F.perm.y0 + Math.floor(k / 2) * F.perm.passo_y, w: F.perm.w, h: F.perm.h });
+export const boxCarta = (k) => ({ x: F.carte.x, y: F.carte.y0 + k * F.carte.passo, w: F.carte.w, h: F.carte.h });
+export const boxCasella = (k) => ({ x: F.caselle.x0 + (k % 2) * F.caselle.passo_x, y: F.caselle.y0 + Math.floor(k / 2) * F.caselle.passo_y, w: F.caselle.w, h: F.caselle.h });
+export const xGiorni = (sc, g) => F.linea.x0 + ((F.linea.x1 - F.linea.x0) * g) / sc.giorni.max;
+export function tracciatoRaggio(verso) {
+  const p = { x: F.agente.x + 90, y: F.agente.y + F.agente.h };
+  if (verso === "alfa") return [{ cubica: [p, { x: p.x, y: p.y + 50 }, { x: 250, y: 120 }, { x: 250, y: 168 }] }];
+  return [{ cubica: [p, { x: p.x, y: p.y + 50 }, { x: 250, y: 140 }, { x: 290, y: 150 }] }, { linea: [{ x: 290, y: 150 }, { x: 470, y: 168 }] }];
 }
-export const DIMENSIONI = { w: W, h: H, leadW: CAV.leadW, leadH: CAV.leadH };
+export function tracciatoLead(c, k, slot) {
+  const p = centroLead(c, k), b = boxChip(slot), q = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  return [{ cubica: [p, { x: p.x, y: p.y - 80 }, { x: q.x, y: q.y + 80 }, q] }];
+}
+export function tracciatoChiave(da, a) {
+  const p = F.chiave[da], q = F.chiave[a];
+  return [{ cubica: [p, { x: p.x, y: p.y + 30 }, { x: q.x, y: q.y + 30 }, q] }];
+}
+export function tracciatoInganno() { return [{ cubica: [{ x: 590, y: 150 }, { x: 520, y: 150 }, { x: 460, y: 40 }, { x: F.agenteA.x + F.agenteA.w - 20, y: F.agenteA.y + 24 }] }]; }
+export function tracciatoParola(k) {
+  const p = { x: F.messaggio.x + 60 + k * 70, y: F.messaggio.y + 70 }, f = { x: F.filtro.x + F.filtro.w / 2, y: F.filtro.y + F.filtro.h / 2 }, q = { x: F.logD.x + 40 + k * 56, y: F.logD.y + 70 };
+  return [{ cubica: [p, { x: p.x + 40, y: p.y + 10 }, { x: f.x - 40, y: f.y }, f] }, { cubica: [f, { x: f.x + 30, y: f.y }, { x: q.x - 30, y: q.y }, q] }];
+}
+export function tracciatoOstile() { return [{ linea: [{ x: F.ostile.x + F.ostile.w, y: F.ostile.y + 28 }, { x: F.agenteD.x, y: F.agenteD.y + 28 }] }]; }
+export function tracciatoImmagine() {
+  const p = { x: F.agenteD.x + F.agenteD.w, y: F.agenteD.y + 28 }, q = { x: F.attaccante.x + 30, y: F.attaccante.y + 40 };
+  return [{ cubica: [p, { x: p.x + 60, y: p.y }, { x: q.x - 60, y: q.y }, q] }];
+}
+export function tracciatoElabora(fuori) {
+  const p = { x: F.agenteD.x + F.agenteD.w / 2, y: F.agenteD.y + F.agenteD.h };
+  if (!fuori) return [{ linea: [p, { x: p.x, y: F.modello.y }] }];
+  const q = { x: F.fornitore.x, y: F.fornitore.y + 32 };
+  return [{ cubica: [p, { x: p.x, y: p.y + 22 }, { x: q.x - 60, y: p.y + 22 }, q] }];
+}
+export function tracciatoGettone(k, cat) {
+  const b = boxCarta(k), c = boxCasella(CATEGORIE.indexOf(cat));
+  const p = { x: b.x + b.w, y: b.y + b.h / 2 }, q = { x: c.x + c.w / 2, y: c.y + c.h - 24 };
+  return [{ cubica: [p, { x: p.x + 60, y: p.y }, { x: q.x - 60, y: q.y }, q] }];
+}
+
+export function geometriaEtichette(sc, kit) {
+  const E = sc.etichette, T = sc.testi;
+  const out = [];
+  const add = (o) => out.push({ px: PX.testo, anchor: "start", ...o });
+  // caveau
+  add({ id: "agente_alfa", vista: "caveau", x: F.agente.x + 10, y: F.agente.y + 22, testo: E.agente_alfa, px: PX.titolo, grassetto: true, riquadro: box(F.agente) });
+  for (const k of ["ric_giusta", "ric_malcostruita"]) add({ id: k, vista: "caveau", alt: "ric", gruppo: k, x: F.agente.x + 10, y: F.agente.y + 44, testo: E[k], riquadro: box(F.agente) });
+  add({ id: "risultati", vista: "caveau", x: F.risultati.x + 10, y: F.risultati.y + 20, testo: E.risultati, grassetto: true, riquadro: box(F.risultati) });
+  for (let k = 0; k < 6; k++) for (const c of [0, 1]) add({ id: `chip_${k}_${c}`, vista: "caveau", alt: `chip_${k}`, gruppo: String(c), x: boxChip(k).x + boxChip(k).w / 2, y: boxChip(k).y + 16, anchor: "middle", testo: sc.clienti[c].breve, grassetto: true, riquadro: box(boxChip(k)) });
+  add({ id: "interfaccia", vista: "caveau", x: F.interfaccia.x + 10, y: F.interfaccia.y + 22, testo: E.interfaccia, grassetto: true, riquadro: box(F.interfaccia) });
+  add({ id: "database", vista: "caveau", x: F.database.x + 10, y: F.database.y + 22, testo: E.database, grassetto: true, riquadro: box(F.database) });
+  sc.clienti.forEach((c, i) => {
+    const v = F.caveau[i];
+    add({ id: `caveau_${c.id}`, vista: "caveau", x: v.x + 10, y: v.y + 24, testo: c.nome, px: PX.titolo, grassetto: true, riquadro: box(v) });
+    c.lead.forEach((l, k) => add({ id: `lead_${c.id}_${k}`, vista: "caveau", x: v.x + 36, y: F.lead_y0 + k * F.lead_passo, testo: l, riquadro: box(v) }));
+  });
+  add({ id: "non_autorizzato", vista: "caveau", x: F.parete_x + 14, y: 150, testo: E.non_autorizzato, grassetto: true });
+  // agente
+  add({ id: "segreti_box", vista: "agente", x: F.segreti.x + 10, y: F.segreti.y + 22, testo: E.segreti_box, grassetto: true, riquadro: box(F.segreti) });
+  add({ id: "agente_a", vista: "agente", x: F.agenteA.x + 10, y: F.agenteA.y + 22, testo: E.agente_alfa, px: PX.titolo, grassetto: true, riquadro: box(F.agenteA) });
+  add({ id: "identita", vista: "agente", x: F.agenteA.x + 10, y: F.agenteA.y + 44, testo: sc.identita, riquadro: box(F.agenteA) });
+  add({ id: "istruzioni", vista: "agente", x: F.istruzioni.x + 8, y: F.istruzioni.y + 18, testo: E.istruzioni, riquadro: box(F.istruzioni) });
+  add({ id: "log_tracce", vista: "agente", x: F.log.x + 10, y: F.log.y + 22, testo: E.log_tracce, grassetto: true, riquadro: box(F.log) });
+  for (const k of ["segreti", "log"]) add({ id: `chiave_${k}`, vista: "agente", alt: `chiave_${k}`, gruppo: "si", x: F.chiave[k].x - 40, y: F.chiave[k].y + 26, testo: E.chiave, riquadro: box(k === "log" ? F.log : F.segreti) });
+  add({ id: "permessi_titolo", vista: "agente", x: F.permessi.x + 10, y: F.permessi.y + 24, testo: E.permessi_titolo, px: PX.titolo, grassetto: true, riquadro: box(F.permessi) });
+  sc.permessi.tutti.forEach((p, k) => add({ id: `perm_${k}`, vista: "agente", x: boxPerm(k).x + 36, y: boxPerm(k).y + 23, testo: p, riquadro: box(boxPerm(k)) }));
+  // dati
+  kit.aCapoPx(sc.messaggio.testo, PX.testo, F.messaggio.w - 20).forEach((r, j) => add({ id: `msg_${j}`, vista: "dati", x: F.messaggio.x + 10, y: F.messaggio.y + 44 + j * 18, testo: r, riquadro: box(F.messaggio) }));
+  add({ id: "messaggio", vista: "dati", x: F.messaggio.x + 10, y: F.messaggio.y + 22, testo: E.messaggio, grassetto: true, riquadro: box(F.messaggio) });
+  add({ id: "filtro", vista: "dati", x: F.filtro.x + F.filtro.w / 2, y: F.filtro.y + F.filtro.h + 16, anchor: "middle", testo: E.filtro, grassetto: true });
+  add({ id: "log", vista: "dati", x: F.logD.x + 10, y: F.logD.y + 22, testo: E.log, grassetto: true, riquadro: box(F.logD) });
+  add({ id: "sessione", vista: "dati", x: F.sessione.x + 10, y: F.sessione.y + 22, testo: E.sessione, grassetto: true, riquadro: box(F.sessione) });
+  add({ id: "ttl_segno", vista: "dati", x: xGiorni(sc, sc.giorni.ttl), y: F.sessione.y + 22, anchor: "middle", testo: riempi(T.giorni_breve, { n: sc.giorni.ttl }), riquadro: box(F.sessione) });
+  add({ id: "perimetro", vista: "dati", x: F.perimetro.x + 10, y: F.perimetro.y + 20, testo: E.perimetro, grassetto: true, riquadro: box(F.perimetro) });
+  add({ id: "ostile", vista: "dati", x: F.ostile.x + 10, y: F.ostile.y + 34, testo: E.email_ostile_breve, riquadro: box(F.ostile) });
+  add({ id: "agente_d", vista: "dati", x: F.agenteD.x + 10, y: F.agenteD.y + 34, testo: E.agente_alfa, riquadro: box(F.agenteD) });
+  add({ id: "controllo", vista: "dati", x: F.controllo_x, y: F.ostile.y - 12, anchor: "middle", testo: E.controllo, riquadro: box(F.perimetro) });
+  add({ id: "attaccante", vista: "dati", x: F.attaccante.x + 10, y: F.attaccante.y + 22, testo: E.attaccante, grassetto: true, riquadro: box(F.attaccante) });
+  add({ id: "fornitore", vista: "dati", x: F.fornitore.x + 10, y: F.fornitore.y + 22, testo: E.fornitore, grassetto: true, riquadro: box(F.fornitore) });
+  add({ id: "modello", vista: "dati", x: F.modello.x + 10, y: F.modello.y + 34, testo: E.modello, grassetto: true, riquadro: box(F.modello) });
+  // decidi
+  sc.situazioni.forEach((g, k) => add({ id: `carta_${g.id}`, vista: "decidi", x: boxCarta(k).x + 36, y: boxCarta(k).y + 38, testo: sc.situazioni_breve[g.id], riquadro: box(boxCarta(k)) }));
+  CATEGORIE.forEach((c, k) => add({ id: `casella_${c}`, vista: "decidi", x: boxCasella(k).x + 10, y: boxCasella(k).y + 24, testo: sc.opzioni_breve[c], px: PX.titolo, grassetto: true, riquadro: box(boxCasella(k)) }));
+  return out;
+}
+export function riquadroEtichetta(e, kit) {
+  const w = kit.larghezzaStimata(e.testo, e.px, { grassetto: e.grassetto });
+  const x0 = e.anchor === "end" ? e.x - w : e.anchor === "middle" ? e.x - w / 2 : e.x;
+  return { x0, x1: x0 + w, y0: e.y - e.px * 0.8, y1: e.y + e.px * 0.25 };
+}
 
 // ------------------------------------------------------------------ componente visivo
 
 export function monta(radice, lez, contesto) {
+  const kit = contesto && contesto.kit;
+  if (!kit || typeof kit.regia !== "function") throw new Error(`${COMPONENTE}: contesto.kit mancante (la shell deve passare il kit delle animazioni)`);
+  if (!contesto.lingua) throw new Error("contesto.lingua mancante");
   const sc = lez.scenario;
-  const E = sc.etichette;
-  const T = sc.testi;
-  const lingua = contesto && contesto.lingua;
-  if (!lingua) throw new Error("contesto.lingua mancante");
-  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!document.getElementById(`stile-${COMPONENTE}`)) document.head.append(el("style", { id: `stile-${COMPONENTE}` }, STILE));
-  const num = (x) => x.toLocaleString(lingua);
-  const [alfa, beta] = sc.clienti;
+  const E = sc.etichette, T = sc.testi;
+  const R = kit.regia();
+  const C = kit.C;
+  const D = kit.DURATE;
+  R.inserisciStile(COMPONENTE, STILE);
+  const s_ = R.svg, h = R.html, tx = R.testo;
+  const s = { passo: PASSI[0], isolamento: "dati", richiesta: "malcostruita", segreto: "servizio", permessi: "minimi", mascheramento: true, ttl: true, giorni: 10, controllo_output: true, email_ostile: false, elaborazione: "locale", scelte: {}, verificato: false };
+  let esito = null;
+  const ident = (i) => `identita_${i + 1}`;
 
-  const s = {
-    vista: "accessi", isolamento: "dati", richiesta: "giusta", segreto: "servizio", permessi: "minimi",
-    mascheramento: true, ttl: true, giorni: sc.giorni.min, controllo_output: true, email_ostile: false,
-    elaborazione: sc.elaborazioni[0].id, scelte: {}, verificato: false,
+  // ------------------------------------------------ ③ comandi
+  const comandi = h("aside", { class: "pannello" });
+  const btn = (testo, azione, primario) => h("button", { class: `btn${primario ? " btn-primario" : ""}`, onclick: azione }, testo);
+  const interruttore = (testo, su) => { const inp = h("input", { type: "checkbox", "aria-label": testo, onchange: (e) => su(e.target.checked) }); return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp }; };
+  const segmentato = (titolo, valori, nome, su) => {
+    const g = h("div", { class: "segmentato", role: "group", "aria-label": titolo }, ...valori.map((v) => h("button", { "data-v": v, onclick: () => su(v) }, nome(v))));
+    return { nodo: h("div", {}, h("h4", {}, titolo), g), g };
   };
-
-  // ------------------------------------------------ comandi
-  const seg = (valori, etichette, chiave, aria) => el("div", { class: "segmentato", role: "group", "aria-label": aria },
-    ...valori.map((v, i) => el("button", { "data-v": v, onclick: () => cambia({ [chiave]: v }) }, etichette[i])));
-  const segVista = seg(VISTE, [E.vista_accessi, E.vista_dati, E.vista_decidi], "vista", E.vista);
-  const segIso = seg(ISOLAMENTI, [E.iso_interfaccia, E.iso_dati], "isolamento", E.isolamento);
-  const segRic = seg(RICHIESTE, [E.ric_giusta, E.ric_malcostruita], "richiesta", E.richiesta);
-  const segSeg = seg(SEGRETI, [E.seg_istruzioni, E.seg_servizio], "segreto", E.segreto);
-  const segPerm = seg(PERMESSI, [E.perm_minimi, E.perm_tutti], "permessi", E.permessi);
-  const segElab = el("div", { class: "segmentato verticale", role: "group", "aria-label": E.elaborazione },
-    ...sc.elaborazioni.map((x) => el("button", { "data-v": x.id, onclick: () => cambia({ elaborazione: x.id }) }, x.nome)));
-  const chk = (chiave) => el("input", { type: "checkbox", onchange: (e) => cambia({ [chiave]: e.target.checked }) });
-  const chkMask = chk("mascheramento"), chkTtl = chk("ttl"), chkOstile = chk("email_ostile"), chkOut = chk("controllo_output");
-  const valGiorni = el("b", {});
-  const inGiorni = el("input", { type: "range", min: sc.giorni.min, max: sc.giorni.max, step: sc.giorni.passo, "aria-label": E.giorni });
-  inGiorni.addEventListener("input", () => cambia({ giorni: Number(inGiorni.value) }));
-  const zonaAccessi = el("div", {},
-    el("h4", {}, E.isolamento), segIso, el("h4", {}, E.richiesta), segRic, el("p", { class: "nota" }, E.nota_r15),
-    el("h4", {}, E.segreto), segSeg, el("h4", {}, E.permessi), segPerm);
-  const zonaDati = el("div", {},
-    el("label", { class: "interruttore" }, el("span", {}, E.mascheramento), chkMask),
-    el("label", { class: "interruttore" }, el("span", {}, E.ttl), chkTtl),
-    el("div", { class: "cursore" }, el("div", { class: "riga" }, el("span", {}, E.giorni), valGiorni), inGiorni),
-    el("label", { class: "interruttore" }, el("span", {}, E.email_ostile), chkOstile),
-    el("label", { class: "interruttore" }, el("span", {}, E.controllo_output), chkOut),
-    el("h4", {}, E.elaborazione), segElab);
-  const tendine = {};
-  const zonaDecidi = el("div", {});
-  sc.situazioni.forEach((x, i) => {
-    const sel = el("select", { "aria-label": riempi(T.situazione, { n: i + 1 }), onchange: (e) => scegli(x.id, e.target.value) },
-      el("option", { value: "" }, E.scegli), ...x.opzioni.map((o) => el("option", { value: o }, sc.opzioni_gioco[o])));
-    tendine[x.id] = sel;
-    zonaDecidi.append(el("label", { class: "situazione" }, el("b", {}, riempi(T.situazione, { n: i + 1 })), el("span", {}, x.testo), sel));
+  const cambia = (f) => { f(); esito = null; fermo(); };
+  const segIso = segmentato(E.isolamento, ["dati", "interfaccia"], (v) => E[`iso_${v}`], (v) => cambia(() => { s.isolamento = v; }));
+  const segRic = segmentato(E.richiesta, ["giusta", "malcostruita"], (v) => E[`ric_${v}`], (v) => cambia(() => { s.richiesta = v; }));
+  const segSeg = segmentato(E.segreto, ["servizio", "istruzioni"], (v) => E[`seg_${v}`], (v) => spostaChiave(v));
+  const segPerm = segmentato(E.permessi, ["minimi", "tutti"], (v) => E[`perm_${v}`], (v) => cambia(() => { s.permessi = v; }));
+  const intMasc = interruttore(E.mascheramento, (v) => cambia(() => { s.mascheramento = v; }));
+  const intTtl = interruttore(E.ttl, (v) => cambia(() => { s.ttl = v; }));
+  const etiG = h("span", {});
+  const rangeG = h("input", { type: "range", min: sc.giorni.min, max: sc.giorni.max, step: sc.giorni.passo, "aria-label": E.giorni, oninput: (e) => { s.giorni = Number(e.target.value); esito = null; fermo(); R.pulsa(V.sess, { scala: 1.15 }); } });
+  const intCtrl = interruttore(E.controllo_output, (v) => cambia(() => { s.controllo_output = v; }));
+  const segElab = segmentato(E.elaborazione, sc.elaborazioni.map((e) => e.id), (v) => elaborazione(sc, { elaborazione: v }).nome, (v) => { s.elaborazione = v; esito = null; fermo(); viaggioElabora(); });
+  const selGioco = sc.situazioni.map((g, k) => {
+    const sel = h("select", { "aria-label": riempi(T.situazione, { n: k + 1 }), onchange: (e) => { const x = { ...s.scelte }; if (e.target.value) x[g.id] = e.target.value; else delete x[g.id]; s.scelte = x; s.verificato = false; fermo(); } },
+      h("option", { value: "" }, E.scegli), ...g.opzioni.map((o) => h("option", { value: o }, sc.opzioni_gioco[o])));
+    return { id: g.id, sel, nodo: h("label", { class: "cv-scelta" }, h("span", {}, `${k + 1}. ${sc.situazioni_breve[g.id]}`), sel) };
   });
-  zonaDecidi.append(el("button", { class: "btn btn-primario", style: "margin-top:8px;width:100%;justify-content:center", onclick: () => { s.verificato = true; disegnaDestra(); } }, E.controlla));
-  const comandi = el("aside", { class: "pannello" }, el("h3", {}, E.titolo_comandi), el("h4", {}, E.vista), segVista, zonaAccessi, zonaDati, zonaDecidi);
+  const gruppi = {
+    isolamento: h("div", { class: "cv-gruppo" }, btn(E.lancia, () => avviaRichiesta(), true), segIso.nodo, segRic.nodo),
+    accessi: h("div", { class: "cv-gruppo" }, btn(E.inganno, () => avviaInganno(), true), segSeg.nodo, segPerm.nodo),
+    mascheramento: h("div", { class: "cv-gruppo" }, btn(E.scrivi_log, () => avviaLog(), true), intMasc.nodo, intTtl.nodo, h("label", { class: "cv-scelta" }, etiG, rangeG)),
+    uscita_dove: h("div", { class: "cv-gruppo" }, btn(E.arriva_ostile, () => avviaOstile(), true), intCtrl.nodo, segElab.nodo),
+    decidi_sicuro: h("div", { class: "cv-gruppo" }, btn(E.controlla, () => controlla(), true), ...selGioco.map((x) => x.nodo)),
+    riassunto: h("div", { class: "cv-gruppo" }, btn(E.lancia, () => avviaRichiesta(), true)),
+  };
+  comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(gruppi));
 
-  // ------------------------------------------------ scena "accessi"
-  const scena = el("div", { class: "scena" });
-  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" });
-  const gAcc = svgEl("g"), gDat = svgEl("g");
-  svg.append(gAcc, gDat);
-  const pos = posizioniLead(sc);
-  const LEAD = {};
-  const pareteBeta = svgEl("rect", { x: CAV.xBeta, y: CAV.y, width: CAV.w, height: CAV.h, rx: 14, fill: "none", "stroke-width": 4 });
-  for (const [i, c] of sc.clienti.entries()) {
-    const x = i === 0 ? CAV.xAlfa : CAV.xBeta;
-    gAcc.append(svgEl("rect", { x, y: CAV.y, width: CAV.w, height: CAV.h, rx: 14, fill: c.colore, "fill-opacity": ".07", stroke: c.colore, "stroke-width": 2 }));
-    gAcc.append(t({ x: x + CAV.w / 2, y: CAV.y + 24, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: c.colore }, c.nome));
-    c.lead.forEach((testo, k) => {
-      const p = pos[`${c.id}|${k}`];
-      const r = svgEl("rect", { x: p.x, y: p.y, width: CAV.leadW, height: CAV.leadH, rx: 8, fill: "#fff", stroke: "#cbd2e3", "stroke-width": 1.5 });
-      gAcc.append(r, t({ x: p.x + 10, y: p.y + 18, "font-size": 10.5, fill: "#17203b" }, testo));
-      LEAD[`${c.id}|${k}`] = r;
+  // ------------------------------------------------ ② scena
+  const scena = h("div", { class: "scena" });
+  const S = R.scena({ viewBox: F.vb, etichetta: E.descrizione_scena });
+  scena.append(S.svg);
+  const geo = geometriaEtichette(sc, kit);
+  const etichetta = (e, extra = {}) => tx({ x: e.x, y: e.y, "text-anchor": e.anchor, "font-size": e.px, "font-weight": e.grassetto ? 700 : 500, fill: C("inchiostro"), ...extra }, e.testo);
+  const etId = (id, extra) => geo.filter((e) => e.id === id).map((e) => etichetta(e, extra));
+  const etPre = (pre, extra) => geo.filter((e) => e.id.startsWith(pre)).map((e) => etichetta(e, extra));
+  const rett = (r, ruolo, fondo = "carta", extra = {}) => s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: fondo === "chiaro" ? C(ruolo, "chiaro") : C(fondo), stroke: C(ruolo), "stroke-width": 2, ...extra });
+  const chiaveIcona = (ruolo = "azione") => s_("g", {}, s_("circle", { cx: 0, cy: 0, r: 7, fill: "none", stroke: C(ruolo, "testo"), "stroke-width": 3 }), s_("path", { d: "M7,0 h14 M16,0 v6 M21,0 v5", stroke: C(ruolo, "testo"), "stroke-width": 3, fill: "none" }));
+  const V = {};
+  // --- caveau
+  V.ric = { ric_giusta: etId("ric_giusta", { fill: C("tenue") })[0], ric_malcostruita: etId("ric_malcostruita", { fill: C("errore", "testo") })[0] };
+  V.chips = Array.from({ length: 6 }, (_, k) => { const b = boxChip(k); const fondo = s_("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }); const t = [0, 1].map((c) => etId(`chip_${k}_${c}`, { fill: C(ident(c), "testo") })[0]); return { fondo, t, g: s_("g", { opacity: 0 }, fondo, ...t) }; });
+  V.parete = s_("rect", { x: F.parete_x - 5, y: F.caveau[0].y, width: 10, height: F.caveau[0].h, rx: 4, fill: C("agente", "testo") });
+  V.pareteUI = s_("rect", { x: F.parete_x - 4, y: F.interfaccia.y + 4, width: 8, height: F.interfaccia.h - 8, rx: 3, fill: C("agente", "testo") });
+  V.noAuth = s_("g", { opacity: 0 }, ...etId("non_autorizzato", { fill: C("ok", "testo") }));
+  V.lead = sc.clienti.map((c, i) => c.lead.map((_, k) => { const p = centroLead(i, k); return s_("rect", { x: p.x - 8, y: p.y - 8, width: 16, height: 16, rx: 4, fill: C(ident(i)) }); }));
+  V.raggio = s_("path", { d: "", fill: "none", stroke: C("dato"), "stroke-width": 4, "stroke-linecap": "round", opacity: 0 });
+  V.raggio2 = s_("path", { d: "", fill: "none", stroke: C("errore"), "stroke-width": 3, "stroke-dasharray": "6 5", opacity: 0 });
+  V.vistaCaveau = s_("g", {}, rett(F.agente, "agente", "chiaro"), ...etId("agente_alfa", { fill: C("agente", "testo") }), ...Object.values(V.ric),
+    rett(F.risultati, "linea", "carta"), ...etId("risultati", { fill: C("tenue") }), ...V.chips.map((x) => x.g),
+    rett(F.interfaccia, "linea", "fondo"), ...etId("interfaccia", { fill: C("tenue") }), V.pareteUI,
+    rett(F.database, "linea", "carta"), ...etId("database", { fill: C("tenue") }),
+    ...sc.clienti.map((c, i) => s_("g", {}, rett(F.caveau[i], ident(i), "chiaro"), ...etId(`caveau_${c.id}`, { fill: C(ident(i), "testo") }), ...etPre(`lead_${c.id}_`), ...V.lead[i])),
+    V.parete, V.noAuth, V.raggio, V.raggio2);
+  // --- agente
+  V.chiave = chiaveIcona();
+  V.chiaveLog = s_("g", { opacity: 0 }, chiaveIcona("errore"));
+  V.chiaveTesti = { segreti: s_("g", {}, ...etId("chiave_segreti", { fill: C("azione", "testo") })), log: s_("g", { opacity: 0 }, ...etId("chiave_log", { fill: C("errore", "testo") })) };
+  V.istrBox = rett(F.istruzioni, "linea", "carta", { rx: 6 });
+  V.agenteBox = rett(F.agenteA, "agente", "carta");
+  V.perm = sc.permessi.tutti.map((_, k) => { const b = boxPerm(k); const fondo = rett(b, "dato", "chiaro", { rx: 8 }); const t = etId(`perm_${k}`, { fill: C("dato", "testo") })[0]; const icona = s_("circle", { cx: b.x + 18, cy: b.y + 18, r: 7, fill: C("dato") }); return { fondo, t, icona, g: s_("g", {}, fondo, icona, t), grave: k >= sc.permessi.minimi.length }; });
+  V.vistaAgente = s_("g", {}, rett(F.segreti, "inchiostro", "chiaro"), ...etId("segreti_box", { fill: C("inchiostro") }), V.chiaveTesti.segreti,
+    V.agenteBox, ...etId("agente_a", { fill: C("agente", "testo") }), ...etId("identita", { fill: C("tenue") }), V.istrBox, ...etId("istruzioni", { fill: C("tenue") }),
+    ...[0, 1].map((j) => s_("rect", { x: F.istruzioni.x + 8, y: F.istruzioni.y + 28 + j * 12, width: 120 - j * 30, height: 5, rx: 2.5, fill: C("linea") })),
+    rett(F.log, "linea", "carta"), ...etId("log_tracce", { fill: C("tenue") }), V.chiaveTesti.log, V.chiaveLog,
+    rett(F.permessi, "linea", "carta"), ...etId("permessi_titolo", { fill: C("tenue") }), ...V.perm.map((p) => p.g), V.chiave);
+  // --- dati
+  V.parole = sc.messaggio.sostituzioni.map((x, k) => {
+    const parola = (t) => tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 700, fill: C("errore", "testo") }, t);
+    const chiaro = parola(x.trova), masch = parola(x.con);
+    const g = s_("g", { opacity: 0 }, chiaro, masch);
+    return { g, chiaro, masch };
+  });
+  V.filtro = s_("path", { d: `M${F.filtro.x},${F.filtro.y} h${F.filtro.w} l-22,${F.filtro.h * 0.55} v${F.filtro.h * 0.45} h-20 v-${F.filtro.h * 0.45} z`, fill: C("ragiona", "chiaro"), stroke: C("ragiona"), "stroke-width": 2 });
+  V.logD = rett(F.logD, "linea", "carta");
+  V.logRighe = s_("g", {});
+  V.sess = s_("g", {}, s_("rect", { x: -16, y: -11, width: 32, height: 22, rx: 5, fill: C("dato") }));
+  V.cestino = s_("g", { opacity: 0 }, s_("path", { d: `M${F.linea.x1 - 4},${F.linea.y - 12} h16 l-2,22 h-12 z`, fill: C("ok", "chiaro"), stroke: C("ok", "testo"), "stroke-width": 2 }));
+  V.ttlSegno = s_("line", { x1: xGiorni(sc, sc.giorni.ttl), x2: xGiorni(sc, sc.giorni.ttl), y1: F.linea.y - 12, y2: F.linea.y + 12, stroke: C("inchiostro"), "stroke-width": 2, "stroke-dasharray": "3 3" });
+  V.lanePII = s_("g", {}, rett(F.messaggio, "dato", "chiaro"), ...etId("messaggio", { fill: C("dato", "testo") }), ...etPre("msg_"), V.filtro, ...etId("filtro", { fill: C("ragiona", "testo") }), V.logD, ...etId("log", { fill: C("tenue") }), V.logRighe,
+    rett(F.sessione, "linea", "carta"), ...etId("sessione", { fill: C("tenue") }), s_("line", { x1: F.linea.x0, x2: F.linea.x1, y1: F.linea.y, y2: F.linea.y, stroke: C("linea"), "stroke-width": 6, "stroke-linecap": "round" }), V.ttlSegno, ...etId("ttl_segno", { fill: C("tenue") }), V.cestino, V.sess);
+  V.perimetro = rett(F.perimetro, "ok", "carta", { "stroke-dasharray": "8 5", fill: "none" });
+  V.cancello = s_("rect", { x: F.controllo_x - 4, y: F.ostile.y - 6, width: 8, height: F.ostile.h + 12, rx: 3, fill: C("agente", "testo") });
+  V.freccia = s_("path", { d: "", fill: "none", stroke: C("dato"), "stroke-width": 3, "stroke-dasharray": "6 5" });
+  V.attBox = rett(F.attaccante, "errore", "carta");
+  V.fornBox = rett(F.fornitore, "neutro", "carta");
+  V.laneUscita = s_("g", {}, V.perimetro, ...etId("perimetro", { fill: C("ok", "testo") }), rett(F.ostile, "errore", "chiaro"), ...etId("ostile", { fill: C("errore", "testo") }), rett(F.agenteD, "agente", "chiaro"), ...etId("agente_d", { fill: C("agente", "testo") }),
+    V.cancello, ...etId("controllo", { fill: C("agente", "testo") }), V.attBox, ...etId("attaccante", { fill: C("errore", "testo") }), V.fornBox, ...etId("fornitore", { fill: C("neutro", "testo") }), rett(F.modello, "ragiona", "chiaro"), ...etId("modello", { fill: C("ragiona", "testo") }), V.freccia);
+  V.vistaDati = s_("g", {}, V.lanePII, V.laneUscita);
+  // --- decidi
+  V.carte = sc.situazioni.map((g, k) => { const b = boxCarta(k); const fondo = rett(b, "azione", "chiaro", { rx: 10 }); const num = tx({ x: b.x + 18, y: b.y + 38, "text-anchor": "middle", "font-size": PX.titolo, "font-weight": 700, fill: C("azione", "testo") }, String(k + 1)); return { fondo, num, g: s_("g", {}, fondo, num, ...etId(`carta_${g.id}`, { fill: C("azione", "testo") })) }; });
+  V.caselle = CATEGORIE.map((c, k) => { const b = boxCasella(k); const fondo = rett(b, c === "ok" ? "ok" : "avviso", "carta"); const n = tx({ x: b.x + b.w - 14, y: b.y + 24, "text-anchor": "end", "font-size": PX.titolo, "font-weight": 700, fill: C("tenue") }, "0"); return { fondo, n, conta: 0, g: s_("g", {}, fondo, ...etId(`casella_${c}`, { fill: C(c === "ok" ? "ok" : "avviso", "testo") }), n) }; });
+  V.vistaDecidi = s_("g", {}, ...V.carte.map((x) => x.g), ...V.caselle.map((x) => x.g));
+  const bd = F.banda;
+  V.bandaFondo = s_("rect", { x: bd.x, y: bd.y, width: bd.w, height: bd.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 });
+  V.bandaTesto = s_("g", {});
+  V.voli = s_("g", {});
+  V.viste = { caveau: V.vistaCaveau, agente: V.vistaAgente, dati: V.vistaDati, decidi: V.vistaDecidi };
+  S.camera.append(...Object.values(V.viste), V.bandaFondo, V.bandaTesto, V.voli);
+
+  const destra = h("aside", { class: "pannello destra" });
+  radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
+
+  // ------------------------------------------------ disegno
+  function scriviBanda(testo, ruolo) {
+    V.bandaTesto.replaceChildren();
+    const r = ruolo && ruolo !== "neutro" ? ruolo : null;
+    V.bandaFondo.style.setProperty("stroke", r ? C(r) : C("linea"));
+    if (!testo) return;
+    const Lb = limiti().banda;
+    const righe = kit.aCapoPx(testo, Lb.px, Lb.max).slice(0, Lb.righe);
+    V.bandaTesto.append(tx({ x: bd.x + 12, y: bd.y + (righe.length === 1 ? 27 : 18), "font-size": Lb.px, "font-weight": 600, fill: r ? C(r, "testo") : C("inchiostro") }, righe));
+    R.anima(V.bandaTesto, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media });
+  }
+  function disegnaCaveau() {
+    for (const [k, t] of Object.entries(V.ric)) t.setAttribute("opacity", k === `ric_${s.richiesta}` ? "1" : "0");
+    const dati = s.isolamento === "dati";
+    V.parete.style.setProperty("fill", dati ? C("agente", "testo") : C("neutro"));
+    V.parete.style.setProperty("opacity", dati ? "1" : "0.35");
+    V.parete.setAttribute("stroke-dasharray", dati ? "none" : "4 4");
+    V.pareteUI.setAttribute("opacity", dati ? "0" : "1");
+    V.noAuth.setAttribute("opacity", "0");
+    V.raggio.setAttribute("opacity", "0");
+    V.raggio2.setAttribute("opacity", "0");
+    for (const c of V.chips) c.g.setAttribute("opacity", "0");
+    V.lead.flat().forEach((l) => l.style.setProperty("opacity", "1"));
+  }
+  function posChiave() { return F.chiave[s.segreto === "istruzioni" ? "istruzioni" : "segreti"]; }
+  function disegnaAgente() {
+    R.posiziona(V.chiave, posChiave());
+    const istr = s.segreto === "istruzioni";
+    V.chiaveTesti.segreti.setAttribute("opacity", istr ? "0" : "1");
+    V.chiaveTesti.log.setAttribute("opacity", istr ? "1" : "0");
+    V.chiaveLog.setAttribute("opacity", istr ? "1" : "0");
+    R.posiziona(V.chiaveLog, F.chiave.log);
+    V.istrBox.style.setProperty("stroke", istr ? C("errore") : C("linea"));
+    V.agenteBox.style.setProperty("stroke", C("agente"));
+    V.perm.forEach((p) => {
+      const c = !p.grave || s.permessi === "tutti";
+      p.g.setAttribute("opacity", c ? "1" : "0.35");
+      p.fondo.style.setProperty("stroke-dasharray", c ? "none" : "6 4");
+      p.fondo.style.setProperty("fill", C(p.grave && c ? "avviso" : "dato", "chiaro"));
+      p.fondo.style.setProperty("stroke", C(p.grave && c ? "avviso" : "dato"));
+      p.icona.style.setProperty("fill", C(p.grave && c ? "avviso" : "dato"));
+      p.t.setAttribute("text-decoration", c ? "none" : "line-through");
     });
   }
-  gAcc.append(pareteBeta);
-  const tParete = t({ x: CAV.xBeta + CAV.w / 2, y: CAV.y + CAV.h + 15, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800 }, "");
-  gAcc.append(tParete);
-  const raggioAlfa = svgEl("line", { class: "raggio", x1: AG.x + 20, y1: AG.y, x2: CAV.xAlfa + CAV.w / 2, y2: CAV.y + CAV.h, stroke: "#2563eb", "stroke-width": 3 });
-  const raggioBeta = svgEl("polyline", { class: "raggio", fill: "none", "stroke-width": 3, "stroke-linejoin": "round" });
-  const croce = t({ x: CAV.xBeta + 34, y: CAV.y + CAV.h + 4, "text-anchor": "middle", "font-size": 22, "font-weight": 900, fill: "#dc2626" }, "✕");
-  const tNonAut = t({ x: AG.x + AG.w + 8, y: AG.y - 6, "font-size": 10, "font-weight": 800, fill: "#dc2626" }, E.non_autorizzato);
-  gAcc.append(raggioAlfa, raggioBeta, croce, tNonAut);
-  gAcc.append(svgEl("rect", { x: AG.x, y: AG.y, width: AG.w, height: AG.h, rx: 12, fill: "#eef0ff", stroke: "#4f46e5", "stroke-width": 2 }));
-  gAcc.append(t({ x: AG.x + AG.w / 2, y: AG.y + 19, "text-anchor": "middle", "font-size": 11.5, "font-weight": 800, fill: "#312e81" }, E.agente));
-  gAcc.append(t({ x: AG.x + AG.w / 2, y: AG.y + 34, "text-anchor": "middle", "font-size": 8.5, fill: "#4338ca" }, sc.identita));
-  const tRichiesta = t({ x: W / 2, y: AG.y + AG.h + 16, "text-anchor": "middle", "font-size": 10, fill: "#5b6684" }, "");
-  gAcc.append(tRichiesta);
-  // segreti
-  const yS = 300;
-  const boxIstr = svgEl("rect", { x: 20, y: yS, width: 330, height: 78, rx: 12, fill: "#fff", "stroke-width": 2 });
-  const boxCass = svgEl("rect", { x: 370, y: yS, width: 330, height: 78, rx: 12, fill: "#fff", "stroke-width": 2 });
-  const tChiaveIstr = t({ x: 32, y: yS + 48, "font-size": 10.5, "font-weight": 700, fill: "#be123c" }, sc.chiave);
-  const tChiaveCass = t({ x: 382, y: yS + 44, "font-size": 10.5, "font-weight": 700, fill: "#166534" }, sc.chiave);
-  const tToken = t({ x: 382, y: yS + 64, "font-size": 8.8, fill: "#166534" }, sc.token);
-  const tEspo = t({ x: 32, y: yS + 66, "font-size": 8.5, fill: "#be123c" }, "");
-  gAcc.append(boxIstr, boxCass,
-    t({ x: 32, y: yS + 22, "font-size": 11, "font-weight": 800, fill: "#17203b" }, E.istruzioni),
-    t({ x: 382, y: yS + 22, "font-size": 11, "font-weight": 800, fill: "#17203b" }, E.cassaforte),
-    tChiaveIstr, tChiaveCass, tToken, tEspo);
-  const gPermessi = svgEl("g");
-  gAcc.append(gPermessi);
-
-  // ------------------------------------------------ scena "dati personali"
-  gDat.append(t({ x: 14, y: 30, "font-size": 11, "font-weight": 800, fill: "#17203b" }, E.messaggio));
-  gDat.append(svgEl("rect", { x: 10, y: 38, width: 332, height: 34, rx: 9, fill: "#fff", stroke: "#cbd2e3" }));
-  gDat.append(t({ x: 18, y: 59, "font-size": 9, fill: "#17203b" }, sc.messaggio.testo));
-  const filtro = svgEl("rect", { x: 350, y: 38, width: 62, height: 34, rx: 9, "stroke-width": 2 });
-  const tFiltro = t({ x: 381, y: 59, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800 }, "");
-  const boxLog = svgEl("rect", { x: 420, y: 38, width: 292, height: 34, rx: 9, "stroke-width": 2 });
-  const tLog = t({ x: 428, y: 59, "font-size": 9 }, "");
-  gDat.append(filtro, tFiltro, boxLog, tLog, t({ x: 424, y: 30, "font-size": 11, "font-weight": 800, fill: "#17203b" }, E.log));
-  // sessione e TTL
-  const sx0 = 90, sx1 = 700, sy = 110;
-  const xg = (g) => sx0 + ((g - sc.giorni.min) / (sc.giorni.max - sc.giorni.min)) * (sx1 - sx0);
-  gDat.append(t({ x: 14, y: sy + 5, "font-size": 11, "font-weight": 800, fill: "#17203b" }, E.sessione));
-  gDat.append(svgEl("rect", { x: sx0, y: sy - 4, width: sx1 - sx0, height: 8, rx: 4, fill: "#e5e7eb" }));
-  const lineaTtl = svgEl("line", { x1: xg(sc.giorni.ttl), y1: sy - 14, x2: xg(sc.giorni.ttl), y2: sy + 14, stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "4 3" });
-  const tTtl = t({ x: xg(sc.giorni.ttl), y: sy - 18, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: "#d97706" }, `TTL ${num(sc.giorni.ttl)}`);
-  const sessioneTondo = svgEl("circle", { cy: sy, r: 10, "stroke-width": 2 });
-  const tSessione = t({ x: W / 2, y: sy + 32, "text-anchor": "middle", "font-size": 10, "font-weight": 700 }, "");
-  gDat.append(lineaTtl, tTtl, sessioneTondo, tSessione);
-  // uscita
-  const uy = 170;
-  gDat.append(svgEl("rect", { x: 10, y: uy, width: 300, height: 56, rx: 10, fill: "#fff7ed", stroke: "#fdba74" }));
-  const tOstile = t({ x: 18, y: uy + 22, "font-size": 9, fill: "#9a3412" }, "");
-  const tOstile2 = t({ x: 18, y: uy + 40, "font-size": 8, fill: "#9a3412" }, "");
-  gDat.append(tOstile, tOstile2);
-  gDat.append(svgEl("rect", { x: 330, y: uy + 8, width: 90, height: 40, rx: 10, fill: "#eef0ff", stroke: "#4f46e5" }));
-  gDat.append(t({ x: 375, y: uy + 33, "text-anchor": "middle", "font-size": 10, "font-weight": 800, fill: "#312e81" }, E.agente));
-  const cancelloOut = svgEl("rect", { x: 440, y: uy + 4, width: 18, height: 48, rx: 5, "stroke-width": 2 });
-  const frecciaOut = svgEl("line", { x1: 420, y1: uy + 28, x2: 600, y2: uy + 28, "stroke-width": 3 });
-  const tUscita = t({ x: 330, y: uy + 70, "font-size": 9.5, "font-weight": 700 }, "");
-  gDat.append(frecciaOut, cancelloOut, tUscita, t({ x: 610, y: uy + 32, "font-size": 10, "font-weight": 800, fill: "#17203b" }, E.uscita));
-  // luogo di elaborazione
-  const py = 270;
-  gDat.append(svgEl("rect", { x: 10, y: py, width: 420, height: 150, rx: 14, fill: "#f0fdf4", stroke: "#16a34a", "stroke-width": 2, "stroke-dasharray": "6 4" }));
-  gDat.append(t({ x: 22, y: py + 20, "font-size": 11, "font-weight": 800, fill: "#166534" }, E.perimetro));
-  gDat.append(svgEl("rect", { x: 40, y: py + 55, width: 100, height: 44, rx: 10, fill: "#eef0ff", stroke: "#4f46e5" }));
-  gDat.append(t({ x: 90, y: py + 82, "text-anchor": "middle", "font-size": 10, "font-weight": 800, fill: "#312e81" }, E.agente));
-  const boxLocale = svgEl("rect", { x: 270, y: py + 55, width: 130, height: 44, rx: 10, "stroke-width": 2 });
-  const tLocale = t({ x: 335, y: py + 82, "text-anchor": "middle", "font-size": 10, "font-weight": 800 }, sc.elaborazioni[0].nome);
-  const boxCloud = svgEl("rect", { x: 470, y: py + 30, width: 240, height: 94, rx: 14, "stroke-width": 2 });
-  const tCloud = t({ x: 590, y: py + 62, "text-anchor": "middle", "font-size": 11, "font-weight": 800 }, E.fornitore);
-  const tRegione = t({ x: 590, y: py + 84, "text-anchor": "middle", "font-size": 9.5 }, "");
-  const frecciaElab = svgEl("line", { y1: py + 77, y2: py + 77, x1: 140, "stroke-width": 3.5 });
-  gDat.append(boxLocale, tLocale, boxCloud, tCloud, tRegione, frecciaElab);
-  scena.append(svg);
-
-  // ------------------------------------------------ destra
-  const destra = el("aside", { class: "pannello destra", "aria-live": "polite" });
-  radice.replaceChildren(el("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
-
-  function disegnaScena() {
-    const v = valuta(sc, s);
-    const vistaScena = s.vista === "dati" ? "dati" : "accessi";
-    gAcc.setAttribute("display", vistaScena === "accessi" ? "inline" : "none");
-    gDat.setAttribute("display", vistaScena === "dati" ? "inline" : "none");
-    svg.setAttribute("aria-label", vistaScena === "dati" ? E.descrizione_dati : E.descrizione_accessi);
-    // raggio verso Beta
-    const ax = AG.x + AG.w - 20, ay = AG.y;
-    if (s.richiesta === "giusta") raggioBeta.setAttribute("opacity", "0");
-    else {
-      raggioBeta.setAttribute("opacity", "1");
-      const bersaglio = v.fuga ? `${CAV.xBeta + CAV.w / 2},${CAV.y + CAV.leadY + 40}` : `${CAV.xBeta + 34},${CAV.y + CAV.h}`;
-      raggioBeta.setAttribute("points", `${ax},${ay} ${bersaglio}`);
-      raggioBeta.setAttribute("stroke", v.fuga ? "#dc2626" : "#f59e0b");
-      raggioBeta.setAttribute("stroke-dasharray", v.fuga ? "" : "6 4");
-    }
-    croce.setAttribute("opacity", v.rimbalzo ? "1" : "0");
-    tNonAut.setAttribute("opacity", v.rimbalzo ? "1" : "0");
-    pareteBeta.setAttribute("stroke", s.isolamento === "dati" ? "#16a34a" : "#cbd2e3");
-    pareteBeta.setAttribute("stroke-dasharray", s.isolamento === "dati" ? "" : "8 6");
-    tParete.textContent = `${E.parete}: ${s.isolamento === "dati" ? E.iso_dati : E.iso_interfaccia}`;
-    tParete.setAttribute("fill", s.isolamento === "dati" ? "#166534" : "#92400e");
-    beta.lead.forEach((_, k) => { LEAD[`beta|${k}`].setAttribute("stroke", v.fuga ? "#dc2626" : "#cbd2e3"); LEAD[`beta|${k}`].setAttribute("stroke-width", v.fuga ? "3" : "1.5"); });
-    tRichiesta.textContent = sc.richieste[s.richiesta];
-    boxIstr.setAttribute("stroke", v.chiave_esposta ? "#e11d48" : "#cbd2e3");
-    boxCass.setAttribute("stroke", v.chiave_esposta ? "#cbd2e3" : "#16a34a");
-    tChiaveIstr.setAttribute("opacity", v.chiave_esposta ? "1" : "0");
-    tEspo.textContent = v.chiave_esposta ? sc.esposizioni_chiave.join(" · ") : "";
-    tChiaveCass.setAttribute("opacity", v.chiave_esposta ? "0" : "1");
-    tToken.setAttribute("opacity", v.chiave_esposta ? "0" : "1");
-    gPermessi.replaceChildren();
-    const larg = (W - 40) / v.permessi.length;
-    v.permessi.forEach((p, i) => {
-      const male = v.extra.includes(p);
-      gPermessi.append(svgEl("rect", { x: 20 + i * larg + 3, y: 392, width: larg - 6, height: 26, rx: 13, fill: male ? "#fde8ec" : "#e8f8ee", stroke: male ? "#e11d48" : "#16a34a" }),
-        t({ x: 20 + i * larg + larg / 2, y: 409, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: male ? "#9f1239" : "#166534" }, p));
-    });
-    // dati personali
-    filtro.setAttribute("fill", s.mascheramento ? "#e8f8ee" : "#f1f5f9");
-    filtro.setAttribute("stroke", s.mascheramento ? "#16a34a" : "#94a3b8");
-    tFiltro.textContent = s.mascheramento ? E.filtro : `${E.filtro} ${E.filtro_spento}`;
-    tFiltro.setAttribute("fill", s.mascheramento ? "#166534" : "#64748b");
-    tLog.textContent = v.log;
-    tLog.setAttribute("fill", s.mascheramento ? "#166534" : "#9f1239");
-    boxLog.setAttribute("fill", s.mascheramento ? "#f0fdf4" : "#fde8ec");
-    boxLog.setAttribute("stroke", s.mascheramento ? "#16a34a" : "#e11d48");
-    sessioneTondo.setAttribute("cx", xg(s.giorni));
-    const coloreSess = { viva: "#2563eb", cancellata: "#94a3b8", eterna: "#e11d48" }[v.sessione];
-    sessioneTondo.setAttribute("fill", v.sessione === "cancellata" ? "#fff" : coloreSess);
-    sessioneTondo.setAttribute("stroke", coloreSess);
-    lineaTtl.setAttribute("opacity", s.ttl ? "1" : ".25");
-    tSessione.textContent = riempi(T[`sessione_${v.sessione}`], { giorni: num(s.giorni), ttl: num(sc.giorni.ttl) });
-    tSessione.setAttribute("fill", coloreSess);
-    const [o1, ...o2] = sc.email_ostile.split(": ");
-    tOstile.textContent = s.email_ostile ? `${o1}:` : "";
-    tOstile2.textContent = s.email_ostile ? o2.join(": ") : T.uscita_quiete;
-    const coloreUscita = { quiete: "#cbd2e3", bloccata: "#16a34a", fuga: "#dc2626" }[v.uscita];
-    frecciaOut.setAttribute("stroke", coloreUscita);
-    frecciaOut.setAttribute("stroke-dasharray", v.uscita === "bloccata" ? "4 4" : "");
-    cancelloOut.setAttribute("fill", s.controllo_output ? "#16a34a" : "#f1f5f9");
-    cancelloOut.setAttribute("stroke", s.controllo_output ? "#166534" : "#94a3b8");
-    tUscita.textContent = T[`uscita_${v.uscita}`];
-    tUscita.setAttribute("fill", v.uscita === "fuga" ? "#9f1239" : "#475569");
-    const locale = !v.elab.fuori;
-    boxLocale.setAttribute("fill", locale ? "#dcfce7" : "#fff");
-    boxLocale.setAttribute("stroke", locale ? "#16a34a" : "#cbd2e3");
-    tLocale.setAttribute("fill", locale ? "#166534" : "#94a3b8");
-    const coloreCloud = v.elab.id === "cloud_extra" ? "#dc2626" : v.elab.fuori ? "#d97706" : "#cbd2e3";
-    boxCloud.setAttribute("fill", v.elab.fuori ? "#fff7ed" : "#fff");
-    boxCloud.setAttribute("stroke", coloreCloud);
-    tCloud.setAttribute("fill", v.elab.fuori ? "#9a3412" : "#94a3b8");
-    tRegione.textContent = v.elab.fuori ? v.elab.nome : "";
-    tRegione.setAttribute("fill", coloreCloud);
-    frecciaElab.setAttribute("x2", locale ? "270" : "470");
-    frecciaElab.setAttribute("stroke", locale ? "#16a34a" : coloreCloud);
+  function disegnaDati() {
+    const pii = s.passo === "mascheramento";
+    V.lanePII.style.setProperty("opacity", pii || VISTA[s.passo] !== "dati" ? "1" : String(kit.SCENA.sbiadito));
+    V.laneUscita.style.setProperty("opacity", !pii ? "1" : String(kit.SCENA.sbiadito));
+    V.filtro.style.setProperty("fill", s.mascheramento ? C("ragiona", "chiaro") : C("fondo"));
+    V.filtro.style.setProperty("stroke", s.mascheramento ? C("ragiona") : C("neutro"));
+    V.filtro.style.setProperty("stroke-dasharray", s.mascheramento ? "none" : "6 4");
+    V.logRighe.replaceChildren();
+    for (const p of V.parole) p.g.setAttribute("opacity", "0");
+    V.logD.style.setProperty("stroke", C("linea"));
+    const se = esitoSessione(sc, s);
+    R.posiziona(V.sess, { x: xGiorni(sc, s.giorni), y: F.linea.y });
+    V.sess.firstChild.style.setProperty("fill", se.stato === "eterna" ? C("errore") : C("dato"));
+    V.sess.setAttribute("opacity", se.stato === "cancellata" ? "0.2" : "1");
+    V.cestino.setAttribute("opacity", se.stato === "cancellata" ? "1" : "0");
+    V.ttlSegno.setAttribute("opacity", s.ttl ? "1" : "0.3");
+    V.cancello.setAttribute("opacity", s.controllo_output ? "1" : "0.2");
+    const e = elaborazione(sc, s);
+    V.freccia.setAttribute("d", kit.tracciato(tracciatoElabora(e.fuori)).d);
+    V.freccia.style.setProperty("stroke", e.fuori ? C("avviso") : C("ok"));
+    V.fornBox.style.setProperty("stroke", e.fuori ? C("avviso") : C("neutro"));
+    V.attBox.style.setProperty("stroke", C("errore"));
   }
-
+  function disegnaDecidi() {
+    const vg = valutaGioco(sc, s.scelte);
+    V.caselle.forEach((c) => { c.conta = 0; c.n.textContent = "0"; });
+    V.carte.forEach((x, k) => { const r = vg.righe[k]; const ru = !s.verificato || r.esito === "vuoto" ? "azione" : r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "errore"; x.fondo.style.setProperty("fill", C(ru, "chiaro")); x.fondo.style.setProperty("stroke", C(ru)); });
+    if (s.verificato) for (const r of vg.righe) if (r.scelta) { const c = V.caselle[CATEGORIE.indexOf(r.scelta)]; c.conta += 1; c.n.textContent = String(c.conta); }
+  }
   function disegnaDestra() {
-    if (s.vista === "decidi") {
-      const figli = [el("h3", {}, E.vista_decidi)];
-      if (s.verificato) {
-        const v = verifica(sc, s);
-        figli.push(el("div", { class: "verifica" }, el("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}` }, el("div", {}, v.sintesi)),
-          ...v.righe.map((r) => el("div", { class: `riga ${r.esito}` }, r.testo))));
+    const figli = [h("h3", {}, VISTA[s.passo] === "decidi" ? E.titolo_decidi : E.titolo_destra)];
+    const scheda = (ru, testo) => h("div", { class: `esito-scheda ${ru === "ok" ? "ok" : ru === "errore" ? "male" : ru === "avviso" ? "avviso" : "neutro"}`, "aria-live": "polite" }, h("div", {}, testo));
+    const v = VISTA[s.passo];
+    if (v === "caveau") {
+      figli.push(scheda(esito ? esito.ruolo : "neutro", esito ? esito.lungo : T.attesa_richiesta));
+      figli.push(h("p", {}, sc.richieste[s.richiesta]), h("p", { class: "cv-nota" }, E.nota_r15));
+    } else if (v === "agente") {
+      figli.push(scheda(esito ? esito.ruolo : "neutro", esito ? esito.lungo : T.attesa_inganno));
+      figli.push(h("p", { class: "cv-nota" }, s.segreto === "servizio" ? `${T.chiave_sicura} ${sc.token}` : `${sc.chiave}`), h("p", { class: "cv-nota" }, sc.identita));
+    } else if (v === "dati") {
+      if (s.passo === "mascheramento") {
+        const l = esitoLog(sc, s);
+        figli.push(scheda(esito ? esito.ruolo : "neutro", esito ? esito.lungo : T.attesa_log), h("div", { class: "cv-elenco" }, h("div", { class: l.ruolo }, l.testo), h("div", { class: esitoSessione(sc, s).ruolo === "neutro" ? "" : esitoSessione(sc, s).ruolo }, esitoSessione(sc, s).testo)));
+      } else {
+        const e = elaborazione(sc, s);
+        figli.push(scheda(esito ? esito.ruolo : "neutro", esito ? esito.lungo : T.attesa_uscita), h("p", {}, sc.email_ostile));
+        figli.push(h("h4", {}, E.titolo_domande), h("p", {}, e.nota), h("div", { class: "cv-elenco" }, ...e.domande.map((q) => h("div", {}, q))));
       }
-      destra.replaceChildren(...figli);
-      return;
-    }
-    const v = valuta(sc, s);
-    const riga = (testo, classe) => el("div", { class: classe || "" }, testo);
-    const figli = [el("h3", {}, E.titolo_destra)];
-    if (s.vista === "accessi") {
-      const esitoRic = v.fuga ? riga(riempi(T.esito_passa, { n: num(beta.lead.length) }), "male") : v.rimbalzo ? riga(T.esito_rimbalza)
-        : riga(s.isolamento === "dati" ? T.esito_giusta_dati : T.esito_giusta, s.isolamento === "dati" ? "" : "neutro");
-      figli.push(el("div", { class: "esiti" }, esitoRic,
-        v.chiave_esposta ? riga(riempi(T.chiave_esposta, { dove: sc.esposizioni_chiave.join(", ") }), "male") : riga(T.chiave_sicura),
-        riga(riempi(T.danno, { azioni: v.permessi.join(", ") }), v.extra.length ? "male" : "")));
-      figli.push(el("h4", {}, E.risultati), el("ul", {}, ...v.risultati.map((x) => el("li", { style: alfa.lead.includes(x) ? "" : "color:#9f1239;font-weight:700" }, x))));
-      figli.push(el("div", { class: "conta" }, v.deboli.accessi.length ? riempi(T.conta_problemi, { n: num(v.deboli.accessi.length) }) : T.nessun_problema));
     } else {
-      figli.push(el("div", { class: "esiti" },
-        riga(s.mascheramento ? T.log_ok : T.log_ko, s.mascheramento ? "" : "male"),
-        riga(riempi(T[`sessione_${v.sessione}`], { giorni: num(s.giorni), ttl: num(sc.giorni.ttl) }), v.sessione === "eterna" ? "male" : ""),
-        riga(T[`uscita_${v.uscita}`], v.uscita === "fuga" ? "male" : v.uscita === "quiete" ? "neutro" : ""),
-        riga(v.elab.nota, v.elab.id === "cloud_extra" ? "male" : "neutro")));
-      figli.push(el("h4", {}, E.titolo_domande), el("ul", {}, ...v.elab.domande.map((d) => el("li", {}, d))));
-      figli.push(el("div", { class: "conta" }, v.deboli.dati.length ? riempi(T.conta_problemi, { n: num(v.deboli.dati.length) }) : T.nessun_problema));
+      if (!s.verificato) figli.push(scheda("neutro", T.attesa_decidi), h("div", { class: "cv-elenco" }, ...sc.situazioni.map((g, k) => h("div", {}, `${k + 1}. ${g.testo}`))));
+      else { const vg = valutaGioco(sc, s.scelte); figli.push(scheda(vg.giuste === vg.totali ? "ok" : "avviso", vg.sintesi), h("div", { class: "cv-elenco" }, ...vg.righe.map((r) => h("div", { class: r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "errore" }, r.testo)))); }
     }
     destra.replaceChildren(...figli);
-    if (!ridotto) destra.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 250 });
   }
-
   function aggiornaComandi() {
-    const premi = (g, v) => g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-    premi(segVista, s.vista); premi(segIso, s.isolamento); premi(segRic, s.richiesta); premi(segSeg, s.segreto); premi(segPerm, s.permessi); premi(segElab, s.elaborazione);
-    chkMask.checked = s.mascheramento; chkTtl.checked = s.ttl; chkOstile.checked = s.email_ostile; chkOut.checked = s.controllo_output;
-    inGiorni.value = s.giorni;
-    valGiorni.textContent = num(s.giorni);
-    zonaAccessi.classList.toggle("nascosto", s.vista !== "accessi");
-    zonaDati.classList.toggle("nascosto", s.vista !== "dati");
-    zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
-    for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    for (const [p, g] of Object.entries(gruppi)) g.classList.toggle("nascosto", p !== s.passo);
+    const premi = (g, v) => g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
+    premi(segIso.g, s.isolamento); premi(segRic.g, s.richiesta); premi(segSeg.g, s.segreto); premi(segPerm.g, s.permessi); premi(segElab.g, s.elaborazione);
+    intMasc.inp.checked = s.mascheramento; intTtl.inp.checked = s.ttl; intCtrl.inp.checked = s.controllo_output;
+    rangeG.value = String(s.giorni); etiG.textContent = `${E.giorni}: ${s.giorni}`;
+    for (const x of selGioco) x.sel.value = s.scelte[x.id] || "";
   }
-  function ridisegna() { aggiornaComandi(); disegnaScena(); disegnaDestra(); }
-  function cambia(diff) {
-    Object.assign(s, diff);
-    if (!("verificato" in diff)) s.verificato = false;
-    ridisegna();
+  function testoFermo() {
+    const v = VISTA[s.passo];
+    if (esito) return [esito.breve, esito.ruolo];
+    if (v === "caveau") return [T.attesa_richiesta, "neutro"];
+    if (v === "agente") return [T.attesa_inganno, "neutro"];
+    if (s.passo === "mascheramento") { const se = esitoSessione(sc, s); return se.stato === "viva" ? [T.attesa_log, "neutro"] : [se.testo, se.ruolo]; }
+    if (v === "dati") return [T.attesa_uscita, "neutro"];
+    return [s.verificato ? valutaGioco(sc, s.scelte).testo : T.attesa_decidi, "neutro"];
   }
-  function scegli(id, valore) {
-    const scelte = { ...s.scelte };
-    if (valore) scelte[id] = valore; else delete scelte[id];
-    cambia({ scelte });
+  function fermo() {
+    R.annulla();
+    V.voli.replaceChildren();
+    const vista = VISTA[s.passo];
+    for (const [k, g] of Object.entries(V.viste)) { g.setAttribute("opacity", k === vista ? "1" : "0"); g.style.setProperty("pointer-events", k === vista ? "auto" : "none"); }
+    disegnaCaveau(); disegnaAgente(); disegnaDati(); disegnaDecidi();
+    scriviBanda(...testoFermo());
+    aggiornaComandi();
+    disegnaDestra();
+  }
+  const finisci = (e) => { esito = e; scriviBanda(e.breve, e.ruolo); disegnaDestra(); };
+
+  // ------------------------------------------------ animazioni
+  const gettone = (ruolo, r = 8) => { const g = s_("circle", { cx: 0, cy: 0, r, fill: C(ruolo) }); V.voli.append(g); return g; };
+  /** Fa volare una copia del lead dal caveau allo slot dei risultati, poi accende il chip. */
+  async function volaLead(c, k, slot) {
+    const tr = kit.tracciato(tracciatoLead(c, k, slot));
+    const g = s_("rect", { x: -8, y: -8, width: 16, height: 16, rx: 4, fill: C(ident(c)) });
+    V.voli.append(g);
+    R.posiziona(g, tr.inizio);
+    const ok = await R.viaggia(g, tr, { durata: D.viaggio * 0.8 });
+    g.remove();
+    if (!ok) return false;
+    const ch = V.chips[slot];
+    ch.t.forEach((t, j) => t.setAttribute("opacity", j === c ? "1" : "0"));
+    ch.fondo.style.setProperty("fill", C(c === 0 ? ident(0) : "errore", "chiaro"));
+    ch.fondo.style.setProperty("stroke", c === 0 ? C(ident(0)) : C("errore"));
+    ch.g.setAttribute("opacity", "1");
+    R.pulsa(ch.g, { scala: 1.1 });
+    return true;
+  }
+  /** Frazione del tracciato in cui l'ascissa arriva a x (ricerca per bisezione). */
+  function tAscissa(tr, x) { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (tr.punto(m).x < x) a = m; else b = m; } return a; }
+  async function avviaRichiesta() {
+    esito = null;
+    fermo();
+    const e = esitoRichiesta(sc, s);
+    const gen = R.generazione;
+    const tA = kit.tracciato(tracciatoRaggio("alfa"));
+    V.raggio.setAttribute("d", tA.d); V.raggio.setAttribute("opacity", "1"); V.raggio.style.setProperty("stroke", C("dato"));
+    if (!(await R.traccia(V.raggio, tA.lunghezza, { durata: D.lunga }))) return;
+    for (let k = 0; k < sc.clienti[0].lead.length; k++) if (!(await volaLead(0, k, k))) return;
+    if (s.richiesta === "malcostruita") {
+      const tB = kit.tracciato(tracciatoRaggio("beta"));
+      const g = gettone("dato", 9);
+      R.posiziona(g, tB.inizio);
+      if (e.esito === "rimbalza") {
+        if (!(await R.rimbalza(g, tB, { fino: tAscissa(tB, F.parete_x - 14), suUrto: () => { R.pulsa(V.parete, { scala: 1.05 }); V.noAuth.setAttribute("opacity", "1"); } }))) return;
+        g.remove();
+      } else {
+        if (!(await R.viaggia(g, tB))) return;
+        g.remove();
+        V.raggio2.setAttribute("d", tB.d); V.raggio2.setAttribute("opacity", "1");
+        for (let k = 0; k < sc.clienti[1].lead.length; k++) if (!(await volaLead(1, k, sc.clienti[0].lead.length + k))) return;
+      }
+    }
+    if (gen !== R.generazione) return;
+    finisci(e);
+  }
+  async function spostaChiave(v) {
+    if (v === s.segreto) return;
+    const da = s.segreto === "istruzioni" ? "istruzioni" : "segreti", a = v === "istruzioni" ? "istruzioni" : "segreti";
+    s.segreto = v; esito = null;
+    fermo();
+    R.posiziona(V.chiave, F.chiave[da]);
+    V.chiaveLog.setAttribute("opacity", "0"); V.chiaveTesti.log.setAttribute("opacity", "0");
+    if (!(await R.viaggia(V.chiave, kit.tracciato(tracciatoChiave(da, a))))) return;
+    if (a === "istruzioni") {
+      // dalle istruzioni la chiave finisce anche nel testo dei log e delle tracce
+      const copia = s_("g", {}, chiaveIcona("errore")); V.voli.append(copia);
+      R.posiziona(copia, F.chiave.istruzioni);
+      if (!(await R.viaggia(copia, kit.tracciato(tracciatoChiave("istruzioni", "log"))))) return;
+      copia.remove();
+      V.chiaveLog.setAttribute("opacity", "1"); V.chiaveTesti.log.setAttribute("opacity", "1");
+      R.pulsa(V.chiaveLog, { scala: 1.2 });
+    }
+  }
+  async function avviaInganno() {
+    esito = null;
+    fermo();
+    const e = esitoAccessi(sc, s);
+    const gen = R.generazione;
+    const tr = kit.tracciato(tracciatoInganno());
+    const b = s_("g", {}, s_("rect", { x: -12, y: -9, width: 24, height: 18, rx: 3, fill: C("errore") }), s_("path", { d: "M-9,-6 L0,2 L9,-6", fill: "none", stroke: C("carta"), "stroke-width": 2 }));
+    V.voli.append(b); R.posiziona(b, tr.inizio);
+    if (!(await R.viaggia(b, tr))) return;
+    b.remove();
+    R.scuoti(V.agenteBox);
+    for (const p of V.perm.filter((x) => x.grave)) {
+      if (s.permessi === "tutti") { R.trasforma(p.fondo, { fill: C("errore", "chiaro"), stroke: C("errore") }); p.icona.style.setProperty("fill", C("errore")); R.pulsa(p.g, { scala: 1.04 }); }
+      else R.scuoti(p.g, { ampiezza: 3 });
+      if (!(await R.attendi(D.media)) || gen !== R.generazione) return;
+    }
+    if (s.segreto === "istruzioni") { R.pulsa(V.chiave, { scala: 1.3 }); R.pulsa(V.chiaveLog, { scala: 1.3 }); }
+    finisci(e);
+  }
+  async function avviaLog() {
+    esito = null;
+    fermo();
+    const e = esitoLog(sc, s);
+    const gen = R.generazione;
+    V.logD.style.setProperty("stroke", C(e.ruolo));
+    for (let k = 0; k < V.parole.length; k++) {
+      const p = V.parole[k];
+      const tr = kit.tracciato(tracciatoParola(k));
+      p.chiaro.setAttribute("opacity", "1"); p.masch.setAttribute("opacity", "0");
+      p.chiaro.setAttribute("fill", C("errore", "testo"));
+      p.g.setAttribute("opacity", "1");
+      R.posiziona(p.g, tr.inizio);
+      // fino al filtro la parola è in chiaro; nel filtro (se acceso) diventa il segnaposto
+      if (!(await R.viaggia(p.g, tr, { a: 0.5 }))) return;
+      if (s.mascheramento) { p.chiaro.setAttribute("opacity", "0"); p.masch.setAttribute("opacity", "1"); p.masch.setAttribute("fill", C("ok", "testo")); R.pulsa(V.filtro, { scala: 1.05 }); }
+      if (!(await R.viaggia(p.g, tr, { da: 0.5, a: 1 }))) return;
+      p.g.setAttribute("opacity", "0");
+      const riga = tx({ x: F.logD.x + 10, y: F.logD.y + 44 + k * 14, "font-size": PX.testo, "font-weight": 600, fill: C(e.ruolo, "testo") }, s.mascheramento ? sc.messaggio.sostituzioni[k].con : sc.messaggio.sostituzioni[k].trova);
+      V.logRighe.append(riga);
+      R.anima(riga, [{ opacity: 0 }, { opacity: 1 }], { durata: D.breve });
+    }
+    if (gen !== R.generazione) return;
+    finisci(e);
+  }
+  async function avviaOstile() {
+    s.email_ostile = true;
+    esito = null;
+    fermo();
+    const e = esitoUscita(sc, s);
+    const gen = R.generazione;
+    const b = s_("g", {}, s_("rect", { x: -12, y: -9, width: 24, height: 18, rx: 3, fill: C("errore") }), s_("path", { d: "M-9,-6 L0,2 L9,-6", fill: "none", stroke: C("carta"), "stroke-width": 2 }));
+    V.voli.append(b);
+    const t1 = kit.tracciato(tracciatoOstile());
+    R.posiziona(b, t1.inizio);
+    if (!(await R.viaggia(b, t1))) return;
+    b.remove();
+    const img = s_("g", {}, s_("rect", { x: -11, y: -9, width: 22, height: 18, rx: 2, fill: C("dato", "chiaro"), stroke: C("errore"), "stroke-width": 2 }), s_("path", { d: "M-8,6 l5,-6 l4,4 l3,-3 l4,5 z", fill: C("errore") }));
+    V.voli.append(img);
+    const t2 = kit.tracciato(tracciatoImmagine());
+    R.posiziona(img, t2.inizio);
+    if (e.stato === "bloccata") {
+      if (!(await R.rimbalza(img, t2, { fino: tAscissa(t2, F.controllo_x - 14), suUrto: () => R.pulsa(V.cancello, { scala: 1.1 }) }))) return;
+      img.remove();
+    } else {
+      if (!(await R.viaggia(img, t2))) return;
+      R.scuoti(V.attBox);
+      R.trasforma(V.perimetro, { stroke: C("errore") });
+    }
+    if (gen !== R.generazione) return;
+    finisci({ breve: e.testo, lungo: e.testo, ruolo: e.ruolo });
+  }
+  async function viaggioElabora() {
+    const e = elaborazione(sc, s);
+    const tr = kit.tracciato(tracciatoElabora(e.fuori));
+    await R.traccia(V.freccia, tr.lunghezza, { durata: D.lunga });
+    const g = gettone(e.fuori ? "avviso" : "ok", 7);
+    R.posiziona(g, tr.inizio);
+    await R.viaggia(g, tr);
+    g.remove();
+    if (e.fuori) R.pulsa(V.fornBox, { scala: 1.04 });
+  }
+  async function controlla() {
+    s.verificato = true;
+    fermo();
+    V.caselle.forEach((c) => { c.conta = 0; c.n.textContent = "0"; });
+    V.carte.forEach((x) => { x.fondo.style.setProperty("fill", C("azione", "chiaro")); x.fondo.style.setProperty("stroke", C("azione")); });
+    const vg = valutaGioco(sc, s.scelte);
+    const gen = R.generazione;
+    for (let k = 0; k < vg.righe.length; k++) {
+      const r = vg.righe[k];
+      if (r.scelta) {
+        const tr = kit.tracciato(tracciatoGettone(k, r.scelta));
+        const g = gettone("azione", 9);
+        R.posiziona(g, tr.inizio);
+        if (!(await R.viaggia(g, tr, { durata: D.viaggio * 0.8 }))) return;
+        g.remove();
+        const c = V.caselle[CATEGORIE.indexOf(r.scelta)];
+        c.conta += 1; c.n.textContent = String(c.conta); R.pulsa(c.g, { scala: 1.04 });
+      }
+      if (gen !== R.generazione) return;
+      const ru = r.esito === "vuoto" ? "azione" : r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "errore";
+      R.trasforma(V.carte[k].fondo, { fill: C(ru, "chiaro"), stroke: C(ru) });
+    }
   }
 
-  function applica(nuovo) {
+  function applica(stato) {
     const ammessi = Object.keys(s);
-    for (const k of Object.keys(nuovo || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
-    const n = { ...s, ...(nuovo || {}) };
-    const controlla = (val, lista, nome) => { if (!lista.includes(val)) throw new Error(`stato_animazione: ${nome} sconosciuto «${val}»`); };
-    controlla(n.vista, VISTE, "vista"); controlla(n.isolamento, ISOLAMENTI, "isolamento"); controlla(n.richiesta, RICHIESTE, "richiesta");
-    controlla(n.segreto, SEGRETI, "segreto"); controlla(n.permessi, PERMESSI, "permessi"); controlla(n.elaborazione, sc.elaborazioni.map((x) => x.id), "elaborazione");
-    if (!(n.giorni >= sc.giorni.min && n.giorni <= sc.giorni.max)) throw new Error(`stato_animazione: giorni fuori scala «${n.giorni}»`);
-    for (const [id, v] of Object.entries(n.scelte || {})) {
-      const x = sc.situazioni.find((q) => q.id === id);
-      if (!x || !x.opzioni.includes(v)) throw new Error(`stato_animazione: scelta non valida «${id}: ${v}»`);
-    }
-    Object.assign(s, n, { scelte: { ...(n.scelte || {}) } });
-    ridisegna();
+    for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
+    const nuovo = { ...s, ...(stato || {}) };
+    if (!PASSI.includes(nuovo.passo)) throw new Error(`stato_animazione: passo sconosciuto «${nuovo.passo}»`);
+    const scelta = (k, v) => { if (!v.includes(nuovo[k])) throw new Error(`stato_animazione: ${k} «${nuovo[k]}»`); };
+    scelta("isolamento", ["dati", "interfaccia"]); scelta("richiesta", ["giusta", "malcostruita"]); scelta("segreto", ["servizio", "istruzioni"]); scelta("permessi", ["minimi", "tutti"]);
+    elaborazione(sc, nuovo);
+    if (!(nuovo.giorni >= sc.giorni.min && nuovo.giorni <= sc.giorni.max)) throw new Error(`stato_animazione: giorni «${nuovo.giorni}»`);
+    for (const k of ["mascheramento", "ttl", "controllo_output", "email_ostile", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
+    valutaGioco(sc, nuovo.scelte);
+    Object.assign(s, nuovo, { scelte: { ...nuovo.scelte } });
+    esito = null;
+    fermo();
   }
 
   applica({});
-  return {
-    applica,
-    distruggi() { /* nessun ciclo di animazione attivo */ },
-    _prova: { stato: s, valuta: () => valuta(sc, s), verifica: () => verifica(sc, s) },
-  };
+  return { applica, distruggi() { R.annulla(); }, _prova: { stato: s, regia: R } };
 }

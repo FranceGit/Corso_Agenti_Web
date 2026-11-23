@@ -502,7 +502,7 @@ export function monta(radice, lez, contesto) {
     if (!(await treno(lista))) return;
     if (uguale) {
       // la «stabile» e' la stessa candidata: i suoi contatori diventano rossi come quelli di prima
-      await contaCarte("stabile", metriche(sc, "candidata", "ciclo"));
+      if (!(await contaCarte("stabile", metriche(sc, "candidata", "ciclo")))) return;
       V.carte.stabile.forEach((c) => { c.fondo.style.setProperty("stroke", C("errore")); c.num.style.setProperty("fill", C("errore", "testo")); });
     } else {
       await R.trasforma(V.uccello, { fill: C("neutro") }, { durata: D.media });

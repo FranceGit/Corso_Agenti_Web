@@ -6,7 +6,7 @@ import copy
 
 import pytest
 
-from conftest import EMAIL, config_da, posizione
+from conftest import EMAIL, config_da, posizione, rispondi_errore
 from corso.catalogo import Catalogo
 from corso.errori import ErroreConfigurazione, ErroreDati
 from corso.motore import Motore
@@ -28,11 +28,12 @@ def motore_da(dati_config, tmp_path, orologio, livello=1, nome="stato", **modifi
 
 
 def sbaglia_prima_striscia(m: Motore, pid: str) -> str:
-    """Inizia lo spicchio, sbaglia il livello 1 della prima striscia: la domanda va fra le cose da rivedere."""
+    """Inizia lo spicchio, sbaglia il livello 1 della prima striscia (poi il livello 2, se arriva: A.3.3): la domanda va
+    fra le cose da rivedere."""
     m.inizia_spicchio(EMAIL, pid)
     m.domanda_spicchio(EMAIL, pid, "it")
     did = m.stato(EMAIL).in_corso.domanda
-    m.rispondi(EMAIL, posizione(m, EMAIL, False, "quasi"), "it")
+    rispondi_errore(m, EMAIL, "quasi")
     assert [x.domanda for x in m.stato(EMAIL).da_rivedere] == [did]
     return did
 
@@ -73,7 +74,7 @@ def test_ripasso_politica_stessa_domanda(dati_config, tmp_path, orologio):
     did = sbaglia_prima_striscia(m, "P1.3")
     vista = apri_ripasso(m, orologio)
     assert m.stato(EMAIL).in_corso.domanda == did and vista["stessa_domanda"] is False
-    r = m.rispondi(EMAIL, posizione(m, EMAIL, False, "errata"), "it")
+    _, r = rispondi_errore(m, EMAIL, "errata", l2_giusta=False)
     assert r["prossimo"] == "debriefing_finito" and m.stato(EMAIL).da_rivedere[0].gradino == 0
 
 
@@ -206,21 +207,27 @@ def test_riscontro_solo_perche(dati_config, tmp_path, orologio, livello, pid):
     m = motore_da(dati_config, tmp_path, orologio, livello, **{"domande.riscontro_dopo_errore": "solo_perche"})
     m.inizia_spicchio(EMAIL, pid)
     m.domanda_spicchio(EMAIL, pid, "it")
-    e = m.rispondi(EMAIL, posizione(m, EMAIL, False, "quasi"), "it")
+    e, e2 = rispondi_errore(m, EMAIL, "quasi", l2_giusta=False)
     assert e["corretta"] is False
     assert "risposta_corretta" not in e and "posizione_corretta" not in e
-    assert e["perche"] and e["scelta"]["spiegazione"] and e["scelta"]["tipo_distrattore"] == "quasi"
+    # A.3.3: segue il livello 2; il perche' del livello 1 arriva con l'esito del livello 2
+    assert e["prossimo"] == "livello2" and e["scelta"]["spiegazione"] and e["scelta"]["tipo_distrattore"] == "quasi"
+    assert e2["livello"] == 2 and e2["corretta"] is False and e2["perche"] and e2["perche_livello1"]
+    assert "risposta_corretta" not in e2 and "posizione_corretta" not in e2
     m.domanda_spicchio(EMAIL, pid, "it")
     giusta = m.rispondi(EMAIL, posizione(m, EMAIL, True), "it")
     assert giusta["corretta"] is True and "risposta_corretta" in giusta and "posizione_corretta" in giusta
 
 
-def test_riscontro_opzione_e_perche_storico(motore):
+def test_riscontro_opzione_e_perche_storico(dati_config, tmp_path, orologio):
+    # V4-REGOLE: il default e' ora "solo_perche" (A.1.1); il comportamento storico si prova impostandolo
+    assert dati_config["domande"]["riscontro_dopo_errore"] == "solo_perche"
+    motore = motore_da(dati_config, tmp_path, orologio, **{"domande.riscontro_dopo_errore": "opzione_e_perche"})
     assert motore.riscontro == "opzione_e_perche"
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
-    e = motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "quasi"), "it")
-    assert e["risposta_corretta"]["testo"] and e["posizione_corretta"] >= 1 and e["perche"]
+    e, e2 = rispondi_errore(motore, EMAIL, "quasi")
+    assert e["risposta_corretta"]["testo"] and e["posizione_corretta"] >= 1 and e2["perche_livello1"]
 
 
 # ---------------------------------------------------------------- valori non ammessi
@@ -315,7 +322,7 @@ def test_due_voci_dello_stesso_concetto_non_ricevono_la_stessa_alternativa(dati_
     for _ in range(2):
         m.domanda_debriefing(EMAIL, "it")
         presentate.append(m.stato(EMAIL).in_corso.domanda)
-        m.rispondi(EMAIL, posizione(m, EMAIL, False), "it")
+        rispondi_errore(m, EMAIL)
     assert presentate == [bacino[2], bacino[0]]
     assert m.stato(EMAIL).debriefing.alternative == {bacino[0]: bacino[2], bacino[1]: bacino[0]}
 
@@ -339,12 +346,14 @@ def test_solo_perche_vale_anche_per_riepilogo_e_rivedi(dati_config, tmp_path, or
     assert m.modalita_alpha()
     m.inizia_spicchio(EMAIL, "P1.3")
     m.domanda_spicchio(EMAIL, "P1.3", "it")
-    m.rispondi(EMAIL, posizione(m, EMAIL, False, "quasi"), "it")  # prima striscia: livello 1 sbagliato
+    rispondi_errore(m, EMAIL, "quasi", l2_giusta=False)  # prima striscia: livello 1 e (A.3.3) livello 2 sbagliati
     m.domanda_spicchio(EMAIL, "P1.3", "it")
     m.rispondi(EMAIL, posizione(m, EMAIL, True), "it")  # seconda striscia: livello 1 giusto, livello 2 non risposto
     sbagliata = m.rivedi_risposta(EMAIL, "P1.3", 0, "it")
-    giusta = m.rivedi_risposta(EMAIL, "P1.3", 1, "it")
-    assert "posizione_corretta" not in sbagliata and giusta["posizione_corretta"] == giusta["posizione_scelta"]
+    sbagliata_l2 = m.rivedi_risposta(EMAIL, "P1.3", 1, "it")
+    giusta = m.rivedi_risposta(EMAIL, "P1.3", 2, "it")
+    assert "posizione_corretta" not in sbagliata and "posizione_corretta" not in sbagliata_l2
+    assert giusta["posizione_corretta"] == giusta["posizione_scelta"]
     voci = m.riepilogo_spicchio(EMAIL, "P1.3", "it")["voci"]
     for voce in voci:
         for liv in voce["livelli"]:
@@ -352,7 +361,9 @@ def test_solo_perche_vale_anche_per_riepilogo_e_rivedi(dati_config, tmp_path, or
     assert voci[1]["livelli"][0]["corretta"] is True and "risposta_giusta" not in voci[1]["livelli"][1]
 
 
-def test_opzione_e_perche_riepilogo_e_rivedi_invariati(motore):
+def test_opzione_e_perche_riepilogo_e_rivedi_invariati(dati_config, tmp_path, orologio):
+    # V4-REGOLE: con il default nuovo ("solo_perche") il comportamento storico si prova impostandolo
+    motore = motore_da(dati_config, tmp_path, orologio, **{"domande.riscontro_dopo_errore": "opzione_e_perche"})
     motore.inizia_spicchio(EMAIL, "P1.3")
     motore.domanda_spicchio(EMAIL, "P1.3", "it")
     motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "quasi"), "it")

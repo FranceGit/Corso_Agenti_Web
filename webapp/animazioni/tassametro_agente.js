@@ -444,7 +444,7 @@ export function monta(radice, lez, contesto) {
         const giri = sc.simulazione.difetto.chiamate_strumenti;
         if (primoGiro && !veloce) {
           // la telecamera segue il primo puntino che gira a vuoto e il contatore dei giri sale
-          await R.camera(cam, { x: G.anello.cx - 130, y: G.anello.cy - 76, w: 260, h: 140 }, VIEWBOX, { durata: D.lunga });
+          if (!(await R.camera(cam, { x: G.anello.cx - 130, y: G.anello.cy - 76, w: 260, h: 140 }, VIEWBOX, { durata: D.lunga }))) return false;
           for (let g = 1; g <= giri; g++) { V.giri.textContent = riempi(T.giri, { n: g }); if (!(await R.viaggia(V.puntino, an, { durata: D.breve * 0.6, curva: kit.CURVE.lineare }))) return false; }
           await R.camera(cam, null, VIEWBOX, { durata: D.lunga });
         } else {

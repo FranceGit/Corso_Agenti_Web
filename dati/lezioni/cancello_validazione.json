@@ -7,8 +7,8 @@
   "en": "Structured output: making the agent talk to the CRM"
  },
  "sottotitolo": {
-  "it": "Imponi il formato e guarda la scheda del CRM compilarsi da sola. Poi rompi i dati e guarda il cancello fermarli.",
-  "en": "Impose the format and watch the CRM record fill itself in. Then break the data and watch the gate stop them."
+  "it": "Invia l'output dell'agente al CRM: guarda i valori passare il cancello uno alla volta, o fermarsi.",
+  "en": "Send the agent's output to the CRM: watch the values pass the gate one by one, or stop."
  },
  "segmenti": [
   {
@@ -28,18 +28,24 @@
     }
    ],
    "prova": {
-    "it": "Premi «Avvia» e guarda la frase arrivare al cancello: si incastra e torna indietro.",
-    "en": "Press «Start» and watch the sentence reach the gate: it gets stuck and bounces back."
+    "it": "Premi «Invia al CRM» nella finestra 3 e segui la frase nella finestra 2: in quale casella del CRM finisce?",
+    "en": "Press «Send to the CRM» in window 3 and follow the sentence in window 2: which CRM box does it end up in?"
    },
    "concetti": [
     "C21"
    ],
    "stato_animazione": {
+    "passo": "frase",
+    "comandi": [
+     "invia"
+    ],
     "formato": false,
     "guasto": "nessuno",
     "ritenta": true,
     "tentativi_max": 2,
-    "json_grezzo": false
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
    }
   },
   {
@@ -59,18 +65,25 @@
     }
    ],
    "prova": {
-    "it": "Accendi «Mostra come lo vede il computer» per vedere lo stesso blocco scritto in JSON.",
-    "en": "Switch on «Show it as the computer sees it» to see the same block written in JSON."
+    "it": "Premi «Invia al CRM» nella finestra 3 e segui i valori nella finestra 2. Poi accendi «Mostra come lo vede il computer»: che cosa cambia nell'output?",
+    "en": "Press «Send to the CRM» in window 3 and follow the values in window 2. Then switch on «Show it as the computer sees it»: what changes in the output?"
    },
    "concetti": [
     "C21"
    ],
    "stato_animazione": {
+    "passo": "formato",
+    "comandi": [
+     "invia",
+     "grezzo"
+    ],
     "formato": true,
     "guasto": "nessuno",
     "ritenta": true,
     "tentativi_max": 2,
-    "json_grezzo": false
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
    }
   },
   {
@@ -90,18 +103,25 @@
     }
    ],
    "prova": {
-    "it": "Prova gli altri guasti di «Rompi l'output»: punteggio scritto in lettere e punteggio 140.",
-    "en": "Try the other faults under «Break the output»: score written in words and score 140."
+    "it": "Premi «Invia al CRM» e guarda il cancello nella finestra 2. Poi nella finestra 3 prova gli altri guasti: dove si ferma ogni volta?",
+    "en": "Press «Send to the CRM» and watch the gate in window 2. Then in window 3 try the other faults: where does it stop each time?"
    },
    "concetti": [
     "C21"
    ],
    "stato_animazione": {
+    "passo": "cancello",
+    "comandi": [
+     "invia",
+     "guasto"
+    ],
     "formato": true,
     "guasto": "fascia",
     "ritenta": true,
     "tentativi_max": 2,
-    "json_grezzo": false
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
    }
   },
   {
@@ -121,18 +141,62 @@
     }
    ],
    "prova": {
-    "it": "Riaccendi «Nuovo tentativo automatico» e guarda l'agente aggiungere la motivazione da solo.",
-    "en": "Switch «Automatic new attempt» back on and watch the agent add the reason by itself."
+    "it": "Premi «Invia al CRM» nella finestra 3: dove finisce l'output nella finestra 2? Poi riaccendi «Nuovo tentativo automatico» e rinvia.",
+    "en": "Press «Send to the CRM» in window 3: where does the output end up in window 2? Then switch «Automatic new attempt» back on and send again."
    },
    "concetti": [
     "C21"
    ],
    "stato_animazione": {
+    "passo": "persona",
+    "comandi": [
+     "invia",
+     "ritenta"
+    ],
     "formato": true,
     "guasto": "mancante",
     "ritenta": false,
     "tentativi_max": 2,
-    "json_grezzo": false
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
+   }
+  },
+  {
+   "id": "decidi",
+   "titolo": {
+    "it": "Decidi tu: passa o si ferma?",
+    "en": "You decide: does it pass or stop?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque output dello stesso agente. Il cancello non giudica se il lead è buono: controlla solo nomi, tipi e valori ammessi dello schema.",
+     "en": "Five outputs from the same agent. The gate does not judge whether the lead is good: it only checks the schema's names, types and allowed values."
+    },
+    {
+     "it": "Per ogni output decidi: passa, oppure su quale casella si ferma?",
+     "en": "For each output decide: does it pass, or which box does it stop at?"
+    }
+   ],
+   "prova": {
+    "it": "Nella finestra 3 premi «Guarda» per ogni output, scegli il verdetto, poi «Controlla»: segui il cancello nella finestra 2, leggi il perché nella finestra 4.",
+    "en": "In window 3 press «Look» for each output, choose the verdict, then «Check»: follow the gate in window 2, read why in window 4."
+   },
+   "concetti": [
+    "C21"
+   ],
+   "stato_animazione": {
+    "passo": "decidi",
+    "comandi": [
+     "decidi"
+    ],
+    "formato": true,
+    "guasto": "nessuno",
+    "ritenta": true,
+    "tentativi_max": 2,
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
    }
   },
   {
@@ -155,19 +219,19 @@
      "en": "If the check fails the agent tries again with the error message or hands the case to a person, and the reason makes every score checkable."
     }
    ],
-   "prova": {
-    "it": "Spegni «Imponi il formato» e accendilo di nuovo: confronta frase e scheda.",
-    "en": "Switch «Impose the format» off and on again: compare sentence and record."
-   },
    "concetti": [
     "C21"
    ],
    "stato_animazione": {
+    "passo": "formato",
+    "comandi": [],
     "formato": true,
     "guasto": "nessuno",
     "ritenta": true,
     "tentativi_max": 2,
-    "json_grezzo": false
+    "json_grezzo": false,
+    "scelte": {},
+    "verificato": false
    }
   }
  ],
@@ -358,12 +422,10 @@
    }
   },
   "tempi": {
-   "ms_per_fase": 1300,
-   "ms_viaggio": 900,
-   "ms_campo": 260,
-   "velocita_min": 0.5,
-   "velocita_max": 2.5,
-   "velocita_iniziale": 1
+   "ms_riga": 260,
+   "ms_valore": 520,
+   "ms_scansione": 240,
+   "ms_ritorno": 1100
   },
   "testi": {
    "pensa": {
@@ -423,8 +485,8 @@
     "en": "Green gate: every box respects the schema."
    },
    "cancello_ko": {
-    "it": "Cancello rosso: {quanti} problema/i trovato/i.",
-    "en": "Red gate: {quanti} problem(s) found."
+    "it": "Cancello rosso: {quanti} problemi trovati.",
+    "en": "Red gate: {quanti} problems found."
    },
    "ritorno": {
     "it": "Rimando all'agente il messaggio d'errore: «{errori}».",
@@ -465,6 +527,46 @@
    "vuoto_campo": {
     "it": "vuoto",
     "en": "empty"
+   },
+   "frase_breve": {
+    "it": "«Direi forse 70? Io lo chiamerei»",
+    "en": "«I'd say maybe 70? I'd call them»"
+   },
+   "cancello_ko_1": {
+    "it": "Cancello rosso: 1 problema trovato.",
+    "en": "Red gate: 1 problem found."
+   },
+   "breve_frase": {
+    "it": "Una frase, non caselle",
+    "en": "A sentence, not boxes"
+   },
+   "breve_mancante": {
+    "it": "Manca «{campo}»",
+    "en": "«{campo}» is missing"
+   },
+   "breve_numero": {
+    "it": "«{campo}»: non è un numero",
+    "en": "«{campo}»: not a number"
+   },
+   "breve_scala": {
+    "it": "«{campo}»: fuori scala",
+    "en": "«{campo}»: off the scale"
+   },
+   "breve_ammessi": {
+    "it": "«{campo}»: valore non ammesso",
+    "en": "«{campo}»: value not allowed"
+   },
+   "breve_testo": {
+    "it": "«{campo}»: testo vuoto",
+    "en": "«{campo}»: empty text"
+   },
+   "breve_ok": {
+    "it": "Tutto in regola: scrivo",
+    "en": "All in order: writing"
+   },
+   "breve_persona": {
+    "it": "Il caso va a una persona",
+    "en": "The case goes to a person"
    }
   },
   "etichette": {
@@ -509,16 +611,12 @@
     "en": "Show it as the computer sees it"
    },
    "uscita": {
-    "it": "Che cosa ha scritto l'agente",
-    "en": "What the agent wrote"
-   },
-   "uscita_vuota": {
-    "it": "Premi «Avvia»: qui comparirà la risposta dell'agente.",
-    "en": "Press «Start»: the agent's answer will appear here."
+    "it": "Output dell'agente",
+    "en": "Agent output"
    },
    "scheda_crm": {
-    "it": "Scheda del lead nel CRM",
-    "en": "Lead record in the CRM"
+    "it": "CRM · {azienda}",
+    "en": "CRM · {azienda}"
    },
    "agente": {
     "it": "Agente",
@@ -536,41 +634,13 @@
     "it": "tentativo",
     "en": "attempt"
    },
-   "avvia": {
-    "it": "Avvia",
-    "en": "Start"
-   },
-   "pausa": {
-    "it": "Pausa",
-    "en": "Pause"
-   },
-   "passo": {
-    "it": "Un passo",
-    "en": "One step"
-   },
-   "ricomincia": {
-    "it": "Da capo",
-    "en": "Restart"
-   },
-   "velocita": {
-    "it": "Velocità",
-    "en": "Speed"
-   },
    "diario": {
     "it": "Che cosa succede",
     "en": "What happens"
    },
-   "vuoto": {
-    "it": "Premi «Avvia»: qui comparirà, passo per passo, il viaggio dei dati.",
-    "en": "Press «Start»: here you will see, step by step, the journey of the data."
-   },
    "esito": {
     "it": "Risultato",
     "en": "Result"
-   },
-   "cambiato": {
-    "it": "Hai cambiato qualcosa: l'agente riparte da capo.",
-    "en": "You changed something: the agent starts again."
    },
    "chi_agente": {
     "it": "Agente",
@@ -589,9 +659,283 @@
     "en": "Person"
    },
    "descrizione_scena": {
-    "it": "Schema animato: a sinistra l'agente, al centro il cancello di validazione, a destra il CRM. I dati viaggiano lungo la linea.",
-    "en": "Animated diagram: the agent on the left, the validation gate in the middle, the CRM on the right. The data travels along the line."
+    "it": "A sinistra l'agente e il suo output, al centro il cancello di validazione, a destra la scheda del CRM; sotto la strada di ritorno e la persona.",
+    "en": "On the left the agent and its output, in the middle the validation gate, on the right the CRM record; below the way back and the person."
+   },
+   "comandi_nessuno": {
+    "it": "In questo passo non c'è niente da cambiare: rileggi la finestra 1.",
+    "en": "Nothing to change in this step: read window 1 again."
+   },
+   "invia": {
+    "it": "Invia al CRM",
+    "en": "Send to the CRM"
+   },
+   "in_attesa": {
+    "it": "in attesa",
+    "en": "waiting"
+   },
+   "vuoto_crm": {
+    "it": "vuoto",
+    "en": "empty"
+   },
+   "tentativi_titolo": {
+    "it": "Tentativo",
+    "en": "Attempt"
+   },
+   "tentativi_di": {
+    "it": "di {max}",
+    "en": "of {max}"
+   },
+   "persona": {
+    "it": "Persona",
+    "en": "Person"
+   },
+   "persona_sotto": {
+    "it": "controlla il caso",
+    "en": "checks the case"
+   },
+   "apri_cancello": {
+    "it": "Leggi lo schema del cancello",
+    "en": "Read the gate's schema"
+   },
+   "chiudi": {
+    "it": "Clic per chiudere",
+    "en": "Click to close"
+   },
+   "segno_ok": {
+    "it": "✓",
+    "en": "✓"
+   },
+   "segno_ko": {
+    "it": "✗",
+    "en": "✗"
+   },
+   "graffa_apri": {
+    "it": "{",
+    "en": "{"
+   },
+   "graffa_chiudi": {
+    "it": "}",
+    "en": "}"
+   },
+   "manca": {
+    "it": "(manca)",
+    "en": "(missing)"
+   },
+   "diario_attesa": {
+    "it": "Premi «Invia al CRM» nella finestra 3.",
+    "en": "Press «Send to the CRM» in window 3."
+   },
+   "decidi_titolo": {
+    "it": "Passa o si ferma?",
+    "en": "Pass or stop?"
+   },
+   "output_n": {
+    "it": "Output {n}",
+    "en": "Output {n}"
+   },
+   "guarda": {
+    "it": "Guarda",
+    "en": "Look"
+   },
+   "scegli": {
+    "it": "— scegli il verdetto —",
+    "en": "— choose the verdict —"
+   },
+   "scegli_per": {
+    "it": "Verdetto per l'output {n}",
+    "en": "Verdict for output {n}"
+   },
+   "verdetto_passa": {
+    "it": "Passa: scrive nel CRM",
+    "en": "Passes: written to the CRM"
+   },
+   "verdetto_campo": {
+    "it": "Si ferma su «{campo}»",
+    "en": "Stops at «{campo}»"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "titolo_verifica": {
+    "it": "Il controllo",
+    "en": "The check"
+   },
+   "verifica_attesa": {
+    "it": "Scegli un verdetto per ogni output e premi «Controlla».",
+    "en": "Choose a verdict for each output and press «Check»."
+   },
+   "giusto": {
+    "it": "Output {n}: giusto. {perche}",
+    "en": "Output {n}: right. {perche}"
+   },
+   "sbagliato": {
+    "it": "Output {n}: hai scelto «{scelto}», ma il cancello dice «{vero}». {perche}",
+    "en": "Output {n}: you chose «{scelto}», but the gate says «{vero}». {perche}"
+   },
+   "vuoto_scelta": {
+    "it": "Output {n}: nessun verdetto. Il cancello dice «{vero}». {perche}",
+    "en": "Output {n}: no verdict. The gate says «{vero}». {perche}"
+   },
+   "perche_passa": {
+    "it": "Ogni casella rispetta lo schema: un punteggio basso è un dato valido.",
+    "en": "Every box respects the schema: a low score is valid data."
+   },
+   "punteggio": {
+    "it": "{giuste} output su {totali} giudicati bene.",
+    "en": "{giuste} outputs out of {totali} judged right."
+   },
+   "punteggio_1": {
+    "it": "1 output su {totali} giudicato bene.",
+    "en": "1 output out of {totali} judged right."
+   },
+   "tutto_giusto": {
+    "it": "Tutti e 5 giudicati bene: leggi lo schema come il cancello.",
+    "en": "All 5 judged right: you read the schema like the gate does."
+   },
+   "nota_giusto": {
+    "it": "giusto",
+    "en": "right"
+   },
+   "nota_sbagliato": {
+    "it": "sbagliato",
+    "en": "wrong"
    }
+  },
+  "output_breve": {
+   "motivazione": {
+    "it": "6 visite, decide lei",
+    "en": "6 visits, she decides"
+   }
+  },
+  "decidi": {
+   "casi": [
+    {
+     "id": "o1",
+     "dati": {
+      "punteggio": 82,
+      "fascia": {
+       "it": "molto alta",
+       "en": "very high"
+      },
+      "motivazione": {
+       "it": "9 visite ai prezzi, scrive il direttore",
+       "en": "9 pricing visits, the director writes"
+      },
+      "prossimo_passo": {
+       "it": "chiamare",
+       "en": "call"
+      }
+     },
+     "breve": {
+      "motivazione": {
+       "it": "9 visite, decide lui",
+       "en": "9 visits, he decides"
+      }
+     }
+    },
+    {
+     "id": "o2",
+     "dati": {
+      "punteggio": 55,
+      "fascia": {
+       "it": "media",
+       "en": "medium"
+      },
+      "motivazione": {
+       "it": "ha aperto 3 email, nessuna visita ai prezzi",
+       "en": "opened 3 emails, no pricing visits"
+      },
+      "prossimo_passo": {
+       "it": "richiamare a gennaio",
+       "en": "call back in January"
+      }
+     },
+     "breve": {
+      "motivazione": {
+       "it": "3 email aperte",
+       "en": "3 emails opened"
+      }
+     }
+    },
+    {
+     "id": "o3",
+     "dati": {
+      "punteggio": {
+       "it": "circa 70",
+       "en": "about 70"
+      },
+      "fascia": {
+       "it": "alta",
+       "en": "high"
+      },
+      "motivazione": {
+       "it": "6 visite ai prezzi, scrive chi decide",
+       "en": "6 pricing visits, the decision-maker writes"
+      },
+      "prossimo_passo": {
+       "it": "chiamare",
+       "en": "call"
+      }
+     },
+     "breve": {
+      "motivazione": {
+       "it": "6 visite, decide lei",
+       "en": "6 visits, she decides"
+      }
+     }
+    },
+    {
+     "id": "o4",
+     "dati": {
+      "punteggio": 64,
+      "fascia": {
+       "it": "media",
+       "en": "medium"
+      },
+      "motivazione": "",
+      "prossimo_passo": {
+       "it": "coltivare",
+       "en": "nurture"
+      }
+     },
+     "breve": {
+      "motivazione": ""
+     }
+    },
+    {
+     "id": "o5",
+     "dati": {
+      "punteggio": 35,
+      "fascia": {
+       "it": "bassa",
+       "en": "low"
+      },
+      "motivazione": {
+       "it": "una sola visita, scrive uno stagista",
+       "en": "a single visit, an intern writes"
+      },
+      "prossimo_passo": {
+       "it": "coltivare",
+       "en": "nurture"
+      }
+     },
+     "breve": {
+      "motivazione": {
+       "it": "1 visita, stagista",
+       "en": "1 visit, intern"
+      }
+     }
+    }
+   ],
+   "verdetti": [
+    "passa",
+    "punteggio",
+    "fascia",
+    "motivazione",
+    "prossimo_passo"
+   ]
   }
  },
  "domande": []

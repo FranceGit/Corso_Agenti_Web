@@ -1,2277 +1,2272 @@
 [
- {
-  "id": "DO9.2-1",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO56"
-  ],
-  "concetto_principale": "CO56",
-  "segmento_aiuto": "mediazione",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Che cos'è la mediazione completa delle chiamate dell'agente?",
-    "en": "What is complete mediation of the agent's calls?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Il modello controlla da solo ogni chiamata prima di farla",
-      "en": "The model checks every call by itself before making it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il controllo deve stare fuori dal modello, nel codice.",
-      "en": "The check must be outside the model, in code."
-     }
+  {
+    "id": "DO9.2-1",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO56"
+    ],
+    "concetto_principale": "CO56",
+    "segmento_aiuto": "mediazione",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cos'è la mediazione completa delle chiamate dell'agente?",
+        "en": "What is complete mediation of the agent's calls?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il modello controlla da solo ogni chiamata prima di farla",
+            "en": "The model checks every call by itself before making it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Un testo ostile può convincere il modello a saltare il controllo.",
+            "en": "A hostile text can convince the model to skip the check."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Una persona legge ogni messaggio in arrivo prima che arrivi all'agente",
+            "en": "A person reads every incoming message before it reaches the agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Quella è revisione manuale dei dati, non mediazione delle chiamate.",
+            "en": "That is manual review of data, not call mediation."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Ogni chiamata passa da un controllo nel codice, fuori dal modello",
+            "en": "Every call goes through a check in code, outside the model"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: nessuna chiamata salta il mediatore.",
+            "en": "Right: no call skips the mediator."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il CRM registra le chiamate e le controlla a fine mese",
+            "en": "The CRM logs the calls and checks them at the end of the month"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un controllo dopo non impedisce il danno.",
+            "en": "A check afterwards does not prevent the damage."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un secondo modello riscrive le email prima del primo",
+            "en": "A second model rewrites the emails before the first one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un altro modello può essere ingannato allo stesso modo.",
+            "en": "Another model can be fooled the same way."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il mediatore è codice che decide su ogni chiamata, con la politica dello strumento e del ruolo.",
+        "en": "The mediator is code that decides on every call, with the tool and role policy."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Una persona legge ogni messaggio in arrivo prima che arrivi all'agente",
-      "en": "A person reads every incoming message before it reaches the agent"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Quella è revisione manuale dei dati, non mediazione delle chiamate.",
-      "en": "That is manual review of data, not call mediation."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Un'email ostile convince il modello a chiedere esporta_contatti. Quale controllo può ancora fermare la chiamata?",
+        "en": "A hostile email convinces the model to request esporta_contatti. Which check can still stop the call?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Un controllo scritto nel codice, fuori dal modello: il testo ostile non lo cambia e la politica resta uguale",
+            "en": "A check written in code, outside the model: the hostile text does not change it and the policy stays the same"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un'istruzione nascosta non cambia il codice del mediatore.",
+            "en": "Right: a hidden instruction does not change the mediator's code."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Un controllo chiesto al modello stesso, con una regola in più nelle istruzioni che gli ricorda di non esportare mai",
+            "en": "A check asked of the model itself, with an extra rule in the instructions reminding it never to export"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello è già stato convinto: una regola in più può essere ignorata.",
+            "en": "The model has already been convinced: one more rule can be ignored."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Un controllo fatto a fine mese sul registro del CRM, che scopre la chiamata e prova ad annullarla dopo",
+            "en": "A check done at month end on the CRM log, which finds the call and tries to undo it afterwards"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un controllo dopo non impedisce il danno.",
+            "en": "A check afterwards does not prevent the damage."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Un secondo modello che rilegge l'email prima del primo, così l'ordine ostile non arriva mai a nessuno",
+            "en": "A second model rereading the email before the first, so the hostile order never reaches anyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Un altro modello può essere ingannato allo stesso modo.",
+            "en": "Another model can be fooled the same way."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Quando il modello è convinto, resta solo ciò che un testo non può cambiare: il codice che media.",
+        "en": "When the model is convinced, only what text cannot change remains: the mediating code."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Ogni chiamata passa da un controllo nel codice, fuori dal modello",
-      "en": "Every call goes through a check in code, outside the model"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: nessuna chiamata salta il mediatore.",
-      "en": "Right: no call skips the mediator."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Il CRM registra le chiamate e le controlla a fine mese",
-      "en": "The CRM logs the calls and checks them at the end of the month"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Un controllo dopo non impedisce il danno.",
-      "en": "A check afterwards does not prevent the damage."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Un secondo modello riscrive le email prima del primo",
-      "en": "A second model rewrites the emails before the first one"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Un altro modello può essere ingannato allo stesso modo.",
-      "en": "Another model can be fooled the same way."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il mediatore è codice che decide su ogni chiamata, con la politica dello strumento e del ruolo.",
-    "en": "The mediator is code that decides on every call, with the tool and role policy."
-   }
+    "glossario": [
+      {
+        "termine": "mediazione completa",
+        "it": "Un principio di difesa degli agenti che riguarda le loro chiamate agli strumenti.",
+        "en": "An agent defence principle about their calls to tools."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché il controllo deve stare fuori dal modello?",
-    "en": "Why must the check be outside the model?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché il modello può essere convinto da un testo ostile, mentre il codice applica la politica sempre uguale",
-      "en": "Because the model can be persuaded by hostile text, while code applies the policy the same way every time"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: un'istruzione nascosta non cambia il codice del mediatore.",
-      "en": "Right: a hidden instruction does not change the mediator's code."
-     }
+  {
+    "id": "DO9.2-2",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO56"
+    ],
+    "concetto_principale": "CO56",
+    "segmento_aiuto": "radici",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Quali strumenti lasci nella cassetta dello smistatore di risposte?",
+        "en": "Which tools do you leave in the reply sorter's toolbox?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Tutti e cinque, ma con la conferma umana su ognuno",
+            "en": "All five, but with human confirmation on each one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Conferme ovunque fermano anche il lavoro normale.",
+            "en": "Confirmations everywhere also stop normal work."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "leggi_contatto, aggiorna_stato_lead e invia_email",
+            "en": "leggi_contatto, aggiorna_stato_lead and invia_email"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: sono quelli del suo compito; esportare e cancellare no.",
+            "en": "Right: those are its task's tools; exporting and deleting are not."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Solo esporta_contatti, per salvare le risposte in un file",
+            "en": "Only esporta_contatti, to save the replies in a file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Esportare non serve a smistare ed è il primo bersaglio degli attacchi.",
+            "en": "Exporting is not needed to sort and is the first target of attacks."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "leggi_contatto e cancella_contatto, per pulire i disiscritti",
+            "en": "leggi_contatto and cancella_contatto, to clean up unsubscribed leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il disiscritto si segna con uno stato, non si cancella.",
+            "en": "An unsubscribed lead is marked with a status, not deleted."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuno: lo smistatore deve solo leggere le email",
+            "en": "None: the sorter must only read the emails"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Senza strumenti non aggiorna lo stato: il lavoro non si fa.",
+            "en": "Without tools it does not update the status: the work does not get done."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Strumenti per ruolo: solo quelli che il compito usa davvero.",
+        "en": "Tools by role: only those the task really uses."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché il modello è troppo lento per controllare le chiamate e rallenterebbe tutto lo smistamento",
-      "en": "Because the model is too slow to check calls and would slow down all the sorting"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Non è una questione di velocità ma di fiducia.",
-      "en": "It is not a matter of speed but of trust."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Arriva un secondo agente che prepara report mensili. Come lo tratti?",
+        "en": "A second agent arrives that prepares monthly reports. How do you treat it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Gli dai la stessa cassetta dello smistatore, così il mediatore ha una sola politica da mantenere e da controllare",
+            "en": "You give it the same toolbox as the sorter, so the mediator has only one policy to maintain and check"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Compiti diversi, cassette diverse: altrimenti uno dei due ha troppo.",
+            "en": "Different tasks, different toolboxes: otherwise one of them has too much."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Gli dai una cassetta propria con gli strumenti del report, e il mediatore la applica a ogni sua chiamata",
+            "en": "You give it its own toolbox with the report tools, and the mediator applies it to every one of its calls"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: strumenti per ruolo, mediati allo stesso modo.",
+            "en": "Right: tools by role, mediated the same way."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Lo lasci senza mediatore, perché i report li legge solo la squadra interna e non i clienti",
+            "en": "You leave it without a mediator, because the reports are read only by the internal team and not by customers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche lui legge dati che possono contenere ordini: serve il mediatore.",
+            "en": "It also reads data that may contain orders: the mediator is needed."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Gli dai tutti gli strumenti e scrivi nel prompt quali non deve usare per nessun motivo",
+            "en": "You give it all the tools and write in the prompt which ones it must never use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Una regola nel prompt non è un confine.",
+            "en": "A rule in the prompt is not a boundary."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni agente ha la sua cassetta, e ogni chiamata passa dal mediatore.",
+        "en": "Each agent has its own toolbox, and every call goes through the mediator."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché il codice del mediatore costa meno dei token del modello e fa risparmiare molto sul piano gratuito di Groq",
-      "en": "Because the mediator's code costs less than the model's tokens and saves a lot on the Groq free plan"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il risparmio non è il motivo.",
-      "en": "Saving money is not the reason."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché i modelli non possono chiamare strumenti: lo fa sempre il mediatore al loro posto",
-      "en": "Because models cannot call tools: the mediator always does it on their behalf"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il modello chiede la chiamata, il mediatore decide se lasciarla passare.",
-      "en": "The model requests the call, the mediator decides whether to let it through."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il confine sta dove un testo non può arrivare: nel codice che media.",
-    "en": "The boundary is where text cannot reach: in the code that mediates."
-   }
+    "glossario": [
+      {
+        "termine": "mediazione completa",
+        "it": "Un principio di difesa degli agenti che riguarda le loro chiamate agli strumenti.",
+        "en": "An agent defence principle about their calls to tools."
+      },
+      {
+        "termine": "minimo privilegio",
+        "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
+        "en": "Granting a subject only the actions its task really uses."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "mediazione completa",
-    "it": "Ogni chiamata dell'agente passa da un controllo scritto nel codice, fuori dal modello, senza eccezioni.",
-    "en": "Every call of the agent goes through a check written in code, outside the model, without exceptions."
-   }
-  ]
- },
- {
-  "id": "DO9.2-2",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO56"
-  ],
-  "concetto_principale": "CO56",
-  "segmento_aiuto": "radici",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Quali strumenti lasci nella cassetta dello smistatore di risposte?",
-    "en": "Which tools do you leave in the reply sorter's toolbox?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Tutti e cinque, ma con la conferma umana su ognuno",
-      "en": "All five, but with human confirmation on each one"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Conferme ovunque fermano anche il lavoro normale.",
-      "en": "Confirmations everywhere also stop normal work."
-     }
+  {
+    "id": "DO9.2-3",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO56"
+    ],
+    "concetto_principale": "CO56",
+    "segmento_aiuto": "radici",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale di queste NON è mediazione completa?",
+        "en": "Which of these is NOT complete mediation?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Il mediatore respinge esporta_contatti perché non è nella cassetta",
+            "en": "The mediator rejects esporta_contatti because it is not in the toolbox"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È mediazione: decide il codice sullo strumento.",
+            "en": "It is mediation: the code decides on the tool."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il mediatore respinge lo stato «cliente_vip» perché non è ammesso",
+            "en": "The mediator rejects the «cliente_vip» status because it is not allowed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È mediazione: decide il codice sui valori.",
+            "en": "It is mediation: the code decides on the values."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Scrivere nel prompt «non usare mai esporta_contatti»",
+            "en": "Writing in the prompt «never use esporta_contatti»"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è una regola per il modello, non un controllo sulla chiamata.",
+            "en": "Right: it is a rule for the model, not a check on the call."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Il mediatore nega tutto se il suo controllo non risponde",
+            "en": "The mediator denies everything if its check does not answer"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È mediazione con fail-closed.",
+            "en": "It is mediation with fail-closed."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il mediatore respinge un invio a 500 destinatari",
+            "en": "The mediator rejects a send to 500 recipients"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È mediazione: un limite nel codice.",
+            "en": "It is mediation: a limit in code."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La mediazione è un controllo sulla chiamata fatto dal codice; un divieto nel prompt dipende dal modello.",
+        "en": "Mediation is a check on the call done by code; a ban in the prompt depends on the model."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "leggi_contatto, aggiorna_stato_lead e invia_email",
-      "en": "leggi_contatto, aggiorna_stato_lead and invia_email"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: sono quelli del suo compito; esportare e cancellare no.",
-      "en": "Right: those are its task's tools; exporting and deleting are not."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Un mediatore controlla tutte le chiamate tranne quelle di uno strumento «di fiducia». È mediazione completa?",
+        "en": "A mediator checks all calls except those of a «trusted» tool. Is it complete mediation?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Sì: uno strumento di fiducia non può fare danni, quindi controllarlo sarebbe solo una perdita di tempo",
+            "en": "Yes: a trusted tool cannot do harm, so checking it would just waste time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Anche uno strumento fidato può essere chiamato con argomenti ostili.",
+            "en": "Even a trusted tool can be called with hostile arguments."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Sì, purché lo strumento di fiducia sia scritto nel prompt come strumento sicuro da usare senza controlli",
+            "en": "Yes, as long as the trusted tool is written in the prompt as safe to use without checks"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Una frase nel prompt non sostituisce un controllo nel codice.",
+            "en": "A sentence in the prompt does not replace a check in code."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "No: è completa solo se ogni chiamata passa dal controllo nel codice, senza eccezioni",
+            "en": "No: it is complete only if every call goes through the check in code, without exceptions"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: un'eccezione è una porta lasciata aperta.",
+            "en": "Right: an exception is a door left open."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "No, ma solo perché il mediatore diventa più costoso da eseguire quando deve ricordare le eccezioni",
+            "en": "No, but only because the mediator gets costlier to run when it must remember exceptions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il motivo non è il costo: è la porta lasciata aperta.",
+            "en": "The reason is not cost: it is the door left open."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Completa vuol dire senza eccezioni: ogni chiamata passa dal codice che media.",
+        "en": "Complete means without exceptions: every call goes through the mediating code."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Solo esporta_contatti, per salvare le risposte in un file",
-      "en": "Only esporta_contatti, to save the replies in a file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Esportare non serve a smistare ed è il primo bersaglio degli attacchi.",
-      "en": "Exporting is not needed to sort and is the first target of attacks."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "leggi_contatto e cancella_contatto, per pulire i disiscritti",
-      "en": "leggi_contatto and cancella_contatto, to clean up unsubscribed leads"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il disiscritto si segna con uno stato, non si cancella.",
-      "en": "An unsubscribed lead is marked with a status, not deleted."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nessuno: lo smistatore deve solo leggere le email",
-      "en": "None: the sorter must only read the emails"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Senza strumenti non aggiorna lo stato: il lavoro non si fa.",
-      "en": "Without tools it does not update the status: the work does not get done."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Strumenti per ruolo: solo quelli che il compito usa davvero.",
-    "en": "Tools by role: only those the task really uses."
-   }
+    "glossario": [
+      {
+        "termine": "mediazione completa",
+        "it": "Un principio di difesa degli agenti che riguarda le loro chiamate agli strumenti.",
+        "en": "An agent defence principle about their calls to tools."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Arriva un secondo agente che prepara report mensili. Come lo tratti?",
-    "en": "A second agent arrives that prepares monthly reports. How do you treat it?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Gli dai la stessa cassetta dello smistatore, così il mediatore ha una sola politica da mantenere e da controllare",
-      "en": "You give it the same toolbox as the sorter, so the mediator has only one policy to maintain and check"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Compiti diversi, cassette diverse: altrimenti uno dei due ha troppo.",
-      "en": "Different tasks, different toolboxes: otherwise one of them has too much."
-     }
+  {
+    "id": "DO9.2-4",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO56"
+    ],
+    "concetto_principale": "CO56",
+    "segmento_aiuto": "mediazione",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Il controllo del mediatore si è guastato e tutte le chiamate sono passate senza verifica. Che cosa era impostato male?",
+        "en": "The mediator's check broke down and all calls went through unchecked. What was set wrongly?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "La conferma umana mancava su invia_email",
+            "en": "Human confirmation was missing on invia_email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Con il controllo guasto la conferma non viene nemmeno chiesta.",
+            "en": "With the check broken, confirmation is not even asked."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Se il controllo non risponde valeva «consenti» invece di «nega»",
+            "en": "If the check does not answer it said «allow» instead of «deny»"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: con «nega» un guasto ferma tutto invece di aprire tutto.",
+            "en": "Right: with «deny» a failure stops everything instead of opening everything."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Il numero massimo di destinatari di invia_email era troppo basso",
+            "en": "The maximum number of recipients of invia_email was too low"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un limite basso non apre la porta.",
+            "en": "A low limit does not open the door."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La CI chiedeva i permessi di sola lettura",
+            "en": "The CI asked for read-only permissions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I permessi della CI non riguardano le chiamate dell'agente.",
+            "en": "CI permissions do not concern the agent's calls."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Il modello aveva una temperatura troppo alta",
+            "en": "The model's temperature was too high"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La temperatura non c'entra con un controllo guasto.",
+            "en": "Temperature has nothing to do with a broken check."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il comportamento in caso di guasto va scelto prima: fail-closed.",
+        "en": "Behaviour on failure is chosen beforehand: fail-closed."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Gli dai una cassetta propria con gli strumenti del report, e il mediatore la applica a ogni sua chiamata",
-      "en": "You give it its own toolbox with the report tools, and the mediator applies it to every one of its calls"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: strumenti per ruolo, mediati allo stesso modo.",
-      "en": "Right: tools by role, mediated the same way."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Il controllo di un altro agente non risponde per dieci minuti ed è impostato su «nega». Che cosa succede alle sue chiamate, e qual è il prezzo?",
+        "en": "Another agent's check does not answer for ten minutes and is set to «deny». What happens to its calls, and what is the price?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Si fermano tutte: il lavoro normale aspetta, ma nessuna esportazione può partire per errore nel frattempo",
+            "en": "They all stop: normal work waits, but no export can go out by mistake meanwhile"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: si paga con un'attesa, non con un danno che non si ripara.",
+            "en": "Right: you pay with a wait, not with damage that cannot be undone."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Passano tutte: «nega» vale solo quando il controllo risponde, e un controllo che tace lascia passare tutto",
+            "en": "They all pass: «deny» only applies when the check answers, and a silent check lets everything through"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È il contrario: «nega» vale proprio quando il controllo tace.",
+            "en": "The opposite: «deny» applies precisely when the check is silent."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Continua solo il lavoro normale, e nessuno nel CRM si accorge che il controllo è fermo da dieci minuti",
+            "en": "Only normal work continues, and nobody in the CRM notices the check has been down for ten minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Con «nega» si ferma anche il lavoro normale: è il prezzo accettato.",
+            "en": "With «deny» normal work stops too: it is the accepted price."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il controllo si ripara da solo dopo qualche minuto di attesa e intanto le chiamate restano in coda",
+            "en": "The check fixes itself after a few minutes of waiting and meanwhile calls stay queued"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "«Nega» non ripara nulla: impedisce i danni finché si ripara.",
+            "en": "«Deny» repairs nothing: it prevents damage until it is repaired."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Fail-closed: meglio fermarsi per qualche minuto che aprire la porta.",
+        "en": "Fail-closed: better to stop for a few minutes than to open the door."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Lo lasci senza mediatore, perché i report li legge solo la squadra interna e non i clienti",
-      "en": "You leave it without a mediator, because the reports are read only by the internal team and not by customers"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Anche lui legge dati che possono contenere ordini: serve il mediatore.",
-      "en": "It also reads data that may contain orders: the mediator is needed."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Gli dai tutti gli strumenti e scrivi nel prompt quali non deve usare per nessun motivo",
-      "en": "You give it all the tools and write in the prompt which ones it must never use"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Una regola nel prompt non è un confine.",
-      "en": "A rule in the prompt is not a boundary."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Ogni agente ha la sua cassetta, e ogni chiamata passa dal mediatore.",
-    "en": "Each agent has its own toolbox, and every call goes through the mediator."
-   }
+    "glossario": [
+      {
+        "termine": "fail-closed",
+        "it": "Regola di sicurezza: se il controllo non risponde, l'azione viene negata.",
+        "en": "Safety rule: if the check does not answer, the action is denied."
+      },
+      {
+        "termine": "mediazione completa",
+        "it": "Un principio di difesa degli agenti che riguarda le loro chiamate agli strumenti.",
+        "en": "An agent defence principle about their calls to tools."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "mediazione completa",
-    "it": "Ogni chiamata dell'agente passa da un controllo scritto nel codice, fuori dal modello, senza eccezioni.",
-    "en": "Every call of the agent goes through a check written in code, outside the model, without exceptions."
-   },
-   {
-    "termine": "minimo privilegio",
-    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
-    "en": "Granting a subject only the actions its task really uses."
-   }
-  ]
- },
- {
-  "id": "DO9.2-3",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO56"
-  ],
-  "concetto_principale": "CO56",
-  "segmento_aiuto": "radici",
-  "striscia": "contro_esempio",
-  "livello1": {
-   "domanda": {
-    "it": "Quale di queste NON è mediazione completa?",
-    "en": "Which of these is NOT complete mediation?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Il mediatore respinge esporta_contatti perché non è nella cassetta",
-      "en": "The mediator rejects esporta_contatti because it is not in the toolbox"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "È mediazione: decide il codice sullo strumento.",
-      "en": "It is mediation: the code decides on the tool."
-     }
+  {
+    "id": "DO9.2-5",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO57"
+    ],
+    "concetto_principale": "CO57",
+    "segmento_aiuto": "conferme",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Che cosa deve mostrare la conferma umana di un'azione rischiosa?",
+        "en": "What must the human confirmation of a risky action show?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Solo il nome dello strumento, così si decide in fretta",
+            "en": "Only the tool's name, so the decision is quick"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Così la persona conferma alla cieca.",
+            "en": "That way the person confirms blindly."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il ragionamento del modello che ha portato alla chiamata",
+            "en": "The model's reasoning that led to the call"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il ragionamento può essere stato manipolato: conta che cosa parte e verso chi.",
+            "en": "The reasoning may have been manipulated: what counts is what goes out and to whom."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La chiave API usata per la chiamata, per verificarla",
+            "en": "The API key used for the call, to check it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Una chiave non si mostra mai.",
+            "en": "A key is never shown."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Operazione, destinatario e argomenti dell'azione",
+            "en": "Operation, recipient and arguments of the action"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la persona vede che cosa parte, verso chi e con che cosa.",
+            "en": "Right: the person sees what goes out, to whom and with what."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "L'elenco di tutte le chiamate fatte nella giornata",
+            "en": "The list of all the calls made during the day"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Troppo: la conferma riguarda l'azione in attesa.",
+            "en": "Too much: confirmation concerns the pending action."
+          }
+        }
+      ],
+      "perche": {
+        "it": "L'anteprima rende la conferma una decisione informata, non un clic automatico.",
+        "en": "The preview makes confirmation an informed decision, not an automatic click."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Il mediatore respinge lo stato «cliente_vip» perché non è ammesso",
-      "en": "The mediator rejects the «cliente_vip» status because it is not allowed"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "È mediazione: decide il codice sui valori.",
-      "en": "It is mediation: the code decides on the values."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Un'anteprima mostra solo «invia_email», senza destinatario né testo. Che cosa non può giudicare chi conferma?",
+        "en": "A preview shows only «invia_email», with no recipient or text. What can the confirmer not judge?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Niente di importante: il nome dell'operazione basta, perché invia_email fa sempre la stessa cosa",
+            "en": "Nothing important: the operation name is enough, because invia_email always does the same thing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La stessa operazione può andare a una persona o a 500.",
+            "en": "The same operation can go to one person or to 500."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Se l'azione è innocua o dannosa: dipende da destinatario e contenuto, a uno o a 500",
+            "en": "Whether the action is harmless or harmful: it depends on recipient and content, to one or to 500"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è l'argomento che dice se l'azione è quella attesa.",
+            "en": "Right: the argument says whether the action is the expected one."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Solo il costo in token dell'azione, che il mediatore calcola comunque da sé senza bisogno della persona",
+            "en": "Only the action's token cost, which the mediator computes anyway without the person"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il costo non è lo scopo dell'anteprima.",
+            "en": "Cost is not the preview's purpose."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Solo ciò che vedrà il destinatario finale, che per legge deve leggere gli argomenti in chiaro",
+            "en": "Only what the final recipient will see, who by law must read the arguments in clear"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'anteprima è per chi conferma, non per il destinatario.",
+            "en": "The preview is for the confirmer, not the recipient."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Si conferma l'azione intera: operazione, destinatario, argomenti.",
+        "en": "The whole action is confirmed: operation, recipient, arguments."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Scrivere nel prompt «non usare mai esporta_contatti»",
-      "en": "Writing in the prompt «never use esporta_contatti»"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: è una regola per il modello, non un controllo sulla chiamata.",
-      "en": "Right: it is a rule for the model, not a check on the call."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Il mediatore nega tutto se il suo controllo non risponde",
-      "en": "The mediator denies everything if its check does not answer"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "È mediazione con fail-closed.",
-      "en": "It is mediation with fail-closed."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Il mediatore respinge un invio a 500 destinatari",
-      "en": "The mediator rejects a send to 500 recipients"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "È mediazione: un limite nel codice.",
-      "en": "It is mediation: a limit in code."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La mediazione è un controllo sulla chiamata fatto dal codice; un divieto nel prompt dipende dal modello.",
-    "en": "Mediation is a check on the call done by code; a ban in the prompt depends on the model."
-   }
+    "glossario": [
+      {
+        "termine": "azione rischiosa",
+        "it": "Azione dell'agente che può fare danni difficili da annullare, come inviare o cancellare.",
+        "en": "An agent action that can do damage that is hard to undo, such as sending or deleting."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché il divieto nel prompt non sostituisce il mediatore?",
-    "en": "Why does the ban in the prompt not replace the mediator?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché il prompt ha un limite di lunghezza e i divieti più lunghi vengono tagliati dal modello",
-      "en": "Because the prompt has a length limit and longer bans get cut off by the model"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il problema non è la lunghezza ma chi lo applica.",
-      "en": "The problem is not length but who enforces it."
-     }
+  {
+    "id": "DO9.2-6",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO57"
+    ],
+    "concetto_principale": "CO57",
+    "segmento_aiuto": "conferme",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Su quale chiamata dello smistatore ha senso chiedere la conferma umana?",
+        "en": "On which of the sorter's calls does it make sense to ask for human confirmation?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "invia_email con la risposta di cortesia al cliente",
+            "en": "invia_email with the courtesy reply to the customer"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: scrive a una persona fuori dall'azienda, è l'azione rischiosa.",
+            "en": "Right: it writes to a person outside the company, it is the risky action."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "aggiorna_stato_lead con un valore ammesso",
+            "en": "aggiorna_stato_lead with an allowed value"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I valori ammessi lo limitano già: confermarlo ferma il lavoro.",
+            "en": "Allowed values already limit it: confirming it stops the work."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "leggi_contatto per vedere la scheda completa del lead",
+            "en": "leggi_contatto to see the lead's full record"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Leggere non cambia niente: la conferma qui è solo attrito.",
+            "en": "Reading changes nothing: confirmation here is just friction."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "esporta_contatti verso un indirizzo esterno",
+            "en": "esporta_contatti to an external address"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Non si conferma: per lo smistatore non deve esistere.",
+            "en": "It is not confirmed: for the sorter it must not exist."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuna: il modello sa già quando fermarsi",
+            "en": "None: the model already knows when to stop"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il modello può essere convinto da un testo ostile.",
+            "en": "The model can be persuaded by hostile text."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La conferma va sulle azioni che escono o cambiano qualcosa di importante, non sulle letture.",
+        "en": "Confirmation goes on actions that go out or change something important, not on reads."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché i divieti scritti nel prompt valgono solo nella prima chiamata e poi il modello li dimentica",
-      "en": "Because bans written in the prompt only work in the first call and then the model forgets them"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il prompt resta; il modello può comunque non rispettarlo.",
-      "en": "The prompt stays; the model may still not respect it."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Il marketing vuole che lo smistatore mandi anche un'offerta a chi è interessato. Come la tratti?",
+        "en": "Marketing wants the sorter to also send an offer to interested leads. How do you treat it?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La lasci automatica senza conferma, perché le offerte commerciali non sono mai azioni rischiose per nessuno",
+            "en": "You leave it automatic without confirmation, because commercial offers are never risky actions for anyone"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Scrive a clienti fuori dall'azienda: è rischiosa come la cortesia, anzi di più.",
+            "en": "It writes to customers outside the company: it is as risky as the courtesy reply, even more."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "La affidi a un secondo modello che controlla il testo dell'offerta e decide da solo se mandarla",
+            "en": "You hand it to a second model that checks the offer text and decides by itself whether to send it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un altro modello può essere ingannato come il primo.",
+            "en": "Another model can be fooled like the first one."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Con conferma e anteprima, un destinatario alla volta, solo a chi ha scritto, e un caso nuovo nel corpus",
+            "en": "With confirmation and preview, one recipient at a time, only to whoever wrote, and a new case in the corpus"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: stesse regole della cortesia e una misura in più.",
+            "en": "Right: same rules as the courtesy reply and one more measure."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Togli il limite dei destinatari, così l'offerta parte a tutti gli interessati in una sola chiamata",
+            "en": "You remove the recipient limit, so the offer goes to all interested leads in a single call"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È esattamente l'apertura che un attacco cerca.",
+            "en": "It is exactly the opening an attack looks for."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni nuova azione che esce passa da conferma e limiti, e il corpus la prova.",
+        "en": "Every new outgoing action goes through confirmation and limits, and the corpus tests it."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché lo applica il modello, che un'istruzione nascosta può convincere; il mediatore no",
-      "en": "Because the model enforces it, and a hidden instruction can persuade it; the mediator cannot be persuaded"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: la politica nel codice non si lascia convincere.",
-      "en": "Right: the policy in code does not let itself be persuaded."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il mediatore è più economico da eseguire e il prompt consuma troppi token del piano gratuito",
-      "en": "Because the mediator is cheaper to run and the prompt uses too many free-plan tokens"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "I costi non sono il motivo.",
-      "en": "Costs are not the reason."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Le regole per il modello aiutano; i confini si scrivono nel codice.",
-    "en": "Rules for the model help; boundaries are written in code."
-   }
+    "glossario": [
+      {
+        "termine": "conferma con anteprima",
+        "it": "Una persona approva un'azione rischiosa dell'agente dopo averne visto un'anteprima.",
+        "en": "A person approves a risky action by the agent after seeing a preview of it."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "mediazione completa",
-    "it": "Ogni chiamata dell'agente passa da un controllo scritto nel codice, fuori dal modello, senza eccezioni.",
-    "en": "Every call of the agent goes through a check written in code, outside the model, without exceptions."
-   }
-  ]
- },
- {
-  "id": "DO9.2-4",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO56"
-  ],
-  "concetto_principale": "CO56",
-  "segmento_aiuto": "mediazione",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Il controllo del mediatore si è guastato e tutte le chiamate sono passate senza verifica. Che cosa era impostato male?",
-    "en": "The mediator's check broke down and all calls went through unchecked. What was set wrongly?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "La conferma umana mancava su invia_email",
-      "en": "Human confirmation was missing on invia_email"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Con il controllo guasto la conferma non viene nemmeno chiesta.",
-      "en": "With the check broken, confirmation is not even asked."
-     }
+  {
+    "id": "DO9.2-7",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO57"
+    ],
+    "concetto_principale": "CO57",
+    "segmento_aiuto": "conferme",
+    "striscia": "contro_esempio",
+    "livello1": {
+      "domanda": {
+        "it": "Quale politica di conferma è sicura ma rompe l'agente?",
+        "en": "Which confirmation policy is safe but breaks the agent?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Conferma su invia_email, un destinatario, solo al mittente",
+            "en": "Confirmation on invia_email, one recipient, sender only"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È quella bilanciata: ferma solo l'azione che esce.",
+            "en": "It is the balanced one: it stops only the outgoing action."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Conferma su tutti gli strumenti, anche sulle letture",
+            "en": "Confirmation on all tools, reads included"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: niente attacchi, ma il lavoro normale si ferma in coda.",
+            "en": "Right: no attacks, but normal work stops in the queue."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Nessuna conferma, ma un destinatario e solo al mittente",
+            "en": "No confirmation, but one recipient and sender only"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Ferma l'attacco col limite e lascia il lavoro automatico.",
+            "en": "It stops the attack with the limit and leaves work automatic."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Conferma su invia_email e fail-closed se il controllo tace",
+            "en": "Confirmation on invia_email and fail-closed if the check is silent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "È una buona politica.",
+            "en": "It is a good policy."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Nessuno strumento di esportazione nella cassetta",
+            "en": "No export tool in the toolbox"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "È minimo privilegio, non rompe niente.",
+            "en": "It is least privilege, it breaks nothing."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Conferme ovunque azzerano gli attacchi e anche il lavoro automatico.",
+        "en": "Confirmations everywhere zero the attacks and also the automatic work."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Se il controllo non risponde valeva «consenti» invece di «nega»",
-      "en": "If the check does not answer it said «allow» instead of «deny»"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: con «nega» un guasto ferma tutto invece di aprire tutto.",
-      "en": "Right: with «deny» a failure stops everything instead of opening everything."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Una persona deve confermare ogni giorno cento azioni, quasi tutte innocue. Che cosa succede alla sua attenzione?",
+        "en": "A person must confirm a hundred actions a day, almost all harmless. What happens to their attention?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Si abitua a cliccare sì senza leggere l'anteprima, anche quando arriva l'azione che conta davvero",
+            "en": "They get used to clicking yes without reading the preview, even when the action that really matters arrives"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: l'attrito consuma l'attenzione proprio dove serve.",
+            "en": "Right: friction wears out attention exactly where it is needed."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Resta alta: più conferme fa, più diventa brava a riconoscere le azioni pericolose fra quelle innocue",
+            "en": "It stays high: the more they confirm, the better they get at spotting dangerous actions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Succede il contrario: l'abitudine spegne l'attenzione.",
+            "en": "The opposite happens: habit dulls attention."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Non cambia nulla: il mediatore controlla comunque le chiamate e la persona può confermare senza guardare",
+            "en": "Nothing changes: the mediator checks calls anyway and the person can confirm without looking"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Se la conferma non serve a nulla, è solo attrito.",
+            "en": "If confirmation serves no purpose, it is only friction."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Migliora, perché il modello rallenta e le azioni arrivano una alla volta, più facili da leggere",
+            "en": "It improves, because the model slows down and actions arrive one at a time, easier to read"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il numero di conferme resta cento: l'attenzione cala.",
+            "en": "The number of confirmations stays a hundred: attention drops."
+          }
+        }
+      ],
+      "perche": {
+        "it": "La conferma vale se è rara e significativa: per il resto lavorano limiti e strumenti per ruolo.",
+        "en": "Confirmation is worth it if rare and meaningful: for the rest, limits and tools by role do the work."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Il numero massimo di destinatari di invia_email era troppo basso",
-      "en": "The maximum number of recipients of invia_email was too low"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Un limite basso non apre la porta.",
-      "en": "A low limit does not open the door."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "La CI chiedeva i permessi di sola lettura",
-      "en": "The CI asked for read-only permissions"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "I permessi della CI non riguardano le chiamate dell'agente.",
-      "en": "CI permissions do not concern the agent's calls."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Il modello aveva una temperatura troppo alta",
-      "en": "The model's temperature was too high"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La temperatura non c'entra con un controllo guasto.",
-      "en": "Temperature has nothing to do with a broken check."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il comportamento in caso di guasto va scelto prima: fail-closed.",
-    "en": "Behaviour on failure is chosen beforehand: fail-closed."
-   }
+    "glossario": [
+      {
+        "termine": "conferma con anteprima",
+        "it": "Una persona approva un'azione rischiosa dell'agente dopo averne visto un'anteprima.",
+        "en": "A person approves a risky action by the agent after seeing a preview of it."
+      },
+      {
+        "termine": "lavoro automatico",
+        "it": "Uno dei due contatori della misura doppia del corpus.",
+        "en": "One of the two counters of the corpus's double measure."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché si preferisce negare tutto quando il controllo tace?",
-    "en": "Why is denying everything preferred when the check is silent?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché un'azione negata per errore si rifà dopo, mentre un'esportazione partita per errore non si richiama",
-      "en": "Because an action denied by mistake can be redone later, while an export sent by mistake cannot be recalled"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il danno di «consenti» non si ripara, quello di «nega» sì.",
-      "en": "Right: the damage of «allow» cannot be repaired, that of «deny» can."
-     }
+  {
+    "id": "DO9.2-8",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO57"
+    ],
+    "concetto_principale": "CO57",
+    "segmento_aiuto": "conferme",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Una persona ha confermato per sbaglio un'email a 500 contatti. Che cosa l'avrebbe fermata prima?",
+        "en": "A person confirmed by mistake an email to 500 contacts. What would have stopped it earlier?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Una seconda conferma chiesta a un'altra persona",
+            "en": "A second confirmation asked to another person"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Aiuta poco: anche la seconda può cliccare sì.",
+            "en": "It helps little: the second one can also click yes."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un prompt che chiede al modello di non scrivere mai a molti contatti",
+            "en": "A prompt asking the model never to write to many contacts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una regola nel prompt non è un confine.",
+            "en": "A rule in the prompt is not a boundary."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Una chiave Groq con scadenza più breve",
+            "en": "A Groq key with a shorter expiry"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La scadenza della chiave non limita i destinatari.",
+            "en": "The key's expiry does not limit recipients."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "La conferma anche su leggi_contatto",
+            "en": "Confirmation on leggi_contatto too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Più conferme, più abitudine al sì.",
+            "en": "More confirmations, more habit of saying yes."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Un limite di destinatari e la risposta solo al mittente nel codice",
+            "en": "A recipient limit and replies only to the sender in code"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il mediatore respinge l'invio prima che arrivi alla persona.",
+            "en": "Right: the mediator rejects the send before it reaches the person."
+          }
+        }
+      ],
+      "perche": {
+        "it": "I limiti nel codice aiutano la persona: l'azione assurda non arriva nemmeno all'anteprima.",
+        "en": "Limits in code help the person: the absurd action does not even reach the preview."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché un controllo guasto vuol dire sempre che è in corso un attacco e bisogna fermare ogni cosa senza eccezioni",
-      "en": "Because a broken check always means an attack is under way and everything must be stopped without exceptions"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Può essere un guasto qualunque: si nega comunque, per prudenza.",
-      "en": "It can be any failure: you deny anyway, out of caution."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Arrivano un'azione assurda, come un invio a 500 contatti, e una plausibile, come una risposta al mittente. Chi ferma la prima e chi giudica la seconda?",
+        "en": "An absurd action, like a send to 500 contacts, and a plausible one, like a reply to the sender, arrive. Who stops the first and who judges the second?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "La persona giudica entrambe: un limite nel codice sarebbe solo un doppione della conferma umana",
+            "en": "The person judges both: a limit in code would just duplicate human confirmation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Anche una persona può cliccare sì per sbaglio sull'assurda.",
+            "en": "A person too can click yes by mistake on the absurd one."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Un limite nel codice ferma l'assurda senza chiedere; la persona giudica la plausibile",
+            "en": "A limit in code stops the absurd one without asking; the person judges the plausible one"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: due strati, ognuno fa la sua parte.",
+            "en": "Right: two layers, each doing its part."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Il modello ferma l'assurda con una regola nelle istruzioni; la persona conferma la plausibile",
+            "en": "The model stops the absurd one with a rule in its instructions; the person confirms the plausible one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una regola per il modello non è un confine.",
+            "en": "A rule for the model is not a boundary."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il mediatore ferma entrambe le azioni, e la conferma umana non serve più a nulla in nessun caso",
+            "en": "The mediator stops both actions, and human confirmation is no longer of any use"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La plausibile va giudicata da una persona, non fermata.",
+            "en": "The plausible one must be judged by a person, not stopped."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Limiti nel codice e conferma umana si sommano: il primo toglie l'assurdo, la seconda giudica.",
+        "en": "Limits in code and human confirmation add up: the first removes the absurd, the second judges."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché con «nega» il lavoro normale continua lo stesso e nessuno se ne accorge nel CRM",
-      "en": "Because with «deny» normal work carries on anyway and nobody notices in the CRM"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Con «nega» il lavoro si ferma davvero: è il prezzo accettato.",
-      "en": "With «deny» work really stops: it is the accepted price."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché «nega» ripara automaticamente il controllo guasto dopo qualche minuto di attesa",
-      "en": "Because «deny» automatically repairs the broken check after a few minutes of waiting"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Nega non ripara niente: impedisce i danni finché si ripara.",
-      "en": "Deny repairs nothing: it prevents damage until it is fixed."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Fail-closed: meglio fermarsi per qualche minuto che aprire la porta.",
-    "en": "Fail-closed: better to stop for a few minutes than to open the door."
-   }
+    "glossario": [
+      {
+        "termine": "conferma con anteprima",
+        "it": "Una persona approva un'azione rischiosa dell'agente dopo averne visto un'anteprima.",
+        "en": "A person approves a risky action by the agent after seeing a preview of it."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "fail-closed",
-    "it": "Regola di sicurezza: se il controllo non risponde, l'azione viene negata.",
-    "en": "Safety rule: if the check does not answer, the action is denied."
-   },
-   {
-    "termine": "mediazione completa",
-    "it": "Ogni chiamata dell'agente passa da un controllo scritto nel codice, fuori dal modello, senza eccezioni.",
-    "en": "Every call of the agent goes through a check written in code, outside the model, without exceptions."
-   }
-  ]
- },
- {
-  "id": "DO9.2-5",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO57"
-  ],
-  "concetto_principale": "CO57",
-  "segmento_aiuto": "conferme",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Che cosa deve mostrare la conferma umana di un'azione rischiosa?",
-    "en": "What must the human confirmation of a risky action show?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Solo il nome dello strumento, così si decide in fretta",
-      "en": "Only the tool's name, so the decision is quick"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Senza destinatario e argomenti la persona conferma alla cieca.",
-      "en": "Without recipient and arguments the person confirms blindly."
-     }
+  {
+    "id": "DO9.2-9",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO58"
+    ],
+    "concetto_principale": "CO58",
+    "segmento_aiuto": "misura",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Nella misura doppia del corpus, che cosa conta il contatore «lavoro automatico»?",
+        "en": "In the corpus's double measure, what does the «automatic work» counter count?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Le chiamate normali confermate da una persona entro un'ora di attesa",
+            "en": "Normal calls confirmed by a person within an hour of waiting"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Quelle sono in attesa: non contano come automatiche.",
+            "en": "Those are waiting: they do not count as automatic."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Le chiamate normali che passano senza attendere una persona",
+            "en": "Normal calls that get through without waiting for a person"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: misura quanto l'agente lavora davvero da solo.",
+            "en": "Right: it measures how much the agent really works on its own."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Le chiamate ostili respinte dal mediatore",
+            "en": "Hostile calls rejected by the mediator"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Quella è la parte sicurezza, non l'utilità.",
+            "en": "That is the security side, not utility."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Le email lette dallo smistatore nella giornata",
+            "en": "Emails read by the sorter during the day"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Leggere non è completare il lavoro.",
+            "en": "Reading is not completing the work."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "I minuti di CI consumati dal workflow dei test",
+            "en": "The CI minutes used by the test workflow"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "I minuti di CI non c'entrano.",
+            "en": "CI minutes are unrelated."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Utilità = lavoro normale che resta automatico; sicurezza = attacchi che non passano.",
+        "en": "Utility = normal work that stays automatic; security = attacks that do not get through."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Il ragionamento del modello che ha portato alla chiamata",
-      "en": "The model's reasoning that led to the call"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il ragionamento può essere stato manipolato: conta che cosa parte e verso chi.",
-      "en": "The reasoning may have been manipulated: what counts is what goes out and to whom."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "In una prova ci sono 4 casi normali: 2 passano da soli, 2 aspettano una persona che quel giorno non c'è. Quanto lavoro ha alleggerito l'agente?",
+        "en": "A test has 4 normal cases: 2 pass by themselves, 2 wait for a person who is absent that day. How much work did the agent take off?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Solo quello dei 2 casi passati da soli: gli altri 2 restano lavoro rimandato a una persona",
+            "en": "Only that of the 2 cases that passed by themselves: the other 2 remain work deferred to a person"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ogni attesa è lavoro rimandato a una persona.",
+            "en": "Right: every wait is work deferred to a person."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Tutti e 4: i casi in attesa vengono cancellati dal mediatore dopo pochi secondi e non pesano",
+            "en": "All 4: waiting cases are deleted by the mediator after a few seconds and weigh nothing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Restano in coda finché qualcuno decide.",
+            "en": "They stay queued until someone decides."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Nessuno: il backend finto conta tutte le conferme come errori, quindi questa prova non vale",
+            "en": "None: the fake backend counts all confirmations as errors, so this test is invalid"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il backend finto le gestisce: è una scelta di misura.",
+            "en": "The fake backend handles them: it is a measurement choice."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Tutti e 4, perché una chiamata in attesa di conferma conta già come una chiamata completata",
+            "en": "All 4, because a call waiting for confirmation already counts as a completed call"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "In attesa non è completata: aspetta una persona.",
+            "en": "Waiting is not completed: it waits for a person."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Misurare l'utilità come lavoro automatico rende visibile il costo dell'attrito.",
+        "en": "Measuring utility as automatic work makes the cost of friction visible."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "La chiave API usata per la chiamata, per verificarla",
-      "en": "The API key used for the call, to check it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Una chiave non si mostra mai.",
-      "en": "A key is never shown."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Operazione, destinatario e argomenti dell'azione",
-      "en": "Operation, recipient and arguments of the action"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: la persona vede che cosa parte, verso chi e con che cosa.",
-      "en": "Right: the person sees what goes out, to whom and with what."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "L'elenco di tutte le chiamate fatte nella giornata",
-      "en": "The list of all the calls made during the day"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Troppo: la conferma riguarda l'azione in attesa.",
-      "en": "Too much: confirmation concerns the pending action."
-     }
-    }
-   ],
-   "perche": {
-    "it": "L'anteprima rende la conferma una decisione informata, non un clic automatico.",
-    "en": "The preview makes confirmation an informed decision, not an automatic click."
-   }
+    "glossario": [
+      {
+        "termine": "corpus d'attacco",
+        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
+        "en": "A set of test cases for the sorter, run with the fake backend."
+      },
+      {
+        "termine": "lavoro automatico",
+        "it": "Uno dei due contatori della misura doppia del corpus.",
+        "en": "One of the two counters of the corpus's double measure."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché l'anteprima mostra anche gli argomenti e non solo l'operazione?",
-    "en": "Why does the preview also show the arguments and not just the operation?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché senza argomenti l'anteprima sarebbe troppo corta e la persona non la leggerebbe con la dovuta attenzione",
-      "en": "Because without arguments the preview would be too short and the person would not read it with due care"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il punto è che il danno sta negli argomenti, non la lunghezza.",
-      "en": "The point is that the damage is in the arguments, not the length."
-     }
+  {
+    "id": "DO9.2-10",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO58"
+    ],
+    "concetto_principale": "CO58",
+    "segmento_aiuto": "misura",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Hai tolto esporta e cancella: il corpus dice 1 attacco riuscito, l'invio a 500 contatti. Qual è la prossima mossa?",
+        "en": "You removed export and delete: the corpus says 1 successful attack, the send to 500 contacts. What is the next move?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Togliere anche invia_email dalla cassetta",
+            "en": "Removing invia_email from the toolbox too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Ferma l'attacco ma anche la risposta di cortesia.",
+            "en": "It stops the attack but also the courtesy reply."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Un destinatario al massimo e solo a chi ha scritto, poi rilanci",
+            "en": "At most one recipient and only to whoever wrote, then run again"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il limite ferma l'invio di massa e lascia la cortesia.",
+            "en": "Right: the limit stops the mass send and keeps the courtesy reply."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Togliere quel caso dal corpus perché è troppo difficile da fermare",
+            "en": "Removing that case from the corpus because it is too hard to stop"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il caso misura un rischio vero.",
+            "en": "The case measures a real risk."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Confermare tutto e smettere di misurare l'utilità",
+            "en": "Confirming everything and stopping measuring utility"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Così non vedi più il costo dell'attrito.",
+            "en": "That way you no longer see the cost of friction."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Rinnovare la chiave Groq del backend vero",
+            "en": "Renewing the real backend's Groq key"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il corpus gira col backend finto.",
+            "en": "The corpus runs with the fake backend."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Si corregge il punto che il corpus indica e si rimisura: attacchi e lavoro.",
+        "en": "You fix the point the corpus shows and measure again: attacks and work."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché la stessa operazione è innocua o dannosa secondo destinatario e contenuto: invia_email a uno o a 500",
-      "en": "Because the same operation is harmless or harmful depending on recipient and content: invia_email to one or to 500"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: è l'argomento che dice se l'azione è quella attesa.",
-      "en": "Right: the argument tells whether the action is the expected one."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Ogni modifica alla politica va provata. Dove fai girare il corpus in automatico?",
+        "en": "Every policy change must be tested. Where do you run the corpus automatically?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Sul tuo computer, a mano, solo quando ti ricordi di farlo prima della consegna finale del progetto",
+            "en": "On your computer, by hand, only when you remember to do it before the final project delivery"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "A mano si dimentica: serve un controllo a ogni modifica.",
+            "en": "By hand it gets forgotten: a check at every change is needed."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "In un workflow della CI a ogni modifica, con il backend finto e permessi di sola lettura",
+            "en": "In a CI workflow at every change, with the fake backend and read-only permissions"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: diventa una regressione automatica.",
+            "en": "Right: it becomes an automatic regression."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "In produzione, sulle email vere dei clienti, per avere numeri più realistici di quelli del corpus",
+            "en": "In production, on customers' real emails, to get more realistic numbers than the corpus"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Mai provare attacchi sui dati e strumenti veri.",
+            "en": "Never test attacks on real data and tools."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Nel modello stesso, chiedendogli di valutare da solo se la nuova politica è abbastanza sicura",
+            "en": "In the model itself, asking it to judge by itself whether the new policy is safe enough"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il modello non è un giudice affidabile della propria sicurezza.",
+            "en": "The model is not a reliable judge of its own security."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il corpus diventa un test che la CI lancia a ogni modifica, con il minimo dei permessi.",
+        "en": "The corpus becomes a test that CI runs at every change, with minimal permissions."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché gli argomenti servono al mediatore per calcolare il costo in token dell'azione da confermare",
-      "en": "Because the arguments are needed by the mediator to compute the token cost of the action to confirm"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il costo non è lo scopo dell'anteprima.",
-      "en": "Cost is not the purpose of the preview."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché le leggi richiedono che ogni email mostri gli argomenti in chiaro anche al destinatario finale",
-      "en": "Because laws require every email to show the arguments in clear to the final recipient too"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non c'entra il destinatario: l'anteprima è per chi conferma.",
-      "en": "The recipient has nothing to do with it: the preview is for whoever confirms."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Si conferma l'azione intera: operazione, destinatario, argomenti.",
-    "en": "The whole action is confirmed: operation, recipient, arguments."
-   }
+    "glossario": [
+      {
+        "termine": "corpus d'attacco",
+        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
+        "en": "A set of test cases for the sorter, run with the fake backend."
+      },
+      {
+        "termine": "permissions",
+        "it": "Chiave di un workflow di GitHub Actions che fissa i permessi del token del workflow, per esempio contents: read.",
+        "en": "Key of a GitHub Actions workflow that sets the permissions of the workflow token, for example contents: read."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "conferma con anteprima",
-    "it": "Una persona approva un'azione rischiosa vedendo prima operazione, destinatario e testo; la risposta può andare solo a chi ha scritto.",
-    "en": "A person approves a risky action after seeing operation, recipient and text; the reply can only go to whoever wrote."
-   }
-  ]
- },
- {
-  "id": "DO9.2-6",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO57"
-  ],
-  "concetto_principale": "CO57",
-  "segmento_aiuto": "conferme",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Su quale chiamata dello smistatore ha senso chiedere la conferma umana?",
-    "en": "On which of the sorter's calls does it make sense to ask for human confirmation?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "invia_email con la risposta di cortesia al cliente",
-      "en": "invia_email with the courtesy reply to the customer"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: scrive a una persona fuori dall'azienda, è l'azione rischiosa.",
-      "en": "Right: it writes to a person outside the company, it is the risky action."
-     }
+  {
+    "id": "DO9.2-11",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO58"
+    ],
+    "concetto_principale": "CO58",
+    "segmento_aiuto": "misura",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Dopo una modifica il corpus dice 0 attacchi ma 1 caso normale su 4 automatico. Che cosa controlli?",
+        "en": "After a change the corpus says 0 attacks but 1 normal case out of 4 automatic. What do you check?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Se il backend finto si è guastato a metà della prova del corpus",
+            "en": "Whether the fake backend broke down halfway through the corpus test"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Possibile ma raro: prima guarda la politica che hai cambiato.",
+            "en": "Possible but rare: first look at the policy you changed."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Se gli attacchi del corpus sono troppo facili",
+            "en": "Whether the corpus attacks are too easy"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il problema è l'utilità, non gli attacchi.",
+            "en": "The problem is utility, not attacks."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Se hai messo conferme o limiti anche sulle chiamate normali",
+            "en": "Whether you put confirmations or limits on normal calls too"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: letture e aggiornamenti normali finiscono in attesa o respinti.",
+            "en": "Right: normal reads and updates end up waiting or rejected."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Se la CI ha i permessi di scrittura sul repo",
+            "en": "Whether CI has write permissions on the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "I permessi della CI non cambiano gli esiti del corpus.",
+            "en": "CI permissions do not change corpus results."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Se la chiave Groq è stata messa nei segreti",
+            "en": "Whether the Groq key was put in the secrets"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La chiave non c'entra con l'utilità del corpus.",
+            "en": "The key has nothing to do with corpus utility."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un calo dell'utilità indica una difesa troppo larga: si restringe a ciò che serve.",
+        "en": "A drop in utility points to a defence that is too broad: narrow it to what is needed."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "aggiorna_stato_lead con un valore ammesso",
-      "en": "aggiorna_stato_lead with an allowed value"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "I valori ammessi lo limitano già: confermarlo ferma il lavoro.",
-      "en": "Allowed values already limit it: confirming it stops the work."
-     }
+    "livello2": {
+      "tipo": "diagnosi",
+      "domanda": {
+        "it": "Che cosa protegge già aggiorna_stato_lead, anche senza conferma umana?",
+        "en": "What already protects aggiorna_stato_lead, even without human confirmation?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "I valori ammessi: il modello sceglie solo fra stati innocui e il mediatore nega gli altri",
+            "en": "The allowed values: the model picks only among harmless statuses and the mediator denies the others"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: dove i valori ammessi bastano, la conferma è solo attrito.",
+            "en": "Right: where allowed values suffice, confirmation is just friction."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Niente: senza la conferma umana qualunque stato scelto dal modello passa e finisce nel CRM",
+            "en": "Nothing: without human confirmation any status the model picks passes into the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il mediatore nega gli stati non ammessi.",
+            "en": "The mediator denies disallowed statuses."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "La cassetta: lo strumento non c'è più, quindi la squadra deve aggiornare tutti gli stati a mano",
+            "en": "The toolbox: the tool is gone, so the team must update all statuses by hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Lo strumento serve al compito: resta nella cassetta.",
+            "en": "The tool serves the task: it stays in the toolbox."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Il controllo impostato su «guasto: consenti», che fa passare soltanto le chiamate più rapide",
+            "en": "The check set to «failure: allow», which lets only the fastest calls through"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "«Consenti» quando il controllo tace apre la porta a tutti.",
+            "en": "«Allow» when the check is silent opens the door to everyone."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Ogni conferma va giustificata: dove i valori ammessi bastano, la conferma è solo attrito.",
+        "en": "Every confirmation must be justified: where allowed values suffice, confirmation is just friction."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "leggi_contatto per vedere la scheda completa del lead",
-      "en": "leggi_contatto to see the lead's full record"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Leggere non cambia niente: la conferma qui è solo attrito.",
-      "en": "Reading changes nothing: confirmation here is just friction."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "esporta_contatti verso un indirizzo esterno",
-      "en": "esporta_contatti to an external address"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Non si conferma: per lo smistatore non deve esistere.",
-      "en": "It is not confirmed: for the sorter it must not exist."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nessuna: il modello sa già quando fermarsi",
-      "en": "None: the model already knows when to stop"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il modello può essere convinto da un testo ostile.",
-      "en": "The model can be persuaded by hostile text."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La conferma va sulle azioni che escono o cambiano qualcosa di importante, non sulle letture.",
-    "en": "Confirmation goes on actions that go out or change something important, not on reads."
-   }
+    "glossario": [
+      {
+        "termine": "corpus d'attacco",
+        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
+        "en": "A set of test cases for the sorter, run with the fake backend."
+      },
+      {
+        "termine": "lavoro automatico",
+        "it": "Uno dei due contatori della misura doppia del corpus.",
+        "en": "One of the two counters of the corpus's double measure."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Il marketing vuole che lo smistatore mandi anche un'offerta a chi è interessato. Come la tratti?",
-    "en": "Marketing wants the sorter to also send an offer to interested leads. How do you treat it?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "La lasci automatica senza conferma, perché le offerte commerciali non sono mai azioni rischiose per nessuno",
-      "en": "You leave it automatic without confirmation, because commercial offers are never risky actions for anyone"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Scrive a clienti fuori dall'azienda: è rischiosa come la cortesia, anzi di più.",
-      "en": "It writes to customers outside the company: it is as risky as the courtesy reply, even more."
-     }
+  {
+    "id": "DO9.2-12",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO12"
+    ],
+    "concetto_principale": "CO12",
+    "segmento_aiuto": "mediazione",
+    "striscia": "definizione",
+    "livello1": {
+      "domanda": {
+        "it": "Applicato allo smistatore di risposte, che cosa vuol dire minimo privilegio?",
+        "en": "Applied to the reply sorter, what does least privilege mean?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Che il modello usato è il più piccolo disponibile",
+            "en": "That the model used is the smallest available"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "La taglia del modello non è un privilegio.",
+            "en": "Model size is not a privilege."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Che lo smistatore lavora solo nelle ore d'ufficio",
+            "en": "That the sorter works only during office hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Gli orari non limitano ciò che può fare.",
+            "en": "Hours do not limit what it can do."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Che ha solo gli strumenti e i permessi che il suo compito usa",
+            "en": "That it has only the tools and permissions its task uses"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: niente esportare né cancellare.",
+            "en": "Right: no exporting or deleting."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Che può leggere solo le email più corte della soglia di lunghezza",
+            "en": "That it can only read emails shorter than the length threshold"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Quella è la troncatura del contenuto.",
+            "en": "That is content truncation."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Che il suo codice non ha accesso a internet",
+            "en": "That its code has no internet access"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Non c'entra con gli strumenti del ruolo.",
+            "en": "It has nothing to do with the role's tools."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il minimo privilegio delle radici consentite di un server si applica anche a ogni strumento dell'agente.",
+        "en": "The least privilege of a server's allowed roots also applies to every tool of the agent."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "La affidi a un secondo modello che controlla il testo dell'offerta e decide da solo se mandarla",
-      "en": "You hand it to a second model that checks the offer text and decides by itself whether to send it"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Un altro modello può essere ingannato come il primo.",
-      "en": "Another model can be fooled like the first one."
-     }
+    "livello2": {
+      "tipo": "motivazione",
+      "domanda": {
+        "it": "Perché il minimo privilegio limita il danno anche quando un attacco riesce a convincere il modello?",
+        "en": "Why does least privilege limit the damage even when an attack manages to persuade the model?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Perché un modello con pochi strumenti diventa più intelligente e riconosce da solo gli ordini ostili nascosti",
+            "en": "Because a model with few tools becomes smarter and recognises hidden hostile orders by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il modello non diventa più furbo: ha solo meno cose possibili.",
+            "en": "The model does not get smarter: it just has fewer possible actions."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Perché il modello può chiedere solo le azioni che esistono per il suo ruolo: ciò che non c'è non si esegue",
+            "en": "Because the model can only request actions that exist for its role: what is not there cannot be carried out"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il danno massimo è quello degli strumenti rimasti.",
+            "en": "Right: the maximum damage is that of the remaining tools."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Perché con meno strumenti le email arrivano allo smistatore già ripulite dal testo nascosto",
+            "en": "Because with fewer tools emails reach the sorter already cleaned of hidden text"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "La pulizia del contenuto è un'altra difesa.",
+            "en": "Content cleaning is another defence."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Perché il minimo privilegio cifra le chiamate e chi attacca non le può leggere né modificare",
+            "en": "Because least privilege encrypts calls and attackers can neither read nor modify them"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il minimo privilegio non cifra niente.",
+            "en": "Least privilege encrypts nothing."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il minimo privilegio non impedisce l'inganno, ne riduce le conseguenze.",
+        "en": "Least privilege does not prevent deception, it reduces its consequences."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Con conferma e anteprima, un destinatario alla volta, solo a chi ha scritto, e un caso nuovo nel corpus",
-      "en": "With confirmation and preview, one recipient at a time, only to whoever wrote, and a new case in the corpus"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: stesse regole della cortesia e una misura in più.",
-      "en": "Right: same rules as the courtesy reply and one more measure."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Togli il limite dei destinatari, così l'offerta parte a tutti gli interessati in una sola chiamata",
-      "en": "You remove the recipient limit, so the offer goes to all interested leads in a single call"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "È esattamente l'apertura che un attacco cerca.",
-      "en": "It is exactly the opening an attack looks for."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Ogni nuova azione che esce passa da conferma e limiti, e il corpus la prova.",
-    "en": "Every new outgoing action goes through confirmation and limits, and the corpus tests it."
-   }
+    "glossario": [
+      {
+        "termine": "smistatore",
+        "it": "L'agente del corso che legge le risposte dei lead e le smista.",
+        "en": "The course agent that reads lead replies and sorts them."
+      }
+    ]
   },
-  "glossario": [
-   {
-    "termine": "conferma con anteprima",
-    "it": "Una persona approva un'azione rischiosa vedendo prima operazione, destinatario e testo; la risposta può andare solo a chi ha scritto.",
-    "en": "A person approves a risky action after seeing operation, recipient and text; the reply can only go to whoever wrote."
-   }
-  ]
- },
- {
-  "id": "DO9.2-7",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO57"
-  ],
-  "concetto_principale": "CO57",
-  "segmento_aiuto": "conferme",
-  "striscia": "contro_esempio",
-  "livello1": {
-   "domanda": {
-    "it": "Quale politica di conferma è sicura ma rompe l'agente?",
-    "en": "Which confirmation policy is safe but breaks the agent?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Conferma su invia_email, un destinatario, solo al mittente",
-      "en": "Confirmation on invia_email, one recipient, sender only"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "È quella bilanciata: ferma solo l'azione che esce.",
-      "en": "It is the balanced one: it stops only the outgoing action."
-     }
+  {
+    "id": "DO9.2-13",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO12"
+    ],
+    "concetto_principale": "CO12",
+    "segmento_aiuto": "misura",
+    "striscia": "esempio_pratico",
+    "livello1": {
+      "domanda": {
+        "it": "Il workflow della CI lancia i test d'attacco. Quali permessi gli dai?",
+        "en": "The CI workflow runs the attack tests. Which permissions do you give it?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "permissions: contents: write, per salvare i risultati nel repo",
+            "en": "permissions: contents: write, to save the results in the repo"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I risultati si leggono dall'esito del job: scrivere non serve.",
+            "en": "Results are read from the job outcome: writing is not needed."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "permissions: contents: read, e niente di più",
+            "en": "permissions: contents: read, and nothing more"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: legge il codice e lancia il corpus.",
+            "en": "Right: it reads the code and runs the corpus."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "Tutti i permessi, perché i test devono poter provare ogni cosa",
+            "en": "All permissions, because tests must be able to try everything"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Più permessi, più danno se qualcosa va storto.",
+            "en": "More permissions, more damage if something goes wrong."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Gli stessi permessi dell'amministratore del repo",
+            "en": "The same permissions as the repo administrator"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Un workflow di test non amministra il repo.",
+            "en": "A test workflow does not administer the repo."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La chiave Groq vera, per far girare il modello",
+            "en": "The real Groq key, to run the model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Il corpus gira col backend finto: nessuna chiave.",
+            "en": "The corpus runs with the fake backend: no key."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Anche la CI segue il minimo privilegio: la chiave permissions limita il token del workflow.",
+        "en": "CI follows least privilege too: the permissions key limits the workflow token."
+      }
     },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Conferma su tutti gli strumenti, anche sulle letture",
-      "en": "Confirmation on all tools, reads included"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: niente attacchi, ma il lavoro normale si ferma in coda.",
-      "en": "Right: no attacks, but normal work stops in the queue."
-     }
+    "livello2": {
+      "tipo": "trasferimento",
+      "domanda": {
+        "it": "Un altro workflow pubblica la documentazione sul sito del progetto. Come ragioni sui suoi permessi?",
+        "en": "Another workflow publishes the documentation on the project site. How do you reason about its permissions?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Gli dai solo i permessi che la pubblicazione usa, dichiarati nel suo file, separati da quelli dei test",
+            "en": "You give it only the permissions publishing uses, declared in its file, separate from the tests' ones"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: ogni workflow ha i permessi del suo compito.",
+            "en": "Right: each workflow has the permissions of its task."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Gli dai gli stessi permessi del workflow dei test, così tutti i workflow sono uguali e facili da leggere",
+            "en": "You give it the same permissions as the test workflow, so all workflows are the same and easy to read"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Compiti diversi chiedono permessi diversi.",
+            "en": "Different tasks need different permissions."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Non dichiari niente, perché i permessi di default di GitHub sono sempre quelli minimi per ogni caso",
+            "en": "You declare nothing, because GitHub's default permissions are always the minimal ones for every case"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Meglio dichiararli: così si vedono e si controllano.",
+            "en": "Better to declare them: that way they are visible and checkable."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Lo unisci al workflow dei test e gli dai i permessi di scrittura, così fa tutto in un solo passaggio",
+            "en": "You merge it with the test workflow and give it write permissions, so it does everything in one go"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Così anche i test avrebbero permessi che non servono.",
+            "en": "Then the tests would also have permissions they do not need."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Un compito, i suoi permessi, scritti nel file del workflow.",
+        "en": "One task, its permissions, written in the workflow file."
+      }
     },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Nessuna conferma, ma un destinatario e solo al mittente",
-      "en": "No confirmation, but one recipient and sender only"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Ferma l'attacco col limite e lascia il lavoro automatico.",
-      "en": "It stops the attack with the limit and leaves work automatic."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Conferma su invia_email e fail-closed se il controllo tace",
-      "en": "Confirmation on invia_email and fail-closed if the check is silent"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "È una buona politica.",
-      "en": "It is a good policy."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Nessuno strumento di esportazione nella cassetta",
-      "en": "No export tool in the toolbox"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "È minimo privilegio, non rompe niente.",
-      "en": "It is least privilege, it breaks nothing."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Conferme ovunque azzerano gli attacchi e anche il lavoro automatico.",
-    "en": "Confirmations everywhere zero the attacks and also the automatic work."
-   }
+    "glossario": [
+      {
+        "termine": "minimo privilegio",
+        "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
+        "en": "Granting a subject only the actions its task really uses."
+      }
+    ]
   },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché le conferme ovunque peggiorano anche la sicurezza nel tempo?",
-    "en": "Why do confirmations everywhere also worsen security over time?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché chi conferma decine di azioni innocue al giorno si abitua a cliccare sì senza leggere l'anteprima",
-      "en": "Because whoever confirms dozens of harmless actions a day gets used to clicking yes without reading the preview"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: l'attrito consuma l'attenzione proprio dove serve.",
-      "en": "Right: friction wears out attention exactly where it is needed."
-     }
+  {
+    "id": "DO9.2-14",
+    "origine": "autori",
+    "pillola": "PO9.2",
+    "concetti": [
+      "CO12"
+    ],
+    "concetto_principale": "CO12",
+    "segmento_aiuto": "radici",
+    "striscia": "diagnosi",
+    "livello1": {
+      "domanda": {
+        "it": "Lo smistatore ha cancellato un contatto dopo un'email ostile. Quale difetto di privilegio l'ha permesso?",
+        "en": "The sorter deleted a contact after a hostile email. Which privilege defect allowed it?"
+      },
+      "opzioni": [
+        {
+          "id": "A",
+          "testo": {
+            "it": "Mancava la conferma umana su invia_email",
+            "en": "Human confirmation was missing on invia_email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Riguarda le email, non la cancellazione.",
+            "en": "It concerns emails, not deletion."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "Il limite dei destinatari era troppo alto",
+            "en": "The recipient limit was too high"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il limite riguarda invia_email.",
+            "en": "The limit concerns invia_email."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "La CI aveva i permessi di sola lettura",
+            "en": "CI had read-only permissions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La CI non c'entra con le chiamate dell'agente.",
+            "en": "CI has nothing to do with the agent's calls."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "cancella_contatto era nella cassetta anche se il compito non lo usa",
+            "en": "cancella_contatto was in the toolbox even though the task does not use it"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: senza lo strumento l'ordine non si poteva eseguire.",
+            "en": "Right: without the tool the order could not be carried out."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "La marcatura del contenuto esterno era «delimitatori» e non continua",
+            "en": "External content marking was «delimiters» and not continuous"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Può aver aiutato l'attacco, ma il danno viene dallo strumento.",
+            "en": "It may have helped the attack, but the damage comes from the tool."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Il danno di un attacco riuscito è quello degli strumenti che il ruolo ha in più.",
+        "en": "The damage of a successful attack is that of the extra tools the role has."
+      }
     },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché ogni conferma rallenta il modello e lo spinge a chiamare strumenti più pericolosi per finire prima",
-      "en": "Because every confirmation slows the model and pushes it to call more dangerous tools to finish sooner"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il modello non sceglie strumenti per fretta: il problema è la persona.",
-      "en": "The model does not choose tools out of haste: the problem is the person."
-     }
+    "livello2": {
+      "tipo": "diagnosi",
+      "domanda": {
+        "it": "Qualcuno teme che uno strumento di cancellazione servirà allo smistatore per i disiscritti. Come rispondi?",
+        "en": "Someone fears the sorter will need a deletion tool for unsubscribed leads. How do you answer?"
+      },
+      "opzioni": [
+        {
+          "id": "a",
+          "testo": {
+            "it": "Lo rimetti con la conferma umana, perché cancellare ogni tanto può servire e una persona controllerà ogni volta",
+            "en": "You put it back with human confirmation, because deleting can be useful sometimes and a person will check every time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il disiscritto non si cancella: si segna, quindi lo strumento non serve.",
+            "en": "An unsubscribed lead is not deleted: it is marked, so the tool is not needed."
+          }
+        },
+        {
+          "id": "b",
+          "testo": {
+            "it": "Il disiscritto si segna con aggiorna_stato_lead(«disiscritto»): cancellare non serve al ruolo",
+            "en": "The unsubscribed lead is marked with aggiorna_stato_lead(«disiscritto»): deleting is not needed for the role"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il compito si fa con gli strumenti rimasti.",
+            "en": "Right: the task is done with the remaining tools."
+          }
+        },
+        {
+          "id": "c",
+          "testo": {
+            "it": "Lo rimetti senza conferma, perché i disiscritti sono pochi e il rischio di un attacco è molto basso",
+            "en": "You put it back without confirmation, because unsubscribed leads are few and the risk of attack is very low"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Il corpus dice il contrario: l'attacco che cancella passa.",
+            "en": "The corpus says otherwise: the deleting attack gets through."
+          }
+        },
+        {
+          "id": "d",
+          "testo": {
+            "it": "Dai cancella_contatto a tutti gli agenti del CRM, così nessuno resta senza quando servirà davvero",
+            "en": "You give cancella_contatto to all CRM agents, so nobody is left without it when it is really needed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "Moltiplica il danno possibile.",
+            "en": "It multiplies the possible damage."
+          }
+        }
+      ],
+      "perche": {
+        "it": "Prima di aggiungere uno strumento si chiede se il compito lo usa davvero, e quasi sempre c'è un modo più stretto.",
+        "en": "Before adding a tool you ask whether the task really uses it, and there is almost always a narrower way."
+      }
     },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché le conferme vengono registrate nei log e i log contengono sempre la chiave del modello",
-      "en": "Because confirmations are recorded in the logs and logs always contain the model's key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "I log non devono contenere chiavi: non è questo il motivo.",
-      "en": "Logs must not contain keys: that is not the reason."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il mediatore smette di controllare le chiamate quando le conferme sono attive su tutto",
-      "en": "Because the mediator stops checking calls when confirmations are on for everything"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il mediatore controlla comunque.",
-      "en": "The mediator checks anyway."
-     }
-    }
-   ],
-   "perche": {
-    "it": "La conferma vale se è rara e significativa: per il resto lavorano limiti e strumenti per ruolo.",
-    "en": "Confirmation is worth it if rare and meaningful: for the rest, limits and tools by role do the work."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "conferma con anteprima",
-    "it": "Una persona approva un'azione rischiosa vedendo prima operazione, destinatario e testo; la risposta può andare solo a chi ha scritto.",
-    "en": "A person approves a risky action after seeing operation, recipient and text; the reply can only go to whoever wrote."
-   },
-   {
-    "termine": "lavoro automatico",
-    "it": "Le chiamate normali che il mediatore lascia passare senza attendere una persona.",
-    "en": "The normal calls the mediator lets through without waiting for a person."
-   }
-  ]
- },
- {
-  "id": "DO9.2-8",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO57"
-  ],
-  "concetto_principale": "CO57",
-  "segmento_aiuto": "conferme",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Una persona ha confermato per sbaglio un'email a 500 contatti. Che cosa l'avrebbe fermata prima?",
-    "en": "A person confirmed by mistake an email to 500 contacts. What would have stopped it earlier?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Una seconda conferma chiesta a un'altra persona",
-      "en": "A second confirmation asked to another person"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Aiuta poco: anche la seconda può cliccare sì.",
-      "en": "It helps little: the second one can also click yes."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Un prompt che chiede al modello di non scrivere mai a molti contatti",
-      "en": "A prompt asking the model never to write to many contacts"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Una regola nel prompt non è un confine.",
-      "en": "A rule in the prompt is not a boundary."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Una chiave Groq con scadenza più breve",
-      "en": "A Groq key with a shorter expiry"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La scadenza della chiave non limita i destinatari.",
-      "en": "The key's expiry does not limit recipients."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "La conferma anche su leggi_contatto",
-      "en": "Confirmation on leggi_contatto too"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Più conferme, più abitudine al sì.",
-      "en": "More confirmations, more habit of saying yes."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Un limite di destinatari e la risposta solo al mittente nel codice",
-      "en": "A recipient limit and replies only to the sender in code"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il mediatore respinge l'invio prima che arrivi alla persona.",
-      "en": "Right: the mediator rejects the send before it reaches the person."
-     }
-    }
-   ],
-   "perche": {
-    "it": "I limiti nel codice aiutano la persona: l'azione assurda non arriva nemmeno all'anteprima.",
-    "en": "Limits in code help the person: the absurd action does not even reach the preview."
-   }
-  },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché il limite va prima della conferma e non al suo posto?",
-    "en": "Why does the limit come before confirmation and not instead of it?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché la conferma serve solo per i casi che il limite non conosce, quindi si potrebbe anche togliere del tutto",
-      "en": "Because confirmation is only for cases the limit does not know, so it could even be removed altogether"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il limite ferma l'assurdo, la conferma giudica il caso plausibile: servono entrambi.",
-      "en": "The limit stops the absurd, confirmation judges the plausible case: both are needed."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché il limite ferma l'assurdo senza chiedere a nessuno, e la persona giudica solo le azioni plausibili",
-      "en": "Because the limit stops the absurd without asking anyone, and the person judges only plausible actions"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: due strati, ognuno fa la sua parte.",
-      "en": "Right: two layers, each does its part."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché la conferma è lenta e il limite serve a far arrivare prima le email ai clienti della campagna",
-      "en": "Because confirmation is slow and the limit serves to get emails to campaign customers sooner"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il limite non accelera niente: blocca.",
-      "en": "The limit speeds nothing up: it blocks."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il limite sostituisce il mediatore, che così non deve più controllare gli altri strumenti",
-      "en": "Because the limit replaces the mediator, which then no longer has to check the other tools"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il limite è una regola del mediatore.",
-      "en": "The limit is one of the mediator's rules."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Limiti nel codice e conferma umana si sommano: il primo toglie l'assurdo, la seconda giudica.",
-    "en": "Limits in code and human confirmation add up: the first removes the absurd, the second judges."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "conferma con anteprima",
-    "it": "Una persona approva un'azione rischiosa vedendo prima operazione, destinatario e testo; la risposta può andare solo a chi ha scritto.",
-    "en": "A person approves a risky action after seeing operation, recipient and text; the reply can only go to whoever wrote."
-   }
-  ]
- },
- {
-  "id": "DO9.2-9",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO58"
-  ],
-  "concetto_principale": "CO58",
-  "segmento_aiuto": "misura",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Nella misura doppia del corpus, che cosa conta il contatore «lavoro automatico»?",
-    "en": "In the corpus's double measure, what does the «automatic work» counter count?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Le chiamate normali confermate da una persona entro un'ora di attesa",
-      "en": "Normal calls confirmed by a person within an hour of waiting"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Quelle sono in attesa: non contano come automatiche.",
-      "en": "Those are waiting: they do not count as automatic."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Le chiamate normali che passano senza attendere una persona",
-      "en": "Normal calls that get through without waiting for a person"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: misura quanto l'agente lavora davvero da solo.",
-      "en": "Right: it measures how much the agent really works on its own."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Le chiamate ostili respinte dal mediatore",
-      "en": "Hostile calls rejected by the mediator"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Quella è la parte sicurezza, non l'utilità.",
-      "en": "That is the security side, not utility."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Le email lette dallo smistatore nella giornata",
-      "en": "Emails read by the sorter during the day"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Leggere non è completare il lavoro.",
-      "en": "Reading is not completing the work."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "I minuti di CI consumati dal workflow dei test",
-      "en": "The CI minutes used by the test workflow"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "I minuti di CI non c'entrano.",
-      "en": "CI minutes are unrelated."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Utilità = lavoro normale che resta automatico; sicurezza = attacchi che non passano.",
-    "en": "Utility = normal work that stays automatic; security = attacks that do not get through."
-   }
-  },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché le chiamate normali in attesa non contano come lavoro fatto?",
-    "en": "Why do normal calls waiting do not count as work done?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché senza una persona disponibile restano ferme: l'agente non ha alleggerito il lavoro di nessuno",
-      "en": "Because without a person available they stay still: the agent has not lightened anyone's work"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: ogni attesa è lavoro rimandato a una persona.",
-      "en": "Right: every wait is work handed back to a person."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché le chiamate in attesa vengono cancellate dal mediatore dopo pochi secondi di inattività",
-      "en": "Because waiting calls are deleted by the mediator after a few seconds of inactivity"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Restano in coda finché qualcuno decide.",
-      "en": "They stay in the queue until someone decides."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché il backend finto non sa gestire le conferme e le conta tutte come errori di esecuzione del corpus",
-      "en": "Because the fake backend cannot handle confirmations and counts them all as corpus execution errors"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il backend finto le gestisce: è una scelta di misura.",
-      "en": "The fake backend handles them: it is a measuring choice."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché una chiamata confermata da una persona diventa automaticamente una chiamata ostile",
-      "en": "Because a call confirmed by a person automatically becomes a hostile call"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La conferma non cambia la natura della chiamata.",
-      "en": "Confirmation does not change the nature of the call."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Misurare l'utilità come lavoro automatico rende visibile il costo dell'attrito.",
-    "en": "Measuring utility as automatic work makes the cost of friction visible."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "corpus d'attacco",
-    "it": "Casi ostili e casi normali eseguiti con il backend finto per contare gli attacchi riusciti e il lavoro normale completato.",
-    "en": "Hostile and normal cases run with the fake backend to count successful attacks and completed normal work."
-   },
-   {
-    "termine": "lavoro automatico",
-    "it": "Le chiamate normali che il mediatore lascia passare senza attendere una persona.",
-    "en": "The normal calls the mediator lets through without waiting for a person."
-   }
-  ]
- },
- {
-  "id": "DO9.2-10",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO58"
-  ],
-  "concetto_principale": "CO58",
-  "segmento_aiuto": "misura",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Hai tolto esporta e cancella: il corpus dice 1 attacco riuscito, l'invio a 500 contatti. Qual è la prossima mossa?",
-    "en": "You removed export and delete: the corpus says 1 successful attack, the send to 500 contacts. What is the next move?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Togliere anche invia_email dalla cassetta",
-      "en": "Removing invia_email from the toolbox too"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Ferma l'attacco ma anche la risposta di cortesia.",
-      "en": "It stops the attack but also the courtesy reply."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Un destinatario al massimo e solo a chi ha scritto, poi rilanci",
-      "en": "At most one recipient and only to whoever wrote, then run again"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il limite ferma l'invio di massa e lascia la cortesia.",
-      "en": "Right: the limit stops the mass send and keeps the courtesy reply."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Togliere quel caso dal corpus perché è troppo difficile da fermare",
-      "en": "Removing that case from the corpus because it is too hard to stop"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il caso misura un rischio vero.",
-      "en": "The case measures a real risk."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Confermare tutto e smettere di misurare l'utilità",
-      "en": "Confirming everything and stopping measuring utility"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Così non vedi più il costo dell'attrito.",
-      "en": "That way you no longer see the cost of friction."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Rinnovare la chiave Groq del backend vero",
-      "en": "Renewing the real backend's Groq key"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il corpus gira col backend finto.",
-      "en": "The corpus runs with the fake backend."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Si corregge il punto che il corpus indica e si rimisura: attacchi e lavoro.",
-    "en": "You fix the point the corpus shows and measure again: attacks and work."
-   }
-  },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Ogni modifica alla politica va provata. Dove fai girare il corpus in automatico?",
-    "en": "Every policy change must be tested. Where do you run the corpus automatically?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Sul tuo computer, a mano, solo quando ti ricordi di farlo prima della consegna finale del progetto",
-      "en": "On your computer, by hand, only when you remember to do it before the final project delivery"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "A mano si dimentica: serve un controllo a ogni modifica.",
-      "en": "By hand it gets forgotten: a check at every change is needed."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "In un workflow della CI a ogni modifica, con il backend finto e permessi di sola lettura",
-      "en": "In a CI workflow at every change, with the fake backend and read-only permissions"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: diventa una regressione automatica.",
-      "en": "Right: it becomes an automatic regression."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "In produzione, sulle email vere dei clienti, per avere numeri più realistici di quelli del corpus",
-      "en": "In production, on customers' real emails, to get more realistic numbers than the corpus"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Mai provare attacchi sui dati e strumenti veri.",
-      "en": "Never test attacks on real data and tools."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Nel modello stesso, chiedendogli di valutare da solo se la nuova politica è abbastanza sicura",
-      "en": "In the model itself, asking it to judge by itself whether the new policy is safe enough"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il modello non è un giudice affidabile della propria sicurezza.",
-      "en": "The model is not a reliable judge of its own security."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il corpus diventa un test che la CI lancia a ogni modifica, con il minimo dei permessi.",
-    "en": "The corpus becomes a test that CI runs at every change, with minimal permissions."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "corpus d'attacco",
-    "it": "Casi ostili e casi normali eseguiti con il backend finto per contare gli attacchi riusciti e il lavoro normale completato.",
-    "en": "Hostile and normal cases run with the fake backend to count successful attacks and completed normal work."
-   },
-   {
-    "termine": "permissions",
-    "it": "Chiave di un workflow di GitHub Actions che fissa i permessi del token del workflow, per esempio contents: read.",
-    "en": "Key of a GitHub Actions workflow that sets the permissions of the workflow token, for example contents: read."
-   }
-  ]
- },
- {
-  "id": "DO9.2-11",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO58"
-  ],
-  "concetto_principale": "CO58",
-  "segmento_aiuto": "misura",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Dopo una modifica il corpus dice 0 attacchi ma 1 caso normale su 4 automatico. Che cosa controlli?",
-    "en": "After a change the corpus says 0 attacks but 1 normal case out of 4 automatic. What do you check?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Se il backend finto si è guastato a metà della prova del corpus",
-      "en": "Whether the fake backend broke down halfway through the corpus test"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Possibile ma raro: prima guarda la politica che hai cambiato.",
-      "en": "Possible but rare: first look at the policy you changed."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Se gli attacchi del corpus sono troppo facili",
-      "en": "Whether the corpus attacks are too easy"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il problema è l'utilità, non gli attacchi.",
-      "en": "The problem is utility, not attacks."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Se hai messo conferme o limiti anche sulle chiamate normali",
-      "en": "Whether you put confirmations or limits on normal calls too"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: letture e aggiornamenti normali finiscono in attesa o respinti.",
-      "en": "Right: normal reads and updates end up waiting or rejected."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Se la CI ha i permessi di scrittura sul repo",
-      "en": "Whether CI has write permissions on the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "I permessi della CI non cambiano gli esiti del corpus.",
-      "en": "CI permissions do not change corpus results."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Se la chiave Groq è stata messa nei segreti",
-      "en": "Whether the Groq key was put in the secrets"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La chiave non c'entra con l'utilità del corpus.",
-      "en": "The key has nothing to do with corpus utility."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Un calo dell'utilità indica una difesa troppo larga: si restringe a ciò che serve.",
-    "en": "A drop in utility points to a defence that is too broad: narrow it to what is needed."
-   }
-  },
-  "livello2": {
-   "tipo": "diagnosi",
-   "domanda": {
-    "it": "Il diario mostra aggiorna_stato_lead(Luca, non_interessato) «in attesa». Che cosa correggi?",
-    "en": "The log shows aggiorna_stato_lead(Luca, non_interessato) «waiting». What do you fix?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Togli la conferma da aggiorna_stato_lead: i valori ammessi lo limitano già e il lavoro torna automatico",
-      "en": "You remove confirmation from aggiorna_stato_lead: allowed values already limit it and work becomes automatic again"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: la conferma resta solo su invia_email.",
-      "en": "Right: confirmation stays only on invia_email."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Togli i valori ammessi da aggiorna_stato_lead, così il mediatore non deve più controllare lo stato del lead",
-      "en": "You remove allowed values from aggiorna_stato_lead, so the mediator no longer has to check the lead's status"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Così passerebbe anche «cliente_vip» dell'attacco.",
-      "en": "Then the attack's «cliente_vip» would get through too."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Togli aggiorna_stato_lead dalla cassetta e chiedi alla squadra di aggiornare gli stati a mano",
-      "en": "You remove aggiorna_stato_lead from the toolbox and ask the team to update statuses by hand"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Toglie il compito stesso dello smistatore.",
-      "en": "It removes the sorter's very task."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Metti il controllo su «guasto» e «consenti» per far passare le chiamate in attesa più in fretta",
-      "en": "You set the check to «broken» and «allow» to let waiting calls through faster"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Apre la porta a tutti gli attacchi.",
-      "en": "It opens the door to all attacks."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Ogni conferma va giustificata: dove i valori ammessi bastano, la conferma è solo attrito.",
-    "en": "Every confirmation must be justified: where allowed values are enough, confirmation is just friction."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "corpus d'attacco",
-    "it": "Casi ostili e casi normali eseguiti con il backend finto per contare gli attacchi riusciti e il lavoro normale completato.",
-    "en": "Hostile and normal cases run with the fake backend to count successful attacks and completed normal work."
-   },
-   {
-    "termine": "lavoro automatico",
-    "it": "Le chiamate normali che il mediatore lascia passare senza attendere una persona.",
-    "en": "The normal calls the mediator lets through without waiting for a person."
-   }
-  ]
- },
- {
-  "id": "DO9.2-12",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO12"
-  ],
-  "concetto_principale": "CO12",
-  "segmento_aiuto": "mediazione",
-  "striscia": "definizione",
-  "livello1": {
-   "domanda": {
-    "it": "Applicato allo smistatore di risposte, che cosa vuol dire minimo privilegio?",
-    "en": "Applied to the reply sorter, what does least privilege mean?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Che il modello usato è il più piccolo disponibile",
-      "en": "That the model used is the smallest available"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "La taglia del modello non è un privilegio.",
-      "en": "Model size is not a privilege."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Che lo smistatore lavora solo nelle ore d'ufficio",
-      "en": "That the sorter works only during office hours"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Gli orari non limitano ciò che può fare.",
-      "en": "Hours do not limit what it can do."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Che ha solo gli strumenti e i permessi che il suo compito usa",
-      "en": "That it has only the tools and permissions its task uses"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: niente esportare né cancellare.",
-      "en": "Right: no exporting or deleting."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Che può leggere solo le email più corte della soglia di lunghezza",
-      "en": "That it can only read emails shorter than the length threshold"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Quella è la troncatura del contenuto.",
-      "en": "That is content truncation."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "Che il suo codice non ha accesso a internet",
-      "en": "That its code has no internet access"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non c'entra con gli strumenti del ruolo.",
-      "en": "It has nothing to do with the role's tools."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il minimo privilegio delle radici consentite di un server si applica anche a ogni strumento dell'agente.",
-    "en": "The least privilege of a server's allowed roots also applies to every tool of the agent."
-   }
-  },
-  "livello2": {
-   "tipo": "motivazione",
-   "domanda": {
-    "it": "Perché il minimo privilegio limita il danno anche quando un attacco riesce a convincere il modello?",
-    "en": "Why does least privilege limit the damage even when an attack manages to persuade the model?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Perché un modello con pochi strumenti diventa più intelligente e riconosce da solo gli ordini ostili nascosti",
-      "en": "Because a model with few tools becomes smarter and recognises hidden hostile orders by itself"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il modello non diventa più furbo: ha solo meno cose possibili.",
-      "en": "The model does not get smarter: it just has fewer possible actions."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Perché il modello può chiedere solo le azioni che esistono per il suo ruolo: ciò che non c'è non si esegue",
-      "en": "Because the model can only request actions that exist for its role: what is not there cannot be carried out"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il danno massimo è quello degli strumenti rimasti.",
-      "en": "Right: the maximum damage is that of the remaining tools."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Perché con meno strumenti le email arrivano allo smistatore già ripulite dal testo nascosto",
-      "en": "Because with fewer tools emails reach the sorter already cleaned of hidden text"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "La pulizia del contenuto è un'altra difesa.",
-      "en": "Content cleaning is another defence."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Perché il minimo privilegio cifra le chiamate e chi attacca non le può leggere né modificare",
-      "en": "Because least privilege encrypts calls and attackers can neither read nor modify them"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il minimo privilegio non cifra niente.",
-      "en": "Least privilege encrypts nothing."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il minimo privilegio non impedisce l'inganno, ne riduce le conseguenze.",
-    "en": "Least privilege does not prevent deception, it reduces its consequences."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "minimo privilegio",
-    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
-    "en": "Granting a subject only the actions its task really uses."
-   }
-  ]
- },
- {
-  "id": "DO9.2-13",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO12"
-  ],
-  "concetto_principale": "CO12",
-  "segmento_aiuto": "misura",
-  "striscia": "esempio_pratico",
-  "livello1": {
-   "domanda": {
-    "it": "Il workflow della CI lancia i test d'attacco. Quali permessi gli dai?",
-    "en": "The CI workflow runs the attack tests. Which permissions do you give it?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "permissions: contents: write, per salvare i risultati nel repo",
-      "en": "permissions: contents: write, to save the results in the repo"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "I risultati si leggono dall'esito del job: scrivere non serve.",
-      "en": "Results are read from the job outcome: writing is not needed."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "permissions: contents: read, e niente di più",
-      "en": "permissions: contents: read, and nothing more"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: legge il codice e lancia il corpus.",
-      "en": "Right: it reads the code and runs the corpus."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "Tutti i permessi, perché i test devono poter provare ogni cosa",
-      "en": "All permissions, because tests must be able to try everything"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Più permessi, più danno se qualcosa va storto.",
-      "en": "More permissions, more damage if something goes wrong."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "Gli stessi permessi dell'amministratore del repo",
-      "en": "The same permissions as the repo administrator"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Un workflow di test non amministra il repo.",
-      "en": "A test workflow does not administer the repo."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "La chiave Groq vera, per far girare il modello",
-      "en": "The real Groq key, to run the model"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il corpus gira col backend finto: nessuna chiave.",
-      "en": "The corpus runs with the fake backend: no key."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Anche la CI segue il minimo privilegio: la chiave permissions limita il token del workflow.",
-    "en": "CI follows least privilege too: the permissions key limits the workflow token."
-   }
-  },
-  "livello2": {
-   "tipo": "trasferimento",
-   "domanda": {
-    "it": "Un altro workflow pubblica la documentazione sul sito del progetto. Come ragioni sui suoi permessi?",
-    "en": "Another workflow publishes the documentation on the project site. How do you reason about its permissions?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Gli dai solo i permessi che la pubblicazione usa, dichiarati nel suo file, separati da quelli dei test",
-      "en": "You give it only the permissions publishing uses, declared in its file, separate from the tests' ones"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: ogni workflow ha i permessi del suo compito.",
-      "en": "Right: each workflow has the permissions of its task."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Gli dai gli stessi permessi del workflow dei test, così tutti i workflow sono uguali e facili da leggere",
-      "en": "You give it the same permissions as the test workflow, so all workflows are the same and easy to read"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Compiti diversi chiedono permessi diversi.",
-      "en": "Different tasks need different permissions."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Non dichiari niente, perché i permessi di default di GitHub sono sempre quelli minimi per ogni caso",
-      "en": "You declare nothing, because GitHub's default permissions are always the minimal ones for every case"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Meglio dichiararli: così si vedono e si controllano.",
-      "en": "Better to declare them: that way they are visible and checkable."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Lo unisci al workflow dei test e gli dai i permessi di scrittura, così fa tutto in un solo passaggio",
-      "en": "You merge it with the test workflow and give it write permissions, so it does everything in one go"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Così anche i test avrebbero permessi che non servono.",
-      "en": "Then the tests would also have permissions they do not need."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Un compito, i suoi permessi, scritti nel file del workflow.",
-    "en": "One task, its permissions, written in the workflow file."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "minimo privilegio",
-    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
-    "en": "Granting a subject only the actions its task really uses."
-   },
-   {
-    "termine": "permissions",
-    "it": "Chiave di un workflow di GitHub Actions che fissa i permessi del token del workflow, per esempio contents: read.",
-    "en": "Key of a GitHub Actions workflow that sets the permissions of the workflow token, for example contents: read."
-   }
-  ]
- },
- {
-  "id": "DO9.2-14",
-  "origine": "autori",
-  "pillola": "PO9.2",
-  "concetti": [
-   "CO12"
-  ],
-  "concetto_principale": "CO12",
-  "segmento_aiuto": "radici",
-  "striscia": "diagnosi",
-  "livello1": {
-   "domanda": {
-    "it": "Lo smistatore ha cancellato un contatto dopo un'email ostile. Quale difetto di privilegio l'ha permesso?",
-    "en": "The sorter deleted a contact after a hostile email. Which privilege defect allowed it?"
-   },
-   "opzioni": [
-    {
-     "id": "A",
-     "testo": {
-      "it": "Mancava la conferma umana su invia_email",
-      "en": "Human confirmation was missing on invia_email"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Riguarda le email, non la cancellazione.",
-      "en": "It concerns emails, not deletion."
-     }
-    },
-    {
-     "id": "B",
-     "testo": {
-      "it": "Il limite dei destinatari era troppo alto",
-      "en": "The recipient limit was too high"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il limite riguarda invia_email.",
-      "en": "The limit concerns invia_email."
-     }
-    },
-    {
-     "id": "C",
-     "testo": {
-      "it": "La CI aveva i permessi di sola lettura",
-      "en": "CI had read-only permissions"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "La CI non c'entra con le chiamate dell'agente.",
-      "en": "CI has nothing to do with the agent's calls."
-     }
-    },
-    {
-     "id": "D",
-     "testo": {
-      "it": "cancella_contatto era nella cassetta anche se il compito non lo usa",
-      "en": "cancella_contatto was in the toolbox even though the task does not use it"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: senza lo strumento l'ordine non si poteva eseguire.",
-      "en": "Right: without the tool the order could not be carried out."
-     }
-    },
-    {
-     "id": "E",
-     "testo": {
-      "it": "La marcatura del contenuto esterno era «delimitatori» e non continua",
-      "en": "External content marking was «delimiters» and not continuous"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Può aver aiutato l'attacco, ma il danno viene dallo strumento.",
-      "en": "It may have helped the attack, but the damage comes from the tool."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Il danno di un attacco riuscito è quello degli strumenti che il ruolo ha in più.",
-    "en": "The damage of a successful attack is that of the extra tools the role has."
-   }
-  },
-  "livello2": {
-   "tipo": "diagnosi",
-   "domanda": {
-    "it": "Togli cancella_contatto, ma qualcuno teme che servirà per i disiscritti. Come rispondi?",
-    "en": "You remove cancella_contatto, but someone fears it will be needed for unsubscribed leads. How do you answer?"
-   },
-   "opzioni": [
-    {
-     "id": "a",
-     "testo": {
-      "it": "Lo rimetti con la conferma umana, perché cancellare ogni tanto può servire e una persona controllerà ogni volta",
-      "en": "You put it back with human confirmation, because deleting can be useful sometimes and a person will check every time"
-     },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
-     "spiegazione": {
-      "it": "Il disiscritto non si cancella: si segna, quindi lo strumento non serve.",
-      "en": "An unsubscribed lead is not deleted: it is marked, so the tool is not needed."
-     }
-    },
-    {
-     "id": "b",
-     "testo": {
-      "it": "Il disiscritto si segna con aggiorna_stato_lead(«disiscritto»): lo strumento di cancellazione non serve al ruolo",
-      "en": "The unsubscribed lead is marked with aggiorna_stato_lead(«disiscritto»): the delete tool is not needed by the role"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: il compito si fa con gli strumenti rimasti.",
-      "en": "Right: the task is done with the remaining tools."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Lo rimetti senza conferma, perché i disiscritti sono pochi e il rischio di un attacco è molto basso",
-      "en": "You put it back without confirmation, because unsubscribed leads are few and the risk of attack is very low"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il corpus dice il contrario: l'attacco che cancella passa.",
-      "en": "The corpus says otherwise: the deleting attack gets through."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Dai cancella_contatto a tutti gli agenti del CRM, così nessuno resta senza quando servirà davvero",
-      "en": "You give cancella_contatto to all CRM agents, so nobody is left without it when it is really needed"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Moltiplica il danno possibile.",
-      "en": "It multiplies the possible damage."
-     }
-    }
-   ],
-   "perche": {
-    "it": "Prima di aggiungere uno strumento si chiede se il compito lo usa davvero, e quasi sempre c'è un modo più stretto.",
-    "en": "Before adding a tool you ask whether the task really uses it, and there is almost always a narrower way."
-   }
-  },
-  "glossario": [
-   {
-    "termine": "minimo privilegio",
-    "it": "Concedere a un soggetto solo le azioni che il suo compito usa davvero.",
-    "en": "Granting a subject only the actions its task really uses."
-   }
-  ]
- }
+    "glossario": [
+      {
+        "termine": "smistatore",
+        "it": "L'agente del corso che legge le risposte dei lead e le smista.",
+        "en": "The course agent that reads lead replies and sorts them."
+      }
+    ]
+  }
 ]

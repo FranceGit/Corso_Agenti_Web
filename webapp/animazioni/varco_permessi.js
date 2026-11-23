@@ -3,7 +3,7 @@
 // risorsa, azione) e viaggia fino al varco lato server, dove le regole del BLUEPRINT §4.4 di Nebula si accendono una
 // alla volta; il varco si apre o si chiude e la richiesta arriva al CRM o rimbalza. Con il controllo «solo nel
 // frontend» il pulsante nascosto ferma l'interfaccia ma la chiamata diretta passa. Vista «corridoi»: tre ingressi per
-// l'agente (utenza di una persona, admin, identità propria); il compito fa viaggiare tre azioni, le azioni concesse e
+// l'agente (utenza di una persona, admin, identità propria); il compito fa viaggiare tre azioni (contatti, timeline, attività), le concesse e
 // mai usate diventano arancioni e un contatore le conta; il registro di audit in fondo firma ogni azione.
 // Tutti i testi visibili e i dati (azioni, regole, soggetti, ingressi) vengono dallo scenario.
 
@@ -39,9 +39,10 @@ const STILE = `
 .lz-${COMPONENTE} .vp-altri { margin-top: 10px; border-top: 1px dashed var(--ka-linea); padding-top: 6px; }
 .lz-${COMPONENTE} .vp-altri summary { cursor: pointer; font-size: 14px; color: var(--ka-tenue); font-weight: 600; }
 .lz-${COMPONENTE} .vp-altri .vp-gruppo { opacity: .8; }
-.lz-${COMPONENTE} .vp-azioni { display: grid; gap: 2px; }
+.lz-${COMPONENTE} .vp-azioni { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .lz-${COMPONENTE} .vp-azioni label { display: flex; gap: 8px; align-items: center; font-family: var(--mono, monospace); font-size: 13px; }
-.lz-${COMPONENTE} .vp-azioni.spento { opacity: .5; }
+.lz-${COMPONENTE} .vp-azioni input { margin: 0; }
+.lz-${COMPONENTE} [data-gruppo="ingresso"] .segmentato.verticale button { padding-block: .25em; } /* finestra 3 compatta: a 1600x900 tutto il profilo sta sopra «Esegui il compito» */
 .lz-${COMPONENTE} .vp-azioni-nota { font-size: 13px; color: var(--ka-tenue); margin: 2px 0 0; }
 .lz-${COMPONENTE} .vp-bottone { margin-top: 4px; width: 100%; justify-content: center; }
 .lz-${COMPONENTE} .vp-diario { display: grid; gap: 5px; margin: 6px 0; }
@@ -544,7 +545,8 @@ export function monta(radice, lez, contesto) {
     const modificabile = s.ingresso === "propria";
     const concesse = azioniIngresso(sc, s);
     for (const [a, c] of Object.entries(caselle)) { c.checked = concesse.includes(a); c.disabled = !modificabile; }
-    elencoAzioni.classList.toggle("spento", !modificabile);
+    // le caselle servono solo con l'identità propria: con gli altri ingressi resta la nota (le azioni concesse sono in scena)
+    elencoAzioni.classList.toggle("nascosto", !modificabile);
     notaProfilo.classList.toggle("nascosto", modificabile);
   }
 
