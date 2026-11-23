@@ -35,6 +35,11 @@ il cui testo e' esattamente il vecchio italiano con il nuovo. Errore se il vecch
 Prima di scrivere: copia di sicurezza accanto al documento (<nome>.<AAAAMMGG-HHMMSS>.bak.md) e una riga di registro
 in testa (dopo il titolo «# CORSO BENCHMARK…»), come chiede MANUTENZIONE.md §2.
 Senza --documento serve --da-riportare: lo strumento scrive li' l'elenco «vecchio → nuovo» da riportare a mano.
+ATTENZIONE (V4 BENCHMARK-AUTO, 23/11/2026): qui il «vecchio» e' il testo del JSON, ma molte opzioni sono state
+riscritte solo nel JSON il 16/11/2026 e nell'estrazione del 15/11 il documento aveva il «perche'» del livello 2 solo
+in 3 domande: nel documento vero c'e' spesso un testo precedente (o nessuna riga) e --documento si fermerebbe.
+Per allineare il documento si usa strumenti/allinea_documento_benchmark.py (per France strumenti/allinea_benchmark.ps1),
+che accetta tutti i testi della storia e porta anche i testi delle pillole; questo strumento resta quello del JSON.
 
 Uscita 0 = tutto applicato (o gia' presente); 1 = errore, nessun file scritto.
 """
@@ -214,8 +219,10 @@ def applica_al_corso(corso: dict, ritocchi: list) -> tuple[list[str], list[dict]
     return esito, per_documento
 
 
-def applica_al_documento(righe: list[str], sostituzioni: list[dict]) -> tuple[list[str], list[str]]:
-    """Restituisce (righe nuove, esito). Raccoglie TUTTI gli errori prima di fermarsi."""
+def blocchi_domande(righe: list[str]) -> dict[str, tuple[int, int]]:
+    """id della domanda -> (prima riga, riga dopo l'ultima) del suo blocco nel documento («  - **<id>** [L1] …» fino
+    alla domanda successiva o alla fine della sezione, come la delimita estrai_corso.sezione). Usata anche da
+    strumenti/allinea_documento_benchmark.py."""
     blocchi: dict[str, tuple[int, int]] = {}
     inizio = None
     corrente = None
@@ -229,6 +236,12 @@ def applica_al_documento(righe: list[str], sostituzioni: list[dict]) -> tuple[li
                 if m.group(1) in blocchi:
                     raise ErroreRitocco(f"documento: domanda {m.group(1)} presente due volte")
                 corrente, inizio = m.group(1), i
+    return blocchi
+
+
+def applica_al_documento(righe: list[str], sostituzioni: list[dict]) -> tuple[list[str], list[str]]:
+    """Restituisce (righe nuove, esito). Raccoglie TUTTI gli errori prima di fermarsi."""
+    blocchi = blocchi_domande(righe)
     nuove = list(righe)
     errori: list[str] = []
     esito: list[str] = []
