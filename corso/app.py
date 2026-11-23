@@ -28,6 +28,7 @@ from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
 from .officina import Cancello, config_officina, vista_livelli
+from .protezioni import verifica_avvio
 from .stato import Archivio
 from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
@@ -165,6 +166,7 @@ def carica_bibliografia(cfg: Config, lingua: str) -> dict:
 def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orologio_utc,
              cartella_stato: Path | None = None, cartella_esercizi: Path | None = None) -> FastAPI:
     cfg = cfg or carica_config()
+    verifica_avvio(cfg)  # PROTEZIONI P0: in profilo beta il server non parte senza le protezioni obbligatorie
     catalogo = Catalogo(cfg)
     archivio = Archivio(cartella_stato or cfg.percorso_file("cartella_stato_studenti"))
     motore = Motore(catalogo, archivio, orologio)
@@ -349,6 +351,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
         @app.get(f"{base}/rapporto")
         def api_rapporto(email: str = Depends(chi)):
+            motore._solo_alpha("leggere il rapporto dei contenuti")  # PROTEZIONI P0 (F10): informazione interna
             return catalogo.rapporto()
 
         # -------------------------------------------------------- collaudo alpha, riepilogo (ALPHA-FIX)

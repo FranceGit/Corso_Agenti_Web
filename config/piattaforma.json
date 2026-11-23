@@ -103,7 +103,11 @@
     "nome_cookie": "corso_sessione",
     "durata_sessione_ore": 12,
     "lunghezza_token_byte": 32,
-    "lunghezza_massima_email": 254
+    "lunghezza_massima_email": 254,
+    "cookie_secure": false,
+    "_why_cookie_secure": "PROTEZIONI (F9): true = il cookie di sessione viaggia solo su HTTPS (attributo Secure). false in alpha perche' il server locale di France e' su http://127.0.0.1; il profilo beta lo pretende true (corso/protezioni.py).",
+    "sessioni_per_utente": null,
+    "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 sessione_sostituita."
   },
 
   "fonti_studente": {
@@ -122,7 +126,40 @@
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
       "X-Frame-Options": "DENY",
-      "Content-Disposition": "inline"
+      "Content-Disposition": "inline",
+      "X-Robots-Tag": "noindex, nofollow"
+    },
+    "_why_x_robots_tag": "PROTEZIONI P0: X-Robots-Tag dice ai motori di ricerca di non indicizzare nessuna risposta del server (pagina d'accesso compresa)."
+  },
+
+  "protezioni": {
+    "_why": "Protezioni del corso per la beta (PROGETTO_PROTEZIONI_v01, approvate da France il 23/11/2026: copia faticosa, poco utile, rintracciabile). Ogni protezione ha il suo interruttore esplicito; 'profilo' serve solo al controllo d'avvio (corso/protezioni.py).",
+    "profilo": "alpha",
+    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1 e (se filigrana_invisibile.attiva) la variabile d'ambiente CORSO_FILIGRANA_SEGRETO.",
+    "file_profili": {
+      "_why": "File di sole differenze applicate sopra questa config quando si avvia con 'python server.py --profilo beta' (percorso relativo alla radice). Una chiave del file che non esiste qui e' un errore. Senza --profilo vale questa config cosi' com'e'.",
+      "beta": "config/profilo_beta.json"
+    },
+    "limiti": {
+      "_why": "Limiti di velocita' delle richieste (F4; lotto P2, corso/limiti.py).",
+      "attivi": false
+    },
+    "consegna": {
+      "_why": "Consegna registrata delle pillole con quota giornaliera; animazioni ed esercizi solo per le pillole ricevute (F5, F6, F7; lotto P2, corso/consegna.py).",
+      "attiva": false
+    },
+    "registro": {
+      "_why": "Registro degli accessi (F12). Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P3 (finche' manca, il server lo scrive nel log all'avvio).",
+      "attivo": false
+    },
+    "filigrana_visibile": {
+      "_why": "Filigrana visibile sopra i contenuti. Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P4 (finche' manca, il server lo scrive nel log all'avvio).",
+      "attiva": false
+    },
+    "filigrana_invisibile": {
+      "_why": "Filigrana invisibile nei testi (sinonimi scelti per invito). Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P5. Il profilo beta NON la pretende accesa (puo' seguire di qualche giorno), ma se e' accesa pretende il segreto nella variabile d'ambiente CORSO_FILIGRANA_SEGRETO, lungo almeno byte_minimi_segreto: mai in un file del repo.",
+      "attiva": false,
+      "byte_minimi_segreto": 32
     }
   },
 
