@@ -29,6 +29,8 @@ from .motore import Motore
 from .cornice import Cornice, carica_presentazione
 from .officina import Cancello, config_officina, vista_livelli
 from .stato import Archivio
+from .vocabolario import Vocabolario
+from .guidati import EserciziGuidati
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
 # Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
@@ -101,6 +103,10 @@ class Accesso(BaseModel):
 
 class Risposta(BaseModel):
     posizione: int
+
+
+class TestoPasso(BaseModel):
+    testo: str | None = None  # null per i passi senza consegna (esercizi guidati, corso/guidati.py)
 
 
 def orologio_utc() -> datetime:
@@ -366,7 +372,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     if officina_attiva:
         catalogo_l2 = Catalogo(config_officina(cfg))
         stato_l2 = cartella_stato.with_name(cartella_stato.name + "_officina") if cartella_stato else RADICE_PROGETTO / cfg.prendi("officina", "cartella_stato", tipo=str)
-        motore_l2 = Motore(catalogo_l2, Archivio(stato_l2), orologio)
+        motore_l2 = Motore(catalogo_l2, Archivio(stato_l2), orologio, vocabolario=Vocabolario.da_config(cfg))
         cancello = Cancello(cfg, motore)
         cornice = Cornice(cfg, catalogo_l2)
         app.state.cornice_officina = cornice
@@ -382,6 +388,18 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         @app.get("/api/officina/cornice")
         def api_cornice(lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
             return cornice.vista(lingua)
+
+        guidati = EserciziGuidati(cfg, catalogo_l2, motore_l2)
+        app.state.guidati_officina = guidati
+
+        @app.get("/api/officina/guidati/{eid}")
+        def api_guidato(eid: str, lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
+            return guidati.vista(email, eid, lingua)
+
+        @app.post("/api/officina/guidati/{eid}/passi/{passo}")
+        def api_guidato_passo(eid: str, passo: str, dati: TestoPasso, lingua: str = Depends(lingua_valida),
+                              email: str = Depends(studente_officina)):
+            return guidati.verifica_passo(email, eid, passo, dati.testo, lingua)
 
     @app.get("/api/presentazione")
     def api_presentazione(email: str = Depends(studente)):

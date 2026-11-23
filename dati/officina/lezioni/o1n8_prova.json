@@ -1,0 +1,773 @@
+{
+ "id": "L_o1n8_prova",
+ "pillola": "PO1.N8",
+ "componente": "banco_docker",
+ "titolo": {
+  "it": "Prova vera: il CRM passo per passo",
+  "en": "The real test: the CRM step by step"
+ },
+ "sottotitolo": {
+  "it": "I comandi dell'esercizio guidato, uno alla volta, con la risposta che devi aspettarti.",
+  "en": "The guided exercise commands, one at a time, with the answer you should expect."
+ },
+ "segmenti": [
+  {
+   "id": "accendi",
+   "titolo": {
+    "it": "1. Accendi il CRM",
+    "en": "1. Start the CRM"
+   },
+   "narrazione": [
+    {
+     "it": "Nell'esercizio guidato scriverai questi comandi: qui vedi che cosa risponde il computer.",
+     "en": "You will type these commands in the guided exercise: here you see the computer's answers."
+    },
+    {
+     "it": "docker compose up -d --build fa la build e accende il CRM con un solo comando.",
+     "en": "docker compose up -d --build does the build and starts the CRM with a single command."
+    },
+    {
+     "it": "Prima devi entrare nella cartella dell'esercizio con cd, altrimenti compose non trova il file.",
+     "en": "First enter the exercise folder with cd, or compose cannot find the file."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose up -d --build».",
+      "en": "Press «docker compose up -d --build»."
+     },
+     {
+      "it": "Premi «cd officina/o1».",
+      "en": "Press «cd officina/o1»."
+     },
+     {
+      "it": "Premi di nuovo «docker compose up -d --build», poi «docker compose ps».",
+      "en": "Press «docker compose up -d --build» again, then «docker compose ps»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta la prima risposta con quelle dopo cd.",
+     "en": "In the terminal compare the first answer with those after cd."
+    }
+   },
+   "concetti": [
+    "CO87"
+   ],
+   "stato_animazione": {
+    "passo": "accendi",
+    "formato": "compose",
+    "comandi": [
+     "cd",
+     "up_build",
+     "compose_ps"
+    ],
+    "immagine": null,
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "casa",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "lead",
+   "titolo": {
+    "it": "2. Un lead con curl",
+    "en": "2. A lead with curl"
+   },
+   "narrazione": [
+    {
+     "it": "curl è un comando che fa una richiesta a un server, come farebbe il browser.",
+     "en": "curl makes a request to a server, as a browser would."
+    },
+    {
+     "it": "Con curl mandi un lead al CRM e poi rileggi l'elenco.",
+     "en": "With curl you send a lead to the CRM, then read the list."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «curl POST /lead».",
+      "en": "Press «curl POST /lead»."
+     },
+     {
+      "it": "Premi «curl GET /lead».",
+      "en": "Press «curl GET /lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale leggi le due risposte del CRM.",
+     "en": "In the terminal read the CRM's two answers."
+    }
+   },
+   "concetti": [
+    "CO87"
+   ],
+   "stato_animazione": {
+    "passo": "lead",
+    "formato": "compose",
+    "comandi": [
+     "curl_post",
+     "curl_get"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "spegni",
+   "titolo": {
+    "it": "3. down, e il lead sparisce",
+    "en": "3. down, and the lead disappears"
+   },
+   "narrazione": [
+    {
+     "it": "docker compose down cancella il container: senza volume il lead se ne va con lui. Nell'esercizio 7 aggiungerai il volume.",
+     "en": "docker compose down deletes the container: without a volume the lead goes too. Exercise 7 adds the volume."
+    },
+    {
+     "it": "Il correttore è il programma del portale che controlla le consegne e spiega ogni controllo.",
+     "en": "The checker is the portal program that checks your work and explains each check."
+    },
+    {
+     "it": "Nel Codespace si consegna il pacchetto: il testo di python strumenti/pacchetto.py, da incollare nel portale.",
+     "en": "In the Codespace you hand in the package: the text from python strumenti/pacchetto.py, pasted into the portal."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose down».",
+      "en": "Press «docker compose down»."
+     },
+     {
+      "it": "Premi «docker compose up -d».",
+      "en": "Press «docker compose up -d»."
+     },
+     {
+      "it": "Premi «curl GET /lead».",
+      "en": "Press «curl GET /lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta l'ultima risposta con quella del passo 2.",
+     "en": "In the terminal compare the last answer with the one in step 2."
+    }
+   },
+   "concetti": [
+    "CO87"
+   ],
+   "stato_animazione": {
+    "passo": "spegni",
+    "formato": "compose",
+    "comandi": [
+     "down",
+     "up",
+     "curl_get"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 1,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Si entra nella cartella dell'esercizio, poi docker compose up -d --build accende il CRM.",
+     "en": "You enter the exercise folder, then docker compose up -d --build starts the CRM."
+    },
+    {
+     "it": "curl manda richieste al CRM dal terminale: POST aggiunge un lead, GET legge l'elenco.",
+     "en": "curl sends requests to the CRM from the terminal: POST adds a lead, GET reads the list."
+    },
+    {
+     "it": "Senza volume, dopo down e up il lead è sparito: è il difetto che correggerai nell'esercizio 7.",
+     "en": "Without a volume, after down and up the lead is gone: the defect you will fix in exercise 7."
+    }
+   ],
+   "concetti": [
+    "CO87"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "compose",
+    "comandi": [
+     "curl_get",
+     "down",
+     "up"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 1,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è cambiato",
+    "en": "What changed"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Sul computer adesso",
+    "en": "On the computer now"
+   },
+   "rie_immagini": {
+    "it": "Immagini",
+    "en": "Images"
+   },
+   "rie_accesi": {
+    "it": "Container accesi",
+    "en": "Running containers"
+   },
+   "rie_spenti": {
+    "it": "Container spenti",
+    "en": "Stopped containers"
+   },
+   "rie_lead": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "titolo_scena": {
+    "it": "Il tuo computer",
+    "en": "Your computer"
+   },
+   "immagine": {
+    "it": "immagine",
+    "en": "image"
+   },
+   "nome_immagine": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "immagine_sotto": {
+    "it": "non cambia",
+    "en": "never changes"
+   },
+   "nessuna_immagine": {
+    "it": "nessuna immagine",
+    "en": "no image"
+   },
+   "acceso": {
+    "it": "acceso",
+    "en": "running"
+   },
+   "spento": {
+    "it": "spento",
+    "en": "stopped"
+   },
+   "posto_libero": {
+    "it": "posto libero",
+    "en": "free slot"
+   },
+   "terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "descrizione_scena": {
+    "it": "Il file docker-compose.yml dell'esercizio, il container del CRM e il terminale con i comandi dell'esercizio guidato.",
+    "en": "The exercise docker-compose.yml file, the CRM container and the terminal with the guided exercise commands."
+   },
+   "file_compose": {
+    "it": "docker-compose.yml",
+    "en": "docker-compose.yml"
+   }
+  },
+  "testi": {
+   "n_container": {
+    "it": "{n} container",
+    "en": "{n} containers"
+   },
+   "n_container_1": {
+    "it": "1 container",
+    "en": "1 container"
+   },
+   "n_lead": {
+    "it": "{n} lead",
+    "en": "{n} leads"
+   },
+   "n_lead_1": {
+    "it": "1 lead",
+    "en": "1 lead"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_senza_immagine": {
+    "it": "Docker non trova l'immagine crm: prima bisogna prepararla.",
+    "en": "Docker cannot find the crm image: it has to be prepared first."
+   },
+   "esito_post_nessuno": {
+    "it": "Nessun container acceso: la richiesta non arriva a nessuno.",
+    "en": "No running container: the request reaches nobody."
+   },
+   "esito_nessuno": {
+    "it": "Non c'è nessun container: prima premi «docker run».",
+    "en": "There is no container: press «docker run» first."
+   },
+   "esito_no_compose": {
+    "it": "Compose non trova docker-compose.yml: non sei nella cartella giusta.",
+    "en": "Compose cannot find docker-compose.yml: you are not in the right folder."
+   },
+   "esito_up": {
+    "it": "Build fatta e CRM acceso: {contati} nato, con {lead}.",
+    "en": "Build done and CRM running: {contati} born, with {lead}."
+   },
+   "esito_up_gia": {
+    "it": "I container erano già accesi: compose non ha cambiato niente.",
+    "en": "The containers were already running: compose changed nothing."
+   },
+   "esito_down": {
+    "it": "down ha spento e cancellato i container del file.",
+    "en": "down stopped and deleted the file's containers."
+   },
+   "esito_down_persi": {
+    "it": "down ha cancellato i container, e con loro {lead}.",
+    "en": "down deleted the containers, and with them {lead}."
+   },
+   "esito_down_vuoto": {
+    "it": "Non c'è nessun container del file da toccare.",
+    "en": "There is no container of the file to touch."
+   },
+   "esito_post": {
+    "it": "Il lead è arrivato a crm: adesso ha {lead}.",
+    "en": "The lead reached crm: it now has {lead}."
+   },
+   "esito_cd": {
+    "it": "Sei nella cartella dell'esercizio: lì c'è docker-compose.yml.",
+    "en": "You are in the exercise folder: docker-compose.yml is there."
+   },
+   "esito_compose_ps": {
+    "it": "Il CRM risulta acceso: Up.",
+    "en": "The CRM shows as running: Up."
+   },
+   "esito_compose_ps_vuoto": {
+    "it": "L'elenco è vuoto: il CRM non è acceso.",
+    "en": "The list is empty: the CRM is not running."
+   },
+   "esito_curl_rifiutato": {
+    "it": "Il CRM non è acceso: curl non trova nessuno sulla porta 8000.",
+    "en": "The CRM is not running: curl finds nobody on port 8000."
+   },
+   "esito_curl_post": {
+    "it": "Il CRM ha salvato il lead: adesso ha {lead}.",
+    "en": "The CRM saved the lead: it now has {lead}."
+   },
+   "esito_curl_get": {
+    "it": "Il CRM ha risposto con l'elenco: {lead}.",
+    "en": "The CRM answered with the list: {lead}."
+   },
+   "esito_curl_vuota": {
+    "it": "L'elenco è vuoto: il lead se n'è andato con il container cancellato.",
+    "en": "The list is empty: the lead went away with the deleted container."
+   }
+  },
+  "risposte": {
+   "nessun_container": {
+    "it": "Error: No such container: {nome}",
+    "en": "Error: No such container: {nome}"
+   },
+   "compose_creato": {
+    "it": "✔ Container {nome}  Created",
+    "en": "✔ Container {nome}  Created"
+   },
+   "compose_avviato": {
+    "it": "✔ Container {nome}  Started",
+    "en": "✔ Container {nome}  Started"
+   },
+   "compose_gia": {
+    "it": "✔ Container {nome}  Running",
+    "en": "✔ Container {nome}  Running"
+   },
+   "compose_fermato": {
+    "it": "✔ Container {nome}  Stopped",
+    "en": "✔ Container {nome}  Stopped"
+   },
+   "compose_rimosso": {
+    "it": "✔ Container {nome}  Removed",
+    "en": "✔ Container {nome}  Removed"
+   },
+   "compose_ricreato": {
+    "it": "✔ Container {nome}  Recreated",
+    "en": "✔ Container {nome}  Recreated"
+   },
+   "no_compose": {
+    "it": "no configuration file provided: not found",
+    "en": "no configuration file provided: not found"
+   },
+   "build_breve": [
+    {
+     "it": "[+] Building",
+     "en": "[+] Building"
+    },
+    {
+     "it": " => naming to docker.io/library/o1-crm",
+     "en": " => naming to docker.io/library/o1-crm"
+    }
+   ],
+   "compose_ps_testata": {
+    "it": "NAME       IMAGE    STATUS   PORTS",
+    "en": "NAME       IMAGE    STATUS   PORTS"
+   },
+   "compose_ps_riga": {
+    "it": "{nome}   o1-crm   Up       8000->8000",
+    "en": "{nome}   o1-crm   Up       8000->8000"
+   },
+   "curl_rifiutato": {
+    "it": "curl: (7) Failed to connect to localhost port 8000",
+    "en": "curl: (7) Failed to connect to localhost port 8000"
+   },
+   "curl_totale": {
+    "it": "{\"totale\":{n}}",
+    "en": "{\"totale\":{n}}"
+   },
+   "curl_lista": {
+    "it": "[{\"nome\":\"Sofia Bianchi\",\"email\":\"sofia@esempio.local\",\"azienda\":\"Esempio\"}]",
+    "en": "[{\"nome\":\"Sofia Bianchi\",\"email\":\"sofia@esempio.local\",\"azienda\":\"Esempio\"}]"
+   },
+   "curl_vuota": {
+    "it": "[]",
+    "en": "[]"
+   },
+   "log_post": {
+    "it": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK",
+    "en": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK"
+   },
+   "log_get": {
+    "it": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK",
+    "en": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK"
+   }
+  },
+  "terminale": {
+   "prompt": {
+    "it": "~ $",
+    "en": "~ $"
+   },
+   "prompt_o1": {
+    "it": "~/officina/o1 $",
+    "en": "~/officina/o1 $"
+   }
+  },
+  "comandi": {
+   "cd": {
+    "etichetta": {
+     "it": "cd officina/o1",
+     "en": "cd officina/o1"
+    },
+    "riga": {
+     "it": "cd officina/o1",
+     "en": "cd officina/o1"
+    }
+   },
+   "up_build": {
+    "etichetta": {
+     "it": "docker compose up -d --build",
+     "en": "docker compose up -d --build"
+    },
+    "riga": {
+     "it": "docker compose up -d --build",
+     "en": "docker compose up -d --build"
+    }
+   },
+   "compose_ps": {
+    "etichetta": {
+     "it": "docker compose ps",
+     "en": "docker compose ps"
+    },
+    "riga": {
+     "it": "docker compose ps",
+     "en": "docker compose ps"
+    }
+   },
+   "curl_post": {
+    "etichetta": {
+     "it": "curl POST /lead",
+     "en": "curl POST /lead"
+    },
+    "riga": {
+     "it": "curl -X POST localhost:8000/lead -H \"Content-Type: application/json\" -d '{\"nome\":\"Sofia Bianchi\",\"email\":\"sofia@esempio.local\",\"azienda\":\"Esempio\"}'",
+     "en": "curl -X POST localhost:8000/lead -H \"Content-Type: application/json\" -d '{\"nome\":\"Sofia Bianchi\",\"email\":\"sofia@esempio.local\",\"azienda\":\"Esempio\"}'"
+    }
+   },
+   "curl_get": {
+    "etichetta": {
+     "it": "curl GET /lead",
+     "en": "curl GET /lead"
+    },
+    "riga": {
+     "it": "curl localhost:8000/lead",
+     "en": "curl localhost:8000/lead"
+    }
+   },
+   "down": {
+    "etichetta": {
+     "it": "docker compose down",
+     "en": "docker compose down"
+    },
+    "riga": {
+     "it": "docker compose down",
+     "en": "docker compose down"
+    }
+   },
+   "up": {
+    "etichetta": {
+     "it": "docker compose up -d",
+     "en": "docker compose up -d"
+    },
+    "riga": {
+     "it": "docker compose up -d",
+     "en": "docker compose up -d"
+    }
+   }
+  },
+  "riepilogo": [
+   "immagini",
+   "accesi",
+   "lead"
+  ],
+  "diario": true,
+  "compose": {
+   "servizi": [
+    "crm"
+   ],
+   "nomi": {
+    "crm": "o1-crm-1"
+   },
+   "prefisso": "o1-",
+   "volume": "dati_crm"
+  },
+  "yml": {
+   "senza_volume": [
+    "services:",
+    "  crm:",
+    "    build: .",
+    "    ports:",
+    "      - \"8000:8000\""
+   ],
+   "con_volume": [
+    "services:",
+    "  crm:",
+    "    build: .",
+    "    ports:",
+    "      - \"8000:8000\""
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "accendi",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nell'esercizio guidato scriverai questi comandi: qui",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "accendi",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "docker compose up -d --build fa",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "accendi",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Prima devi entrare nella cartella dell'esercizio",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "lead",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "curl è un comando che fa",
+   "fonti": [
+    "CURL-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "lead",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con curl mandi un lead al",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "spegni",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker compose down cancella il container:",
+   "fonti": [
+    "COMPOSE-DOC",
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "spegni",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il correttore è il programma del",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "spegni",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Nel Codespace si consegna il pacchetto:",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Si entra nella cartella dell'esercizio, poi",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "curl manda richieste al CRM dal",
+   "fonti": [
+    "CURL-DOC",
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Senza volume, dopo down e up",
+   "fonti": [
+    "COMPOSE-DOC",
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

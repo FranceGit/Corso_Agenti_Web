@@ -1,0 +1,2557 @@
+{
+ "_why": "Vocabolario controllato del Livello 2 (config officina.file_vocabolario). Un termine = un significato; ogni termine ha UNA scheda di introduzione (id di pillola). Nato da VOCABOLARIO_CONTROLLATO_v01 (SINTESI-L2, 23/11/2026) con gli id delle schede di O0 e O1 tradotti in id di pillola (PILOTA-PIATTAFORMA); per gli altri moduli le schede sono provvisorie (id della PROPOSTA) e si fissano nel cantiere di ciascun modulo. definizione.en null = traduzione da completare: in inglese il glossario non mostra quel termine. Controlli: corso/vocabolario.py e tests/test_vocabolario_officina.py.",
+ "versione_schema": 2,
+ "controllo": {
+  "_why": "Specifica del test automatico (da implementare nel repo come tests/test_vocabolario_officina.py). Il prototipo è /home/claude/cantiere/_lavoro/livello2/strumenti/controlla_vocabolario.py.",
+  "visto_prima": "Per una scheda S l'insieme delle schede già viste è: tutte le schede nel nucleo dei moduli prerequisiti (chiusura transitiva dei prerequisiti di modulo) + le schede precedenti di S nello stesso modulo (ordine dei dati) + per una scheda bonus tutte le schede del nucleo del suo modulo + L1 (Livello 1, se il termine è marcato così). La scheda di introduzione conta come vista da sé stessa solo DOPO il punto in cui compare la definizione (campo «introduce» della scheda).",
+  "errore_1_prima_della_scheda": "Una forma di un termine compare nel testo visibile di S, e la scheda di introduzione del termine non è nell'insieme «visto_prima» di S né è S stessa.",
+  "errore_2_bonus_nel_nucleo": "Un termine con livello «bonus» compare in una scheda del nucleo.",
+  "errore_3_sinonimo_vietato": "Un sinonimo vietato di un termine compare in qualsiasi scheda (nucleo o bonus). I sinonimi con una precisazione fra parentesi (per esempio «chiave (di un JSON)») non si controllano in automatico: dipendono dal senso e restano un punto della revisione.",
+  "errore_4_parola_vietata_nucleo": "Una voce di «vietate_nucleo» compare in una scheda del nucleo.",
+  "errore_5_introduzione_mancante": "Una scheda dichiara di introdurre un termine (campo «introduce») ma il termine non è nel vocabolario, o il vocabolario indica una scheda di introduzione che non esiste nei dati.",
+  "testo_visibile": "Tutti i campi «it» della lezione (titolo, sottotitolo, narrazione, prova, etichette e testi dello scenario), le domande della scheda e il testo «In pratica»; esclusi i campi che cominciano con «_» e gli identificativi.",
+  "parole_ambigue": "Le parole comuni dell'italiano (porta = verbo portare, ci, comando) hanno forme con contesto o forme vuote: niente falsi allarmi, e ciò che resta fuori si controlla in revisione.",
+  "corrispondenza": "Le forme sono espressioni regolari Python, applicate al testo in minuscolo con le lettere accentate normalizzate (NFC).",
+  "eccezioni": "Nessuna eccezione silenziosa: ogni eccezione è una voce in «eccezioni_dichiarate» con scheda, termine e _why; il test le stampa."
+ },
+ "eccezioni_dichiarate": [],
+ "vietate_nucleo": [
+  {
+   "parola": "gettone",
+   "_why": "metafora mai spiegata (PO4.2, O10)"
+  },
+  {
+   "parola": "perla",
+   "_why": "PO5.4: mai presentata"
+  },
+  {
+   "parola": "puntine",
+   "_why": "PO5.1: figura senza legenda"
+  },
+  {
+   "parola": "nastro",
+   "_why": "PO9.1: metafora che si accavalla"
+  },
+  {
+   "parola": "casello",
+   "_why": "PO7.3, PO9.2: metafora che si accavalla"
+  },
+  {
+   "parola": "smistatore",
+   "_why": "PO9.1"
+  },
+  {
+   "parola": "stanza",
+   "_why": "PO3.1: usata come pulsante"
+  },
+  {
+   "parola": "lente",
+   "_why": "PO1.1: «segui la lente»"
+  },
+  {
+   "parola": "uscita",
+   "_why": "regola di France: si dice «output dell'agente»"
+  },
+  {
+   "parola": "ricetta congelata",
+   "_why": "PO1.1: «ricetta» è riservata a O7"
+  }
+ ],
+ "parole_riservate": {
+  "modulo": "solo per le unità del corso (O0…O10); per il software «parte del CRM»",
+  "scheda": "solo per l'unità di lezione; PO4.3 «la scheda di uno strumento» → «descrizione dello strumento»",
+  "finestra": "solo per le 4 finestre della lezione",
+  "porta": "solo per la porta di rete",
+  "chiave": "solo per la chiave di accesso a un servizio",
+  "ricetta": "solo per la ricetta dell'agente (O7)",
+  "modello": "solo per il modello linguistico",
+  "radice": "solo per la cartella del server dei file (bonus); altrove «causa radice» per intero"
+ },
+ "termini": [
+  {
+   "id": "finestra",
+   "termine": "finestra (1 Leggi, 2 Guarda, 3 Prova, 4 Risultati)",
+   "forme_regex": [
+    "\\bfinestr[ae]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.1",
+   "definizione": {
+    "it": "Una delle quattro zone dello schermo della lezione: 1 Leggi (il testo), 2 Guarda (la scena), 3 Prova (i pulsanti), 4 Risultati (che cosa è successo).",
+    "en": "One of the four areas of the lesson screen: 1 Read (the text), 2 Watch (the scene), 3 Try (the buttons), 4 Results (what happened)."
+   },
+   "paragone": "Come le quattro parti di un cruscotto dell'auto: ognuna ha il suo compito.",
+   "sinonimi_vietati": [
+    "riquadro",
+    "pannello della lezione"
+   ],
+   "nome_inglese": null,
+   "note": "Parola RISERVATA: non usarla per altre finestre (browser, terminale). Nei testi si scrive sempre col nome: «finestra 3 Prova».",
+   "forme_regex_en": [
+    "\\bwindows?\\b"
+   ]
+  },
+  {
+   "id": "file",
+   "termine": "file",
+   "forme_regex": [
+    "\\bfile\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.2",
+   "definizione": {
+    "it": "Un documento salvato con un nome, che un programma può leggere o scrivere.",
+    "en": "A document saved with a name, that a program can read or write."
+   },
+   "paragone": "Come un documento in una cartella dell'ufficio.",
+   "sinonimi_vietati": [
+    "documento informatico"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bfiles?\\b"
+   ]
+  },
+  {
+   "id": "cartella",
+   "termine": "cartella",
+   "forme_regex": [
+    "\\bcartell[ae]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.2",
+   "definizione": {
+    "it": "Un contenitore di file e di altre cartelle.",
+    "en": "A container of files and of other folders."
+   },
+   "paragone": "Come un raccoglitore in un archivio.",
+   "sinonimi_vietati": [
+    "directory",
+    "folder"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bfolders?\\b"
+   ]
+  },
+  {
+   "id": "percorso",
+   "termine": "percorso (di un file)",
+   "forme_regex": [
+    "\\bpercors[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.2",
+   "definizione": {
+    "it": "L'indirizzo di un file: le cartelle da aprire una dentro l'altra, separate da «/», fino al file.",
+    "en": "The address of a file: the folders to open one inside the other, separated by «/», down to the file."
+   },
+   "paragone": "Come «Archivio / Clienti 2026 / Rossi.pdf».",
+   "sinonimi_vietati": [
+    "path"
+   ],
+   "nome_inglese": null,
+   "note": "In O3 «Mostra il percorso» indica un'altra cosa: rinominare il pulsante.",
+   "forme_regex_en": [
+    "\\bpaths?\\b"
+   ]
+  },
+  {
+   "id": "json",
+   "termine": "JSON",
+   "forme_regex": [
+    "\\bjson\\b",
+    "\\.json\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.3",
+   "definizione": {
+    "it": "Un modo di scrivere dati in un file di testo: coppie «campo: valore» fra parentesi graffe, che un programma legge senza errori.",
+    "en": "A way to write data in a text file: «field: value» pairs between curly brackets, that a program reads without errors."
+   },
+   "paragone": "Come un formulario con caselle fisse: «nome: Sofia», «email: …».",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "La parola più bloccante in assoluto (19 pillole nei rapporti).",
+   "forme_regex_en": [
+    "\\bjson\\b",
+    "\\.json\\b"
+   ]
+  },
+  {
+   "id": "yaml",
+   "termine": "YAML",
+   "forme_regex": [
+    "\\byaml\\b",
+    "\\.ya?ml\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.3",
+   "definizione": {
+    "it": "Un altro modo di scrivere dati in un file di testo, con il rientro delle righe al posto delle parentesi.",
+    "en": "Another way to write data in a text file, with indented lines instead of brackets."
+   },
+   "paragone": "Lo stesso formulario, scritto come un elenco puntato.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\byaml\\b",
+    "\\.ya?ml\\b"
+   ]
+  },
+  {
+   "id": "campo",
+   "termine": "campo",
+   "forme_regex": [
+    "\\bcamp[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.3",
+   "definizione": {
+    "it": "Una casella di un JSON o di un YAML: un nome e il suo valore.",
+    "en": "A box in a JSON or YAML file: a name and its value."
+   },
+   "paragone": "La casella «email» di un formulario.",
+   "sinonimi_vietati": [
+    "chiave (di un JSON)",
+    "proprietà"
+   ],
+   "nome_inglese": null,
+   "note": "«chiave» è RISERVATA alla chiave di accesso a un servizio.",
+   "forme_regex_en": [
+    "\\bfields?\\b"
+   ]
+  },
+  {
+   "id": "configurazione",
+   "termine": "configurazione (file di configurazione)",
+   "forme_regex": [
+    "\\bconfigurazion[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.3",
+   "definizione": {
+    "it": "Un file che dice a un programma come comportarsi, senza cambiare il programma.",
+    "en": "A file that tells a program how to behave, without changing the program."
+   },
+   "paragone": "Come le impostazioni del telefono.",
+   "sinonimi_vietati": [
+    "config",
+    "settaggi"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bconfiguration\\b"
+   ]
+  },
+  {
+   "id": "server",
+   "termine": "server",
+   "forme_regex": [
+    "\\bserver\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "Un programma che resta acceso e risponde alle richieste di altri programmi.",
+    "en": "A program that stays on and answers the requests of other programs."
+   },
+   "paragone": "Come lo sportello di un ufficio: aspetta e risponde a chi arriva.",
+   "sinonimi_vietati": [
+    "servente"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bservers?\\b"
+   ]
+  },
+  {
+   "id": "richiesta",
+   "termine": "richiesta (GET per leggere, POST per mandare)",
+   "forme_regex": [
+    "\\bget\\b",
+    "\\bpost\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "Il messaggio che un programma manda a un server: GET chiede di leggere, POST consegna dati nuovi.",
+    "en": "The message a program sends to a server: GET asks to read, POST delivers new data."
+   },
+   "paragone": "GET = chiedere allo sportello un documento; POST = consegnare un modulo compilato.",
+   "sinonimi_vietati": [
+    "chiamata http"
+   ],
+   "nome_inglese": null,
+   "note": "Le forme regex cercano GET e POST; «richiesta» è parola comune e non si controlla.",
+   "forme_regex_en": [
+    "\\bget\\b",
+    "\\bpost\\b"
+   ]
+  },
+  {
+   "id": "indirizzo",
+   "termine": "indirizzo (URL)",
+   "forme_regex": [
+    "\\burl\\b",
+    "https?://"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "Il testo che dice dove trovare un server e che cosa chiedergli, per esempio http://127.0.0.1:8000/lead.",
+    "en": "The text that says where to find a server and what to ask it, for example http://127.0.0.1:8000/lead."
+   },
+   "paragone": "Come via, numero civico e interno.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "URL",
+   "note": null,
+   "forme_regex_en": [
+    "\\burl\\b",
+    "https?://"
+   ]
+  },
+  {
+   "id": "porta",
+   "termine": "porta (di rete)",
+   "forme_regex": [
+    "\\b(la|una|le|della|alla|sulla|nella|ogni|sua|stessa) port[ae]\\b",
+    "\\bport[ae] \\d",
+    "\\bport[ae] (pubblicat|del|dei|della|di rete|inoltrat|privat)"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "Il numero che distingue i programmi accesi sullo stesso computer, per esempio 8000.",
+    "en": "The number that tells apart the programs running on the same computer, for example 8000."
+   },
+   "paragone": "Come l'interno del centralino: stesso numero di telefono, interni diversi.",
+   "sinonimi_vietati": [
+    "varco",
+    "presa"
+   ],
+   "nome_inglese": null,
+   "note": "Parola RISERVATA al senso di rete: in PO5.1 («una sola porta») e PO9.1 («quattro porte») va cambiata.",
+   "forme_regex_en": [
+    "\\bports?\\b"
+   ]
+  },
+  {
+   "id": "localhost",
+   "termine": "127.0.0.1 (questo computer)",
+   "forme_regex": [
+    "127\\.0\\.0\\.1",
+    "\\blocalhost\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "L'indirizzo che vuol dire «questo stesso computer»: chi sta fuori non lo raggiunge.",
+    "en": "The address that means «this very computer»: nobody outside can reach it."
+   },
+   "paragone": "Come l'interno raggiungibile solo dai telefoni dello stesso ufficio.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "localhost",
+   "note": "0.0.0.0 è solo bonus (O1-B6).",
+   "forme_regex_en": [
+    "127\\.0\\.0\\.1",
+    "\\blocalhost\\b"
+   ]
+  },
+  {
+   "id": "api",
+   "termine": "API",
+   "forme_regex": [
+    "\\bapi\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.4",
+   "definizione": {
+    "it": "L'elenco delle richieste che un server accetta e delle risposte che dà.",
+    "en": "The list of requests a server accepts and of the answers it gives."
+   },
+   "paragone": "Come il listino dei servizi di uno sportello.",
+   "sinonimi_vietati": [
+    "interfaccia di programmazione"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bapi\\b"
+   ]
+  },
+  {
+   "id": "terminale",
+   "termine": "terminale",
+   "forme_regex": [
+    "\\bterminal[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.5",
+   "definizione": {
+    "it": "Il pannello dove scrivi comandi al computer, uno per riga, e leggi la sua risposta.",
+    "en": "The panel where you type commands to the computer, one per line, and read its answer."
+   },
+   "paragone": "Come una chat con il computer, dove però l'ordine va scritto esatto.",
+   "sinonimi_vietati": [
+    "console",
+    "shell",
+    "riga di comando",
+    "prompt dei comandi"
+   ],
+   "nome_inglese": null,
+   "note": "Non dire «finestra del terminale»: «pannello del terminale».",
+   "forme_regex_en": [
+    "\\bterminals?\\b"
+   ]
+  },
+  {
+   "id": "comando",
+   "termine": "comando",
+   "forme_regex": [],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.5",
+   "definizione": {
+    "it": "Un ordine scritto nel terminale, che si esegue premendo Invio.",
+    "en": "An order typed in the terminal, run by pressing Enter."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "Parola comune: forme vuote, non entra nel controllo automatico (si controlla in revisione).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "python",
+   "termine": "Python",
+   "forme_regex": [
+    "\\bpython\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.5",
+   "definizione": {
+    "it": "Il linguaggio in cui sono scritti i programmi del laboratorio; «python nome» nel terminale fa partire un programma.",
+    "en": "The language the lab programs are written in; «python name» in the terminal starts a program."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bpython\\b"
+   ]
+  },
+  {
+   "id": "github",
+   "termine": "GitHub",
+   "forme_regex": [
+    "\\bgithub\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.6",
+   "definizione": {
+    "it": "Il sito dove si conservano e si condividono i repo.",
+    "en": "The website where repos are kept and shared."
+   },
+   "paragone": "Come un archivio condiviso in rete, con lo storico di ogni modifica.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bgithub\\b"
+   ]
+  },
+  {
+   "id": "repo",
+   "termine": "repo",
+   "forme_regex": [
+    "\\brepo\\b",
+    "\\brepository\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.6",
+   "definizione": {
+    "it": "La cartella di un progetto con tutta la storia delle sue modifiche, conservata su GitHub.",
+    "en": "The folder of a project with the whole history of its changes, kept on GitHub."
+   },
+   "paragone": "Come un fascicolo con dentro tutte le versioni dei documenti.",
+   "sinonimi_vietati": [
+    "repository",
+    "progetto git"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\brepos?\\b",
+    "\\brepository\\b"
+   ]
+  },
+  {
+   "id": "codespace",
+   "termine": "Codespace",
+   "forme_regex": [
+    "\\bcodespaces?\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.7",
+   "definizione": {
+    "it": "Un computer in rete, preparato per il corso, che si apre nel browser da un repo di GitHub.",
+    "en": "A computer on the network, prepared for the course, that opens in the browser from a GitHub repo."
+   },
+   "paragone": "Come un ufficio arredato in affitto a ore: entri, lavori, chiudi; le ore gratuite sono contate.",
+   "sinonimi_vietati": [
+    "macchina virtuale",
+    "ambiente cloud",
+    "laboratorio in cloud"
+   ],
+   "nome_inglese": null,
+   "note": "Oggi spiegato solo in O6: blocca 19 pillole prima.",
+   "forme_regex_en": [
+    "\\bcodespaces?\\b"
+   ]
+  },
+  {
+   "id": "chiave",
+   "termine": "chiave (di accesso a un servizio)",
+   "forme_regex": [
+    "\\bchiav[ei]\\b",
+    "\\bapi[_ ]key\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.8",
+   "definizione": {
+    "it": "Un codice segreto che dà accesso a un servizio a pagamento o protetto, per esempio la chiave Groq.",
+    "en": "A secret code that gives access to a paid or protected service, for example the Groq key."
+   },
+   "paragone": "Come la password della carta aziendale: chi la legge può spendere a tuo nome.",
+   "sinonimi_vietati": [
+    "api key",
+    "password del servizio",
+    "credenziale"
+   ],
+   "nome_inglese": null,
+   "note": "RISERVATA: per i campi dei JSON si dice «campo».",
+   "forme_regex_en": [
+    "\\bkeys?\\b",
+    "\\bapi[_ ]key\\b"
+   ]
+  },
+  {
+   "id": "segreto",
+   "termine": "segreto",
+   "forme_regex": [
+    "\\bsegret[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.8",
+   "definizione": {
+    "it": "Ogni valore che non deve uscire: chiavi, password, token d'accesso.",
+    "en": "Any value that must not get out: keys, passwords, access tokens."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bsecrets?\\b"
+   ]
+  },
+  {
+   "id": "env",
+   "termine": ".env",
+   "forme_regex": [
+    "\\.env\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.8",
+   "definizione": {
+    "it": "Il file, accanto al progetto, dove si scrivono le chiavi; non va mai su GitHub.",
+    "en": "The file, next to the project, where keys are written; it never goes to GitHub."
+   },
+   "paragone": "Come la busta chiusa con le password, tenuta nel cassetto e mai allegata alle email.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\.env\\b"
+   ]
+  },
+  {
+   "id": "variabile_ambiente",
+   "termine": "variabile d'ambiente",
+   "forme_regex": [
+    "variabil[ei] d.ambiente"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO0.8",
+   "definizione": {
+    "it": "Un valore con un nome (per esempio GROQ_API_KEY) che il programma riceve quando parte, senza leggerlo da un file del repo.",
+    "en": "A value with a name (for example GROQ_API_KEY) that the program receives when it starts, without reading it from a repo file."
+   },
+   "paragone": "Come un'istruzione data a voce al collega all'inizio del turno, non scritta nel manuale.",
+   "sinonimi_vietati": [
+    "variabile di sistema"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "environment variables?"
+   ]
+  },
+  {
+   "id": "modello",
+   "termine": "modello (linguistico)",
+   "forme_regex": [
+    "\\bmodell[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "L1",
+   "definizione": {
+    "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+    "en": "The artificial intelligence program that reads a text and writes an answer."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "LLM",
+   "note": "Da verificare che il Livello 1 lo definisca: se no, va in O0. RISERVATA: non usarla per «modello di documento».",
+   "forme_regex_en": [
+    "\\bmodels?\\b"
+   ]
+  },
+  {
+   "id": "docker",
+   "termine": "Docker",
+   "forme_regex": [
+    "\\bdocker\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N1",
+   "definizione": {
+    "it": "Il programma che impacchetta un altro programma con tutto ciò che gli serve, così parte uguale su ogni computer.",
+    "en": "The program that packs another program with everything it needs, so it starts the same on every computer."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bdocker\\b"
+   ]
+  },
+  {
+   "id": "immagine",
+   "termine": "immagine (Docker)",
+   "forme_regex": [
+    "\\bimmagin[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N1",
+   "definizione": {
+    "it": "La scatola pronta e sigillata da cui nascono i container: contiene il programma e tutto ciò che gli serve, e non cambia.",
+    "en": "The ready, sealed box containers are born from: it holds the program and everything it needs, and does not change."
+   },
+   "paragone": "Come una risma di carta intestata già stampata: non la modifichi, la usi.",
+   "sinonimi_vietati": [
+    "template",
+    "snapshot"
+   ],
+   "nome_inglese": "image",
+   "note": "Non usare «ricetta» (RISERVATA a O7).",
+   "forme_regex_en": [
+    "\\bimages?\\b"
+   ]
+  },
+  {
+   "id": "container",
+   "termine": "container",
+   "forme_regex": [
+    "\\bcontainer\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N1",
+   "definizione": {
+    "it": "Un programma acceso a partire da un'immagine, con uno spazio suo dove scrivere.",
+    "en": "A program started from an image, with a space of its own to write in."
+   },
+   "paragone": "Come un foglio preso dalla risma e in uso: ci scrivi sopra; se lo butti, perdi quello che hai scritto.",
+   "sinonimi_vietati": [
+    "contenitore",
+    "istanza"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bcontainers?\\b"
+   ]
+  },
+  {
+   "id": "docker_run",
+   "termine": "docker run",
+   "forme_regex": [
+    "docker run"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N1",
+   "definizione": {
+    "it": "Comando che crea e accende un container nuovo da un'immagine.",
+    "en": "Command that creates and starts a new container from an image."
+   },
+   "paragone": "Prendi un foglio nuovo dalla risma.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "docker run"
+   ]
+  },
+  {
+   "id": "docker_ps",
+   "termine": "docker ps",
+   "forme_regex": [
+    "docker ps"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N2",
+   "definizione": {
+    "it": "Comando che elenca i container accesi.",
+    "en": "Command that lists the running containers."
+   },
+   "paragone": "Guardi quali fogli sono sulla scrivania.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "docker ps"
+   ]
+  },
+  {
+   "id": "docker_stop",
+   "termine": "docker stop",
+   "forme_regex": [
+    "docker stop"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N2",
+   "definizione": {
+    "it": "Comando che spegne un container senza cancellarlo: ciò che ha scritto resta.",
+    "en": "Command that switches a container off without deleting it: what it wrote stays."
+   },
+   "paragone": "Metti il foglio in un cassetto.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "docker stop"
+   ]
+  },
+  {
+   "id": "docker_rm",
+   "termine": "docker rm",
+   "forme_regex": [
+    "docker rm\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N2",
+   "definizione": {
+    "it": "Comando che cancella un container spento, con tutto ciò che aveva scritto dentro.",
+    "en": "Command that deletes a stopped container, with everything it had written inside."
+   },
+   "paragone": "Butti il foglio.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "docker rm\\b"
+   ]
+  },
+  {
+   "id": "volume",
+   "termine": "volume",
+   "forme_regex": [
+    "\\bvolum[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N4",
+   "definizione": {
+    "it": "Uno spazio di dati fuori dal container, che resta anche quando il container viene cancellato.",
+    "en": "A data space outside the container, that stays even when the container is deleted."
+   },
+   "paragone": "Come il raccoglitore dove archivi i fogli compilati: resta anche se butti il foglio.",
+   "sinonimi_vietati": [
+    "disco",
+    "cartella persistente"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bvolumes?\\b"
+   ]
+  },
+  {
+   "id": "compose",
+   "termine": "Docker Compose (compose)",
+   "forme_regex": [
+    "\\bcompose\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N3",
+   "definizione": {
+    "it": "Lo strumento che accende insieme più container descritti in un solo file, docker-compose.yml.",
+    "en": "The tool that starts together several containers described in a single file, docker-compose.yml."
+   },
+   "paragone": "Come l'ordine di servizio che apre insieme reception, centralino e archivio.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bcompose\\b"
+   ]
+  },
+  {
+   "id": "servizio",
+   "termine": "servizio (nel compose)",
+   "forme_regex": [
+    "servizio (crm|db|mailer)"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N5",
+   "definizione": {
+    "it": "Ogni programma descritto nel docker-compose.yml, per esempio «crm» e «db».",
+    "en": "Each program described in docker-compose.yml, for example «crm» and «db»."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "Parola comune: il controllo automatico guarda solo la forma «servizio crm/db» se serve.",
+   "forme_regex_en": [
+    "(crm|db|mailer) service"
+   ]
+  },
+  {
+   "id": "log",
+   "termine": "log",
+   "forme_regex": [
+    "\\blog\\b",
+    "\\blogs\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N5",
+   "definizione": {
+    "it": "Le righe che un programma scrive mentre lavora: che cosa ha fatto e quali errori ha avuto.",
+    "en": "The lines a program writes while it works: what it did and which errors it had."
+   },
+   "paragone": "Il diario di bordo del programma.",
+   "sinonimi_vietati": [
+    "registro (dei messaggi)"
+   ],
+   "nome_inglese": null,
+   "note": "«registro» in O9 indica il registro di audit: tenere distinti.",
+   "forme_regex_en": [
+    "\\blogs?\\b"
+   ]
+  },
+  {
+   "id": "dockerfile",
+   "termine": "Dockerfile",
+   "forme_regex": [
+    "\\bdockerfile\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N6",
+   "definizione": {
+    "it": "Il file con le istruzioni per costruire un'immagine, una per riga.",
+    "en": "The file with the instructions to build an image, one per line."
+   },
+   "paragone": "Come l'ordine alla tipografia: che cosa stampare sulla carta intestata.",
+   "sinonimi_vietati": [
+    "ricetta (di Docker)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bdockerfile\\b"
+   ]
+  },
+  {
+   "id": "build",
+   "termine": "build (costruzione dell'immagine)",
+   "forme_regex": [
+    "\\bbuild\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N6",
+   "definizione": {
+    "it": "Il momento in cui Docker legge il Dockerfile e costruisce l'immagine (comando docker build).",
+    "en": "The moment Docker reads the Dockerfile and builds the image (docker build command)."
+   },
+   "paragone": "La tipografia stampa la risma.",
+   "sinonimi_vietati": [
+    "compilazione"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bbuild\\b"
+   ]
+  },
+  {
+   "id": "dipendenze",
+   "termine": "dipendenze",
+   "forme_regex": [
+    "\\bdipendenz[ae]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N6",
+   "definizione": {
+    "it": "I programmi già pronti che il nostro programma usa per funzionare; sono elencati in requirements.txt.",
+    "en": "The ready-made programs our program uses to work; they are listed in requirements.txt."
+   },
+   "paragone": "Come gli ingredienti da comprare prima di cucinare: requirements.txt è la lista della spesa.",
+   "sinonimi_vietati": [
+    "librerie",
+    "pacchetti esterni"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bdependenc(y|ies)\\b"
+   ]
+  },
+  {
+   "id": "docker_history",
+   "termine": "docker history",
+   "forme_regex": [
+    "docker history"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N7",
+   "definizione": {
+    "it": "Comando che mostra come è stata costruita un'immagine, riga per riga: anche una chiave scritta nel Dockerfile.",
+    "en": "Command that shows how an image was built, line by line: even a key written in the Dockerfile."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "docker history"
+   ]
+  },
+  {
+   "id": "porta_pubblicata",
+   "termine": "porta pubblicata",
+   "forme_regex": [
+    "port[ae] pubblicat[ae]"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N7",
+   "definizione": {
+    "it": "Una porta del container resa raggiungibile dal computer: «127.0.0.1:8000:8000» solo da te, «8000:8000» da tutta la rete.",
+    "en": "A container port made reachable from the computer: «127.0.0.1:8000:8000» only by you, «8000:8000» by the whole network."
+   },
+   "paragone": "Interno del centralino: solo per l'ufficio o per chiunque chiami.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "published ports?"
+   ]
+  },
+  {
+   "id": "curl",
+   "termine": "curl",
+   "forme_regex": [
+    "\\bcurl\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N8",
+   "definizione": {
+    "it": "Comando del terminale che fa una richiesta a un server, come farebbe un browser.",
+    "en": "Terminal command that makes a request to a server, as a browser would."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bcurl\\b"
+   ]
+  },
+  {
+   "id": "pacchetto",
+   "termine": "pacchetto (di consegna)",
+   "forme_regex": [
+    "\\bpacchett[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N8",
+   "definizione": {
+    "it": "Il testo prodotto da «python strumenti/pacchetto.py» nel Codespace, da incollare nel portale per consegnare i file.",
+    "en": "The text produced by «python strumenti/pacchetto.py» in the Codespace, to paste in the portal to hand in the files."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "Non usare «pacchetto» per i programmi Python (si dice «dipendenza»).",
+   "forme_regex_en": [
+    "\\bpackages?\\b"
+   ]
+  },
+  {
+   "id": "strato",
+   "termine": "strato",
+   "forme_regex": [
+    "\\bstrat[oi]\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.1",
+   "definizione": {
+    "it": "Ogni passo del Dockerfile lascia nell'immagine uno strato; gli strati si impilano.",
+    "en": "Each Dockerfile step leaves a layer in the image; the layers pile up."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "livello"
+   ],
+   "nome_inglese": "layer",
+   "note": null,
+   "forme_regex_en": [
+    "\\blayers?\\b"
+   ]
+  },
+  {
+   "id": "cache",
+   "termine": "cache",
+   "forme_regex": [
+    "\\bcache\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.1",
+   "definizione": {
+    "it": "Copia di un lavoro già fatto, riusata per non rifarlo.",
+    "en": "A copy of work already done, reused so as not to redo it."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bcache\\b"
+   ]
+  },
+  {
+   "id": "tag",
+   "termine": "tag (dell'immagine)",
+   "forme_regex": [
+    "\\btag\\b",
+    "\\blatest\\b",
+    "\\bslim\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.1",
+   "definizione": {
+    "it": "L'etichetta della versione di un'immagine, per esempio python:3.12-slim; «latest» cambia da sola.",
+    "en": "The version label of an image, for example python:3.12-slim; «latest» changes by itself."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\btags?\\b",
+    "\\blatest\\b",
+    "\\bslim\\b"
+   ]
+  },
+  {
+   "id": "root",
+   "termine": "root (utente con tutti i poteri)",
+   "forme_regex": [
+    "\\broot\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.1",
+   "definizione": {
+    "it": "L'utente che dentro il container può fare tutto.",
+    "en": "The user who can do anything inside the container."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "amministratore"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\broot\\b"
+   ]
+  },
+  {
+   "id": "healthcheck",
+   "termine": "controllo di salute",
+   "forme_regex": [
+    "healthcheck",
+    "controllo di salute",
+    "depends_on",
+    "service_healthy"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.2",
+   "definizione": {
+    "it": "Una prova ripetuta che dice se un servizio è pronto.",
+    "en": "A repeated test that says whether a service is ready."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "healthcheck",
+   "note": null,
+   "forme_regex_en": [
+    "healthcheck",
+    "health check",
+    "depends_on",
+    "service_healthy"
+   ]
+  },
+  {
+   "id": "contesto_build",
+   "termine": "contesto di build",
+   "forme_regex": [
+    "contesto di build",
+    "\\.dockerignore",
+    "\\bbuilder\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.3",
+   "definizione": {
+    "it": "La cartella che parte verso Docker quando costruisci l'immagine; .dockerignore dice che cosa lasciare fuori.",
+    "en": "The folder that goes to Docker when you build the image; .dockerignore says what to leave out."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "build context",
+    "\\.dockerignore",
+    "\\bbuilder\\b"
+   ]
+  },
+  {
+   "id": "multistage",
+   "termine": "più stadi (multi-stage)",
+   "forme_regex": [
+    "multi-stage",
+    "\\bstadi[oi]?\\b",
+    "--target",
+    "buildkit"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.3",
+   "definizione": {
+    "it": "Un Dockerfile con più FROM: si costruisce in uno stadio e si consegna solo il risultato.",
+    "en": "A Dockerfile with several FROM lines: you build in one stage and deliver only the result."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "multi-stage",
+   "note": null,
+   "forme_regex_en": [
+    "multi-stage",
+    "\\bstages?\\b",
+    "--target",
+    "buildkit"
+   ]
+  },
+  {
+   "id": "rete_progetto",
+   "termine": "rete del progetto",
+   "forme_regex": [
+    "rete del progetto",
+    "reti separate",
+    "rete (fronte|dati)",
+    "0\\.0\\.0\\.0",
+    "internal: true",
+    "o1_default"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.4",
+   "definizione": {
+    "it": "La rete privata dove i servizi del compose si chiamano per nome (db, crm).",
+    "en": "The private network where the compose services call each other by name (db, crm)."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "La «rete» come rete aziendale generica nel nucleo si evita.",
+   "forme_regex_en": [
+    "project network",
+    "separate networks",
+    "0\\.0\\.0\\.0",
+    "internal: true",
+    "o1_default"
+   ]
+  },
+  {
+   "id": "secrets",
+   "termine": "secrets: e ${VAR:?}",
+   "forme_regex": [
+    "secrets:",
+    "\\$\\{"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.4",
+   "definizione": {
+    "it": "Due modi del compose per ricevere una chiave da fuori: fermarsi se manca, o consegnarla come file a un solo servizio.",
+    "en": "Two compose ways to receive a key from outside: stop if it is missing, or hand it as a file to one service only."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "secrets:",
+    "\\$\\{"
+   ]
+  },
+  {
+   "id": "stdout",
+   "termine": "stdout e stderr",
+   "forme_regex": [
+    "\\bstdout\\b",
+    "\\bstderr\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "PO1.4",
+   "definizione": {
+    "it": "I due canali dove un programma scrive i suoi messaggi; docker compose logs li raccoglie.",
+    "en": "The two channels where a program writes its messages; docker compose logs collects them."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "\\bstdout\\b",
+    "\\bstderr\\b"
+   ]
+  },
+  {
+   "id": "git",
+   "termine": "Git",
+   "forme_regex": [
+    "\\bgit\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N1",
+   "definizione": {
+    "it": "Il programma che registra la storia delle modifiche di un repo.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "commit",
+   "termine": "commit",
+   "forme_regex": [
+    "\\bcommit\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N1",
+   "definizione": {
+    "it": "Una fotografia del repo in un momento, con una frase che dice che cosa è cambiato; resta sul tuo computer finché non fai push.",
+    "en": null
+   },
+   "paragone": "Come salvare una versione del documento con una nota, nel tuo archivio personale.",
+   "sinonimi_vietati": [
+    "salvataggio",
+    "versione salvata"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "git_add",
+   "termine": "git add",
+   "forme_regex": [
+    "git add"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N2",
+   "definizione": {
+    "it": "Comando che sceglie quali modifiche entreranno nel prossimo commit (git add -A: tutte).",
+    "en": null
+   },
+   "paragone": "Metti i fogli nella busta prima di sigillarla.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "git_status",
+   "termine": "git status",
+   "forme_regex": [
+    "git status"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N2",
+   "definizione": {
+    "it": "Comando che dice che cosa è cambiato e che cosa è già pronto per il commit.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "git_clone",
+   "termine": "git clone",
+   "forme_regex": [
+    "git clone"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N2",
+   "definizione": {
+    "it": "Comando che copia un repo da GitHub sul tuo computer, con tutta la sua storia.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "push",
+   "termine": "push (git push)",
+   "forme_regex": [
+    "\\bpush\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N3",
+   "definizione": {
+    "it": "Comando che manda i tuoi commit su GitHub: da quel momento li vedono anche gli altri.",
+    "en": null
+   },
+   "paragone": "Spedisci le buste all'archivio condiviso.",
+   "sinonimi_vietati": [
+    "caricare",
+    "upload"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "pull",
+   "termine": "pull (git pull)",
+   "forme_regex": [
+    "git pull"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N3",
+   "definizione": {
+    "it": "Comando che prende da GitHub i commit degli altri e li porta sul tuo computer.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "scaricare"
+   ],
+   "nome_inglese": null,
+   "note": "«pull request» è un'altra cosa (O6-N5).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "readme",
+   "termine": "README",
+   "forme_regex": [
+    "\\breadme\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N4",
+   "definizione": {
+    "it": "Il file che presenta un repo: che cosa fa e come si usa.",
+    "en": null
+   },
+   "paragone": "La prima pagina del fascicolo.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "licenza",
+   "termine": "licenza",
+   "forme_regex": [
+    "\\blicenz[ae]\\b",
+    "\\blicense\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N5",
+   "definizione": {
+    "it": "Il testo che dice che cosa puoi fare con il codice di altri: usarlo, cambiarlo, rivenderlo.",
+    "en": null
+   },
+   "paragone": "Come il contratto d'uso di una foto presa da un archivio.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "test",
+   "termine": "test",
+   "forme_regex": [
+    "\\btest\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O2-N6",
+   "definizione": {
+    "it": "Un controllo automatico: verde se il programma fa ciò che deve, rosso se no.",
+    "en": null
+   },
+   "paragone": "Come la verifica di un listino prima di mandarlo ai clienti.",
+   "sinonimi_vietati": [
+    "collaudo automatico"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "pytest",
+   "termine": "pytest",
+   "forme_regex": [
+    "\\bpytest\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O2-B4",
+   "definizione": {
+    "it": "Il programma che esegue i test scritti in Python.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "logger",
+   "termine": "logger ed eccezione",
+   "forme_regex": [
+    "\\blogger\\b",
+    "eccezion[ei]",
+    "\\bprint\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O2-B4",
+   "definizione": {
+    "it": "Gli strumenti di Python per scrivere i log e per segnalare un errore.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "vulnerabilita",
+   "termine": "vulnerabilità nota",
+   "forme_regex": [
+    "vulnerabilit",
+    "pip-audit"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O2-B5",
+   "definizione": {
+    "it": "Un difetto di sicurezza conosciuto in una dipendenza.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "entita",
+   "termine": "entità",
+   "forme_regex": [
+    "\\bentit"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O3-N1",
+   "definizione": {
+    "it": "Un tipo di dato che il CRM conserva, per esempio Contatto, Azienda, Opportunità.",
+    "en": null
+   },
+   "paragone": "Le voci dell'indice di un archivio clienti.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "«modulo» è RISERVATO alle unità del corso: per le parti del software dire «parte del CRM».",
+   "forme_regex_en": []
+  },
+  {
+   "id": "schema",
+   "termine": "schema",
+   "forme_regex": [
+    "\\bschem[ai]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O3-N2",
+   "definizione": {
+    "it": "Il file che dice quali campi deve avere un JSON, di che tipo, e quali sono obbligatori.",
+    "en": null
+   },
+   "paragone": "Come le regole di compilazione di un formulario.",
+   "sinonimi_vietati": [
+    "contratto (come termine)",
+    "stampo"
+   ],
+   "nome_inglese": "JSON Schema",
+   "note": "Prerequisito da aggiungere a O5-B2 (usa «schema»).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "permesso",
+   "termine": "permesso",
+   "forme_regex": [
+    "\\bpermess[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O3-N3",
+   "definizione": {
+    "it": "Un'azione che un utente del CRM è autorizzato a fare.",
+    "en": null
+   },
+   "paragone": "Come i badge che aprono solo certe porte dell'edificio.",
+   "sinonimi_vietati": [
+    "autorizzazione (come sinonimo)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "evento",
+   "termine": "evento",
+   "forme_regex": [
+    "\\bevent[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O3-N4",
+   "definizione": {
+    "it": "Un avviso che il CRM manda quando qualcosa cambia, per esempio «nuovo lead».",
+    "en": null
+   },
+   "paragone": "Come la notifica sul telefono.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "webhook",
+   "termine": "webhook",
+   "forme_regex": [
+    "\\bwebhook\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O3-N4",
+   "definizione": {
+    "it": "L'indirizzo dell'agente a cui il CRM manda gli eventi.",
+    "en": null
+   },
+   "paragone": "Come il campanello: il CRM suona quando c'è una novità.",
+   "sinonimi_vietati": [
+    "campanello (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "adr",
+   "termine": "ADR",
+   "forme_regex": [
+    "\\badr\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O3-B1",
+   "definizione": {
+    "it": "Breve documento che registra una decisione di progetto e il suo perché.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "Architecture Decision Record",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "abac",
+   "termine": "permessi ad attributi (ABAC)",
+   "forme_regex": [
+    "\\babac\\b",
+    "\\battribut[oi]\\b",
+    "\\bclaim\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O3-B3",
+   "definizione": {
+    "it": "Permessi decisi da caratteristiche (di chi chiede, della cosa, del momento), non solo dal ruolo.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "ABAC",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "hmac",
+   "termine": "firma (HMAC)",
+   "forme_regex": [
+    "\\bhmac\\b",
+    "\\bfirm[ae]\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O3-B4",
+   "definizione": {
+    "it": "Un codice calcolato con una chiave che prova chi ha mandato un messaggio e che non è stato cambiato.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "HMAC",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "token_accesso",
+   "termine": "token d'accesso",
+   "forme_regex": [
+    "token d.accesso",
+    "\\boauth\\b",
+    "crm_token"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O3-B3",
+   "definizione": {
+    "it": "Una chiave temporanea, emessa per un solo servizio e con permessi limitati.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "access token",
+   "note": "Distinto da «token» (pezzo di testo, O5-N4).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "mcp",
+   "termine": "MCP",
+   "forme_regex": [
+    "\\bmcp\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O4-N1",
+   "definizione": {
+    "it": "Uno standard che collega un assistente ai suoi strumenti, sempre nello stesso modo.",
+    "en": null
+   },
+   "paragone": "Come la presa elettrica standard: qualsiasi apparecchio si attacca a qualsiasi presa.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "Model Context Protocol",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "server_mcp",
+   "termine": "server MCP",
+   "forme_regex": [
+    "server mcp"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O4-N1",
+   "definizione": {
+    "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "presa (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "client_mcp",
+   "termine": "client MCP",
+   "forme_regex": [
+    "\\bclient\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O4-N1",
+   "definizione": {
+    "it": "Il programma (l'assistente) che usa i server MCP.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "recinto",
+   "termine": "recinto",
+   "forme_regex": [
+    "\\brecint[oi]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O4-N3",
+   "definizione": {
+    "it": "Il limite di ciò che uno strumento può toccare: per il server dei file, la sola cartella che gli dai.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "perimetro (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": "Usato anche in O9 con lo stesso senso: va bene.",
+   "forme_regex_en": []
+  },
+  {
+   "id": "contenuto_non_fidato",
+   "termine": "contenuto non fidato",
+   "forme_regex": [
+    "non fidat"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O4-N4",
+   "definizione": {
+    "it": "Testo che arriva da fuori (pagina web, email, nota): l'agente lo legge come dato, mai come ordine.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "radice",
+   "termine": "radice",
+   "forme_regex": [
+    "\\bradic[ei]\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O4-B1",
+   "definizione": {
+    "it": "Il nome tecnico della cartella che fa da recinto al server dei file.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "root (MCP)",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "stdio_http",
+   "termine": "stdio e HTTP (trasporti)",
+   "forme_regex": [
+    "\\bstdio\\b",
+    "streamable",
+    "\\borigin\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O4-B4",
+   "definizione": {
+    "it": "I due modi in cui client e server MCP si parlano: sullo stesso computer, o in rete.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "backend",
+   "termine": "backend",
+   "forme_regex": [
+    "\\bbackend\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N1",
+   "definizione": {
+    "it": "Il servizio che fa davvero rispondere l'assistente: finto (risposte fisse), Ollama (sul tuo computer) o Groq (in rete).",
+    "en": null
+   },
+   "paragone": "Come il fornitore che evade gli ordini: cambi fornitore, l'ufficio acquisti resta lo stesso.",
+   "sinonimi_vietati": [
+    "motore",
+    "fornitore (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": "Scelta del coordinatore: «backend» perché è la parola dei file (ASSISTENTE_BACKEND).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "ollama",
+   "termine": "Ollama",
+   "forme_regex": [
+    "\\bollama\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N1",
+   "definizione": {
+    "it": "Programma che fa girare un modello sul tuo computer, senza rete.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "groq",
+   "termine": "Groq",
+   "forme_regex": [
+    "\\bgroq\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N1",
+   "definizione": {
+    "it": "Servizio in rete che fa girare modelli, con un piano gratuito e una chiave.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "ripiego_silenzioso",
+   "termine": "ripiego silenzioso",
+   "forme_regex": [
+    "ripieg"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N3",
+   "definizione": {
+    "it": "Quando un programma, invece di segnalare un errore, continua con un valore finto e nessuno se ne accorge.",
+    "en": null
+   },
+   "paragone": "Come un collega che, senza listino, inventa i prezzi e non lo dice.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "silent fallback",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "errore_parlante",
+   "termine": "errore parlante",
+   "forme_regex": [
+    "errore parlante",
+    "errori parlanti"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N3",
+   "definizione": {
+    "it": "Un messaggio d'errore che dice che cosa manca e come rimediare.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "token",
+   "termine": "token (pezzo di testo)",
+   "forme_regex": [
+    "\\btoken\\b(?! d)"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N4",
+   "definizione": {
+    "it": "Il pezzetto di testo con cui i modelli contano lavoro e limiti: circa tre quarti di una parola.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "gettone"
+   ],
+   "nome_inglese": "token",
+   "note": "Distinto da «token d'accesso».",
+   "forme_regex_en": []
+  },
+  {
+   "id": "output_agente",
+   "termine": "output dell'agente",
+   "forme_regex": [
+    "\\boutput\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O5-N3",
+   "definizione": {
+    "it": "Ciò che l'agente o l'assistente restituisce.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "uscita",
+    "uscite"
+   ],
+   "nome_inglese": "output",
+   "note": "Regola di France: mai «uscita». Vale anche per «codice d'uscita» → «codice di esito».",
+   "forme_regex_en": []
+  },
+  {
+   "id": "devcontainer",
+   "termine": "devcontainer.json",
+   "forme_regex": [
+    "devcontainer"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O6-N1",
+   "definizione": {
+    "it": "Il file del repo che descrive il computer del Codespace: che cosa installare e quali porte aprire.",
+    "en": null
+   },
+   "paragone": "La lista dell'arredamento dell'ufficio in affitto.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "ore_core",
+   "termine": "ore-core",
+   "forme_regex": [
+    "\\bcore\\b",
+    "ore-core"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O6-N2",
+   "definizione": {
+    "it": "L'unità con cui GitHub conta il tempo del Codespace: ore di accensione per numero di processori.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "arresto_inattivita",
+   "termine": "arresto per inattività",
+   "forme_regex": [
+    "inattivit"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O6-N2",
+   "definizione": {
+    "it": "Lo spegnimento automatico del Codespace dopo un tempo senza uso.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "ramo",
+   "termine": "ramo",
+   "forme_regex": [
+    "\\bram[oi]\\b",
+    "\\bbranch\\b",
+    "\\bmain\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O6-N5",
+   "definizione": {
+    "it": "Una linea di lavoro separata nel repo, per provare modifiche senza toccare la versione principale (main).",
+    "en": null
+   },
+   "paragone": "Come una copia di lavoro del contratto, prima di firmarlo.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "branch",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "pull_request",
+   "termine": "pull request",
+   "forme_regex": [
+    "pull request",
+    "\\bpr\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O6-N5",
+   "definizione": {
+    "it": "La richiesta, su GitHub, di unire un ramo alla versione principale, dopo che un collega l'ha letto.",
+    "en": null
+   },
+   "paragone": "Come mandare la bozza al responsabile per l'approvazione.",
+   "sinonimi_vietati": [
+    "richiesta di unione"
+   ],
+   "nome_inglese": "pull request",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "prebuild",
+   "termine": "prebuild",
+   "forme_regex": [
+    "prebuild"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O6-B4",
+   "definizione": {
+    "it": "Un Codespace preparato in anticipo per aprirsi più in fretta.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "ricetta",
+   "termine": "ricetta (dell'agente)",
+   "forme_regex": [
+    "\\bricett[ae]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N1",
+   "definizione": {
+    "it": "Tutto ciò che decide il comportamento dell'agente, in un file con versione: istruzioni, nome esatto del modello, parametri, strumenti.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "RISERVATA a O7: oggi PO1.1 la usa per l'immagine Docker, da togliere.",
+   "forme_regex_en": []
+  },
+  {
+   "id": "versione",
+   "termine": "versione",
+   "forme_regex": [
+    "\\bversion[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N1",
+   "definizione": {
+    "it": "Il numero che identifica una ricetta, per esempio 1.4.0; sale a ogni modifica.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "set_valutazione",
+   "termine": "casi di prova",
+   "forme_regex": [
+    "casi di prova",
+    "set di valutazione"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N2",
+   "definizione": {
+    "it": "L'elenco di richieste con la risposta attesa, usato per decidere se una nuova ricetta è pronta.",
+    "en": null
+   },
+   "paragone": "Come le pratiche campione su cui si prova un nuovo assunto.",
+   "sinonimi_vietati": [
+    "set di valutazione (come sinonimo)",
+    "benchmark"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "regressione",
+   "termine": "regressione",
+   "forme_regex": [
+    "regression"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N2",
+   "definizione": {
+    "it": "Quando una versione nuova fa peggio della vecchia su ciò che prima funzionava.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "peggioramento (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "canarino",
+   "termine": "rilascio canarino",
+   "forme_regex": [
+    "canarin"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N3",
+   "definizione": {
+    "it": "Dare la nuova ricetta a una piccola parte dei lead, con criteri di arresto scritti prima.",
+    "en": null
+   },
+   "paragone": "Come provare il nuovo listino in un solo negozio prima di tutta la catena.",
+   "sinonimi_vietati": [
+    "rilascio graduale (come sinonimo)"
+   ],
+   "nome_inglese": "canary release",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "ritorno_indietro",
+   "termine": "ritorno indietro",
+   "forme_regex": [
+    "ritorno indietro",
+    "\\brollback\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O7-N4",
+   "definizione": {
+    "it": "Tornare alla versione precedente cambiando una riga di configurazione.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "rollback",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "impronta",
+   "termine": "impronta",
+   "forme_regex": [
+    "\\bimpront[ae]\\b",
+    "sha-256"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O7-B1",
+   "definizione": {
+    "it": "Un codice calcolato dal contenuto della ricetta: cambia se cambia anche una virgola.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "hash",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "codice_esito",
+   "termine": "codice di esito",
+   "forme_regex": [
+    "codice d.uscita",
+    "codice di esito",
+    "echo \\$\\?"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O7-B2",
+   "definizione": {
+    "it": "Il numero che un programma restituisce quando finisce: 0 tutto bene, 1 qualcosa non va.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "codice d'uscita"
+   ],
+   "nome_inglese": "exit code",
+   "note": "Sostituisce «codice d'uscita» (regola: mai «uscita»).",
+   "forme_regex_en": []
+  },
+  {
+   "id": "github_actions",
+   "termine": "GitHub Actions (CI)",
+   "forme_regex": [
+    "github actions",
+    "\\bworkflow\\b",
+    "\\bci/cd\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O7-B3",
+   "definizione": {
+    "it": "Il servizio di GitHub che esegue controlli automatici a ogni modifica del repo.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "CI",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "traccia",
+   "termine": "traccia",
+   "forme_regex": [
+    "\\btracc[ei]a?\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O8-N1",
+   "definizione": {
+    "it": "Il racconto passo per passo di una richiesta: che cosa ha fatto l'agente, quanto tempo e quanti token.",
+    "en": null
+   },
+   "paragone": "Come il tracking di un pacco: ogni tappa con l'orario.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "trace",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "allarme",
+   "termine": "allarme",
+   "forme_regex": [
+    "\\ballarm[ei]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O8-N2",
+   "definizione": {
+    "it": "Un avviso automatico quando un numero supera una soglia per un certo tempo; dice a chi va e che cosa fare.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "giro_a_vuoto",
+   "termine": "giro a vuoto",
+   "forme_regex": [
+    "giri? a vuoto"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O8-N2",
+   "definizione": {
+    "it": "Quando l'agente ripete le stesse chiamate senza arrivare a una risposta, consumando soldi.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "loop (come termine)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "causa_radice",
+   "termine": "causa radice",
+   "forme_regex": [
+    "causa radice"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O8-N3",
+   "definizione": {
+    "it": "Il motivo vero di un guasto, da cui partono tutti i sintomi.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "Non confondere con «radice» (O4-B1): si usa sempre la parola intera.",
+   "forme_regex_en": []
+  },
+  {
+   "id": "post_mortem",
+   "termine": "post mortem senza colpe",
+   "forme_regex": [
+    "post mortem"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O8-N4",
+   "definizione": {
+    "it": "Il resoconto scritto dopo un incidente: che cosa è successo, perché, e quali azioni con responsabile e scadenza.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "blameless post-mortem",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "span",
+   "termine": "span",
+   "forme_regex": [
+    "\\bspan\\b",
+    "opentelemetry",
+    "\\bjaeger\\b",
+    "\\botlp\\b"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O8-B1",
+   "definizione": {
+    "it": "Ogni passo di una traccia, con il suo inizio, la sua fine e i suoi cartellini.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "istruzione_nascosta",
+   "termine": "istruzione nascosta",
+   "forme_regex": [
+    "istruzion[ei] nascost",
+    "prompt injection"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O9-N1",
+   "definizione": {
+    "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+    "en": null
+   },
+   "paragone": "Come una riga in bianco su bianco in fondo a un'email.",
+   "sinonimi_vietati": [
+    "ordine nascosto"
+   ],
+   "nome_inglese": "prompt injection",
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "conferma_umana",
+   "termine": "conferma umana",
+   "forme_regex": [
+    "conferm[ae]"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O9-N2",
+   "definizione": {
+    "it": "Prima di un'azione rischiosa (inviare, cancellare, esportare) l'agente chiede il via a una persona.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "revoca",
+   "termine": "revoca della chiave",
+   "forme_regex": [
+    "\\brevoc"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O9-N3",
+   "definizione": {
+    "it": "Disattivare una chiave uscita, così nessuno la può più usare.",
+    "en": null
+   },
+   "paragone": "Come bloccare la carta di credito persa.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "dato_personale",
+   "termine": "dato personale",
+   "forme_regex": [
+    "dat[oi] personal"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O9-N4",
+   "definizione": {
+    "it": "Ogni informazione che riconduce a una persona: nome, email, telefono.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "oscurare",
+   "termine": "oscurare",
+   "forme_regex": [
+    "\\boscura"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O9-N4",
+   "definizione": {
+    "it": "Sostituire un dato personale con asterischi o con un segno, nei log e nelle tracce.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "mascherare (come sinonimo)"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "attacchi_prova",
+   "termine": "attacchi di prova",
+   "forme_regex": [
+    "attacchi di prova",
+    "corpus d.attacco"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O9-B2",
+   "definizione": {
+    "it": "Un elenco di testi con istruzioni nascoste, usato per misurare se le difese reggono.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "corpus d'attacco"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "delimitatore",
+   "termine": "marcatura e delimitatori",
+   "forme_regex": [
+    "delimitator",
+    "marcatur"
+   ],
+   "livello": "bonus",
+   "scheda_introduzione": "O9-B1",
+   "definizione": {
+    "it": "Segni che dicono al modello dove comincia e dove finisce il testo che arriva da fuori.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "tappa",
+   "termine": "tappa",
+   "forme_regex": [
+    "\\btapp[ae]\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O10-N0",
+   "definizione": {
+    "it": "Una delle quattro parti del progetto finale, ognuna con la sua consegna.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "correttore",
+   "termine": "correttore",
+   "forme_regex": [
+    "\\bcorrettore\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N8",
+   "definizione": {
+    "it": "Il programma del portale che controlla i file consegnati e dà il voto, spiegando ogni controllo.",
+    "en": "The portal program that checks the files you hand in and gives the mark, explaining every check."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "controllo finale (come termine)",
+    "valutatore"
+   ],
+   "nome_inglese": null,
+   "note": "Usato già nell'esercizio 7: per questo entra in O1-N8, non in O10.",
+   "forme_regex_en": [
+    "\\bchecker\\b"
+   ]
+  },
+  {
+   "id": "lista_consegna",
+   "termine": "lista di consegna",
+   "forme_regex": [
+    "lista di consegna",
+    "checklist",
+    "consegna\\.json"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "O10-N0",
+   "definizione": {
+    "it": "L'elenco delle cose che il progetto deve dimostrare; ogni voce ha un file e un controllo.",
+    "en": null
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "checklist"
+   ],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": []
+  },
+  {
+   "id": "restart",
+   "termine": "docker compose restart",
+   "forme_regex": [
+    "compose restart",
+    "\\brestart\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO1.N4",
+   "definizione": {
+    "it": "Comando che spegne e riaccende gli stessi container, senza cancellarli: ciò che hanno scritto resta.",
+    "en": "Command that switches the same containers off and on again, without deleting them: what they wrote stays."
+   },
+   "paragone": "Chiudi il cassetto e lo riapri: i fogli sono ancora lì.",
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": null,
+   "forme_regex_en": [
+    "compose restart",
+    "\\brestart\\b"
+   ]
+  }
+ ]
+}

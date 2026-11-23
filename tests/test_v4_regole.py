@@ -153,8 +153,11 @@ def test_presentazione_senza_danno_salute_non_parte(dati_config):
 
 def test_override_officina_di_default(dati_config):
     ov = dati_config["officina"]["override_config"]
+    # PILOTA (23/11/2026): anche il superamento del modulo col solo nucleo e l'equivalenza di O1 con i progressi salvati
     assert ov["percorso"] == {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"],
-                              "deroga_alpha_sblocco": True, "consigliata": {"attiva": True}}
+                              "deroga_alpha_sblocco": True, "consigliata": {"attiva": True},
+                              "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [
+                                  {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
     assert cfg.prendi("percorso", "moduli_aperti_dopo_tutti") == [] and cfg.prendi("percorso", "deroga_alpha_sblocco") is False

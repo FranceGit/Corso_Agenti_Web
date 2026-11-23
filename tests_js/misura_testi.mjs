@@ -277,7 +277,8 @@ await prova("disposizione «colonne»: la riga-guida del passo e i messaggi di c
   }
   for (const chiave of ["guida_una", "guida_piu", "guida_una_premuto", "guida_piu_premuto"]) for (const l of ["it", "en"]) for (const seg of ["{cosa}", "{n}"]) assert.ok(interfaccia[chiave][l].includes(seg), `${chiave}.${l} senza ${seg}`);
   for (const l of ["it", "en"]) for (const seg of ["{n}", "{nome}"]) assert.ok(interfaccia.finestra_rif[l].includes(seg), `finestra_rif.${l} senza ${seg}`);
-  assert.match(appJs, /t\(seg\.prova \? "guida_passo" : "guida_passo_senza_prova"/);
+  // PILOTA: il «Prova tu» puo' essere anche in tre parti (prova_tu): la riga-guida lo conta come prova
+  assert.match(appJs, /t\(seg\.prova \|\| seg\.prova_tu \? "guida_passo" : "guida_passo_senza_prova"/);
   // dopo un comando la guida non manda mai alla finestra dei comandi; la scena resta citata anche se il comando sta nella scena
   assert.match(appJs, /ruoloDi\(n\) !== "comandi" && \(n !== origine \|\| ruoloDi\(n\) === "scena"\)/);
 });
@@ -348,7 +349,7 @@ await prova("disposizione «colonne»: fascia «continua ↓» sul testo del pas
   assert.match(appJs, /const MEDIA_MENO_MOTO = "\(prefers-reduced-motion: reduce\)";/);
   assert.match(appJs, /corpo\.addEventListener\("scroll", aggiorna/);
   assert.match(appJs, /new ResizeObserver\(aggiorna\)/);
-  assert.match(appJs, /S\.segnaleLettura\.osserva\(contenuto, Boolean\(seg\.prova\)\)/);
+  assert.match(appJs, /S\.segnaleLettura\.osserva\(contenuto, Boolean\(seg\.prova \|\| seg\.prova_tu\)\)/);  // PILOTA: anche il «Prova tu» in tre parti
   assert.match(appJs, /corpo\.querySelector\("\.prova-tu"\)/);
   assert.match(appJs, /matchMedia\(MEDIA_MENO_MOTO\)\.matches \? "auto" : "smooth"/);
   assert.match(appJs, /function distruggiModulo\(\) \{\s*if \(S\.segnaleLettura\) S\.segnaleLettura\.distruggi\(\);/);

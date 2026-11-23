@@ -10,10 +10,10 @@ import re
 from pathlib import Path
 
 from .config import Config, leggi_json
-from .errori import ErroreDati, ErroreNonTrovato
+from .errori import ErroreConfigurazione, ErroreDati, ErroreNonTrovato
 from .lingua import testi_mancanti
 from .migrazioni import migra_corso
-from .modello import Corso, Domanda, KnowledgeGraph, Lezione, Pillola
+from .modello import Corso, Domanda, Fascia, KnowledgeGraph, Lezione, Pillola
 from .regole_domande import violazioni_livello
 
 
@@ -29,6 +29,7 @@ class Catalogo:
         self._domande: dict[str, Domanda] = {}
         self._banca: dict[str, list[Domanda]] = {}
         self._verifica_incroci()
+        self.fasce: dict[str, str] = self._fasce()
         self.motivi_non_erogabile: dict[str, list[str]] = {did: self._motivi(d) for did, d in self._domande.items()}
 
     # ------------------------------------------------------------ caricamento
@@ -94,6 +95,39 @@ class Catalogo:
                     self.riferimento_aiuto(d)  # un riferimento che non porta da nessuna parte ferma il caricamento
                 self._domande[d.id] = d
 
+    def _fasce(self) -> dict[str, str]:
+        """Fascia di ogni pillola (PILOTA): quella scritta nei dati o, se manca, percorso.fascia_predefinita.
+
+        Il default si legge solo se serve: se manca e una pillola non dichiara la fascia, l'errore nomina la pillola
+        (nessun ripiego muto). Nessuna pillola puo' avere una bonus fra i prerequisiti: il bonus non apre nulla."""
+        ammesse = Fascia.__args__
+        fasce: dict[str, str] = {}
+        for p in self.corso.pillole():
+            if p.fascia is not None:
+                fasce[p.id] = p.fascia
+                continue
+            try:
+                predefinita = self.cfg.prendi("percorso", "fascia_predefinita", tipo=str)
+            except ErroreConfigurazione as e:
+                raise ErroreConfigurazione(f"pillola {p.id} senza 'fascia' e nessun default: {e}") from None
+            if predefinita not in ammesse:
+                raise ErroreConfigurazione(f"percorso.fascia_predefinita '{predefinita}' non prevista: valori ammessi {list(ammesse)}")
+            fasce[p.id] = predefinita
+        for p in self.corso.pillole():
+            bonus = [pre for pre in p.prerequisiti if fasce[pre] == "bonus"]
+            if bonus:
+                raise ErroreDati(f"pillola {p.id}: prerequisiti bonus {bonus} (una pillola bonus non apre e non blocca nulla)")
+        return fasce
+
+    def fascia(self, pid: str) -> str:
+        self.pillola(pid)
+        return self.fasce[pid]
+
+    def nucleo(self, modulo_id: str | None = None) -> list[str]:
+        """Pillole di nucleo (di un modulo o di tutto il corso), nell'ordine del corso."""
+        return [p.id for m in self.corso.moduli if modulo_id in (None, m.id) for p in m.pillole
+                if self.fasce[p.id] == "nucleo"]
+
     def riferimento_aiuto(self, d: Domanda) -> dict:
         """Dove porta il segmento di aiuto di una domanda: un segmento della lezione (o del laboratorio) o un passo della scaletta.
 
@@ -150,6 +184,11 @@ class Catalogo:
         if did not in self._domande:
             raise ErroreNonTrovato(f"domanda {did} inesistente")
         return self._domande[did]
+
+    def domande_della_pillola(self, pid: str) -> list[Domanda]:
+        """Tutte le domande della pillola (corso e lezioni), erogabili o no."""
+        self.pillola(pid)
+        return list(self._banca[pid])
 
     def domande_erogabili(self, pid: str) -> list[Domanda]:
         return [d for d in self._banca[pid] if self.erogabile(d.id)]

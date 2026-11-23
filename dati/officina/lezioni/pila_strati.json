@@ -19,8 +19,8 @@
    },
    "narrazione": [
     {
-     "it": "Un'immagine è una ricetta congelata, in sola lettura. Un container è un'esecuzione di quella ricetta, con sopra un sottile strato scrivibile tutto suo.",
-     "en": "An image is a frozen recipe, read-only. A container is one run of that recipe, with a thin writable layer of its own on top."
+     "it": "Un'immagine è come una risma già stampata, in sola lettura. Un container è un foglio preso da quella risma: sopra ha un sottile strato scrivibile tutto suo.",
+     "en": "An image is like a ready-printed ream, read-only. A container is a sheet taken from that ream: on top it has a thin writable layer of its own."
     },
     {
      "it": "• «docker run» crea un container nuovo, con lo strato scrivibile vuoto;",
@@ -35,9 +35,33 @@
      "en": "• «docker rm» deletes the container together with its layer."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «docker run» per avviare c2, scegli c1 e manda 2 lead con «POST /lead», poi «docker rm» su c1: nella finestra 2 guarda dove cadono i pallini e che cosa resta di c2 e dell'immagine.",
-    "en": "In window 3 press «docker run» to start c2, pick c1 and send 2 leads with «POST /lead», then «docker rm» on c1: in window 2 watch where the dots land and what is left of c2 and of the image."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova, gruppo «Container».",
+     "en": "Window 3 Try, «Containers» group."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker run».",
+      "en": "Press «docker run»."
+     },
+     {
+      "it": "In «Container scelto» scegli c1.",
+      "en": "In «Chosen container» choose c1."
+     },
+     {
+      "it": "Premi due volte «POST /lead».",
+      "en": "Press «POST /lead» twice."
+     },
+     {
+      "it": "Premi «docker rm».",
+      "en": "Press «docker rm»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda dove cadono i pallini e che cosa resta di c2 e dell'immagine crm dopo l'ultimo comando.",
+     "en": "In window 2 look at where the dots fall and what is left of c2 and of the crm image after the last command."
+    }
    },
    "concetti": [
     "CO01"
@@ -80,9 +104,29 @@
      "en": "In the starting Dockerfile of exercise 7 «COPY . .» comes before «RUN pip install». The seconds in the scene are illustrative."
     }
    ],
-   "prova": {
-    "it": "Hai cambiato solo app.py: guarda la pila salire nella finestra 2, poi clicca lo strato arancione che secondo te non aveva motivo di rifarsi e leggi la risposta nella finestra 4.",
-    "en": "You changed only app.py: watch the stack climb in window 2, then click the orange layer that in your view had no reason to be rebuilt and read the answer in window 4."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova, poi finestra 2 Guarda.",
+     "en": "Window 3 Try, then window 2 Watch."
+    },
+    "fai": [
+     {
+      "it": "In «Che cosa hai cambiato» scegli «app.py».",
+      "en": "In «What you changed» choose «app.py»."
+     },
+     {
+      "it": "Premi «docker build».",
+      "en": "Press «docker build»."
+     },
+     {
+      "it": "Nella finestra 2 clicca lo strato arancione che secondo te non aveva motivo di rifarsi.",
+      "en": "In window 2 click the orange layer that in your view had no reason to be redone."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 leggi perché quello strato è stato rifatto.",
+     "en": "In window 4 read why that layer was redone."
+    }
    },
    "concetti": [
     "CO02"
@@ -122,9 +166,25 @@
      "en": "This way the install layer, the slowest one, reads only requirements.txt and stays cached until that file changes."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una modifica e premi «docker build»: le due pile della finestra 2 si ricostruiscono insieme. Prova tutte e tre le modifiche e confronta i due cronometri.",
-    "en": "In window 3 pick a change and press «docker build»: the two stacks in window 2 are rebuilt together. Try all three changes and compare the two timers."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "In «Che cosa hai cambiato» scegli «app.py» e premi «docker build».",
+      "en": "In «What you changed» choose «app.py» and press «docker build»."
+     },
+     {
+      "it": "Ripeti con «requirements.txt» e poi con «Niente».",
+      "en": "Repeat with «requirements.txt» and then with «Nothing»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 le due pile si ricostruiscono insieme: dopo ogni build confronta i due cronometri.",
+     "en": "In window 2 the two stacks rebuild together: after each build compare the two stopwatches."
+    }
    },
    "concetti": [
     "CO02"
@@ -168,13 +228,33 @@
      "en": "• no USER: the container runs as root, with every power inside it;"
     },
     {
-     "it": "• «ENV GROQ_API_KEY=…»: la chiave resta in uno strato e chi ha l'immagine la legge con «docker history» [DOCKER-DOC]. Vale anche per ARG e per un .env copiato da «COPY . .».",
-     "en": "• «ENV GROQ_API_KEY=…»: the key stays in a layer and anyone with the image reads it with «docker history» [DOCKER-DOC]. The same goes for ARG and for a .env copied by «COPY . .»."
+     "it": "• «ENV GROQ_API_KEY=…»: la chiave resta in uno strato e chi ha l'immagine la legge con «docker history». Vale anche per ARG e per un .env copiato da «COPY . .».",
+     "en": "• «ENV GROQ_API_KEY=…»: the key stays in a layer and anyone with the image reads it with «docker history». The same goes for ARG and for a .env copied by «COPY . .»."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «docker history» e segui la lente nella finestra 2; poi cambia base, utente e chiave, premi «docker build» e ripassa la lente.",
-    "en": "In window 3 press «docker history» and follow the lens in window 2; then change base, user and key, press «docker build» and run the lens again."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker history».",
+      "en": "Press «docker history»."
+     },
+     {
+      "it": "Scegli «python:3.12-slim» e «app (USER app)», poi togli la spunta «Chiave scritta in ENV».",
+      "en": "Choose «python:3.12-slim» and «app (USER app)», then untick «Key written in ENV»."
+     },
+     {
+      "it": "Premi «docker build», poi di nuovo «docker history».",
+      "en": "Press «docker build», then «docker history» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 confronta le righe evidenziate nelle due storie dell'immagine.",
+     "en": "In window 2 compare the highlighted lines in the two image histories."
+    }
    },
    "concetti": [
     "CO01",
@@ -527,12 +607,12 @@
     "en": "The outcome appears here when the animation in window 2 ends."
    },
    "pratica_titolo": {
-    "it": "In pratica: Esercizio 7 · Officina O1 · Docker da vicino",
-    "en": "In practice: Exercise 7 · Workshop O1 · Docker up close"
+    "it": "Dopo la lezione: l'esercizio 7, nel portale",
+    "en": "After the lesson: exercise 7, in the portal"
    },
    "pratica_testo": {
-    "it": "Nel Dockerfile del CRM minimo fissa il tag, porta le dipendenze prima del codice, togli la chiave e aggiungi un utente non root. In Codespaces puoi misurare con «docker build -t crm .» e «docker history crm».",
-    "en": "In the minimal CRM's Dockerfile pin the tag, move the dependencies before the code, remove the key and add a non-root user. In Codespaces you can measure with «docker build -t crm .» and «docker history crm»."
+    "it": "Che cosa farai: nella pagina «Esercizi» del portale apri «Officina O1 · Docker da vicino», correggi il Dockerfile del CRM direttamente nella pagina e premi «Verifica». Questa scheda serve ai punti facoltativi: tag fisso, dipendenze prima del codice, utente non root. Durata stimata: 30-40 minuti per tutto l'esercizio.",
+    "en": "What you will do: on the portal «Exercises» page open «Workshop O1 · Docker up close», fix the CRM Dockerfile right on the page and press «Check». This lesson helps with the optional points: pinned tag, dependencies before code, non-root user. Estimated time: 30-40 minutes for the whole exercise."
    },
    "dockerfile": {
     "it": "Dockerfile",
@@ -730,5 +810,17 @@
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "trappole",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• «ENV GROQ_API_KEY=…»: la chiave resta",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

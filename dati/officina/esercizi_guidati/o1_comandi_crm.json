@@ -1,0 +1,342 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O1, dentro il portale senza Codespace (agente PILOTA-O1-NUCLEO, 23/11/2026). Ripassa i comandi della scheda PO1.N8 e la risposta che si vede nella sua scena.",
+ "versione_schema": 1,
+ "id": "o1_comandi_crm",
+ "pillola": "PO1.N8",
+ "titolo": {
+  "it": "Il CRM a comandi, nel portale",
+  "en": "The CRM by commands, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale. In ogni passo scrivi un comando (o la risposta che hai visto) e premi «Verifica». Se il riquadro diventa rosso, leggi la spiegazione e riprova.",
+  "en": "Six steps, about 10 minutes, all inside the portal. In each step type a command (or the answer you saw) and press «Check». If the box turns red, read the explanation and try again."
+ },
+ "passi": [
+  {
+   "id": "scena",
+   "dove": {
+    "it": "Nella scheda «Prova vera: il CRM passo per passo», finestra 3 Prova.",
+    "en": "In the «The real test: the CRM step by step» lesson, window 3 Try."
+   },
+   "fai": [
+    {
+     "it": "Fai i passi 1, 2 e 3 della scheda, premendo i comandi nell'ordine del «Prova tu».",
+     "en": "Do steps 1, 2 and 3 of the lesson, pressing the commands in the «Try it» order."
+    },
+    {
+     "it": "Torna qui e premi «Fatto, avanti».",
+     "en": "Come back here and press «Done, next»."
+    }
+   ],
+   "guarda": {
+    "it": "Nel terminale della scena hai visto un comando e la sua risposta per ogni bottone.",
+    "en": "In the scene terminal you saw a command and its answer for each button."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "cartella",
+   "dove": {
+    "it": "Nel riquadro qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che porta nella cartella dell'esercizio, officina/o1.",
+     "en": "Type the command that takes you into the exercise folder, officina/o1."
+    }
+   ],
+   "guarda": {
+    "it": "Il riquadro diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*cd\\s+",
+      "officina/o1"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: con cd entri nella cartella dove c'è docker-compose.yml.",
+     "en": "Right: with cd you enter the folder holding docker-compose.yml."
+    },
+    "esito_no": {
+     "it": "Non è ancora il comando giusto: rileggi il passo 1 della scheda.",
+     "en": "Not the right command yet: read step 1 of the lesson again."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "docker",
+     "spiega": {
+      "it": "Questo è un comando di Docker: prima bisogna entrare nella cartella.",
+      "en": "This is a Docker command: first you need to enter the folder."
+     },
+     "fai": {
+      "it": "Scrivi cd seguito dal nome della cartella.",
+      "en": "Type cd followed by the folder name."
+     }
+    }
+   ]
+  },
+  {
+   "id": "accendi",
+   "dove": {
+    "it": "Nel riquadro qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che, con un solo ordine, fa la build e accende il CRM lasciando libero il terminale.",
+     "en": "Type the command that, in one go, does the build and starts the CRM leaving the terminal free."
+    }
+   ],
+   "guarda": {
+    "it": "Il riquadro diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "docker\\s+compose\\s+up",
+      "(\\s|^)-d(\\s|$)",
+      "--build"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: up crea e accende, -d lascia libero il terminale, --build prepara l'immagine.",
+     "en": "Right: up creates and starts, -d leaves the terminal free, --build prepares the image."
+    },
+    "esito_no": {
+     "it": "Manca qualcosa: servono compose, up, -d e --build.",
+     "en": "Something is missing: you need compose, up, -d and --build."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "docker\\s+run",
+     "spiega": {
+      "it": "docker run accende un container da solo, senza leggere il file.",
+      "en": "docker run starts one container on its own, without reading the file."
+     },
+     "fai": {
+      "it": "Usa il comando di Compose che legge docker-compose.yml.",
+      "en": "Use the Compose command that reads docker-compose.yml."
+     }
+    },
+    {
+     "se_compare": "docker-compose",
+     "spiega": {
+      "it": "Si scrive docker compose, con lo spazio.",
+      "en": "It is written docker compose, with a space."
+     },
+     "fai": {
+      "it": "Riscrivi il comando con lo spazio dopo docker.",
+      "en": "Type the command again with a space after docker."
+     }
+    },
+    {
+     "se_compare": "compose\\s+up(?!.*\\s-d(\\s|$))",
+     "spiega": {
+      "it": "Senza -d il terminale resterebbe occupato.",
+      "en": "Without -d the terminal would stay busy."
+     },
+     "fai": {
+      "it": "Aggiungi -d al comando.",
+      "en": "Add -d to the command."
+     }
+    }
+   ]
+  },
+  {
+   "id": "acceso",
+   "dove": {
+    "it": "Nel riquadro qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che mostra se i container del file docker-compose.yml sono accesi.",
+     "en": "Type the command that shows whether the containers of the docker-compose.yml file are running."
+    }
+   ],
+   "guarda": {
+    "it": "Il riquadro diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "docker\\s+compose\\s+ps"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: nella risposta cerchi crm e la parola Up.",
+     "en": "Right: in the answer you look for crm and the word Up."
+    },
+    "esito_no": {
+     "it": "Non è il comando giusto: rileggi il passo 1 della scheda.",
+     "en": "Not the right command: read step 1 of the lesson again."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "docker\\s+ps",
+     "spiega": {
+      "it": "docker ps funziona, ma elenca tutti i container del computer: qui chiediamo solo quelli del file.",
+      "en": "docker ps works, but lists every container on the computer: here we ask only for those of the file."
+     },
+     "fai": {
+      "it": "Usa la forma con compose.",
+      "en": "Use the form with compose."
+     }
+    }
+   ]
+  },
+  {
+   "id": "vuoto",
+   "dove": {
+    "it": "Nella scena della scheda, passo 3, poi nel riquadro qui sotto.",
+    "en": "In the lesson scene, step 3, then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Nella scena premi «docker compose down», «docker compose up -d» e «curl GET /lead».",
+     "en": "In the scene press «docker compose down», «docker compose up -d» and «curl GET /lead»."
+    },
+    {
+     "it": "Copia qui l'ultima risposta del terminale, esattamente come la vedi.",
+     "en": "Copy here the last terminal answer, exactly as you see it."
+    }
+   ],
+   "guarda": {
+    "it": "Il riquadro diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La risposta del terminale",
+     "en": "The terminal answer"
+    },
+    "controllo": {
+     "tipo": "uguale",
+     "valore": "[]"
+    },
+    "esito_ok": {
+     "it": "Giusto: dopo down e up l'elenco è vuoto. Senza volume il lead se n'è andato con il container.",
+     "en": "Right: after down and up the list is empty. Without a volume the lead went away with the container."
+    },
+    "esito_no": {
+     "it": "Non è la risposta che compare dopo i tre comandi: rifai il passo 3 della scheda.",
+     "en": "That is not the answer shown after the three commands: redo step 3 of the lesson."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "sofia|nome",
+     "spiega": {
+      "it": "Questa è la risposta di prima di down.",
+      "en": "This is the answer from before down."
+     },
+     "fai": {
+      "it": "Premi prima «docker compose down» e «docker compose up -d», poi «curl GET /lead».",
+      "en": "First press «docker compose down» and «docker compose up -d», then «curl GET /lead»."
+     }
+    },
+    {
+     "se_compare": "failed to connect",
+     "spiega": {
+      "it": "Il CRM era spento quando hai mandato la richiesta.",
+      "en": "The CRM was off when you sent the request."
+     },
+     "fai": {
+      "it": "Premi «docker compose up -d» prima di «curl GET /lead».",
+      "en": "Press «docker compose up -d» before «curl GET /lead»."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cancella",
+   "dove": {
+    "it": "Nel riquadro qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che spegne e cancella i container del file, e con loro i lead scritti dentro.",
+     "en": "Type the command that stops and deletes the file's containers, and with them the leads written inside."
+    }
+   ],
+   "guarda": {
+    "it": "Il riquadro diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "docker\\s+compose\\s+down"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto. Nell'esercizio 7 aggiungerai un volume, così i lead resteranno.",
+     "en": "Right. In exercise 7 you will add a volume, so the leads will stay."
+    },
+    "esito_no": {
+     "it": "Non è il comando giusto: rileggi il passo 3 della scheda.",
+     "en": "Not the right command: read step 3 of the lesson again."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "restart",
+     "spiega": {
+      "it": "restart spegne e riaccende gli stessi container: non cancella niente.",
+      "en": "restart stops and starts the same containers: it deletes nothing."
+     },
+     "fai": {
+      "it": "Cerca il comando di Compose che cancella.",
+      "en": "Look for the Compose command that deletes."
+     }
+    },
+    {
+     "se_compare": "stop",
+     "spiega": {
+      "it": "stop spegne soltanto: i container e i lead restano.",
+      "en": "stop only switches off: the containers and leads stay."
+     },
+     "fai": {
+      "it": "Cerca il comando di Compose che cancella.",
+      "en": "Look for the Compose command that deletes."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai acceso, controllato e spento il CRM con i comandi giusti. La prova vera nel Codespace è un approfondimento facoltativo.",
+  "en": "You started, checked and stopped the CRM with the right commands. The real test in the Codespace is an optional extra."
+ }
+}

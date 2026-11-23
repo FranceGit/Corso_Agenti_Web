@@ -35,9 +35,25 @@
      "en": "• localhost, inside a container, is the container itself."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli un indirizzo per DATABASE_URL e premi «POST /lead»: nella finestra 2 segui la richiesta. Dove finisce, con ciascun indirizzo?",
-    "en": "In window 3 pick an address for DATABASE_URL and press «POST /lead»: in window 2 follow the request. Where does it end up, with each address?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "In «DATABASE_URL del CRM» scegli «db:5432» e premi «POST /lead».",
+      "en": "In «CRM DATABASE_URL» choose «db:5432» and press «POST /lead»."
+     },
+     {
+      "it": "Ripeti con «localhost:5432» e poi con «db:15432».",
+      "en": "Repeat with «localhost:5432» and then with «db:15432»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 segui la richiesta: dove finisce ogni volta?",
+     "en": "In window 2 follow the request: where does it end up each time?"
+    }
    },
    "concetti": [
     "CO20"
@@ -68,13 +84,33 @@
      "en": "You can declare several networks: the CRM sits on «fronte» and on «dati», the mailer only on «fronte», the database only on «dati». Two services talk only if they share a network."
     },
     {
-     "it": "Con «internal: true» la rete dati è isolata dall'esterno: chi sta solo lì non raggiunge Internet [COMPOSE-DOC]. E il database non pubblica porte: il CRM lo raggiunge dall'interno.",
-     "en": "With «internal: true» the dati network is isolated from the outside: whoever sits only there cannot reach the Internet [COMPOSE-DOC]. And the database publishes no port: the CRM reaches it from inside."
+     "it": "Con «internal: true» la rete dati è isolata dall'esterno: chi sta solo lì non raggiunge Internet. E il database non pubblica porte: il CRM lo raggiunge dall'interno.",
+     "en": "With «internal: true» the dati network is isolated from the outside: whoever sits only there cannot reach the Internet. And the database publishes no port: the CRM reaches it from inside."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 sposta il database da una rete all'altra e accendi o spegni internal, provando ogni volta con «Prova le reti»: quali richieste passano nella finestra 2?",
-    "en": "In window 3 move the database from one network to the other and turn internal on or off, testing each time with «Test the networks»: which requests get through in window 2?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Prova le reti».",
+      "en": "Press «Test the networks»."
+     },
+     {
+      "it": "In «Rete del database» scegli «fronte» e premi di nuovo «Prova le reti».",
+      "en": "In «Database network» choose «fronte» and press «Test the networks» again."
+     },
+     {
+      "it": "Torna a «dati», togli la spunta «dati: internal: true» e premi «Prova le reti».",
+      "en": "Go back to «dati», untick «dati: internal: true» and press «Test the networks»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda, ogni volta, quali delle tre richieste passano.",
+     "en": "In window 2 look, each time, at which of the three requests get through."
+    }
    },
    "concetti": [
     "CO20"
@@ -101,8 +137,8 @@
    },
    "narrazione": [
     {
-     "it": "La configurazione sta fuori dal codice [TWELVE-FACTOR]. Il file .env accanto al compose, non versionato, alimenta le variabili ${…} del file:",
-     "en": "Configuration lives outside the code [TWELVE-FACTOR]. The .env file next to compose, not versioned, feeds the file's ${…} variables:"
+     "it": "La configurazione sta fuori dal codice. Il file .env accanto al compose, non versionato, alimenta le variabili ${…} del file:",
+     "en": "Configuration lives outside the code. The .env file next to compose, not versioned, feeds the file's ${…} variables:"
     },
     {
      "it": "• ${GROQ_API_KEY:-} usa un valore vuoto se la chiave manca: va bene solo per valori non segreti;",
@@ -121,9 +157,29 @@
      "en": "In exercise 7 «Docker up close» the key is written in the Dockerfile: get it to the CRM from outside, without writing it in the compose file."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli un modo, togli o rimetti la fonte della chiave e premi «docker compose up»: nella finestra 2 segui la chiave e guarda dove arriva.",
-    "en": "In window 3 pick a way, remove or restore the key's source and press «docker compose up»: in window 2 follow the key and watch where it lands."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «${GROQ_API_KEY:?…}» e premi «docker compose up».",
+      "en": "Choose «${GROQ_API_KEY:?…}» and press «docker compose up»."
+     },
+     {
+      "it": "Togli la spunta «Fonte della chiave presente» e premi di nuovo «docker compose up».",
+      "en": "Untick «Key source present» and press «docker compose up» again."
+     },
+     {
+      "it": "Rimetti la spunta e ripeti con «secrets:».",
+      "en": "Tick it again and repeat with «secrets:»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 segui la chiave: dove compare, ogni volta?",
+     "en": "In window 2 follow the key: where does it show up, each time?"
+    }
    },
    "concetti": [
     "CO21"
@@ -150,17 +206,33 @@
    },
    "narrazione": [
     {
-     "it": "«docker compose logs -f crm» mostra ciò che il servizio scrive su stdout e stderr: i log sono un flusso di eventi, non un file da gestire [TWELVE-FACTOR].",
-     "en": "«docker compose logs -f crm» shows what the service writes to stdout and stderr: logs are a stream of events, not a file to manage [TWELVE-FACTOR]."
+     "it": "«docker compose logs -f crm» mostra ciò che il servizio scrive su stdout e stderr: i log sono un flusso di eventi, non un file da gestire.",
+     "en": "«docker compose logs -f crm» shows what the service writes to stdout and stderr: logs are a stream of events, not a file to manage."
     },
     {
      "it": "Un'app che scrive i log in un file suo, dentro il container, lascia vuoto docker compose logs, e il file sparisce con il container.",
      "en": "An app that writes logs to its own file, inside the container, leaves docker compose logs empty, and the file disappears with the container."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «docker compose logs -f», poi fai scrivere il CRM su file e rilancia: che cosa cambia nel terminale della finestra 2?",
-    "en": "In window 3 press «docker compose logs -f», then make the CRM write to a file and run it again: what changes in the terminal in window 2?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose logs -f».",
+      "en": "Press «docker compose logs -f»."
+     },
+     {
+      "it": "In «Dove scrive i log il CRM» scegli «in un file suo» e premi di nuovo «docker compose logs -f».",
+      "en": "In «Where the CRM writes logs» choose «to its own file» and press «docker compose logs -f» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale della finestra 2 confronta le righe delle due prove.",
+     "en": "In the window 2 terminal compare the lines of the two tries."
+    }
    },
    "concetti": [
     "CO21"
@@ -506,12 +578,12 @@
     "en": "The outcome appears here when the animation in window 2 ends."
    },
    "pratica_titolo": {
-    "it": "In pratica: Esercizio 7 · Officina O1 · Docker da vicino",
-    "en": "In practice: Exercise 7 · Workshop O1 · Docker up close"
+    "it": "Dopo la lezione: l'esercizio 7, nel portale",
+    "en": "After the lesson: exercise 7, in the portal"
    },
    "pratica_testo": {
-    "it": "Nell'esercizio 7 nessuna chiave deve restare scritta nei file: falla arrivare al CRM da fuori, con un .env non versionato. In Codespaces prova «docker compose config»: mostra il file con le variabili già sostituite.",
-    "en": "In exercise 7 no key may stay written in the files: make it reach the CRM from outside, with an unversioned .env. In Codespaces try «docker compose config»: it shows the file with the variables already substituted."
+    "it": "Che cosa farai: nella pagina «Esercizi» del portale apri «Officina O1 · Docker da vicino». Togli la chiave dal Dockerfile e falla arrivare al CRM da fuori, con un .env non versionato e ${GROQ_API_KEY:?…} nel compose; poi premi «Verifica». La seconda parte è facoltativa. Durata stimata: 30-40 minuti per tutto l'esercizio.",
+    "en": "What you will do: on the portal «Exercises» page open «Workshop O1 · Docker up close». Remove the key from the Dockerfile and make it reach the CRM from outside, with an unversioned .env and ${GROQ_API_KEY:?…} in the compose file; then press «Check». The second part is optional. Estimated time: 30-40 minutes for the whole exercise."
    },
    "tuo_computer": {
     "it": "Il tuo computer, con Docker",
@@ -584,8 +656,8 @@
     "en": "versioned in git"
    },
    "repository": {
-    "it": "repository git",
-    "en": "git repository"
+    "it": "repo git",
+    "en": "git repo"
    },
    "repo_pulito": {
     "it": "nessuna chiave dentro",
@@ -710,7 +782,7 @@
     "en": "The CRM reaches the database, the mailer does not, and the database does not leave the internal network."
    },
    "nota_nel_repo": {
-    "it": "La chiave finisce nel repository",
+    "it": "La chiave finisce nel repo",
     "en": "The key ends up in the repository"
    },
    "nota_variabile": {
@@ -734,11 +806,11 @@
     "en": "The secret file is missing: compose stops"
    },
    "esito_nel_repo": {
-    "it": "La chiave scritta nel compose funziona, ma al primo commit finisce nel repository, e chi lo clona la legge.",
+    "it": "La chiave scritta nel compose funziona, ma al primo commit finisce nel repo, e chi lo clona la legge.",
     "en": "The key written in compose works, but at the first commit it ends up in the repository, and anyone who clones it reads it."
    },
    "esito_variabile": {
-    "it": "La chiave arriva dal .env, fuori dal repository; nel container è una variabile d'ambiente, visibile a ogni processo e con docker inspect.",
+    "it": "La chiave arriva dal .env, fuori dal repo; nel container è una variabile d'ambiente, visibile a ogni processo e con docker inspect.",
     "en": "The key comes from .env, outside the repository; in the container it is an environment variable, visible to every process and with docker inspect."
    },
    "esito_vuota": {
@@ -799,5 +871,37 @@
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "reti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con «internal: true» la rete dati",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La configurazione sta fuori dal codice.",
+   "fonti": [
+    "TWELVE-FACTOR"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "log",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "«docker compose logs -f crm» mostra",
+   "fonti": [
+    "TWELVE-FACTOR"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

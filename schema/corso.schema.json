@@ -202,7 +202,7 @@
    "additionalProperties": false,
    "properties": {
     "anello": {
-     "minimum": 1,
+     "minimum": 0,
      "title": "Anello",
      "type": "integer"
     },
@@ -310,6 +310,35 @@
      "title": "Durata Min",
      "type": "integer"
     },
+    "esercizio_guidato": {
+     "anyOf": [
+      {
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Esercizio Guidato"
+    },
+    "fascia": {
+     "anyOf": [
+      {
+       "enum": [
+        "nucleo",
+        "bonus"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fascia"
+    },
     "fonti": {
      "items": {
       "type": "string"
@@ -318,7 +347,7 @@
      "type": "array"
     },
     "id": {
-     "pattern": "^PO?\\d+\\.\\d+$",
+     "pattern": "^PO?\\d+\\.N?\\d+$",
      "title": "Id",
      "type": "string"
     },
@@ -332,6 +361,19 @@
      "title": "Prerequisiti",
      "type": "array"
     },
+    "regole": {
+     "anyOf": [
+      {
+       "const": "pilota_v1",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Regole"
+    },
     "scaletta": {
      "items": {
       "$ref": "#/$defs/Testo"
@@ -339,6 +381,21 @@
      "minItems": 1,
      "title": "Scaletta",
      "type": "array"
+    },
+    "termini_introdotti": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Termini Introdotti"
     },
     "titolo": {
      "$ref": "#/$defs/Testo"

@@ -54,6 +54,8 @@
   --mappa-gradiente-chiaro: 55%; /* quota del colore di stato nel punto chiaro del gradiente degli spicchi (il resto e' --superficie) */
   --ora-il-perche: #7e22ce;      /* «Ora dimostra di aver capito il perché» (livello 2 della domanda) */
   --cornice-larghezza-briefing: 1180px;  /* larghezza massima del briefing d'ingresso dell'Officina */
+  --bonus-opacita: .55;          /* PILOTA: spicchio «approfondimento» piu' leggero del nucleo (con bordo tratteggiato: mai solo colore) */
+  --bonus-tratto: 4 3;           /* tratteggio del bordo degli spicchi e dei campioni degli approfondimenti */
   --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
 }
 
@@ -780,3 +782,37 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) { .mappa-svg .spicchio.consigliata { animation: none; } }
 /* V4 INTEGRAZIONE-2: avviso del server vecchio (modulo mandato dal server al posto di app.js) */
 .server-vecchio { max-width: 640px; margin: 48px auto; border: 2px solid var(--male); background: var(--male-chiaro); font-weight: 600; }
+
+/* ------------------------------------------------------------------ PILOTA: nucleo e bonus, «Prova tu» in tre parti,
+   glossario a portata di mano, esercizio guidato */
+.mappa-svg .spicchio.bonus { fill-opacity: var(--bonus-opacita); stroke: var(--tenue); stroke-dasharray: var(--bonus-tratto); stroke-width: 2; }
+.campione-bonus { background: var(--superficie); border: 2px dashed var(--tenue); box-sizing: border-box; }
+.distintivo-bonus { background: var(--superficie-2); color: var(--tenue); border: 1px dashed var(--tenue); margin-left: 6px; font-weight: 600; }
+.laterale .voce.bonus { opacity: .85; }
+.conteggio-bonus { color: var(--tenue); }
+.nota-bonus { margin: 6px 0 0; font-size: .85rem; color: var(--tenue); }
+.punti-bonus { display: flex; gap: 12px; align-items: center; border: 1px dashed var(--tenue); border-radius: var(--raggio); padding: 10px 14px; margin: 10px 0; background: var(--superficie-2); }
+.punti-bonus-numero { font-size: 1.6rem; font-weight: 800; color: var(--primario); min-width: 2ch; text-align: center; }
+.punti-bonus-testo { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }
+.punti-bonus-testo small { color: var(--tenue); }
+.prova-tu.prova-tu-tre { flex-direction: column; gap: 6px; }
+.prova-tu-parte { display: flex; gap: 8px; align-items: flex-start; }
+.prova-tu-etichetta { font-weight: 700; min-width: 4.5em; color: var(--avviso); }
+.prova-tu-passi { margin: 0; padding-left: 1.2em; }
+.termine-glossario { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline dotted var(--primario); text-underline-offset: 3px; cursor: help; }
+.termine-glossario:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; border-radius: 3px; }
+.termine-glossario[aria-expanded="true"] { background: var(--primario-chiaro); }
+.glossario-definizione { font-size: .85rem; background: var(--primario-chiaro); border-left: 3px solid var(--primario); padding: 6px 10px; margin: -4px 0 8px; border-radius: 6px; }
+.guidato-passi { padding-left: 1.4em; display: flex; flex-direction: column; gap: 14px; }
+.guidato-passo { border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 10px 14px; background: var(--superficie); }
+.guidato-passo.chiuso { opacity: .6; }
+.guidato-passo.superato { border-color: var(--ok); }
+.guidato-riga { margin: 4px 0; }
+.guidato-riga ol { margin: 2px 0 0; }
+.guidato-comando { background: var(--superficie-2); border: 1px solid var(--bordo); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); overflow-x: auto; }
+.guidato-etichetta { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: .85rem; }
+.guidato-testo { font-family: var(--mono); font-size: .85rem; width: 100%; box-sizing: border-box; }
+.guidato-azioni { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.guidato-fatto { color: var(--ok); display: inline-flex; gap: 4px; align-items: center; }
+.guidato-esito.male { color: var(--male); margin-top: 6px; }
+.guidato-conclusione { display: flex; gap: 8px; align-items: center; color: var(--ok); font-weight: 700; margin-top: 12px; }

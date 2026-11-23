@@ -24,6 +24,17 @@ VERSIONE_SCHEMA_CORSO = 2  # v2: campo 'striscia' nelle domande (migrazione da v
 # 2 = Officina (unita' O1-O6, pillole PO<u>.<n>, concetti CO<nn>), in un file a parte (dati/officina/).
 LivelloCorso = Literal[1, 2]
 PREFISSI_LIVELLO = {1: ("M", "P"), 2: ("O", "PO")}
+# Id di pillola: P<m>.<n> (livello 1), PO<u>.<n> (Officina); le schede di nucleo riscritte dal PILOTA aggiungono
+# una N davanti al numero (PO1.N3) per convivere con le pillole di oggi che restano col loro id (PO1.1 bonus).
+SCHEMA_ID_PILLOLA = r"^PO?\d+\.N?\d+$"
+# Fascia di una pillola (PILOTA, regola di France 5): nucleo = serve per superare il modulo; bonus = approfondimento
+# facoltativo con punti separati, non apre e non blocca nulla. Assente nei dati = vale percorso.fascia_predefinita.
+Fascia = Literal["nucleo", "bonus"]
+# Regole di scrittura dichiarate da una pillola: "pilota_v1" = scheda breve del pilota (vocabolario controllato,
+# limiti di parole e termini, «Prova tu» in tre parti, fonti interne), controllate dai test.
+RegoleScheda = Literal["pilota_v1"]
+TipoFonte = Literal["fatto", "didattica"]
+CampoFonte = Literal["narrazione", "prova_tu.dove", "prova_tu.fai", "prova_tu.guarda"]
 
 
 class Base(BaseModel):
@@ -120,7 +131,7 @@ class Animazione(Base):
 
 
 class Pillola(Base):
-    id: str = Field(pattern=r"^PO?\d+\.\d+$")  # P3.2 nel livello 1, PO2.1 nell'Officina
+    id: str = Field(pattern=SCHEMA_ID_PILLOLA)  # P3.2 nel livello 1, PO2.1 o PO1.N3 nell'Officina
     titolo: Testo
     durata_min: int = Field(gt=0)
     prerequisiti: list[str]
@@ -130,12 +141,17 @@ class Pillola(Base):
     scaletta: list[Testo] = Field(min_length=1)
     animazione: Animazione
     domande: list[Domanda]
+    # campi del PILOTA (facoltativi: le pillole di prima restano valide senza)
+    fascia: Optional[Fascia] = None  # None = percorso.fascia_predefinita (corso/catalogo.py)
+    regole: Optional[RegoleScheda] = None
+    termini_introdotti: Optional[list[str]] = None  # id del vocabolario (officina.file_vocabolario)
+    esercizio_guidato: Optional[str] = Field(default=None, min_length=1)  # id in officina.cartella_esercizi_guidati
 
 
 class Modulo(Base):
     id: str = Field(pattern=r"^[MO]\d+$")  # M<n> nel livello 1, O<n> (unita') nell'Officina
     titolo: Testo
-    anello: int = Field(ge=1)
+    anello: int = Field(ge=0)  # 0 = anello d'ingresso (O0 «Il banco di lavoro», PILOTA)
     pillole: list[Pillola] = Field(min_length=1)
 
 
@@ -157,8 +173,11 @@ class Corso(Base):
             if not re.fullmatch(rf"{pref_modulo}\d+", m.id):
                 raise ValueError(f"livello {self.livello}: il modulo {m.id} deve chiamarsi {pref_modulo}<numero>")
             for p in m.pillole:
-                if not re.fullmatch(rf"{pref_pillola}\d+\.\d+", p.id):
+                n_ammessa = "N?" if self.livello == 2 else ""
+                if not re.fullmatch(rf"{pref_pillola}\d+\.{n_ammessa}\d+", p.id):
                     raise ValueError(f"livello {self.livello}: la pillola {p.id} deve chiamarsi {pref_pillola}<n>.<n>")
+                if p.id.split(".")[0][len(pref_pillola):] != m.id[len(pref_modulo):]:
+                    raise ValueError(f"livello {self.livello}: la pillola {p.id} sta nel modulo {m.id} ma il numero non coincide")
         did = [d.id for m in self.moduli for p in m.pillole for d in p.domande]
         if len(set(did)) != len(did):
             raise ValueError("id di domanda duplicati")
@@ -193,7 +212,7 @@ class Nodo(Base):
     id: str = Field(pattern=r"^CO?\d{2}$")  # C<nn> nel livello 1, CO<nn> nell'Officina
     nome: Testo
     pillole: list[str] = Field(min_length=1)
-    anello: int = Field(ge=1)
+    anello: int = Field(ge=0)
 
 
 class Arco(Base):
@@ -235,6 +254,15 @@ class KnowledgeGraph(Base):
 # ---------------------------------------------------------------- lezioni interattive
 
 
+class ProvaTu(Base):
+    """«Prova tu» in tre parti (PILOTA, regola di France 3): dove (quale finestra), fai (azioni numerate dalla
+    shell), guarda (che cosa deve comparire)."""
+
+    dove: Testo
+    fai: list[Testo] = Field(min_length=1)
+    guarda: Testo
+
+
 class Segmento(Base):
     """Un passo della lezione: narrazione semplice + stato dell'animazione da cui partire."""
 
@@ -242,13 +270,37 @@ class Segmento(Base):
     titolo: Testo
     narrazione: list[Testo] = Field(min_length=1)
     prova: Optional[Testo] = None  # "Prova tu: ..." (l'azione da fare sull'animazione)
+    prova_tu: Optional[ProvaTu] = None  # forma in tre parti delle schede del pilota (al posto di 'prova')
     concetti: list[str] = Field(min_length=1)
     stato_animazione: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _una_sola_prova(self) -> "Segmento":
+        if self.prova is not None and self.prova_tu is not None:
+            raise ValueError(f"segmento {self.id}: 'prova' e 'prova_tu' insieme (la forma in tre parti sostituisce il testo)")
+        return self
+
+
+class VoceFonte(Base):
+    """Tracciatura interna di una frase della lezione (PILOTA, regola 7): mai servita allo studente."""
+
+    segmento: str = Field(min_length=1)
+    campo: CampoFonte
+    indice: int = Field(ge=0)
+    inizio: str = Field(min_length=1)  # prime parole esatte (IT) della frase
+    fonti: list[str]
+    tipo: TipoFonte
+
+    @model_validator(mode="after")
+    def _fatto_con_fonti(self) -> "VoceFonte":
+        if self.tipo == "fatto" and not self.fonti:
+            raise ValueError(f"fonte di «{self.inizio}»: tipo 'fatto' senza fonti")
+        return self
 
 
 class Lezione(Base):
     id: str = Field(min_length=1)
-    pillola: str = Field(pattern=r"^PO?\d+\.\d+$")
+    pillola: str = Field(pattern=SCHEMA_ID_PILLOLA)
     componente: str = Field(pattern=r"^[a-z_]+$")  # nome del modulo JS in webapp/animazioni
     # "lezione" = la lezione interattiva della pillola (al massimo una); "laboratorio" = una seconda lezione
     # facoltativa della stessa pillola, aperta in una scheda a parte (es. "Trova l'errore" su un caso reale)
@@ -258,6 +310,7 @@ class Lezione(Base):
     segmenti: list[Segmento] = Field(min_length=1)
     scenario: dict[str, Any]  # dati dell'animazione: ogni testo e' un oggetto {it, en}
     domande: list[Domanda]
+    fonti: Optional[list[VoceFonte]] = None  # tracciatura interna (PILOTA): tolta prima di servire la lezione
 
     @field_validator("segmenti")
     @classmethod
@@ -266,3 +319,25 @@ class Lezione(Base):
         if len(set(ids)) != len(ids):
             raise ValueError(f"id di segmento duplicati: {ids}")
         return v
+
+    @model_validator(mode="after")
+    def _fonti_coerenti(self) -> "Lezione":
+        """Ogni voce di tracciatura punta a una frase che esiste e comincia con «inizio» (testo IT)."""
+        segmenti = {s.id: s for s in self.segmenti}
+        for v in self.fonti or []:
+            s = segmenti.get(v.segmento)
+            if s is None:
+                raise ValueError(f"lezione {self.id}: fonte su segmento inesistente {v.segmento}")
+            if v.campo == "narrazione":
+                testi = s.narrazione
+            elif s.prova_tu is None:
+                raise ValueError(f"lezione {self.id}, segmento {s.id}: fonte su {v.campo} ma il segmento non ha prova_tu")
+            else:
+                parte = v.campo.split(".")[1]
+                valore = getattr(s.prova_tu, parte)
+                testi = valore if isinstance(valore, list) else [valore]
+            if v.indice >= len(testi):
+                raise ValueError(f"lezione {self.id}, segmento {s.id}: fonte {v.campo}[{v.indice}] fuori dai {len(testi)} testi")
+            if v.inizio not in testi[v.indice].it:
+                raise ValueError(f"lezione {self.id}, segmento {s.id}: «{v.inizio}» non si trova in {v.campo}[{v.indice}]")
+        return self

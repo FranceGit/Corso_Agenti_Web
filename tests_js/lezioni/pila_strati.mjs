@@ -2,6 +2,8 @@
 import { righeDockerfile, ricostruisci, esitoBuild, percheStrato, storia, trappole, azioneContainer, esitoContainer, plurale, geometriaEtichette, riquadroEtichetta, statoPiuLungo, riquadroStrato, riquadroRiga, riquadroConfronto, riquadroSlot, pallino, viaggioRun, viaggioLead, viaggioStrato, VB, G } from "../../webapp/animazioni/pila_strati.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  // PILOTA (23/11/2026): il «Prova tu» e' in tre parti (dove, fai, guarda); le prove leggono il testo unito
+  const testoProva = (s) => (s && s.prova_tu ? [s.prova_tu.dove, ...s.prova_tu.fai, s.prova_tu.guarda].join(" ") : "");
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "pila_strati: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("pila_strati.json"), lingua);
   const sc = L.scenario;
@@ -19,19 +21,19 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(Object.keys(st).sort().join(), chiavi, s.id);
       assert.ok(Array.isArray(st.comandi) && st.comandi.length && st.comandi.every((g) => GRUPPI.includes(g)), `${s.id}: comandi`);
       assert.ok(righeDockerfile(sc, st).length >= 7, s.id);
-      if (s.id !== "riassunto") assert.ok(s.prova, `${s.id}: manca la prova`);
+      if (s.id !== "riassunto") assert.ok(testoProva(s), `${s.id}: manca la prova`);
     }
     const r = L.segmenti.at(-1);
     assert.equal(r.id, "riassunto");
     assert.equal(r.narrazione.length, 3);
-    assert.ok(!r.prova);
+    assert.ok(!testoProva(r));
   });
 
   prova(`[${lingua}] pila_strati: parole di narrazione + Prova tu <= 500, finestre citate per numero`, () => {
-    const testi = L.segmenti.flatMap((s) => [...s.narrazione, s.prova || ""]);
+    const testi = L.segmenti.flatMap((s) => [...s.narrazione, testoProva(s) || ""]);
     const parole = testi.join(" ").split(/\s+/).filter(Boolean).length;
     assert.ok(parole <= 500, `${parole} parole`);
-    for (const s of L.segmenti.filter((x) => x.prova)) assert.match(s.prova, /(finestra|window) [1-4]/, s.id);
+    for (const s of L.segmenti.filter((x) => testoProva(x))) assert.match(testoProva(s), /(finestra|window) [1-4]/, s.id);
   });
 
   prova(`[${lingua}] pila_strati: la cache a cascata (codice prima vs dipendenze prima)`, () => {
@@ -107,8 +109,8 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   prova(`[${lingua}] pila_strati: il «Prova tu» non anticipa il risultato`, () => {
     const risultati = new Set();
     for (const c of tutteCfg) for (const m of Object.keys(sc.modifiche)) { const r = ricostruisci(sc, c, c, m); if (r.totale) risultati.add(String(r.totale)); }
-    for (const s of L.segmenti.filter((x) => x.prova)) for (const n of risultati) assert.ok(!new RegExp(`\\b${n} ?(s|secondi|seconds)\\b`).test(s.prova), `${s.id}: «${n}» nel Prova tu`);
-    assert.ok(!/cache/i.test(seg("strati").prova) && !/pip/i.test(seg("strati").prova), "la prova degli strati non dice quale strato");
+    for (const s of L.segmenti.filter((x) => testoProva(x))) for (const n of risultati) assert.ok(!new RegExp(`\\b${n} ?(s|secondi|seconds)\\b`).test(testoProva(s)), `${s.id}: «${n}» nel Prova tu`);
+    assert.ok(!/cache/i.test(testoProva(seg("strati"))) && !/pip/i.test(testoProva(seg("strati"))), "la prova degli strati non dice quale strato");
   });
 
   prova(`[${lingua}] pila_strati: la scena regge le zone misurate con testo >= 13 px reali`, () => {

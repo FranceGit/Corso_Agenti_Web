@@ -145,6 +145,17 @@ Una lezione = tre file con lo stesso nome di componente (`^[a-z_]+$`: solo minus
 
 Lavora con JSON e JS **insieme**: una lezione JSON senza il suo modulo JS nella cartella di lavoro impedisce al catalogo di caricarsi e fa fallire tutti i test. Le bozze stanno in `_lavoro/` (esclusa da git).
 
+## 4-bis. Schede di nucleo e bonus (PILOTA, 23/11/2026)
+
+1. **Pillola** in `dati/officina/corso_officina.json`: i campi di sempre più `fascia` (`nucleo` | `bonus`), `regole: "pilota_v1"` (schede riscritte), `termini_introdotti` (id di `dati/officina/vocabolario.json`) ed eventualmente `esercizio_guidato`. Id delle schede nuove di O1: `PO1.N<k>`; O0: `PO0.<k>` in un modulo con `anello: 0`. Mai una bonus fra i prerequisiti (il server si ferma). Formati ed esempi completi: `CONTRATTO_CONTENUTI_OFFICINA.md` §7.
+2. **Esenzioni**: togli da `regole_schede.esenti` (config) ogni pillola che ora dichiara `pilota_v1` (il test fallisce se resta). Una deroga ai limiti (termini o parole) va in `regole_schede.deroghe` con `_why` e in «Da ratificare».
+3. **Vocabolario**: se una scheda introduce un termine, il termine deve avere `scheda_introduzione` uguale alla pillola (e viceversa); per l'inglese servono `definizione.en` e `forme_regex_en` (il test lo chiede per i termini di O0 e O1).
+4. **Lezione**: `prova_tu: {dove, fai[], guarda}` al posto di `prova`; `fonti` interne per ogni testo di narrazione delle schede di nucleo. Elenco per France: `python strumenti/elenco_fonti.py --formato md --uscita <file>`.
+5. **Unità nuova senza esercizio** (come O0): `officina.esercizi_per_unita.<u>` = `null` e nella cornice `consegna: null`, `pezzo_progetto: null`.
+6. **Compatibilità**: se le schede nuove sostituiscono pillole già superate dagli studenti, aggiungi la voce in `officina.override_config.percorso.superamento.equivalenze_storico` (`{modulo, pillole}`) e scrivi il test come `test_chi_ha_superato_o1_con_le_4_pillole_di_prima_non_rifa_nulla` (`tests/test_pilota_nucleo_bonus.py`).
+7. **Esercizio guidato**: file `dati/officina/esercizi_guidati/<id>.json` (nome = id) e `esercizio_guidato: "<id>"` sulla pillola; il server rifiuta di partire se i due non si citano a vicenda.
+8. Prove: `tests/test_vocabolario_officina.py`, `tests/test_pilota_schede.py`, `tests/test_pilota_nucleo_bonus.py`, `tests/test_guidati_e_fonti.py`, `node tests_js/shell_config.mjs`, `node tests_js/pilota_shell.mjs` (con `JSDOM_DIR`). Finché nei dati non c'è nessuna scheda `pilota_v1`, le prove usano le schede di prova di `tests/pilota_dati.py` (O0 finto con 2 schede, PO1.N1, PO1.1-PO1.4 bonus).
+
 ## 5. Aggiungere un esercizio
 
 1. **Modulo** — `esercizi/catalogo/eNN_<tema>.py` che espone `ESERCIZIO`, istanza di una sottoclasse di `Esercizio` (`esercizi/motore/contratto.py`): `numero`, `id`, `versione`, `titolo`, `sottotitolo`, `consegna` (passi IT/EN), `tipo_area`, e i metodi `prepara`, `area`, `azione`, `fotografa`, `chiave`, più i controlli (nome, peso, aiuto, eventuale bloccante). Per il livello 2 parti da `esercizi/officina/base.py` (tipo di area `officina`); per un progetto a tappe come l'esercizio 16 da `esercizi/officina/tappe.py` (`TAPPE`, `controlli_tappe`, soglia `parametri_esercizi.<n>.soglia_tappa`: il verbale ha `gruppi` e i controlli delle tappe non aperte sono «chiusi»). Le librerie comuni sono `analisi.py`, `lettura.py`, `agentops.py`, `simulatore_recinto.py`.
@@ -213,7 +224,8 @@ $env:JSDOM_DIR = "<cartella locale con node_modules/jsdom>"
 node tests_js/misura_testi.mjs            # atteso: 363 prove superate (fine V4 DOMANDE-CHIUSURA; V4 CAST-L1: 359; OFFICINA-V3: 358)
 node tests_js/kit_animazioni.mjs          # atteso: 30 prove superate (con JSDOM_DIR)
 node tests_js/corse_interrotte.mjs        # atteso: «0 errori non gestiti» (con JSDOM_DIR; ~4 min IT+EN; --lingua it|en, --solo comp1,comp2)
-node tests_js/shell_config.mjs            # atteso: 15 prove superate (niente colori, coriandoli o emoji in app.js; testi e interruttori; V4-REGOLE: danno, risposta giusta, pillole chiuse; V4 INTEGRAZIONE-2: errori HTTP, interruttori, unità consigliata, livello 2 dopo un errore)
+node tests_js/pilota_shell.mjs            # atteso: 2 prove superate (PILOTA: glossario ed esercizio guidato, con JSDOM_DIR)
+node tests_js/shell_config.mjs            # atteso: 16 prove superate (PILOTA: +1 nucleo/bonus, anello 0, «Prova tu» in tre parti) (niente colori, coriandoli o emoji in app.js; testi e interruttori; V4-REGOLE: danno, risposta giusta, pillole chiuse; V4 INTEGRAZIONE-2: errori HTTP, interruttori, unità consigliata, livello 2 dopo un errore)
 ```
 `corse_interrotte.mjs` (V4 FIX-FINALI, difetto D2 del collaudo finale) preme in ogni lezione dei due livelli, in ogni passo, «Avvia» (i bottoni primari) e subito dopo, a corsa in moto, ogni comando della finestra ③, con ritardi diversi; fallisce su qualunque errore non gestito (eccezione in un gestore, promessa rifiutata senza gestore). Regola per chi scrive una lezione: **dopo ogni `await` di un'animazione si controlla l'esito** (`if (!(await R.x(...))) return false;`) prima di toccare la scena: `false` vuol dire che un comando ha annullato la corsa e ridisegnato, e i nodi di prima (o gli indici di `V`) non valgono più. Parametri e motivi nell'oggetto `CRITERIO` in testa allo script.
 jsdom si installa con `npm install --no-save jsdom` in una cartella su disco locale (dal disco di rete il solo caricamento supera i 100 secondi).

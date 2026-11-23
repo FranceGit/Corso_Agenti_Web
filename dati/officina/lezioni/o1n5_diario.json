@@ -1,0 +1,753 @@
+{
+ "id": "L_o1n5_diario",
+ "pillola": "PO1.N5",
+ "componente": "banco_docker",
+ "titolo": {
+  "it": "Il diario del programma",
+  "en": "The program's diary"
+ },
+ "sottotitolo": {
+  "it": "Ogni pezzo del compose è un servizio; il suo log racconta che cosa fa.",
+  "en": "Each part of the compose file is a service; its log tells what it does."
+ },
+ "segmenti": [
+  {
+   "id": "servizio",
+   "titolo": {
+    "it": "1. Servizi e log",
+    "en": "1. Services and log"
+   },
+   "narrazione": [
+    {
+     "it": "Ogni pezzo descritto nel docker-compose.yml si chiama servizio: qui il servizio crm e il servizio db.",
+     "en": "Each part described in docker-compose.yml is called a service: here the crm service and the db service."
+    },
+    {
+     "it": "Mentre lavora, il CRM scrive righe brevi: che cosa ha ricevuto e come ha risposto. Queste righe sono il log.",
+     "en": "While it works, the CRM writes short lines: what it received and how it answered. These lines are the log."
+    },
+    {
+     "it": "È il diario di bordo del programma.",
+     "en": "It is the program's logbook."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «POST /lead» e poi «GET /lead».",
+      "en": "Press «POST /lead» and then «GET /lead»."
+     },
+     {
+      "it": "Premi «docker compose logs crm».",
+      "en": "Press «docker compose logs crm»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale leggi una riga per ogni richiesta e cerca che cosa hanno in comune.",
+     "en": "In the terminal read one line for each request and look for what they have in common."
+    }
+   },
+   "concetti": [
+    "CO84"
+   ],
+   "stato_animazione": {
+    "passo": "servizio",
+    "formato": "compose",
+    "comandi": [
+     "post",
+     "get",
+     "logs"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     },
+     {
+      "nome": "o1-db-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "db",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "segui",
+   "titolo": {
+    "it": "2. Seguire il diario dal vivo",
+    "en": "2. Following the diary live"
+   },
+   "narrazione": [
+    {
+     "it": "docker compose logs crm stampa le righe scritte fino a quel momento e si ferma.",
+     "en": "docker compose logs crm prints the lines written so far and stops."
+    },
+    {
+     "it": "Con -f il diario resta aperto: ogni riga nuova compare appena il CRM la scrive.",
+     "en": "With -f the diary stays open: every new line appears as soon as the CRM writes it."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose logs -f crm».",
+      "en": "Press «docker compose logs -f crm»."
+     },
+     {
+      "it": "Premi due volte «POST /lead».",
+      "en": "Press «POST /lead» twice."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale guarda quando compaiono le righe nuove.",
+     "en": "In the terminal watch when the new lines appear."
+    }
+   },
+   "concetti": [
+    "CO84"
+   ],
+   "stato_animazione": {
+    "passo": "segui",
+    "formato": "compose",
+    "comandi": [
+     "logs_f",
+     "post",
+     "get"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     },
+     {
+      "nome": "o1-db-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "db",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "errore",
+   "titolo": {
+    "it": "3. Il diario racconta anche gli errori",
+    "en": "3. The diary also tells the errors"
+   },
+   "narrazione": [
+    {
+     "it": "In fondo a ogni riga c'è un numero: 200 vuol dire richiesta riuscita, 422 dati non validi, per esempio un lead senza email.",
+     "en": "At the end of each line there is a number: 200 means the request succeeded, 422 invalid data, for example a lead without email."
+    },
+    {
+     "it": "Nell'esercizio 7, se il CRM non risponde come ti aspetti, il log è il primo posto dove guardare.",
+     "en": "In exercise 7, if the CRM does not answer as you expect, the log is the first place to look."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose logs -f crm».",
+      "en": "Press «docker compose logs -f crm»."
+     },
+     {
+      "it": "Premi «POST /lead senza email», poi «POST /lead».",
+      "en": "Press «POST /lead without email», then «POST /lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta il numero in fondo alle due righe nuove.",
+     "en": "In the terminal compare the number at the end of the two new lines."
+    }
+   },
+   "concetti": [
+    "CO84"
+   ],
+   "stato_animazione": {
+    "passo": "errore",
+    "formato": "compose",
+    "comandi": [
+     "logs_f",
+     "post_errore",
+     "post"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     },
+     {
+      "nome": "o1-db-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "db",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Ogni pezzo del docker-compose.yml è un servizio; il CRM è il servizio crm.",
+     "en": "Each part of docker-compose.yml is a service; the CRM is the crm service."
+    },
+    {
+     "it": "Il log è il diario del programma: docker compose logs crm lo stampa, con -f lo segue dal vivo.",
+     "en": "The log is the program's diary: docker compose logs crm prints it, with -f it follows it live."
+    },
+    {
+     "it": "Ogni richiesta lascia una riga: 200 vuol dire riuscita, 422 dati non validi.",
+     "en": "Each request leaves a line: 200 means success, 422 invalid data."
+    }
+   ],
+   "concetti": [
+    "CO84"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "compose",
+    "comandi": [
+     "post",
+     "logs_f",
+     "post_errore"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     },
+     {
+      "nome": "o1-db-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "db",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è cambiato",
+    "en": "What changed"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Sul computer adesso",
+    "en": "On the computer now"
+   },
+   "rie_immagini": {
+    "it": "Immagini",
+    "en": "Images"
+   },
+   "rie_accesi": {
+    "it": "Container accesi",
+    "en": "Running containers"
+   },
+   "rie_spenti": {
+    "it": "Container spenti",
+    "en": "Stopped containers"
+   },
+   "rie_lead": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "titolo_scena": {
+    "it": "Il tuo computer",
+    "en": "Your computer"
+   },
+   "immagine": {
+    "it": "immagine",
+    "en": "image"
+   },
+   "nome_immagine": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "immagine_sotto": {
+    "it": "non cambia",
+    "en": "never changes"
+   },
+   "nessuna_immagine": {
+    "it": "nessuna immagine",
+    "en": "no image"
+   },
+   "acceso": {
+    "it": "acceso",
+    "en": "running"
+   },
+   "spento": {
+    "it": "spento",
+    "en": "stopped"
+   },
+   "posto_libero": {
+    "it": "posto libero",
+    "en": "free slot"
+   },
+   "terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "descrizione_scena": {
+    "it": "Il file docker-compose.yml, i container dei servizi crm e db, il terminale dove si legge il log.",
+    "en": "The docker-compose.yml file, the containers of the crm and db services, the terminal where the log is read."
+   },
+   "file_compose": {
+    "it": "docker-compose.yml",
+    "en": "docker-compose.yml"
+   },
+   "terminale_segui": {
+    "it": "Terminale · log aperto con -f",
+    "en": "Terminal · log open with -f"
+   }
+  },
+  "testi": {
+   "n_container": {
+    "it": "{n} container",
+    "en": "{n} containers"
+   },
+   "n_container_1": {
+    "it": "1 container",
+    "en": "1 container"
+   },
+   "n_lead": {
+    "it": "{n} lead",
+    "en": "{n} leads"
+   },
+   "n_lead_1": {
+    "it": "1 lead",
+    "en": "1 lead"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_senza_immagine": {
+    "it": "Docker non trova l'immagine crm: prima bisogna prepararla.",
+    "en": "Docker cannot find the crm image: it has to be prepared first."
+   },
+   "esito_post_nessuno": {
+    "it": "Nessun container acceso: la richiesta non arriva a nessuno.",
+    "en": "No running container: the request reaches nobody."
+   },
+   "esito_nessuno": {
+    "it": "Non c'è nessun container: prima premi «docker run».",
+    "en": "There is no container: press «docker run» first."
+   },
+   "esito_no_compose": {
+    "it": "Compose non trova docker-compose.yml: non sei nella cartella giusta.",
+    "en": "Compose cannot find docker-compose.yml: you are not in the right folder."
+   },
+   "esito_up": {
+    "it": "Sono nati {contati}, uno per ogni pezzo del file. Il CRM parte con {lead}.",
+    "en": "{contati} are born, one for each part of the file. The CRM starts with {lead}."
+   },
+   "esito_up_gia": {
+    "it": "I container erano già accesi: compose non ha cambiato niente.",
+    "en": "The containers were already running: compose changed nothing."
+   },
+   "esito_down": {
+    "it": "down ha spento e cancellato i container del file.",
+    "en": "down stopped and deleted the file's containers."
+   },
+   "esito_down_persi": {
+    "it": "down ha cancellato i container, e con loro {lead}.",
+    "en": "down deleted the containers, and with them {lead}."
+   },
+   "esito_down_vuoto": {
+    "it": "Non c'è nessun container del file da toccare.",
+    "en": "There is no container of the file to touch."
+   },
+   "esito_post": {
+    "it": "Il lead è arrivato a crm: adesso ha {lead}.",
+    "en": "The lead reached crm: it now has {lead}."
+   },
+   "esito_get": {
+    "it": "Il CRM ha risposto con l'elenco: {lead}. Anche questa richiesta lascia una riga nel log.",
+    "en": "The CRM answered with the list: {lead}. This request also leaves a line in the log."
+   },
+   "esito_post_errore": {
+    "it": "Il CRM ha rifiutato il lead: manca l'email. Il log registra il rifiuto.",
+    "en": "The CRM refused the lead: the email is missing. The log records the refusal."
+   },
+   "esito_logs": {
+    "it": "Il terminale mostra le {righe} del log e torna libero.",
+    "en": "The terminal shows the {righe} of the log and is free again."
+   },
+   "esito_logs_vuoto": {
+    "it": "Il log è vuoto: il CRM non ha ancora ricevuto richieste.",
+    "en": "The log is empty: the CRM has not received any requests yet."
+   },
+   "esito_logs_f": {
+    "it": "Il log resta aperto: ogni riga nuova comparirà qui appena il CRM la scrive.",
+    "en": "The log stays open: every new line will appear here as soon as the CRM writes it."
+   }
+  },
+  "risposte": {
+   "nessun_container": {
+    "it": "Error: No such container: {nome}",
+    "en": "Error: No such container: {nome}"
+   },
+   "compose_creato": {
+    "it": "✔ Container {nome}  Created",
+    "en": "✔ Container {nome}  Created"
+   },
+   "compose_avviato": {
+    "it": "✔ Container {nome}  Started",
+    "en": "✔ Container {nome}  Started"
+   },
+   "compose_gia": {
+    "it": "✔ Container {nome}  Running",
+    "en": "✔ Container {nome}  Running"
+   },
+   "compose_fermato": {
+    "it": "✔ Container {nome}  Stopped",
+    "en": "✔ Container {nome}  Stopped"
+   },
+   "compose_rimosso": {
+    "it": "✔ Container {nome}  Removed",
+    "en": "✔ Container {nome}  Removed"
+   },
+   "compose_ricreato": {
+    "it": "✔ Container {nome}  Recreated",
+    "en": "✔ Container {nome}  Recreated"
+   },
+   "no_compose": {
+    "it": "no configuration file provided: not found",
+    "en": "no configuration file provided: not found"
+   },
+   "log_post": {
+    "it": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK",
+    "en": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK"
+   },
+   "log_get": {
+    "it": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK",
+    "en": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK"
+   },
+   "log_post_422": {
+    "it": "crm-1  | \"POST /lead HTTP/1.1\" 422 Unprocessable Content",
+    "en": "crm-1  | \"POST /lead HTTP/1.1\" 422 Unprocessable Content"
+   },
+   "log_nessuno": {
+    "it": "no container found for service crm",
+    "en": "no container found for service crm"
+   }
+  },
+  "terminale": {
+   "prompt": {
+    "it": "$",
+    "en": "$"
+   },
+   "prompt_o1": {
+    "it": "$",
+    "en": "$"
+   }
+  },
+  "comandi": {
+   "post": {
+    "etichetta": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    },
+    "riga": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    }
+   },
+   "post_errore": {
+    "etichetta": {
+     "it": "POST /lead senza email",
+     "en": "POST /lead without email"
+    },
+    "riga": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    }
+   },
+   "get": {
+    "etichetta": {
+     "it": "GET /lead",
+     "en": "GET /lead"
+    },
+    "riga": {
+     "it": "GET /lead",
+     "en": "GET /lead"
+    }
+   },
+   "logs": {
+    "etichetta": {
+     "it": "docker compose logs crm",
+     "en": "docker compose logs crm"
+    },
+    "riga": {
+     "it": "docker compose logs crm",
+     "en": "docker compose logs crm"
+    }
+   },
+   "logs_f": {
+    "etichetta": {
+     "it": "docker compose logs -f crm",
+     "en": "docker compose logs -f crm"
+    },
+    "riga": {
+     "it": "docker compose logs -f crm",
+     "en": "docker compose logs -f crm"
+    }
+   }
+  },
+  "riepilogo": [
+   "accesi",
+   "lead"
+  ],
+  "diario": true,
+  "compose": {
+   "servizi": [
+    "crm",
+    "db"
+   ],
+   "nomi": {
+    "crm": "o1-crm-1",
+    "db": "o1-db-1"
+   },
+   "prefisso": "o1-",
+   "volume": "dati_crm"
+  },
+  "yml": {
+   "senza_volume": [
+    "services:",
+    "  crm:",
+    "    image: crm",
+    "    ports:",
+    "      - \"8000:8000\"",
+    "  db:",
+    "    image: postgres"
+   ],
+   "con_volume": [
+    "services:",
+    "  crm:",
+    "    image: crm",
+    "    ports:",
+    "      - \"8000:8000\"",
+    "  db:",
+    "    image: postgres"
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "servizio",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ogni pezzo descritto nel docker-compose.yml si",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "servizio",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Mentre lavora, il CRM scrive righe",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "servizio",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "È il diario di bordo del",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "segui",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker compose logs crm stampa le",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "segui",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con -f il diario resta aperto:",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errore",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "In fondo a ogni riga c'è",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errore",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nell'esercizio 7, se il CRM non",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ogni pezzo del docker-compose.yml è un",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il log è il diario del",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ogni richiesta lascia una riga: 200",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

@@ -233,6 +233,33 @@
    "title": "Opzione",
    "type": "object"
   },
+  "ProvaTu": {
+   "additionalProperties": false,
+   "description": "«Prova tu» in tre parti (PILOTA, regola di France 3): dove (quale finestra), fai (azioni numerate dalla\nshell), guarda (che cosa deve comparire).",
+   "properties": {
+    "dove": {
+     "$ref": "#/$defs/Testo"
+    },
+    "fai": {
+     "items": {
+      "$ref": "#/$defs/Testo"
+     },
+     "minItems": 1,
+     "title": "Fai",
+     "type": "array"
+    },
+    "guarda": {
+     "$ref": "#/$defs/Testo"
+    }
+   },
+   "required": [
+    "dove",
+    "fai",
+    "guarda"
+   ],
+   "title": "ProvaTu",
+   "type": "object"
+  },
   "Segmento": {
    "additionalProperties": false,
    "description": "Un passo della lezione: narrazione semplice + stato dell'animazione da cui partire.",
@@ -262,6 +289,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/Testo"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "prova_tu": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ProvaTu"
       },
       {
        "type": "null"
@@ -316,6 +354,62 @@
    "title": "Testo",
    "type": "object"
   },
+  "VoceFonte": {
+   "additionalProperties": false,
+   "description": "Tracciatura interna di una frase della lezione (PILOTA, regola 7): mai servita allo studente.",
+   "properties": {
+    "campo": {
+     "enum": [
+      "narrazione",
+      "prova_tu.dove",
+      "prova_tu.fai",
+      "prova_tu.guarda"
+     ],
+     "title": "Campo",
+     "type": "string"
+    },
+    "fonti": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Fonti",
+     "type": "array"
+    },
+    "indice": {
+     "minimum": 0,
+     "title": "Indice",
+     "type": "integer"
+    },
+    "inizio": {
+     "minLength": 1,
+     "title": "Inizio",
+     "type": "string"
+    },
+    "segmento": {
+     "minLength": 1,
+     "title": "Segmento",
+     "type": "string"
+    },
+    "tipo": {
+     "enum": [
+      "fatto",
+      "didattica"
+     ],
+     "title": "Tipo",
+     "type": "string"
+    }
+   },
+   "required": [
+    "segmento",
+    "campo",
+    "indice",
+    "inizio",
+    "fonti",
+    "tipo"
+   ],
+   "title": "VoceFonte",
+   "type": "object"
+  },
   "VoceGlossario": {
    "additionalProperties": false,
    "properties": {
@@ -365,13 +459,28 @@
    "title": "Domande",
    "type": "array"
   },
+  "fonti": {
+   "anyOf": [
+    {
+     "items": {
+      "$ref": "#/$defs/VoceFonte"
+     },
+     "type": "array"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Fonti"
+  },
   "id": {
    "minLength": 1,
    "title": "Id",
    "type": "string"
   },
   "pillola": {
-   "pattern": "^PO?\\d+\\.\\d+$",
+   "pattern": "^PO?\\d+\\.N?\\d+$",
    "title": "Pillola",
    "type": "string"
   },

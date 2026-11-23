@@ -1,0 +1,143 @@
+"""PILOTA: esercizi guidati a passi (corso/guidati.py, rotte /api/officina/guidati/*) ed elenco delle fonti interne
+(strumenti/elenco_fonti.py). Dati di prova: tests/pilota_dati.py."""
+from __future__ import annotations
+
+import copy
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+import pilota_dati
+from conftest import EMAIL, config_da
+from corso.app import crea_app
+from corso.errori import ErroreConfigurazione
+from strumenti import elenco_fonti
+
+EID = pilota_dati.ESERCIZIO_GUIDATO
+
+
+@pytest.fixture
+def dati_pilota(tmp_path, dati_config) -> dict:
+    return pilota_dati.prepara(tmp_path, dati_config)
+
+
+def client(dati: dict, cartella) -> TestClient:
+    c = TestClient(crea_app(config_da(dati), cartella_stato=cartella))
+    assert c.post("/api/accesso", json={"email": EMAIL, "codice": "DEMO-AGENTI"}).status_code == 200
+    return c
+
+
+def test_esercizio_guidato_passo_per_passo(dati_pilota, tmp_path):
+    c = client(dati_pilota, tmp_path / "s")
+    v = c.get(f"/api/officina/guidati/{EID}?lingua=it").json()
+    assert [p["numero"] for p in v["passi"]] == [1, 2, 3] and v["prossimo_passo"] == "apri" and not v["completato"]
+    assert v["passi"][1]["comando"] == "docker --version"
+    assert "schemi" not in json.dumps(v) and "se_compare" not in json.dumps(v)  # i controlli restano sul server
+    # fuori ordine: no
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "Docker version 27"})
+    assert r.status_code == 409 and r.json()["errore"] == "passo_non_in_ordine"
+    # passo senza consegna: basta dichiararlo fatto
+    r = c.post(f"/api/officina/guidati/{EID}/passi/apri?lingua=it", json={"testo": None}).json()
+    assert r["superato"] and r["prossimo_passo"] == "versione"
+    # consegna: testo mancante, errore noto, risposta sbagliata, risposta giusta
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "  "})
+    assert r.status_code == 409 and r.json()["errore"] == "testo_mancante"
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=en", json={"testo": "bash: docker: command not found"}).json()
+    assert not r["superato"] and r["errore_noto"] == {"spiega": "The command does not exist here.", "fai": "Open the Codespace terminal."}
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "ciao"}).json()
+    assert not r["superato"] and r["messaggio"] == "Non vedo la versione." and r["errore_noto"] is None
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "Docker version 27.1.1, build x"}).json()
+    assert r["superato"] and r["messaggio"] == "Docker c'è."
+    r = c.post(f"/api/officina/guidati/{EID}/passi/vuoto?lingua=it", json={"testo": " [] \n"}).json()
+    assert r["superato"] and r["completato"] and r["prossimo_passo"] is None
+    # il server ricorda i passi superati, e un passo gia' superato si puo' rifare
+    v = c.get(f"/api/officina/guidati/{EID}?lingua=en").json()
+    assert v["completato"] and all(p["superato"] for p in v["passi"])
+    assert c.post(f"/api/officina/guidati/{EID}/passi/apri?lingua=it", json={}).json()["superato"]
+
+
+def test_esercizio_guidato_errori_di_rotta(dati_pilota, tmp_path):
+    c = client(dati_pilota, tmp_path / "s")
+    assert c.get("/api/officina/guidati/nessuno?lingua=it").status_code == 404
+    assert c.post(f"/api/officina/guidati/{EID}/passi/nessuno?lingua=it", json={}).status_code == 404
+    c.post(f"/api/officina/guidati/{EID}/passi/apri?lingua=it", json={})
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "x" * 20001})
+    assert r.status_code == 409 and r.json()["errore"] == "testo_troppo_lungo"
+
+
+def test_esercizio_guidato_chiuso_come_la_sua_pillola(dati_pilota, tmp_path):
+    dati = copy.deepcopy(dati_pilota)
+    dati["alpha"]["modalita_alpha"] = False  # niente deroga: PO0.2 si apre dopo PO0.1
+    dati["officina"]["politica_sblocco"] = "libero"
+    c = client(dati, tmp_path / "s")
+    r = c.get(f"/api/officina/guidati/{EID}?lingua=it")
+    assert r.status_code == 409 and r.json()["errore"] == "pillola_bloccata"
+
+
+def _con_guidato(dati_pilota, tmp_path, modifica):
+    dati = copy.deepcopy(dati_pilota)
+    cartella = tmp_path / "guidati_rotti"
+    cartella.mkdir(exist_ok=True)
+    e = pilota_dati.esercizio_guidato()
+    nome = modifica(e, dati) or f"{EID}.json"
+    (cartella / nome).write_text(json.dumps(e), encoding="utf-8")
+    dati["officina"]["cartella_esercizi_guidati"] = str(cartella)
+    return dati
+
+
+@pytest.mark.parametrize("modifica, errore", [
+    (lambda e, d: e["passi"][1]["consegna"]["controllo"].update(valore="x"), "niente 'valore'"),
+    (lambda e, d: e["passi"][2]["consegna"]["controllo"].pop("valore") and None, "serve 'valore'"),
+    (lambda e, d: e["passi"].append(copy.deepcopy(e["passi"][0])), "duplicati"),
+    (lambda e, d: e.update(pillola="PO9.9"), "pillola PO9.9 inesistente"),
+    (lambda e, d: e.update(pillola="PO0.1"), "non lo collega"),
+    (lambda e, d: "altro_nome.json", "deve coincidere con il nome del file"),
+    (lambda e, d: e["passi"][1]["errori"][0].update(se_compare="("), "non valido"),
+])
+def test_esercizio_guidato_non_valido_ferma_l_avvio(dati_pilota, tmp_path, modifica, errore):
+    with pytest.raises(ErroreConfigurazione, match=errore):
+        crea_app(config_da(_con_guidato(dati_pilota, tmp_path, modifica)), cartella_stato=tmp_path / "s")
+
+
+def test_pillola_che_cita_un_esercizio_guidato_assente(dati_pilota, tmp_path):
+    dati = copy.deepcopy(dati_pilota)
+    vuota = tmp_path / "vuota"
+    vuota.mkdir()
+    dati["officina"]["cartella_esercizi_guidati"] = str(vuota)
+    with pytest.raises(ErroreConfigurazione, match="esercizio_guidato 'o0_prova_guidata' assente"):
+        crea_app(config_da(dati), cartella_stato=tmp_path / "s")
+    dati["officina"]["cartella_esercizi_guidati"] = str(tmp_path / "non_esiste")
+    with pytest.raises(ErroreConfigurazione, match="cartella .* assente"):
+        crea_app(config_da(dati), cartella_stato=tmp_path / "s")
+
+
+def test_la_cartella_vera_degli_esercizi_guidati_esiste(dati_config):
+    from corso.config import RADICE_PROGETTO
+    assert (RADICE_PROGETTO / dati_config["officina"]["cartella_esercizi_guidati"]).is_dir()
+
+
+# ---------------------------------------------------------------- elenco delle fonti per France
+
+
+def test_elenco_fonti_md_e_csv(dati_pilota, tmp_path, capsys):
+    f = tmp_path / "config.json"
+    f.write_text(json.dumps(dati_pilota), encoding="utf-8")
+    uscita = tmp_path / "fonti.md"
+    assert elenco_fonti.main(["--formato", "md", "--uscita", str(uscita), "--config", str(f)]) == 0
+    md = uscita.read_text(encoding="utf-8")
+    assert "## PO0.1 · prova_po0_1" in md and "| finestre | narrazione[1] | Nella prima leggi, nella terza agisci. | LAB-L1 | fatto |" in md
+    assert "## Lezioni senza tracciatura" in md and "PO1.1 L_pila_strati" in md
+    assert "10 frasi tracciate, 40 lezioni senza tracciatura" in capsys.readouterr().out
+    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO0.1", "--config", str(f)]) == 0
+    csv_testo = capsys.readouterr().out
+    righe = csv_testo.strip().splitlines()
+    assert righe[0] == ",".join(elenco_fonti.COLONNE) and len(righe) == 1 + 5
+    rotta = tmp_path / "rotta.json"
+    rotta.write_text("{}", encoding="utf-8")
+    assert elenco_fonti.main(["--formato", "md", "--config", str(rotta)]) == 1
+
+
+def test_elenco_fonti_csv_con_lezioni_senza_tracciatura(dati_config, capsys):
+    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO1.1"]) == 0
+    assert capsys.readouterr().out.strip().splitlines()[1].endswith(",nessuna")

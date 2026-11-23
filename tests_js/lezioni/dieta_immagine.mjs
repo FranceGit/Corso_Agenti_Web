@@ -2,6 +2,8 @@
 import { contesto, righeIgnora, torri, size, bersaglio, peso, plurale, geometriaEtichette, riquadroEtichetta, riquadroScheda, riquadroChip, riquadriTorre, viaggioScheda, rimbalzoScheda, frecciaCopia, frecciaStadi, VB, G } from "../../webapp/animazioni/dieta_immagine.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  // PILOTA (23/11/2026): il «Prova tu» e' in tre parti (dove, fai, guarda); le prove leggono il testo unito
+  const testoProva = (s) => (s && s.prova_tu ? [s.prova_tu.dove, ...s.prova_tu.fai, s.prova_tu.guarda].join(" ") : "");
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "dieta_immagine: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("dieta_immagine.json"), lingua);
   const sc = L.scenario;
@@ -17,17 +19,17 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.ok(s.stato_animazione.comandi.length && s.stato_animazione.comandi.every((g) => GRUPPI.includes(g)), s.id);
       contesto(sc, s.stato_animazione.ignora);
       bersaglio(sc, s.stato_animazione.target);
-      if (s.id !== "riassunto") assert.ok(s.prova, `${s.id}: manca la prova`);
+      if (s.id !== "riassunto") assert.ok(testoProva(s), `${s.id}: manca la prova`);
     }
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
   });
 
   prova(`[${lingua}] dieta_immagine: parole <= 500, finestre citate per numero, il «Prova tu» non dice l'esito`, () => {
-    const parole = L.segmenti.flatMap((s) => [...s.narrazione, s.prova || ""]).join(" ").split(/\s+/).filter(Boolean).length;
+    const parole = L.segmenti.flatMap((s) => [...s.narrazione, testoProva(s) || ""]).join(" ").split(/\s+/).filter(Boolean).length;
     assert.ok(parole <= 500, `${parole} parole`);
-    for (const s of L.segmenti.filter((x) => x.prova)) assert.match(s.prova, /(finestra|window) [1-4]/, s.id);
-    for (const s of L.segmenti.filter((x) => x.prova)) assert.ok(!/\bMB\b|\bGB\b|\.env|saltat|skipped/.test(s.prova), `${s.id}: il «Prova tu» anticipa un risultato`);
+    for (const s of L.segmenti.filter((x) => testoProva(x))) assert.match(testoProva(s), /(finestra|window) [1-4]/, s.id);
+    for (const s of L.segmenti.filter((x) => testoProva(x))) assert.ok(!/\bMB\b|\bGB\b|\.env|saltat|skipped/.test(testoProva(s)), `${s.id}: il «Prova tu» anticipa un risultato`);
   });
 
   prova(`[${lingua}] dieta_immagine: il contesto e .dockerignore`, () => {

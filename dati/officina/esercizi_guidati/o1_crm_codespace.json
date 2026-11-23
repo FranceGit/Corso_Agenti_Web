@@ -1,0 +1,257 @@
+{
+ "_why": "Esercizio guidato BONUS di O1: la stessa prova nel Codespace vero (piano PILOTA_O1 §5.1, «7a»), agente PILOTA-O1-NUCLEO, 23/11/2026. Facoltativo: non serve per superare il modulo.",
+ "versione_schema": 1,
+ "id": "o1_crm_codespace",
+ "pillola": "PO1.2",
+ "titolo": {
+  "it": "Il CRM acceso davvero, nel Codespace",
+  "en": "The CRM really running, in the Codespace"
+ },
+ "introduzione": {
+  "it": "Facoltativo, circa 15 minuti. Apri il Codespace del corso e aspetta che il terminale mostri il cursore. Scrivi un comando alla volta, premi Invio e confronta la risposta.",
+  "en": "Optional, about 15 minutes. Open the course Codespace and wait until the terminal shows the cursor. Type one command at a time, press Enter and compare the answer."
+ },
+ "passi": [
+  {
+   "id": "cartella",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando qui sotto e premi Invio.",
+     "en": "Type the command below and press Enter."
+    }
+   ],
+   "comando": "cd \"$CODESPACE_VSCODE_FOLDER/officina/o1\"",
+   "guarda": {
+    "it": "Nessuna risposta; la riga del terminale finisce con officina/o1.",
+    "en": "No answer; the terminal line ends with officina/o1."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "accendi",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando e premi Invio. Può richiedere un minuto.",
+     "en": "Type the command and press Enter. It may take a minute."
+    }
+   ],
+   "comando": "docker compose up -d --build",
+   "guarda": {
+    "it": "Alcune righe di costruzione, poi una riga con crm e Started.",
+    "en": "Some build lines, then a line with crm and Started."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "acceso",
+   "dove": {
+    "it": "Nel terminale del Codespace, poi nel riquadro qui sotto.",
+    "en": "In the Codespace terminal, then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando e premi Invio.",
+     "en": "Type the command and press Enter."
+    },
+    {
+     "it": "Copia tutta la risposta e incollala qui.",
+     "en": "Copy the whole answer and paste it here."
+    }
+   ],
+   "comando": "docker compose ps",
+   "guarda": {
+    "it": "Una riga con crm, la parola Up e 8000.",
+    "en": "A line with crm, the word Up and 8000."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la risposta del terminale",
+     "en": "Paste the terminal answer here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "crm",
+      "Up|running"
+     ]
+    },
+    "esito_ok": {
+     "it": "Il CRM era acceso.",
+     "en": "The CRM was running."
+    },
+    "esito_no": {
+     "it": "Non vedo crm acceso: controlla di aver incollato tutta la risposta.",
+     "en": "I can't see crm running: check you pasted the whole answer."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "no configuration file provided",
+     "spiega": {
+      "it": "Non sei nella cartella officina/o1.",
+      "en": "You are not in the officina/o1 folder."
+     },
+     "fai": {
+      "it": "Ripeti il passo 1.",
+      "en": "Repeat step 1."
+     }
+    },
+    {
+     "se_compare": "Cannot connect to the Docker daemon",
+     "spiega": {
+      "it": "Docker nel Codespace si sta ancora avviando.",
+      "en": "Docker in the Codespace is still starting."
+     },
+     "fai": {
+      "it": "Aspetta 30 secondi e ripeti il passo 2.",
+      "en": "Wait 30 seconds and repeat step 2."
+     }
+    },
+    {
+     "se_compare": "Exit",
+     "spiega": {
+      "it": "Il CRM si è fermato subito dopo la partenza.",
+      "en": "The CRM stopped right after starting."
+     },
+     "fai": {
+      "it": "Scrivi docker compose logs crm e leggi l'ultima riga.",
+      "en": "Type docker compose logs crm and read the last line."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lead",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Copia il comando intero, su una riga sola, e premi Invio.",
+     "en": "Copy the whole command, on a single line, and press Enter."
+    }
+   ],
+   "comando": "curl -X POST localhost:8000/lead -H \"Content-Type: application/json\" -d '{\"nome\":\"Sofia Bianchi\",\"email\":\"sofia@esempio.local\",\"azienda\":\"Esempio\"}'",
+   "guarda": {
+    "it": "La risposta {\"totale\":1}.",
+    "en": "The answer {\"totale\":1}."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "giu_su",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Scrivi docker compose down e premi Invio.",
+     "en": "Type docker compose down and press Enter."
+    },
+    {
+     "it": "Poi scrivi il comando qui sotto e premi Invio.",
+     "en": "Then type the command below and press Enter."
+    }
+   ],
+   "comando": "docker compose up -d",
+   "guarda": {
+    "it": "Righe con Removed, poi righe con Started.",
+    "en": "Lines with Removed, then lines with Started."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "vuoto",
+   "dove": {
+    "it": "Nel terminale del Codespace, poi nel riquadro qui sotto.",
+    "en": "In the Codespace terminal, then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando e premi Invio.",
+     "en": "Type the command and press Enter."
+    },
+    {
+     "it": "Incolla qui la risposta.",
+     "en": "Paste the answer here."
+    }
+   ],
+   "comando": "curl localhost:8000/lead",
+   "guarda": {
+    "it": "[], cioè una lista vuota.",
+    "en": "[], that is an empty list."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la risposta del terminale",
+     "en": "Paste the terminal answer here"
+    },
+    "controllo": {
+     "tipo": "uguale",
+     "valore": "[]"
+    },
+    "esito_ok": {
+     "it": "Senza volume il lead è sparito: lo sistemerai nell'esercizio 7.",
+     "en": "Without a volume the lead is gone: you will fix it in exercise 7."
+    },
+    "esito_no": {
+     "it": "Mi aspettavo una lista vuota: rifai il passo 5.",
+     "en": "I expected an empty list: redo step 5."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "Failed to connect",
+     "spiega": {
+      "it": "Il CRM non è ancora pronto.",
+      "en": "The CRM is not ready yet."
+     },
+     "fai": {
+      "it": "Aspetta 10 secondi e riprova; se si ripete, scrivi docker compose logs crm.",
+      "en": "Wait 10 seconds and try again; if it repeats, type docker compose logs crm."
+     }
+    },
+    {
+     "se_compare": "Sofia",
+     "spiega": {
+      "it": "Il lead c'è ancora: forse hai saltato docker compose down.",
+      "en": "The lead is still there: maybe you skipped docker compose down."
+     },
+     "fai": {
+      "it": "Rifai il passo 5.",
+      "en": "Redo step 5."
+     }
+    },
+    {
+     "se_compare": "\\{\\\"detail\\\"",
+     "spiega": {
+      "it": "Il comando del passo 4 è stato copiato a metà.",
+      "en": "The step 4 command was copied only in part."
+     },
+     "fai": {
+      "it": "Copia di nuovo tutto il comando, in una riga sola.",
+      "en": "Copy the whole command again, on a single line."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai acceso, usato e spento il CRM vero. Nell'esercizio 7 aggiungerai il volume.",
+  "en": "You started, used and stopped the real CRM. In exercise 7 you will add the volume."
+ }
+}

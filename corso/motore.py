@@ -14,6 +14,7 @@ from .catalogo import Catalogo
 from .errori import ErroreConfigurazione, ErroreDati, ErroreFlusso
 from .lingua import risolvi
 from .modello import Domanda, Opzione
+from .vocabolario import Vocabolario
 from .percorsi import Anello, Strisce, genera_anelli, genera_strisce, ordine_opzioni, seme_studente
 from .salute import (
     applica_danno, danno, gradino_dopo_ripasso, recupera, salute_fine_convalescenza, scadenza,
@@ -30,11 +31,18 @@ RISCONTRI_DOPO_ERRORE = ("opzione_e_perche", "solo_perche")
 POLITICHE_SBLOCCO = ("libero", "sequenziale", "prerequisiti")
 POLITICA_PREREQUISITI = "prerequisiti"
 CRITERI_CONSIGLIATA = ("ordine_corso", "ordine_percorso")
+SUPERAMENTI_MODULO = ("tutte", "solo_nucleo")
 
 
 class Motore:
-    def __init__(self, catalogo: Catalogo, archivio: Archivio, orologio: Callable[[], datetime]):
+    def __init__(self, catalogo: Catalogo, archivio: Archivio, orologio: Callable[[], datetime],
+                 vocabolario: Vocabolario | None = None):
         self.cat = catalogo
+        # vocabolario controllato (glossario nella lezione): solo l'Officina ne ha uno (officina.file_vocabolario);
+        # None = livello 1, la pillola esce senza glossario (campo vuoto, dichiarato)
+        self.vocabolario = vocabolario
+        if vocabolario is not None:
+            vocabolario.verifica_corso(catalogo.corso)
         self.cfg = catalogo.cfg
         self.archivio = archivio
         self.adesso = orologio
@@ -50,6 +58,43 @@ class Motore:
         # prossima unita' consigliata (percorso.consigliata.*): controllata all'avvio
         self.consigliata_attiva = self.cfg.prendi("percorso", "consigliata", "attiva", tipo=bool)
         self.consigliata_criterio = self._ammesso(("percorso", "consigliata", "criterio"), CRITERI_CONSIGLIATA)
+        self.bonus_dopo_nucleo = self.cfg.prendi("percorso", "consigliata", "bonus_dopo_nucleo", tipo=bool)
+        # nucleo e bonus (PILOTA): superamento del modulo, equivalenze con i progressi salvati, punti bonus
+        self.superamento_modulo = self._ammesso(("percorso", "superamento", "modulo"), SUPERAMENTI_MODULO)
+        self.equivalenze = self._equivalenze()
+        self.bonus_attivo = self.cfg.prendi("punteggio", "bonus", "attivo", tipo=bool)
+        self.punti_domanda_bonus = self._intero_non_negativo(("punteggio", "bonus", "punti_per_domanda_pulita"))
+        self.punti_spicchio_bonus = self._intero_non_negativo(("punteggio", "bonus", "punti_per_spicchio_superato"))
+
+    def _intero_non_negativo(self, chiavi: tuple[str, ...]) -> int:
+        valore = self.cfg.prendi(*chiavi, tipo=int)
+        if isinstance(valore, bool) or valore < 0:
+            raise ErroreConfigurazione(f"{'.'.join(chiavi)} deve essere un intero >= 0, trovato {valore!r}")
+        return valore
+
+    def _equivalenze(self) -> list[tuple[str, list[str]]]:
+        """percorso.superamento.equivalenze_storico: voci {modulo, pillole} controllate all'avvio."""
+        voci = self.cfg.prendi("percorso", "superamento", "equivalenze_storico", tipo=list)
+        moduli = {m.id for m in self.cat.corso.moduli}
+        pillole = {p.id for p in self.cat.corso.pillole()}
+        esito = []
+        for i, v in enumerate(voci):
+            dove = f"percorso.superamento.equivalenze_storico[{i}]"
+            if not isinstance(v, dict) or set(k for k in v if not k.startswith("_")) != {"modulo", "pillole"}:
+                raise ErroreConfigurazione(f"{dove}: servono esattamente le chiavi 'modulo' e 'pillole'")
+            if v["modulo"] not in moduli:
+                raise ErroreConfigurazione(f"{dove}: modulo {v['modulo']!r} inesistente {sorted(moduli)}")
+            if not isinstance(v["pillole"], list) or not v["pillole"]:
+                raise ErroreConfigurazione(f"{dove}: 'pillole' deve essere una lista non vuota")
+            ignote = [x for x in v["pillole"] if x not in pillole]
+            if ignote:
+                raise ErroreConfigurazione(f"{dove}: pillole inesistenti {ignote}")
+            esito.append((v["modulo"], list(v["pillole"])))
+        return esito
+
+    def conta_per_superamento(self, pid: str) -> bool:
+        """Una pillola conta per chiudere il modulo e il percorso? ('solo_nucleo': solo le pillole di nucleo)."""
+        return self.superamento_modulo == "tutte" or self.cat.fascia(pid) == "nucleo"
 
     def _moduli_dopo_tutti(self) -> list[str]:
         moduli = self.cfg.prendi("percorso", "moduli_aperti_dopo_tutti", tipo=list)
@@ -137,11 +182,25 @@ class Motore:
         «ricomincia»), quelle superate nel giro in corso e, se il percorso e' stato completato almeno una volta,
         tutte (per completarlo erano superate tutte le erogabili). Gli stati salvati prima dello storico restano
         leggibili: i campi nuovi hanno default vuoto e il resto si ricava da spicchi e percorsi_completati."""
+        superati = self._superati_registrati(st)
+        return superati | self.superati_per_equivalenza(st, superati)
+
+    def _superati_registrati(self, st: StatoStudente) -> set[str]:
         superati = set(st.storico_superati)
         superati |= {pid for pid, sp in st.spicchi.items() if sp.stato == "superato"}
         if st.percorsi_completati >= 1:
             superati |= {p.id for p in self.cat.corso.pillole()}
         return superati
+
+    def superati_per_equivalenza(self, st: StatoStudente, registrati: set[str] | None = None) -> set[str]:
+        """Pillole di nucleo che contano come superate per percorso.superamento.equivalenze_storico (e che lo
+        studente non ha superato davvero): i progressi salvati prima delle schede nuove restano validi."""
+        registrati = registrati if registrati is not None else self._superati_registrati(st)
+        esito: set[str] = set()
+        for modulo, pillole in self.equivalenze:
+            if all(x in registrati for x in pillole):
+                esito |= {pid for pid in self.cat.nucleo(modulo) if pid not in registrati}
+        return esito
 
     def aperti_storico(self, st: StatoStudente) -> set[str]:
         """Pillole gia' aperte (iniziate) in qualsiasi giro, o superate: non si richiudono mai."""
@@ -164,7 +223,8 @@ class Motore:
         aperti = self.aperti_storico(st)
         richiesta = {pid for pid, s in erogabili.items() if s.erogabile or pid in aperti}
         incompleti = [m.id for m in self.cat.corso.moduli if m.id not in self.moduli_dopo_tutti
-                      and any(p.id in richiesta and p.id not in superati for p in m.pillole)]
+                      and any(p.id in richiesta and p.id not in superati and self.conta_per_superamento(p.id)
+                              for p in m.pillole)]
         esito: dict[str, dict | None] = {}
         for m in self.cat.corso.moduli:
             for p in m.pillole:
@@ -214,7 +274,21 @@ class Motore:
             "moduli": [{"id": m, "titolo": risolvi(titolo_modulo[m], lingua)} for m in chiusura["moduli"]],
         }
 
-    def _vista_moduli(self, chiusure: dict[str, dict | None], apribile: bool, lingua: str) -> list[dict]:
+    def _moduli_superati(self, st: StatoStudente, erogabili: dict[str, Strisce]) -> dict[str, bool]:
+        """Modulo superato = tutte le sue pillole che contano (percorso.superamento.modulo), erogabili o iniziate,
+        risultano superate nel giro in corso o per equivalenza; un modulo senza pillole da fare non e' superato."""
+        equivalenti = self.superati_per_equivalenza(st)
+        esito = {}
+        for m in self.cat.corso.moduli:
+            contano = [p.id for p in m.pillole if self.conta_per_superamento(p.id)
+                       and (erogabili[p.id].erogabile or p.id in st.spicchi or p.id in equivalenti)]
+            esito[m.id] = bool(contano) and all(
+                pid in equivalenti or (st.spicchi.get(pid) is not None and st.spicchi[pid].stato == "superato")
+                for pid in contano)
+        return esito
+
+    def _vista_moduli(self, chiusure: dict[str, dict | None], apribile: bool, lingua: str,
+                      superati: dict[str, bool]) -> list[dict]:
         """Stato di ogni modulo (unita'): aperto se almeno una sua pillola e' aperta; se chiuso, il motivo e' quello
         della pillola d'ingresso (senza prerequisiti nel modulo) a cui manca meno, cosi' «si apre dopo …» dice
         davvero che cosa la apre."""
@@ -228,7 +302,10 @@ class Motore:
                 scelta = min(ingressi, key=lambda p: len(chiusure[p.id]["pillole"]) + len(chiusure[p.id]["moduli"]))
                 motivo = self._motivo_vista(chiusure[scelta.id], lingua)
             vista.append({"id": m.id, "titolo": risolvi(m.titolo, lingua), "sbloccato": sbloccato,
-                          "apribile": sbloccato or apribile, "si_apre_dopo": motivo})
+                          "apribile": sbloccato or apribile, "si_apre_dopo": motivo,
+                          "superato": superati[m.id],
+                          "pillole_nucleo": len(self.cat.nucleo(m.id)),
+                          "pillole_bonus": sum(1 for p in m.pillole if self.cat.fascia(p.id) == "bonus")})
         return vista
 
     # ------------------------------------------------------------ viste
@@ -268,6 +345,7 @@ class Motore:
         chiusure = self._chiusure(st, anelli, erogabili)
         deroga = self.deroga_sblocco_attiva()
         modulo_di = {p.id: m for m in self.cat.corso.moduli for p in m.pillole}
+        equivalenti = self.superati_per_equivalenza(st)
         vista = []
         for a in anelli:
             spicchi = []
@@ -277,6 +355,8 @@ class Motore:
                 strisce = erogabili[pid]
                 if sp is not None:
                     stato = sp.stato
+                elif pid in equivalenti:
+                    stato = "superato"
                 elif strisce.erogabile:
                     stato = "da_iniziare"
                 else:
@@ -292,6 +372,8 @@ class Motore:
                     "carenze": [c.__dict__ for c in strisce.carenze],
                     "stato": stato,
                     "ha_lezione": pid in self.cat.lezioni,
+                    "fascia": self.cat.fascia(pid),
+                    "per_equivalenza": sp is None and pid in equivalenti,
                     "puliti": sum(1 for e in sp.esiti if e.pulito) if sp else 0,
                     "risposte": len(sp.esiti) if sp else 0,
                     "strisce": len(sp.strisce) if sp else 0,
@@ -308,10 +390,20 @@ class Motore:
             "giro": st.giro,
             "soglia_superamento": self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float)),
             "sblocco": {"politica": self.politica_sblocco, "deroga_alpha": deroga},
-            "moduli": self._vista_moduli(chiusure, deroga, lingua),
+            "moduli": self._vista_moduli(chiusure, deroga, lingua, self._moduli_superati(st, erogabili)),
             "consigliata": self._consigliata(st, anelli, erogabili, chiusure, lingua),
+            "superamento_modulo": self.superamento_modulo,
+            "punti_bonus": self.punti_bonus(st),
             "anelli": vista,
         }
+
+    def punti_bonus(self, st: StatoStudente) -> dict:
+        """Contatore separato dei punti bonus (punteggio.bonus.*): mai sottratti, mai legati all'apertura di nulla."""
+        bonus = [p.id for p in self.cat.corso.pillole() if self.cat.fascia(p.id) == "bonus"]
+        superate = [pid for pid in bonus if pid in self._superati_registrati(st)]
+        punti = len(st.bonus_domande_pulite) * self.punti_domanda_bonus + len(superate) * self.punti_spicchio_bonus
+        return {"attivo": self.bonus_attivo, "punti": punti if self.bonus_attivo else 0,
+                "pillole_bonus": len(bonus), "pillole_bonus_superate": len(superate)}
 
     def _consigliata(self, st: StatoStudente, anelli: list[Anello], erogabili: dict[str, Strisce],
                      chiusure: dict[str, dict | None], lingua: str) -> dict:
@@ -327,29 +419,39 @@ class Motore:
         else:  # ordine_percorso (valori controllati all'avvio)
             ordine = [pid for a in anelli for pid in a.spicchi]
         modulo_di = {p.id: m for m in self.cat.corso.moduli for p in m.pillole}
-        for pid in ordine:
-            sp = st.spicchi.get(pid)
-            if chiusure[pid] is not None or (sp is not None and sp.stato == "superato"):
-                continue
-            if sp is None and not erogabili[pid].erogabile:
-                continue  # in preparazione: non si puo' fare
-            m = modulo_di[pid]
-            vista.update({"pillola": pid, "titolo": risolvi(self.cat.pillola(pid).titolo, lingua),
-                          "modulo": m.id, "titolo_modulo": risolvi(m.titolo, lingua)})
-            break
+        equivalenti = self.superati_per_equivalenza(st)
+        # prima il nucleo; le bonus solo quando non resta nucleo da fare (percorso.consigliata.bonus_dopo_nucleo)
+        fasce = ("nucleo", "bonus") if self.bonus_dopo_nucleo else ("nucleo",)
+        for fascia in fasce:
+            for pid in ordine:
+                if self.cat.fascia(pid) != fascia:
+                    continue
+                sp = st.spicchi.get(pid)
+                if chiusure[pid] is not None or (sp is not None and sp.stato == "superato"):
+                    continue
+                if sp is None and (pid in equivalenti or not erogabili[pid].erogabile):
+                    continue  # in preparazione (non si puo' fare) o gia' coperta dai progressi salvati
+                m = modulo_di[pid]
+                vista.update({"pillola": pid, "titolo": risolvi(self.cat.pillola(pid).titolo, lingua),
+                              "modulo": m.id, "titolo_modulo": risolvi(m.titolo, lingua), "fascia": fascia})
+                return vista
         return vista
 
     def contenuto_pillola(self, email: str, pid: str, lingua: str) -> dict:
         st = self.stato(email)
         self._verifica_sbloccato(st, pid)
         p = self.cat.pillola(pid)
-        dati = p.model_dump(exclude={"domande"})
+        # le fonti (sigle della pillola, tracciatura interna delle lezioni) non arrivano mai al browser (PILOTA, regola 7)
+        dati = p.model_dump(exclude={"domande", "fonti"})
         dati["concetti"] = [{"id": c, "nome": self.cat.kg.nodo(c).nome.model_dump()} for c in p.concetti]
+        dati["fascia"] = self.cat.fascia(pid)
         lez = self.cat.lezioni.get(pid)
-        dati["lezione"] = lez.model_dump(exclude={"domande"}) if lez else None
+        dati["lezione"] = lez.model_dump(exclude={"domande", "fonti"}) if lez else None
         lab = self.cat.laboratori.get(pid)
-        dati["laboratorio"] = lab.model_dump(exclude={"domande"}) if lab else None
-        return risolvi(dati, lingua)
+        dati["laboratorio"] = lab.model_dump(exclude={"domande", "fonti"}) if lab else None
+        vista = risolvi(dati, lingua)
+        vista["glossario"] = self.vocabolario.glossario(self.cat, pid, lingua) if self.vocabolario else []
+        return vista
 
     # ------------------------------------------------------------ spicchi
 
@@ -687,6 +789,8 @@ class Motore:
     def _chiudi_striscia(self, st: StatoStudente, d: Domanda, pulito: bool, danno_totale: int) -> dict:
         sp = st.spicchi[d.pillola]
         sp.esiti.append(EsitoStriscia(domanda=d.id, concetto=d.concetto_principale, pulito=pulito, danno=danno_totale))
+        if pulito and self.cat.fascia(d.pillola) == "bonus":
+            self._registra(st.bonus_domande_pulite, d.id)  # punti bonus: la prima risposta pulita, una volta sola
         sp.indice += 1
         pad = self._aggiorna_padronanza(st, d.concetto_principale, pulito)
         if not pulito:
@@ -738,7 +842,8 @@ class Motore:
 
     def _forse_record(self, st: StatoStudente) -> dict | None:
         """Se tutti gli spicchi erogabili sono superati il percorso e' completo: si confronta col record."""
-        erogabili = [p.id for p in self.cat.corso.pillole() if p.id in st.spicchi or self._strisce(st, p.id, 1).erogabile]
+        erogabili = [p.id for p in self.cat.corso.pillole() if self.conta_per_superamento(p.id)
+                     and (p.id in st.spicchi or self._strisce(st, p.id, 1).erogabile)]
         if not erogabili or any(st.spicchi.get(pid) is None or st.spicchi[pid].stato != "superato" for pid in erogabili):
             return None
         esiti = [e for pid in erogabili for e in st.spicchi[pid].esiti]

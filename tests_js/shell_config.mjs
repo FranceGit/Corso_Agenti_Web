@@ -340,6 +340,40 @@ prova("V4 INTEGRAZIONE-2: livello 2 dopo un livello 1 sbagliato (A.3.3): niente 
   assert.match(codice, /giusta \? t\("ora_il_perche"\) : t\("ora_il_perche_dopo_errore"\)/);
 });
 
+prova("PILOTA: pillole bonus riconoscibili (etichetta e testo, mai solo colore), punti bonus separati, O0 prima di O1", () => {
+  const percorso = { punti_bonus: { attivo: true, punti: 12, pillole_bonus: 4, pillole_bonus_superate: 1 },
+    anelli: [{ numero: 0, spicchi: [] }, { numero: 1, spicchi: [] }, { numero: 2, spicchi: [] }] };
+  const { fn } = ambienteShell(["eBonus", "distintivoBonus", "riquadroPuntiBonus", "etichettaAnello", "distintivoEsercizio", "provaTuInTreParti"], { percorso, eserciziStato: null });
+  assert.equal(fn.eBonus({ fascia: "bonus" }), true);
+  assert.equal(fn.eBonus({ fascia: "nucleo" }), false);
+  assert.equal(fn.distintivoBonus({ fascia: "nucleo" }), null);
+  const d = fn.distintivoBonus({ fascia: "bonus" });
+  assert.equal(testoDi(d), interfaccia.bonus_etichetta.it);
+  assert.equal(d.attr.title, interfaccia.bonus_spiega.it);
+  const r = fn.riquadroPuntiBonus();
+  assert.equal(r.attr.id, "punti-bonus");
+  assert.ok(testoDi(r).startsWith("12") && testoDi(r).includes(interfaccia.bonus_spiega.it), testoDi(r));
+  for (const pb of [{ ...percorso.punti_bonus, attivo: false }, { ...percorso.punti_bonus, pillole_bonus: 0 }]) {
+    assert.equal(ambienteShell(["riquadroPuntiBonus"], { percorso: { punti_bonus: pb } }).fn.riquadroPuntiBonus(), null);
+  }
+  // l'anello 0 (O0) e' l'esterno: l'etichetta va per posizione, non per numero
+  assert.equal(fn.etichettaAnello(percorso.anelli[0]), interfaccia.anello_esterno.it);
+  assert.equal(fn.etichettaAnello(percorso.anelli[1]), "");
+  assert.equal(fn.etichettaAnello(percorso.anelli[2]), interfaccia.anello_interno.it);
+  assert.equal(fn.distintivoEsercizio({ esercizio: null }), null);  // O0 senza esercizio numerato
+  const pt = fn.provaTuInTreParti({ dove: "Finestra 3 Prova.", fai: ["Premi A.", "Premi B."], guarda: "Guarda C." });
+  assert.ok(pt.attr.class.includes("prova-tu"));
+  const t3 = testoDi(pt);
+  for (const k of ["prova_tu_dove", "prova_tu_fai", "prova_tu_guarda"]) assert.ok(t3.includes(interfaccia[k].it), k);
+  assert.ok(t3.includes("Premi A.Premi B.") && t3.includes("Guarda C."), t3);
+  // spicchio bonus sulla mappa: classe e testo accessibile (non solo il colore), legenda e testata della pillola
+  assert.match(codice, /if \(eBonus\(s\)\) \{ path\.classList\.add\("bonus"\);/);
+  assert.match(codice, /eBonus\(s\) \? ` — \$\{t\("bonus_etichetta"\)\}: \$\{t\("bonus_spiega"\)\}`/);
+  assert.match(codice, /t\("bonus_legenda"\)/);
+  assert.match(codice, /eBonus\(c\) \? h\("p", \{ class: "nota-bonus"/);
+  assert.match(appCss, /\.mappa-svg \.spicchio\.bonus \{[^}]*stroke-dasharray/);
+});
+
 prova("CSS: ogni var(--x) usata da app.js e' dichiarata in webapp/app.css", () => {
   const dichiarate = new Set([...appCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
   // le variabili che app.js stesso scrive nello stile in linea (es. --colore-unita) contano come dichiarate

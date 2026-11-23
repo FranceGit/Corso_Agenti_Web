@@ -1,0 +1,690 @@
+{
+ "id": "L_o1n2_cassetto",
+ "pillola": "PO1.N2",
+ "componente": "banco_docker",
+ "titolo": {
+  "it": "Spegnere e cancellare un container",
+  "en": "Stopping and deleting a container"
+ },
+ "sottotitolo": {
+  "it": "docker stop mette il foglio nel cassetto, docker rm lo butta, docker ps guarda chi è acceso.",
+  "en": "docker stop puts the sheet in the drawer, docker rm throws it away, docker ps looks at who is running."
+ },
+ "segmenti": [
+  {
+   "id": "stop",
+   "titolo": {
+    "it": "1. docker stop: il foglio nel cassetto",
+    "en": "1. docker stop: the sheet in the drawer"
+   },
+   "narrazione": [
+    {
+     "it": "Un container acceso lavora e scrive dati, per esempio i lead.",
+     "en": "A running container works and writes data, for example leads."
+    },
+    {
+     "it": "docker stop spegne il container senza cancellarlo: quello che ha scritto resta dentro.",
+     "en": "docker stop switches the container off without deleting it: what it wrote stays inside."
+    },
+    {
+     "it": "È come mettere il foglio in un cassetto.",
+     "en": "It is like putting the sheet in a drawer."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker run».",
+      "en": "Press «docker run»."
+     },
+     {
+      "it": "Premi due volte «POST /lead».",
+      "en": "Press «POST /lead» twice."
+     },
+     {
+      "it": "Premi «docker stop».",
+      "en": "Press «docker stop»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda il colore di c1 e i suoi pallini dopo l'ultimo comando.",
+     "en": "In window 2 look at the colour of c1 and its dots after the last command."
+    }
+   },
+   "concetti": [
+    "CO81"
+   ],
+   "stato_animazione": {
+    "passo": "stop",
+    "formato": "fogli",
+    "comandi": [
+     "run",
+     "post",
+     "stop"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "ps",
+   "titolo": {
+    "it": "2. docker ps: chi è acceso",
+    "en": "2. docker ps: who is running"
+   },
+   "narrazione": [
+    {
+     "it": "docker ps elenca i container accesi; docker ps -a li elenca tutti, anche quelli spenti.",
+     "en": "docker ps lists the running containers; docker ps -a lists them all, stopped ones too."
+    },
+    {
+     "it": "Questi due comandi guardano soltanto: sul computer non cambia niente.",
+     "en": "These two commands only look: nothing changes on the computer."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker ps».",
+      "en": "Press «docker ps»."
+     },
+     {
+      "it": "Premi «docker stop».",
+      "en": "Press «docker stop»."
+     },
+     {
+      "it": "Premi di nuovo «docker ps», poi «docker ps -a».",
+      "en": "Press «docker ps» again, then «docker ps -a»."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta i tre elenchi; nella finestra 4 controlla quali numeri sono cambiati.",
+     "en": "In the terminal compare the three lists; in window 4 check which numbers changed."
+    }
+   },
+   "concetti": [
+    "CO81"
+   ],
+   "stato_animazione": {
+    "passo": "ps",
+    "formato": "fogli",
+    "comandi": [
+     "ps",
+     "stop",
+     "ps_a"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "c1",
+      "acceso": true,
+      "lead": 2,
+      "compose": false,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "rm",
+   "titolo": {
+    "it": "3. docker rm: il foglio nel cestino",
+    "en": "3. docker rm: the sheet in the bin"
+   },
+   "narrazione": [
+    {
+     "it": "docker rm cancella un container spento, e con lui tutto quello che aveva scritto.",
+     "en": "docker rm deletes a stopped container, and with it everything it had written."
+    },
+    {
+     "it": "Un container acceso non si cancella: Docker risponde con un errore e chiede di spegnerlo prima.",
+     "en": "A running container cannot be deleted: Docker answers with an error and asks you to stop it first."
+    },
+    {
+     "it": "Nell'esercizio 7 i lead del CRM devono sopravvivere: qui vedi il rischio.",
+     "en": "In exercise 7 the CRM leads must survive: here you see the risk."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker rm».",
+      "en": "Press «docker rm»."
+     },
+     {
+      "it": "Premi «docker stop».",
+      "en": "Press «docker stop»."
+     },
+     {
+      "it": "Premi di nuovo «docker rm».",
+      "en": "Press «docker rm» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale leggi le due risposte di «docker rm»; nella finestra 2 guarda che fine fanno c1 e i suoi pallini.",
+     "en": "In the terminal read the two answers of «docker rm»; in window 2 see what happens to c1 and its dots."
+    }
+   },
+   "concetti": [
+    "CO81"
+   ],
+   "stato_animazione": {
+    "passo": "rm",
+    "formato": "fogli",
+    "comandi": [
+     "rm",
+     "stop",
+     "ps_a"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "c1",
+      "acceso": true,
+      "lead": 2,
+      "compose": false,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "docker stop spegne un container: i dati che ha scritto restano dentro, come un foglio nel cassetto.",
+     "en": "docker stop switches a container off: the data it wrote stays inside, like a sheet in the drawer."
+    },
+    {
+     "it": "docker ps elenca solo i container accesi; con -a mostra anche quelli spenti.",
+     "en": "docker ps lists only running containers; with -a it also shows stopped ones."
+    },
+    {
+     "it": "docker rm cancella un container spento con tutti i suoi dati, come un foglio buttato.",
+     "en": "docker rm deletes a stopped container with all its data, like a sheet thrown away."
+    }
+   ],
+   "concetti": [
+    "CO81"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "fogli",
+    "comandi": [
+     "run",
+     "post",
+     "stop",
+     "rm"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è cambiato",
+    "en": "What changed"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Sul computer adesso",
+    "en": "On the computer now"
+   },
+   "rie_immagini": {
+    "it": "Immagini",
+    "en": "Images"
+   },
+   "rie_accesi": {
+    "it": "Container accesi",
+    "en": "Running containers"
+   },
+   "rie_spenti": {
+    "it": "Container spenti",
+    "en": "Stopped containers"
+   },
+   "rie_lead": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "titolo_scena": {
+    "it": "Il tuo computer",
+    "en": "Your computer"
+   },
+   "immagine": {
+    "it": "immagine",
+    "en": "image"
+   },
+   "nome_immagine": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "immagine_sotto": {
+    "it": "non cambia",
+    "en": "never changes"
+   },
+   "nessuna_immagine": {
+    "it": "nessuna immagine",
+    "en": "no image"
+   },
+   "acceso": {
+    "it": "acceso",
+    "en": "running"
+   },
+   "spento": {
+    "it": "spento",
+    "en": "stopped"
+   },
+   "posto_libero": {
+    "it": "posto libero",
+    "en": "free slot"
+   },
+   "terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "descrizione_scena": {
+    "it": "La risma dell'immagine crm, i posti per i container e il terminale.",
+    "en": "The crm image ream, the container slots and the terminal."
+   }
+  },
+  "testi": {
+   "n_container": {
+    "it": "{n} container",
+    "en": "{n} containers"
+   },
+   "n_container_1": {
+    "it": "1 container",
+    "en": "1 container"
+   },
+   "n_lead": {
+    "it": "{n} lead",
+    "en": "{n} leads"
+   },
+   "n_lead_1": {
+    "it": "1 lead",
+    "en": "1 lead"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_senza_immagine": {
+    "it": "Docker non trova l'immagine crm: prima bisogna prepararla.",
+    "en": "Docker cannot find the crm image: it has to be prepared first."
+   },
+   "esito_post_nessuno": {
+    "it": "Nessun container acceso: la richiesta non arriva a nessuno.",
+    "en": "No running container: the request reaches nobody."
+   },
+   "esito_nessuno": {
+    "it": "Non c'è nessun container: prima premi «docker run».",
+    "en": "There is no container: press «docker run» first."
+   },
+   "esito_run_1": {
+    "it": "È nato {nome}, acceso, con lo spazio vuoto.",
+    "en": "{nome} is born, running, with an empty space."
+   },
+   "esito_run": {
+    "it": "È nato {nome}.",
+    "en": "{nome} is born."
+   },
+   "esito_pieno": {
+    "it": "Esiste già un container che si chiama c1: Docker non ne crea un secondo con lo stesso nome.",
+    "en": "A container named c1 already exists: Docker does not create a second one with the same name."
+   },
+   "esito_post": {
+    "it": "Il lead è arrivato a {nome}: adesso ha {lead}.",
+    "en": "The lead reached {nome}: it now has {lead}."
+   },
+   "esito_stop": {
+    "it": "{nome} è spento. I suoi {lead} sono ancora dentro: il foglio è nel cassetto.",
+    "en": "{nome} is stopped. Its {lead} are still inside: the sheet is in the drawer."
+   },
+   "esito_stop_gia": {
+    "it": "Il container è già spento: non c'è niente da spegnere.",
+    "en": "The container is already stopped: there is nothing to stop."
+   },
+   "esito_ps": {
+    "it": "docker ps ha elencato {n} container acceso. Sul computer non è cambiato niente.",
+    "en": "docker ps listed {n} running container. Nothing changed on the computer."
+   },
+   "esito_ps_vuoto": {
+    "it": "L'elenco è vuoto: docker ps mostra solo i container accesi. Sul computer ci sono ancora {spenti} spenti.",
+    "en": "The list is empty: docker ps shows only running containers. The computer still has {spenti} stopped."
+   },
+   "esito_ps_a": {
+    "it": "Con -a l'elenco mostra anche i container spenti. Sul computer non è cambiato niente.",
+    "en": "With -a the list also shows stopped containers. Nothing changed on the computer."
+   },
+   "esito_rm_acceso": {
+    "it": "Docker si rifiuta: {nome} è acceso. Prima va spento.",
+    "en": "Docker refuses: {nome} is running. It has to be stopped first."
+   },
+   "esito_rm": {
+    "it": "{nome} è cancellato.",
+    "en": "{nome} is deleted."
+   },
+   "esito_rm_persi": {
+    "it": "{nome} è cancellato, e con lui i suoi {lead}: il foglio è nel cestino.",
+    "en": "{nome} is deleted, and with it its {lead}: the sheet is in the bin."
+   }
+  },
+  "risposte": {
+   "nessun_container": {
+    "it": "Error: No such container: {nome}",
+    "en": "Error: No such container: {nome}"
+   },
+   "id_container": {
+    "it": "{id}",
+    "en": "{id}"
+   },
+   "nome_occupato": {
+    "it": "Error: the container name \"/{nome}\" is already in use",
+    "en": "Error: the container name \"/{nome}\" is already in use"
+   },
+   "nome": {
+    "it": "{nome}",
+    "en": "{nome}"
+   },
+   "stop_gia_spento": {
+    "it": "{nome}",
+    "en": "{nome}"
+   },
+   "ps_testata": {
+    "it": "NAMES   IMAGE   STATUS",
+    "en": "NAMES   IMAGE   STATUS"
+   },
+   "ps_riga_su": {
+    "it": "{nome}      crm     Up",
+    "en": "{nome}      crm     Up"
+   },
+   "ps_riga_giu": {
+    "it": "{nome}      crm     Exited",
+    "en": "{nome}      crm     Exited"
+   },
+   "rm_acceso": {
+    "it": "Error: cannot remove container \"/{nome}\": container is running: stop the container before removing or force remove",
+    "en": "Error: cannot remove container \"/{nome}\": container is running: stop the container before removing or force remove"
+   }
+  },
+  "terminale": {
+   "prompt": {
+    "it": "$",
+    "en": "$"
+   },
+   "prompt_o1": {
+    "it": "$",
+    "en": "$"
+   }
+  },
+  "comandi": {
+   "run": {
+    "etichetta": {
+     "it": "docker run",
+     "en": "docker run"
+    },
+    "riga": {
+     "it": "docker run -d --name {nome} crm",
+     "en": "docker run -d --name {nome} crm"
+    }
+   },
+   "post": {
+    "etichetta": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    },
+    "riga": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    }
+   },
+   "ps": {
+    "etichetta": {
+     "it": "docker ps",
+     "en": "docker ps"
+    },
+    "riga": {
+     "it": "docker ps",
+     "en": "docker ps"
+    }
+   },
+   "ps_a": {
+    "etichetta": {
+     "it": "docker ps -a",
+     "en": "docker ps -a"
+    },
+    "riga": {
+     "it": "docker ps -a",
+     "en": "docker ps -a"
+    }
+   },
+   "stop": {
+    "etichetta": {
+     "it": "docker stop",
+     "en": "docker stop"
+    },
+    "riga": {
+     "it": "docker stop {nome}",
+     "en": "docker stop {nome}"
+    }
+   },
+   "rm": {
+    "etichetta": {
+     "it": "docker rm",
+     "en": "docker rm"
+    },
+    "riga": {
+     "it": "docker rm {nome}",
+     "en": "docker rm {nome}"
+    }
+   }
+  },
+  "riepilogo": [
+   "immagini",
+   "accesi",
+   "spenti",
+   "lead"
+  ],
+  "diario": false,
+  "nomi_run": [
+   "c1"
+  ],
+  "id_run": [
+   "3f9a1c7e2b04"
+  ]
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "stop",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un container acceso lavora e scrive",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "stop",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "docker stop spegne il container senza",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "stop",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "È come mettere il foglio in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "ps",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker ps elenca i container accesi;",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "ps",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Questi due comandi guardano soltanto: sul",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "rm",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker rm cancella un container spento,",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "rm",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un container acceso non si cancella:",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "rm",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Nell'esercizio 7 i lead del CRM",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker stop spegne un container: i",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "docker ps elenca solo i container",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "docker rm cancella un container spento",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

@@ -2,6 +2,8 @@
 import { inizio, applicaAzione, simula, leadVisti, attaccato, volumeLs, esitoAzione, yamlVolume, connessioni, righePorte, avvio, plurale, geometriaEtichette, riquadroEtichetta, riquadroVolume, volumiVisibili, pallinoStrato, viaggioLead, tubo, carteStriscia, viaggioRete, xTempo, VB, G } from "../../webapp/animazioni/container_smemorato.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  // PILOTA (23/11/2026): il «Prova tu» e' in tre parti (dove, fai, guarda); le prove leggono il testo unito
+  const testoProva = (s) => (s && s.prova_tu ? [s.prova_tu.dove, ...s.prova_tu.fai, s.prova_tu.guarda].join(" ") : "");
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "container_smemorato: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("container_smemorato.json"), lingua);
   const sc = L.scenario;
@@ -16,19 +18,19 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(Object.keys(s.stato_animazione).sort().join(), chiavi, s.id);
       assert.ok(s.stato_animazione.comandi.length && s.stato_animazione.comandi.every((g) => GRUPPI.includes(g)), s.id);
       simula(sc, s.stato_animazione.montaggio, s.stato_animazione.azioni);
-      if (s.id !== "riassunto") assert.ok(s.prova, `${s.id}: manca la prova`);
+      if (s.id !== "riassunto") assert.ok(testoProva(s), `${s.id}: manca la prova`);
     }
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
   });
 
   prova(`[${lingua}] container_smemorato: parole <= 500, finestre citate per numero, il «Prova tu» non dice i conteggi`, () => {
-    const parole = L.segmenti.flatMap((s) => [...s.narrazione, s.prova || ""]).join(" ").split(/\s+/).filter(Boolean).length;
+    const parole = L.segmenti.flatMap((s) => [...s.narrazione, testoProva(s) || ""]).join(" ").split(/\s+/).filter(Boolean).length;
     assert.ok(parole <= 500, `${parole} parole`);
-    for (const s of L.segmenti.filter((x) => x.prova)) assert.match(s.prova, /(finestra|window) [1-4]/, s.id);
-    assert.ok(!/\b0\b|restano|vuot|empty|stay/.test(seg("smemorato").prova), "smemorato: la prova non anticipa che cosa resta");
-    assert.ok(!/orfan|orphan/.test(seg("volume").prova));
-    assert.ok(!/\b8 ?s\b|\b2 ?s\b/.test(seg("salute").prova));
+    for (const s of L.segmenti.filter((x) => testoProva(x))) assert.match(testoProva(s), /(finestra|window) [1-4]/, s.id);
+    assert.ok(!/\b0\b|restano|vuot|empty|stay/.test(testoProva(seg("smemorato"))), "smemorato: la prova non anticipa che cosa resta");
+    assert.ok(!/orfan|orphan/.test(testoProva(seg("volume"))));
+    assert.ok(!/\b8 ?s\b|\b2 ?s\b/.test(testoProva(seg("salute"))));
   });
 
   prova(`[${lingua}] container_smemorato: dove vivono i lead (strato, anonimo, nominato, down -v)`, () => {

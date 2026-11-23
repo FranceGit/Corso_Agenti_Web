@@ -107,6 +107,10 @@ class StatoStudente(Base):
     # resto da spicchi e percorsi_completati).
     storico_superati: list[str] = Field(default_factory=list)
     storico_aperti: list[str] = Field(default_factory=list)
+    # PILOTA: domande delle pillole bonus con almeno una risposta pulita (punti bonus, mai sottratti) ed esercizi
+    # guidati (id -> passi superati). Default vuoti: gli stati salvati prima restano leggibili.
+    bonus_domande_pulite: list[str] = Field(default_factory=list)
+    guidati: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class Archivio:

@@ -2,6 +2,8 @@
 import { connessioneDb, provaReti, viaggioChiave, righeLog, plurale, geometriaEtichette, riquadroEtichetta, percorsiPerNome, percorsiReti, percorsiChiave, riquadroServizioLog, VB, G } from "../../webapp/animazioni/quartiere_servizi.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
+  // PILOTA (23/11/2026): il «Prova tu» e' in tre parti (dove, fai, guarda); le prove leggono il testo unito
+  const testoProva = (s) => (s && s.prova_tu ? [s.prova_tu.dove, ...s.prova_tu.fai, s.prova_tu.guarda].join(" ") : "");
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "quartiere_servizi: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("quartiere_servizi.json"), lingua);
   const sc = L.scenario;
@@ -16,18 +18,18 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(Object.keys(st).sort().join(), chiavi, s.id);
       assert.ok(st.comandi.length && st.comandi.every((g) => GRUPPI.includes(g)), s.id);
       connessioneDb(sc, st.host_db); provaReti(sc, st.db_rete, st.interna); viaggioChiave(sc, st.modo, st.fonte); righeLog(sc, st.log_crm);
-      if (s.id !== "riassunto") assert.ok(s.prova, `${s.id}: manca la prova`);
+      if (s.id !== "riassunto") assert.ok(testoProva(s), `${s.id}: manca la prova`);
     }
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
   });
 
   prova(`[${lingua}] quartiere_servizi: parole <= 500, finestre citate per numero, il «Prova tu» non dice l'esito`, () => {
-    const parole = L.segmenti.flatMap((s) => [...s.narrazione, s.prova || ""]).join(" ").split(/\s+/).filter(Boolean).length;
+    const parole = L.segmenti.flatMap((s) => [...s.narrazione, testoProva(s) || ""]).join(" ").split(/\s+/).filter(Boolean).length;
     assert.ok(parole <= 500, `${parole} parole`);
-    for (const s of L.segmenti.filter((x) => x.prova)) {
-      assert.match(s.prova, /(finestra|window) [1-4]/, s.id);
-      assert.ok(!/rifiut|refused|respint|arriva |stops|si ferma|vuot|empty/.test(s.prova), `${s.id}: il «Prova tu» anticipa un risultato`);
+    for (const s of L.segmenti.filter((x) => testoProva(x))) {
+      assert.match(testoProva(s), /(finestra|window) [1-4]/, s.id);
+      assert.ok(!/rifiut|refused|respint|arriva |stops|si ferma|vuot|empty/.test(testoProva(s)), `${s.id}: il «Prova tu» anticipa un risultato`);
     }
   });
 

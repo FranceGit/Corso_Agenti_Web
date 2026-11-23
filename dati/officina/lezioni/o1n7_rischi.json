@@ -1,0 +1,706 @@
+{
+ "id": "L_o1n7_rischi",
+ "pillola": "PO1.N7",
+ "componente": "banco_docker",
+ "titolo": {
+  "it": "Due rischi a occhio",
+  "en": "Two risks at a glance"
+ },
+ "sottotitolo": {
+  "it": "Una chiave scritta nel Dockerfile e una porta aperta a tutti: come vederle e come correggerle.",
+  "en": "A key written in the Dockerfile and a port open to everyone: how to spot and fix them."
+ },
+ "segmenti": [
+  {
+   "id": "chiave",
+   "titolo": {
+    "it": "1. La chiave dentro l'immagine",
+    "en": "1. The key inside the image"
+   },
+   "narrazione": [
+    {
+     "it": "Primo rischio: la chiave scritta nel Dockerfile, in una riga ENV.",
+     "en": "First risk: the key written in the Dockerfile, in an ENV line."
+    },
+    {
+     "it": "Quella riga resta dentro l'immagine: chi ha l'immagine la legge con docker history crm.",
+     "en": "That line stays inside the image: whoever has the image reads it with docker history crm."
+    },
+    {
+     "it": "È come stampare la password della carta aziendale su ogni foglio della risma.",
+     "en": "It is like printing the company card password on every sheet of the ream."
+    },
+    {
+     "it": "La chiave sta nel file .env, che non va mai su GitHub, e arriva al container quando parte.",
+     "en": "The key lives in the .env file, which never goes to GitHub, and reaches the container when it starts."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker history crm».",
+      "en": "Press «docker history crm»."
+     },
+     {
+      "it": "Togli la spunta «Chiave scritta nel Dockerfile» e premi «docker build -t crm .».",
+      "en": "Untick «Key written in the Dockerfile» and press «docker build -t crm .»."
+     },
+     {
+      "it": "Premi di nuovo «docker history crm».",
+      "en": "Press «docker history crm» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta le due risposte di «docker history crm»; nella finestra 2 guarda la risma.",
+     "en": "In the terminal compare the two answers of «docker history crm»; in window 2 look at the ream."
+    }
+   },
+   "concetti": [
+    "CO86"
+   ],
+   "stato_animazione": {
+    "passo": "chiave",
+    "formato": "build",
+    "comandi": [
+     "history",
+     "chiave",
+     "build"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": true
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": true,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "porta",
+   "titolo": {
+    "it": "2. La porta aperta a tutti",
+    "en": "2. The port open to everyone"
+   },
+   "narrazione": [
+    {
+     "it": "Secondo rischio: la porta pubblicata, cioè la porta del container che il computer apre verso fuori.",
+     "en": "Second risk: the published port, that is the container port the computer opens to the outside."
+    },
+    {
+     "it": "Con 8000:8000 il CRM risponde a tutti i computer che raggiungono il tuo; con 127.0.0.1:8000:8000 risponde solo a questo computer.",
+     "en": "With 8000:8000 the CRM answers every computer that can reach yours; with 127.0.0.1:8000:8000 it answers only this computer."
+    },
+    {
+     "it": "Nell'esercizio 7 correggerai la chiave e la porta del CRM.",
+     "en": "In exercise 7 you will fix the CRM key and port."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «8000:8000» e premi «Prova le connessioni».",
+      "en": "Choose «8000:8000» and press «Try the connections»."
+     },
+     {
+      "it": "Scegli «127.0.0.1:8000:8000» e premi di nuovo «Prova le connessioni».",
+      "en": "Choose «127.0.0.1:8000:8000» and press «Try the connections» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quali frecce arrivano al CRM.",
+     "en": "In window 2 look at which arrows reach the CRM."
+    }
+   },
+   "concetti": [
+    "CO86"
+   ],
+   "stato_animazione": {
+    "passo": "porta",
+    "formato": "porte",
+    "comandi": [
+     "scelta_porta",
+     "connessioni"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Una chiave scritta nel Dockerfile resta nell'immagine, e docker history la mostra a chi ha l'immagine.",
+     "en": "A key written in the Dockerfile stays in the image, and docker history shows it to whoever has the image."
+    },
+    {
+     "it": "La chiave arriva da fuori, dal file .env, mai dal Dockerfile.",
+     "en": "The key comes from outside, from the .env file, never from the Dockerfile."
+    },
+    {
+     "it": "Una porta pubblicata come 127.0.0.1:8000:8000 risponde solo a questo computer; 8000:8000 risponde a tutti.",
+     "en": "A port published as 127.0.0.1:8000:8000 answers only this computer; 8000:8000 answers everyone."
+    }
+   ],
+   "concetti": [
+    "CO86"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "porte",
+    "comandi": [
+     "scelta_porta",
+     "connessioni"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 0,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è cambiato",
+    "en": "What changed"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Sul computer adesso",
+    "en": "On the computer now"
+   },
+   "rie_immagini": {
+    "it": "Immagini",
+    "en": "Images"
+   },
+   "rie_accesi": {
+    "it": "Container accesi",
+    "en": "Running containers"
+   },
+   "rie_spenti": {
+    "it": "Container spenti",
+    "en": "Stopped containers"
+   },
+   "rie_lead": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "titolo_scena": {
+    "it": "Il tuo computer",
+    "en": "Your computer"
+   },
+   "immagine": {
+    "it": "immagine",
+    "en": "image"
+   },
+   "nome_immagine": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "immagine_sotto": {
+    "it": "non cambia",
+    "en": "never changes"
+   },
+   "nessuna_immagine": {
+    "it": "nessuna immagine",
+    "en": "no image"
+   },
+   "acceso": {
+    "it": "acceso",
+    "en": "running"
+   },
+   "spento": {
+    "it": "spento",
+    "en": "stopped"
+   },
+   "posto_libero": {
+    "it": "posto libero",
+    "en": "free slot"
+   },
+   "terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "descrizione_scena": {
+    "it": "Prima parte: il Dockerfile con la riga della chiave e la risma. Seconda parte: due computer che provano a raggiungere il CRM.",
+    "en": "First part: the Dockerfile with the key line and the ream. Second part: two computers trying to reach the CRM."
+   },
+   "file_dockerfile": {
+    "it": "Dockerfile",
+    "en": "Dockerfile"
+   },
+   "versione": {
+    "it": "v{v}",
+    "en": "v{v}"
+   },
+   "chiave_dentro": {
+    "it": "chiave dentro!",
+    "en": "key inside!"
+   },
+   "chiave_scritta": {
+    "it": "Chiave scritta nel Dockerfile",
+    "en": "Key written in the Dockerfile"
+   },
+   "pc_tuo": {
+    "it": "Questo computer",
+    "en": "This computer"
+   },
+   "pc_tuo_sotto": {
+    "it": "il tuo browser",
+    "en": "your browser"
+   },
+   "pc_altro": {
+    "it": "Un altro computer",
+    "en": "Another computer"
+   },
+   "pc_altro_sotto": {
+    "it": "di un collega in ufficio",
+    "en": "a colleague's, in the office"
+   },
+   "crm_box": {
+    "it": "CRM nel container",
+    "en": "CRM in the container"
+   },
+   "porta_riga": {
+    "it": "ports: {mappa}",
+    "en": "ports: {mappa}"
+   },
+   "mappa_tutti": {
+    "it": "8000:8000",
+    "en": "8000:8000"
+   },
+   "mappa_locale": {
+    "it": "127.0.0.1:8000:8000",
+    "en": "127.0.0.1:8000:8000"
+   },
+   "titolo_porta": {
+    "it": "Porta pubblicata",
+    "en": "Published port"
+   },
+   "regola_titolo": {
+    "it": "La riga del docker-compose.yml",
+    "en": "The docker-compose.yml line"
+   },
+   "segno_ok": {
+    "it": "✔",
+    "en": "✔"
+   },
+   "segno_no": {
+    "it": "✘",
+    "en": "✘"
+   }
+  },
+  "testi": {
+   "n_container": {
+    "it": "{n} container",
+    "en": "{n} containers"
+   },
+   "n_container_1": {
+    "it": "1 container",
+    "en": "1 container"
+   },
+   "n_lead": {
+    "it": "{n} lead",
+    "en": "{n} leads"
+   },
+   "n_lead_1": {
+    "it": "1 lead",
+    "en": "1 lead"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_senza_immagine": {
+    "it": "Docker non trova l'immagine crm: prima bisogna prepararla.",
+    "en": "Docker cannot find the crm image: it has to be prepared first."
+   },
+   "esito_post_nessuno": {
+    "it": "Nessun container acceso: la richiesta non arriva a nessuno.",
+    "en": "No running container: the request reaches nobody."
+   },
+   "esito_nessuno": {
+    "it": "Non c'è nessun container: prima premi «docker run».",
+    "en": "There is no container: press «docker run» first."
+   },
+   "esito_build": {
+    "it": "Immagine ricostruita: la riga ENV non c'è più.",
+    "en": "Image rebuilt: the ENV line is gone."
+   },
+   "esito_build_chiave": {
+    "it": "Immagine ricostruita, con la riga ENV e la chiave dentro.",
+    "en": "Image rebuilt, with the ENV line and the key inside."
+   },
+   "esito_history_chiave": {
+    "it": "docker history mostra la riga ENV con la chiave in chiaro: chi ha l'immagine la legge.",
+    "en": "docker history shows the ENV line with the key in plain text: whoever has the image reads it."
+   },
+   "esito_history_pulita": {
+    "it": "Nessuna chiave nell'immagine: docker history non mostra nessuna riga ENV.",
+    "en": "No key in the image: docker history shows no ENV line."
+   },
+   "esito_chiave_si": {
+    "it": "Hai rimesso la riga della chiave nel Dockerfile. L'immagine cambia solo con una build.",
+    "en": "You put the key line back in the Dockerfile. The image changes only with a build."
+   },
+   "esito_chiave_no": {
+    "it": "Hai tolto la riga della chiave dal Dockerfile. L'immagine cambia solo con una build.",
+    "en": "You removed the key line from the Dockerfile. The image changes only with a build."
+   },
+   "esito_porte_tutti": {
+    "it": "Con 8000:8000 arrivano al CRM sia questo computer sia quello del collega.",
+    "en": "With 8000:8000 both this computer and the colleague's reach the CRM."
+   },
+   "esito_porte_locale": {
+    "it": "Con 127.0.0.1:8000:8000 arriva solo questo computer: l'altro viene respinto.",
+    "en": "With 127.0.0.1:8000:8000 only this computer gets through: the other is turned away."
+   },
+   "esito_scelta_tutti": {
+    "it": "Porta pubblicata per tutti: prova le connessioni.",
+    "en": "Port published for everyone: try the connections."
+   },
+   "esito_scelta_locale": {
+    "it": "Porta pubblicata solo per questo computer: prova le connessioni.",
+    "en": "Port published only for this computer: try the connections."
+   }
+  },
+  "risposte": {
+   "nessun_container": {
+    "it": "Error: No such container: {nome}",
+    "en": "Error: No such container: {nome}"
+   },
+   "build_inizio": {
+    "it": "[+] Building",
+    "en": "[+] Building"
+   },
+   "build_riga": {
+    "it": " => [{i}/{n}] {riga}",
+    "en": " => [{i}/{n}] {riga}"
+   },
+   "build_fine": {
+    "it": " => naming to docker.io/library/crm",
+    "en": " => naming to docker.io/library/crm"
+   },
+   "history_testata": {
+    "it": "CREATED BY",
+    "en": "CREATED BY"
+   },
+   "history_nessuna": {
+    "it": "Error: No such image: crm",
+    "en": "Error: No such image: crm"
+   }
+  },
+  "terminale": {
+   "prompt": {
+    "it": "$",
+    "en": "$"
+   },
+   "prompt_o1": {
+    "it": "$",
+    "en": "$"
+   }
+  },
+  "comandi": {
+   "history": {
+    "etichetta": {
+     "it": "docker history crm",
+     "en": "docker history crm"
+    },
+    "riga": {
+     "it": "docker history crm",
+     "en": "docker history crm"
+    }
+   },
+   "build": {
+    "etichetta": {
+     "it": "docker build -t crm .",
+     "en": "docker build -t crm ."
+    },
+    "riga": {
+     "it": "docker build -t crm .",
+     "en": "docker build -t crm ."
+    }
+   },
+   "connessioni": {
+    "etichetta": {
+     "it": "Prova le connessioni",
+     "en": "Try the connections"
+    },
+    "riga": {
+     "it": "-",
+     "en": "-"
+    }
+   }
+  },
+  "riepilogo": [
+   "immagini"
+  ],
+  "diario": false,
+  "dockerfile": [
+   {
+    "id": "from",
+    "testo": {
+     "it": "FROM python:3.12",
+     "en": "FROM python:3.12"
+    },
+    "spiega": {
+     "it": "da quale immagine si parte: una con Python già dentro.",
+     "en": "which image to start from: one with Python already inside."
+    },
+    "chiave": false
+   },
+   {
+    "id": "workdir",
+    "testo": {
+     "it": "WORKDIR /app",
+     "en": "WORKDIR /app"
+    },
+    "spiega": {
+     "it": "la cartella di lavoro dentro l'immagine.",
+     "en": "the working folder inside the image."
+    },
+    "chiave": false
+   },
+   {
+    "id": "copy",
+    "testo": {
+     "it": "COPY . .",
+     "en": "COPY . ."
+    },
+    "spiega": {
+     "it": "copia i file del CRM nell'immagine.",
+     "en": "copies the CRM files into the image."
+    },
+    "chiave": false
+   },
+   {
+    "id": "run",
+    "testo": {
+     "it": "RUN pip install -r requirements.txt",
+     "en": "RUN pip install -r requirements.txt"
+    },
+    "spiega": {
+     "it": "esegue un comando: qui installa le dipendenze elencate in requirements.txt.",
+     "en": "runs a command: here it installs the dependencies listed in requirements.txt."
+    },
+    "chiave": false
+   },
+   {
+    "id": "env",
+    "testo": {
+     "it": "ENV GROQ_API_KEY=la-mia-chiave",
+     "en": "ENV GROQ_API_KEY=la-mia-chiave"
+    },
+    "spiega": {
+     "it": "scrive una variabile d'ambiente dentro l'immagine.",
+     "en": "writes an environment variable inside the image."
+    },
+    "chiave": true
+   },
+   {
+    "id": "cmd",
+    "testo": {
+     "it": "CMD [\"uvicorn\", \"app:app\"]",
+     "en": "CMD [\"uvicorn\", \"app:app\"]"
+    },
+    "spiega": {
+     "it": "quale comando accende il CRM quando nasce un container.",
+     "en": "which command starts the CRM when a container is born."
+    },
+    "chiave": false
+   }
+  ],
+  "regola_righe": {
+   "tutti": [
+    "services:",
+    "  crm:",
+    "    ports:",
+    "      - \"8000:8000\""
+   ],
+   "locale": [
+    "services:",
+    "  crm:",
+    "    ports:",
+    "      - \"127.0.0.1:8000:8000\""
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "chiave",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Primo rischio: la chiave scritta nel",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Quella riga resta dentro l'immagine: chi",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "È come stampare la password della",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "chiave",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "La chiave sta nel file .env,",
+   "fonti": [
+    "TWELVE-FACTOR",
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porta",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Secondo rischio: la porta pubblicata, cioè",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porta",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con 8000:8000 il CRM risponde a",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porta",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Nell'esercizio 7 correggerai la chiave e",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Una chiave scritta nel Dockerfile resta",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La chiave arriva da fuori, dal",
+   "fonti": [
+    "TWELVE-FACTOR"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Una porta pubblicata come 127.0.0.1:8000:8000 risponde",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

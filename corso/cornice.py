@@ -71,7 +71,7 @@ class UnitaCornice(_Stretto):
     id: str
     promessa: TestoCornice
     gancio: TestoCornice
-    consegna: TestoCornice
+    consegna: Optional[TestoCornice]  # null solo per un'unita' senza esercizio (officina.esercizi_per_unita = null)
     pezzo_progetto: Optional[TestoCornice]
     pillole: list[PillolaCornice]
 
@@ -141,6 +141,7 @@ def valida_cornice(cornice: FileCornice, corso: Corso, finale: str, origine: str
     """Coerenza con il corso: stesse unita' e pillole, stesso ordine, testi pieni, pezzo nullo solo nell'unita' finale."""
     attese = [m.id for m in corso.moduli]
     trovate = [u.id for u in cornice.unita]
+    senza_tappa = unita_senza_tappa(corso, finale)
     if trovate != attese:
         mancanti = [u for u in attese if u not in trovate]
         in_piu = [u for u in trovate if u not in attese]
@@ -156,9 +157,10 @@ def valida_cornice(cornice: FileCornice, corso: Corso, finale: str, origine: str
             raise ErroreConfigurazione(
                 f"{origine}: unita' {u.id}, pillole diverse dal corso (mancanti {mancanti}, in piu' {in_piu}, "
                 f"ordine atteso {attese_p}, trovato {trovate_p})")
-        if u.pezzo_progetto is None and u.id != finale:
+        if u.pezzo_progetto is None and u.id != finale and u.id not in senza_tappa:
             raise ErroreConfigurazione(
-                f"{origine}: unita' {u.id}, pezzo_progetto nullo ammesso solo per l'unita' del progetto finale {finale}")
+                f"{origine}: unita' {u.id}, pezzo_progetto nullo ammesso solo per l'unita' del progetto finale {finale} "
+                f"e per le unita' che non alimentano nessuna tappa {senza_tappa}")
     vuoti = _testi_vuoti(cornice, "$")
     if vuoti:
         raise ErroreConfigurazione(f"{origine}: testi vuoti {vuoti}")
@@ -255,9 +257,16 @@ class Cornice:
             if m.id not in self.esercizi:
                 raise ErroreConfigurazione(f"officina.esercizi_per_unita: manca l'unita' {m.id}")
             numero = self.esercizi[m.id]
-            if isinstance(numero, bool) or not isinstance(numero, int):
+            if numero is None:  # unita' senza esercizio numerato (PILOTA: O0 «Il banco di lavoro»)
+                pass
+            elif isinstance(numero, bool) or not isinstance(numero, int):
                 raise ErroreConfigurazione(
-                    f"officina.esercizi_per_unita.{m.id} deve essere un numero intero, trovato {numero!r}")
+                    f"officina.esercizi_per_unita.{m.id} deve essere un numero intero o null, trovato {numero!r}")
+            consegna = next(u.consegna for u in self.dati.unita if u.id == m.id)
+            if (numero is None) != (consegna is None):
+                raise ErroreConfigurazione(
+                    f"{origine}: unita' {m.id}, consegna {'nulla' if consegna is None else 'presente'} ma esercizio "
+                    f"{numero!r}: la consegna e' null se e solo se l'unita' non ha un esercizio")
         self.avvisi = unita_senza_tappa(catalogo_l2.corso, self.finale)
         for u in self.avvisi:
             log.warning("cornice dell'Officina: l'unita' %s non alimenta nessuna tappa del progetto finale %s "
@@ -274,7 +283,7 @@ class Cornice:
                 "titolo": m.titolo.model_dump(),
                 "promessa": u.promessa.model_dump(),
                 "gancio": u.gancio.model_dump(),
-                "consegna": u.consegna.model_dump(),
+                "consegna": u.consegna.model_dump() if u.consegna else None,
                 "esercizio": self.esercizi[m.id],
                 "pezzo_progetto": u.pezzo_progetto.model_dump() if u.pezzo_progetto else None,
                 "tappa_progetto": tappa_di[m.id],

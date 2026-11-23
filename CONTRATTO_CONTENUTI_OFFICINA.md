@@ -227,3 +227,50 @@ Il numero di unità e di pillole attese dal collaudo non è scritto negli script
 Come la shell usa la cornice (briefing d'ingresso, promesse nella legenda della mappa, gancio nella testata della pillola, ponte verso l'esercizio, chiusura d'unità): `ARCHITETTURA.md` §4 «Shell del Livello 2». La cornice nella mappa e nella pillola si spegne con `presentazione.cornice.attiva = false`.
 
 Collaudo nel browser simulato: avvia `python esercizi/collaudo/server_collaudo.py 8799 <cartella temporanea>`, poi lancia `node esercizi/collaudo/flusso_officina.mjs http://127.0.0.1:8799`. Imposta `JSDOM_DIR` su una cartella con `node_modules/jsdom`, su disco locale (dal disco di rete il caricamento è lentissimo).
+
+---
+
+## 8. Schede di nucleo e bonus (PILOTA, 23/11/2026)
+
+Il pilota riscrive l'ingresso dell'Officina per **manager senza basi tecniche**: modulo nuovo **O0 «Il banco di lavoro»** e **O1** con schede di nucleo nuove; le 4 pillole tecniche di oggi di O1 restano (id, lezioni, domande) e diventano **bonus** («approfondimento»). Regole di prodotto decise da France: ogni termine si spiega prima di usarlo; scheda breve (al massimo 3 termini nuovi e 250 parole per lingua); «Prova tu» in tre parti; il modulo si supera col solo nucleo; il bonus dà punti separati e non apre né blocca nulla; sigle delle fonti mai nel testo visibile.
+
+### 8.1 Campi nuovi della pillola (`corso_officina.json`)
+
+| Campo | Valori | Regola |
+|---|---|---|
+| `fascia` | `nucleo` \| `bonus` | obbligatoria per le schede del pilota; assente = `percorso.fascia_predefinita` (`nucleo`) |
+| `regole` | `pilota_v1` | le schede scritte con queste regole lo dichiarano; le altre stanno in `regole_schede.esenti` |
+| `termini_introdotti` | id del vocabolario | i termini che la scheda spiega per prima; al massimo 3 nel nucleo (salvo `regole_schede.deroghe`) |
+| `esercizio_guidato` | id | facoltativo: l'esercizio guidato collegato (§8.5) |
+
+- Id: O0 `PO0.1`…`PO0.8` (modulo con `anello: 0`); nucleo nuovo di O1 `PO1.N1`…`PO1.N8`; bonus di O1 `PO1.1`…`PO1.4`.
+- Prerequisiti: una scheda di nucleo dipende dalla scheda di nucleo precedente; **nessuna pillola ha una bonus fra i prerequisiti** (il server si ferma). Una bonus dipende da schede di nucleo del suo modulo.
+- `domande` non si scrivono a mano nel corso: arrivano dai lotti (§3).
+
+### 8.2 Lezione di una scheda `pilota_v1`
+
+- `prova_tu` al posto del vecchio `prova`, in ogni segmento tranne `riassunto`:
+  `{"dove": {it,en}, "fai": [{it,en}, …], "guarda": {it,en}}`. `dove` nomina una finestra («finestra 3 Prova» / «window 3 Try»); i passi di `fai` non hanno il numero (lo mette la shell); i nomi dei pulsanti fra «…» devono comparire fra i testi dello `scenario`; il risultato sta nel `guarda`, mai la risposta alle domande.
+- `fonti` (campo di primo livello, **interno**: il server lo toglie prima di servire la lezione):
+  `[{"segmento", "campo": "narrazione"|"prova_tu.dove"|"prova_tu.fai"|"prova_tu.guarda", "indice", "inizio", "fonti": [sigle], "tipo": "fatto"|"didattica"}]`. `inizio` = parole esatte (IT) che compaiono nel testo indicato: se il testo cambia, il modello rifiuta la lezione. `fatto` richiede almeno una sigla di `docs/FONTI_OFFICINA_V2.md`. Nelle schede di nucleo ogni testo di `narrazione` ha almeno una voce. Nessuna `[SIGLA]` nel testo visibile.
+- Parole: narrazione + `prova_tu` di tutti i segmenti, al massimo `regole_schede.parole_massime_nucleo` (250) **in ciascuna lingua**. Restano valide le regole del §4 (passi numerati, riassunto di 3 frasi, cast, esercizio citato se l'unità ne ha uno).
+
+### 8.3 Vocabolario controllato (`dati/officina/vocabolario.json`)
+
+- Un termine = un significato; `scheda_introduzione` = la pillola che lo introduce, e la pillola lo elenca in `termini_introdotti` (devono coincidere). `livello: bonus` = mai in una scheda di nucleo. `sinonimi_vietati` vietati ovunque; `vietate_nucleo` vietate nel nucleo; eccezioni solo in `eccezioni_dichiarate`.
+- «Già visto» per una scheda di nucleo: le schede di nucleo dei moduli prerequisito (chiusura dei prerequisiti), le schede di nucleo precedenti del suo modulo, la scheda stessa, il livello 1. Usare un termine prima della sua scheda è un errore.
+- Testo controllato: titolo e obiettivo della pillola, testi `it` della lezione (scenario compreso, fonti escluse) e le domande della pillola.
+- Per l'inglese ogni termine introdotto nel pilota ha `definizione.en` e `forme_regex_en`: servono al glossario della lezione in inglese (la shell sottolinea i termini già introdotti e mostra la definizione al clic o con Invio).
+- Per i moduli non ancora riscritti `scheda_introduzione` è ancora l'id provvisorio della PROPOSTA (`O3-N1`…): si fissa quando si riscrive il modulo.
+
+### 8.4 Domande delle schede di nucleo (fabbisogno ridotto, da ratificare)
+
+Stesso formato dei lotti (§3), file `strumenti/domande_autori/lotto_o<u>_nucleo*.json`, id `DO0.3-1`, `DO1.N2-1`. La scheda di nucleo ha di norma **1 concetto**; per ogni concetto servono almeno `percorso.strisce_per_concetto.minimo` (2) domande erogabili da almeno `regole_schede.strisce_distinte_minime_nucleo` (2) strisce diverse; obiettivo 3. Le domande passano anche il controllo del vocabolario.
+
+### 8.5 Esercizio guidato a passi
+
+File di dati `dati/officina/esercizi_guidati/<id>.json` (nome del file = `id`), collegato dalla pillola con `esercizio_guidato`. Campi: `_why`, `versione_schema` (1), `id`, `pillola`, `titolo`, `introduzione`, `passi`, `conclusione`. Ogni passo: `id`, `dove`, `fai` (lista), `comando` (facoltativo, testo letterale da copiare), `guarda`, `consegna` (`null` = basta «Fatto, avanti»; altrimenti `etichetta`, `controllo` = `{"tipo": "contiene_tutti", "schemi": [espressioni regolari]}` oppure `{"tipo": "uguale", "valore": "…"}`, `esito_ok`, `esito_no`) ed `errori` (`[{"se_compare": espressione, "spiega", "fai"}]`: il primo che combacia sostituisce `esito_no`). Il server controlla un passo alla volta, nell'ordine, e ricorda quelli superati; i controlli non arrivano al browser. Esempio completo: `esercizio_guidato()` in `tests/pilota_dati.py`.
+
+### 8.6 Prove
+
+`tests/test_vocabolario_officina.py`, `tests/test_pilota_schede.py` (regole 8.1-8.4, esenzioni e deroghe), `tests/test_pilota_nucleo_bonus.py` (superamento col nucleo, punti bonus, compatibilità coi progressi salvati, fonti mai al browser, glossario), `tests/test_guidati_e_fonti.py`, `tests_js/pilota_shell.mjs`. Finché nei dati non c'è una scheda `pilota_v1` le prove girano sulle schede di prova di `tests/pilota_dati.py` e non esaminano mai zero schede.

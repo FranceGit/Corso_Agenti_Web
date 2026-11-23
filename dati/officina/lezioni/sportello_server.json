@@ -1,0 +1,134 @@
+{
+  "id": "L_sportello_server",
+  "pillola": "PO0.4",
+  "componente": "sportello_server",
+  "titolo": {"it": "Programmi che rispondono", "en": "Programs that answer"},
+  "sottotitolo": {"it": "Manda una richiesta a uno sportello, sbaglia porta, chiedi da un altro computer.", "en": "Send a request to a counter, get the port wrong, ask from another computer."},
+  "segmenti": [
+    {
+      "id": "sportello",
+      "titolo": {"it": "1. Il server: uno sportello sempre aperto", "en": "1. The server: a counter that is always open"},
+      "narrazione": [
+        {"it": "Un server è un programma che resta acceso e risponde alle richieste di altri programmi.", "en": "A server is a program that stays on and answers the requests of other programs."},
+        {"it": "È come lo sportello di un ufficio: aspetta e risponde a chi arriva.", "en": "It is like an office counter: it waits and answers whoever arrives."},
+        {"it": "• GET chiede di leggere; POST consegna dati nuovi.", "en": "• GET asks to read; POST hands in new data."}
+      ],
+      "prova_tu": {
+        "dove": {"it": "Finestra 3 Prova.", "en": "Window 3 Try."},
+        "fai": [
+          {"it": "Premi «Manda GET /lead».", "en": "Press «Send GET /lead»."},
+          {"it": "Premi «Manda POST /lead», poi di nuovo «Manda GET /lead».", "en": "Press «Send POST /lead», then «Send GET /lead» again."}
+        ],
+        "guarda": {"it": "Nella finestra 2 la busta va allo sportello e torna con la risposta.", "en": "In window 2 the envelope goes to the counter and comes back with the answer."}
+      },
+      "concetti": ["CO69"],
+      "stato_animazione": {"passo": "sportello", "porta": 8000, "chi": "questo", "aggiunti": 0}
+    },
+    {
+      "id": "porta",
+      "titolo": {"it": "2. La porta: il numero dello sportello", "en": "2. The port: the counter's number"},
+      "narrazione": [
+        {"it": "Sullo stesso computer possono stare accesi più programmi.", "en": "Several programs can be on at the same time on the same computer."},
+        {"it": "La porta è il numero che li distingue: qui il server del CRM ascolta sulla porta 8000.", "en": "The port is the number that tells them apart: here the CRM server listens on port 8000."},
+        {"it": "L'elenco delle richieste che un server accetta si chiama API: è il listino dello sportello.", "en": "The list of requests a server accepts is called API: it is the counter's price list."}
+      ],
+      "prova_tu": {
+        "dove": {"it": "Finestra 3 Prova.", "en": "Window 3 Try."},
+        "fai": [
+          {"it": "Premi «Porta 8001», poi «Manda GET /lead».", "en": "Press «Port 8001», then «Send GET /lead»."},
+          {"it": "Premi «Porta 8000», poi «Manda GET /lead».", "en": "Press «Port 8000», then «Send GET /lead»."}
+        ],
+        "guarda": {"it": "La busta nella finestra 2 e la frase nella finestra 4 Risultati.", "en": "The envelope in window 2 and the sentence in window 4 Results."}
+      },
+      "concetti": ["CO69"],
+      "stato_animazione": {"passo": "porta", "porta": 8000, "chi": "questo", "aggiunti": 0}
+    },
+    {
+      "id": "questo_computer",
+      "titolo": {"it": "3. 127.0.0.1: questo stesso computer", "en": "3. 127.0.0.1: this very computer"},
+      "narrazione": [
+        {"it": "127.0.0.1 è l'indirizzo che vuol dire «questo stesso computer».", "en": "127.0.0.1 is the address that means «this very computer»."},
+        {"it": "127.0.0.1:8000 si legge così: questo computer, porta 8000.", "en": "127.0.0.1:8000 reads like this: this computer, port 8000."},
+        {"it": "Un collega che scrive 127.0.0.1 raggiunge il suo computer, non il tuo.", "en": "A colleague who types 127.0.0.1 reaches their own computer, not yours."}
+      ],
+      "prova_tu": {
+        "dove": {"it": "Finestra 3 Prova.", "en": "Window 3 Try."},
+        "fai": [
+          {"it": "Premi «Chiede un altro computer».", "en": "Press «Another computer asks»."},
+          {"it": "Premi «Manda GET /lead».", "en": "Press «Send GET /lead»."}
+        ],
+        "guarda": {"it": "Nella finestra 2, dove arriva la busta del collega.", "en": "In window 2, where the colleague's envelope arrives."}
+      },
+      "concetti": ["CO69"],
+      "stato_animazione": {"passo": "questo_computer", "porta": 8000, "chi": "questo", "aggiunti": 0}
+    },
+    {
+      "id": "riassunto",
+      "titolo": {"it": "Riassunto", "en": "Summary"},
+      "narrazione": [
+        {"it": "Un server resta acceso e risponde: GET per leggere, POST per consegnare dati.", "en": "A server stays on and answers: GET to read, POST to hand in data."},
+        {"it": "La porta distingue i programmi accesi sullo stesso computer.", "en": "The port tells apart the programs running on the same computer."},
+        {"it": "127.0.0.1 vuol dire «questo computer»: da fuori non si raggiunge.", "en": "127.0.0.1 means «this computer»: it cannot be reached from outside."}
+      ],
+      "concetti": ["CO69"],
+      "stato_animazione": {"passo": "questo_computer", "porta": 8000, "chi": "altro", "aggiunti": 0}
+    }
+  ],
+  "scenario": {
+    "etichette": {
+      "titolo_comandi": {"it": "Comandi", "en": "Controls"},
+      "titolo_destra": {"it": "Che cosa è successo", "en": "What happened"},
+      "descrizione_scena": {"it": "Un programma manda una busta allo sportello di un server, sul computer 127.0.0.1; uno sportello per ogni porta.", "en": "A program sends an envelope to a server's counter, on computer 127.0.0.1; one counter per port."},
+      "manda_get": {"it": "Manda GET /lead", "en": "Send GET /lead"},
+      "manda_post": {"it": "Manda POST /lead", "en": "Send POST /lead"},
+      "porta_crm": {"it": "Porta 8000", "en": "Port 8000"},
+      "porta_vuota": {"it": "Porta 8001", "en": "Port 8001"},
+      "chi_questo": {"it": "Chiede questo computer", "en": "This computer asks"},
+      "chi_altro": {"it": "Chiede un altro computer", "en": "Another computer asks"},
+      "tuo_computer": {"it": "Questo computer: 127.0.0.1", "en": "This computer: 127.0.0.1"},
+      "altro_computer": {"it": "Computer del collega", "en": "Colleague's computer"},
+      "programma": {"it": "Programma", "en": "Program"},
+      "server_crm": {"it": "Server del CRM", "en": "CRM server"},
+      "nessuno": {"it": "nessun programma", "en": "no program"},
+      "nessun_server": {"it": "nessun server", "en": "no server"},
+      "listino": {"it": "API", "en": "API"},
+      "risposta": {"it": "Risposta", "en": "Answer"}
+    },
+    "indirizzo": "127.0.0.1",
+    "porta_server": 8000,
+    "porte": [8000, 8001],
+    "_why_porte": "Le due porte della scena: sulla prima ascolta il server del CRM, sulla seconda non ascolta nessuno.",
+    "lead_iniziali": ["Sofia Bianchi"],
+    "lead_nuovi": ["Sara Conti", "Marco Ruggeri", "Elena Vitale"],
+    "_why_lead": "Nomi dal cast dell'Officina: il primo è il lead d'esempio; ogni POST aggiunge il successivo dell'elenco.",
+    "listino": [
+      {"metodo": "GET", "via": "/lead", "cosa": {"it": "elenco dei lead", "en": "list of leads"}},
+      {"metodo": "POST", "via": "/lead", "cosa": {"it": "aggiunge un lead", "en": "adds a lead"}}
+    ],
+    "testi": {
+      "attesa": {"it": "In attesa: premi un pulsante nella finestra 3 Prova.", "en": "Waiting: press a button in window 3 Try."},
+      "risposta_get": {"it": "GET riuscita: il server risponde con {n} lead.", "en": "GET succeeded: the server answers with {n} leads."},
+      "risposta_post": {"it": "POST riuscita: il server ha aggiunto {nome}. Ora i lead sono {n}.", "en": "POST succeeded: the server added {nome}. Now there are {n} leads."},
+      "post_pieno": {"it": "POST rifiutata: il server di prova tiene al massimo {n} lead.", "en": "POST refused: the test server keeps at most {n} leads."},
+      "porta_vuota": {"it": "Sulla porta {porta} non ascolta nessun programma: la richiesta non riceve risposta.", "en": "No program listens on port {porta}: the request gets no answer."},
+      "altro": {"it": "Il collega ha scritto 127.0.0.1: la busta resta sul suo computer, dove non c'è nessun server.", "en": "The colleague typed 127.0.0.1: the envelope stays on their computer, where there is no server."},
+      "scelta_porta": {"it": "Ora le richieste vanno alla porta {porta}.", "en": "Now the requests go to port {porta}."},
+      "scelta_chi": {"it": "Ora chiede: {chi}.", "en": "Now asking: {chi}."}
+    }
+  },
+  "domande": [],
+  "fonti": [
+    {"segmento": "sportello", "campo": "narrazione", "indice": 0, "inizio": "Un server è un programma che resta acceso", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "sportello", "campo": "narrazione", "indice": 1, "inizio": "È come lo sportello di un ufficio", "fonti": [], "tipo": "didattica"},
+    {"segmento": "sportello", "campo": "narrazione", "indice": 2, "inizio": "• GET chiede di leggere", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "porta", "campo": "narrazione", "indice": 0, "inizio": "Sullo stesso computer possono stare accesi", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "porta", "campo": "narrazione", "indice": 1, "inizio": "La porta è il numero che li distingue", "fonti": ["MDN-WEB", "LAB-L1"], "tipo": "fatto"},
+    {"segmento": "porta", "campo": "narrazione", "indice": 2, "inizio": "L'elenco delle richieste che un server accetta", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "questo_computer", "campo": "narrazione", "indice": 0, "inizio": "127.0.0.1 è l'indirizzo", "fonti": ["LOCALHOST-RFC"], "tipo": "fatto"},
+    {"segmento": "questo_computer", "campo": "narrazione", "indice": 1, "inizio": "127.0.0.1:8000 si legge così", "fonti": [], "tipo": "didattica"},
+    {"segmento": "questo_computer", "campo": "narrazione", "indice": 2, "inizio": "Un collega che scrive 127.0.0.1", "fonti": ["LOCALHOST-RFC"], "tipo": "fatto"},
+    {"segmento": "riassunto", "campo": "narrazione", "indice": 0, "inizio": "Un server resta acceso e risponde", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "riassunto", "campo": "narrazione", "indice": 1, "inizio": "La porta distingue i programmi", "fonti": ["MDN-WEB"], "tipo": "fatto"},
+    {"segmento": "riassunto", "campo": "narrazione", "indice": 2, "inizio": "127.0.0.1 vuol dire", "fonti": ["LOCALHOST-RFC"], "tipo": "fatto"}
+  ]
+}

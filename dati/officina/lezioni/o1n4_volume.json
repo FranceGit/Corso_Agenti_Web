@@ -1,0 +1,643 @@
+{
+ "id": "L_o1n4_volume",
+ "pillola": "PO1.N4",
+ "componente": "banco_docker",
+ "titolo": {
+  "it": "Dove finiscono i dati: il volume",
+  "en": "Where the data goes: the volume"
+ },
+ "sottotitolo": {
+  "it": "restart non cancella, down sì; un volume tiene i lead fuori dal container.",
+  "en": "restart does not delete, down does; a volume keeps the leads outside the container."
+ },
+ "segmenti": [
+  {
+   "id": "restart",
+   "titolo": {
+    "it": "1. restart spegne e riaccende",
+    "en": "1. restart stops and starts again"
+   },
+   "narrazione": [
+    {
+     "it": "Il CRM scrive i lead in una cartella dentro il suo container.",
+     "en": "The CRM writes the leads in a folder inside its container."
+    },
+    {
+     "it": "docker compose restart spegne e riaccende gli stessi container, senza cancellarli: i lead restano.",
+     "en": "docker compose restart stops and starts the same containers again, without deleting them: the leads stay."
+    },
+    {
+     "it": "docker compose down invece li cancella, come hai visto con Compose.",
+     "en": "docker compose down instead deletes them, as you saw with Compose."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «docker compose restart».",
+      "en": "Press «docker compose restart»."
+     },
+     {
+      "it": "Premi «docker compose down», poi «docker compose up -d».",
+      "en": "Press «docker compose down», then «docker compose up -d»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 guarda la riga «Lead salvati» dopo ogni comando.",
+     "en": "In window 4 look at the «Saved leads» row after each command."
+    }
+   },
+   "concetti": [
+    "CO83"
+   ],
+   "stato_animazione": {
+    "passo": "restart",
+    "formato": "compose",
+    "comandi": [
+     "restart",
+     "down",
+     "up"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [
+     {
+      "nome": "o1-crm-1",
+      "acceso": true,
+      "lead": 3,
+      "compose": true,
+      "ruolo": "crm",
+      "volume": false,
+      "versione": 1
+     }
+    ],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "volume",
+   "titolo": {
+    "it": "2. Il volume: il raccoglitore fuori dal foglio",
+    "en": "2. The volume: the binder outside the sheet"
+   },
+   "narrazione": [
+    {
+     "it": "Un volume è uno spazio di dati fuori dal container: Docker lo collega alla cartella dove il CRM scrive.",
+     "en": "A volume is a data space outside the container: Docker connects it to the folder where the CRM writes."
+    },
+    {
+     "it": "Pensa al raccoglitore dove archivi i fogli compilati: se butti il foglio, il raccoglitore resta.",
+     "en": "Think of the binder where you file the filled-in sheets: if you throw the sheet away, the binder stays."
+    },
+    {
+     "it": "Nel docker-compose.yml il volume si scrive sotto crm e si dichiara in fondo al file.",
+     "en": "In docker-compose.yml the volume is written under crm and declared at the end of the file."
+    },
+    {
+     "it": "docker compose down non cancella i volumi con nome. Nell'esercizio 7 aggiungerai proprio questo volume.",
+     "en": "docker compose down does not delete named volumes. In exercise 7 you will add exactly this volume."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Volume: dati_crm».",
+      "en": "Choose «Volume: dati_crm»."
+     },
+     {
+      "it": "Premi «docker compose up -d» e poi tre volte «POST /lead».",
+      "en": "Press «docker compose up -d» and then «POST /lead» three times."
+     },
+     {
+      "it": "Premi «docker compose down», poi «docker compose up -d».",
+      "en": "Press «docker compose down», then «docker compose up -d»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda dove cadono i pallini e che cosa resta dopo down.",
+     "en": "In window 2 look at where the dots fall and what is left after down."
+    }
+   },
+   "concetti": [
+    "CO83"
+   ],
+   "stato_animazione": {
+    "passo": "volume",
+    "formato": "compose",
+    "comandi": [
+     "scelta_volume",
+     "up",
+     "post",
+     "down"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "docker compose restart spegne e riaccende gli stessi container: i dati restano.",
+     "en": "docker compose restart stops and starts the same containers: the data stays."
+    },
+    {
+     "it": "docker compose down cancella i container e i dati scritti dentro, ma non i volumi con nome.",
+     "en": "docker compose down deletes the containers and the data written inside, but not named volumes."
+    },
+    {
+     "it": "Un volume tiene i dati fuori dal container, come un raccoglitore: il container nuovo li ritrova.",
+     "en": "A volume keeps the data outside the container, like a binder: the new container finds it again."
+    }
+   ],
+   "concetti": [
+    "CO83"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "compose",
+    "comandi": [
+     "scelta_volume",
+     "up",
+     "post",
+     "down",
+     "restart"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è cambiato",
+    "en": "What changed"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Sul computer adesso",
+    "en": "On the computer now"
+   },
+   "rie_immagini": {
+    "it": "Immagini",
+    "en": "Images"
+   },
+   "rie_accesi": {
+    "it": "Container accesi",
+    "en": "Running containers"
+   },
+   "rie_spenti": {
+    "it": "Container spenti",
+    "en": "Stopped containers"
+   },
+   "rie_lead": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "titolo_scena": {
+    "it": "Il tuo computer",
+    "en": "Your computer"
+   },
+   "immagine": {
+    "it": "immagine",
+    "en": "image"
+   },
+   "nome_immagine": {
+    "it": "crm",
+    "en": "crm"
+   },
+   "immagine_sotto": {
+    "it": "non cambia",
+    "en": "never changes"
+   },
+   "nessuna_immagine": {
+    "it": "nessuna immagine",
+    "en": "no image"
+   },
+   "acceso": {
+    "it": "acceso",
+    "en": "running"
+   },
+   "spento": {
+    "it": "spento",
+    "en": "stopped"
+   },
+   "posto_libero": {
+    "it": "posto libero",
+    "en": "free slot"
+   },
+   "terminale": {
+    "it": "Terminale",
+    "en": "Terminal"
+   },
+   "descrizione_scena": {
+    "it": "Il file docker-compose.yml a sinistra, il container del CRM e il raccoglitore del volume a destra, il terminale sotto.",
+    "en": "The docker-compose.yml file on the left, the CRM container and the volume binder on the right, the terminal below."
+   },
+   "file_compose": {
+    "it": "docker-compose.yml",
+    "en": "docker-compose.yml"
+   },
+   "rie_volumi": {
+    "it": "Volumi",
+    "en": "Volumes"
+   },
+   "raccoglitore": {
+    "it": "raccoglitore",
+    "en": "binder"
+   },
+   "nessun_volume": {
+    "it": "nessun volume",
+    "en": "no volume"
+   },
+   "usa_volume": {
+    "it": "lead nel volume",
+    "en": "leads in the volume"
+   },
+   "titolo_volume": {
+    "it": "Nel file",
+    "en": "In the file"
+   },
+   "volume_no": {
+    "it": "Volume: nessuno",
+    "en": "Volume: none"
+   },
+   "volume_si": {
+    "it": "Volume: dati_crm",
+    "en": "Volume: dati_crm"
+   }
+  },
+  "testi": {
+   "n_container": {
+    "it": "{n} container",
+    "en": "{n} containers"
+   },
+   "n_container_1": {
+    "it": "1 container",
+    "en": "1 container"
+   },
+   "n_lead": {
+    "it": "{n} lead",
+    "en": "{n} leads"
+   },
+   "n_lead_1": {
+    "it": "1 lead",
+    "en": "1 lead"
+   },
+   "n_righe": {
+    "it": "{n} righe",
+    "en": "{n} lines"
+   },
+   "n_righe_1": {
+    "it": "1 riga",
+    "en": "1 line"
+   },
+   "esito_senza_immagine": {
+    "it": "Docker non trova l'immagine crm: prima bisogna prepararla.",
+    "en": "Docker cannot find the crm image: it has to be prepared first."
+   },
+   "esito_post_nessuno": {
+    "it": "Nessun container acceso: la richiesta non arriva a nessuno.",
+    "en": "No running container: the request reaches nobody."
+   },
+   "esito_nessuno": {
+    "it": "Non c'è nessun container: prima premi «docker run».",
+    "en": "There is no container: press «docker run» first."
+   },
+   "esito_no_compose": {
+    "it": "Compose non trova docker-compose.yml: non sei nella cartella giusta.",
+    "en": "Compose cannot find docker-compose.yml: you are not in the right folder."
+   },
+   "esito_up": {
+    "it": "Sono nati {contati}, uno per ogni pezzo del file. Il CRM parte con {lead}.",
+    "en": "{contati} are born, one for each part of the file. The CRM starts with {lead}."
+   },
+   "esito_up_gia": {
+    "it": "I container erano già accesi: compose non ha cambiato niente.",
+    "en": "The containers were already running: compose changed nothing."
+   },
+   "esito_down": {
+    "it": "down ha spento e cancellato i container del file.",
+    "en": "down stopped and deleted the file's containers."
+   },
+   "esito_down_persi": {
+    "it": "down ha cancellato i container, e con loro {lead}.",
+    "en": "down deleted the containers, and with them {lead}."
+   },
+   "esito_down_vuoto": {
+    "it": "Non c'è nessun container del file da toccare.",
+    "en": "There is no container of the file to touch."
+   },
+   "esito_post": {
+    "it": "Il lead è arrivato a crm: adesso ha {lead}.",
+    "en": "The lead reached crm: it now has {lead}."
+   },
+   "esito_up_volume": {
+    "it": "È nato il container del CRM, collegato al volume dati_crm: legge {lead}.",
+    "en": "The CRM container is born, connected to the dati_crm volume: it reads {lead}."
+   },
+   "esito_down_volume": {
+    "it": "down ha cancellato il container, ma non il volume: dentro restano {salvati}.",
+    "en": "down deleted the container, but not the volume: {salvati} stay inside."
+   },
+   "esito_post_volume": {
+    "it": "Il lead è finito nel volume, fuori dal container: adesso sono {lead}.",
+    "en": "The lead went into the volume, outside the container: now there are {lead}."
+   },
+   "esito_restart": {
+    "it": "restart ha spento e riacceso lo stesso container: il CRM ha ancora {lead}.",
+    "en": "restart stopped and started the same container again: the CRM still has {lead}."
+   },
+   "esito_scelta_volume_si": {
+    "it": "Hai aggiunto il volume al file. Vale dal prossimo «docker compose up -d».",
+    "en": "You added the volume to the file. It applies from the next «docker compose up -d»."
+   },
+   "esito_scelta_volume_no": {
+    "it": "Hai tolto il volume dal file. Vale dal prossimo «docker compose up -d».",
+    "en": "You removed the volume from the file. It applies from the next «docker compose up -d»."
+   }
+  },
+  "risposte": {
+   "nessun_container": {
+    "it": "Error: No such container: {nome}",
+    "en": "Error: No such container: {nome}"
+   },
+   "compose_creato": {
+    "it": "✔ Container {nome}  Created",
+    "en": "✔ Container {nome}  Created"
+   },
+   "compose_avviato": {
+    "it": "✔ Container {nome}  Started",
+    "en": "✔ Container {nome}  Started"
+   },
+   "compose_gia": {
+    "it": "✔ Container {nome}  Running",
+    "en": "✔ Container {nome}  Running"
+   },
+   "compose_fermato": {
+    "it": "✔ Container {nome}  Stopped",
+    "en": "✔ Container {nome}  Stopped"
+   },
+   "compose_rimosso": {
+    "it": "✔ Container {nome}  Removed",
+    "en": "✔ Container {nome}  Removed"
+   },
+   "compose_ricreato": {
+    "it": "✔ Container {nome}  Recreated",
+    "en": "✔ Container {nome}  Recreated"
+   },
+   "no_compose": {
+    "it": "no configuration file provided: not found",
+    "en": "no configuration file provided: not found"
+   },
+   "volume_creato": {
+    "it": "✔ Volume {volume}  Created",
+    "en": "✔ Volume {volume}  Created"
+   }
+  },
+  "terminale": {
+   "prompt": {
+    "it": "$",
+    "en": "$"
+   },
+   "prompt_o1": {
+    "it": "$",
+    "en": "$"
+   }
+  },
+  "comandi": {
+   "up": {
+    "etichetta": {
+     "it": "docker compose up -d",
+     "en": "docker compose up -d"
+    },
+    "riga": {
+     "it": "docker compose up -d",
+     "en": "docker compose up -d"
+    }
+   },
+   "post": {
+    "etichetta": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    },
+    "riga": {
+     "it": "POST /lead",
+     "en": "POST /lead"
+    }
+   },
+   "down": {
+    "etichetta": {
+     "it": "docker compose down",
+     "en": "docker compose down"
+    },
+    "riga": {
+     "it": "docker compose down",
+     "en": "docker compose down"
+    }
+   },
+   "restart": {
+    "etichetta": {
+     "it": "docker compose restart",
+     "en": "docker compose restart"
+    },
+    "riga": {
+     "it": "docker compose restart",
+     "en": "docker compose restart"
+    }
+   }
+  },
+  "riepilogo": [
+   "accesi",
+   "volumi",
+   "lead"
+  ],
+  "diario": false,
+  "compose": {
+   "servizi": [
+    "crm"
+   ],
+   "nomi": {
+    "crm": "o1-crm-1"
+   },
+   "prefisso": "o1-",
+   "volume": "dati_crm"
+  },
+  "yml": {
+   "senza_volume": [
+    "services:",
+    "  crm:",
+    "    image: crm"
+   ],
+   "con_volume": [
+    "services:",
+    "  crm:",
+    "    image: crm",
+    "    volumes:",
+    "      - dati_crm:/app/dati",
+    "volumes:",
+    "  dati_crm:"
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "restart",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il CRM scrive i lead in",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "restart",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "docker compose restart spegne e riaccende",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "restart",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "docker compose down invece li cancella,",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "volume",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un volume è uno spazio di",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "volume",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Pensa al raccoglitore dove archivi i",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "volume",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Nel docker-compose.yml il volume si scrive",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "volume",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "docker compose down non cancella i",
+   "fonti": [
+    "COMPOSE-DOC",
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "docker compose restart spegne e riaccende",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "docker compose down cancella i container",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Un volume tiene i dati fuori",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

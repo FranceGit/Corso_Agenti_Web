@@ -24,7 +24,9 @@ const S = {
   presentazione: null,  // OFFICINA-V3: valori di presentazione (colori, coriandoli, icone, interruttori) da GET /api/presentazione
   cornice: null,        // OFFICINA-V3: cornice del livello 2 (promesse, ganci, tappe) da GET /api/officina/cornice, nella lingua attuale
   eserciziStato: null,  // OFFICINA-V3: { numero: superato } degli esercizi del livello corrente (legenda della mappa, chiusura d'unita')
-  esercizioDaAprire: null,  // numero d'esercizio da aprire direttamente (pulsante «Mettilo in pratica»)
+  esercizioDaAprire: null,
+  glossarioDi: null,  // PILOTA: contenuto della pillola per cui sono compilate le forme del glossario
+  glossarioRegole: [],  // forme del glossario compilate (regoleGlossario)  // numero d'esercizio da aprire direttamente (pulsante «Mettilo in pratica»)
 };
 
 // Livello 2 «Officina»: le API del percorso e degli esercizi sono le stesse del livello 1 sotto /api/officina.
@@ -229,7 +231,7 @@ function cornicePillola(pid) {
 
 /** Pulsante «Mettilo in pratica: Esercizio N» (livello 2, se presentazione.ponte_esercizio.attivo). */
 function pulsantePonte(unita, id) {
-  if (!unita || S.livello !== 2 || !acceso("ponte_esercizio.attivo")) return null;
+  if (!unita || unita.esercizio === null || S.livello !== 2 || !acceso("ponte_esercizio.attivo")) return null;
   const superato = S.eserciziStato ? S.eserciziStato[unita.esercizio] : undefined;
   return h("button", { class: `btn ponte-esercizio ${superato ? "fatto" : ""}`, id, "data-esercizio": String(unita.esercizio),
     title: superato ? t("esercizio_stato_superato") : null, onclick: () => apriEsercizi(unita.esercizio) },
@@ -468,10 +470,38 @@ function iconaStato(stato) {
 }
 
 function etichettaAnello(a) {
-  const n = S.percorso.anelli.length;
-  if (a.numero === 1) return t("anello_esterno");
-  if (a.numero === n) return t("anello_interno");
+  // per posizione, non per numero: con l'anello 0 d'ingresso (O0 «Il banco di lavoro», PILOTA) l'esterno e' il primo
+  const anelli = S.percorso.anelli;
+  if (a === anelli[0]) return t("anello_esterno");
+  if (a === anelli[anelli.length - 1]) return t("anello_interno");
   return "";
+}
+
+// ------------------------------------------------------------------ nucleo e bonus (PILOTA, regola di France 5)
+// Il server dice la fascia di ogni pillola (spicchio.fascia, contenuto.fascia), se un'unita' e' superata col solo nucleo
+// (moduli[].superato) e i punti bonus (percorso.punti_bonus). Una pillola bonus si riconosce da etichetta, bordo
+// tratteggiato e testo (mai solo dal colore) e dice che si puo' saltare.
+
+/** Vero se lo spicchio e' un approfondimento (bonus). */
+function eBonus(s) {
+  return Boolean(s) && s.fascia === "bonus";
+}
+
+/** Distintivo «approfondimento» per una pillola bonus; null per il nucleo. */
+function distintivoBonus(s) {
+  return eBonus(s) ? h("span", { class: "distintivo distintivo-bonus", title: t("bonus_spiega") }, t("bonus_etichetta")) : null;
+}
+
+/** Riquadro dei punti bonus sopra la legenda (solo se il server li tiene attivi e il corso ha pillole bonus). */
+function riquadroPuntiBonus() {
+  const pb = S.percorso.punti_bonus;
+  if (!pb || !pb.attivo || !pb.pillole_bonus) return null;
+  return h("div", { class: "punti-bonus", id: "punti-bonus", role: "status" },
+    h("span", { class: "punti-bonus-numero" }, String(pb.punti)),
+    h("div", { class: "punti-bonus-testo" },
+      h("b", {}, t("punti_bonus_titolo")),
+      h("span", {}, t("punti_bonus_conteggio", { n: pb.pillole_bonus_superate, totale: pb.pillole_bonus })),
+      h("small", {}, t("bonus_spiega"))));
 }
 
 // ------------------------------------------------------------------ sblocco (V4-REGOLE, A.3.2)
@@ -542,12 +572,12 @@ function laterale() {
       // unita' chiusa: il motivo sotto il titolo del gruppo (una pillola chiusa lo ripete in piccolo)
       moduliAnello(a).map((m) => { const ms = moduloSblocco(m.id); return ms && !ms.sbloccato ? rigaChiusura(ms.si_apre_dopo, "motivo-unita") : null; }),
       a.spicchi.map((s) => h("button", {
-        class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""} ${s.sbloccato ? "" : "chiusa"}`,
+        class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""} ${s.sbloccato ? "" : "chiusa"} ${eBonus(s) ? "bonus" : ""}`,
         disabled: !s.apribile,
         title: `${s.pillola} · ${s.sbloccato ? t("stato_" + s.stato) : motivoChiusura(s.si_apre_dopo, true)}`,
         onclick: () => apriPillola(s.pillola),
       }, s.sbloccato ? iconaStato(s.stato) : icona("lucchetto", "icona-stato"),
-        h("span", {}, h("span", { class: "sigla" }, s.pillola), " ", s.titolo,
+        h("span", {}, h("span", { class: "sigla" }, s.pillola), " ", s.titolo, distintivoBonus(s),
           !s.sbloccato ? h("small", { class: "motivo-pillola" }, motivoChiusura(s.si_apre_dopo)) : null),
         s.ha_lezione ? h("span", { class: "distintivo" }, t("interattiva")) : "")))),
     voceLivelli());
@@ -679,10 +709,12 @@ function vistaMappa() {
       path.setAttribute("stroke-width", "1.5");
       const eConsigliata = Boolean(cons) && cons.pillola === s.pillola;
       path.setAttribute("class", `spicchio ${s.ha_lezione && s.stato === "da_iniziare" ? "attesa" : ""} ${eConsigliata ? "consigliata" : ""}`);
+      if (eBonus(s)) { path.classList.add("bonus"); path.setAttribute("data-fascia", "bonus"); }  // approfondimento (PILOTA)
       if (eConsigliata) path.setAttribute("data-consigliata", "si");
       // pillola chiusa allo studente (A.3.2): spicchio spento, motivo nell'etichetta e nel suggerimento
       const statoTesto = (s.sbloccato ? t("stato_" + s.stato) : `${t("pillola_chiusa")} — ${motivoChiusura(s.si_apre_dopo)}`)
-        + (eConsigliata ? ` — ${t("consigliata_distintivo")}` : "");
+        + (eConsigliata ? ` — ${t("consigliata_distintivo")}` : "")
+        + (eBonus(s) ? ` — ${t("bonus_etichetta")}: ${t("bonus_spiega")}` : "");
       if (!s.sbloccato) path.setAttribute("opacity", "0.35");
       path.setAttribute("tabindex", s.apribile ? "0" : "-1");
       path.setAttribute("role", "button");
@@ -723,7 +755,7 @@ function vistaMappa() {
   const centro = document.createElementNS(NS, "g");
   centro.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${rMin - 4}" fill="url(#g-centro)" class="mappa-centro"/>
     <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" font-weight="700" class="mappa-testo-tenue">${t("anello")}</text>
-    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="18" font-weight="800" class="mappa-testo">1 → ${n}</text>`;
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="18" font-weight="800" class="mappa-testo">${S.percorso.anelli[0].numero} → ${S.percorso.anelli[n - 1].numero}</text>`;
   svg.append(centro);
 
   const st = S.stato;
@@ -731,6 +763,7 @@ function vistaMappa() {
     h("h1", {}, t("mappa_titolo")),
     h("p", {}, t("mappa_spiega")),
     riquadroConsigliata(cons),
+    riquadroPuntiBonus(),
     // legenda delle unita': i nomi si leggono senza passare il mouse (regge 10 anelli e piu' unita' per anello)
     // nel livello 2 ogni voce porta anche la promessa dell'unita' e l'esercizio con il suo stato (cornice), e si apre al clic
     h("ol", { class: `legenda-anelli ${corniceVisibile() ? "con-cornice" : ""}`, "aria-label": t("unita_mappa") }, S.percorso.anelli.map((a, i) => vocelegendaAnello(a, i, cons))),
@@ -739,7 +772,10 @@ function vistaMappa() {
         h("i", { class: `campione-stato campione-${k}`, style: k === "in_preparazione"
           ? `background:repeating-linear-gradient(45deg,${prep.sfondo} 0 3px,${prep.tratto} 3px 6px)` : `background:${stati[k]}` }),
         iconaStato(k), t("stato_" + k))),
-      h("div", {}, h("i", { class: "campione-interattiva", html: '<svg viewBox="-8 -8 16 16" width="14" height="14"><path d="M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z"/></svg>' }), t("interattiva"))),
+      h("div", {}, h("i", { class: "campione-interattiva", html: '<svg viewBox="-8 -8 16 16" width="14" height="14"><path d="M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z"/></svg>' }), t("interattiva")),
+      // voce della legenda degli approfondimenti: solo se nel percorso ce n'e' almeno uno
+      S.percorso.anelli.some((a) => a.spicchi.some(eBonus))
+        ? h("div", { id: "legenda-bonus" }, h("i", { class: "campione-stato campione-bonus" }), t("bonus_legenda")) : null),
     st.padronanza.length ? h("div", { class: "scheda" },
       h("h3", { style: "margin:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tenue)" }, t("padronanza")),
       h("div", { class: "padronanza-lista" }, st.padronanza.map((p) => h("div", { class: "riga" },
@@ -765,12 +801,17 @@ function moduliAnello(a) {
 }
 
 function vocelegendaAnello(a, i, cons) {
-  const superati = a.spicchi.filter((x) => x.stato === "superato").length;
+  // il conteggio guarda il nucleo (e' quello che chiude l'unita'); gli approfondimenti hanno il loro conteggio
+  const nucleo = a.spicchi.filter((x) => !eBonus(x));
+  const bonus = a.spicchi.filter(eBonus);
+  const superati = nucleo.filter((x) => x.stato === "superato").length;
   const numero = h("span", { class: "numero-anello", style: `border-color:${coloreAnello(i)}` }, String(a.numero));
   // prossima unita' consigliata: voce marcata e distintivo (una sola in tutta la legenda)
   const eConsigliata = Boolean(cons) && a.spicchi.some((x) => x.modulo === cons.modulo);
   const distintivo = eConsigliata ? h("span", { class: "distintivo distintivo-consigliata" }, t("consigliata_distintivo")) : null;
-  const conteggio = h("small", {}, t("spicchi_superati", { n: superati, totale: a.spicchi.length }), distintivo);
+  const conteggio = h("small", {}, t("spicchi_superati", { n: superati, totale: nucleo.length }),
+    bonus.length ? h("span", { class: "conteggio-bonus" }, " · ", t("bonus_conteggio", { n: bonus.filter((x) => x.stato === "superato").length, totale: bonus.length })) : null,
+    distintivo);
   const unita = corniceVisibile() ? moduliAnello(a).map((m) => ({ m, u: unitaCornice(m.id) })).filter((x) => x.u) : [];
   if (!unita.length) return h("li", { class: `${a.sbloccato ? "" : "bloccato"} ${eConsigliata ? "consigliata" : ""}`, "data-consigliata": eConsigliata ? "si" : null }, numero, h("span", {}, unitaAnello(a).join(" · ")), conteggio);
   // livello 2: titolo, promessa (piccola) e distintivo dell'esercizio; il clic apre il riquadro dell'unita'.
@@ -790,6 +831,7 @@ function vocelegendaAnello(a, i, cons) {
 
 /** Distintivo «Esercizio N» con lo stato (superato o no) dell'esercizio dell'unita'. */
 function distintivoEsercizio(u) {
+  if (u.esercizio === null) return null;  // unita' senza esercizio numerato (O0)
   const superato = S.eserciziStato ? S.eserciziStato[u.esercizio] : undefined;
   return h("span", { class: `distintivo-esercizio ${superato ? "fatto" : ""}`, "data-esercizio": String(u.esercizio),
     title: superato === undefined ? null : t(superato ? "esercizio_stato_superato" : "esercizio_stato_da_fare") },
@@ -819,7 +861,7 @@ function riquadroUnita(u) {
       ms && !ms.sbloccato ? h("p", { id: "riquadro-chiusa" }, rigaChiusura(ms.si_apre_dopo, "", true)) : null,
       h("dl", { class: "cornice-voci" },
         h("dt", {}, t("cornice_gancio")), h("dd", {}, u.gancio),
-        h("dt", {}, t("cornice_consegna")), h("dd", {}, u.consegna),
+        u.consegna ? [h("dt", {}, t("cornice_consegna")), h("dd", {}, u.consegna)] : null,
         u.pezzo_progetto ? [h("dt", {}, u.tappa_progetto ? t("cornice_pezzo_tappa", { tappa: u.tappa_progetto }) : t("cornice_pezzo")), h("dd", {}, u.pezzo_progetto)] : null),
       h("div", { class: "azioni-quiz" },
         prima ? h("button", { class: "btn", id: "riquadro-apri-unita", disabled: !prima.apribile, onclick: () => { m.chiudi(); apriPillola(prima.pillola); } },
@@ -901,7 +943,7 @@ function vistaBriefing() {
           sigla(u.id),
           h("span", { class: "briefing-unita-testo" }, h("b", {}, u.titolo), h("span", {}, u.promessa),
             (() => { const ms = moduloSblocco(u.id); return ms && !ms.sbloccato ? rigaChiusura(ms.si_apre_dopo, "briefing-chiusa") : null; })()),
-          h("span", { class: "briefing-unita-esercizio" }, t("esercizio_n", { n: u.esercizio }))))))),
+          u.esercizio === null ? null : h("span", { class: "briefing-unita-esercizio" }, t("esercizio_n", { n: u.esercizio }))))))),
     // in fondo, per chi ha letto tutto: di nuovo l'inizio (stessa azione del pulsante in testa)
     primo ? h("div", { class: "briefing-piede" },
       h("button", { class: "btn btn-primario", id: "briefing-inizia-fondo", onclick: () => chiudiBriefing(() => apriPillola(primo.pillola)) },
@@ -1007,7 +1049,7 @@ function costruisciRiassunto(c) {
   const lez = c.lezione;
   const riassunto = lez ? lez.segmenti.find((s) => s.id === "riassunto") : null;
   const punti = riassunto ? riassunto.narrazione.slice() : c.scaletta.slice();
-  const passi = lez ? lez.segmenti.filter((s) => s.id !== "riassunto").map((s) => ({ titolo: s.titolo, prova: s.prova || null })) : [];
+  const passi = lez ? lez.segmenti.filter((s) => s.id !== "riassunto").map((s) => ({ titolo: s.titolo, prova: s.prova || (s.prova_tu ? [s.prova_tu.dove, ...s.prova_tu.fai].join(" ") : null) })) : [];
   return { titolo: lez ? lez.titolo : c.titolo, obiettivo: c.obiettivo, punti, passi, concetti: c.concetti.map((k) => k.nome) };
 }
 
@@ -1133,7 +1175,8 @@ function disegnaPillola(el) {
       ct && lez ? h("h1", { title: lez.sottotitolo }, c.titolo) : h("h1", {}, lez ? lez.titolo : c.titolo),
       ct ? h("p", { class: "sottotitolo gancio-pillola", id: "gancio-pillola" }, ct.pillola.gancio)
         : h("p", { class: "sottotitolo" }, lez ? lez.sottotitolo : c.obiettivo),
-      h("div", { class: "concetti-pill" }, c.concetti.map((k) => h("span", { title: k.id }, k.nome)))),
+      h("div", { class: "concetti-pill" }, c.concetti.map((k) => h("span", { title: k.id }, k.nome))),
+      eBonus(c) ? h("p", { class: "nota-bonus", id: "nota-bonus", role: "note" }, distintivoBonus(c), " ", t("bonus_spiega")) : null),
     h("div", { class: "azioni" },
       // «Missioni»: visibile (CSS) solo quando la lezione ha ritirato la barra laterale per dare spazio al banco
       h("button", { class: "btn btn-missioni", id: "apri-missioni", "aria-controls": "laterale",
@@ -1146,6 +1189,7 @@ function disegnaPillola(el) {
   const schede = [
     c.lezione ? ["lezione", t("scheda_lezione")] : null,
     lab ? ["laboratorio", t("scheda_laboratorio")] : null,
+    c.esercizio_guidato ? ["guidato", t("scheda_guidato")] : null,
     ["scaletta", t("scheda_scaletta")],
   ].filter(Boolean);
   // schede e strumenti del collaudo sulla stessa riga: l'altezza resta al banco della lezione
@@ -1165,6 +1209,7 @@ function disegnaPillola(el) {
   el.append(area);
   segnaAula(false);  // la lezione, se c'e', la riaccende quando monta la sua aula
   if ((S.scheda === "lezione" || S.scheda === "laboratorio") && lez) montaLezione(area, lez);
+  else if (S.scheda === "guidato" && c.esercizio_guidato) montaGuidato(area, c);
   else disegnaScaletta(area, c);
 }
 
@@ -1561,6 +1606,132 @@ function applicaCanone(narr, banco, messaggio, aula) {
   };
 }
 
+/** «Prova tu» in tre parti (PILOTA, regola di France 3): Dove, Fai (passi numerati), Guarda. Resta un .prova-tu
+ *  (l'indicatore di lettura lo porta in vista come la forma di prima). */
+function provaTuInTreParti(pt) {
+  return h("div", { class: "prova-tu prova-tu-tre", role: "group", "aria-label": t("prova_tu") },
+    h("b", { class: "prova-tu-titolo" }, t("prova_tu")),
+    h("div", { class: "prova-tu-parte" }, h("span", { class: "prova-tu-etichetta" }, t("prova_tu_dove")), h("span", {}, pt.dove)),
+    h("div", { class: "prova-tu-parte" }, h("span", { class: "prova-tu-etichetta" }, t("prova_tu_fai")),
+      h("ol", { class: "prova-tu-passi" }, pt.fai.map((x) => h("li", {}, x)))),
+    h("div", { class: "prova-tu-parte" }, h("span", { class: "prova-tu-etichetta" }, t("prova_tu_guarda")), h("span", {}, pt.guarda)));
+}
+
+/** Espressioni del glossario della pillola (termini gia' introdotti, dal vocabolario), compilate una volta per pillola.
+ *  Le forme sono quelle del vocabolario (sintassi comune a Python e JavaScript); una forma che il browser non sa
+ *  compilare e' saltata con un avviso in console (il termine resta senza sottolineatura, il testo resta intero). */
+function regoleGlossario() {
+  const c = S.contenuto;
+  if (!c || !Array.isArray(c.glossario)) return [];
+  if (S.glossarioDi === c) return S.glossarioRegole;
+  const regole = [];
+  for (const v of c.glossario) for (const f of v.forme) {
+    try { regole.push({ voce: v, rx: new RegExp(f, "iu") }); } catch (e) { console.error("glossario: forma non valida", v.id, f, e); }
+  }
+  S.glossarioDi = c;
+  S.glossarioRegole = regole;
+  return regole;
+}
+
+/** Paragrafi della narrazione con i termini del glossario sottolineati (la prima volta per termine nel passo):
+ *  bottone accessibile da tastiera che apre la definizione sotto il paragrafo (Esc o un secondo clic la chiude). */
+function paragrafiConGlossario(paragrafi) {
+  const regole = regoleGlossario();
+  const visti = new Set();
+  return paragrafi.map((testo, k) => {
+    const p = h("p", {});
+    const definizione = h("div", { class: "glossario-definizione nascosto", id: `glossario-def-${S.segmento}-${k}`, role: "note" });
+    let resto = testo;
+    while (resto) {
+      let migliore = null;
+      for (const r of regole) {
+        if (visti.has(r.voce.id)) continue;
+        const m = r.rx.exec(resto);
+        if (m && m[0] && (!migliore || m.index < migliore.m.index)) migliore = { m, voce: r.voce };
+      }
+      if (!migliore) { p.append(resto); break; }
+      const { m, voce } = migliore;
+      visti.add(voce.id);
+      p.append(resto.slice(0, m.index));
+      const b = h("button", { class: "termine-glossario", type: "button", "data-termine": voce.id, "aria-expanded": "false",
+        "aria-controls": definizione.id, title: t("glossario_ripassa") }, m[0]);
+      b.addEventListener("click", () => mostraDefinizione(b, definizione, voce));
+      b.addEventListener("keydown", (e) => { if (e.key === "Escape") chiudiDefinizione(b, definizione); });
+      p.append(b);
+      resto = resto.slice(m.index + m[0].length);
+    }
+    return [p, definizione];
+  }).flat();
+}
+
+function mostraDefinizione(b, box, voce) {
+  if (b.getAttribute("aria-expanded") === "true") return chiudiDefinizione(b, box);
+  for (const altro of box.parentNode ? box.parentNode.querySelectorAll(".termine-glossario[aria-expanded='true']") : []) altro.setAttribute("aria-expanded", "false");
+  box.replaceChildren(h("b", {}, voce.termine), " — ", voce.definizione);
+  box.dataset.termine = voce.id;
+  box.classList.remove("nascosto");
+  b.setAttribute("aria-expanded", "true");
+}
+
+function chiudiDefinizione(b, box) {
+  box.classList.add("nascosto");
+  b.setAttribute("aria-expanded", "false");
+}
+
+// ------------------------------------------------------------------ esercizio guidato a passi (PILOTA, CONTRATTO §5)
+// La pillola che ha esercizio_guidato mostra la scheda «Esercizio guidato»: passi numerati (dove, fai, comando, guarda);
+// per i passi con consegna un riquadro dove incollare la risposta e «Verifica»; il server controlla un passo alla volta e
+// risponde con il messaggio o con «se compare questo errore fai così». I controlli restano sul server.
+
+async function montaGuidato(area, c) {
+  const pid = c.id;
+  area.replaceChildren(h("div", { class: "caricamento" }, t("caricamento")));
+  const r = await api("GET", conLingua(`/api/officina/guidati/${encodeURIComponent(c.esercizio_guidato)}`));
+  if (S.vista !== "pillola" || S.pid !== pid || S.scheda !== "guidato") return;  // la corsa non e' piu' quella corrente
+  if (!r.ok) return errore(r);
+  disegnaGuidato(area, c, r.dati);
+}
+
+function disegnaGuidato(area, c, g) {
+  const passi = g.passi.map((p) => {
+    const esito = h("div", { class: "guidato-esito", role: "status", "aria-live": "polite" });
+    const aperto = p.superato || p.id === g.prossimo_passo;
+    const campo = p.consegna ? h("textarea", { class: "guidato-testo", rows: "4", "aria-label": p.consegna.etichetta, disabled: !aperto }) : null;
+    const bottone = h("button", { class: "btn btn-primario", type: "button", disabled: !aperto,
+      onclick: () => verificaPassoGuidato(area, c, g, p, campo, esito) },
+      p.consegna ? t("guidato_verifica") : t("guidato_fatto"));
+    return h("li", { class: `guidato-passo ${p.superato ? "superato" : ""} ${aperto ? "" : "chiuso"}`, "data-passo": p.id },
+      h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_dove")), " ", p.dove),
+      h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_fai")), h("ol", {}, p.fai.map((x) => h("li", {}, x)))),
+      p.comando ? h("pre", { class: "guidato-comando" }, h("code", {}, p.comando)) : null,
+      h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_guarda")), " ", p.guarda),
+      p.consegna ? h("label", { class: "guidato-etichetta" }, p.consegna.etichetta, campo) : null,
+      h("div", { class: "guidato-azioni" }, bottone, p.superato ? h("span", { class: "guidato-fatto" }, icona("spunta"), t("guidato_passo_superato")) : null),
+      esito);
+  });
+  area.replaceChildren(h("div", { class: "guidato testo-lungo entra", id: "esercizio-guidato" },
+    h("h2", {}, g.titolo), h("p", {}, g.introduzione),
+    h("ol", { class: "guidato-passi" }, passi),
+    g.completato ? h("div", { class: "guidato-conclusione", role: "status" }, icona("spunta"), g.conclusione) : null));
+}
+
+async function verificaPassoGuidato(area, c, g, p, campo, esito) {
+  const pid = c.id;
+  const r = await api("POST", conLingua(`/api/officina/guidati/${encodeURIComponent(g.id)}/passi/${encodeURIComponent(p.id)}`),
+    { testo: campo ? campo.value : null });
+  if (S.vista !== "pillola" || S.pid !== pid || S.scheda !== "guidato") return;  // corsa superata
+  if (!r.ok) { esito.replaceChildren(r.dati && r.dati.messaggio ? r.dati.messaggio : t("errore")); return; }
+  const e = r.dati;
+  if (!e.superato) {
+    esito.className = "guidato-esito male";
+    esito.replaceChildren(e.errore_noto
+      ? h("span", {}, h("b", {}, t("guidato_errore_noto")), " ", e.errore_noto.spiega, " ", h("b", {}, t("guidato_cosa_fare")), " ", e.errore_noto.fai)
+      : e.messaggio);
+    return;
+  }
+  return montaGuidato(area, c);  // ridisegna con i passi aggiornati dal server
+}
+
 function disegnaSegmento(narr, lez) {
   const i = S.segmento;
   const seg = lez.segmenti[i];
@@ -1580,8 +1751,9 @@ function disegnaSegmento(narr, lez) {
   const contenuto = h("div", { class: "entra" },
     corpo ? h("div", { class: "testa-passo" }, passoDi, puntini) : passoDi,
     h("h2", {}, seg.titolo),
-    seg.narrazione.map((p) => h("p", {}, p)),
-    seg.prova ? h("div", { class: "prova-tu" }, h("b", {}, `${t("prova_tu")}:`), h("span", {}, seg.prova)) : null);
+    paragrafiConGlossario(seg.narrazione),
+    seg.prova ? h("div", { class: "prova-tu" }, h("b", {}, `${t("prova_tu")}:`), h("span", {}, seg.prova)) : null,
+    seg.prova_tu ? provaTuInTreParti(seg.prova_tu) : null);
   const navigazione = h("div", {},
     corpo ? null : puntini,
     h("div", { class: "nav-segmenti" },
@@ -1594,10 +1766,10 @@ function disegnaSegmento(narr, lez) {
     // disposizione a colonne: cambiano solo testo e navigazione; la riga-guida anticipa dove guardare in questo passo
     corpo.replaceChildren(contenuto);
     corpo.scrollTop = 0;
-    if (S.segnaleLettura) S.segnaleLettura.osserva(contenuto, Boolean(seg.prova));
+    if (S.segnaleLettura) S.segnaleLettura.osserva(contenuto, Boolean(seg.prova || seg.prova_tu));
     narr.querySelector(":scope > .narr-nav").replaceChildren(navigazione);
     if (guida) {
-      guida.textContent = t(seg.prova ? "guida_passo" : "guida_passo_senza_prova",
+      guida.textContent = t(seg.prova || seg.prova_tu ? "guida_passo" : "guida_passo_senza_prova",
         { guarda: rifFinestra("scena"), prova: rifFinestra("comandi"), risultati: rifFinestra("spiegazioni") });
       guida.classList.remove("nuovo");
       guida.classList.add("anticipa");
@@ -1807,7 +1979,9 @@ function unitaCompleta(pid) {
   if (!info) return null;
   const modulo = info.spicchio.modulo;
   const spicchi = S.percorso.anelli.flatMap((a) => a.spicchi).filter((x) => x.modulo === modulo);
-  return { modulo, spicchi, completa: spicchi.length > 0 && spicchi.every((x) => x.stato === "superato") };
+  // superata secondo il server (percorso.superamento.modulo: nell'Officina il solo nucleo)
+  const ms = moduloSblocco(modulo);
+  return { modulo, spicchi, completa: Boolean(ms && ms.superato) };
 }
 
 /** Vero se la scheda di chiusura d'unita' e' accesa (livello 2, cornice caricata, presentazione.chiusura_unita.attiva). */
@@ -1878,7 +2052,7 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
   const i = S.cornice.unita.findIndex((x) => x.id === u.id);
   const prossima = i >= 0 ? S.cornice.unita[i + 1] : null;
   const primaProssima = prossima ? primaPillolaUnita(prossima.id) : null;
-  const superato = S.eserciziStato ? S.eserciziStato[u.esercizio] : undefined;
+  const superato = S.eserciziStato && u.esercizio !== null ? S.eserciziStato[u.esercizio] : undefined;
   el.replaceChildren(h("div", { class: "chiusura-unita entra", id: "chiusura-unita", "data-unita": u.id },
     h("header", { class: "chiusura-testa" },
       icone ? h("div", { class: "chiusura-icona", "aria-hidden": "true" }, icone.chiusura_unita) : null,

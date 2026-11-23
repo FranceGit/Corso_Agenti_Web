@@ -65,11 +65,19 @@
     "_why_file_cornice": "Cornice del Livello 2 (corso/cornice.py, rotta GET /api/officina/cornice): promessa, gancio, consegna e pezzo del progetto finale di ogni unita', gancio di ogni pillola, promessa del livello. Testi di presentazione separati dal corso perche' corso_officina.json lo riscrive strumenti/inserisci_domande.py. Il file e' obbligatorio con l'Officina attiva: se manca il server non parte (nessun ripiego).",
     "file_cast": "dati/officina/cast_officina.json",
     "_why_file_cast": "Personaggi di fantasia ricorrenti dell'Officina (un solo lead d'esempio: Sofia Bianchi) e nomi vietati perche' presi da file reali. Il server lo valida all'avvio (ruoli, un solo lead_esempio, nomi e cognomi non ripetuti); i test (tests/test_contenuti_officina_v3.py) controllano che ogni personaggio compaia in lezioni o domande, che nelle lezioni e nelle domande un cognome del cast non stia accanto a un altro nome, e che nessun nome vietato compaia in dati/officina, webapp/animazioni, strumenti/domande_autori, esercizi/officina/materiale e codespaces_modello. Il materiale degli esercizi non e' vincolato al cast, solo ai nomi vietati.",
+    "file_vocabolario": "dati/officina/vocabolario.json",
+    "_why_file_vocabolario": "Vocabolario controllato del Livello 2 (PILOTA, regola di France 1: un termine = un significato, ogni termine spiegato nella sua scheda prima di usarlo). Lo usano i test (controllo dei termini) e il server per il glossario a portata di mano nella lezione (definizione dei termini gia' introdotti). Obbligatorio con l'Officina attiva: se manca il server non parte.",
+    "cartella_esercizi_guidati": "dati/officina/esercizi_guidati",
+    "_why_cartella_esercizi_guidati": "Esercizi guidati a passi (PILOTA, regola di France 4: istruzioni numerate, controllo passo per passo, messaggi «se compare questo errore fai così»), scritti come dati dagli agenti dei contenuti (corso/guidati.py, CONTRATTO_PILOTA §5). Una pillola li collega con esercizio_guidato. Cartella vuota = nessun esercizio guidato; cartella assente = errore all'avvio.",
+    "esercizi_guidati_caratteri_massimi": 20000,
+    "_why_esercizi_guidati_caratteri_massimi": "Lunghezza massima del testo incollato in un passo di un esercizio guidato: basta per l'output di qualche comando del terminale e tiene piccolo lo stato dello studente (il testo non si salva, ma si controlla con le espressioni regolari).",
     "unita_progetto_finale": "O10",
     "_why_unita_progetto_finale": "L'unita' le cui pillole, con i loro prerequisiti, definiscono le tappe del progetto finale e da quali unita' arrivano i pezzi: tappe, unita_fonte e tappa_progetto si derivano dal corso (corso/cornice.py), mai elencate a mano.",
     "override_config": {
       "_why": "Decisione di France A.3.2 del 22/11/2026: unita' dell'Officina in sequenza, tenendo conto dei progressi storicizzati (mai richiedere domande o pillole gia' superate). Si usano i prerequisiti gia' dichiarati in corso_officina.json (quelli di PO10.x dicono quali unita' alimentano ogni tappa) e il progetto finale O10 si apre solo dopo O1-O9. In alpha la deroga apre tutto per il collaudo e lo dichiara. consigliata.attiva (richiesta di France del 22/11/2026): una sola prossima pillola consigliata, in ordine O1->O10, evidenziata sulla mappa.",
-      "percorso": {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"], "deroga_alpha_sblocco": true, "consigliata": {"attiva": true}}
+      "_why_superamento": "PILOTA (regola di France 5): nell'Officina il modulo si supera con il solo nucleo; l'equivalenza di O1 tiene validi i progressi di chi ha superato le 4 pillole di prima (PO1.1-PO1.4) quando arrivano le schede di nucleo nuove. Da ratificare: estendere la stessa equivalenza a O0 (chi ha gia' fatto O1 non riparte dal banco di lavoro).",
+      "percorso": {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"], "deroga_alpha_sblocco": true, "consigliata": {"attiva": true},
+                   "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [{"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}]}}
     },
     "_why_override_config": "Parametri sostituiti SOLO per l'Officina, sezione per sezione: ammesse percorso, aiuti, ripasso (es. {\"percorso\": {\"politica_sblocco\": \"sequenziale\"}}). Vuoto = stessa config del livello 1. Una chiave che non esiste nella config base, o con tipo diverso, e' un errore all'avvio che la nomina. I valori per la beta li decide France (AUDIT_CORSO_v01 §3.9)."
   },
@@ -178,10 +186,19 @@
     "moduli_aperti_dopo_tutti": [],
     "_why_moduli_aperti_dopo_tutti": "Solo con politica_sblocco 'prerequisiti': moduli (unita') le cui pillole si aprono soltanto quando tutte le pillole degli ALTRI moduli risultano superate nello storico, oltre ai loro prerequisiti. Serve al progetto finale dell'Officina (O10 dopo O1-O9, via officina.override_config). Vuoto = nessun modulo. Un id che non e' un modulo del corso, una lista non vuota con un'altra politica o tutti i moduli insieme fermano l'avvio con un errore che li nomina.",
     "deroga_alpha_sblocco": false,
+    "fascia_predefinita": "nucleo",
+    "_why_fascia_predefinita": "Fascia delle pillole che non la scrivono nei dati (PILOTA, regola di France 5: ogni pillola ha una fascia, nucleo o bonus). Oggi tutte le pillole del livello 1 e le 36 pillole dell'Officina non ancora riscritte sono di nucleo: il default lo dichiara qui invece di dedurlo nel codice. Se manca e una pillola non ha la fascia, il server si ferma con un errore che nomina la pillola. Valori ammessi: nucleo, bonus.",
+    "superamento": {
+      "_why": "Quando un modulo (unita') e' superato (PILOTA, regola di France 5). 'tutte' = tutte le sue pillole erogabili, come prima (livello 1, nessuna bonus); 'solo_nucleo' = le sole pillole di nucleo: le bonus danno punti separati e non servono a chiudere il modulo, ad aprire O10 (moduli_aperti_dopo_tutti) ne' a completare il percorso. Attivo per l'Officina tramite officina.override_config. equivalenze_storico = compatibilita' con i progressi salvati: per ogni voce {modulo, pillole}, se tutte le pillole elencate risultano superate nello storico dello studente, le pillole di nucleo del modulo contano come superate (per prerequisiti, consigliata, apertura di O10 e chiusura del modulo) e la vista lo dichiara (per_equivalenza true). Serve a chi aveva gia' superato O1 con le 4 pillole di prima: non rifa' nulla quando arrivano le schede nuove. Moduli e pillole sconosciuti fermano l'avvio.",
+      "modulo": "tutte",
+      "equivalenze_storico": []
+    },
     "consigliata": {
       "_why": "Prossima unita' consigliata (richiesta di France del 22/11/2026 sullo sblocco dell'Officina): resta la politica di sblocco, ma lo studente vede UNA sola pillola consigliata, con la sua unita', ben evidenziata sulla mappa (riquadro sopra la legenda, spicchio e voce della legenda marcati). Calcolata dal server (GET .../percorso, campo consigliata) fra le pillole APERTE allo studente (sblocco vero, mai la deroga alpha), erogabili o gia' iniziate, non superate nel giro in corso. attiva: false nel livello 1 (politica 'libero', nessuna richiesta), true nell'Officina tramite officina.override_config. criterio: 'ordine_corso' = ordine del corso (unita' O1->O10, poi pillole nell'ordine dell'unita'); 'ordine_percorso' = ordine della mappa dello studente (anelli dall'esterno, spicchi nell'ordine personale). Valori controllati all'avvio.",
       "attiva": false,
-      "criterio": "ordine_corso"
+      "criterio": "ordine_corso",
+      "bonus_dopo_nucleo": true,
+      "_why_bonus_dopo_nucleo": "PILOTA: la consigliata non propone mai una pillola bonus finche' c'e' una pillola di nucleo da fare. true = finite le pillole di nucleo aperte, propone la prima bonus aperta (approfondimento); false = mai una bonus."
     },
     "_why_deroga_alpha_sblocco": "Con alpha.modalita_alpha = true le pillole chiuse si aprono comunque per il collaudo di France (lezione, verifica, «Assumi superato»), ma la vista le DICHIARA chiuse per lo studente (sbloccato false, apribile true, motivo in chiaro). false nel livello 1 (politica 'libero': non serve); true nell'Officina tramite officina.override_config. In beta, spenta modalita_alpha, la deroga non vale piu' da sola.",
     "nuovo_tentativo_preferisce_non_viste": true,
@@ -207,6 +224,31 @@
     "componenti_senza_riassunto": [],
     "_why_concetti_prerequisiti_ammessi": "Concetti che una lezione puo' citare nei segmenti pur non essendo della sua pillola, purche' appartengano a una pillola prerequisito (lo controlla tests/test_lezioni.py). P1.3 ciclo_agente: i passi intro, cambia_lead, cambia_obiettivo e osservare richiamano C02 (chatbot contro agente, P1.1) per far vedere che il ciclo e' cio' che distingue l'agente. P4.1 strumenti_agente: i passi senza_strumenti, collegare e guasti richiamano C11 (strumenti come componente, P1.4), come nella versione originale, e le domande DX4.1-1 e DX4.1-2 che portano a quei passi citano C11. Prima le due lezioni erano escluse da tutte le regole; ora l'eccezione riguarda un solo concetto ciascuna.",
     "concetti_prerequisiti_ammessi": {"ciclo_agente": ["C02"], "strumenti_agente": ["C11"]}
+  },
+
+  "punteggio": {
+    "_why": "Punti dello studente (PILOTA). Il corso non aveva punti: c'erano salute e record. I punti bonus premiano gli approfondimenti facoltativi in un contatore separato, solo per comprensione dimostrata e mai sottratti (Bibbia 8.1.4).",
+    "bonus": {
+      "_why": "punti_per_domanda_pulita = punti la prima volta che una domanda di una pillola bonus riceve una risposta pulita (livello 1 e 2 giusti al primo colpo): ripeterla non da' altri punti (niente punti a forza di tentativi). punti_per_spicchio_superato = punti per ogni pillola bonus superata nello storico. attivo false = nessun contatore nella vista. Valori iniziali da ratificare.",
+      "attivo": true,
+      "punti_per_domanda_pulita": 1,
+      "punti_per_spicchio_superato": 5
+    }
+  },
+
+  "regole_schede": {
+    "_why": "Regole delle schede brevi del PILOTA (regole di France 1-3, CONTRATTO_PILOTA_v01 §3), controllate dai test (tests/test_vocabolario_officina.py, tests/test_pilota_schede.py) e non usate dal server. Valgono per le pillole che dichiarano regole = regole_attive. Le parole sono quelle di narrazione + «Prova tu» (dove, fai, guarda) di tutti i segmenti, contate con split in ciascuna lingua.",
+    "regole_attive": "pilota_v1",
+    "parole_massime_nucleo": 250,
+    "_why_parole_massime_nucleo": "Scheda breve per un manager senza basi: circa 2 minuti di lettura, il resto per la scena (decisione di France, regola 2).",
+    "termini_nuovi_massimi_nucleo": 3,
+    "_why_termini_nuovi_massimi_nucleo": "Al massimo 3 termini nuovi per scheda (regola 2): si contano i termini_introdotti della pillola.",
+    "strisce_distinte_minime_nucleo": 2,
+    "_why_strisce_distinte_minime_nucleo": "Fabbisogno ridotto delle schede di nucleo (CONTRATTO_PILOTA §3.4, da ratificare): per ogni concetto almeno percorso.strisce_per_concetto.minimo domande erogabili da questo numero di strisce diverse.",
+    "deroghe": [],
+    "_why_deroghe": "Deroghe dichiarate ai limiti: voci {pillola, regola, valore, _why} con regola fra termini_nuovi_massimi_nucleo e parole_massime_nucleo. Una deroga per una pillola che non esiste o non ne ha bisogno fa fallire il test.",
+    "esenti": ["PO1.1", "PO1.2", "PO1.3", "PO1.4", "PO2.1", "PO2.2", "PO2.3", "PO2.4", "PO3.1", "PO3.2", "PO3.3", "PO3.4", "PO4.1", "PO4.2", "PO4.3", "PO4.4", "PO5.1", "PO5.2", "PO5.3", "PO5.4", "PO6.1", "PO6.2", "PO6.3", "PO6.4", "PO7.1", "PO7.2", "PO7.3", "PO7.4", "PO8.1", "PO8.2", "PO8.3", "PO8.4", "PO9.1", "PO9.2", "PO9.3", "PO9.4", "PO10.1", "PO10.2", "PO10.3", "PO10.4"],
+    "_why_esenti": "Pillole dell'Officina non ancora riscritte con le regole del pilota (scritte prima del vocabolario controllato): oggi tutte e 40. Ogni pillola dell'Officina o dichiara regole_attive o sta qui; il test fallisce se una pillola esente dichiara gia' le regole o non esiste piu' (esenzione che non serve), cosi' la lista si accorcia a mano a mano che i moduli vengono riscritti."
   },
 
   "record": {
