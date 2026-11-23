@@ -106,6 +106,7 @@ Corso_Agenti_Web/
 │   ├── fabbisogno_strisce.py     quante domande mancano per concetto
 │   ├── prepara_codespaces.py     fonti → codespaces_modello/ (--verifica per il solo controllo)
 │   ├── misura_gaming.py          collaudo con i bot: quanti spicchi supera chi non studia (JSON fuori da dati/)
+│   ├── allinea_benchmark.ps1     porta nel documento benchmark i testi cambiati solo nel JSON (prova; -Applica scrive), con allinea_documento_benchmark.py
 │   ├── domande_autori/lotto_*.json   FONTE delle domande d'autore (m* livello 1, o* Officina)
 │   ├── traduzioni_en_pillole.json    FONTE dell'inglese dei testi lunghi delle pillole
 │   ├── titoli_en.json                FONTE dell'inglese di titoli, concetti e note degli archi
@@ -131,7 +132,7 @@ Corso_Agenti_Web/
 │
 ├── codespaces_modello/           GENERATO: contenuto del repo studente (solo esercizi e assistente, niente corso)
 ├── tests/                        pytest della piattaforma
-├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, kit_animazioni.mjs, shell_config.mjs (niente valori nel codice della shell), layout_chrome.mjs (Chrome vero, --lingua it|en), lezioni/<componente>.mjs
+├── tests_js/                     prove Node: prova_animazioni.mjs, misura_testi.mjs, kit_animazioni.mjs, shell_config.mjs (niente valori nel codice della shell), corse_interrotte.mjs (comandi premuti a corsa in moto), layout_chrome.mjs (Chrome vero, --lingua it|en), lezioni/<componente>.mjs
 ├── docs/                         CARTA_STILE_ANIMAZIONI.md (kit delle animazioni), FONTI_OFFICINA_V2.md (URL verificati delle fonti, non serviti)
 │
 ├── stato_studenti/, stato_esercizi/   dati degli studenti a runtime (esclusi da git)
