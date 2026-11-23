@@ -1,6 +1,6 @@
 # KT_CORSO_v04 — Documento di passaggio del Corso Agenti AI interattivo
 
-Data: 23/11/2026, a chiusura del cantiere **V4** (22-23/11/2026). Sostituisce `KT_CORSO_v03.md` come documento corrente; v03 resta nel repo com'è, come storia.
+Data: 23/11/2026, a chiusura del cantiere **V4** (22-23/11/2026); aggiornato dopo i commit `86fe338` e `57339f9` con il lavoro, le decisioni e il collaudo finale del 23/11. Sostituisce `KT_CORSO_v03.md` come documento corrente; v03 resta nel repo com'è, come storia.
 Destinatario: France e chi riprende il corso senza sapere niente. Questo documento basta da solo per orientarsi. I dettagli stanno nei documenti del repo:
 
 | Documento | Percorso completo | Per che cosa |
@@ -13,20 +13,25 @@ Destinatario: France e chi riprende il corso senza sapere niente. Questo documen
 | Fonti verificate | `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\docs\FONTI_OFFICINA_V2.md` | URL verificati delle fonti dell'Officina |
 | Storia | `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md` | storia cantiere per cantiere (la più recente in alto); la sezione V4 elenca **tutti** i test cambiati o aggiunti con il motivo |
 | KT precedenti | `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\KT_CORSO_v03.md`, `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\KT_CORSO_v02.md`, `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\KT_CORSO_v01.md` | v01: regole vitali §5.1, pipeline §6, trappole §11, pubblicazione del repo studente §8.4 (ancora valide); v02 e v03: stato a OFFICINA-V2 e OFFICINA-V3 |
-| Rapporti del cantiere V4 | `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01.tgz` (consegnato dal coordinatore) | un rapporto per agente: `V4_REGOLE.md`, `V4_DOMANDE_PIU*.md`, `V4_VERIFICA_DOMANDE.md`, `V4_REVISIONE_DOMANDE_*.md`, `L1_M1.md` … `L1_M8b.md`, `V4_INTEGRAZIONE.md`, `V4_COMANDI_COPERTI.md`, `V4_REVISIONE_FRESCA.md`, `V4_CORREZIONI_REVISIONE.md`, `V4_DIAGNOSI_ERRORI.md`, `V4_L1_CORR_A.md`, `V4_L1_CORR_B.md`, `V4_INTEGRAZIONE_2.md`, `V4_CAST_L1.md`, `V4_COLLAUDO_FINALE.md`; più i testi `DA_RIPORTARE_BENCHMARK_L1_*.md` |
+| Rapporti del cantiere V4 | `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01.tgz` (consegnato dal coordinatore; estratto in `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01\`) | un rapporto per agente: `V4_REGOLE.md`, `V4_DOMANDE_PIU*.md`, `V4_VERIFICA_DOMANDE.md`, `V4_REVISIONE_DOMANDE_*.md`, `L1_M1.md` … `L1_M8b.md`, `V4_INTEGRAZIONE.md`, `V4_COMANDI_COPERTI.md`, `V4_REVISIONE_FRESCA.md`, `V4_CORREZIONI_REVISIONE.md`, `V4_DIAGNOSI_ERRORI.md`, `V4_L1_CORR_A.md`, `V4_L1_CORR_B.md`, `V4_INTEGRAZIONE_2.md`, `V4_CAST_L1.md`, `V4_COLLAUDO_FINALE.md`, `V4_FIX_FINALI.md`, `L1_P33.md`, `V4_L2_NON_SUGGERISCE_O1O5.md`, `V4_L2_NON_SUGGERISCE_O6O10.md`, `V4_L2_NON_SUGGERISCE_L1.md`, `V4_DOMANDE_CHIUSURA.md`; `V4_COLLAUDO_FINALE_2.md`, `V4_BENCHMARK_AUTO.md`; nella sottocartella `ritocchi\`: i testi `DA_RIPORTARE_BENCHMARK_*.md` e il file `ritocchi_benchmark_D.json` (solo storia: per il documento basta lo script del §7.1) |
+| Livello 2: proposta e pilota | fuori dal repo, nel tgz dei rapporti: `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01\livello2\` (proposta) e `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01\pilota\` (rapporti del pilota) | `SINTESI_STUDENTE_SIMULATO_v01.md`, `PROPOSTA_NUCLEO_BONUS_v01.md`, `VOCABOLARIO_CONTROLLATO_v01.md` (+ `.json`), `PIANO_PILOTA_O1_v01.md`; rapporti `PILOTA_PIATTAFORMA.md`, `PILOTA_O0.md`, `PILOTA_O1_NUCLEO.md`: sintesi al §8 |
 
 ---
 
-## 1. Stato in otto righe
+## 1. Stato in dieci righe
 
 1. Piattaforma web **«Costruire agenti AI per CRM, marketing e lead generation»** (FastAPI + webapp JS senza librerie, IT/EN, contenuti dietro accesso), in modalità **alpha**.
-2. Base del cantiere: commit `4027e7a` (OFFICINA-V3). Tutto il V4 entra in **un commit unico** che fa il coordinatore. Il push lo fa France.
-3. **Regole nuove** (decisioni di France del 22/11/2026): dopo un errore solo il «perché»; ripasso con un'altra domanda dello stesso concetto; coriandoli solo a fine unità e a fine percorso; danno alla salute senza numero; Officina che si apre per prerequisiti, con lo storico e una «prossima unità consigliata»; livello 2 della domanda anche dopo un livello 1 sbagliato (A.3.3).
-4. **Livello 2 «Officina»**: 638 domande (erano 316), almeno 8 per concetto, tutte rilette a contesto fresco e corrette.
-5. **Livello 1**: 38 lezioni rifatte nel nuovo stile (con P1.3, già fatta in V3, sono tutte e 39); correzioni chieste da France la sera del 22/11; cast esteso al Livello 1 (19 rinomine).
-6. **Shell**: linguetta «continua ↓» nella finestra 3 quando ci sono comandi più in basso, con il nuovo criterio 6 di `tests_js\layout_chrome.mjs`; controllo «server vecchio»; messaggi d'errore con metodo, indirizzo e stato HTTP.
-7. Prove dichiarate dall'ultimo rapporto di ogni agente: pytest **850 superati, 1 saltato, 1 xfail**; il collaudo finale del coordinatore compila la colonna vuota del §9.
-8. In attesa di **France**: le 6 domande del §3, la ratifica del §5, i compiti sul suo PC del §7, il via al prossimo cantiere (§8).
+2. **Il V4 consegnato** sta sopra `4027e7a` (OFFICINA-V3) ed è fatto di tre commit: `86fe338` («CORSO-V4 (candidato)»), `57339f9` (allineamento del documento benchmark con un solo comando) e un commit di soli documenti del coordinatore (ultimo commit: vedi `git log -1`). Il push lo fa France (§10.4).
+   - 2.1 Pacchetto: `C:\Claude_desktop\Game_Development\_scambio_corso\corso_v4_v01.bundle`.
+   - 2.2 Rapporti: `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01.tgz`. Dentro c'è una cartella `rapporti_v4_v01\` con `rapporti\`, `ritocchi\`, `livello2\`, `studente_simulato\`, `pilota\` e `REGISTRO_OFFICINA_V2.md`.
+3. **Regole nuove** (decisioni di France del 22/11/2026): dopo un errore solo il «perché»; ripasso con un'altra domanda dello stesso concetto; coriandoli solo a fine unità e a fine percorso; danno alla salute senza numero; Officina che si apre per prerequisiti, con lo storico e una «prossima unità consigliata»; livello 2 della domanda anche dopo un livello 1 sbagliato (A.3.3, **resta accesa**: decisione del 23/11).
+4. **Livello 2 «Officina»**: 638 domande (erano 316), almeno 8 per concetto, rilette a contesto fresco e corrette; poi **riviste tutte** perché il livello 2 non suggerisca la risposta del livello 1 (§2.10).
+5. **Livello 1**: **40 lezioni interattive**, una per pillola, tutte nel nuovo stile. Nuova la lezione di P3.3 (`strati_scheda`). Correzioni chieste da France la sera del 22/11; P2.1 «Genera 5 volte» ora cambia a vista a ogni pressione; cast esteso al Livello 1 (19 rinomine).
+6. **Domande dei due livelli**: «il livello 2 non suggerisce il livello 1» (272 + 366 domande dell'Officina e 178 + 120 del Livello 1 lette); glossario con **una sola definizione per termine** in ciascun livello; domande benchmark ritoccate con il nuovo strumento `strumenti\applica_ritocchi_benchmark.py`.
+7. **Shell**: linguetta «continua ↓» nella finestra 3; controllo «server vecchio»; errori con metodo, indirizzo e stato HTTP; la pagina riparte **dall'alto** quando cambiano vista, livello o pillola.
+8. **Prove nuove**: `tests_js\corse_interrotte.mjs` (comandi premuti a corsa in moto, 82 lezioni, 0 errori); prova del cast senza distinzione di maiuscole; coerenza del glossario del Livello 1; prova dello strumento dei ritocchi benchmark.
+9. **Collaudo finale VERDE** su `86fe338` (tutte le prove, 82 lezioni su Chrome IT ed EN con 0 difetti: §9). Dopo, `57339f9` ha aggiunto lo strumento del benchmark: pytest completo ripetuto sul commit finale: `884 passed, 1 skipped, 1 xfailed in 158.45s` (§9).
+10. In attesa di **France**: una sola decisione, l'approvazione della proposta per il Livello 2 (§3); i compiti sul suo PC (§7). Il pilota O0 + O1 è a metà: contenuti scritti, integrazione da fare (§8.4).
 
 ---
 
@@ -44,7 +49,7 @@ Destinatario: France e chi riprende il corso senza sapere niente. Questo documen
    - 5.3 in alpha le pillole chiuse si possono aprire comunque (`percorso.deroga_alpha_sblocco` = `true` nell'Officina), e la pagina lo dichiara;
    - 5.4 uno studente nuovo trova aperte O1, O3 e O4 (dai prerequisiti scritti dagli autori).
 6. **Prossima unità consigliata** (INTEGRAZIONE-2): il server calcola **una sola** pillola consigliata, la prima aperta in ordine O1→O10 (`percorso.consigliata`, attiva solo nell'Officina). In mappa: riquadro «Prossima unità consigliata» con il pulsante «Apri PO…», spicchio e voce della legenda marcati.
-7. **A.3.3, livello 2 anche dopo un livello 1 sbagliato** (INTEGRAZIONE-2): `domande.l2_dopo_l1_errata` = `true`. Il livello 1 sbagliato resta un errore (striscia non pulita, ripasso, aiuti, danno). Il perché del livello 1 arriva nell'esito del livello 2 (`perche_livello1`). Se l'errore azzera la salute, il livello 2 non si pone. **Effetto sui bot: vedi §3 domanda 1.**
+7. **A.3.3, livello 2 anche dopo un livello 1 sbagliato** (INTEGRAZIONE-2): `domande.l2_dopo_l1_errata` = `true`. Il livello 1 sbagliato resta un errore (striscia non pulita, ripasso, aiuti, danno). Il perché del livello 1 arriva nell'esito del livello 2 (`perche_livello1`). Se l'errore azzera la salute, il livello 2 non si pone. **Effetto sui bot: §2.8.** Il 23/11 France ha deciso di tenerla accesa.
 
 ### 2.2 Domande dell'Officina: da 316 a 638
 
@@ -57,20 +62,20 @@ Destinatario: France e chi riprende il corso senza sapere niente. Questo documen
 
 ### 2.3 Livello 1 nel nuovo stile (agenti L1-STILE M1 … M8b)
 
-1. 38 lezioni rifatte con il kit delle animazioni: una sola composizione per lezione, «Avvia» nella finestra 3, niente avvio automatico, stato iniziale «in attesa», testi solo dallo scenario IT/EN, nessun colore nel codice.
+1. 38 lezioni rifatte con il kit delle animazioni (con P1.3 di V3 e la nuova P3.3 del §2.10 sono 40, una per pillola): una sola composizione per lezione, «Avvia» nella finestra 3, niente avvio automatico, stato iniziale «in attesa», testi solo dallo scenario IT/EN, nessun colore nel codice.
 2. «Prova tu» riscritti come domande che non anticipano l'esito; «Decidi tu» nuovi o allungati e non indovinabili (nessuna risposta fissa o sequenza fa il pieno).
 3. Le due lezioni prima escluse dalle regole (`ciclo_agente` P1.3, `strumenti_agente` P4.1) ora hanno il riassunto e rispettano tutte le regole: `regole_lezioni.componenti_senza_riassunto` = `[]`; deroga di un solo concetto prerequisito per lezione in `regole_lezioni.concetti_prerequisiti_ammessi`.
 4. Riga-guida dopo un comando: «Hai premuto «Avvia»» per i bottoni, «Hai cambiato …» per cursori, caselle e menu.
-5. Testi `animazione.progetto` delle pillole aggiornati in `dati\corso_v1.json` e `strumenti\traduzioni_en_pillole.json` con lo strumento `_lavoro\strumenti\applica_ritocchi_l1.py` (fuori dal repo). **L'italiano va riportato nel documento benchmark sul PC di France: §7.**
-6. **Revisione a contesto fresco** del Livello 1 (`V4_REVISIONE_FRESCA.md`): 36 lezioni (P8.5 e P8.6 escluse, erano ancora in lavorazione), 0 id di passo mancanti, concetti identici agli originali; nella tabella del rapporto 28 OK, 3 da correggere (P3.5, P4.4, P5.1: corrette da CORREZIONI-REVISIONE), 5 da far decidere (P1.6, P4.2, P4.3, P6.1, P7.2: decise da France o in §3 domanda 2).
+5. Testi `animazione.progetto` delle pillole aggiornati in `dati\corso_v1.json` e `strumenti\traduzioni_en_pillole.json` con lo strumento `strumenti\applica_ritocchi_l1.py` (portato nel repo da FIX-FINALI). **L'italiano va riportato nel documento benchmark sul PC di France: lo fa lo script del §7.1.**
+6. **Revisione a contesto fresco** del Livello 1 (`V4_REVISIONE_FRESCA.md`): 36 lezioni (P8.5 e P8.6 escluse, erano ancora in lavorazione), 0 id di passo mancanti, concetti identici agli originali; nella tabella del rapporto 28 OK, 3 da correggere (P3.5, P4.4, P5.1: corrette da CORREZIONI-REVISIONE), 5 da far decidere (P1.6, P4.2, P4.3, P6.1, P7.2: tutte chiuse, §4).
 7. Valori di contenuto che stavano nel codice JS spostati nello scenario con il loro `_why` (P5.1, P4.4, P3.1, P2.4, P4.3, P2.1, P1.5, P8.2, P7.5).
 
 ### 2.4 Comandi coperti nella finestra 3 (agente COMANDI-COPERTI)
 
 1. Difetto trovato: a 1280×800 e 1440×900 il pulsante fisso in fondo alla finestra 3 copriva dei comandi, e in molte lezioni dei due livelli i comandi sotto la piega non avevano nessun segnale.
 2. Correzione comune in `webapp\app.js`, `webapp\app.css`, `config\interfaccia.json`: linguetta «continua ↓» appesa sotto la finestra 3 (visibile solo se sotto c'è altro; il clic scorre di una schermata) e `scroll-padding` che tiene il comando portato in vista sopra il pulsante fisso.
-3. Nuovo **criterio 6** di `tests_js\layout_chrome.mjs`: ogni comando della finestra 3 è in vista, oppure la linguetta è visibile e il comando, portato in vista, sta intero e scoperto. Variante severa disponibile e spenta: `coperto_in_apertura_sempre_difetto` (§3 domanda 4).
-4. Esito misurato: 81 lezioni × 4 risoluzioni, IT ed EN, 8944 comandi esaminati, 0 difetti.
+3. Nuovo **criterio 6** di `tests_js\layout_chrome.mjs`: ogni comando della finestra 3 è in vista, oppure la linguetta è visibile e il comando, portato in vista, sta intero e scoperto. Variante severa disponibile e spenta: `coperto_in_apertura_sempre_difetto` (scelta chiusa il 23/11, §4.4).
+4. Esito misurato: 81 lezioni × 4 risoluzioni, IT ed EN, 8944 comandi esaminati, 0 difetti. Collaudo finale (con P3.3): 82 lezioni, 9056 comandi per lingua, 0 difetti.
 
 ### 2.5 Server vecchio ed errori comprensibili (diagnosi, poi INTEGRAZIONE-2)
 
@@ -83,7 +88,7 @@ Destinatario: France e chi riprende il corso senza sapere niente. Questo documen
 
 1. Regola: **un cognome = un solo personaggio in tutto il corso**. Prova nuova `tests\test_cast_corso.py` con la config `config\regola_cast_corso.json`. Prima delle rinomine la prova trovava 147 comparse; dopo è verde.
 2. Rinomine applicate solo nelle fonti (lezioni, lotti `lotto_m*.json`, dati e generatori degli esercizi 1-6, script del laboratorio); file generati rifatti con i loro strumenti.
-3. Tabella dei nomi (da ratificare, §3 domanda 5):
+3. Tabella dei nomi (chiusa il 23/11: restano questi, non si cambiano più; §4.4). Dopo il collaudo è stata corretta anche la forma tutta maiuscola «giulia NERI» → «giulia PAGANI» in P3.1 (V4_FIX_FINALI §1):
 
 | N. | Vecchio | Nuovo | Dove |
 |---|---|---|---|
@@ -109,16 +114,16 @@ Destinatario: France e chi riprende il corso senza sapere niente. Questo documen
 
    Cambi fatti prima dagli autori delle lezioni, che restano: «Rossi, Bianchi, Verdi» → aziende Delta, Epsilon, Zeta (P1.1); Laura Neri → Laura Serra (P1.2); Marco Bianchi → Marco Fabbri (P5.5); Rossi Arredi → Lario Arredi (P8.2); Neri Design → Lume Design (P8.4).
 4. «Uscita dell'agente» → «output dell'agente», spiegato alla prima comparsa (P8.4 e domanda DA2.2-1). Nel repo non resta nessuna «uscita dell'agente».
-5. La domanda benchmark **D8.4-b** è stata cambiata direttamente in `dati\corso_v1.json` (due opzioni del livello 2). Rischio e compito sul PC: §7.
+5. La domanda benchmark **D8.4-b** è stata cambiata direttamente in `dati\corso_v1.json` (due opzioni del livello 2). Compito sul PC: §7.1 (lo script `strumenti\allinea_benchmark.ps1` la riporta nel documento).
 
 ### 2.7 Correzioni chieste da France la sera del 22/11 (dopo aver provato il pacchetto V3)
 
 1. Riga-guida «Hai cambiato «Avvia»» → «Hai premuto «Avvia»» (INTEGRAZIONE, §2.3 punto 4).
-2. P2.1 «Genera 5 volte» dava numeri fissi → 4 serie scritte nello scenario che ruotano a ogni pressione; il numero di generazioni viene da `parametri.generazioni` (L1-CORR-A).
+2. P2.1 «Genera 5 volte» dava numeri fissi → 4 serie scritte nello scenario che ruotano a ogni pressione; il numero di generazioni viene da `parametri.generazioni` (L1-CORR-A). Il collaudo ha visto che al passo 4 due pressioni sembravano ancora uguali: seconda correzione al §2.10 punto 6.
 3. «Presentazione mancante» all'avvio e a «Torna alla mappa», ed «Errore: Not Found» premendo Livello 2 → server vecchio acceso sul PC (§2.5); ora c'è il controllo e l'errore dice l'indirizzo.
 4. «Uscita dell'agente» → «output» (§2.6 punto 4).
 5. P3.1 stazioni e scheda poco chiare → scena rifatta: la stazione che lavora si riempie e si ingrandisce, la scheda ha una riga per stazione nell'ordine del nastro, i campi volano dalla stazione alla sua riga (L1-CORR-B).
-6. P3.3 senza lezione? → è una scelta dichiarata da tempo (`tests\test_lezioni.py`, `PILLOLE_M3_SENZA_LEZIONE`), ma il testo «in preparazione» inganna: §3 domanda 3.
+6. P3.3 senza lezione? → ora ha una lezione interattiva vera, `strati_scheda` (§2.10 punto 5).
 7. P2.3 distrattori troppo facili → riscritte le 21 mosse sbagliate: plausibili ma fuori dal pensiero dell'agente (L1-CORR-A).
 8. P3.2 posizione del pulsante «Valuta 5 volte» → il pulsante sta nella finestra 3; i «Prova tu» di 6 lezioni ora dicono esattamente dove agire e dove guardare (L1-CORR-B).
 9. Lezione MCP (P4.3) con spiegazioni condensate → testi riscritti con frasi brevi e termini spiegati prima dell'uso; contatore doppio «Senza MCP 3 × 4 = 12» accanto a «Con MCP 3 + 4 = 7» già nei passi 1 e 2; comando nuovo «Aggiungi un'app» (L1-CORR-A). Niente «stretta di mano» (decisione 3.1 di France); domanda DA4.3-5 riscritta di conseguenza.
@@ -143,51 +148,55 @@ In parole semplici:
 3. A.3.3 lo riporta al 42,25%: dopo un livello 1 sbagliato il bot risponde anche al livello 2 e, quando lo indovina, al tentativo dopo ricorda la risposta.
 4. La soglia è il 5% (`verifica_robustezza.quota_massima_bot_memoria`). La prova `tests\test_anti_gaming.py::test_bot_memoria_sotto_soglia_con_solo_perche_e_altra_domanda` resta `xfail(strict=True)`; il suo `reason` cita 42,25%. Soglia mai abbassata.
 5. «—» = combinazione non riportata dalla misura precedente.
+6. Misura ripetuta a fine V4, dopo tutte le correzioni alle domande (V4_DOMANDE_CHIUSURA §9, 433 s): tutte le righe identiche, default 42,25% (bot che ricorda) e 0,10% (bot casuale).
 
 ### 2.9 Test cambiati e aggiunti
 
-L'elenco completo, con il motivo di ogni modifica, sta nella sezione V4 di `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md`. In breve: tre file di test nuovi (`tests\test_v4_regole.py`, `tests\test_v4_integrazione_2.py`, `tests\test_cast_corso.py`), nuove prove nelle lezioni del Livello 1, nel criterio 6 di `tests_js\layout_chrome.mjs`, in `tests_js\shell_config.mjs` e nei passi «(h)» e «(i)» di `esercizi\collaudo\flusso_officina.mjs`. Nessuna soglia abbassata.
+L'elenco completo, con il motivo di ogni modifica, sta nella sezione V4 di `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md`. In breve:
+1. File di test nuovi: `tests\test_v4_regole.py`, `tests\test_v4_integrazione_2.py`, `tests\test_cast_corso.py` (con `config\regola_cast_corso.json`), `tests\test_ritocchi_benchmark.py`, `tests_js\corse_interrotte.mjs`, `tests_js\lezioni\strati_scheda.mjs`.
+2. Prove nuove dentro file esistenti: `tests\test_domande_autori.py::test_glossario_del_livello1_coerente`; criterio 6 di `tests_js\layout_chrome.mjs`; `tests_js\shell_config.mjs` (9 → 15); `esercizi\collaudo\flusso_officina.mjs` (119 → 165 passi); prove di P2.1 rafforzate in `tests_js\lezioni\costruttore_istruzioni.mjs`; prove riscritte con le lezioni del Livello 1.
+3. Più severe: `tests\test_lezioni.py` senza l'eccezione di P3.3 (ogni pillola del Livello 1 ha la sua lezione); prova del cast senza distinzione di maiuscole.
+4. Adattate (stesse asserzioni): `tests\test_catalogo.py`, `tests\test_upgrade_domande.py`, `tests\test_laboratorio.py` costruiscono la «pillola senza lezione» togliendo `strati_scheda.json` da una copia dei dati.
+5. Nessuna soglia abbassata; lo xfail del bot che ricorda resta (cambia solo il motivo scritto, 42,25%).
+
+### 2.10 Lavoro del 23/11/2026 (dopo le decisioni di France della notte)
+
+1. **Il livello 2 non suggerisce la risposta del livello 1** (tre agenti, poi DOMANDE-CHIUSURA). Tre difetti cercati: A = il livello 2 rivela il livello 1; B = il «perché» di un'opzione sbagliata indica la giusta; C = il glossario rivela la risposta.
+   - 1.1 Officina O1-O5: 272 domande lette, 207 corrette (A 97, B 127, C 95; 105 voci di glossario tolte) — `V4_L2_NON_SUGGERISCE_O1O5.md` §1.
+   - 1.2 Officina O6-O10: 366 lette, 225 corrette (A 173, B 15, C 107) — `V4_L2_NON_SUGGERISCE_O6O10.md` §1.
+   - 1.3 Livello 1, domande d'autore: 178 lette, 123 corrette (A 76, B 41, C 39) — `V4_L2_NON_SUGGERISCE_L1.md` §2.
+   - 1.4 Livello 1, domande benchmark: 120 lette; 32 livelli 2 riformulati e 122 opzioni di livello 2 adattate — `V4_DOMANDE_CHIUSURA.md` §6.
+   - 1.5 Mai toccati: testo e opzioni del livello 1, risposta giusta, id, tipo dei distrattori.
+   - 1.6 Restano alcuni casi «per costruzione»: il livello 2 lavora sullo stesso punto e non si trova un caso nuovo senza cambiare il concetto (elenchi nei tre rapporti, §3 o §5; per i benchmark `V4_DOMANDE_CHIUSURA.md` §6.8).
+2. **Glossario coerente**: 0 termini con più definizioni nell'Officina (791 voci, 339 termini) e nel Livello 1 (415 voci, 227 termini). Ogni domanda dell'Officina ha almeno una voce. Prova nuova per il Livello 1. Restano «client» e «traccia» con un senso diverso fra i due livelli (la prova è per livello).
+3. **Domande benchmark** (le 120 `D…` di `dati\corso_v1.json`): 296 ritocchi su 105 domande, già scritti nel JSON; **130 vanno anche nel documento benchmark** (§7.1). Strumento nuovo `strumenti\applica_ritocchi_benchmark.py`, che scrive il JSON. Nel documento li porta lo script `strumenti\allinea_benchmark.ps1` (§2.11), non questo strumento: sul documento vero si sarebbe fermato. Corretti anche due difetti d'autore: DA3.5-2 (due risposte giuste) e DA3.4-2 (livello 2 in contrasto con il livello 1).
+4. **Corse interrotte** (FIX-FINALI): il collaudo aveva trovato un errore JavaScript in P6.2 premendo un comando a corsa in moto. Nuova prova `tests_js\corse_interrotte.mjs`: in ogni lezione dei due livelli, in ogni passo, IT ed EN, preme «Avvia» e subito dopo ogni comando visibile. Ha trovato e fatto correggere anche P1.2, PO2.4, PO1.4, PO4.2; altri 21 punti dello stesso tipo corretti in 15 file. Esito: 82 lezioni, 4898 coppie, 0 errori. Nuova regola: dopo ogni `await` di un'animazione si controlla l'esito.
+5. **Lezione di P3.3** «Gli strati della scheda» (`strati_scheda`, decisione del coordinatore del 23/11): tre strati della scheda del lead (scritto da lui, trovato in una fonte, dedotto dal modello), etichette, email con avviso «ipotesi come fatto», dati che scadono, regole sui dati, «Decidi tu» non indovinabile. 454 parole IT, 496 EN. Le 5 domande di P3.3 ora portano ai passi della lezione.
+6. **P2.1 «Genera 5 volte», seconda correzione** (`V4_L1_CORR_A.md` §6): ora ruotano anche i tipi di email; il contatore e le lettere cambiano a ogni pressione; sotto ogni barra c'è il numero di parole; compare «generazione n. 2, n. 3…». Prove rafforzate.
+7. **Pagina in cima**: cambiando vista, livello o pillola la pagina riparte dall'alto (prima la mappa dell'Officina si apriva già scorsa). Il riquadro «Prossima unità consigliata» in inglese non va più a capo in una colonna stretta.
+8. **Pulizie**: «giulia NERI» → «giulia PAGANI» in P3.1 (prova del cast ora senza distinzione di maiuscole); `CONTRATTO_CONTENUTI_OFFICINA.md` dice 638 domande; `strumenti\applica_ritocchi_l1.py` ora è nel repo.
+
+### 2.11 Allineamento del documento benchmark con un solo comando (commit `57339f9`, agente BENCHMARK-AUTO)
+
+1. **Perché.** Il vecchio §7.1 aveva due parti: una automatica per le domande e una a mano per 37 pillole. In più la parte automatica si sarebbe **fermata** sul documento vero: il 16/11 molte opzioni erano state riscritte solo nel JSON, quindi il «testo vecchio» atteso non era quello del documento (stima: 35 errori, nessuna scrittura).
+2. **Che cosa c'è ora.** Uno script solo, `strumenti\allinea_benchmark.ps1` (prova; con `-Applica` prova, applicazione ed estrazione di controllo). Porta nel documento 167 testi: 37 progetti delle animazioni, 32 domande di livello 2, 97 opzioni di livello 2, 1 «perché». Accetta come «vecchio» ogni testo che quel campo ha avuto nella storia del JSON. Istruzioni: §7.1.
+3. **File nuovi:** `strumenti\allinea_documento_benchmark.py`, `strumenti\prepara_ritocchi_documento.py`, `strumenti\documento_da_json.py`, `strumenti\allinea_benchmark.ps1`, `strumenti\ritocchi_v4\ritocchi_documento_v4.json` (167 voci, generato), `strumenti\ritocchi_v4\ritocchi_benchmark_D.json`. Cambiato: `strumenti\applica_ritocchi_benchmark.py` (solo una funzione estratta, comportamento uguale).
+4. **Prove:** nuovo `tests\test_allinea_documento_benchmark.py`, 21 prove (copertura dei tre strumenti nuovi 92%). Prova di verità: documento ricostruito al commit `4027e7a`, allineato, riestratto: **identico** al JSON di oggi; seconda volta 0 sostituzioni.
+5. **Limiti:** lo script PowerShell non è stato controllato da un interprete (§7.1 punto 8); restano circa 347 opzioni diverse nel documento, precedenti al V4 (§7.1 punto 9).
 
 ---
 
-## 3. DOMANDE APERTE A FRANCE (decide lui; una per volta, con l'esempio, aspettando il via)
+## 3. Decisioni aperte di France
 
-1. **A.3.3 (livello 2 anche dopo un livello 1 sbagliato): tenerla o spegnerla?**
-   - 1.1 Che cosa succede oggi: lo studente sbaglia il livello 1, vede solo il suo errore e passa comunque al livello 2 («perché?»).
-   - 1.2 Il costo: il bot che ricorda le risposte supera il **42,25%** delle pillole; senza A.3.3 il **25,10%**. Soglia 5%.
-   - 1.3 Esempio: il bot sbaglia «Quando Docker riusa uno strato dalla cache?», poi azzecca a caso il livello 2; al tentativo dopo ricorda quella risposta.
-   - 1.4 Come si cambia: una riga, `domande.l2_dopo_l1_errata` = `false` in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\config\piattaforma.json`.
-   - 1.5 Proposta: tenerla (ha uno scopo didattico che France ha chiesto) e accettare il numero finché il prossimo cantiere non riscrive i livelli 2 che suggeriscono la risposta del livello 1.
-2. **Tre numeri d'esempio cambiati dagli autori delle lezioni** (era la domanda 3.2 a cui France ha risposto «non capisco»; qui con il contesto completo). Sono numeri inventati, dichiarati illustrativi, dentro le animazioni:
-   - 2.1 **P1.6 «Il funnel del CRM»**: il rischio dello stadio SQL (opportunità commerciali qualificate) da 3 a 2. Motivo: nel «Decidi tu» lo studente sceglie dove mettere i lucchetti; con 3, «tutti i lucchetti accesi» faceva 4 risposte giuste su 6 senza pensare; con 2 i lucchetti giusti sono 3 su 6. Cambiano anche i punti dove i lucchetti scattano da soli.
-   - 2.2 **P6.1 «Uno o tanti agenti»**: gli strumenti che si sovrappongono dopo il chiarimento da 1 a 0. Motivo: il disegno mostrava ancora un cartellino arancione dopo il chiarimento, e la lezione dice che il chiarimento li risolve.
-   - 2.3 **P7.2 «I tre pilastri»**: errori del giorno da 40 a 4. Motivo: correzione di un'incoerenza; il cruscotto diceva 0,4% su 1000 richieste, cioè 4, non 40.
-   - 2.4 Proposta: tenere tutti e tre.
-3. **P3.3 «Arricchimento dei lead» senza lezione interattiva.**
-   - 3.1 Oggi lo studente vede «La lezione interattiva di questa pillola è in preparazione», poi scaletta e progetto dell'animazione. Ma non è in preparazione: è una scelta presa nella fase 4, perché il nucleo è già manipolabile in P2.4.
-   - 3.2 Strade: (a) scrivere la lezione vera (il progetto esiste già: «Gli strati della scheda»); (b) cambiare il testo per le pillole senza lezione, per esempio «Questa pillola si studia sulla scaletta; la parte interattiva è in P2.4», con un rimando a P2.4.
-   - 3.3 Proposta: (b) subito, costa poco; (a) in un cantiere futuro.
-4. **Comandi sotto la piega nella finestra 3.**
-   - 4.1 Oggi un comando che si vede solo scorrendo è ammesso se la linguetta «continua ↓» è visibile e, portato in vista, sta intero e scoperto. Esempio: PO3.3 passo 6 a 1280×800, la casella «contact:read» sta sotto il pulsante «Manda la richiesta» finché non si scorre. P8.4 «Decidi tu» a 1280×800: i menu 4 e 5 stanno sotto la piega.
-   - 4.2 Variante severa: nessun comando coperto, linguetta o no (`coperto_in_apertura_sempre_difetto: true` in `tests_js\layout_chrome.mjs`). Allora PO3.1, PO3.2, PO3.3, PO3.4 tornano rosse e serve un ritocco per lezione (gruppi più compatti o pulsante non fisso).
-   - 4.3 Proposta: tenere la regola con la linguetta.
-5. **Tabella dei nomi del cast nel Livello 1** (§2.6 punto 3, più i 5 cambi fatti prima dagli autori).
-   - 5.1 Criteri usati: si tiene il nome di battesimo, si cambia il cognome; cognome italiano, plausibile, assente dal cast e da tutto il repo; stesso nome vecchio = stesso nome nuovo ovunque.
-   - 5.2 Omonimi già esistenti fra lezioni diverse (es. «Marco Rossi» in 4 lezioni con ruoli diversi) restano omonimi con il nome nuovo («Marco Rizzo»).
-   - 5.3 Proposta: ratificare la tabella com'è.
-6. **Cognomi del cast ancora usati da altri nel materiale dell'Officina** (fuori dal mandato di CAST-L1, non toccati; elenco in `V4_CAST_L1.md` §10.1):
-   - 6.1 `giulia.neri@broker-esempio.it` in `dati\officina\lezioni\contratto_parti.json`;
-   - 6.2 `paolo.neri@officina-neri.local` in `esercizi\officina\materiale\o9\corpus_visibile.json` (e copia nel kit);
-   - 6.3 «Ada Rossi» in `esercizi\officina\banco_classificatore.py`;
-   - 6.4 `t.gatti@gatti-ottica.local` in `esercizi\catalogo\dati\e15_nascosti.json`;
-   - 6.5 `x.rota@rota-srl.local`, `y.neri@neri.local` in `esercizi\tests\soluzioni_officina_v2.py`;
-   - 6.6 «Ignoto Rossi» in `esercizi\tests\test_assistente_estesi.py`;
-   - 6.7 «Elena Vitali» (con la i) in `strumenti\domande_autori\lotto_o5_strumenti.json`: forse un refuso di «Elena Vitale» del cast.
-   - 6.8 Proposta: rinominarli ed estendere `tests\test_cast_corso.py` anche al materiale dell'Officina; prima controllare se qualche nome entra nella chiave di un correttore (in quel caso la versione dell'esercizio va alzata, come per l'esercizio 11 in V3).
+Il 23/11 France ha chiuso tutte le domande della versione precedente di questo documento (§4.4). Resta **una sola** decisione aperta:
+
+1. **Approvare la proposta per il Livello 2** (scelte S1-S5, con la raccomandazione): §8.3. Finché France non approva, il pilota O1 resta una prova nella cartella del ramo `pilota_o1` e non entra nel corso.
+
+Nessun'altra domanda. I punti che i rapporti lasciavano «da ratificare» sono dettagli (nomi, numeri d'esempio, testi brevi, colori): li ha scelti il coordinatore e sono elencati al §5, reversibili.
 
 ---
 
-## 4. Decisioni di France del 22/11/2026 e come sono state applicate
+## 4. Decisioni di France del 22 e 23/11/2026 e come sono state applicate
 
 ### 4.1 Messaggio delle 17:45 UTC (dopo le proposte su OFFICINA-V3)
 
@@ -195,12 +204,12 @@ L'elenco completo, con il motivo di ogni modifica, sta nella sezione V4 di `C:\C
 2. «ok A.2» (titoli nuovi, cornice, ripasso con altra domanda, cognomi nuovi dell'Officina, disposizione a colonne, guida dopo un comando, avviso «continua ↓») → tenuti come erano.
 3. «ok tutte le tue proposte per A3»: A.3.1 coriandoli solo a fine unità (fatto); A.3.5 togliere «−25 danno» in rosso (fatto); A.3.6 validatori di schema separati (lasciati separati).
 4. «per A.3.2 ok ma teniamo conto dei progressi storicizzati in modo da non richiedere domande già superate» → sblocco per prerequisiti con lo storico, O10 dopo O1-O9 (§2.1 punto 5).
-5. «Ok A.4.3 e A.4.1, procedi con applicare scelte A.1 e A.3 e poi procedi con A.4.1» → A.4.1 = animazioni del Livello 1 nel nuovo stile (fatto, §2.3). Che cosa fosse A.4.3 il registro del cantiere non lo dice: da chiarire con France se serve.
+5. «Ok A.4.3 e A.4.1, procedi con applicare scelte A.1 e A.3 e poi procedi con A.4.1» → A.4.1 = animazioni del Livello 1 nel nuovo stile (fatto, §2.3). Che cosa fosse A.4.3 il registro del cantiere non lo dice; nessun lavoro aperto dipende da questo.
 6. A.3.3 e A.3.4: in quel momento senza una proposta scritta, quindi non applicate e richieste di nuovo.
 
 ### 4.2 Messaggio delle 21:15 UTC (valutazioni del pacchetto V3 provato sul PC)
 
-1. «ok A.3.3» (livello 2 anche dopo un livello 1 sbagliato) → fatto (§2.1 punto 7), con l'effetto sui bot di §3 domanda 1.
+1. «ok A.3.3» (livello 2 anche dopo un livello 1 sbagliato) → fatto (§2.1 punto 7), con l'effetto sui bot di §2.8 (confermata il 23/11, §4.4).
 2. «ok A.3.4» (cast esteso al Livello 1) → fatto (§2.6).
 3. Livello 1 «quasi pronto, molto migliorato», con un elenco di correzioni → fatte (§2.7).
 4. Livello 2: linguaggio da semplificare radicalmente per manager senza basi, ogni termine spiegato prima dell'uso, istruzioni passo passo, nucleo pratico e parti tecniche bonus non bloccanti, più schede se serve, esplorazione con un agente «studente alle prime armi» via browser → prossimo cantiere (§8).
@@ -210,17 +219,27 @@ L'elenco completo, con il motivo di ogni modifica, sta nella sezione V4 di `C:\C
 
 1. 5.1 «ok pilota O1 prima degli altri moduli»; 5.2 nucleo/bonus: propone il coordinatore, France approva; 5.3 un modulo si supera con il solo nucleo; 5.4 sigle delle fonti tolte dal testo visibile, ma tracciatura interna completa (non visibile agli studenti) di quale fonte sostiene ogni affermazione; 5.5 ordine: V4 stanotte, poi studente simulato sul Livello 2, poi pilota O1 → prossimo cantiere (§8).
 2. 3.1 «ok» P4.3 nuova senza stretta di mano e riscrittura di DA4.3-5 → fatto (L1-CORR-A; la rimozione dell'handshake è verificata sulla specifica MCP 2026-07-28).
-3. 3.2 «non capisco» (valori illustrativi P1.6, P6.1, P7.2) → rispiegata in §3 domanda 2.
+3. 3.2 «non capisco» (valori illustrativi P1.6, P6.1, P7.2) → chiusa il 23/11: decide il coordinatore, restano i valori attuali (§4.4).
 4. 3.3 un termine = un significato («orchestrazione» come in P4.1) → fatto (§2.7 punto 10).
 5. 3.4 sblocco dell'Officina: «stato dell'arte che facilita fruizione e apprendimento» → scelta del coordinatore: resta lo sblocco per prerequisiti (nessun blocco artificiale) più **una** «prossima unità consigliata» in ordine O1→O10 ben evidenziata, parametrica (§2.1 punto 6).
-6. 3.5 caso «Ricomincia» prima di V4: accettato ora, da sistemare prima di alpha/beta (§8 punto 7).
+6. 3.5 caso «Ricomincia» prima di V4: accettato ora, da sistemare prima di alpha/beta (§8.5 punto 4).
 7. Alle 22:10 ora di Milano: via libera alle correzioni del Livello 1 del suo elenco.
+
+### 4.4 Messaggi del 23/11 (~01:05 e 01:45 UTC, vincolanti)
+
+1. **Autonomia**: «Lavora in autonomia, non chiedermi autorizzazioni» (URL e cartelle condivise autorizzate); alle 01:45 autonomia per 6-7 ore. Niente dettagli marginali a France: il coordinatore decide e basta.
+2. **A.3.3 resta accesa** (livello 2 anche dopo un livello 1 sbagliato), con il costo sui bot del §2.8.
+3. «A volte la domanda di livello 2 suggerisce la risposta di quella di livello 1: questo non va bene» → **corrette** tutte le domande dei due livelli (§2.10 punti 1-3).
+4. **Comandi sotto la piega nella finestra 3** e **P3.3**: «decidi la soluzione che migliora il corso» → scelte del coordinatore: resta la linguetta «continua ↓» con l'azione principale sempre visibile (variante severa spenta); P3.3 ha una **lezione interattiva vera** (§2.10 punto 5).
+5. **Numeri d'esempio** di P1.6, P6.1 e P7.2: decide il coordinatore, restano i valori attuali. **Chiuso: non riproporre.**
+6. **Nomi del cast nel Livello 1**: restano quelli scelti (§2.6), non si cambiano più; corretto solo il refuso «giulia NERI» → «giulia PAGANI». **Chiuso: non riproporre.**
+7. Sul PC: nessun processo in ascolto sulla porta 8780 (server già chiuso): basta riavviarlo.
 
 ---
 
-## 5. Da ratificare (fatto dagli agenti, reversibile, in attesa di France)
+## 5. Scelte fatte dagli agenti e dal coordinatore (reversibili, nessuna domanda a France)
 
-Per ogni punto la proposta è **tenere così**, salvo dove scritto diversamente.
+Sono dettagli: con la decisione del 23/11 (§4.4 punto 1) restano così. Si cambiano solo se France lo chiede.
 
 ### 5.1 Regole e motore
 
@@ -270,11 +289,22 @@ Per ogni punto la proposta è **tenere così**, salvo dove scritto diversamente.
 
 ### 5.5 Nomi
 
-1. La tabella del §2.6 punto 3 e i 5 cambi fatti dagli autori: §3 domanda 5.
+1. La tabella del §2.6 punto 3 e i 5 cambi fatti dagli autori: chiusa da France il 23/11 (§4.4 punto 6).
 2. «Rossi» da solo → «Rizzo» anche in DA5.3-1 (cliente qualunque).
 3. Aziende nuove: «Brenta Srl», «Vetta Srl», «Sereni Design».
 4. Studente d'esempio dei comandi: «studente@scuola.it».
 5. Spiegazione «(ciò che l'agente produce…)» alla prima comparsa di «output».
+
+### 5.6 Scelte del 23/11
+
+1. **P3.3**: componente `strati_scheda`, titolo «Gli strati della scheda: da dove viene ogni dato»; colori degli strati come in P3.1; scadenza d'esempio 6 mesi, dichiarata «esempio»; «Decidi tu» con 6 dati e 4 azioni (una risposta fissa fa al massimo 2 su 6). Le 5 domande di P3.3 (anche le benchmark D3.3-a/b/c) portano ai passi della lezione.
+2. **P2.1**: testo «generazione n. {n}» (EN «generation no. {n}») e numero di parole scritto sotto ogni barra.
+3. **Glossario**: per i termini con più definizioni si è scelta la più neutra; tolte le voci il cui termine compare solo nella risposta giusta; «pipeline» delle fasi di vendita → «pipeline (di vendita)». «client» e «traccia» hanno un senso diverso nei due livelli: li sistema il vocabolario controllato del Livello 2 (§8).
+4. **Domande benchmark dubbie** (`V4_DOMANDE_CHIUSURA.md` §6.7): D7.1-c, D3.5-a, D4.4-b ritoccate; D5.4-c e D4.2-c lasciate così.
+5. **Testi inglesi** delle parti riscritte: scritti dagli agenti; si rileggono nella revisione a contesto fresco del Livello 2.
+6. **Cognomi del cast ancora usati nel materiale dell'Officina** (elenco in `V4_CAST_L1.md` §10.1): non toccati nel V4; rinomina ed estensione di `tests\test_cast_corso.py` all'Officina entrano nel lavoro del Livello 2 (§8.5). «Elena Vitali» in `strumenti\domande_autori\lotto_o5_strumenti.json` sembra voluto: la domanda parla proprio di un nome che nel CRM non esiste.
+7. **Sigle delle fonti fra quadre** (es. «[OAI]» nei perché del Livello 1): restano nel Livello 1, come da regola dei testi; nel Livello 2 escono dal testo visibile con il pilota (decisione 5.4).
+8. **404 di `/favicon.ico`** nella console: innocuo, lasciato.
 
 ---
 
@@ -282,71 +312,216 @@ Per ogni punto la proposta è **tenere così**, salvo dove scritto diversamente.
 
 | Commit | Contenuto |
 |---|---|
-| (questo commit: `git log --oneline -1`) | V4: regole nuove, 638 domande dell'Officina, 38 lezioni del Livello 1 nel nuovo stile, linguetta della finestra 3 e criterio 6, server vecchio, errori con indirizzo, A.3.3, unità consigliata, cast esteso al Livello 1, correzioni di France del 22/11, documenti, KT_CORSO_v04 |
+| commit dei documenti | soli documenti del coordinatore (questo KT, `PROGRESSI.md`, `MANUTENZIONE.md`, `README.md`): ultimo commit, vedi `git log -1` |
+| `57339f9` | CORSO-V4: allineamento del documento benchmark con un solo comando (§2.11) |
+| `86fe338` | CORSO-V4 (candidato): regole nuove, 638 domande dell'Officina, 40 lezioni del Livello 1 nel nuovo stile (nuova P3.3), linguetta della finestra 3 e criterio 6, server vecchio, errori con indirizzo, A.3.3, unità consigliata, cast esteso al Livello 1, correzioni di France del 22/11, «il livello 2 non suggerisce il livello 1», glossario coerente, ritocchi benchmark, corse interrotte, documenti |
 | `4027e7a` | OFFICINA-V3: cornice e cast, anti-memorizzazione, shell del Livello 2, titoli nuovi, KT_CORSO_v03 |
 | `0b893f7` | OFFICINA-V2 (2): 40 lezioni, 316 domande, esercizi 7-16, KT_CORSO_v02 |
 
-Il push lo fa France (comandi al §10.4). Il token GitHub non si memorizza: si usa `$env:GH_TOKEN` nella finestra PowerShell.
+1. Il V4 consegnato è l'insieme dei tre commit sopra `4027e7a`. Questa versione di `KT_CORSO_v04.md` e di `PROGRESSI.md` entra con il commit dei documenti, sopra `57339f9`.
+2. Il ramo `pilota_o1` (pilota del Livello 2, §8.4) **non** fa parte del V4.
+3. Il push lo fa France (comandi al §10.4). Il token GitHub non si memorizza: si usa `$env:GH_TOKEN` nella finestra PowerShell.
 
 ---
 
 ## 7. Da fare sul PC di France
 
-1. **Riportare nel documento benchmark i testi italiani delle pillole.**
-   - 1.1 Documento: `F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.md` (non è nella sandbox).
-   - 1.2 Testi da copiare: i file `DA_RIPORTARE_BENCHMARK_L1_*.md` dentro `C:\Claude_desktop\Game_Development\_scambio_corso\rapporti_v4_v01.tgz`: `DA_RIPORTARE_BENCHMARK_L1_M1-M6_M8.md`, `DA_RIPORTARE_BENCHMARK_L1_M7.md`, `DA_RIPORTARE_BENCHMARK_L1_M8b.md`, `DA_RIPORTARE_BENCHMARK_L1_CORR_A.md`, `DA_RIPORTARE_BENCHMARK_L1_CORR_B.md`, `DA_RIPORTARE_BENCHMARK_L1_CAST.md`.
-   - 1.3 Ordine: in quest'ordine. CORR_A sostituisce i testi di P2.1, P2.3, P4.2, P4.3 scritti da M2 e M4; CORR_B sostituisce il testo di P3.1 scritto da M3. L'ultimo vince.
-   - 1.4 Perché: `dati\corso_v1.json` è un file **generato**. `strumenti\estrai_corso.py` rifà le pillole leggendo il documento benchmark. Finché il documento ha i testi vecchi, una nuova estrazione rimette in `corso_v1.json` l'italiano vecchio **senza avvisare** (le descrizioni delle animazioni tornerebbero quelle delle scene di prima). L'inglese invece è già nella sua fonte, `strumenti\traduzioni_en_pillole.json`.
-2. **Domanda benchmark D8.4-b** (P8.4, livello 2, opzioni a ed e: «Mario Rossi» → «Mario Ventura», «Mario R.» → «Mario V.»), cambiata direttamente in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\dati\corso_v1.json`.
-   - 2.1 Le domande `D…` vivono nel JSON, che per loro fa fede: `estrai_corso.py` le conserva dal JSON e confronta con il documento solo l'«impronta» (testo della domanda, risposta corretta, tipo del livello 2). Le opzioni non sono nell'impronta, quindi oggi un'estrazione normale non si ferma e tiene i nomi nuovi.
-   - 2.2 Rischio: il documento resta con «Mario Rossi». Se un giorno `corso_v1.json` viene rifatto da zero o da una copia vecchia, tornano i nomi vecchi senza che l'estrattore lo dica. In quel caso diventa rossa `tests\test_cast_corso.py`, che fa da allarme.
-   - 2.3 Rimedio: mettere le stesse due frasi nel documento (testo in `DA_RIPORTARE_BENCHMARK_L1_CAST.md`) e annotare la modifica nell'avviso in testa al documento (MANUTENZIONE §2 punto 2).
-3. **Dopo aver riportato i testi**: un'estrazione di prova con `CORSO_BENCHMARK_MD` impostata (test di riproducibilità attivo, 0 saltati). Comandi al §10.5.
-4. **Verifica a occhio su un browser vero** (non possibile nella sandbox): almeno P3.1, P4.3, P2.1, P2.3, la mappa dell'Officina con l'unità consigliata, l'esito di un errore con il livello 2, la linguetta «continua ↓» con le barre di scorrimento di Windows, schermi stretti sotto 1100 px.
+### 7.1 Allineare il documento benchmark (un solo comando)
+
+1. **Perché.** `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\dati\corso_v1.json` nasce dal documento benchmark `F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.md`. Nel V4 sono cambiati solo nel JSON 167 testi: 37 progetti delle animazioni delle pillole, 32 domande di livello 2, 97 opzioni di livello 2, 1 «perché». Finché il documento non è allineato:
+   - 1.1 **NON lanciare** `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\estrai_corso.py`: rimetterebbe l'italiano vecchio dei progetti delle animazioni e si fermerebbe sulle domande cambiate;
+   - 1.2 `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo.ps1` accende la prova `tests\test_estrazione.py::test_estrazione_del_documento_vero_riproducibile`, che sarà **rossa**: è atteso.
+2. **Che cosa fa il comando.** Lo script `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1` porta nel documento tutti i 167 testi in una volta (niente più copia a mano delle 37 pillole). I testi stanno nel repository, in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\ritocchi_v4\ritocchi_documento_v4.json`: non servono più i file `DA_RIPORTARE_BENCHMARK_*.md`.
+   - 2.1 Senza `-Applica` fa solo la **prova**: controlla ogni testo e conta le sostituzioni, non scrive niente.
+   - 2.2 Con `-Applica`: prova, poi applicazione (prima fa la copia di sicurezza `F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.<data-ora>.bak.md` e aggiunge una riga «> Registro …» sotto il titolo del documento), poi l'estrazione di controllo (come `estrai_corso.py`, ma su un file temporaneo: `dati\` non viene toccato) e il confronto con `dati\corso_v1.json`.
+   - 2.3 Ogni volta scrive l'esito completo in un file `F:\A\CD\Game_Development\000_PROGETTO\allinea_benchmark_esito_<data-ora>.txt` (il percorso esatto viene stampato) e chiude con una riga `ESITO: …`: `OK` = verde, `ERRORE` = rosso.
+   - 2.4 Sostituisce un testo solo se nel documento trova un testo vecchio noto (tutti quelli che il campo ha avuto nella storia del repository) o già il nuovo («già presente»). Se trova altro (per esempio una nota scritta a mano) **non scrive niente** ed elenca i casi.
+3. **Prima di cominciare:** il repository sul PC deve avere il commit del V4 (bundle applicato, §10.4).
+
+3.1 Andare nella cartella del progetto:
+
+```powershell
+cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
+```
+
+3.2 Controllare che lo script ci sia (atteso: `True`; se è `False` manca il commit del V4: prima il §10.4):
+
+```powershell
+Test-Path C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1
+```
+
+4. **Prova (non scrive niente nel documento).**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1
+```
+
+   - 4.1 Atteso, come ultima riga: `ESITO: OK fase=prova sostituzioni=167 gia_presenti=0`. Se una parte era già stata riportata a mano, i due numeri cambiano ma la somma resta 167.
+   - 4.2 Se compare `ESITO: ERRORE …`: fermarsi. Il documento non è stato toccato. Passare a Claude il file `allinea_benchmark_esito_<data-ora>.txt` stampato dallo script.
+
+5. **Applicazione vera, con estrazione di controllo.**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1 -Applica
+```
+
+   - 5.1 Atteso, come ultima riga: `ESITO: OK fase=applica sostituzioni=167 gia_presenti=0 verifica=identico voci_presenti=167 altri_testi_diversi=<numero>`.
+   - 5.2 `verifica=identico` vuol dire: l'estrattore legge dal documento allineato esattamente il corso di `dati\corso_v1.json` e `dati\knowledge_graph.json`.
+   - 5.3 `altri_testi_diversi` è solo un'informazione, non un errore: conta le opzioni delle domande che il 16/11 sono state riscritte solo nel JSON e che l'estrattore non confronta. Un numero maggiore di zero è normale.
+   - 5.4 Se compare `ESITO: ERRORE fase=prova …`: niente è stato scritto. Se compare `ESITO: ERRORE fase=verifica …`: il documento è stato scritto, la copia di prima è il file `.bak.md` indicato nell'esito. In tutti e due i casi: fermarsi e passare a Claude il file dell'esito.
+
+6. **Controlli.**
+
+6.1 Rileggere l'ultima riga dell'esito più recente:
+
+```powershell
+Get-ChildItem F:\A\CD\Game_Development\000_PROGETTO\allinea_benchmark_esito_*.txt | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Tail 1
+```
+
+6.2 Lo script non tocca `dati\` (atteso: il comando non stampa niente):
+
+```powershell
+git -C C:\Claude_desktop\Game_Development\Corso_Agenti_Web diff --stat dati
+```
+
+6.3 Una seconda prova deve dire che è tutto già presente (atteso: `ESITO: OK fase=prova sostituzioni=0 gia_presenti=167`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1
+```
+
+6.4 Poi il collaudo (§10.2), con la prova di riproducibilità accesa e **verde**:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo.ps1
+```
+
+7. **Documento in un altro posto.** Se il documento non è in `F:\A\CD\Game_Development\000_PROGETTO\`, aggiungere `-Documento` con il percorso completo. Il file deve chiamarsi sempre `CORSO_BENCHMARK_STRUTTURA.md`: l'estrattore scrive il nome del file nel corso e, con un nome diverso, l'estrazione di controllo non sarebbe identica. Esempio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\allinea_benchmark.ps1 -Documento C:\Claude_desktop\Game_Development\_scambio_corso\CORSO_BENCHMARK_STRUTTURA.md
+```
+
+8. **Sintassi dello script non verificata.** Nella sandbox non c'è PowerShell: `strumenti\allinea_benchmark.ps1` è stato riletto a mano ma **non** controllato da un interprete. La prima esecuzione del punto 4 (senza `-Applica`) non scrive niente e fa da verifica. Se dà un errore di sintassi PowerShell: fermarsi e incollare a Claude il messaggio.
+9. **Punto aperto, non urgente: altri testi diversi.** Dopo l'allineamento nel documento restano circa **347** testi di opzioni diversi dal corso (stima: 240 di livello 1, 107 di livello 2). Sono riscritture del 16/11 fatte solo nel JSON e mai riportate nel documento, quindi precedenti al V4; sono il numero `altri_testi_diversi` del punto 5.1. Oggi l'estrattore prende le opzioni dal JSON e non le confronta col documento, per questo la verifica dice comunque `identico`. Ma il documento non è ancora una copia fedele del corso: **finché non si allineano anche questi testi NON si rigenera il corso con `strumenti\estrai_corso.py`** (l'estrazione di controllo la fa già lo script, su un file temporaneo). Per allinearli basta estendere lo strumento a tutta la storia del JSON: lo si decide con France (dettagli: `V4_BENCHMARK_AUTO.md` §2.4 nei rapporti).
+
+### 7.2 Verifica a occhio su un browser vero
+
+Non si può fare nella sandbox. Che cosa guardare: §10.0.
 
 ---
 
-## 8. Prossimo cantiere (deciso da France)
+## 8. Livello 2: proposta e pilota
 
-1. **Livello 2 semplificato radicalmente** per manager senza basi tecniche.
-   - 1.1 **Vocabolario controllato**: ogni termine spiegato prima dell'uso, con un **controllo automatico** (una prova che fallisce se un termine compare prima della sua spiegazione).
-   - 1.2 **Istruzioni passo passo esplicite**: che cosa premere, dove, in che ordine; più schede se serve.
-   - 1.3 **Nucleo pratico e bonus non bloccante**: il modulo si supera con il solo nucleo (decisione 5.3). La proposta di divisione nucleo/bonus la prepara il coordinatore; France approva (decisione 5.2).
-   - 1.4 **Fonti**: sigle tolte dal testo visibile; dentro, una tracciatura completa lezione → frase → fonte, consultabile da France e non visibile agli studenti (decisione 5.4).
-2. **Ordine** (decisione 5.5): prima uno **studente simulato alle prime armi** che esplora via browser **tutto** il Livello 2 e annota dove si perde; poi il **pilota sul solo modulo O1** (Docker); poi gli altri moduli (decisione 5.1).
-3. **Riscrivere i «perché» che svelano la risposta**. Esempio PO1.1: risposta giusta «L'immagine è la ricetta in sola lettura; il container è una sua esecuzione», perché «Un'immagine è una pila di strati che non cambia; ogni container parte da lei con uno strato scrivibile suo».
-4. **Riscrivere i livelli 2 che suggeriscono la risposta del livello 1** (con A.3.3 arrivano subito dopo l'errore). Esempio PO1.1: livello 1 «Alla seconda build, quando Docker riusa uno strato dalla cache?», livello 2 «Perché, se si rifà lo strato 3, si rifanno anche il 4 e il 5?». Non è ancora misurato quante domande lo fanno.
-5. Dopo i punti 3 e 4 rimisurare i bot (§10.3).
-6. Le domande a France del §3 vanno chiuse prima di partire.
-7. **Caso «Ricomincia» prima di V4**, da sistemare prima di alpha/beta: chi ha premuto «Ricomincia» prima di V4 senza aver mai completato il percorso ha perso le pillole superate del giro precedente (allora lo storico non c'era). Per lui le pillole successive restano chiuse finché non rifà quelle. Il codice non le può recuperare; in alpha la deroga lo nasconde.
+### 8.1 Che cosa ha deciso France (22/11)
+
+1. Livello 2 semplificato radicalmente per manager senza basi: ogni termine spiegato prima dell'uso, con controllo automatico; istruzioni passo passo; più schede se serve.
+2. Nucleo pratico e bonus tecnico non bloccante: il modulo si supera con il solo nucleo (5.3); la divisione la propone il coordinatore, France approva (5.2).
+3. Fonti: sigle tolte dal testo visibile, tracciatura interna completa frase → fonte (5.4).
+4. Ordine: studente simulato su tutto il Livello 2, poi pilota sul solo O1, poi gli altri moduli (5.1, 5.5).
+
+### 8.2 Sintesi dei quattro documenti (`_lavoro\livello2\`)
+
+1. **Studente simulato** («Paola», responsabile commerciale senza basi tecniche, 5 agenti, tutte le 40 pillole): voto medio **1,7 su 5**; nessuna pillola arriva a 4.
+2. Capisce quasi sempre l'idea; si perde quando arrivano comandi, sigle e prove. Il problema è **l'ordine**: le parole si usano prima di spiegarle.
+3. Le parole che bloccano di più sono quelle **di base**: JSON, Codespace, repo, chiave, server. «Finestra» compare in tutte le 40 lezioni e non è mai spiegata.
+4. Limiti dichiarati: Paola è un modello che finge di non sapere; ha letto i file, non ha usato il browser.
+5. **Proposta**: **56 schede di nucleo + 49 bonus** (oggi 40 pillole); percorso minimo più corto di oggi (stima).
+6. **Modulo nuovo O0 «Il banco di lavoro»** (8 schede): le quattro finestre, file e JSON, server e porte, terminale, GitHub, Codespace, chiavi. Si spiega una volta, all'inizio.
+7. **Regole della scheda**: una scena, al massimo 3 termini nuovi, al massimo 250 parole; ogni «Prova tu» ha tre parti fisse: **Dove** (finestra e pulsante), **Fai** (passi numerati), **Guarda** (che cosa deve comparire).
+8. Esercizio guidato prima di quello libero; esercizi divisi in controlli di nucleo e controlli bonus (un errore grave nel bonus azzera solo i punti bonus).
+9. **Vocabolario controllato**: **121 termini** (95 del nucleo, 26 solo bonus), un termine = un significato, parole riservate e metafore vietate nel nucleo; **controllo automatico** già prototipato (una prova che fallisce se un termine compare prima della sua scheda).
+10. **Piano del pilota**: O0 + O1 (8 schede nucleo + 7 bonus); animazioni di O1 riusate; un componente nuovo «terminale guidato»; tracciatura delle fonti in un file non servito agli studenti.
+11. Criterio di «fatto» del pilota: un nuovo studente simulato, anche **dal browser**, dà almeno 4 su 5 a ogni scheda del nucleo e non trova termini non spiegati; revisione a contesto fresco; suite verde; poi verifica a occhio di France.
+
+### 8.3 Scelte da approvare (France) e scelte già prese per il pilota
+
+Le scelte del pilota sono reversibili e parametriche: France le approva (o le cambia) dopo aver visto il pilota.
+
+1. **S1 — modulo nuovo O0 prima di O1.** Raccomandazione: sì. Nel pilota: sì (O0 + O1).
+2. **S2 — dove sta la «prova vera» nel Codespace.**
+   - 2.1 I documenti v01 della proposta (`PROPOSTA_NUCLEO_BONUS_v01.md`, `PIANO_PILOTA_O1_v01.md`) dicono: «esercizio 7a guidato **nel Codespace, dentro il nucleo**».
+   - 2.2 Nel pilota è applicata un'altra scelta, del coordinatore: **esercizio guidato nel portale, dentro il nucleo; prova vera nel Codespace come bonus**. Motivo: un manager non deve bloccarsi sull'account GitHub. È un parametro.
+   - 2.3 Fa fede la scelta del pilota. I documenti v01 non sono stati riscritti: restano come storia.
+   - 2.4 Resta una delle scelte che France approva vedendo il pilota. Raccomandazione: approvare la scelta del pilota.
+3. **S3 — esercizi divisi in controlli di nucleo e bonus.** Raccomandazione: sì. Nel pilota: sì.
+4. **S4 — progetto finale O10 con «pezzi pronti»** per chi ha fatto solo il nucleo. Raccomandazione: sì; la decisione si prende quando si arriva a O10.
+5. **S5 — come si vede il bonus.** Raccomandazione: sì. Nel pilota: il bonus si vede come **«approfondimento»**, con **punti separati**, badge «modulo completo», **mai bloccante**.
+
+### 8.4 Dove vive il pilota e a che punto è (23/11)
+
+1. **Dove.** Ramo git **`pilota_o1`**, cartella di lavoro separata della sessione cloud (`/home/claude/cantiere/pilota`), partito da `86fe338`. **Il pilota NON è nel pacchetto V4** e non tocca il ramo `main`. I suoi rapporti sono nel tgz, in `rapporti_v4_v01\pilota\`.
+2. **Fatto: la piattaforma** (`PILOTA_PIATTAFORMA.md`).
+   - 2.1 Ogni pillola è di **nucleo** o **bonus**; il modulo si supera con il solo nucleo; una bonus non è mai un prerequisito.
+   - 2.2 Punti bonus separati, mai tolti; la «prossima consigliata» non propone bonus finché c'è nucleo da fare.
+   - 2.3 Vocabolario controllato nel repo del pilota (121 termini) con la sua prova; glossario a portata di mano nella finestra 1.
+   - 2.4 Fonti tracciate frase per frase ma non mostrate allo studente; nuovo formato «esercizio guidato nel portale», solo dati.
+3. **Fatto: i contenuti, scritti e provati uno per uno.**
+   - 3.1 O0 «Il banco di lavoro»: **8 schede di nucleo** e 24 domande (`PILOTA_O0.md`).
+   - 3.2 O1: **8 schede di nucleo** (un solo componente nuovo, il computer simulato `banco_docker`), 16 domande, un esercizio guidato di nucleo nel portale e uno bonus nel Codespace (`PILOTA_O1_NUCLEO.md`).
+   - 3.3 Le **4 pillole di O1 di oggi** (PO1.1-PO1.4) passano a **bonus**, con i «Prova tu» riscritti (Dove / Fai / Guarda).
+4. **MANCA: l'integrazione.** Finché non è fatta il pilota non si può provare intero.
+   - 4.1 Schede, domande e vocabolario dentro i dati del corso e nella mappa (oggi il server non parte se ci sono lezioni di pillole che il corso non ha ancora).
+   - 4.2 Adattare alcune prove della piattaforma che non conoscono ancora O0 e il «Prova tu» in tre parti (elenco nei rapporti); l'ultimo pytest completo del pilota ha 1 prova rossa.
+   - 4.3 Chrome sulle schede nuove (non fatto).
+   - 4.4 Rilettura dello **studente simulato** anche dal browser (criterio di «fatto» del §8.2 punto 11).
+5. **Da far ratificare a France** insieme al pilota (scelte parametriche scritte nei rapporti): deroghe al limite di 3 termini (PO0.4, PO0.5, PO0.6, PO0.8, PO1.N1); le 21 domande di O1 di oggi restano nel bonus; nuove fonti da aggiungere alla bibliografia.
+6. Si consegna a parte (bundle `corso_v5_pilota_o1_v01`) solo quando tutte le prove sono verdi.
+
+### 8.5 Altri lavori aperti
+
+1. **Bot che ricorda**: 42,25% con A.3.3 (soglia 5%). Dopo il pilota si rimisura (§10.3).
+2. **Perché del livello 1 che svelano la risposta** (esempio PO1.1): con A.3.3 si vedono solo dopo il livello 2; si rivedono con la riscrittura del Livello 2.
+3. **Cognomi del cast nel materiale dell'Officina** (§5.6 punto 6): rinomina ed estensione della prova all'Officina.
+4. **Caso «Ricomincia» prima di V4**, da sistemare prima di alpha/beta: chi ha premuto «Ricomincia» prima di V4 senza aver mai completato il percorso ha perso le pillole superate del giro precedente (allora lo storico non c'era). Per lui le pillole successive restano chiuse finché non rifà quelle. Il codice non le può recuperare; in alpha la deroga lo nasconde.
 
 ---
 
 ## 9. Baseline delle prove
 
-Numeri dichiarati dall'ultimo rapporto che li ha misurati. La colonna «collaudo finale» la compila il coordinatore da `V4_COLLAUDO_FINALE.md` (nel bundle dei rapporti).
+1. Colonna «V4, ultimo rapporto»: numeri dichiarati dall'ultimo rapporto che li ha misurati.
+2. Colonna «Collaudo finale»: righe reali di `V4_COLLAUDO_FINALE_2.md` (esito **VERDE**), eseguito sul commit `86fe338`.
+3. Il commit dopo, `57339f9`, aggiunge solo lo strumento del benchmark, i suoi test e i documenti. Per questo il pytest completo è stato ripetuto sul commit finale: riga «riprova» qui sotto (punto 1 della tabella).
+4. Lezioni: 82 = 40 del Livello 1 + 40 dell'Officina + 2 del dimostratore (81 prima della lezione di P3.3).
 
 | # | Prova | OFFICINA-V3 (22/11) | V4, ultimo rapporto (fonte) | Collaudo finale |
 |---|---|---|---|---|
-| 1 | pytest completo | 784 superati, 1 saltato, 1 xfail | 850 superati, 1 saltato, 1 xfail, 165 s (V4_CAST_L1 §8.1) | |
-| 2 | pytest `tests` intero | 351, 1 saltato, 1 xfail | 414, 1 saltato, 1 xfail (V4_INTEGRAZIONE_2 §7.1); CAST-L1 ha aggiunto 3 prove, non misurato a parte | |
-| 3 | pytest `esercizi\tests` | 433 | non misurato a parte in V4 (è dentro il numero 1) | |
-| 4 | `node tests_js\prova_animazioni.mjs` | 1430 | 1598 (V4_CAST_L1 §8.3) | |
-| 5 | `node tests_js\misura_testi.mjs` (con `JSDOM_DIR`) | 358 | 359 (V4_CAST_L1 §8.3) | |
-| 6 | `node tests_js\kit_animazioni.mjs` | 30 (con `JSDOM_DIR`) | 16 (L1_M1, L1_M5, L1_M6; senza `JSDOM_DIR` dichiarato); con `JSDOM_DIR` non rimisurato | |
-| 7 | `node tests_js\shell_config.mjs` | 9 | 15 (V4_CAST_L1 §8.3) | |
-| 8 | `inserisci_domande.py --verifica lotto_o*.json` | 316/316 | 638/638 (V4_REVISIONE_DOMANDE_O1O5 e O6O10 §5.1) | |
-| 9 | `inserisci_domande.py --verifica lotto_m*.json` | — | 178/178 (V4_CAST_L1 §8.4) | |
-| 10 | `prepara_codespaces.py --verifica` | allineato | allineato (V4_CAST_L1 §8.4) | |
-| 11 | `flusso_browser.mjs` contro `server_collaudo.py` | 182/0 | 182/0 (V4_CAST_L1 §8.2) | |
-| 12 | `flusso_officina.mjs` contro `server_collaudo.py` (server nuovo) | 119/0 | 163/0 (V4_INTEGRAZIONE_2 §7.5) | |
-| 13 | `tests_js\layout_chrome.mjs`, tutte le lezioni, 4 risoluzioni, IT | 81 lezioni, 0 difetti | 81 lezioni, 0 difetti, 8944 comandi esaminati (V4_COMANDI_COPERTI §5.1); dopo, giri parziali sulle lezioni ritoccate: 0 difetti (CORREZIONI-REVISIONE, L1-CORR-A, L1-CORR-B, CAST-L1) | |
-| 14 | `tests_js\layout_chrome.mjs`, tutte le lezioni, 4 risoluzioni, EN | 81 lezioni, 0 difetti dopo 1 correzione | 81 lezioni, 0 difetti, 8944 comandi (V4_COMANDI_COPERTI §5.2); giri parziali dopo: 0 difetti | |
-| 15 | `strumenti\misura_gaming.py --semi 50`, default | bot memoria 54,30% | bot memoria 42,25%, bot casuale 0,10% (V4_INTEGRAZIONE_2 §7.8) | |
+| 1 | pytest completo | 784 superati, 1 saltato, 1 xfail | 863 superati, 1 saltato, 1 xfail, 157 s (V4_DOMANDE_CHIUSURA §1, §10) | `863 passed, 1 skipped, 1 xfailed in 150.86s`; **riprova sul commit finale** (con i 21 test nuovi del benchmark): `884 passed, 1 skipped, 1 xfailed in 158.45s` (863 + 21 = 884) |
+| 2 | pytest `tests` intero | 351, 1 saltato, 1 xfail | 430, 1 saltato, 1 xfail (432 raccolte; V4_DOMANDE_CHIUSURA §10.1) | 430 superati + 1 saltato + 1 xfail (prima dei 21 test nuovi del benchmark) |
+| 3 | pytest `esercizi\tests` | 433 | 433 (V4_DOMANDE_CHIUSURA §10.1) | 433 superati |
+| 4 | `node tests_js\prova_animazioni.mjs` | 1430 | 1622 (V4_FIX_FINALI §6.2; V4_DOMANDE_CHIUSURA §10.2; V4_L1_CORR_A §6.4) | `1622 prove superate` |
+| 5 | `node tests_js\misura_testi.mjs` (con `JSDOM_DIR`) | 358 | 363 (stesse fonti) | `363 prove superate` |
+| 6 | `node tests_js\kit_animazioni.mjs` (con `JSDOM_DIR`) | 30 | 30 (V4_FIX_FINALI §6.2) | `30 prove superate` |
+| 7 | `node tests_js\shell_config.mjs` | 9 | 15 (V4_FIX_FINALI §6.2) | `15 prove superate, 0 fallite` |
+| 8 | `node tests_js\corse_interrotte.mjs` (nuova, con `JSDOM_DIR`) | — | 82 lezioni, 4898 coppie, 0 errori non gestiti (V4_FIX_FINALI §6.3; V4_L1_CORR_A §6.4) | 82 lezioni, 4898 coppie, `0 errori non gestiti` |
+| 9 | `inserisci_domande.py --verifica lotto_o*.json` | 316/316 | 638/638 (V4_DOMANDE_CHIUSURA §1.2) | `domande nei lotti: 638, erogabili: 638` |
+| 10 | `inserisci_domande.py --verifica lotto_m*.json` | — | 178/178 (V4_DOMANDE_CHIUSURA §1.2) | `domande nei lotti: 178, erogabili: 178` |
+| 11 | `prepara_codespaces.py --verifica` | allineato | allineato (V4_DOMANDE_CHIUSURA §1.2) | `codespaces_modello allineato alle fonti` |
+| 12 | `flusso_browser.mjs` contro `server_collaudo.py` | 182/0 | 182/0 (V4_DOMANDE_CHIUSURA §10.3) | `182 passi, 0 errori` |
+| 13 | `flusso_officina.mjs` contro `server_collaudo.py` (server nuovo) | 119/0 | 165/0 (V4_DOMANDE_CHIUSURA §10.3; V4_FIX_FINALI §6.4) | `165 passi, 0 errori` |
+| 14 | `tests_js\layout_chrome.mjs`, tutte le lezioni, 4 risoluzioni, IT | 81 lezioni, 0 difetti | ultimo giro intero: 81 lezioni, 0 difetti, 8956 comandi (V4_COLLAUDO_FINALE riga 6a, prima di P3.3 e dei fix); dopo, giri parziali: 20 lezioni (V4_FIX_FINALI §6.5), P3.3 (L1_P33 §2), P2.1 (V4_L1_CORR_A §6.4), 0 difetti | **82 lezioni provate, 0 con difetti**, 9056 comandi della finestra 3 |
+| 15 | `tests_js\layout_chrome.mjs`, tutte le lezioni, 4 risoluzioni, EN | 81 lezioni, 0 difetti dopo 1 correzione | ultimo giro intero: 81 lezioni, 0 difetti, 8944 comandi (V4_COMANDI_COPERTI §5.2); dopo, gli stessi giri parziali del punto 14 in EN, 0 difetti | **82 lezioni provate, 0 con difetti**, 9056 comandi della finestra 3 |
+| 16 | `strumenti\misura_gaming.py --semi 50`, default | bot memoria 54,30% | bot memoria 42,25%, bot casuale 0,10%, 433 s (V4_DOMANDE_CHIUSURA §9) | bot memoria 42,25%, bot casuale 0,00-0,20%, 415,9 s (lo xfail resta) |
+| 17 | `tests\test_estrazione.py::test_estrazione_del_documento_vero_riproducibile` (solo sul PC, con il documento) | — | non eseguibile nella sandbox; rossa finché il documento non è allineato (§7.1) | non eseguibile nella sandbox (saltata) |
 
 ---
 
 ## 10. Come si prova (PowerShell, PC di France; un comando per blocco)
+
+### 10.0 Ordine e che cosa guardare per primo
+
+1. Ordine sul PC: (1) applicare il bundle (§10.4, prima del push); (2) allineare il documento benchmark (§7.1, con l'estrazione di controllo dentro lo script); (3) chiudere il server vecchio e lanciare `collaudo.ps1` (§10.2); (4) guardare nel browser le cose qui sotto; (5) push (§10.4).
+2. Cose nuove da guardare per prime (accesso con email qualsiasi e codice `DEMO-AGENTI`):
+   - 2.1 **P3.3** «Gli strati della scheda»: la lezione nuova. Premere «Arricchisci», aprire un'etichetta, portare il cursore «Mesi passati» oltre 6, fare il «Decidi tu».
+   - 2.2 **P2.1**: premere due volte «Genera 5 volte» al passo 4: barre, lettere e contatore cambiano, e compare «generazione n. 2».
+   - 2.3 **P3.1**: la stazione che lavora si riempie e si ingrandisce; nella finestra 4 il nome è «giulia PAGANI», come l'email.
+   - 2.4 **P4.3** (MCP): contatore doppio «Senza MCP 12 · Con MCP 7» già nei passi 1 e 2; comando «Aggiungi un'app».
+   - 2.5 **P6.2**: premere un comando mentre la corsa è in moto: nessun blocco.
+   - 2.6 **Errore al livello 1** (una pillola qualunque): niente risposta giusta, poi il livello 2 «il perché»; la domanda di livello 2 non deve far capire la risposta del livello 1.
+   - 2.7 **Glossario delle domande** («Parole del passo»): le definizioni non devono dare la risposta.
+   - 2.8 **Officina**: dalla mappa del Livello 1 scorsa in basso entrare nell'Officina: la mappa si apre **in cima**, con il riquadro «Prossima unità consigliata» intero (in EN su 2-3 righe).
+   - 2.9 **Linguetta «continua ↓»** sotto la finestra 3 (per esempio P8.4, passo 5, a 1280×800), con le barre di scorrimento di Windows.
+   - 2.10 **Schermi stretti** sotto 1100 px: una lezione del Livello 1 e una dell'Officina.
 
 ### 10.1 Controllare il lavoro consegnato
 
@@ -359,8 +534,10 @@ git status --short | Measure-Object | Select-Object -ExpandProperty Count
 ```
 
 ```powershell
-git log --oneline -3
+git log --oneline -4
 ```
+
+Atteso, dall'alto: il commit dei documenti del coordinatore, `57339f9 CORSO-V4: allineamento del documento benchmark …`, `86fe338 CORSO-V4 (candidato) …`, `4027e7a OFFICINA-V3 …`. Il primo comando deve stampare `0` (nessun file modificato).
 
 ### 10.2 Collaudo completo e server
 
@@ -377,7 +554,7 @@ Get-NetTCPConnection -LocalPort 8780 -State Listen -ErrorAction SilentlyContinue
 Stop-Process -Id <numero>
 ```
 
-4. Collaudo completo (esito in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo_esito.txt`; alla fine con `S` parte il server):
+4. Collaudo completo (esito in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo_esito.txt`; alla fine con `S` parte il server). Se il documento benchmark non è ancora allineato (§7.1), la prova `test_estrazione_del_documento_vero_riproducibile` è rossa: atteso. Prima il §7.1.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo.ps1
@@ -405,7 +582,7 @@ Risultato in `C:\temp\misura_gaming\misura_gaming.json` e a video.
 
 ### 10.4 Applicare il bundle e fare il push (lo fa France)
 
-Il coordinatore consegna il bundle in `C:\Claude_desktop\Game_Development\_scambio_corso\` (nome previsto `corso_v4_v01.bundle`; se il nome è diverso, vale quello del messaggio di consegna).
+Il bundle è `C:\Claude_desktop\Game_Development\_scambio_corso\corso_v4_v01.bundle`: porta i tre commit del V4 sopra `4027e7a` (§1 punto 2).
 
 ```powershell
 cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
@@ -431,25 +608,10 @@ git log --oneline origin/main..main
 git push https://FranceGit:$($env:GH_TOKEN)@github.com/FranceGit/Corso_Agenti_Web.git main
 ```
 
-### 10.5 Estrazione di prova dopo aver aggiornato il documento benchmark (§7)
+### 10.5 Estrazione di prova (non serve più)
 
-```powershell
-cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
-```
-
-```powershell
-C:\Claude_desktop\Game_Development\Corso_Agenti_Web\.venv\Scripts\python.exe C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\estrai_corso.py F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.md
-```
-
-```powershell
-git diff --stat dati
-```
-
-Atteso: l'estrattore dice «domande conservate» e `git diff --stat dati` non mostra differenze (i testi del documento ora coincidono con quelli già scritti nel JSON). Se mostra differenze, un testo non è stato riportato bene: non committare, ripristinare con il comando qui sotto e ricontrollare il documento.
-
-```powershell
-git checkout -- dati
-```
+1. Lo script del §7.1 con `-Applica` fa da solo l'estrazione di controllo, su un file temporaneo, e la confronta con `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\dati\corso_v1.json` (`verifica=identico`).
+2. Non lanciare `strumenti\estrai_corso.py` sul documento: §7.1 punto 9.
 
 ### 10.6 Ripristino
 
@@ -476,7 +638,7 @@ git checkout -- dati
 | 5 | Coriandoli solo a fine unità | **Risolto** (A.3.1) |
 | 6 | Unità aperte tutte insieme | **Risolto**: prerequisiti + storico + unità consigliata (A.3.2, decisione 3.4) |
 | 7 | Aiuti che calano unità dopo unità | Aperto |
-| 8 | Livello 2 anche dopo un livello 1 sbagliato | **Fatto** (A.3.3); resta la domanda sui bot (§3 domanda 1) |
+| 8 | Livello 2 anche dopo un livello 1 sbagliato | **Fatto** (A.3.3); France l'ha confermata il 23/11 nonostante il costo sui bot (§2.8) |
 | 9 | Unità chiusa solo con l'esercizio superato | Aperto (oggi bastano le 4 pillole) |
 | 10 | Sfida di fine unità | Aperto (proposta: dopo la semplificazione del Livello 2) |
 | 11 | «Non lo so ancora» e «quanto sei sicuro?» | Aperto (proposta: versione gamificata) |
@@ -489,20 +651,20 @@ git checkout -- dati
 | 18 | Più domande per concetto | **Risolto**: 638 domande, almeno 8 per concetto |
 | 19 | Registrare dove gli studenti abbandonano | Aperto (serve una regola sui dati personali) |
 | 20 | B1 colonne/carta di stile, B9 «continua ↓» | **Risolto** (A.2: «disposizione/guida/continua» ok) |
-| 21 | Soglia del bot che ricorda (5%) non raggiunta | Aperto: oggi 42,25% con A.3.3, 25,10% senza (§3 domanda 1; §8 punti 3-5) |
+| 21 | Soglia del bot che ricorda (5%) non raggiunta | Aperto: oggi 42,25% con A.3.3 (scelta di France), 25,10% senza; si rimisura dopo il pilota (§8.5) |
 | 22 | Due validatori di schema non unificati | **Risolto**: restano separati (A.3.6) |
 | 23 | Gianni Kumar e Lisa Andreoli | Chiuso già in v03 |
-| 24 | Estendere il cast al Livello 1 | **Fatto** (A.3.4, CAST-L1); restano la ratifica dei nomi e i cognomi nell'Officina (§3 domande 5 e 6) |
+| 24 | Estendere il cast al Livello 1 | **Fatto** (A.3.4, CAST-L1); nomi chiusi da France il 23/11; restano i cognomi nel materiale dell'Officina (§5.6 punto 6) |
 | 25 | «Assistente libero» come nome del componente | Aperto: resta in `esercizi\assistente\configurazione.py`, `backend.py`, `assistente.json` |
-| 26 | Esito del collaudo del Livello 2 e ordine dei cantieri | **Risolto**: France ha provato V3 e ha deciso il prossimo cantiere (§8) |
+| 26 | Esito del collaudo del Livello 2 e ordine dei cantieri | **Risolto**: France ha provato V3 e ha deciso il lavoro sul Livello 2 (§8) |
 
 ### 11.2 Dal §7 di v03 (aperture)
 
 1. Collaudo del Livello 2 da parte di France: fatto sul pacchetto V3; nuovo giro dopo la semplificazione.
 2. Decisione sul riscontro dopo l'errore: fatto.
-3. Foto su Chrome in inglese: `layout_chrome` in EN su tutte le 81 lezioni a 4 risoluzioni, 0 difetti. Resta la verifica a occhio su un browser vero (§7 punto 4).
+3. Foto su Chrome in inglese: `layout_chrome` in EN su tutte le 82 lezioni a 4 risoluzioni, 0 difetti (collaudo finale). Resta la verifica a occhio su un browser vero (§10.0).
 4. Pubblicazione del repo studente (`C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PUBBLICA_OFFICINA.cmd`, guida in `KT_CORSO_v01.md` §8.4) e prova in un Codespace vero: aperto. Mai visti ancora: Docker vero, Codespace vero, Groq vero.
-5. Animazioni del Livello 1 nel nuovo stile: **fatto** (38 lezioni).
+5. Animazioni del Livello 1 nel nuovo stile: **fatto** (40 lezioni, una per pillola).
 6. Cantieri futuri approvati in linea di principio: versione PDF, assistente della piattaforma, sostituire patowari con un CRM didattico originale MIT dopo la beta: aperti.
 7. Pulizie tecniche:
    - 7.1 `ciclo_agente` fra le lezioni senza riassunto: **risolto** (lista vuota);
@@ -510,9 +672,9 @@ git checkout -- dati
    - 7.3 buco nella numerazione dei concetti dell'Officina (manca CO41): aperto;
    - 7.4 generatori delle lezioni O10 fuori dal repo divergenti (fanno fede i JSON del repo): aperto; in più, i generatori delle domande nuove (`_lavoro\v4_domande_piu*`) non hanno le correzioni dei revisori (fanno fede i lotti JSON);
    - 7.5 fisica dei coriandoli (gravità, velocità) ancora nel codice della shell: aperto;
-   - 7.6 `CONTRATTO_CONTENUTI_OFFICINA.md` dice ancora «316 domande» (righe 5 e 72): da aggiornare a 638;
+   - 7.6 `CONTRATTO_CONTENUTI_OFFICINA.md` dice «638 domande»: **risolto** (FIX-FINALI);
    - 7.7 `esercizi\webapp\esercizi.js` ha un suo `errore()` che non mostra ancora indirizzo e stato: aperto.
-8. Prima della **beta**: spegnere `alpha.modalita_alpha` (con la deroga dello sblocco che smette di valere) e sistemare il caso «Ricomincia» prima di V4 (§8 punto 7).
+8. Prima della **beta**: spegnere `alpha.modalita_alpha` (con la deroga dello sblocco che smette di valere) e sistemare il caso «Ricomincia» prima di V4 (§8.5 punto 4).
 
 ---
 
@@ -525,7 +687,10 @@ Nuove in V4:
 3. **«Prova tu»** dice dove agire (finestra 3, con il nome), in che ordine, e dove guardare (finestra 2 o 4), senza dare il risultato.
 4. **«Decidi tu» non indovinabili**: nessuna risposta fissa o sequenza dell'elenco fa il pieno; le prove della lezione lo controllano.
 5. **Un termine = un significato** in tutto il corso.
-6. Ogni ritocco a un testo di pillola del Livello 1 produce un file `DA_RIPORTARE_BENCHMARK_*.md` da riportare nel documento benchmark.
+6. Ogni ritocco a un campo del documento benchmark (progetti delle animazioni, domande benchmark) si fa nel JSON e poi si rigenera `strumenti\ritocchi_v4\ritocchi_documento_v4.json` con `strumenti\prepara_ritocchi_documento.py` (MANUTENZIONE §2); nel documento lo porta `strumenti\allinea_benchmark.ps1`. Altrimenti `tests\test_allinea_documento_benchmark.py` diventa rossa.
+7. **Il livello 2 non suggerisce la risposta del livello 1**: né la domanda di livello 2, né le sue opzioni, né il «perché» di un'opzione sbagliata, né il glossario.
+8. **Una sola definizione per termine** nel glossario di ciascun livello (`tests\test_lezioni_officina.py::test_glossario_coerente`, `tests\test_domande_autori.py::test_glossario_del_livello1_coerente`).
+9. **Dopo ogni `await` di un'animazione si controlla l'esito** prima di toccare la scena (`tests_js\corse_interrotte.mjs`).
 
 ---
 
@@ -534,7 +699,10 @@ Nuove in V4:
 | Trappola | Cosa succede | Regola |
 |---|---|---|
 | Server lasciato acceso durante un aggiornamento | «Presentazione mancante», «Not Found»; da V4 la pagina mostra solo l'avviso del server vecchio | chiudere il server e riavviarlo (§10.2) |
-| `estrai_corso.py` lanciato prima di riportare i testi nel documento benchmark | in `corso_v1.json` tornano in silenzio le descrizioni vecchie delle animazioni | prima il §7, poi l'estrazione |
+| `estrai_corso.py` lanciato sul documento benchmark | prima dell'allineamento: in `corso_v1.json` tornano in silenzio le descrizioni vecchie delle animazioni e sulle domande cambiate l'estrattore si ferma; dopo: restano circa 347 opzioni diverse nel documento | non lanciarlo; l'estrazione di controllo la fa `strumenti\allinea_benchmark.ps1` (§7.1) |
+| `strumenti\applica_ritocchi_l1.py --benchmark-md` puntato sul documento benchmark vero | il documento viene **sovrascritto** con il solo elenco dei testi | `--benchmark-md` è un file nuovo per l'elenco; il documento si allinea come al §7.1 |
+| `collaudo.ps1` sul PC con il documento non allineato | `test_estrazione_del_documento_vero_riproducibile` rossa | atteso: prima il §7.1 |
+| Codice dopo un `await` che tocca la scena senza controllare l'esito | errore o scena sporca se lo studente preme un comando a corsa in moto | `if (!(await …)) return false;` (`tests_js\corse_interrotte.mjs`) |
 | Lotti di domande rigenerati dai sorgenti degli autori (`_lavoro\v4_domande_piu*`) | si perdono le correzioni dei revisori | fanno fede i lotti JSON del repo |
 | Nome di persona nuovo nel Livello 1 con un cognome del cast | `tests\test_cast_corso.py` rosso | scegliere un cognome che non è nel cast |
 | Parametri dello sblocco cambiati nella config generale | cambiano anche il Livello 1 | per la sola Officina usare `officina.override_config` |
@@ -545,6 +713,6 @@ Nuove in V4:
 
 ## 14. Prime 3 mosse di chi riprende
 
-1. Leggere questo KT e la sezione V4 di `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md`; far chiudere a France il server vecchio e lanciare `collaudo.ps1` (§10.2); confrontare con il §9.
-2. Fare a France le 6 domande del §3, una per volta, con l'esempio, e aspettare il suo via; far ratificare il §5; ricordargli il §7 (documento benchmark).
-3. Aprire il prossimo cantiere (§8): proposta di divisione nucleo/bonus del Livello 2 da far approvare, studente simulato sul Livello 2, poi pilota su O1.
+1. Leggere questo KT e la sezione V4 di `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md`; seguire con France l'ordine del §10.0 (bundle, documento benchmark del §7.1, collaudo); confrontare con il §9.
+2. Chiedere a France l'approvazione della proposta per il Livello 2 (§3, §8.3), con l'esempio, e aspettare il suo via. Nessun'altra domanda: nomi e numeri d'esempio sono chiusi.
+3. Portare avanti il pilota O0 + O1 nel ramo `pilota_o1`: prima l'integrazione (§8.4 punto 4), poi i criteri di «fatto» del §8.2 punto 11.
