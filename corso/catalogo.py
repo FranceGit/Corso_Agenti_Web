@@ -30,6 +30,7 @@ class Catalogo:
         self._banca: dict[str, list[Domanda]] = {}
         self._verifica_incroci()
         self.fasce: dict[str, str] = self._fasce()
+        self.codici: dict[str, dict[str, str]] = self._codici()
         self.motivi_non_erogabile: dict[str, list[str]] = {did: self._motivi(d) for did, d in self._domande.items()}
 
     # ------------------------------------------------------------ caricamento
@@ -118,6 +119,51 @@ class Catalogo:
             if bonus:
                 raise ErroreDati(f"pillola {p.id}: prerequisiti bonus {bonus} (una pillola bonus non apre e non blocca nulla)")
         return fasce
+
+    def _codici(self) -> dict[str, dict[str, str]]:
+        """Codice VISIBILE di ogni pillola, per lingua (V5, A9 di France: nucleo e approfondimenti riconoscibili).
+
+        percorso.codice_visibile.fonte: "id" = l'id della pillola (Livello 1: P3.2); "dati" = il campo codice_visibile
+        della pillola, obbligatorio e uguale alla regola di config (formato_nucleo con {modulo} e {n}, numerazione in
+        sequenza delle sole schede di nucleo del modulo; formato_bonus con {modulo} e {lettera}, lettere_bonus in
+        ordine). Un codice mancante o diverso dalla regola ferma il caricamento e nomina la pillola."""
+        fonte = self.cfg.prendi("percorso", "codice_visibile", "fonte", tipo=str)
+        lingue = self.cfg.lingue()
+        if fonte == "id":
+            return {p.id: {l: p.id for l in lingue} for p in self.corso.pillole()}
+        if fonte != "dati":
+            raise ErroreConfigurazione(f"percorso.codice_visibile.fonte = {fonte!r}: valori ammessi ['id', 'dati']")
+        formati = {f: self.cfg.prendi("percorso", "codice_visibile", f"formato_{f}", tipo=dict) for f in ("nucleo", "bonus")}
+        lettere = self.cfg.prendi("percorso", "codice_visibile", "lettere_bonus", tipo=str)
+        for f, testi in formati.items():
+            for l in lingue:
+                if not isinstance(testi.get(l), str) or not testi[l].strip():
+                    raise ErroreConfigurazione(f"percorso.codice_visibile.formato_{f}: manca il testo '{l}'")
+        codici: dict[str, dict[str, str]] = {}
+        for m in self.corso.moduli:
+            n = k = 0
+            for p in m.pillole:
+                if self.fasce[p.id] == "nucleo":
+                    n += 1
+                    valori = {"modulo": m.id, "n": n}
+                else:
+                    if k >= len(lettere):
+                        raise ErroreConfigurazione(f"percorso.codice_visibile.lettere_bonus: troppo poche lettere per {m.id}")
+                    valori = {"modulo": m.id, "lettera": lettere[k]}
+                    k += 1
+                atteso = {l: formati[self.fasce[p.id]][l].format(**valori) for l in lingue}
+                if p.codice_visibile is None:
+                    raise ErroreDati(f"pillola {p.id}: manca codice_visibile (atteso {atteso})")
+                scritto = {l: getattr(p.codice_visibile, l) for l in lingue}
+                if scritto != atteso:
+                    raise ErroreDati(f"pillola {p.id}: codice_visibile {scritto} diverso dalla regola di config {atteso}")
+                codici[p.id] = atteso
+        return codici
+
+    def codice(self, pid: str, lingua: str) -> str:
+        """Codice da mostrare allo studente per la pillola (mai l'id interno, se la config dice «dati»)."""
+        self.pillola(pid)
+        return self.codici[pid][lingua]
 
     def fascia(self, pid: str) -> str:
         self.pillola(pid)

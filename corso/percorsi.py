@@ -2,8 +2,8 @@
 
 - Anello = gruppo di pillole (dal modulo), dall'esterno (1) verso l'interno.
 - Spicchio = una pillola. TUTTI gli spicchi compaiono sempre, ognuno una sola volta.
-  L'ordine dentro l'anello cambia con il seme, rispetta i prerequisiti della pillola e preferisce
-  (senza obbligare) gli spicchi legati piu' forte al precedente nel knowledge graph.
+  L'ordine dentro l'anello (percorso.ordine_spicchi) e' quello del corso oppure cambia con il seme; rispetta sempre
+  i prerequisiti della pillola e, col seme, preferisce (senza obbligare) gli spicchi legati piu' forte al precedente.
 - Striscia = una domanda erogabile su un concetto dello spicchio. Per ogni concetto si estrae un numero
   di strisce fra minimo e massimo (configurazione); se il concetto non ha abbastanza domande erogabili lo
   spicchio NON e' erogabile e la carenza viene dichiarata (mai riempita in silenzio).
@@ -56,8 +56,17 @@ def peso_legame(catalogo: Catalogo, p1: str, p2: str) -> int:
     return sum(a.peso for a in catalogo.kg.archi if (a.da in c1 and a.a in c2) or (a.da in c2 and a.a in c1))
 
 
+ORDINI_SPICCHI = ("seme", "corso")
+
+
 def genera_anelli(catalogo: Catalogo, seme: str) -> list[Anello]:
+    """Anelli dello studente. percorso.ordine_spicchi: 'seme' = ordine personale (dal seme, preferendo i legami del
+    knowledge graph); 'corso' = ordine del corso (pillole nell'ordine dei dati, cioe' la numerazione), sempre nel
+    rispetto dei prerequisiti. Le DOMANDE restano personali in entrambi i casi (genera_strisce, ordine_opzioni)."""
     cfg = catalogo.cfg
+    ordine_spicchi = cfg.prendi("percorso", "ordine_spicchi", tipo=str)
+    if ordine_spicchi not in ORDINI_SPICCHI:
+        raise ErroreConfigurazione(f"percorso.ordine_spicchi = {ordine_spicchi!r}: valori ammessi {list(ORDINI_SPICCHI)}")
     peso_base = cfg.prendi("percorso", "peso_base_candidato", tipo=int)
     if peso_base <= 0:
         raise ErroreConfigurazione("percorso.peso_base_candidato deve essere positivo (altrimenti un candidato non legato non e' mai scelto)")
@@ -81,6 +90,11 @@ def genera_anelli(catalogo: Catalogo, seme: str) -> list[Anello]:
             ]
             if not pronti:
                 raise ErroreGrafo(f"anello {numero}: prerequisiti ciclici fra {sorted(restanti)}")
+            if ordine_spicchi == "corso":
+                scelto = min(pronti, key=membri.index)  # la prima, nella numerazione del corso, fra quelle pronte
+                ordine.append(scelto)
+                restanti.remove(scelto)
+                continue
             if ordine:
                 pesi = [peso_base + peso_legame(catalogo, ordine[-1], p) for p in pronti]
             else:

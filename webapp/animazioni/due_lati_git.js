@@ -119,7 +119,11 @@ export function rigaIn(idLato, idZona, k) {
   const z = zona(idLato, idZona);
   return { x: z.x + 8, y: z.y + 26 + k * F.riga, w: z.w - 16, h: F.chip_h };
 }
-export function testoCommit(sc, id) { return `${id} · ${commitDi(sc, id).messaggio}`; }
+/**
+ * Testo visibile di un commit: solo il suo messaggio. L'id (A, B, C, D) resta interno: mostrato, faceva vedere allo
+ * studente «A, B, D» senza la C del collega (segnalazione A2 di France, 23/11/2026).
+ */
+export function testoCommit(sc, id) { return commitDi(sc, id).messaggio; }
 export function limiti() { return { banda: { max: F.banda.w - 24, righe: 2, px: PX.testo } }; }
 export function geometriaEtichette(sc, kit) {
   const E = sc.etichette;

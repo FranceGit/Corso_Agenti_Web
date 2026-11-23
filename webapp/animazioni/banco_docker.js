@@ -1,7 +1,8 @@
 // Lezioni del NUCLEO di O1 «Docker da vicino» (PILOTA, PO1.N1…PO1.N8), con il kit delle animazioni (contesto.kit).
-// Un solo computer simulato per tutto il modulo, con il paragone della carta intestata: l'immagine è una risma già
-// stampata, ogni container è un foglio preso dalla risma, il volume è un raccoglitore fuori dal foglio, il Dockerfile è
-// l'ordine alla tipografia. Lo studente «dà» i comandi con i bottoni della finestra 3; la scena (finestra 2) mostra che
+// Un solo computer simulato per tutto il modulo, con il paragone della carta intestata: l'immagine è l'originale (logo
+// e intestazione che non cambiano mai), ogni container è un foglio stampato dall'originale su cui si scrive, il volume è
+// il raccoglitore fuori dal foglio, il Dockerfile è l'ordine alla tipografia (la build prepara l'originale). Nel codice
+// la figura dell'immagine si chiama ancora «risma» (nome interno, mai mostrato). Lo studente «dà» i comandi con i bottoni della finestra 3; la scena (finestra 2) mostra che
 // cosa nasce, parte, si ferma o sparisce, e un terminale simulato riporta il comando e la sua risposta; la finestra 4
 // dice che cosa è cambiato sul computer. Ogni lezione sceglie nello scenario i pezzi visibili, i comandi e i testi:
 // nessun testo e nessun numero di contenuto in questo file (layout e regole del computer simulato sì).
@@ -20,7 +21,9 @@ export const FORMATI = {
   build: { sinistra: { x: 16, y: 40, w: 320, h: 196 }, risma: { x: 346, y: 40, w: 116, h: 196 }, posti: [{ x: 472, y: 40, w: 112, h: 196 }], terminale: { x: 16, y: 250, w: 568, h: 182 } },
   porte: { pc: [{ x: 16, y: 52, w: 200, h: 64 }, { x: 16, y: 156, w: 200, h: 64 }], crm: { x: 360, y: 40, w: 224, h: 196 }, regola: { x: 16, y: 262, w: 568, h: 150 } },
 };
-const AZIONI = ["run", "post", "post_errore", "get", "ps", "ps_a", "stop", "rm", "up", "up_build", "down", "restart", "compose_ps", "logs", "logs_f", "ferma_log", "build", "codice", "history", "connessioni", "cd", "curl_post", "curl_get", "ricomincia"];
+const AZIONI = ["run", "post", "post_errore", "get", "ps", "ps_a", "stop", "rm", "up", "up_build", "down", "restart", "compose_ps", "logs", "logs_f", "ferma_log", "build", "codice", "history", "connessioni", "cd", "curl_post", "curl_get", "yml_riga", "ricomincia"];
+// azioni che non scrivono una riga nel terminale (quindi senza «riga» nello scenario)
+const SENZA_TERMINALE = ["ricomincia", "yml_riga"];
 const SCELTE = ["scelta_volume", "chiave", "scelta_porta"];
 const CHIAVI_STATO = ["passo", "formato", "comandi", "immagine", "fogli", "volume", "volume_lead", "cartella", "codice", "chiave_dockerfile", "porta", "log", "segui", "evidenzia"];
 
@@ -67,7 +70,8 @@ export function validaStato(sc, st) {
   for (const c of st.comandi) {
     if (c.startsWith("riga_")) { rigaDi(sc, c); voce(voce(sc.comandi, c, "scenario.comandi"), "etichetta", `scenario.comandi.${c}`); continue; }
     if (!AZIONI.includes(c) && !SCELTE.includes(c)) throw new Error(`${COMPONENTE}: comando «${c}» sconosciuto`);
-    if (AZIONI.includes(c) && c !== "ricomincia") CMD(sc, c);
+    if (AZIONI.includes(c) && !SENZA_TERMINALE.includes(c)) CMD(sc, c);
+    if (c === "yml_riga") { voce(voce(sc.comandi, c, "scenario.comandi"), "etichetta", `scenario.comandi.${c}`); for (const v of [false, true]) righeYml(sc, { ...st, volume: v }, true); }
   }
   if (st.immagine !== null && !(Number.isInteger(st.immagine.versione) && typeof st.immagine.chiave === "boolean")) throw new Error(`${COMPONENTE}: immagine non valida`);
   if (!["casa", "o1"].includes(st.cartella)) throw new Error(`${COMPONENTE}: cartella «${st.cartella}»`);
@@ -119,6 +123,14 @@ export function esegui(sc, stato, azione, iniziale) {
   const fuoriCartella = () => { risposta("no_compose", {}, "errore"); return esito("male", "esito_no_compose"); };
   const nomeCompose = (ruolo) => voce(voce(sc, "compose", "scenario").nomi, ruolo, "scenario.compose.nomi");
 
+  if (azione === "yml_riga") {
+    // legenda del docker-compose.yml: ogni pressione illumina la riga dopo e la spiega nella finestra 4
+    const yml = righeYml(sc, s, true);
+    s.evidenzia = (s.evidenzia + 1) % yml.length;
+    const r = yml[s.evidenzia];
+    eventi.push({ tipo: "riga" });
+    return { stato: s, righe, eventi, esito: { classe: "ok", testo: riempi(T(sc, "esito_yml_riga"), { k: s.evidenzia + 1, n: yml.length, riga: r.testo.trim(), spiega: r.spiega }) } };
+  }
   if (azione.startsWith("riga_")) {
     const r = rigaDi(sc, azione);
     s.evidenzia = righeDockerfile(sc, s).indexOf(r);
@@ -317,12 +329,25 @@ export function esegui(sc, stato, azione, iniziale) {
 /** Cambia una scelta della finestra 3 (volume, chiave nel Dockerfile, porta). Cambiare il file non tocca ciò che esiste già. */
 export function scegli(sc, stato, scelta, valore) {
   const s = copia(stato);
-  if (scelta === "scelta_volume") { if (typeof valore !== "boolean") throw new Error("scelta_volume: atteso vero/falso"); s.volume = valore; return { stato: s, esito: { classe: "avviso", testo: T(sc, valore ? "esito_scelta_volume_si" : "esito_scelta_volume_no") } }; }
+  if (scelta === "scelta_volume") { if (typeof valore !== "boolean") throw new Error("scelta_volume: atteso vero/falso"); s.volume = valore; s.evidenzia = -1; return { stato: s, esito: { classe: "avviso", testo: T(sc, valore ? "esito_scelta_volume_si" : "esito_scelta_volume_no") } }; }
   if (scelta === "chiave") { if (typeof valore !== "boolean") throw new Error("chiave: atteso vero/falso"); s.chiave_dockerfile = valore; return { stato: s, esito: { classe: "avviso", testo: T(sc, valore ? "esito_chiave_si" : "esito_chiave_no") } }; }
   if (scelta === "scelta_porta") { if (!["tutti", "locale"].includes(valore)) throw new Error(`scelta_porta: «${valore}»`); s.porta = valore; return { stato: s, esito: { classe: "avviso", testo: T(sc, valore === "tutti" ? "esito_scelta_tutti" : "esito_scelta_locale") } }; }
   throw new Error(`${COMPONENTE}: scelta sconosciuta «${scelta}»`);
 }
 
+/**
+ * Righe del docker-compose.yml mostrato (con o senza volume). Ogni riga è un testo, oppure {testo, spiega} quando la
+ * lezione spiega il file riga per riga (comando «yml_riga»): in quel caso tutte le righe devono avere la spiegazione.
+ */
+export function righeYml(sc, s, spiegate = false) {
+  const righe = voce(voce(sc, "yml", "scenario"), s.volume ? "con_volume" : "senza_volume", "scenario.yml");
+  if (!Array.isArray(righe) || !righe.length) throw new Error(`${COMPONENTE}: scenario.yml senza righe`);
+  return righe.map((t, i) => {
+    if (typeof t === "string" && !spiegate) return { testo: t };
+    if (t && typeof t === "object" && typeof t.testo === "string" && typeof t.spiega === "string" && t.spiega.trim()) return { testo: t.testo, spiega: t.spiega };
+    throw new Error(`${COMPONENTE}: riga ${i + 1} di scenario.yml ${spiegate ? "senza spiegazione (serve {testo, spiega} per il comando yml_riga)" : "non valida"}`);
+  });
+}
 /** Riga del Dockerfile spiegata da un comando «riga_<id>». */
 export function rigaDi(sc, azione) {
   const id = azione.slice("riga_".length);
@@ -343,6 +368,8 @@ export function provaConnessioni(s) {
 // ------------------------------------------------------------------ geometria (pura, provata)
 
 export const larghezzaMono = (testo, px = PX.mono) => testo.length * px * MONO;
+/** Spazi in testa a una riga di codice resi visibili nell'SVG (che altrimenti li comprime): stessi caratteri, stessa larghezza. */
+export const rientroVisibile = (t) => t.replace(/^ +/, (m) => "\u00a0".repeat(m.length));
 /** Va a capo per caratteri (testo monospazio) dentro una larghezza. */
 export function aCapoMono(testo, w, px = PX.mono) {
   const max = Math.max(8, Math.floor(w / (px * MONO)));
@@ -508,7 +535,8 @@ export function monta(radice, lez, contesto) {
     righeTesto.forEach((t, i) => {
       const y = r.y + 48 + i * RIGA;
       const fondo = s_("rect", { x: r.x + 4, y: y - 14, width: r.w - 8, height: RIGA, rx: 4, fill: C(t.chiave ? "errore" : "azione", "chiaro"), opacity: evidenzia === i || t.chiave ? 1 : 0 });
-      const riga = testo(r.x + 10, y, t.testo, { mono: true, colore: t.chiave ? C("errore", "testo") : C("inchiostro") });
+      // i rientri contano (in YAML dicono chi sta dentro chi): gli spazi in testa diventano spazi non divisibili, che l'SVG non comprime
+      const riga = testo(r.x + 10, y, rientroVisibile(t.testo), { mono: true, colore: t.chiave ? C("errore", "testo") : C("inchiostro") });
       g.append(fondo, riga);
       nodi.righe.push({ fondo, riga });
     });
@@ -556,7 +584,7 @@ export function monta(radice, lez, contesto) {
     const q = F.regola;
     g.append(s_("rect", { x: q.x, y: q.y, width: q.w, height: q.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }));
     g.append(testo(q.x + 14, q.y + 26, E.regola_titolo, { peso: 800, px: PX.titolo }));
-    voce(voce(sc, "regola_righe", "scenario"), stato.porta, "scenario.regola_righe").forEach((t, i, arr) => g.append(testo(q.x + 14, q.y + 56 + i * RIGA, t, { mono: true, colore: i === arr.length - 1 ? C("azione", "testo") : C("inchiostro"), peso: i === arr.length - 1 ? 700 : 500 })));
+    voce(voce(sc, "regola_righe", "scenario"), stato.porta, "scenario.regola_righe").forEach((t, i, arr) => g.append(testo(q.x + 14, q.y + 56 + i * RIGA, rientroVisibile(t), { mono: true, colore: i === arr.length - 1 ? C("azione", "testo") : C("inchiostro"), peso: i === arr.length - 1 ? 700 : 500 })));
     return g;
   }
   function disegnaScena() {
@@ -566,7 +594,7 @@ export function monta(radice, lez, contesto) {
     if (stato.formato === "porte") figli.push(porte(F));
     else {
       if (stato.formato === "fogli") figli.push(risma(F.sinistra));
-      if (stato.formato === "compose") figli.push(cartaCodice(F.sinistra, voce(sc, "yml", "scenario")[stato.volume ? "con_volume" : "senza_volume"].map((t) => ({ testo: t })), E.file_compose, -1));
+      if (stato.formato === "compose") figli.push(cartaCodice(F.sinistra, righeYml(sc, stato, stato.comandi.includes("yml_riga")), E.file_compose, stato.evidenzia));
       if (stato.formato === "build") {
         figli.push(cartaCodice(F.sinistra, righeDockerfile(sc, stato), riempi(E.file_dockerfile, { v: stato.codice }), stato.evidenzia));
         figli.push(risma(F.risma));

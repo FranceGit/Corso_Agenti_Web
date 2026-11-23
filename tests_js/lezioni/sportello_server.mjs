@@ -1,6 +1,6 @@
 // Prove della lezione PO0.4 "Programmi che rispondono" (logica e geometria pure, entrambe le lingue).
 import {
-  voce, etichettaBusta, leadDi, invia, esito, riquadroSportello, tracciatoBusta, posizioneLead,
+  voce, etichettaBusta, leadDi, invia, esito, risposta, NON_RISPOSTE, riquadroSportello, tracciatoBusta, posizioneLead,
   geometriaEtichette, riquadroEtichetta, limiti, FORMATI,
 } from "../../webapp/animazioni/sportello_server.js";
 
@@ -88,7 +88,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     }
     const S = Fu.sportello;
     leadDi(sc, sc.lead_nuovi.length).forEach((n, k) => {
-      const p = posizioneLead(k);
+      const p = posizioneLead(sc, k);
       assert.ok(p.y + 4 <= S.y + S.h && p.x + kit.larghezzaStimata(n, 14, { grassetto: true }) <= (k % 2 ? S.x + S.w - 6 : S.x + S.w / 2 + 4), `lead ${n}`);
     });
     for (const st of [base, { ...base, porta: 8001 }, { ...base, chi: "altro" }]) {
@@ -96,5 +96,28 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       for (let k = 0; k <= 20; k++) { const q = t.punto(k / 20); assert.ok(q.x >= 0 && q.x <= VB.w && q.y >= 0 && q.y < Fu.banda.y, "busta fuori"); }
     }
     assert.ok(Fu.collega.x + Fu.collega.w < Fu.tuo.x && Fu.tuo.y + Fu.tuo.h < Fu.banda.y);
+  });
+
+  prova(`[${lingua}] sportello_server: il riquadro «Risposta» segue l'ultima richiesta vera (A1 di France: mai la risposta di prima)`, () => {
+    const altra = sc.porte.find((p) => p !== sc.porta_server);
+    // prima di ogni richiesta, dopo una scelta e durante il viaggio: nessun riquadro «Risposta»
+    assert.equal(risposta(sc, null, 0), null);
+    for (const t of NON_RISPOSTE) assert.equal(risposta(sc, { tipo: t, testo: "x" }, 0), null, t);
+    assert.equal(esito(sc, { tipo: "scelta", testo: "x" }).classe, "neutro");
+    // GET riuscita sulla porta del server: i lead veri
+    const g = invia(sc, base, "GET");
+    assert.deepEqual(risposta(sc, g, 0).righe, leadDi(sc, 0));
+    // poi la porta vuota: nessun lead nella risposta, il messaggio nomina la porta e spiega «connection refused»
+    const v = invia(sc, { ...base, porta: altra }, "GET");
+    const rv = risposta(sc, v, 0);
+    assert.equal(rv.classe, "male");
+    assert.ok(rv.righe[0].includes(String(altra)));
+    assert.ok(rv.righe.join(" ").includes("connection refused"));
+    for (const n of leadDi(sc, 0)) assert.ok(!rv.righe.join(" ").includes(n), `«${n}» non deve comparire come risposta`);
+    const ra = risposta(sc, invia(sc, { ...base, chi: "altro" }, "GET"), 0);
+    assert.equal(ra.classe, "male");
+    assert.ok(ra.righe.join(" ").includes("connection refused"));
+    for (const t of [...rv.righe, ...ra.righe, T.in_viaggio]) assert.ok(pulito(t), t);
+    assert.equal(risposta(sc, invia(sc, { ...base, aggiunti: sc.lead_nuovi.length }, "POST"), sc.lead_nuovi.length), null, "POST rifiutata: nessun elenco");
   });
 }

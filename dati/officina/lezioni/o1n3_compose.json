@@ -38,13 +38,17 @@
     },
     "fai": [
      {
+      "it": "Premi «Spiega la riga dopo», una volta per ogni riga del file.",
+      "en": "Press «Explain the next line», once for each line of the file."
+     },
+     {
       "it": "Premi «docker compose up -d».",
       "en": "Press «docker compose up -d»."
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 conta i container; nel terminale una riga per ciascuno: Created è creato, Started acceso.",
-     "en": "In window 2 count the containers; in the terminal one line each: Created means created, Started started."
+     "it": "Finestra 2: la riga illuminata. Finestra 4: che cosa vuol dire. Poi conta i container.",
+     "en": "Window 2: the lit line. Window 4: what it means. Then count the containers."
     }
    },
    "concetti": [
@@ -54,6 +58,7 @@
     "passo": "un_file",
     "formato": "compose",
     "comandi": [
+     "yml_riga",
      "up",
      "post"
     ],
@@ -85,8 +90,8 @@
      "en": "docker compose down stops and deletes the file's containers."
     },
     {
-     "it": "Ricordi docker rm? È la stessa cosa per tutti i container insieme: quello che avevano scritto sparisce.",
-     "en": "Remember docker rm? It is the same thing for all the containers at once: what they had written disappears."
+     "it": "Come docker rm, ma per tutti i container insieme: quello che avevano scritto sparisce.",
+     "en": "Like docker rm, but for all the containers at once: what they had written disappears."
     },
     {
      "it": "Il file di partenza del CRM del laboratorio ha proprio questo problema.",
@@ -380,8 +385,8 @@
     "en": "Compose cannot find docker-compose.yml: you are not in the right folder."
    },
    "esito_up": {
-    "it": "Sono nati {contati}, uno per ogni pezzo del file. Il CRM parte con {lead}.",
-    "en": "{contati} are born, one for each part of the file. The CRM starts with {lead}."
+    "it": "Sono nati {contati}, uno per ogni pezzo del file. Il CRM parte con {lead}. Nel terminale: Created = creato, Started = acceso.",
+    "en": "{contati} are born, one for each part of the file. The CRM starts with {lead}. In the terminal: Created = created, Started = started."
    },
    "esito_up_gia": {
     "it": "I container erano già accesi: compose non ha cambiato niente.",
@@ -402,6 +407,10 @@
    "esito_post": {
     "it": "Il lead è arrivato a crm: adesso ha {lead}.",
     "en": "The lead reached crm: it now has {lead}."
+   },
+   "esito_yml_riga": {
+    "it": "Riga {k} di {n} · {riga} → {spiega}",
+    "en": "Line {k} of {n} · {riga} → {spiega}"
    }
   },
   "risposte": {
@@ -478,6 +487,12 @@
      "it": "docker compose down",
      "en": "docker compose down"
     }
+   },
+   "yml_riga": {
+    "etichetta": {
+     "it": "Spiega la riga dopo",
+     "en": "Explain the next line"
+    }
    }
   },
   "riepilogo": [
@@ -499,24 +514,123 @@
   },
   "yml": {
    "senza_volume": [
-    "services:",
-    "  crm:",
-    "    image: crm",
-    "    ports:",
-    "      - \"8000:8000\"",
-    "  db:",
-    "    image: postgres"
+    {
+     "testo": "services:",
+     "spiega": {
+      "it": "apre l'elenco dei pezzi del programma. Ogni pezzo diventerà un container.",
+      "en": "opens the list of the program's parts. Each part will become a container."
+     }
+    },
+    {
+     "testo": "  crm:",
+     "spiega": {
+      "it": "il primo pezzo si chiama crm. I due spazi all'inizio dicono che crm sta dentro services: in YAML conta quanto è rientrata la riga.",
+      "en": "the first part is called crm. The two spaces at the start say crm sits inside services: in YAML the indentation matters."
+     }
+    },
+    {
+     "testo": "    image: crm",
+     "spiega": {
+      "it": "il container di crm nasce dall'immagine crm, quella del CRM del laboratorio.",
+      "en": "crm's container is born from the crm image, the lab CRM's one."
+     }
+    },
+    {
+     "testo": "    ports:",
+     "spiega": {
+      "it": "le porte di crm che si raggiungono dal tuo computer. Senza questa riga il CRM sarebbe acceso ma nessuno potrebbe chiamarlo.",
+      "en": "crm's ports that can be reached from your computer. Without this line the CRM would be running but nobody could call it."
+     }
+    },
+    {
+     "testo": "      - \"8000:8000\"",
+     "spiega": {
+      "it": "il trattino apre una voce dell'elenco. A sinistra la porta del tuo computer, a destra quella del container: chi chiama 127.0.0.1:8000 arriva al CRM.",
+      "en": "the dash opens an item of the list. On the left your computer's port, on the right the container's: whoever calls 127.0.0.1:8000 reaches the CRM."
+     }
+    },
+    {
+     "testo": "  db:",
+     "spiega": {
+      "it": "il secondo pezzo si chiama db: il database, l'archivio dove il CRM tiene i dati.",
+      "en": "the second part is called db: the database, the store where the CRM keeps its data."
+     }
+    },
+    {
+     "testo": "    image: postgres",
+     "spiega": {
+      "it": "db nasce da un'immagine già pronta, scaricata da Internet: postgres, un database molto diffuso. Non la prepari tu.",
+      "en": "db is born from a ready-made image, downloaded from the Internet: postgres, a widely used database. You do not prepare it."
+     }
+    },
+    {
+     "testo": "    env_file: .env",
+     "spiega": {
+      "it": "db legge le sue impostazioni, come la password del database, dal file .env accanto al compose. Il file .env resta fuori dal repo, come hai visto in O0.",
+      "en": "db reads its settings, such as the database password, from the .env file next to the compose file. The .env file stays out of the repo, as you saw in O0."
+     }
+    }
    ],
    "con_volume": [
-    "services:",
-    "  crm:",
-    "    image: crm",
-    "    ports:",
-    "      - \"8000:8000\"",
-    "  db:",
-    "    image: postgres"
+    {
+     "testo": "services:",
+     "spiega": {
+      "it": "apre l'elenco dei pezzi del programma. Ogni pezzo diventerà un container.",
+      "en": "opens the list of the program's parts. Each part will become a container."
+     }
+    },
+    {
+     "testo": "  crm:",
+     "spiega": {
+      "it": "il primo pezzo si chiama crm. I due spazi all'inizio dicono che crm sta dentro services: in YAML conta quanto è rientrata la riga.",
+      "en": "the first part is called crm. The two spaces at the start say crm sits inside services: in YAML the indentation matters."
+     }
+    },
+    {
+     "testo": "    image: crm",
+     "spiega": {
+      "it": "il container di crm nasce dall'immagine crm, quella del CRM del laboratorio.",
+      "en": "crm's container is born from the crm image, the lab CRM's one."
+     }
+    },
+    {
+     "testo": "    ports:",
+     "spiega": {
+      "it": "le porte di crm che si raggiungono dal tuo computer. Senza questa riga il CRM sarebbe acceso ma nessuno potrebbe chiamarlo.",
+      "en": "crm's ports that can be reached from your computer. Without this line the CRM would be running but nobody could call it."
+     }
+    },
+    {
+     "testo": "      - \"8000:8000\"",
+     "spiega": {
+      "it": "il trattino apre una voce dell'elenco. A sinistra la porta del tuo computer, a destra quella del container: chi chiama 127.0.0.1:8000 arriva al CRM.",
+      "en": "the dash opens an item of the list. On the left your computer's port, on the right the container's: whoever calls 127.0.0.1:8000 reaches the CRM."
+     }
+    },
+    {
+     "testo": "  db:",
+     "spiega": {
+      "it": "il secondo pezzo si chiama db: il database, l'archivio dove il CRM tiene i dati.",
+      "en": "the second part is called db: the database, the store where the CRM keeps its data."
+     }
+    },
+    {
+     "testo": "    image: postgres",
+     "spiega": {
+      "it": "db nasce da un'immagine già pronta, scaricata da Internet: postgres, un database molto diffuso. Non la prepari tu.",
+      "en": "db is born from a ready-made image, downloaded from the Internet: postgres, a widely used database. You do not prepare it."
+     }
+    },
+    {
+     "testo": "    env_file: .env",
+     "spiega": {
+      "it": "db legge le sue impostazioni, come la password del database, dal file .env accanto al compose. Il file .env resta fuori dal repo, come hai visto in O0.",
+      "en": "db reads its settings, such as the database password, from the .env file next to the compose file. The .env file stays out of the repo, as you saw in O0."
+     }
+    }
    ]
-  }
+  },
+  "_why_yml": "docker-compose.yml di esempio di O1, plausibile e minimo (CRM + database con le impostazioni in .env): ogni riga ha la sua spiegazione, mostrata nella finestra 4 dal comando «Spiega la riga dopo» (A4 di France, 23/11/2026). Senza volume in questa scheda: le due varianti sono uguali."
  },
  "domande": [],
  "fonti": [
@@ -562,7 +676,7 @@
    "segmento": "down",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "Ricordi docker rm? È la stessa",
+   "inizio": "Come docker rm, ma per tutti",
    "fonti": [
     "DOCKER-DOC",
     "COMPOSE-DOC"

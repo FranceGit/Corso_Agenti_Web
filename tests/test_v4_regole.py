@@ -156,7 +156,9 @@ def test_presentazione_senza_danno_salute_non_parte(dati_config):
 def test_override_officina_di_default(dati_config):
     ov = dati_config["officina"]["override_config"]
     # PILOTA (23/11/2026): anche il superamento del modulo col solo nucleo e l'equivalenza di O1 con i progressi salvati
-    assert ov["percorso"] == {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"],
+    # V5 (23/11/2026): ordine delle pillole secondo la numerazione (B11) e codice visibile dai dati (A9)
+    assert ov["percorso"] == {"politica_sblocco": "prerequisiti", "ordine_spicchi": "corso", "codice_visibile": {"fonte": "dati"},
+                              "moduli_aperti_dopo_tutti": ["O10"],
                               "deroga_alpha_sblocco": True, "consigliata": {"attiva": True},
                               "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [
                                   {"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
@@ -209,7 +211,7 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
     assert v["sblocco"] == {"politica": "prerequisiti", "deroga_alpha": False}
     s = spicchi(v)[B]
     assert not s["apribile"] and s["si_apre_dopo"]["tipo"] == "prerequisiti"
-    assert s["si_apre_dopo"]["pillole"] == [{"id": A, "titolo": m.cat.pillola(A).titolo.it}]
+    assert s["si_apre_dopo"]["pillole"] == [{"id": A, "codice": m.cat.codice(A, "it"), "titolo": m.cat.pillola(A).titolo.it}]  # V5: anche il codice visibile
     assert s["si_apre_dopo"]["moduli"] == []
     finale = spicchi(v)["PO10.1"]["si_apre_dopo"]
     assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.2", "PO3.2"]  # PILOTA: PO1.2 e' diventata bonus
@@ -273,7 +275,7 @@ def test_stato_salvato_vecchio_resta_leggibile_e_non_chiude_nessuno(dati_config,
     assert vecchio.storico_superati == [] and vecchio.storico_aperti == []
     s = spicchi(m.vista_percorso(EMAIL, "it"))
     assert s["PO10.1"]["sbloccato"] and s["PO5.3"]["sbloccato"]  # gia' aperte: non si richiudono
-    assert s["PO5.4"]["si_apre_dopo"]["pillole"] == [{"id": "PO4.3", "titolo": m.cat.pillola("PO4.3").titolo.it}]
+    assert s["PO5.4"]["si_apre_dopo"]["pillole"] == [{"id": "PO4.3", "codice": "O4 · 3", "titolo": m.cat.pillola("PO4.3").titolo.it}]  # V5: codice visibile
     m.ricomincia(EMAIL)  # il nuovo giro porta nello storico che cosa era aperto o superato
     st = m.stato(EMAIL)
     assert st.storico_aperti == ["PO10.1", "PO5.3"] and st.storico_superati == ["PO5.3"]

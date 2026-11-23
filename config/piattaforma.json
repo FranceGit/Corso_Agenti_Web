@@ -76,7 +76,7 @@
     "override_config": {
       "_why": "Decisione di France A.3.2 del 22/11/2026: unita' dell'Officina in sequenza, tenendo conto dei progressi storicizzati (mai richiedere domande o pillole gia' superate). Si usano i prerequisiti gia' dichiarati in corso_officina.json (quelli di PO10.x dicono quali unita' alimentano ogni tappa) e il progetto finale O10 si apre solo dopo O1-O9. In alpha la deroga apre tutto per il collaudo e lo dichiara. consigliata.attiva (richiesta di France del 22/11/2026): una sola prossima pillola consigliata, in ordine O1->O10, evidenziata sulla mappa.",
       "_why_superamento": "PILOTA (regola di France 5): nell'Officina il modulo si supera con il solo nucleo; l'equivalenza di O1 tiene validi i progressi di chi ha superato le 4 pillole di prima (PO1.1-PO1.4) quando arrivano le schede di nucleo nuove. La stessa equivalenza vale per O0 (PILOTA-INTEGRAZIONE, da ratificare): chi ha gia' superato O1 con le pillole di prima non rifa' ne' il banco di lavoro ne' il nucleo nuovo di O1.",
-      "percorso": {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"], "deroga_alpha_sblocco": true, "consigliata": {"attiva": true},
+      "percorso": {"politica_sblocco": "prerequisiti", "ordine_spicchi": "corso", "codice_visibile": {"fonte": "dati"}, "moduli_aperti_dopo_tutti": ["O10"], "deroga_alpha_sblocco": true, "consigliata": {"attiva": true},
                    "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [{"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}, {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}]}}
     },
     "_why_override_config": "Parametri sostituiti SOLO per l'Officina, sezione per sezione: ammesse percorso, aiuti, ripasso (es. {\"percorso\": {\"politica_sblocco\": \"sequenziale\"}}). Vuoto = stessa config del livello 1. Una chiave che non esiste nella config base, o con tipo diverso, e' un errore all'avvio che la nomina. I valori per la beta li decide France (AUDIT_CORSO_v01 §3.9)."
@@ -98,6 +98,14 @@
     "lunghezza_massima_email": 254
   },
 
+  "fonti_studente": {
+    "_why": "R1 di France (23/11/2026): le sigle delle fonti restano nei dati (tracciatura interna, strumenti/elenco_fonti.py) ma il server le toglie da OGNI risposta JSON delle rotte /api/ (lezioni, domande, riscontri, glossario, esercizi, cornice, testi), sistemando spazi e punteggiatura (corso/fonti_studente.py). Il registro delle sigle si costruisce all'avvio dal campo «fonti» delle pillole dei due livelli, dalla colonna «Sigle» di registro_indirizzi e dalle note della bibliografia che cominciano con nota_sigle_bibliografia. togli_sigle false = nessuna pulizia (solo per una prova mirata: la regola di prodotto e' true).",
+    "togli_sigle": true,
+    "registro_indirizzi": "docs/FONTI_OFFICINA_V2.md",
+    "nota_sigle_bibliografia": "Sigla nelle fonti del corso:",
+    "chiavi_fonte": ["fonte", "fonti"],
+    "_why_chiavi_fonte": "Chiavi dei dati (es. scenario.groq.fonte = «GROQ-DOC», blueprint_crm: fonte = «COMP p.70; WP4 p.14») il cui valore, se e' tutto una citazione senza parentesi, il server svuota prima di mandarlo al browser: una scena potrebbe comporlo in un testo visibile (oggi contatore_ore e blueprint_crm lo facevano). Fuori da queste chiavi una parola uguale a una sigla (es. «LLM») resta."
+  },
   "protezione_contenuti": {
     "_why": "Il materiale resta del server: ogni risposta con contenuti dice al browser di non conservarla (no-store) e di non incorniciarla in altri siti. Nessun endpoint offre file da scaricare.",
     "intestazioni": {
@@ -179,6 +187,8 @@
     "_why_strisce_obiettivo_autori": "Usato solo dal calcolo del fabbisogno (strumenti/fabbisogno_strisce.py): oltre al minimo per erogare, ogni concetto dovrebbe avere almeno questo numero di domande, ognuna da un punto di vista diverso (definizione, esempio pratico, contro-esempio, diagnosi).",
     "soglia_superamento_spicchio": 0.7,
     "_why_soglia": "Quota minima di strisce superate in modo pulito (livello 1 e 2 giusti al primo colpo) per superare lo spicchio.",
+    "ordine_spicchi": "seme",
+    "_why_ordine_spicchi": "Ordine delle pillole DENTRO un anello (mappa, barra laterale). 'seme' = ordine personale per studente (storico del Livello 1: varia l'aspetto del percorso), sempre nel rispetto dei prerequisiti; 'corso' = numerazione del corso (ordine delle pillole nei dati), sempre nel rispetto dei prerequisiti. Le domande restano personali in entrambi i casi (anti-memorizzazione). L'Officina usa 'corso' tramite officina.override_config: France (B11, 23/11/2026) vedeva PO2.1, PO2.2, PO2.4, PO2.3 e chiede che l'ordine mostrato segua la numerazione. Valori ammessi controllati all'avvio.",
     "peso_base_candidato": 1,
     "_why_peso_base": "Nella scelta del prossimo spicchio ogni candidato ha almeno questo peso, piu' la forza del legame (pesi degli archi del knowledge graph) con lo spicchio precedente: i legami forti sono preferiti ma non obbligati.",
     "politica_sblocco": "libero",
@@ -186,6 +196,13 @@
     "moduli_aperti_dopo_tutti": [],
     "_why_moduli_aperti_dopo_tutti": "Solo con politica_sblocco 'prerequisiti': moduli (unita') le cui pillole si aprono soltanto quando tutte le pillole degli ALTRI moduli risultano superate nello storico, oltre ai loro prerequisiti. Serve al progetto finale dell'Officina (O10 dopo O1-O9, via officina.override_config). Vuoto = nessun modulo. Un id che non e' un modulo del corso, una lista non vuota con un'altra politica o tutti i moduli insieme fermano l'avvio con un errore che li nomina.",
     "deroga_alpha_sblocco": false,
+    "codice_visibile": {
+      "_why": "Codice della pillola che lo studente VEDE (mappa, barra laterale, testata, riepiloghi, verifica, consigliata). France (A9, 23/11/2026) non capiva la differenza fra PO1.N7 (nucleo) e PO1.4 (approfondimento). 'id' = l'id interno (Livello 1: P3.2); 'dati' = il campo codice_visibile della pillola, che deve essere uguale a questa regola: schede di nucleo numerate in sequenza nel modulo (formato_nucleo, {modulo} e {n}), approfondimenti con una lettera in ordine (formato_bonus, {modulo} e {lettera} da lettere_bonus). Gli id interni non cambiano: i progressi salvati restano validi. L'Officina usa 'dati' tramite officina.override_config.",
+      "fonte": "id",
+      "formato_nucleo": {"it": "{modulo} · {n}", "en": "{modulo} · {n}"},
+      "formato_bonus": {"it": "{modulo} · Approfondimento {lettera}", "en": "{modulo} · Deep dive {lettera}"},
+      "lettere_bonus": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
     "fascia_predefinita": "nucleo",
     "_why_fascia_predefinita": "Fascia delle pillole che non la scrivono nei dati (PILOTA, regola di France 5: ogni pillola ha una fascia, nucleo o bonus). Oggi tutte le pillole del livello 1 e le 36 pillole dell'Officina non ancora riscritte sono di nucleo: il default lo dichiara qui invece di dedurlo nel codice. Se manca e una pillola non ha la fascia, il server si ferma con un errore che nomina la pillola. Valori ammessi: nucleo, bonus.",
     "superamento": {
@@ -280,6 +297,8 @@
     "_why_icone_esito": "Icone delle schermate d'esito (spicchio superato o no, convalescenza, ripasso, fine ripasso, chiusura d'unita').",
     "briefing_ingresso": {"attivo": true, "chiave_memoria_locale": "officina_briefing_visto_v1"},
     "_why_briefing_ingresso": "CAP05 O1/O2/O4: alla prima entrata nell'Officina una schermata dice che cosa si costruira', le unita', come si lavora e la durata. La chiave e' dove il browser ricorda che il briefing e' gia' stato visto: cambiando la versione (v2, v3...) si rimostra a tutti.",
+    "bibliografia": {"visibile": false},
+    "_why_bibliografia": "Pagina «Bibliografia» per lo studente. France (R1, 23/11/2026): gli studenti non devono MAI vedere le fonti su cui poggia il corso. false = niente voce nella barra laterale e la rotta /api/bibliografia non esiste (risponde 404). Le fonti restano strumento interno: dati/bibliografia.json, docs/FONTI_OFFICINA_V2.md, python strumenti/elenco_fonti.py. Non c'e' un'eccezione per la modalita' alpha: France prova il corso come uno studente.",
     "chiusura_unita": {"attiva": true},
     "_why_chiusura_unita": "CAP05 D8, L5: superato il quarto spicchio di un'unita' dell'Officina compare la scheda in tre parti (che cosa hai fatto, che cosa sai fare ora, il passo successivo). false = solo la conclusione dello spicchio, come prima.",
     "ponte_esercizio": {

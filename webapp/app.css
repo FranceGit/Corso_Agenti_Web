@@ -173,7 +173,9 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .laterale .voce > span { min-width: 0; overflow-wrap: anywhere; }
 .laterale .voce:hover { background: var(--superficie); }
 .laterale .voce.attiva { background: var(--primario-chiaro); }
-.laterale .voce .sigla { font-family: var(--mono); font-size: .74rem; color: var(--tenue-2); }
+/* V5 (A9): il codice visibile («O1 · 3», «O1 · Approfondimento A») e' testo normale, non monospazio (dove la O sembra uno 0),
+   su una riga sua sopra il titolo e senza a capo interni */
+.laterale .voce .sigla { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--tenue-2); white-space: nowrap; }
 .laterale .voce .icona-stato { width: 18px; height: 18px; }
 .laterale .voce.in_preparazione { color: var(--tenue-2); }
 .distintivo { font-size: .68rem; font-weight: 700; padding: .15em .55em; border-radius: 999px; background: linear-gradient(90deg, #ede9fe, #e0f2fe); color: #5b21b6; white-space: nowrap; }
@@ -719,7 +721,7 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 #principale .chiusura-pillole, #principale .chiusura-concetti { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; }
 #principale .chiusura-pillole li { display: flex; gap: 6px; align-items: flex-start; }
 #principale .chiusura-pillole li > span[aria-hidden="true"] { color: var(--ok); }
-#principale .chiusura-pillole .sigla { font-family: var(--mono); font-size: .74rem; color: var(--tenue-2); }
+#principale .chiusura-pillole .sigla { font-size: .74rem; font-weight: 700; color: var(--tenue-2); white-space: nowrap; }
 #principale .chiusura-promessa { margin: 0 0 10px; font-weight: 600; }
 /* concetto: nome e valore sulla prima riga, barra sotto a tutta larghezza (si legge anche nella colonna stretta a 1280 px) */
 #principale .chiusura-concetti li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; }
@@ -792,6 +794,9 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 .campione-bonus { background: radial-gradient(circle, var(--inchiostro) 1.4px, transparent 1.6px) 0 0 / 7px 7px, var(--superficie); border: 2px dashed var(--inchiostro); box-sizing: border-box; }
 .distintivo-bonus { background: var(--superficie-2); color: var(--tenue); border: 1px dashed var(--tenue); margin-left: 6px; font-weight: 600; }
 .laterale .voce.bonus { opacity: .85; }
+/* V5 (A9): intestazione del gruppo degli approfondimenti nella barra laterale e confine sull'anello della mappa */
+.laterale .gruppo-approfondimenti { margin: 10px 0 4px; padding-top: 8px; border-top: 1px dashed var(--tenue); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.mappa-svg .separatore-approfondimenti { stroke: var(--inchiostro); stroke-width: 3; stroke-linecap: round; }
 .conteggio-bonus { color: var(--tenue); }
 .nota-bonus { margin: 6px 0 0; font-size: .85rem; color: var(--tenue); }
 .punti-bonus { display: flex; gap: 12px; align-items: center; border: 1px dashed var(--tenue); border-radius: var(--raggio); padding: 10px 14px; margin: 10px 0; background: var(--superficie-2); }

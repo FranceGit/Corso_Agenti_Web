@@ -23,16 +23,20 @@
      "en": "Compose creates a network for the project, here o1_default: each service is found by its name, which the network turns into an internal address."
     },
     {
-     "it": "• fra servizi vale la porta del container: il CRM chiama db:5432;",
-     "en": "• between services the container port applies: the CRM calls db:5432;"
+     "it": "Fra servizi conta la porta del container:",
+     "en": "Between services, the container port counts:"
     },
     {
-     "it": "• la porta pubblicata sul computer (qui 15432) serve a chi sta fuori, non ai servizi;",
-     "en": "• the port published on the computer (here 15432) is for whoever is outside, not for the services;"
+     "it": "• il CRM chiama db:5432: db è il nome del servizio, 5432 la porta su cui il database ascolta nel suo container;",
+     "en": "• the CRM calls db:5432: db is the service name, 5432 the port the database listens on inside its container;"
     },
     {
-     "it": "• localhost, dentro un container, è il container stesso.",
-     "en": "• localhost, inside a container, is the container itself."
+     "it": "• 15432 è la porta pubblicata sul tuo computer: serve a chi sta fuori dal progetto, non agli altri servizi;",
+     "en": "• 15432 is the port published on your computer: for whoever is outside the project, not for other services;"
+    },
+    {
+     "it": "• localhost, dentro un container, è il container stesso: il CRM che chiama localhost:5432 cerca il database in sé e non lo trova.",
+     "en": "• localhost, inside a container, is the container itself: a CRM calling localhost:5432 looks for the database inside itself and does not find it."
     }
    ],
    "prova_tu": {
@@ -80,12 +84,12 @@
    },
    "narrazione": [
     {
-     "it": "Si possono dichiarare più reti: il CRM sta su «fronte» e su «dati», il mailer (spedisce le email) solo su «fronte», il database solo su «dati». Due servizi si parlano solo se hanno una rete in comune.",
-     "en": "You can declare several networks: the CRM sits on «fronte» and on «dati», the mailer (it sends emails) only on «fronte», the database only on «dati». Two services talk only if they share a network."
+     "it": "Più reti: il CRM sta su «fronte» e «dati», il mailer (spedisce le email) solo su «fronte», il database solo su «dati». Si parlano solo servizi con una rete in comune.",
+     "en": "Several networks: the CRM sits on «fronte» and «dati», the mailer (it sends emails) only on «fronte», the database only on «dati». Only services sharing a network talk."
     },
     {
-     "it": "Con «internal: true» la rete dati è isolata dall'esterno: chi sta solo lì non raggiunge Internet. E il database non pubblica porte: il CRM lo raggiunge dall'interno.",
-     "en": "With «internal: true» the dati network is isolated from the outside: whoever sits only there cannot reach the Internet. And the database publishes no port: the CRM reaches it from inside."
+     "it": "Con «internal: true» la rete dati non esce verso Internet, e il database non pubblica porte: il CRM lo raggiunge da dentro.",
+     "en": "With «internal: true» the dati network cannot reach the Internet, and the database publishes no port: the CRM reaches it from inside."
     }
    ],
    "prova_tu": {
@@ -108,8 +112,8 @@
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 guarda, ogni volta, quali delle tre richieste passano.",
-     "en": "In window 2 look, each time, at which of the three requests get through."
+     "it": "Nella finestra 2: quali richieste passano, ogni volta?",
+     "en": "In window 2: which requests get through, each time?"
     }
    },
    "concetti": [
@@ -137,24 +141,24 @@
    },
    "narrazione": [
     {
-     "it": "La configurazione sta fuori dal codice. Il file .env accanto al compose, non versionato, alimenta le variabili ${…} del file:",
-     "en": "Configuration lives outside the code. The .env file next to compose, not versioned, feeds the file's ${…} variables:"
+     "it": "La configurazione sta fuori dal codice. Le chiavi stanno nel file .env accanto al compose, che non va su GitHub: compose mette i suoi valori al posto delle scritte ${…}.",
+     "en": "Configuration lives outside the code. Keys live in the .env file next to the compose file, which never goes to GitHub: compose puts its values in place of the ${…} placeholders."
     },
     {
-     "it": "• ${GROQ_API_KEY:-} usa un valore vuoto se la chiave manca: va bene solo per valori non segreti;",
-     "en": "• ${GROQ_API_KEY:-} uses an empty value if the key is missing: fine only for non-secret values;"
+     "it": "• ${GROQ_API_KEY:-}: se la chiave manca usa un valore vuoto, senza avvisare; solo per valori non segreti;",
+     "en": "• ${GROQ_API_KEY:-}: if the key is missing it uses an empty value, without warning; only for non-secret values;"
     },
     {
-     "it": "• ${GROQ_API_KEY:?messaggio} ferma compose con quel messaggio se la chiave manca;",
-     "en": "• ${GROQ_API_KEY:?message} stops compose with that message if the key is missing;"
+     "it": "• ${GROQ_API_KEY:?messaggio}: se la chiave manca, compose non parte e mostra il messaggio;",
+     "en": "• ${GROQ_API_KEY:?message}: if the key is missing, compose does not start and shows the message;"
     },
     {
-     "it": "• secrets: concede la chiave servizio per servizio, come file in /run/secrets/<nome>, non come variabile visibile a ogni processo.",
-     "en": "• secrets: grants the key service by service, as a file in /run/secrets/<name>, not as a variable visible to every process."
+     "it": "• secrets: dà la chiave solo ai servizi che la chiedono, come file in /run/secrets/<nome>; gli altri processi non la vedono.",
+     "en": "• secrets: gives the key only to services that ask for it, as a file in /run/secrets/<name>; other processes do not see it."
     },
     {
-     "it": "Nell'esercizio 7 «Docker da vicino» la chiave è scritta nel Dockerfile: falla arrivare al CRM da fuori, senza scriverla nel compose.",
-     "en": "In exercise 7 «Docker up close» the key is written in the Dockerfile: get it to the CRM from outside, without writing it in the compose file."
+     "it": "Nell'esercizio 7 la chiave è scritta nel Dockerfile: falla arrivare al CRM da fuori, senza scriverla nel compose.",
+     "en": "In exercise 7 the key is written in the Dockerfile: get it to the CRM from outside, without writing it in the compose file."
     }
    ],
    "prova_tu": {
@@ -210,8 +214,8 @@
      "en": "«docker compose logs -f crm» shows what the service writes to stdout and stderr: logs are a stream of events, not a file to manage."
     },
     {
-     "it": "Un'app che scrive i log in un file suo, dentro il container, lascia vuoto docker compose logs, e il file sparisce con il container.",
-     "en": "An app that writes logs to its own file, inside the container, leaves docker compose logs empty, and the file disappears with the container."
+     "it": "Un'app che scrive i log in un file suo lascia vuoto docker compose logs, e il file sparisce con il container.",
+     "en": "An app that writes logs to its own file leaves docker compose logs empty, and the file disappears with the container."
     }
    ],
    "prova_tu": {
@@ -259,16 +263,16 @@
    },
    "narrazione": [
     {
-     "it": "I servizi di un compose si trovano per nome sulla rete del progetto e si parlano sulla porta del container; il database sta su una rete internal: true, senza porte pubblicate.",
-     "en": "The services of a compose file find each other by name on the project network and talk on the container port; the database sits on an internal: true network, with no published port."
+     "it": "I servizi si trovano per nome e si parlano sulla porta del container; il database sta su una rete internal: true.",
+     "en": "Services find each other by name and talk on the container port; the database sits on an internal: true network."
     },
     {
-     "it": "Le chiavi arrivano da fuori: ${VAR:?messaggio} ferma compose se mancano, secrets: le consegna come file solo al servizio che le usa.",
-     "en": "Keys come from outside: ${VAR:?message} stops compose if they are missing, secrets: delivers them as a file only to the service that uses them."
+     "it": "Le chiavi arrivano da fuori: ${VAR:?messaggio} ferma compose se mancano, secrets: le dà solo a chi le usa.",
+     "en": "Keys come from outside: ${VAR:?message} stops compose if they are missing, secrets: gives them only to who uses them."
     },
     {
-     "it": "I servizi scrivono i log su stdout, e docker compose logs li raccoglie tutti in un posto.",
-     "en": "Services write their logs to stdout, and docker compose logs gathers them all in one place."
+     "it": "I log vanno su stdout e docker compose logs li raccoglie.",
+     "en": "Logs go to stdout and docker compose logs gathers them."
     }
    ],
    "concetti": [
@@ -582,8 +586,8 @@
     "en": "After the lesson: exercise 7, in the portal"
    },
    "pratica_testo": {
-    "it": "Che cosa farai: nella pagina «Esercizi» del portale apri «Officina O1 · Docker da vicino». Togli la chiave dal Dockerfile e falla arrivare al CRM da fuori, con un .env non versionato e ${GROQ_API_KEY:?…} nel compose; poi premi «Verifica». La seconda parte è facoltativa. Durata stimata: 30-40 minuti per tutto l'esercizio.",
-    "en": "What you will do: on the portal «Exercises» page open «Workshop O1 · Docker up close». Remove the key from the Dockerfile and make it reach the CRM from outside, with an unversioned .env and ${GROQ_API_KEY:?…} in the compose file; then press «Check». The second part is optional. Estimated time: 30-40 minutes for the whole exercise."
+    "it": "Che cosa farai: nella pagina «Esercizi» del portale apri «Officina O1 · Docker da vicino». Togli la chiave dal Dockerfile e falla arrivare al CRM da fuori, con un .env che non va su GitHub e ${GROQ_API_KEY:?…} nel compose; poi premi «Verifica». La seconda parte è facoltativa. Durata stimata: 30-40 minuti per tutto l'esercizio.",
+    "en": "What you will do: on the portal «Exercises» page open «Workshop O1 · Docker up close». Remove the key from the Dockerfile and make it reach the CRM from outside, with a .env that never goes to GitHub and ${GROQ_API_KEY:?…} in the compose file; then press «Check». The second part is optional. Estimated time: 30-40 minutes for the whole exercise."
    },
    "tuo_computer": {
     "it": "Il tuo computer, con Docker",
@@ -644,8 +648,8 @@
     "en": "no port"
    },
    "non_versionato": {
-    "it": "non versionato",
-    "en": "not versioned"
+    "it": "non va su GitHub",
+    "en": "never goes to GitHub"
    },
    "file_compose": {
     "it": "docker-compose.yml",

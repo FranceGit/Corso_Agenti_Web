@@ -38,7 +38,7 @@ CHIAVI_PRESENTAZIONE = ("colori_anelli", "colori_stati", "colori_in_preparazione
 # Interruttori booleani controllati all'avvio (percorso puntato nel blocco presentazione): nomi dello schema, non valori.
 INTERRUTTORI_PRESENTAZIONE = ("celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso",
                               "danno_salute.mostra_numero", "cornice.attiva", "ponte_esercizio.attivo",
-                              "ponte_esercizio.rimando_guidato")
+                              "ponte_esercizio.rimando_guidato", "bibliografia.visibile")
 # Unita' dove il ponte verso l'esercizio numerato compare solo sulle pillole bonus (PILOTA-CHIUSURA): percorso puntato.
 CHIAVE_SOLO_APPROFONDIMENTI = ("ponte_esercizio", "unita_solo_approfondimenti")
 FORMATO_COLORE = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")  # formato ammesso dei colori: #rgb o #rrggbb

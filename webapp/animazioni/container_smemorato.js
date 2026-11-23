@@ -104,6 +104,18 @@ export function simula(sc, montaggio, azioni) {
 export function volumeLs(sc, d) {
   return d.volumi.map((v) => ({ testo: v.tipo === "nominato" ? `local  ${sc.parametri.progetto}_${v.id}` : `local  ${v.id}`, orfano: !v.attaccato }));
 }
+/**
+ * Etichetta che la scena mostra dopo un comando, legata ai lead visti prima e dopo (GET /lead): «Persi: n» se sono
+ * calati, «I lead visti non sono cambiati» solo se sono davvero gli stessi e il comando non era una POST, niente se
+ * sono cresciuti. (Prima un «else» agganciato al controllo sbagliato mostrava la seconda anche dopo la prima: A5 di France.)
+ */
+export function notaDopo(prima, dopo, azione) {
+  if (!Number.isInteger(prima) || !Number.isInteger(dopo)) throw new Error(`notaDopo: lead non interi (${prima}, ${dopo})`);
+  if (!AZIONI.includes(azione)) throw new Error(`azione sconosciuta: ${azione}`);
+  if (dopo < prima) return { chiave: "nota_persi", classe: "errore", persi: prima - dopo };
+  if (dopo === prima && azione !== "post") return { chiave: "nota_restano", classe: "ok", persi: 0 };
+  return null;
+}
 /** Testo dell'esito di un comando. */
 export function esitoAzione(sc, d, ev) {
   const T = sc.testi;
@@ -508,9 +520,9 @@ export function monta(radice, lez, contesto) {
     const dopo = leadVisti(dati);
     if (!(await R.contatore(V.numero, prima, dopo, { durata: D.lunga }))) return false;
     if (prima !== dopo) R.pulsa(V.numero, { scala: 1.2 });
-    if (dopo < prima) await nota(riempi(T.nota_persi, { lead: plurale(T, "n_lead", prima - dopo) }), "errore", G.nota).comparsa;
+    const n = notaDopo(prima, dopo, azione);
+    if (n) await nota(n.chiave === "nota_persi" ? riempi(T.nota_persi, { lead: plurale(T, "n_lead", n.persi) }) : T[n.chiave], n.classe, G.nota).comparsa;
     if (via()) return false;
-    else if (azione !== "post") await nota(T.nota_restano, "ok", G.nota).comparsa;
     esito = { testo: esitoAzione(sc, dati, ev), classe: dopo < prima ? "male" : ev.orfano ? "avviso" : "ok", blocchi: blocchiVolume() };
     disegnaDestra();
     return true;

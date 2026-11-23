@@ -237,8 +237,8 @@ def test_api_alpha_fix(client_dentro):
     assert r.status_code == 200 and r.json()["voci"][0]["livelli"][0]["risposta_data"] is not None
     a = c.post(f"/api/spicchi/{PID}/assumi_superato")
     assert a.status_code == 200 and a.json()["spicchio"]["stato"] == "superato"
-    b = c.get("/api/bibliografia?lingua=en")
-    assert b.status_code == 200 and "opere" in b.json()
+    # V5 (R1): la bibliografia non e' piu' una pagina dello studente, nemmeno in alpha (tests/test_fonti_mai_allo_studente.py)
+    assert c.get("/api/bibliografia?lingua=en").status_code == 404
 
 
 def test_testi_della_shell_tutti_in_interfaccia():
@@ -253,5 +253,14 @@ def test_testi_della_shell_tutti_in_interfaccia():
     assert not mancanti, mancanti
 
 
-def test_api_bibliografia_richiede_accesso(client):
-    assert client.get("/api/bibliografia?lingua=it").status_code == 401
+def test_api_bibliografia_richiede_accesso(dati_config, tmp_path, orologio):
+    """Solo se la si riaccende (presentazione.bibliografia.visibile, oggi false per R1) la rotta esiste e chiede l'accesso."""
+    import copy
+
+    from fastapi.testclient import TestClient
+
+    from corso.app import crea_app
+    dati = copy.deepcopy(dati_config)
+    dati["presentazione"]["bibliografia"]["visibile"] = True
+    c = TestClient(crea_app(config_da(dati), orologio, cartella_stato=tmp_path / "s"))
+    assert c.get("/api/bibliografia?lingua=it").status_code == 401

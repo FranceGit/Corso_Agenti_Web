@@ -7,8 +7,8 @@
   "en": "The image's instructions"
  },
  "sottotitolo": {
-  "it": "Il Dockerfile è l'ordine alla tipografia; la build stampa la risma.",
-  "en": "The Dockerfile is the order to the print shop; the build prints the ream."
+  "it": "Il Dockerfile è l'ordine alla tipografia; la build prepara l'originale, cioè l'immagine.",
+  "en": "The Dockerfile is the order to the print shop; the build prepares the master copy, that is the image."
  },
  "segmenti": [
   {
@@ -29,10 +29,6 @@
     {
      "it": "• RUN: esegue un comando. CMD: il comando che accende il CRM.",
      "en": "• RUN: runs a command. CMD: the command that starts the CRM."
-    },
-    {
-     "it": "Le dipendenze sono i programmi già pronti che il CRM usa: sono elencate in requirements.txt.",
-     "en": "Dependencies are the ready-made programs the CRM uses, listed in requirements.txt."
     }
    ],
    "prova_tu": {
@@ -88,16 +84,20 @@
      "en": "The build is when Docker reads the Dockerfile, line by line, and makes the image."
     },
     {
-     "it": "Il comando docker build -t crm . ha due parti:",
-     "en": "The command has two parts:"
+     "it": "Il comando docker build -t crm . ha due parti dopo build:",
+     "en": "The command docker build -t crm . has two parts after build:"
     },
     {
-     "it": "• -t crm dà il nome all'immagine;",
-     "en": "• -t crm gives the image its name;"
+     "it": "• -t crm dà il nome all'immagine: crm.",
+     "en": "• -t crm gives the image its name: crm."
     },
     {
-     "it": "• il punto indica la cartella dei file.",
-     "en": "• the dot is the folder of the files."
+     "it": "• il punto finale vuol dire «questa cartella», quella in cui sei nel terminale (qui o1).",
+     "en": "• the final dot means «this folder»: your terminal's current folder (here o1)."
+    },
+    {
+     "it": "Lì Docker trova il Dockerfile e i file che COPY mette nell'immagine; senza il punto si ferma con un errore.",
+     "en": "There Docker finds the Dockerfile and the files COPY copies; without the dot it stops with an error."
     }
    ],
    "prova_tu": {
@@ -117,7 +117,7 @@
     ],
     "guarda": {
      "it": "Guarda le righe accendersi e che cosa compare a destra.",
-     "en": "Watch the lines light up and what appears on the right."
+     "en": "Watch the lines light up, then look on the right."
     }
    },
    "concetti": [
@@ -157,10 +157,6 @@
     {
      "it": "Per avere il codice nuovo servono una build nuova e poi un container nuovo.",
      "en": "New code needs a new build, then a new container."
-    },
-    {
-     "it": "Quindi dopo ogni modifica al codice serve una build.",
-     "en": "So every change to the code needs a build."
     }
    ],
    "prova_tu": {
@@ -179,8 +175,8 @@
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 confronta il numero (v1, v2) sulla risma e su c1.",
-     "en": "In window 2 compare the number (v1, v2) on the ream and on c1."
+     "it": "Nella finestra 2 confronta il numero (v1, v2) sull'immagine e su c1.",
+     "en": "In window 2 compare the number (v1, v2) on the image and on c1."
     }
    },
    "concetti": [
@@ -228,7 +224,7 @@
    "narrazione": [
     {
      "it": "Il Dockerfile è l'ordine alla tipografia: FROM, COPY, RUN e CMD dicono come preparare l'immagine.",
-     "en": "The Dockerfile is the order to the print shop: FROM, COPY, RUN and CMD say how to prepare the image."
+     "en": "The Dockerfile is the print shop order: FROM, COPY, RUN and CMD say how to prepare the image."
     },
     {
      "it": "La build, con docker build -t crm ., legge il Dockerfile e costruisce l'immagine.",
@@ -341,8 +337,8 @@
     "en": "Terminal"
    },
    "descrizione_scena": {
-    "it": "Il Dockerfile a sinistra, la risma dell'immagine crm e un container a destra, il terminale sotto.",
-    "en": "The Dockerfile on the left, the crm image ream and a container on the right, the terminal below."
+    "it": "Il Dockerfile a sinistra, l'immagine crm e un container a destra, il terminale sotto.",
+    "en": "The Dockerfile on the left, the crm image and a container on the right, the terminal below."
    },
    "file_dockerfile": {
     "it": "Dockerfile · app.py v{v}",
@@ -451,9 +447,10 @@
     "en": "$"
    },
    "prompt_o1": {
-    "it": "$",
-    "en": "$"
-   }
+    "it": "~/officina/o1 $",
+    "en": "~/officina/o1 $"
+   },
+   "_why": "Il prompt mostra la cartella in cui si e' nel terminale (o1): il passo 2 spiega che il punto di «docker build -t crm .» vuol dire proprio quella cartella (A6 di France, 23/11/2026). Stesso prompt di o1n8_prova."
   },
   "comandi": {
    "build": {
@@ -566,8 +563,8 @@
      "en": "RUN pip install -r requirements.txt"
     },
     "spiega": {
-     "it": "esegue un comando: qui installa le dipendenze. requirements.txt è il file con il loro elenco, una per riga.",
-     "en": "runs a command: here it installs the dependencies. requirements.txt is the file that lists them, one per line."
+     "it": "esegue un comando: qui installa le dipendenze, cioè i programmi già pronti che il CRM usa. requirements.txt è il file con il loro elenco, una per riga.",
+     "en": "runs a command: here it installs the dependencies, that is the ready-made programs the CRM uses. requirements.txt is the file that lists them, one per line."
     },
     "chiave": false
    },
@@ -618,16 +615,6 @@
    "tipo": "fatto"
   },
   {
-   "segmento": "righe",
-   "campo": "narrazione",
-   "indice": 3,
-   "inizio": "Le dipendenze sono i programmi già",
-   "fonti": [
-    "LAB-L1"
-   ],
-   "tipo": "fatto"
-  },
-  {
    "segmento": "build",
    "campo": "narrazione",
    "indice": 0,
@@ -661,7 +648,17 @@
    "segmento": "build",
    "campo": "narrazione",
    "indice": 3,
-   "inizio": "• il punto indica la cartella",
+   "inizio": "• il punto finale vuol dire",
+   "fonti": [
+    "DOCKER-BUILD-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "build",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Lì Docker trova il Dockerfile",
    "fonti": [
     "DOCKER-BUILD-DOC"
    ],
@@ -682,16 +679,6 @@
    "campo": "narrazione",
    "indice": 1,
    "inizio": "Per avere il codice nuovo servono",
-   "fonti": [
-    "DOCKER-DOC"
-   ],
-   "tipo": "fatto"
-  },
-  {
-   "segmento": "cambio",
-   "campo": "narrazione",
-   "indice": 2,
-   "inizio": "Quindi dopo ogni modifica al codice",
    "fonti": [
     "DOCKER-DOC"
    ],

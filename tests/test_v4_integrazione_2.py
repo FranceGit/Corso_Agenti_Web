@@ -196,7 +196,7 @@ def test_consigliata_valori_controllati_all_avvio(dati_config, tmp_path, orologi
 
 def test_livello1_consigliata_spenta(dati_config, tmp_path, orologio):
     v = motore(dati_config, tmp_path, orologio).vista_percorso(EMAIL, "it")
-    assert v["consigliata"] == {"attiva": False, "criterio": "ordine_corso", "pillola": None, "titolo": None,
+    assert v["consigliata"] == {"attiva": False, "criterio": "ordine_corso", "pillola": None, "codice": None, "titolo": None,
                                 "modulo": None, "titolo_modulo": None}
 
 

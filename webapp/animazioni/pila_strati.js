@@ -467,9 +467,10 @@ export function monta(radice, lez, contesto) {
     V.numero.textContent = riempi(T.secondi_breve, { n: r.totale });
     R.pulsa(V.numero, { scala: 1.15 });
     const primo = r.strati.find((x) => x.rifatto);
+    // un solo avviso, scelto prima dell'attesa (un «else» agganciato al controllo della corsa li mescolava)
     if (primo && primo.causa !== "riga") await nota(riempi(T.nota_cascata, { nome: primo.nome }), "azione").comparsa;
-    if (via()) return false;
     else if (!primo) await nota(T.nota_tutto_cache, "ok").comparsa;
+    if (via()) return false;
     esito = { testo: `${esitoBuild(sc, r)} ${E.invito_clic}`, classe: r.totale > sc.parametri.soglia_lenta ? "avviso" : "ok", dettagli: dettagliBuild(r), titolo_dettagli: E.titolo_strati };
     disegnaDestra();
     return true;
@@ -497,9 +498,9 @@ export function monta(radice, lez, contesto) {
       }
     }
     V.lente.setAttribute("opacity", "0");
-    if (trovata) await nota(T.nota_chiave_trovata, "errore").comparsa;
+    // chiave trovata OPPURE assente: prima un «else» agganciato al controllo della corsa mostrava «assente» anche dopo «trovata»
+    await nota(trovata ? T.nota_chiave_trovata : T.nota_chiave_assente, trovata ? "errore" : "ok").comparsa;
     if (via()) return false;
-    else await nota(T.nota_chiave_assente, "ok").comparsa;
     esito = {
       testo: trovata ? T.esito_storia_chiave : T.esito_storia_pulita, classe: trovata ? "male" : "ok", titolo_dettagli: E.titolo_storia,
       dettagli: st.map((x) => ({ testo: x.testo, classe: x.segreto ? "ps-rosso" : "" })),

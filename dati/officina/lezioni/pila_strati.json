@@ -19,8 +19,8 @@
    },
    "narrazione": [
     {
-     "it": "Un'immagine è come una risma già stampata, in sola lettura. Un container è un foglio preso da quella risma: sopra ha un sottile strato scrivibile tutto suo.",
-     "en": "An image is like a ready-printed ream, read-only. A container is a sheet taken from that ream: on top it has a thin writable layer of its own."
+     "it": "Come nel nucleo: l'immagine è l'originale, in sola lettura; ogni container è un foglio stampato da lì, con un sottile strato scrivibile tutto suo.",
+     "en": "As in the core: the image is the master copy, read-only; each container is a sheet printed from it, with a thin writable layer of its own."
     },
     {
      "it": "• «docker run» crea un container nuovo, con lo strato scrivibile vuoto;",
@@ -59,8 +59,8 @@
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 guarda dove cadono i pallini e che cosa resta di c2 e dell'immagine crm dopo l'ultimo comando.",
-     "en": "In window 2 look at where the dots fall and what is left of c2 and of the crm image after the last command."
+     "it": "Nella finestra 2: dove cadono i pallini? Che cosa resta di c2 e dell'immagine crm alla fine?",
+     "en": "In window 2: where do the dots fall? What is left of c2 and of the crm image at the end?"
     }
    },
    "concetti": [
@@ -96,12 +96,12 @@
      "en": "Each Dockerfile instruction produces a layer, which stays in the cache for the next build."
     },
     {
-     "it": "Uno strato si riusa solo se sono identici la sua riga, i file che legge e tutti gli strati sotto; appena uno si rifà, si rifanno tutti quelli sopra.",
-     "en": "A layer is reused only if its line, the files it reads and all the layers below are identical; as soon as one is rebuilt, all the ones above are rebuilt."
+     "it": "Alla build dopo, Docker riusa uno strato dalla cache solo se non è cambiato niente: né la sua riga, né i file che legge, né gli strati sotto.",
+     "en": "At the next build, Docker reuses a layer from the cache only if nothing changed: not its line, not the files it reads, not the layers below."
     },
     {
-     "it": "Nel Dockerfile di partenza dell'esercizio 7 «COPY . .» viene prima di «RUN pip install». I secondi della scena sono illustrativi.",
-     "en": "In the starting Dockerfile of exercise 7 «COPY . .» comes before «RUN pip install». The seconds in the scene are illustrative."
+     "it": "Appena uno strato si rifà, si rifanno tutti quelli sopra: come una pila di piatti, cambi quello in mezzo e rimetti quelli sopra.",
+     "en": "As soon as one layer is rebuilt, all those above are too: like a stack of plates, change the middle one and you put back those above."
     }
    ],
    "prova_tu": {
@@ -158,12 +158,16 @@
    },
    "narrazione": [
     {
+     "it": "Nel Dockerfile di partenza dell'esercizio 7 «COPY . .», che copia anche il codice, sta prima di «RUN pip install»: se cambi app.py si rifà anche l'installazione, che sta sopra ed è la più lenta.",
+     "en": "In exercise 7's starting Dockerfile «COPY . .», which also copies the code, comes before «RUN pip install»: change app.py and the install above it, the slowest layer, is rebuilt too."
+    },
+    {
      "it": "Basta spostare le righe: prima «COPY requirements.txt .» e «RUN pip install», poi «COPY . .».",
      "en": "Moving the lines is enough: first «COPY requirements.txt .» and «RUN pip install», then «COPY . .»."
     },
     {
-     "it": "Così lo strato dell'installazione, il più lento, legge solo requirements.txt e resta in cache finché quel file non cambia.",
-     "en": "This way the install layer, the slowest one, reads only requirements.txt and stays cached until that file changes."
+     "it": "Così l'installazione legge solo requirements.txt, l'elenco delle dipendenze, e resta in cache finché l'elenco non cambia; cambi il codice e si rifà solo l'ultimo strato.",
+     "en": "This way the install reads only requirements.txt, the list of dependencies, and stays cached until the list changes; change the code and only the last layer is rebuilt."
     }
    ],
    "prova_tu": {
@@ -182,8 +186,8 @@
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 le due pile si ricostruiscono insieme: dopo ogni build confronta i due cronometri.",
-     "en": "In window 2 the two stacks rebuild together: after each build compare the two stopwatches."
+     "it": "Nella finestra 2, dopo ogni build, confronta i cronometri delle due pile (i secondi sono illustrativi).",
+     "en": "In window 2, after each build, compare the two stacks' stopwatches (the seconds are illustrative)."
     }
    },
    "concetti": [
@@ -216,8 +220,8 @@
    },
    "narrazione": [
     {
-     "it": "Una build veloce può comunque produrre un'immagine sbagliata. Tre trappole del Dockerfile di partenza:",
-     "en": "A fast build can still produce a wrong image. Three traps in the starting Dockerfile:"
+     "it": "Tre trappole del Dockerfile di partenza:",
+     "en": "Three traps in the starting Dockerfile:"
     },
     {
      "it": "• «FROM python:latest»: latest si sposta da solo, e fra un mese la stessa build parte da un altro Python; serve un tag fisso (l'etichetta dopo i due punti), come python:3.12-slim;",
@@ -228,8 +232,8 @@
      "en": "• no USER: the container runs as root, with every power inside it;"
     },
     {
-     "it": "• «ENV GROQ_API_KEY=…»: la chiave resta in uno strato e chi ha l'immagine la legge con «docker history». Vale anche per ARG e per un .env copiato da «COPY . .».",
-     "en": "• «ENV GROQ_API_KEY=…»: the key stays in a layer and anyone with the image reads it with «docker history». The same goes for ARG and for a .env copied by «COPY . .»."
+     "it": "• «ENV GROQ_API_KEY=…»: la chiave resta in uno strato e chi ha l'immagine la legge con «docker history». Vale anche per ARG e per un .env copiato.",
+     "en": "• «ENV GROQ_API_KEY=…»: the key stays in a layer and anyone with the image reads it with «docker history». Same for ARG and for a copied .env."
     }
    ],
    "prova_tu": {
@@ -288,16 +292,16 @@
    },
    "narrazione": [
     {
-     "it": "Un'immagine è una pila di strati in sola lettura; ogni container ci aggiunge sopra uno strato scrivibile che sparisce con «docker rm».",
-     "en": "An image is a stack of read-only layers; each container adds a writable layer on top, which disappears with «docker rm»."
+     "it": "Un'immagine è una pila di strati in sola lettura; ogni container aggiunge sopra uno strato scrivibile, che «docker rm» cancella.",
+     "en": "An image is a stack of read-only layers; each container adds a writable layer on top, which «docker rm» deletes."
     },
     {
-     "it": "Uno strato si rifà se cambia la sua riga o un file che legge, e con lui tutti quelli sopra: prima requirements.txt e le dipendenze, poi il codice.",
-     "en": "A layer is rebuilt if its line or a file it reads changes, and all the ones above with it: first requirements.txt and the dependencies, then the code."
+     "it": "Se uno strato si rifà, si rifanno tutti quelli sopra: per questo prima le dipendenze, poi il codice.",
+     "en": "If a layer is rebuilt, all those above are rebuilt too: so dependencies first, then the code."
     },
     {
-     "it": "Tag fisso per la base, utente non root e nessuna chiave negli strati: le chiavi arrivano al container da fuori, all'avvio.",
-     "en": "Pinned tag for the base, non-root user and no key in the layers: keys reach the container from outside, at start-up."
+     "it": "Tag fisso, utente non root, nessuna chiave negli strati: le chiavi arrivano da fuori, all'avvio.",
+     "en": "Pinned tag, non-root user, no key in the layers: keys arrive from outside, at start-up."
     }
    ],
    "concetti": [
@@ -330,7 +334,7 @@
    "lead_visibili": 5,
    "soglia_lenta": 5,
    "_why": "max_contenitori = posti nella scena; lead_visibili = pallini disegnati in uno strato scrivibile (il conteggio continua oltre); soglia_lenta = secondi oltre i quali l'esito di una build è segnato come lento.",
-   "_why_istruzioni": "Secondi delle istruzioni illustrativi (dichiarati nella narrazione): l'installazione delle dipendenze è lo strato lento, la copia del codice è rapida. legge = file del progetto che lo strato copia."
+   "_why_istruzioni": "Secondi delle istruzioni illustrativi (dichiarati nel «Prova tu» del passo «ordine»): l'installazione delle dipendenze è lo strato lento, la copia del codice è rapida. legge = file del progetto che lo strato copia."
   },
   "basi": {
    "latest": {

@@ -394,6 +394,24 @@ function spicchio(pid) {
   return null;
 }
 
+/** Codice VISIBILE di una pillola (V5, A9): lo manda il server (percorso.codice_visibile); l'id resta interno.
+ *  Un codice assente e' un errore dichiarato (avviso a schermo), mai sostituito in silenzio. */
+function codicePillola(pid) {
+  const x = spicchio(pid);
+  if (!x || typeof x.spicchio.codice !== "string" || !x.spicchio.codice) { segnalaMancante(`percorso.anelli[].spicchi[${pid}].codice`); return pid; }
+  return x.spicchio.codice;
+}
+/** Codice di una voce che lo porta con se' ({id, codice}); assente = errore dichiarato. */
+function codiceVoce(v) {
+  if (typeof v.codice !== "string" || !v.codice) { segnalaMancante(`codice:${v.id}`); return v.id; }
+  return v.codice;
+}
+/** Spicchi di un anello con il nucleo prima e gli approfondimenti dopo (ordine relativo invariato): i bonus non
+ *  sono mai prerequisiti, quindi l'ordine resta compatibile con i prerequisiti. */
+function nucleoPoiBonus(spicchi) {
+  return [...spicchi.filter((x) => !eBonus(x)), ...spicchi.filter(eBonus)];
+}
+
 async function avvia() {
   const ok = await aggiornaDati();
   if (!ok) return;
@@ -537,7 +555,7 @@ function riquadroPuntiBonus() {
 function motivoChiusura(m, lungo) {
   if (!m) return "";
   if (m.tipo === "anello") return t("si_apre_dopo_anello");
-  const pillole = m.pillole.map((p) => (lungo ? `${p.id} «${p.titolo}»` : p.id));
+  const pillole = m.pillole.map((p) => (lungo ? `${codiceVoce(p)} «${p.titolo}»` : codiceVoce(p)));
   const unita = m.moduli.length ? [t("si_apre_dopo_unita", { unita: m.moduli.map((x) => x.id).join(", ") })] : [];
   return t("si_apre_dopo", { elenco: [...pillole, ...unita].join(", ") });
 }
@@ -571,9 +589,9 @@ function riquadroConsigliata(c) {
     icona("stella", "consigliata-icona"),
     h("div", { class: "consigliata-testo" },
       h("b", {}, t("consigliata_titolo")),
-      h("span", {}, t("consigliata_testo", { unita: c.modulo, titolo_unita: c.titolo_modulo, pillola: c.pillola, titolo: c.titolo }))),
+      h("span", {}, t("consigliata_testo", { unita: c.modulo, titolo_unita: c.titolo_modulo, pillola: codiceVoce({ id: c.pillola, codice: c.codice }), titolo: c.titolo }))),
     h("button", { class: "btn btn-primario", id: "consigliata-apri", onclick: () => apriPillola(c.pillola) },
-      t("consigliata_apri", { pillola: c.pillola }), icona("avanti")));
+      t("consigliata_apri", { pillola: codiceVoce({ id: c.pillola, codice: c.codice }) }), icona("avanti")));
 }
 
 /** Riga «chiusa: si apre dopo …» (lucchetto + testo) per un'unita' o una pillola chiusa; null se aperta. */
@@ -587,8 +605,9 @@ function laterale() {
     // esercizi pratici (cantiere esercizi/): la pagina e' un modulo a parte, caricato dopo l'accesso
     h("button", { class: `voce voce-esercizi ${S.vista === "esercizi" ? "attiva" : ""}`, id: "voce-esercizi",
       onclick: () => apriEsercizi() }, icona("lampo", "icona-stato"), h("span", {}, t("esercizi_pratici"))),
-    h("button", { class: `voce voce-bibliografia ${S.vista === "bibliografia" ? "attiva" : ""}`, id: "voce-bibliografia",
-      onclick: apriBibliografia }, icona("libro", "icona-stato"), h("span", {}, t("bibliografia"))),
+    // V5 (R1): le fonti non si mostrano agli studenti; la voce c'e' solo con presentazione.bibliografia.visibile
+    acceso("bibliografia.visibile") ? h("button", { class: `voce voce-bibliografia ${S.vista === "bibliografia" ? "attiva" : ""}`, id: "voce-bibliografia",
+      onclick: apriBibliografia }, icona("libro", "icona-stato"), h("span", {}, t("bibliografia"))) : null,
     h("h2", {}, t("missioni")),
     S.percorso.anelli.map((a, i) => h("div", { class: "gruppo-anello" },
       h("h3", {}, coloreAnello(i) ? h("span", { class: "pallino", style: `background:${coloreAnello(i)}` }) : null,
@@ -596,21 +615,28 @@ function laterale() {
       h("div", { class: "unita-anello" }, unitaAnello(a).join(" · ")),
       // unita' chiusa: il motivo sotto il titolo del gruppo (una pillola chiusa lo ripete in piccolo)
       moduliAnello(a).map((m) => { const ms = moduloSblocco(m.id); return ms && !ms.sbloccato ? rigaChiusura(ms.si_apre_dopo, "motivo-unita") : null; }),
-      a.spicchi.map((s) => h("button", {
+      // nucleo prima; gli approfondimenti dopo, sotto la loro intestazione (V5, A9)
+      nucleoPoiBonus(a.spicchi).flatMap((s, k, tutti) => [
+        eBonus(s) && (k === 0 || !eBonus(tutti[k - 1])) ? h("h4", { class: "gruppo-approfondimenti", "data-gruppo": "approfondimenti" }, t("approfondimenti_gruppo")) : null,
+        h("button", {
         class: `voce ${s.stato} ${S.pid === s.pillola && S.vista !== "mappa" ? "attiva" : ""} ${s.sbloccato ? "" : "chiusa"} ${eBonus(s) ? "bonus" : ""}`,
         disabled: !s.apribile,
-        title: `${s.pillola} · ${s.sbloccato ? t("stato_" + s.stato) : motivoChiusura(s.si_apre_dopo, true)}`,
+        "data-pillola": s.pillola,
+        title: `${codiceVoce({ id: s.pillola, codice: s.codice })} · ${s.sbloccato ? t("stato_" + s.stato) : motivoChiusura(s.si_apre_dopo, true)}`,
         onclick: () => apriPillola(s.pillola),
       }, s.sbloccato ? iconaStato(s.stato) : icona("lucchetto", "icona-stato"),
-        h("span", {}, h("span", { class: "sigla" }, s.pillola), " ", s.titolo, distintivoBonus(s),
+        h("span", {}, h("span", { class: "sigla" }, codiceVoce({ id: s.pillola, codice: s.codice })), " ", s.titolo, distintivoBonus(s),
           !s.sbloccato ? h("small", { class: "motivo-pillola" }, motivoChiusura(s.si_apre_dopo)) : null),
-        s.ha_lezione ? h("span", { class: "distintivo" }, t("interattiva")) : "")))),
+        s.ha_lezione ? h("span", { class: "distintivo" }, t("interattiva")) : "")]))),
     voceLivelli());
 }
 
 function disegnaPrincipale() {
   const el = document.getElementById("principale");
   if (!el) return;
+  // V5: il suggerimento della mappa non resta sospeso sopra la vista nuova (lo spicchio cliccato sparisce senza mouseleave)
+  const tip = document.getElementById("suggerimento");
+  if (tip) tip.classList.remove("visibile");
   el.replaceChildren();
   if (S.vista === "mappa") el.append(vistaMappa());
   if (S.vista === "briefing") {
@@ -619,7 +645,7 @@ function disegnaPrincipale() {
     if (titolo) titolo.focus({ preventScroll: true });  // accessibilita': il focus parte dal titolo della vista
   }
   if (S.vista === "esercizi") montaEsercizi(el);
-  if (S.vista === "bibliografia") montaBibliografia(el);
+  if (S.vista === "bibliografia" && acceso("bibliografia.visibile")) montaBibliografia(el);
 }
 
 // ------------------------------------------------------------------ bibliografia (dati/bibliografia.json, senza URL)
@@ -723,11 +749,12 @@ function vistaMappa() {
   const cons = consigliata();
   S.percorso.anelli.forEach((a, i) => {
     const r2 = rMax - i * banda, r1 = r2 - banda + 3;
-    const k = a.spicchi.length;
+    const ordinati = nucleoPoiBonus(a.spicchi);  // approfondimenti dopo il nucleo (V5, A9)
+    const k = ordinati.length;
     const passo = (Math.PI * 2) / k;
     const scarto = Math.min(0.025, passo * 0.08);
     const gruppo = document.createElementNS(NS, "g");
-    a.spicchi.forEach((s, j) => {
+    ordinati.forEach((s, j) => {
       const a1 = -Math.PI / 2 + j * passo + scarto, a2 = a1 + passo - 2 * scarto;
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", arco(cx, cy, r1, r2, a1, a2));
@@ -744,13 +771,13 @@ function vistaMappa() {
       if (!s.sbloccato) path.setAttribute("opacity", "0.35");
       path.setAttribute("tabindex", s.apribile ? "0" : "-1");
       path.setAttribute("role", "button");
-      path.setAttribute("aria-label", `${s.pillola} ${s.titolo}: ${statoTesto}`);
+      path.setAttribute("aria-label", `${codiceVoce({ id: s.pillola, codice: s.codice })} ${s.titolo}: ${statoTesto}`);
       if (s.stato === "da_iniziare" && !s.ha_lezione) path.setAttribute("fill-opacity", "0.55");
       const apri = () => { if (s.apribile) apriPillola(s.pillola); };
       path.addEventListener("click", apri);
       path.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apri(); } });
       path.addEventListener("mousemove", (e) => {
-        tip.textContent = `${s.pillola} · ${s.titolo} — ${statoTesto}`;
+        tip.textContent = `${codiceVoce({ id: s.pillola, codice: s.codice })} · ${s.titolo} — ${statoTesto}`;
         tip.style.left = `${e.clientX + 14}px`;
         tip.style.top = `${e.clientY + 14}px`;
         tip.classList.add("visibile");
@@ -779,6 +806,18 @@ function vistaMappa() {
         gruppo.append(stella);
       }
     });
+    // confine fra nucleo e approfondimenti: un tratto netto sull'anello (V5, A9); la legenda lo spiega
+    const primoBonus = ordinati.findIndex(eBonus);
+    if (primoBonus > 0) {
+      const ang = -Math.PI / 2 + primoBonus * passo;
+      const sep = document.createElementNS(NS, "line");
+      sep.setAttribute("x1", String(cx + (r1 - 3) * Math.cos(ang))); sep.setAttribute("y1", String(cy + (r1 - 3) * Math.sin(ang)));
+      sep.setAttribute("x2", String(cx + (r2 + 3) * Math.cos(ang))); sep.setAttribute("y2", String(cy + (r2 + 3) * Math.sin(ang)));
+      sep.setAttribute("class", "separatore-approfondimenti");
+      sep.setAttribute("pointer-events", "none");
+      sep.setAttribute("aria-hidden", "true");
+      gruppo.append(sep);
+    }
     // numero dell'anello sul suo bordo superiore: lo stesso numero della legenda delle unita' accanto alla mappa
     const rm = (r1 + r2) / 2;
     const rNum = Math.min(11, (r2 - r1) / 2 - 1);
@@ -1097,7 +1136,7 @@ async function apriRiassunto(pid) {
     c = r.dati;
   }
   const R = costruisciRiassunto(c);
-  modale(`${t("riassunto_titolo")} · ${pid}`,
+  modale(`${t("riassunto_titolo")} · ${codicePillola(pid)}`,
     h("p", { class: "alpha-etichetta" }, t("alpha_etichetta")),
     h("h3", {}, R.titolo), h("p", {}, R.obiettivo),
     h("div", { class: "concetti-pill" }, R.concetti.map((n) => h("span", {}, n))),
@@ -1206,8 +1245,8 @@ function disegnaPillola(el) {
   el.append(h("div", { class: "pillola-testa entra" },
     h("div", {},
       ct && lez
-        ? h("div", { class: "sopratitolo" }, `${c.id} · ${lez.titolo}`)
-        : h("div", { class: "sopratitolo" }, `${c.id} · ${info ? info.spicchio.titolo_modulo : ""}`),
+        ? h("div", { class: "sopratitolo", "data-pillola": c.id }, `${codiceVoce(c)} · ${lez.titolo}`)
+        : h("div", { class: "sopratitolo", "data-pillola": c.id }, `${codiceVoce(c)} · ${info ? info.spicchio.titolo_modulo : ""}`),
       ct && lez ? h("h1", { title: lez.sottotitolo }, c.titolo) : h("h1", {}, lez ? lez.titolo : c.titolo),
       ct ? h("p", { class: "sottotitolo gancio-pillola", id: "gancio-pillola" }, ct.pillola.gancio)
         : h("p", { class: "sottotitolo" }, lez ? lez.sottotitolo : c.obiettivo),
@@ -1859,7 +1898,7 @@ function disegnaDomanda() {
   const d = q.domanda;
   const media = d.opzioni.reduce((s, o) => s + o.testo.length, 0) / d.opzioni.length;
   const titolo = q.contesto === "spicchio"
-    ? `${t("verifica")} · ${q.pid}`
+    ? `${t("verifica")} · ${codicePillola(q.pid)}`
     : (S.stato.convalescenza ? t("convalescenza_titolo") : t("ripasso_titolo"));
   const pct = Math.round(((q.progresso.striscia - (d.livello === 1 ? 1 : 0.5)) / q.progresso.totale) * 100);
   const opzioni = h("div", { class: `opzioni ${media < 34 ? "compatte" : ""}`, id: "opzioni" },
@@ -1905,7 +1944,7 @@ async function disegnaRevisione(indice) {
     }));
   el.replaceChildren(h("div", { class: "quiz entra" },
     h("div", { class: "quiz-testa" },
-      h("b", {}, `${t("rivedi_titolo")} · ${q.pid}`),
+      h("b", {}, `${t("rivedi_titolo")} · ${codicePillola(q.pid)}`),
       h("div", { class: "spazio" }),
       v.striscia ? h("span", { class: "contatore-domanda" }, `${t("domanda")} ${v.striscia} ${t("di")} ${v.strisce}`) : null,
       h("span", { class: `livello-badge ${v.livello === 2 ? "l2" : ""}` }, v.livello === 1 ? t("livello1") : t("livello2"))),
@@ -2103,7 +2142,7 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
         h("h2", {}, h("span", { class: "chiusura-numero" }, "1"), t("unita_fatto")),
         h("p", { class: "chiusura-cifra" }, t("unita_pillole", { n: info.spicchi.filter((x) => x.stato === "superato").length, totale: info.spicchi.length })),
         h("p", { class: "chiusura-cifra" }, t("unita_puliti", { puliti, totale: strisce })),
-        h("ul", { class: "chiusura-pillole" }, info.spicchi.map((x) => h("li", {}, icona("spunta"), h("span", {}, h("span", { class: "sigla" }, x.pillola), " ", x.titolo))))),
+        h("ul", { class: "chiusura-pillole" }, info.spicchi.map((x) => h("li", {}, icona("spunta"), h("span", {}, h("span", { class: "sigla" }, codiceVoce({ id: x.pillola, codice: x.codice })), " ", x.titolo))))),
       h("section", { class: "chiusura-parte", "data-parte": "sai-fare" },
         h("h2", {}, h("span", { class: "chiusura-numero" }, "2"), t("unita_sai_fare")),
         h("p", { class: "chiusura-promessa" }, u.promessa),

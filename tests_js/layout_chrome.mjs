@@ -363,7 +363,7 @@ function colonnaDue() {
 // ------------------------------------------------------------------ navigazione
 async function apriLezione(page, voce) {
   await page.evaluate((id) => {
-    const b = [...document.querySelectorAll(".laterale .voce")].find((x) => x.querySelector(".sigla") && x.querySelector(".sigla").textContent === id);
+    const b = [...document.querySelectorAll(".laterale .voce")].find((x) => x.dataset.pillola === id);  // id interno (V5: la sigla mostra il codice visibile)
     if (!b) throw new Error(`voce ${id} assente nella barra laterale`);
     b.click();
   }, voce.pid);

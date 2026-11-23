@@ -15,7 +15,7 @@ from .errori import ErroreConfigurazione, ErroreDati, ErroreFlusso
 from .lingua import risolvi
 from .modello import Domanda, Opzione
 from .vocabolario import Vocabolario
-from .percorsi import Anello, Strisce, genera_anelli, genera_strisce, ordine_opzioni, seme_studente
+from .percorsi import ORDINI_SPICCHI, Anello, Strisce, genera_anelli, genera_strisce, ordine_opzioni, seme_studente
 from .salute import (
     applica_danno, danno, gradino_dopo_ripasso, recupera, salute_fine_convalescenza, scadenza,
 )
@@ -52,6 +52,7 @@ class Motore:
         self.preferisci_non_viste = self.cfg.prendi("percorso", "nuovo_tentativo_preferisce_non_viste", tipo=bool)
         # sblocco (percorso.politica_sblocco, moduli_aperti_dopo_tutti, deroga_alpha_sblocco): controllato all'avvio
         self.politica_sblocco = self._ammesso(("percorso", "politica_sblocco"), POLITICHE_SBLOCCO)
+        self.ordine_spicchi = self._ammesso(("percorso", "ordine_spicchi"), ORDINI_SPICCHI)  # controllato all'avvio
         self.moduli_dopo_tutti = self._moduli_dopo_tutti()
         self.deroga_sblocco = self.cfg.prendi("percorso", "deroga_alpha_sblocco", tipo=bool)
         self.l2_dopo_l1_errata = self.cfg.prendi("domande", "l2_dopo_l1_errata", tipo=bool)
@@ -270,7 +271,8 @@ class Motore:
         return {
             "tipo": chiusura["tipo"],
             "anello": chiusura.get("anello"),
-            "pillole": [{"id": p, "titolo": risolvi(self.cat.pillola(p).titolo, lingua)} for p in chiusura["pillole"]],
+            "pillole": [{"id": p, "codice": self.cat.codice(p, lingua), "titolo": risolvi(self.cat.pillola(p).titolo, lingua)}
+                        for p in chiusura["pillole"]],
             "moduli": [{"id": m, "titolo": risolvi(titolo_modulo[m], lingua)} for m in chiusura["moduli"]],
         }
 
@@ -363,6 +365,7 @@ class Motore:
                     stato = "in_preparazione"
                 spicchi.append({
                     "pillola": pid,
+                    "codice": self.cat.codice(pid, lingua),  # codice visibile (percorso.codice_visibile); l'id resta interno
                     "ordine": ordine,
                     "titolo": risolvi(p.titolo, lingua),
                     "modulo": modulo_di[pid].id,
@@ -411,7 +414,7 @@ class Motore:
         fra le pillole aperte allo studente (sblocco vero: la deroga alpha non conta), erogabili o gia' iniziate e non
         superate nel giro in corso. pillola None se non ce n'e' (tutto superato) o se la funzione e' spenta."""
         vista = {"attiva": self.consigliata_attiva, "criterio": self.consigliata_criterio,
-                 "pillola": None, "titolo": None, "modulo": None, "titolo_modulo": None}
+                 "pillola": None, "codice": None, "titolo": None, "modulo": None, "titolo_modulo": None}
         if not self.consigliata_attiva:
             return vista
         if self.consigliata_criterio == "ordine_corso":
@@ -432,7 +435,7 @@ class Motore:
                 if sp is None and (pid in equivalenti or not erogabili[pid].erogabile):
                     continue  # in preparazione (non si puo' fare) o gia' coperta dai progressi salvati
                 m = modulo_di[pid]
-                vista.update({"pillola": pid, "titolo": risolvi(self.cat.pillola(pid).titolo, lingua),
+                vista.update({"pillola": pid, "codice": self.cat.codice(pid, lingua), "titolo": risolvi(self.cat.pillola(pid).titolo, lingua),
                               "modulo": m.id, "titolo_modulo": risolvi(m.titolo, lingua), "fascia": fascia})
                 return vista
         return vista
@@ -442,7 +445,8 @@ class Motore:
         self._verifica_sbloccato(st, pid)
         p = self.cat.pillola(pid)
         # le fonti (sigle della pillola, tracciatura interna delle lezioni) non arrivano mai al browser (PILOTA, regola 7)
-        dati = p.model_dump(exclude={"domande", "fonti"})
+        dati = p.model_dump(exclude={"domande", "fonti", "codice_visibile"})
+        dati["codice"] = self.cat.codice(pid, lingua)  # codice visibile (percorso.codice_visibile)
         dati["concetti"] = [{"id": c, "nome": self.cat.kg.nodo(c).nome.model_dump()} for c in p.concetti]
         dati["fascia"] = self.cat.fascia(pid)
         lez = self.cat.lezioni.get(pid)

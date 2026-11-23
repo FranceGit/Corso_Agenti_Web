@@ -64,7 +64,7 @@ Titoli: quelli qui sotto sono i titoli nuovi di OFFICINA-V3 (riscritti come prom
 
 **Assistente (O5)**: modello Groq e limiti del piano gratuito stanno **solo** in `esercizi/assistente/assistente.json` (default `openai/gpt-oss-20b`; limiti verificati il 20/11/2026: 30 richieste al minuto, 1000 al giorno, 8000 token al minuto, 200000 al giorno; data in `verifica_documentazione`). Una lezione che li cita deve usare gli stessi numeri: `esercizi/tests/test_assistente_estesi.py` fallisce se i limiti al minuto di una lezione sono diversi. Per cambiarli si cambia solo quel file.
 
-**Fonti**: gli indirizzi verificati (con data) sono in `docs/FONTI_OFFICINA_V2.md`. Nella bibliografia del corso si scrivono solo le sigle, mai gli URL.
+**Fonti**: gli indirizzi verificati (con data) sono in `docs/FONTI_OFFICINA_V2.md`. Nella bibliografia del corso si scrivono solo le sigle, mai gli URL. **Le fonti non arrivano mai allo studente** (V5, R1 di France): le sigle si scrivono nei campi interni `fonti`, mai nei testi; il server toglie comunque le citazioni fra quadre da ogni risposta e la pagina «Bibliografia» è spenta (`presentazione.bibliografia.visibile` = `false`). Nei testi non si scrive l'id di una pillola (PO7.4) ma il suo codice visibile (O7 · 4: `MANUTENZIONE.md` §4-ter).
 
 Fabbisogno (raggiunto):
 
@@ -242,6 +242,7 @@ Il pilota riscrive l'ingresso dell'Officina per **manager senza basi tecniche**:
 | `regole` | `pilota_v1` | le schede scritte con queste regole lo dichiarano; le altre stanno in `regole_schede.esenti` |
 | `termini_introdotti` | id del vocabolario | i termini che la scheda spiega per prima; al massimo 3 nel nucleo (salvo `regole_schede.deroghe`) |
 | `esercizio_guidato` | id | facoltativo: l'esercizio guidato collegato (§8.5) |
+| `codice_visibile` | `{it, en}` | obbligatorio nell'Officina (V5, A9): il codice che lo studente vede, uguale alla regola `percorso.codice_visibile` («O1 · 3», «O1 · Approfondimento A» / «O1 · Deep dive A»); l'id resta interno |
 
 - Id: O0 `PO0.1`…`PO0.8` (modulo con `anello: 0`); nucleo nuovo di O1 `PO1.N1`…`PO1.N8`; bonus di O1 `PO1.1`…`PO1.4`.
 - Prerequisiti: una scheda di nucleo dipende dalla scheda di nucleo precedente; **nessuna pillola ha una bonus fra i prerequisiti** (il server si ferma). Una bonus dipende da schede di nucleo del suo modulo.

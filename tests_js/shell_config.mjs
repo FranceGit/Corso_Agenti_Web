@@ -26,7 +26,7 @@ const ECCEZIONI_COLORI = new Map([]);
 const NUMERI_VIETATI = [140, 2600];  // pezzi e durata dei coriandoli prima di OFFICINA-V3: ora presentazione.coriandoli
 // chiavi minime del blocco presentazione (contratto §2.4) che la shell deve leggere
 const CHIAVI_CONTRATTO = ["colori_anelli", "colori_stati", "coriandoli", "celebrazione", "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "danno_salute"];
-const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "ponte_esercizio.rimando_guidato", "cornice.attiva", "danno_salute.mostra_numero"];
+const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "ponte_esercizio.rimando_guidato", "cornice.attiva", "danno_salute.mostra_numero", "bibliografia.visibile"];
 
 const leggi = (...p) => fs.readFileSync(path.join(RADICE, ...p), "utf8");
 const appJs = leggi("webapp", "app.js");
@@ -219,7 +219,7 @@ prova("V4-REGOLE: pillole e unita' chiuse si vedono come tali, con il motivo, ov
   assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "motivo-unita"\)/, "barra laterale: motivo dell'unita'");
   assert.match(codice, /path\.setAttribute\("tabindex", s\.apribile \? "0" : "-1"\);/, "mappa: spicchio chiuso non raggiungibile");
   assert.match(codice, /const apri = \(\) => \{ if \(s\.apribile\) apriPillola\(s\.pillola\); \};/);
-  assert.match(codice, /tip\.textContent = `\$\{s\.pillola\} · \$\{s\.titolo\} — \$\{statoTesto\}`;/, "mappa: motivo nel suggerimento");
+  assert.match(codice, /tip\.textContent = `\$\{codiceVoce\(\{ id: s\.pillola, codice: s\.codice \}\)\} · \$\{s\.titolo\} — \$\{statoTesto\}`;/, "mappa: motivo nel suggerimento (con il codice visibile, V5 A9)");
   assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "voce-cornice-motivo"\)/, "legenda: motivo dell'unita'");
   assert.match(codice, /rigaChiusura\(ms\.si_apre_dopo, "briefing-chiusa"\)/, "briefing: motivo dell'unita'");
   assert.match(codice, /h\("p", \{ id: "riquadro-chiusa" \}, rigaChiusura\(ms\.si_apre_dopo, "", true\)\)/, "riquadro dell'unita': motivo");
@@ -299,8 +299,9 @@ prova("V4 INTEGRAZIONE-2: acceso() non risponde falso in silenzio (chiave mancan
 });
 
 prova("V4 INTEGRAZIONE-2: prossima unita' consigliata, una sola, evidenziata (riquadro, spicchio, legenda)", () => {
-  const percorso = { consigliata: { attiva: true, criterio: "ordine_corso", pillola: "PO1.1", titolo: "Immagini e container", modulo: "O1", titolo_modulo: "Docker da vicino" } };
-  const { fn, avvisi } = ambienteShell(["consigliata", "riquadroConsigliata"], { percorso });
+  // V5 (A9): il testo mostra il codice visibile («O1 · Approfondimento A»), mai l'id interno; data-pillola resta l'id
+  const percorso = { consigliata: { attiva: true, criterio: "ordine_corso", pillola: "PO1.1", codice: "O1 · Approfondimento A", titolo: "Immagini e container", modulo: "O1", titolo_modulo: "Docker da vicino" } };
+  const { fn, avvisi } = ambienteShell(["segnalaMancante", "codiceVoce", "consigliata", "riquadroConsigliata"], { percorso });
   const c = fn.consigliata();
   assert.equal(c.pillola, "PO1.1");
   const r = fn.riquadroConsigliata(c);
@@ -308,8 +309,9 @@ prova("V4 INTEGRAZIONE-2: prossima unita' consigliata, una sola, evidenziata (ri
   assert.equal(r.attr["data-pillola"], "PO1.1");
   const testo = testoDi(r);
   assert.ok(testo.includes(interfaccia.consigliata_titolo.it), testo);
-  assert.ok(testo.includes("O1 «Docker da vicino», dalla pillola PO1.1 «Immagini e container»"), testo);
-  assert.ok(testo.includes(interfaccia.consigliata_apri.it.replace("{pillola}", "PO1.1")), testo);
+  assert.ok(testo.includes("O1 «Docker da vicino», dalla pillola O1 · Approfondimento A «Immagini e container»"), testo);
+  assert.ok(testo.includes(interfaccia.consigliata_apri.it.replace("{pillola}", "O1 · Approfondimento A")), testo);
+  assert.ok(!testo.includes("PO1.1"), "l'id interno non si vede");
   assert.equal(fn.riquadroConsigliata(null), null);
   assert.equal(avvisi.length, 0);
   // spenta o finita: niente riquadro, nessun avviso
@@ -338,6 +340,32 @@ prova("V4 INTEGRAZIONE-2: livello 2 dopo un livello 1 sbagliato (A.3.3): niente 
   assert.match(codice, /if \(e\.prossimo !== "livello2"\) parti\.push\(h\("p", \{\}, h\("span", \{ class: "etichetta" \}, t\("perche"\)\), e\.perche\)\);/);
   assert.match(codice, /if \(e\.perche_livello1 !== undefined\) parti\.push\(h\("p", \{ id: "riscontro-perche-l1" \}/);
   assert.match(codice, /giusta \? t\("ora_il_perche"\) : t\("ora_il_perche_dopo_errore"\)/);
+});
+
+prova("V5 (A9): codici visibili ovunque, nucleo prima e approfondimenti dopo sotto la loro intestazione, mai l'id interno", () => {
+  const sp = (pillola, codice, fascia) => ({ pillola, codice, fascia, titolo: `T ${pillola}`, stato: "da_iniziare", sbloccato: true, apribile: true, modulo: "O1", titolo_modulo: "Docker", ha_lezione: true, si_apre_dopo: null });
+  // ordine «sbagliato» in arrivo: la shell mette comunque il nucleo prima
+  const spicchi = [sp("PO1.N1", "O1 · 1", "nucleo"), sp("PO1.1", "O1 · Approfondimento A", "bonus"), sp("PO1.N2", "O1 · 2", "nucleo"), sp("PO1.2", "O1 · Approfondimento B", "bonus")];
+  const percorso = { anelli: [{ numero: 1, sbloccato: true, spicchi }] };
+  const { fn, avvisi } = ambienteShell(["segnalaMancante", "eBonus", "spicchio", "codicePillola", "codiceVoce", "nucleoPoiBonus", "motivoChiusura"], { percorso });
+  assert.deepEqual(fn.nucleoPoiBonus(spicchi).map((x) => x.pillola), ["PO1.N1", "PO1.N2", "PO1.1", "PO1.2"]);
+  assert.equal(fn.codicePillola("PO1.2"), "O1 · Approfondimento B");
+  assert.equal(fn.motivoChiusura({ tipo: "prerequisiti", pillole: [{ id: "PO1.N7", codice: "O1 · 7", titolo: "Due rischi" }], moduli: [] }, true),
+    interfaccia.si_apre_dopo.it.replace("{elenco}", "O1 · 7 «Due rischi»"));
+  assert.equal(avvisi.length, 0);
+  // codice assente: avviso esplicito (mai sostituito in silenzio)
+  fn.codicePillola("PO9.9");
+  assert.equal(avvisi.length, 1);
+  // nessun punto della shell scrive l'id come codice: barra laterale, mappa, testata, riassunto, verifica, chiusura
+  for (const vietato of [/h\("span", \{ class: "sigla" \}, s\.pillola\)/, /`\$\{s\.pillola\} · /, /`\$\{c\.id\} · /, /\$\{t\("verifica"\)\} · \$\{q\.pid\}/, /\$\{t\("rivedi_titolo"\)\} · \$\{q\.pid\}/, /\$\{t\("riassunto_titolo"\)\} · \$\{pid\}/, /class: "sigla" \}, x\.pillola\)/, /p\.id \u00ab/])
+    assert.doesNotMatch(codice, vietato);
+  assert.match(codice, /t\("approfondimenti_gruppo"\)/, "barra laterale: intestazione del gruppo degli approfondimenti");
+  // h() appiattisce un solo livello: intestazione e voce vanno date come elenco piatto (flatMap), mai come elenchi annidati
+  assert.match(codice, /nucleoPoiBonus\(a\.spicchi\)\.flatMap\(/, "barra laterale: flatMap, altrimenti le voci diventano testo");
+  assert.match(codice, /const ordinati = nucleoPoiBonus\(a\.spicchi\);/, "mappa: approfondimenti dopo il nucleo");
+  assert.match(codice, /separatore-approfondimenti/, "mappa: confine fra nucleo e approfondimenti");
+  assert.match(appCss, /\.laterale \.gruppo-approfondimenti \{/);
+  for (const l of config.lingue.disponibili) assert.ok(interfaccia.approfondimenti_gruppo[l] && interfaccia.bonus_legenda[l].includes("O1 · "), l);
 });
 
 prova("PILOTA: pillole bonus riconoscibili (etichetta e testo, mai solo colore), punti bonus separati, O0 prima di O1", () => {

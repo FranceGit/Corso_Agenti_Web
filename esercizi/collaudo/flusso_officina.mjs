@@ -53,6 +53,10 @@ const MODULI_DOPO_TUTTI = OVERRIDE_PERCORSO.moduli_aperti_dopo_tutti;
 const apertaDa = (p, superate) => p.prerequisiti.every((x) => superate.has(x))
   && (!MODULI_DOPO_TUTTI.includes(UNITA_DI[p.id]) || CORSO_L2.moduli.filter((m) => !MODULI_DOPO_TUTTI.includes(m.id)).every((m) => m.pillole.every((q) => superate.has(q.id))));
 const unitaAperte = (superate) => CORSO_L2.moduli.filter((m) => m.pillole.some((p) => apertaDa(p, superate))).map((m) => m.id);
+// V5 (A9): codice VISIBILE delle pillole (campo codice_visibile dei dati, regola percorso.codice_visibile); la barra
+// laterale lo mostra nella .sigla e tiene l'id interno in data-pillola
+const CODICE_DI = (pid, l = "it") => CORSO_L2.moduli.flatMap((m) => m.pillole).find((p) => p.id === pid).codice_visibile[l];
+const vocePillola = (pid) => $$(".laterale .voce").find((x) => x.dataset.pillola === pid);
 const UNITA_PONTE = UNITA_DI["PO2.2"];  // la pillola del gancio d'esempio del piano (PO2.2, unita' O2)
 const ganciDi = (pid, l) => CORNICE.unita.flatMap((u) => u.pillole).find((p) => p.id === pid).gancio[l];
 const [PRIMO_L1, ULTIMO_L1] = [ESERCIZI_L1[0], ESERCIZI_L1[ESERCIZI_L1.length - 1]];
@@ -146,7 +150,8 @@ async function scegliEAttendi(sid, valore) {
   r.dispatchEvent(new w.Event("change", { bubbles: true }));
   await aspetta(() => $(sel) !== r && $(sel).checked, `scelta ${sid} salvata dal server`, 6000);
 }
-const S_pid = () => (($("#principale .pillola-testa .sopratitolo")?.textContent || "").split(" · ")[0]);
+// V5 (A9): la testata mostra il codice visibile; l'id interno della pillola aperta sta in data-pillola
+const S_pid = () => $("#principale .pillola-testa .sopratitolo")?.dataset.pillola || "";
 const vai = (sel) => { const el = $(sel); if (!el) throw new Error(`manca ${sel}`); el.click(); };
 const CLASSIFICATORE_FIX = (testo) => testo.replace(
   '            if "Interested" in status_str:\n                status = EmailStatus.INTERESTED\n            elif "Not Interested" in status_str:\n                status = EmailStatus.NOT_INTERESTED',
@@ -176,8 +181,11 @@ vai("#voce-livello-2");
 await aspetta(() => $("#voce-livello-1") && $(".sottotitolo")?.textContent.startsWith("Officina"), "livello 2: testata con il titolo dell'Officina", 10000);
 controlla(d.documentElement.scrollTop === 0, "(F2.1) cambio di livello: la pagina riparte dall'alto");
 controlla($$(".laterale .gruppo-anello:not(.gruppo-livelli)").length === N_UNITA, `livello 2: ${N_UNITA} anelli, uno per unita'`);
-controlla($$(".laterale .voce .sigla").map((s) => s.textContent).every((x) => x.startsWith("PO")), "livello 2: solo pillole PO");
-controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce .sigla").filter((s) => s.textContent.startsWith("PO")).length === N_PILLOLE, `livello 2: ${N_PILLOLE} spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)`);
+controlla($$(".laterale .voce[data-pillola]").every((b) => b.querySelector(".sigla").textContent === CODICE_DI(b.dataset.pillola) && /^O\d+ · /.test(b.querySelector(".sigla").textContent)), "(V5 A9) livello 2: ogni pillola mostra il suo codice visibile (O1 · 3, O1 · Approfondimento A), mai l'id PO…");
+controlla($$(".laterale .gruppo-approfondimenti").length === CORSO_L2.moduli.filter((m) => m.pillole.some((p) => FASCIA_DI(p) === "bonus")).length
+  && $$(".laterale .gruppo-approfondimenti").every((h4) => h4.textContent === testo("approfondimenti_gruppo", "it") && [...h4.parentElement.querySelectorAll(".voce[data-pillola]")].findIndex((b) => b.classList.contains("bonus")) === [...h4.parentElement.querySelectorAll(".voce[data-pillola]")].filter((b) => !b.classList.contains("bonus")).length
+    && h4.nextElementSibling.classList.contains("bonus")), "(V5 A9) barra laterale: approfondimenti dopo il nucleo, sotto «Approfondimenti (facoltativi)»");
+controlla($$(".laterale .voce.in_preparazione").length === 0 && $$(".laterale .voce[data-pillola]").filter((b) => /^O\d+ · /.test(b.querySelector(".sigla").textContent)).length === N_PILLOLE, `livello 2: ${N_PILLOLE} spicchi, nessuno in preparazione (lezioni e domande del cantiere contenuti)`);
 
 // ---------------------------------------------------------------- OFFICINA-V3: briefing d'ingresso (prima e seconda entrata)
 await aspetta(() => $("#briefing") && $$("#briefing-unita li").length === N_UNITA, `(a) prima entrata: briefing con le ${N_UNITA} unita'`);
@@ -222,10 +230,11 @@ controlla([unitaPonte.promessa.it, unitaPonte.gancio.it, unitaPonte.consegna.it,
 $(".modale-testa button").click();
 
 // ---------------------------------------------------------------- OFFICINA-V3: testata della pillola e ponte verso l'esercizio
-const apriVoce = (pid) => { const b = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === pid); if (!b) throw new Error(`voce ${pid} assente`); b.click(); };
+const apriVoce = (pid) => { const b = vocePillola(pid); if (!b) throw new Error(`voce ${pid} assente`); b.click(); };
 apriVoce("PO2.2");
 await aspetta(() => $("#gancio-pillola") && $("#ponte-pillola") && $("#area-scheda .narrazione h2"), "(d) PO2.2: testata con gancio e pulsante dell'esercizio, lezione montata", 10000);
 controlla($("#gancio-pillola").textContent === ganciDi("PO2.2", "it"), "(d) PO2.2: il gancio e' quello della cornice");
+controlla($("#principale .pillola-testa .sopratitolo").textContent.startsWith(`${CODICE_DI("PO2.2")} · `), `(V5 A9) testata della pillola: codice visibile «${CODICE_DI("PO2.2")}», non l'id`);
 controlla($("#ponte-pillola").textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(UNITA_PONTE) })), `(d) PO2.2: «Mettilo in pratica: Esercizio ${ESERCIZIO_DI(UNITA_PONTE)}»`);
 controlla($$(".aula > .targa").length === 4, "(d) PO2.2: le quattro finestre della lezione restano numerate");
 vai("#ponte-pillola");
@@ -248,7 +257,7 @@ const superatePrima = new Set(PILLOLE_DI[PRIMA_UNITA].map((p) => p.id));
 const secondaUnita = CORSO_L2.moduli[1].id;
 controlla(unitaAperte(superatePrima).includes(secondaUnita) && $("#chiusura-prossima") && !$("#chiusura-prossima-chiusa"), `(h) chiusura di ${PRIMA_UNITA}: ${secondaUnita} aperta, pulsante «Apri ${secondaUnita}» senza motivo di chiusura`);
 const pilloleAperteOra = CORSO_L2.moduli.flatMap((m) => m.pillole).filter((p) => apertaDa(p, superatePrima)).map((p) => p.id);
-controlla(pilloleAperteOra.every((pid) => { const b = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === pid); return b && !b.classList.contains("chiusa"); })
+controlla(pilloleAperteOra.every((pid) => { const b = vocePillola(pid); return b && !b.classList.contains("chiusa"); })
   && $$(".laterale .voce.chiusa").length === N_PILLOLE - pilloleAperteOra.length,
   `(h) barra laterale: dopo ${PRIMA_UNITA} aperte ${pilloleAperteOra.join(", ")}, le altre chiuse con il motivo`);
 controlla($$("#chiusura-concetti li").map((x) => x.dataset.concetto).join(",") === CONCETTI_DI(PRIMA_UNITA).join(","), `(e) chiusura: concetti ${CONCETTI_DI(PRIMA_UNITA).join(", ")}`);
@@ -300,16 +309,19 @@ controlla(OVERRIDE_PERCORSO.consigliata && OVERRIDE_PERCORSO.consigliata.attiva 
 const consigliataAttesa = CORSO_L2.moduli.flatMap((m) => m.pillole.map((p) => ({ p, m }))).find(({ p }) => apertaDa(p, superatePrima) && !superatePrima.has(p.id));
 controlla($("#consigliata")?.dataset.pillola === consigliataAttesa.p.id && $("#consigliata").dataset.unita === consigliataAttesa.m.id
   && $("#consigliata").textContent.includes(testo("consigliata_titolo", "it")), `(i) mappa: riquadro «Prossima unita' consigliata» = ${consigliataAttesa.m.id} da ${consigliataAttesa.p.id}`);
-controlla($$(".mappa-svg path.spicchio.consigliata").length === 1 && $(".mappa-svg path.spicchio.consigliata").getAttribute("aria-label").startsWith(`${consigliataAttesa.p.id} `)
+controlla($$(".mappa-svg path.spicchio.consigliata").length === 1 && $(".mappa-svg path.spicchio.consigliata").getAttribute("aria-label").startsWith(`${CODICE_DI(consigliataAttesa.p.id)} `)
   && $(".mappa-svg path.spicchio.consigliata").getAttribute("aria-label").endsWith(testo("consigliata_distintivo", "it")), "(i) mappa: un solo spicchio marcato, quello della pillola consigliata");
+controlla($$(".mappa-svg .separatore-approfondimenti").length === CORSO_L2.moduli.filter((m) => m.pillole.some((p) => FASCIA_DI(p) === "bonus") && m.pillole.some((p) => FASCIA_DI(p) !== "bonus")).length,
+  "(V5 A9) mappa: un tratto al confine fra nucleo e approfondimenti in ogni anello che li ha");
 controlla($$(".legenda-anelli li.consigliata").length === 1 && $(".legenda-anelli li.consigliata .voce-cornice")?.dataset.unita === consigliataAttesa.m.id
   && $(".legenda-anelli li.consigliata .distintivo-consigliata")?.textContent === testo("consigliata_distintivo", "it"), "(i) legenda: una sola unita' marcata «consigliata»");
 vai("#consigliata-apri");
 await aspetta(() => S_pid() === consigliataAttesa.p.id, `(i) «Apri ${consigliataAttesa.p.id}» apre la pillola consigliata`, 10000);
 // pillola chiusa nella barra: motivo in chiaro; in alpha resta cliccabile (deroga del collaudo) e la striscia alpha lo dichiara
-const vocePillolaChiusa = $$(".laterale .voce").find((x) => x.querySelector(".sigla")?.textContent === "PO10.1");
+const vocePillolaChiusa = vocePillola("PO10.1");
 controlla(vocePillolaChiusa && vocePillolaChiusa.classList.contains("chiusa") && !vocePillolaChiusa.disabled
-  && vocePillolaChiusa.querySelector(".motivo-pillola")?.textContent.includes("PO3.2"), "(h) barra: PO10.1 chiusa, «Si apre dopo … PO3.2 …», cliccabile in alpha");
+  && vocePillolaChiusa.querySelector(".motivo-pillola")?.textContent.includes(CODICE_DI("PO3.2")) && !vocePillolaChiusa.querySelector(".motivo-pillola").textContent.includes("PO3.2"),
+  `(h) barra: PO10.1 chiusa, «Si apre dopo … ${CODICE_DI("PO3.2")} …» (codice visibile), cliccabile in alpha`);
 apriVoce("PO10.1");
 await aspetta(() => S_pid() === "PO10.1" && $("#alpha-chiusa")?.textContent === testo("pillola_chiusa", "it")
   && $("#alpha-chiusa").getAttribute("title").startsWith(testo("aperta_collaudo", "it")), "(h) PO10.1 aperta per il collaudo: la striscia alpha dice «chiusa» (deroga e motivo nel title)", 10000);

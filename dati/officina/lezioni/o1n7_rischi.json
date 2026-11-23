@@ -89,8 +89,8 @@
     },
     "fai": [
      {
-      "it": "Togli la spunta dalla casella «Chiave scritta nel Dockerfile»: la riga ENV esce dal file.",
-      "en": "Untick the «Key written in the Dockerfile» box: the ENV line leaves the file."
+      "it": "Togli la spunta da «Chiave scritta nel Dockerfile».",
+      "en": "Untick «Key written in the Dockerfile»."
      },
      {
       "it": "Premi «docker history crm».",
@@ -145,16 +145,16 @@
      "en": "Second risk: the published port, the CRM's counter towards other computers; in docker-compose.yml it is the ports line."
     },
     {
-     "it": "• 8000:8000 è uno sportello sulla strada: chiunque raggiunga il tuo computer si collega.",
-     "en": "• 8000:8000 is a counter on the street: anyone who reaches your computer connects."
+     "it": "Il collega raggiunge il tuo computer se è sulla tua stessa rete, per esempio il wifi dell'ufficio.",
+     "en": "Your colleague reaches your computer when they are on the same network, for example the office wifi."
     },
     {
-     "it": "• 127.0.0.1:8000:8000 è uno sportello in cortile: entra solo chi è già sul tuo computer.",
-     "en": "• 127.0.0.1:8000:8000 is a counter in the courtyard: only who is already on your computer gets in."
+     "it": "• 8000:8000: lo sportello è sulla strada; risponde anche a chi arriva dalla rete, come il collega.",
+     "en": "• 8000:8000: the counter is on the street; it also answers whoever arrives through the network, like your colleague."
     },
     {
-     "it": "Chiave fuori dall'immagine e sportello in cortile: sono le due correzioni da ricordare.",
-     "en": "Key out of the image, counter in the courtyard: two fixes to remember."
+     "it": "• 127.0.0.1:8000:8000: lo sportello è in cortile; risponde solo ai programmi del tuo computer, come il tuo browser.",
+     "en": "• 127.0.0.1:8000:8000: the counter is in the courtyard; it answers only programs on your computer, like your browser."
     }
    ],
    "prova_tu": {
@@ -173,8 +173,8 @@
      }
     ],
     "guarda": {
-     "it": "«Prova le connessioni» manda una freccia da ogni computer: nella finestra 2 guarda quali arrivano al CRM.",
-     "en": "«Try the connections» sends an arrow from each computer: in window 2 see which reach the CRM."
+     "it": "Nella finestra 2: quali frecce arrivano al CRM?",
+     "en": "In window 2: which arrows reach the CRM?"
     }
    },
    "concetti": [
@@ -229,8 +229,8 @@
      "en": "The key comes from outside, from the .env file, never from the Dockerfile."
     },
     {
-     "it": "Una porta pubblicata come 127.0.0.1:8000:8000 risponde solo a questo computer; 8000:8000 risponde a tutti.",
-     "en": "A port published as 127.0.0.1:8000:8000 answers only this computer; 8000:8000 answers everyone."
+     "it": "Una porta pubblicata come 127.0.0.1:8000:8000 risponde solo a questo computer; 8000:8000 anche agli altri computer della rete.",
+     "en": "A port published as 127.0.0.1:8000:8000 answers only this computer; 8000:8000 also answers the other computers on the network."
     }
    ],
    "concetti": [
@@ -345,8 +345,8 @@
     "en": "Terminal"
    },
    "descrizione_scena": {
-    "it": "Prima parte: il Dockerfile con la riga della chiave e la risma. Seconda parte: due computer che provano a raggiungere il CRM.",
-    "en": "First part: the Dockerfile with the key line and the ream. Second part: two computers trying to reach the CRM."
+    "it": "Prima parte: il Dockerfile con la riga della chiave e l'immagine. Seconda parte: due computer che provano a raggiungere il CRM.",
+    "en": "First part: the Dockerfile with the key line and the image. Second part: two computers trying to reach the CRM."
    },
    "file_dockerfile": {
     "it": "Dockerfile",
@@ -377,8 +377,8 @@
     "en": "Another computer"
    },
    "pc_altro_sotto": {
-    "it": "di un collega in ufficio",
-    "en": "a colleague's, in the office"
+    "it": "collega, stessa rete",
+    "en": "colleague, same network"
    },
    "crm_box": {
     "it": "CRM nel container",
@@ -475,12 +475,12 @@
     "en": "You removed the key line from the Dockerfile. The image changes only with a build."
    },
    "esito_porte_tutti": {
-    "it": "Con 8000:8000 arrivano al CRM sia questo computer sia quello del collega.",
-    "en": "With 8000:8000 both this computer and the colleague's reach the CRM."
+    "it": "Con 8000:8000 arrivano al CRM sia questo computer sia quello del collega: è nella stessa rete dell'ufficio e conosce l'indirizzo del tuo computer.",
+    "en": "With 8000:8000 both this computer and the colleague's reach the CRM: the colleague is on the same office network and knows your computer's address."
    },
    "esito_porte_locale": {
-    "it": "Con 127.0.0.1:8000:8000 arriva solo questo computer: l'altro viene respinto.",
-    "en": "With 127.0.0.1:8000:8000 only this computer gets through: the other is turned away."
+    "it": "Con 127.0.0.1:8000:8000 arriva solo questo computer: il collega è nella stessa rete, ma lo sportello in cortile non gli risponde.",
+    "en": "With 127.0.0.1:8000:8000 only this computer gets through: the colleague is on the same network, but the counter in the courtyard does not answer them."
    },
    "esito_scelta_tutti": {
     "it": "Porta pubblicata per tutti: prova le connessioni.",
@@ -700,17 +700,15 @@
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "• 8000:8000 è uno sportello sulla",
-   "fonti": [
-    "DOCKER-DOC"
-   ],
-   "tipo": "fatto"
+   "inizio": "Il collega raggiunge il tuo computer",
+   "fonti": [],
+   "tipo": "didattica"
   },
   {
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 2,
-   "inizio": "• 127.0.0.1:8000:8000 è uno sportello in",
+   "inizio": "• 8000:8000: lo sportello è sulla strada",
    "fonti": [
     "DOCKER-DOC"
    ],
@@ -720,9 +718,11 @@
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 3,
-   "inizio": "Chiave fuori dall'immagine e sportello in",
-   "fonti": [],
-   "tipo": "didattica"
+   "inizio": "• 127.0.0.1:8000:8000: lo sportello è in cortile",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
   },
   {
    "segmento": "riassunto",

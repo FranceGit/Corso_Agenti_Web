@@ -1,5 +1,5 @@
 // Prove della lezione PO1.2 "Il container che dimentica" (Officina O1): logica pura e geometria, entrambe le lingue.
-import { inizio, applicaAzione, simula, leadVisti, attaccato, volumeLs, esitoAzione, yamlVolume, connessioni, righePorte, avvio, plurale, geometriaEtichette, riquadroEtichetta, riquadroVolume, volumiVisibili, pallinoStrato, viaggioLead, tubo, carteStriscia, viaggioRete, xTempo, VB, G } from "../../webapp/animazioni/container_smemorato.js";
+import { inizio, applicaAzione, notaDopo, simula, leadVisti, attaccato, volumeLs, esitoAzione, yamlVolume, connessioni, righePorte, avvio, plurale, geometriaEtichette, riquadroEtichetta, riquadroVolume, volumiVisibili, pallinoStrato, viaggioLead, tubo, carteStriscia, viaggioRete, xTempo, VB, G } from "../../webapp/animazioni/container_smemorato.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   // PILOTA (23/11/2026): il «Prova tu» e' in tre parti (dove, fai, guarda); le prove leggono il testo unito
@@ -147,5 +147,39 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     for (const segm of tutti) for (const s of segm) { const tr = kit.tracciato([s]); for (let f = 0; f <= 20; f++) { const q = tr.punto(f / 20); assert.ok(q.x >= 0 && q.x <= VB.w && q.y >= 0 && q.y <= VB.h, JSON.stringify(q)); } }
     for (let i = 0; i < G.vol.max; i++) assert.match(tubo(i), /^M[\d.]+,[\d.]+ C/);
     assert.ok(xTempo(sc, sc.avvio.fine_s) <= VB.w - 8 && xTempo(sc, 0) >= G.asse.x0);
+  });
+
+  prova(`[${lingua}] container_smemorato: l'etichetta dopo un comando segue i lead visti prima e dopo (A5 di France)`, () => {
+    // per ogni montaggio, dopo tre POST: down + up -d, down -v + up -d, restart
+    for (const montaggio of ["nessuno", "anonimo", "nominato"]) {
+      for (const azione of ["down_up", "down_v_up", "restart"]) {
+        const d0 = simula(sc, montaggio, TRE);
+        const { d } = applicaAzione(sc, d0, azione);
+        const prima = leadVisti(d0), dopo = leadVisti(d);
+        const n = notaDopo(prima, dopo, azione);
+        if (dopo < prima) {
+          assert.equal(n.chiave, "nota_persi", `${montaggio}/${azione}: lead calati, serve «Persi»`);
+          assert.equal(n.persi, prima - dopo);
+          assert.equal(n.classe, "errore");
+        } else {
+          assert.equal(dopo, prima, `${montaggio}/${azione}`);
+          assert.equal(n.chiave, "nota_restano", `${montaggio}/${azione}: lead uguali`);
+        }
+      }
+    }
+    // i due casi delle schermate di France: senza volume e con volume anonimo, down + up -d perde i lead
+    for (const montaggio of ["nessuno", "anonimo"]) {
+      const d0 = simula(sc, montaggio, TRE);
+      const n = notaDopo(leadVisti(d0), leadVisti(applicaAzione(sc, d0, "down_up").d), "down_up");
+      assert.equal(n.chiave, "nota_persi", montaggio);
+      assert.notEqual(n.chiave, "nota_restano");
+    }
+    // volume nominato: i lead restano davvero
+    const dn = simula(sc, "nominato", TRE);
+    assert.equal(notaDopo(leadVisti(dn), leadVisti(applicaAzione(sc, dn, "down_up").d), "down_up").chiave, "nota_restano");
+    // una POST che aggiunge un lead non mostra etichette
+    assert.equal(notaDopo(2, 3, "post"), null);
+    assert.throws(() => notaDopo(1, 0, "boh"), /sconosciuta/);
+    assert.ok(!segnaposto.test(kit.riempi(sc.testi.nota_persi, { lead: plurale(sc.testi, "n_lead", 3) })));
   });
 }

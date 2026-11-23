@@ -146,6 +146,9 @@ class Pillola(Base):
     regole: Optional[RegoleScheda] = None
     termini_introdotti: Optional[list[str]] = None  # id del vocabolario (officina.file_vocabolario)
     esercizio_guidato: Optional[str] = Field(default=None, min_length=1)  # id in officina.cartella_esercizi_guidati
+    # codice mostrato allo studente (V5, A9 di France): «O1 · 3», «O1 · Approfondimento A»; l'id resta interno
+    # (progressi salvati). Obbligatorio solo con percorso.codice_visibile.fonte = "dati" (corso/catalogo.py)
+    codice_visibile: Optional[Testo] = None
 
 
 class Modulo(Base):

@@ -132,4 +132,13 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.throws(() => lato("server"), /lato/);
     assert.ok(Fu.tuo.x + Fu.tuo.w < Fu.github.x && Fu.github.x + Fu.github.w <= VB.w - 4 && Fu.tuo.y + Fu.tuo.h < Fu.banda.y);
   });
+
+  prova(`[${lingua}] due_lati_git: lo studente non vede le lettere interne dei commit (A2 di France)`, () => {
+    for (const c of sc.commit) {
+      const t = testoCommit(sc, c.id);
+      assert.equal(t, c.messaggio);
+      assert.ok(!new RegExp(`(^|\\s)${c.id}(\\s|·|$)`).test(t), `«${t}» mostra la lettera ${c.id}`);
+    }
+    assert.equal(new Set(sc.commit.map((c) => c.messaggio)).size, sc.commit.length, "messaggi dei commit tutti diversi");
+  });
 }

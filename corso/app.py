@@ -31,6 +31,7 @@ from .officina import Cancello, config_officina, vista_livelli
 from .stato import Archivio
 from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
+from .fonti_studente import Ripulitore, registro_sigle
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
 # Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
@@ -413,9 +414,12 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     # ------------------------------------------------------------ bibliografia (ALPHA-FIX)
 
-    @app.get("/api/bibliografia")
-    def api_bibliografia(lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
-        return carica_bibliografia(cfg, lingua)
+    # V5 (R1): le fonti non arrivano mai allo studente. Con presentazione.bibliografia.visibile = false la rotta non
+    # esiste (404); la bibliografia resta strumento interno (file di dati e strumenti/elenco_fonti.py)
+    if cfg.prendi("presentazione", "bibliografia", "visibile", tipo=bool):
+        @app.get("/api/bibliografia")
+        def api_bibliografia(lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
+            return carica_bibliografia(cfg, lingua)
 
     # ------------------------------------------------------------ esercizi pratici (cantiere esercizi/)
 
@@ -430,5 +434,24 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
                 app, cfg, studente_officina, lingua_valida, orologio, (base / "officina") if base else None,
                 prefisso="/api/officina/esercizi", file_laboratorio=cfg.prendi("officina", "file_laboratorio", tipo=str),
                 con_pagina=False, attributo_stato="esercizi_officina")
+
+    # ------------------------------------------------------------ fonti mai allo studente (V5, R1; corso/fonti_studente.py)
+    if cfg.prendi("fonti_studente", "togli_sigle", tipo=bool):
+        corsi = [catalogo.corso] + ([catalogo_l2.corso] if officina_attiva else [])
+        ripulitore = Ripulitore(registro_sigle(cfg, corsi), cfg.prendi("fonti_studente", "chiavi_fonte", tipo=list))
+        app.state.ripulitore = ripulitore
+
+        @app.middleware("http")
+        async def senza_fonti(request: Request, call_next):
+            risposta = await call_next(request)
+            if not request.url.path.startswith("/api/") or "application/json" not in risposta.headers.get("content-type", ""):
+                return risposta
+            corpo = b"".join([pezzo async for pezzo in risposta.body_iterator])
+            nuovo = ripulitore.corpo_json(corpo)
+            pulita = Response(content=nuovo, status_code=risposta.status_code, media_type=risposta.media_type)
+            # stesse intestazioni (cookie compresi, anche ripetuti), con la lunghezza del corpo nuovo
+            pulita.raw_headers = [(k, v) for k, v in risposta.raw_headers if k.lower() != b"content-length"] + \
+                [(b"content-length", str(len(nuovo)).encode("latin-1"))]
+            return pulita
 
     return app

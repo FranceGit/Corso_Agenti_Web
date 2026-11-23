@@ -1,6 +1,6 @@
 // Prove delle 8 lezioni del nucleo di O1 (PO1.N1…PO1.N8, componente banco_docker): dati delle lezioni, regole del
 // computer simulato (che cosa cambia dopo ogni comando), testi senza segnaposto, geometria della scena. IT ed EN.
-import { esegui, scegli, validaStato, riepilogo, destinatario, righeDockerfile, provaConnessioni, plurale, etichetteScena, righeVisibili, aCapoMono, larghezzaMono, rigaDi, FORMATI } from "../../webapp/animazioni/banco_docker.js";
+import { esegui, scegli, validaStato, riepilogo, destinatario, righeDockerfile, righeYml, rientroVisibile, provaConnessioni, plurale, etichetteScena, righeVisibili, aCapoMono, larghezzaMono, rigaDi, FORMATI } from "../../webapp/animazioni/banco_docker.js";
 
 const LEZIONI = ["o1n1_risma", "o1n2_cassetto", "o1n3_compose", "o1n4_volume", "o1n5_diario", "o1n6_tipografia", "o1n7_rischi", "o1n8_prova"];
 const VB = { w: 600, h: 440 };
@@ -249,7 +249,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       for (const f of formati) for (const e of etichetteScena(sc, kit, f)) assert.ok(e.w <= e.max, `${nome}/${f}: «${e.testo}» ${Math.round(e.w)} > ${e.max}`);
       if (sc.yml) for (const k of ["senza_volume", "con_volume"]) {
         const box = FORMATI.compose.sinistra;
-        for (const r of sc.yml[k]) assert.ok(larghezzaMono(r) <= box.w - 16, `${nome}: riga yml «${r}»`);
+        for (const r of righeYml(sc, { volume: k === "con_volume" })) assert.ok(larghezzaMono(r.testo) <= box.w - 16, `${nome}: riga yml «${r.testo}»`);
         assert.ok(48 + (sc.yml[k].length - 1) * 14 * 1.3 + 4 <= box.h, `${nome}: troppe righe yml`);
       }
       if (sc.dockerfile) for (const r of sc.dockerfile) assert.ok(larghezzaMono(r.testo) <= FORMATI.build.sinistra.w - 16, `${nome}: riga «${r.testo}»`);
@@ -271,5 +271,35 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.ok(44 + (vis.length - 1) * 14 * 1.3 <= box.h);
     const sc = di("o1n8_prova").scenario;
     assert.ok(aCapoMono(sc.comandi.curl_post.riga, box.w - 24).length <= 3, "il comando curl sta in 3 righe");
+  });
+
+  prova(`[${lingua}] banco_docker: PO1.N3 spiega il docker-compose.yml riga per riga dalla finestra 3 (A4 di France)`, () => {
+    const L = di("o1n3_compose"), sc = L.scenario;
+    const st = passo("o1n3_compose", "un_file").stato_animazione;
+    assert.ok(st.comandi.includes("yml_riga"), "il primo passo offre «Spiega la riga dopo»");
+    const yml = righeYml(sc, st, true);
+    assert.ok(yml.length >= 6, "esempio plausibile: servizi, immagini, porta, database");
+    for (const k of ["services:", "image:", "ports:", "8000:8000"]) assert.ok(yml.some((r) => r.testo.includes(k)), `manca «${k}»`);
+    // ogni pressione illumina la riga dopo e ne mostra la spiegazione; dopo l'ultima si ricomincia dalla prima
+    let s = st;
+    for (let i = 0; i < yml.length; i++) {
+      const r = esegui(sc, s, "yml_riga", st);
+      s = r.stato;
+      assert.equal(s.evidenzia, i);
+      assert.ok(r.esito.testo.includes(yml[i].spiega) && r.esito.testo.includes(yml[i].testo.trim()), r.esito.testo);
+      assert.ok(!SEGNAPOSTO.test(r.esito.testo), r.esito.testo);
+      assert.equal(r.righe.length, 0, "la legenda non scrive nel terminale");
+    }
+    assert.equal(esegui(sc, s, "yml_riga", st).stato.evidenzia, 0);
+    // i rientri del file si vedono nella scena (l'SVG comprime gli spazi normali): «  crm:» resta rientrata
+    const crm = yml.find((r) => r.testo.trim() === "crm:");
+    assert.ok(rientroVisibile(crm.testo).startsWith("\u00a0\u00a0c") && rientroVisibile(crm.testo).length === crm.testo.length);
+    assert.equal(rientroVisibile("services:"), "services:");
+    // il bottone è nominato nel Prova tu ed esiste nello scenario
+    assert.ok(passo("o1n3_compose", "un_file").prova_tu.fai.some((f) => f.includes(`«${sc.comandi.yml_riga.etichetta}»`)));
+    // una riga senza spiegazione con il comando yml_riga è un errore chiaro, non un ripiego
+    const rotto = JSON.parse(JSON.stringify(sc));
+    rotto.yml.senza_volume[0] = "services:";
+    assert.throws(() => validaStato(rotto, st), /senza spiegazione/);
   });
 }

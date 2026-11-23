@@ -116,4 +116,16 @@ for (const f of fileLezioni) {
   const mod = await import(new URL(`./lezioni/${f}`, import.meta.url));
   for (const lingua of ["it", "en"]) mod.default({ prova, risolvi, leggi, lingua, assert, kit });
 }
+// V5 (A5): un «else» subito dopo il controllo della corsa («if (via()) return false;» / «if (!vivo()) return;») si
+// aggancia a quel controllo e non all'«if» di prima: in container_smemorato e pila_strati mostrava due etichette
+// contraddittorie (prima «Persi», poi «I lead visti non sono cambiati»). Vietato in tutte le animazioni.
+prova("animazioni: nessun «else» agganciato al controllo della corsa (A5 di France)", () => {
+  const cartellaAnim = path.join(radice, "webapp", "animazioni");
+  const trovati = [];
+  for (const f of fs.readdirSync(cartellaAnim).filter((x) => x.endsWith(".js"))) {
+    const testo = fs.readFileSync(path.join(cartellaAnim, f), "utf8");
+    for (const m of testo.matchAll(/if \((?:via\(\)|!vivo\(\)|!viva\([^)]*\))\) return(?: false)?;[ \t]*\n[ \t]*else\b/g)) trovati.push(`${f}: ${m[0].replace(/\s+/g, " ")}`);
+  }
+  assert.deepEqual(trovati, []);
+});
 console.log(`\n${prove} prove superate`);
