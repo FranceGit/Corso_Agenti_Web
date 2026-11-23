@@ -238,6 +238,31 @@ function pulsantePonte(unita, id) {
     icona(superato ? "spunta" : "lampo"), t("ponte_esercizio", { n: unita.esercizio }));
 }
 
+/** Vero se, per questa pillola, il ponte verso l'esercizio numerato va nascosto (PILOTA-CHIUSURA): nelle unita' di
+ *  presentazione.ponte_esercizio.unita_solo_approfondimenti l'esercizio numerato e' un approfondimento, quindi il
+ *  ponte della pillola compare solo sulle pillole bonus. Le altre unita' (non ancora riscritte) restano come prima. */
+function ponteSoloApprofondimenti(unita, pillola) {
+  if (!unita || eBonus(pillola)) return false;
+  const pe = pres("ponte_esercizio");
+  if (!pe) return false;  // gia' segnalata da pres
+  const elenco = pe.unita_solo_approfondimenti;
+  if (!Array.isArray(elenco)) { segnalaMancante("presentazione.ponte_esercizio.unita_solo_approfondimenti"); return false; }
+  return elenco.includes(unita.id);
+}
+
+/** Ponte di una pillola (testata e fine spicchio): «Mettilo in pratica: Esercizio N», tranne sulle pillole di nucleo
+ *  delle unita' dove l'esercizio numerato e' un approfondimento (ponteSoloApprofondimenti). */
+function pontePillola(unita, pillola, id) {
+  return ponteSoloApprofondimenti(unita, pillola) ? null : pulsantePonte(unita, id);
+}
+
+/** Rimando all'esercizio guidato del portale al posto del ponte (pillola di nucleo con esercizio_guidato, nelle unita'
+ *  di ponteSoloApprofondimenti, se presentazione.ponte_esercizio.rimando_guidato): apre la scheda «Esercizio guidato». */
+function rimandoGuidato(unita, c, id, apri) {
+  if (!c.esercizio_guidato || !ponteSoloApprofondimenti(unita, c) || !acceso("ponte_esercizio.rimando_guidato")) return null;
+  return h("button", { class: "btn ponte-esercizio rimando-guidato", id, onclick: apri }, icona("lampo"), t("rimando_guidato"));
+}
+
 function leggiLinguaSalvata() {
   try { return localStorage.getItem(CHIAVE_LINGUA); } catch (e) { return null; }
 }
@@ -1211,7 +1236,10 @@ function disegnaPillola(el) {
     }, etichetta))),
     attrezzi,
     // ponte verso l'esercizio dell'unita' (livello 2): sulla riga delle schede, in fondo a destra, cosi' la testata non cresce
-    cp ? pulsantePonte(cp.unita, "ponte-pillola") : null));
+    // PILOTA-CHIUSURA: sulle schede di nucleo delle unita' riscritte il ponte lascia il posto al rimando all'esercizio guidato
+    cp ? pontePillola(cp.unita, c, "ponte-pillola") : null,
+    cp && S.scheda !== "guidato" ? rimandoGuidato(cp.unita, c, "rimando-guidato-pillola",
+      () => { distruggiModulo(); S.segmento = 0; S.scheda = "guidato"; disegnaPillola(el); }) : null));
   if (cp && !S.eserciziStato && acceso("ponte_esercizio.attivo")) caricaStatoEsercizi().then((ok) => {
     const b = document.getElementById("ponte-pillola");
     if (ok && b && S.vista === "pillola" && S.pid === c.id) b.replaceWith(pulsantePonte(cp.unita, "ponte-pillola"));
@@ -2025,7 +2053,7 @@ function disegnaConclusione(e) {
       h("div", { class: "azioni-quiz", style: "justify-content:center" },
         h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
         riepilogoDisponibile(sp) ? h("button", { class: "btn", id: "riepilogo-fine", onclick: () => apriRiepilogo(sp.pillola) }, icona("libro"), t("apri_riepilogo")) : null,
-        cp ? pulsantePonte(cp.unita, "ponte-conclusione") : null,
+        cp ? pontePillola(cp.unita, sp, "ponte-conclusione") : null,
         !superato ? h("button", { class: "btn", onclick: () => apriPillola(sp.pillola) }, t("scheda_lezione")) : null,
         !superato ? h("button", { class: "btn btn-primario", onclick: () => avviaVerifica(sp.pillola) }, t("ripeti_verifica")) : null,
         rp ? h("button", { class: "btn btn-primario", onclick: ricominciaPercorso }, t("ricomincia_percorso")) : null))));

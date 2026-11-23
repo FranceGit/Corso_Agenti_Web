@@ -282,7 +282,13 @@
     "_why_briefing_ingresso": "CAP05 O1/O2/O4: alla prima entrata nell'Officina una schermata dice che cosa si costruira', le unita', come si lavora e la durata. La chiave e' dove il browser ricorda che il briefing e' gia' stato visto: cambiando la versione (v2, v3...) si rimostra a tutti.",
     "chiusura_unita": {"attiva": true},
     "_why_chiusura_unita": "CAP05 D8, L5: superato il quarto spicchio di un'unita' dell'Officina compare la scheda in tre parti (che cosa hai fatto, che cosa sai fare ora, il passo successivo). false = solo la conclusione dello spicchio, come prima.",
-    "ponte_esercizio": {"attivo": true},
+    "ponte_esercizio": {
+      "attivo": true,
+      "unita_solo_approfondimenti": ["O1"],
+      "_why_unita_solo_approfondimenti": "PILOTA-CHIUSURA (decisione del coordinatore «il nucleo non propone l'esercizio numerato», regola di France 4: l'esercizio del nucleo si fa nel portale, guidato; la prova vera e' un approfondimento). Nelle unita' elencate il ponte 'Mettilo in pratica: Esercizio N' della testata della pillola e di fine spicchio compare solo sulle pillole bonus (approfondimenti); sulle pillole di nucleo no. Il riquadro dell'unita' e la scheda di chiusura d'unita' (per unita', non per pillola) lo mostrano come prima. Unita' non elencate (O2-O10, non ancora riscritte): ponte su tutte le pillole, come prima. Ogni id deve essere un'unita' dell'Officina con esercizio numerato (controllo all'avvio). Lista vuota = comportamento di prima ovunque.",
+      "rimando_guidato": true,
+      "_why_rimando_guidato": "PILOTA-CHIUSURA: sulle pillole di nucleo delle unita' di unita_solo_approfondimenti che hanno un esercizio guidato del portale (esercizio_guidato nei dati, es. PO1.N8), al posto del ponte compare il pulsante 'Mettilo in pratica: esercizio guidato' che apre la scheda «Esercizio guidato». false = nessun rimando (resta la sola linguetta della scheda)."
+    },
     "_why_ponte_esercizio": "CAP05 A7, F1: il ciclo lezione -> pratica deve essere a un clic: pulsante 'Mettilo in pratica: Esercizio N' nella testata della pillola e a fine spicchio. N da officina.esercizi_per_unita.",
     "cornice": {"attiva": true},
     "_why_cornice": "Cornice delle unita' dell'Officina nella shell (promessa e distintivo dell'esercizio nella legenda della mappa, riquadro dell'unita', gancio nella testata della pillola; AUDIT §3.1, CAP05 A8/B8). false = mappa e testata come prima, senza testi di cornice. La rotta GET /api/officina/cornice resta attiva per briefing e chiusura d'unita', che hanno i loro interruttori."

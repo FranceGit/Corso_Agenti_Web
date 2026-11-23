@@ -26,7 +26,7 @@ const ECCEZIONI_COLORI = new Map([]);
 const NUMERI_VIETATI = [140, 2600];  // pezzi e durata dei coriandoli prima di OFFICINA-V3: ora presentazione.coriandoli
 // chiavi minime del blocco presentazione (contratto §2.4) che la shell deve leggere
 const CHIAVI_CONTRATTO = ["colori_anelli", "colori_stati", "coriandoli", "celebrazione", "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "danno_salute"];
-const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "cornice.attiva", "danno_salute.mostra_numero"];
+const INTERRUTTORI = ["celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso", "briefing_ingresso.attivo", "chiusura_unita.attiva", "ponte_esercizio.attivo", "ponte_esercizio.rimando_guidato", "cornice.attiva", "danno_salute.mostra_numero"];
 
 const leggi = (...p) => fs.readFileSync(path.join(RADICE, ...p), "utf8");
 const appJs = leggi("webapp", "app.js");

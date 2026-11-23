@@ -346,7 +346,9 @@ def test_presentazione_valori_del_contratto(dati_config):
     assert p["coriandoli"]["durata_ms"] == 2600 and len(p["coriandoli"]["colori"]) == 5
     assert p["icone_esito"]["chiusura_unita"] == "🏁"
     assert p["briefing_ingresso"] == {"attivo": True, "chiave_memoria_locale": "officina_briefing_visto_v1"}
-    assert p["chiusura_unita"] == {"attiva": True} and p["ponte_esercizio"] == {"attivo": True}
+    assert p["chiusura_unita"] == {"attiva": True}
+    # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato
+    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1"], "rimando_guidato": True}
 
 
 @pytest.mark.parametrize("chiave", CHIAVI_PRESENTAZIONE)
@@ -393,6 +395,13 @@ def test_errore_esercizio_non_intero(dati_config, tmp_path, valore):
     (lambda p: p["coriandoli"]["colori"].append(5), "presentazione.coriandoli.colori: '5'"),
     (lambda p: p.update({"cornice": {}}), "presentazione.cornice.attiva"),
     (lambda p: p.update({"cornice": {"attiva": "si"}}), "presentazione.cornice.attiva"),
+    # PILOTA-CHIUSURA: ponte solo sugli approfondimenti e rimando all'esercizio guidato, tipi controllati all'avvio
+    (lambda p: p["ponte_esercizio"].update({"attivo": 1}), "presentazione.ponte_esercizio.attivo"),
+    (lambda p: p["ponte_esercizio"].update({"rimando_guidato": "si"}), "presentazione.ponte_esercizio.rimando_guidato"),
+    (lambda p: p["ponte_esercizio"].pop("rimando_guidato"), "presentazione.ponte_esercizio.rimando_guidato"),
+    (lambda p: p["ponte_esercizio"].update({"unita_solo_approfondimenti": "O1"}), "presentazione.ponte_esercizio.unita_solo_approfondimenti"),
+    (lambda p: p["ponte_esercizio"].pop("unita_solo_approfondimenti"), "presentazione.ponte_esercizio.unita_solo_approfondimenti"),
+    (lambda p: p["ponte_esercizio"].update({"unita_solo_approfondimenti": [1]}), "presentazione.ponte_esercizio.unita_solo_approfondimenti: '1'"),
 ])
 def test_presentazione_colori_e_cornice_validati_all_avvio(dati_config, modifica, atteso):
     dati = copy.deepcopy(dati_config)
@@ -412,3 +421,42 @@ def test_presentazione_espone_cornice_e_in_preparazione(client_cornice):
     assert v["cornice"] == {"attiva": True}
     assert v["colori_in_preparazione"] == {"sfondo": "#e8ecf5", "tratto": "#d3d9e8"}
     assert {"cornice", "colori_in_preparazione"} <= set(CHIAVI_PRESENTAZIONE)
+
+
+# ---------------------------------------------------------------- PILOTA-CHIUSURA: ponte solo sugli approfondimenti
+
+
+def _unita_senza_esercizio(dati_config: dict) -> str:
+    return next(u for u, n in dati_config["officina"]["esercizi_per_unita"].items() if not u.startswith("_") and n is None)
+
+
+@pytest.mark.parametrize("valore, atteso", [
+    ("O99", "presentazione.ponte_esercizio.unita_solo_approfondimenti: 'O99' non e' un'unita' dell'Officina"),
+    (None, "non ha un esercizio numerato"),
+])
+def test_ponte_solo_approfondimenti_unita_controllate(dati_config, tmp_path, valore, atteso):
+    dati = dati_con_file(dati_config, tmp_path)
+    uid = valore if valore is not None else _unita_senza_esercizio(dati_config)
+    dati["presentazione"]["ponte_esercizio"]["unita_solo_approfondimenti"] = [uid]
+    with pytest.raises(ErroreConfigurazione, match=re.escape(atteso)):
+        cornice_da(dati)
+
+
+def test_ponte_solo_approfondimenti_lista_vuota_ammessa(dati_config, tmp_path):
+    dati = dati_con_file(dati_config, tmp_path)
+    dati["presentazione"]["ponte_esercizio"]["unita_solo_approfondimenti"] = []
+    cornice_da(dati)
+    assert carica_presentazione(config_da(dati))["ponte_esercizio"]["unita_solo_approfondimenti"] == []
+
+
+def test_ponte_solo_approfondimenti_unita_vere_hanno_bonus_e_guidato(dati_config):
+    """Le unita' elencate hanno davvero approfondimenti (dove il ponte resta) e un esercizio guidato di nucleo (rimando)."""
+    corso = corso_l2(dati_config)
+    elenco = dati_config["presentazione"]["ponte_esercizio"]["unita_solo_approfondimenti"]
+    assert elenco, "config: nessuna unita' col ponte solo sugli approfondimenti"
+    predefinita = dati_config["percorso"]["fascia_predefinita"]
+    for m in (m for m in corso["moduli"] if m["id"] in elenco):
+        fasce = [p.get("fascia", predefinita) for p in m["pillole"]]
+        assert "bonus" in fasce and "nucleo" in fasce, f"{m['id']}: servono pillole di nucleo e approfondimenti"
+        assert any(p.get("esercizio_guidato") and p.get("fascia", predefinita) == "nucleo" for p in m["pillole"]), \
+            f"{m['id']}: nessuna scheda di nucleo con esercizio guidato a cui rimandare"

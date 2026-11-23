@@ -37,7 +37,10 @@ CHIAVI_PRESENTAZIONE = ("colori_anelli", "colori_stati", "colori_in_preparazione
                         "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "cornice", "danno_salute")
 # Interruttori booleani controllati all'avvio (percorso puntato nel blocco presentazione): nomi dello schema, non valori.
 INTERRUTTORI_PRESENTAZIONE = ("celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso",
-                              "danno_salute.mostra_numero", "cornice.attiva")
+                              "danno_salute.mostra_numero", "cornice.attiva", "ponte_esercizio.attivo",
+                              "ponte_esercizio.rimando_guidato")
+# Unita' dove il ponte verso l'esercizio numerato compare solo sulle pillole bonus (PILOTA-CHIUSURA): percorso puntato.
+CHIAVE_SOLO_APPROFONDIMENTI = ("ponte_esercizio", "unita_solo_approfondimenti")
 FORMATO_COLORE = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")  # formato ammesso dei colori: #rgb o #rrggbb
 
 
@@ -267,6 +270,13 @@ class Cornice:
                 raise ErroreConfigurazione(
                     f"{origine}: unita' {m.id}, consegna {'nulla' if consegna is None else 'presente'} ma esercizio "
                     f"{numero!r}: la consegna e' null se e solo se l'unita' non ha un esercizio")
+        # PILOTA-CHIUSURA: le unita' col ponte solo sugli approfondimenti devono esistere e avere un esercizio numerato
+        chiave = "presentazione." + ".".join(CHIAVE_SOLO_APPROFONDIMENTI)
+        for uid in cfg.prendi("presentazione", *CHIAVE_SOLO_APPROFONDIMENTI, tipo=list):
+            if uid not in {m.id for m in catalogo_l2.corso.moduli}:
+                raise ErroreConfigurazione(f"{chiave}: '{uid}' non e' un'unita' dell'Officina")
+            if self.esercizi[uid] is None:
+                raise ErroreConfigurazione(f"{chiave}: l'unita' '{uid}' non ha un esercizio numerato (non c'e' ponte da limitare)")
         # un'unita' senza esercizio numerato (esercizi_per_unita = null, PILOTA: O0) per scelta non porta pezzi al
         # progetto finale: non e' un'anomalia da segnalare (la config lo dichiara); le altre senza tappa si', con avviso
         self.avvisi = [u for u in unita_senza_tappa(catalogo_l2.corso, self.finale) if self.esercizi[u] is not None]
@@ -341,4 +351,7 @@ def carica_presentazione(cfg: Config) -> dict:
     _verifica_colori(cfg.prendi("presentazione", "coriandoli", "colori", tipo=list), "coriandoli.colori")
     for interruttore in INTERRUTTORI_PRESENTAZIONE:
         cfg.prendi("presentazione", *interruttore.split("."), tipo=bool)
+    for uid in cfg.prendi("presentazione", *CHIAVE_SOLO_APPROFONDIMENTI, tipo=list):
+        if not isinstance(uid, str):
+            raise ErroreConfigurazione(f"presentazione.{'.'.join(CHIAVE_SOLO_APPROFONDIMENTI)}: '{uid}' non e' un id d'unita'")
     return senza_chiavi_interne(blocco)

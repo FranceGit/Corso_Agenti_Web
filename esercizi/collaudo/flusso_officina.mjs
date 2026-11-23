@@ -38,6 +38,13 @@ const ESERCIZIO_DI = (u) => CONFIG.officina.esercizi_per_unita[u];
 const PRIMA_UNITA = CORSO_L2.moduli[0].id;
 // PILOTA: la prima unita' puo' non avere esercizio (O0); le prove del ponte verso l'esercizio usano la prima che ce l'ha
 const PRIMA_CON_ESERCIZIO = CORSO_L2.moduli.find((m) => ESERCIZIO_DI(m.id) !== null).id;
+// PILOTA-CHIUSURA: nelle unita' di presentazione.ponte_esercizio.unita_solo_approfondimenti il ponte della pillola sta
+// solo sulle pillole bonus; le pillole di nucleo con esercizio guidato hanno il rimando a quello (se rimando_guidato)
+const PONTE_CFG = CONFIG.presentazione.ponte_esercizio;
+const FASCIA_DI = (p) => p.fascia || CONFIG.percorso.fascia_predefinita;
+const CON_PONTE = (u, p) => !PONTE_CFG.unita_solo_approfondimenti.includes(u) || FASCIA_DI(p) === "bonus";
+const PILLOLA_PONTE = PILLOLE_DI[PRIMA_CON_ESERCIZIO].find((p) => CON_PONTE(PRIMA_CON_ESERCIZIO, p));
+if (!PILLOLA_PONTE) throw new Error(`${PRIMA_CON_ESERCIZIO}: nessuna pillola con il ponte verso l'esercizio`);
 // V4-REGOLE (A.3.2): sblocco per prerequisiti dell'Officina, ricavato dai dati e dall'override di config (mai scritto qui).
 // Uno studente nuovo ha aperte le pillole senza prerequisiti; un'unita' e' aperta se lo e' una sua pillola; le unita' di
 // percorso.moduli_aperti_dopo_tutti (override) aspettano anche tutte le altre.
@@ -415,9 +422,32 @@ for (const [sid, valore] of [["dati_senza_volume", "zero"], ["cambio_codice", "d
 }
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "100", "esercizio 7: voto 100 dal pacchetto importato", 8000);
+// (g2) PILOTA-CHIUSURA: schede di nucleo delle unita' riscritte senza ponte; rimando all'esercizio guidato dove c'e'
+for (const u of PONTE_CFG.unita_solo_approfondimenti) {
+  const nucleo = PILLOLE_DI[u].filter((p) => !CON_PONTE(u, p));
+  const senza = nucleo.find((p) => !p.esercizio_guidato);
+  const conGuidato = nucleo.find((p) => p.esercizio_guidato);
+  if (!senza || !conGuidato) throw new Error(`${u}: servono una scheda di nucleo senza e una con esercizio guidato per la prova del ponte`);
+  apriVoce(senza.id);
+  await aspetta(() => S_pid() === senza.id && $("#gancio-pillola") && $("#area-scheda .narrazione h2"), `(g2) ${senza.id}: testata e lezione montate`, 10000);
+  controlla(!$("#ponte-pillola") && !$("#rimando-guidato-pillola"), `(g2) ${senza.id} (nucleo di ${u}): nessun «Mettilo in pratica: Esercizio ${ESERCIZIO_DI(u)}» e nessun rimando`);
+  apriVoce(conGuidato.id);
+  await aspetta(() => S_pid() === conGuidato.id && $("#gancio-pillola") && $("#area-scheda .narrazione h2"), `(g2) ${conGuidato.id}: testata e lezione montate`, 10000);
+  controlla(!$("#ponte-pillola"), `(g2) ${conGuidato.id} (nucleo di ${u}): nessun ponte verso l'esercizio ${ESERCIZIO_DI(u)}`);
+  if (PONTE_CFG.rimando_guidato) {
+    controlla($("#rimando-guidato-pillola")?.textContent.includes(testo("rimando_guidato", "it")), `(g2) ${conGuidato.id}: «${testo("rimando_guidato", "it")}» nella testata`);
+    vai("#rimando-guidato-pillola");
+    await aspetta(() => $(".guidato-passo") && $('[data-scheda="guidato"][aria-selected="true"]') && !$("#rimando-guidato-pillola"), `(g2) ${conGuidato.id}: il rimando apre la scheda dell'esercizio guidato`, 10000);
+  } else controlla(!$("#rimando-guidato-pillola"), `(g2) ${conGuidato.id}: rimando spento da config`);
+  const bonus = PILLOLE_DI[u].find((p) => CON_PONTE(u, p));
+  apriVoce(bonus.id);
+  await aspetta(() => S_pid() === bonus.id && $("#ponte-pillola"), `(g2) ${bonus.id} (approfondimento di ${u}): il ponte verso l'esercizio ${ESERCIZIO_DI(u)} c'e'`, 10000);
+  controlla(!$("#rimando-guidato-pillola"), `(g2) ${bonus.id}: nessun rimando all'esercizio guidato sull'approfondimento`);
+}
+
 // (g) uscendo dagli esercizi lo stato si rilegge: il ponte e il distintivo dell'unita' dicono «superato»
-apriVoce(PILLOLE_DI[PRIMA_CON_ESERCIZIO][0].id);
-await aspetta(() => $("#ponte-pillola.fatto"), `(g) dopo la verifica dell'esercizio ${ESERCIZIO_DI(PRIMA_CON_ESERCIZIO)} il ponte della pillola lo segna superato`, 10000);
+apriVoce(PILLOLA_PONTE.id);
+await aspetta(() => $("#ponte-pillola.fatto"), `(g) ${PILLOLA_PONTE.id}: dopo la verifica dell'esercizio ${ESERCIZIO_DI(PRIMA_CON_ESERCIZIO)} il ponte della pillola lo segna superato`, 10000);
 vai("#ponte-pillola");
 await aspetta(() => $(`[data-scheda="${ESERCIZIO_DI(PRIMA_CON_ESERCIZIO)}"]`), "(g) dal ponte di nuovo alla scheda dell'esercizio", 8000);
 
