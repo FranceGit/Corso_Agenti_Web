@@ -73,3 +73,27 @@ def entra(app, email: str, codice: str) -> ClientBeta:
     r = c.post("/api/accesso", json={"email": email, "codice": codice})
     assert r.status_code == 200, r.text
     return c
+
+
+# ------------------------------------------------------------ consegna, limiti, fughe (PROTEZIONI P2)
+
+def pillole_del_percorso(client, prefisso: str = "/api") -> list[str]:
+    """Id delle pillole della mappa, nell'ordine del percorso (come le vede la shell)."""
+    r = client.get(f"{prefisso}/percorso?lingua=it")
+    assert r.status_code == 200, r.text
+    return [s["pillola"] for anello in r.json()["anelli"] for s in anello["spicchi"]]
+
+
+def apri_officina(app, email: str = EMAIL_BETA) -> None:
+    """Apre il cancello dell'Officina come dopo un livello 1 completato (senza rispondere a centinaia di domande)."""
+    motore = app.state.motore
+    st = motore.stato(email)
+    st.percorsi_completati = 1
+    motore.archivio.salva(st)
+
+
+def chiudi_officina(app, email: str = EMAIL_BETA) -> None:
+    motore = app.state.motore
+    st = motore.stato(email)
+    st.percorsi_completati = 0
+    motore.archivio.salva(st)

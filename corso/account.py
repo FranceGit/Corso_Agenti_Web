@@ -183,6 +183,15 @@ class Sessioni:
     def email_di(self, token: str | None) -> str:
         return self.sessione_di(token).email
 
+    def email_se_valida(self, token: str | None) -> str | None:
+        """Sola lettura per i limiti di velocita': l'email della sessione se il token e' attivo e non scaduto,
+        altrimenti None. Non controlla l'invito e non chiude nulla (lo fa `sessione_di` quando la rotta lo chiede)."""
+        if not token:
+            return None
+        with self._blocco:
+            sessione = self._attive.get(impronta_token(token))
+            return sessione.email if sessione is not None and self.adesso() < sessione.scade else None
+
     def chiudi(self, token: str | None) -> None:
         if token:
             with self._blocco:

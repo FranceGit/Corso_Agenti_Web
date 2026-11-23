@@ -40,12 +40,20 @@ def carica_testi(percorso: Path, lingue: list[str]) -> dict:
 def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callable, orologio: Callable,
                    cartella_stato: Path | None = None, *, prefisso: str = "/api/esercizi",
                    file_laboratorio: str | None = None, con_pagina: bool = True,
-                   attributo_stato: str = "esercizi") -> MotoreEsercizi:
+                   attributo_stato: str = "esercizi",
+                   permesso: Callable[[str, int, str | None], None] | None = None) -> MotoreEsercizi:
     """Monta un laboratorio di esercizi sotto `prefisso`.
 
     Livello 1: /api/esercizi con esercizi/config/laboratorio.json (indirizzi storici). Officina: /api/officina/esercizi
     con il suo laboratorio e la dipendenza `studente` del cancello; la pagina JS (/protetto/esercizi/*) e' una sola.
+
+    `permesso(email, numero, lingua)` (PROTEZIONI P2, corso/consegna.py): chiamato prima di ogni rotta di UN esercizio,
+    solleva l'errore se lo studente non puo' ancora averlo; None = nessun controllo in piu' (comportamento di sempre).
     """
+    def consenti(email: str, numero: int, lingua: str | None = None) -> None:
+        if permesso is not None:
+            permesso(email, numero, lingua)
+
     sostituzioni = {"cartella_stato": str(cartella_stato)} if cartella_stato else None
     file_lab = file_laboratorio or cfg.prendi("esercizi", "file_laboratorio", tipo=str)
     cfg_lab = carica_laboratorio(RADICE_PROGETTO / file_lab, sostituzioni=sostituzioni)
@@ -66,31 +74,38 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
 
     @app.get(f"{prefisso}/{{numero}}")
     def api_esercizio(numero: int, lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
+        consenti(email, numero, lingua)
         return motore.scheda(email, numero, lingua)
 
     @app.post(f"{prefisso}/{{numero}}/azione")
     def api_azione(numero: int, dati: Azione, lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
+        consenti(email, numero, lingua)
         return motore.azione(email, numero, dati.nome, dati.parametri, lingua)
 
     @app.post(f"{prefisso}/{{numero}}/verifica")
     def api_verifica(numero: int, email: str = Depends(studente)):
+        consenti(email, numero)
         return motore.verifica(email, numero)
 
     @app.post(f"{prefisso}/{{numero}}/ricomincia")
     def api_ricomincia(numero: int, lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
+        consenti(email, numero, lingua)
         motore.ricomincia(email, numero)
         return motore.scheda(email, numero, lingua)
 
     @app.get(f"{prefisso}/{{numero}}/tentativi")
     def api_tentativi(numero: int, email: str = Depends(studente)):
+        consenti(email, numero)
         return {"tentativi": motore.tentativi(email, numero)}
 
     @app.get(f"{prefisso}/{{numero}}/tentativi/{{k}}")
     def api_verbale(numero: int, k: int, email: str = Depends(studente)):
+        consenti(email, numero)
         return motore.verbale(email, numero, k)
 
     @app.post(f"{prefisso}/{{numero}}/tentativi/{{k}}/ricorreggi")
     def api_ricorreggi(numero: int, k: int, email: str = Depends(studente)):
+        consenti(email, numero)
         return motore.ricorreggi(email, numero, k)
 
     return motore

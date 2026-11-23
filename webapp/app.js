@@ -1058,6 +1058,7 @@ async function apriPillola(pid, opzioni) {
   const r = await api("GET", `/api/pillole/${encodeURIComponent(pid)}?lingua=${S.linguaContenuto}`);
   if (!r.ok) {
     if (r.dati.errore === "traduzione_mancante") return disegnaTraduzioneMancante(el, pid);
+    if (r.status === 429 && r.dati.errore === "quota_pillole") return disegnaQuotaPillole(el, r.dati);
     errore(r);
     return;
   }
@@ -1079,6 +1080,17 @@ function disegnaTraduzioneMancante(el, pid) {
     h("div", { style: "display:flex;gap:10px" },
       h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, icona("indietro"), t("torna_mappa")),
       altra ? h("button", { class: "btn btn-primario", onclick: () => apriPillola(pid, { linguaContenuto: altra }) }, t("vedi_in_altra_lingua")) : null)));
+}
+
+// PROTEZIONI P2: quota delle pillole nuove raggiunta (429 quota_pillole). Non e' un guasto: si dice quante schede
+// nuove sono ammesse, quando si apre la prossima (ora locale del browser) e si torna alla mappa.
+function disegnaQuotaPillole(el, dati) {
+  const quando = new Date(dati.libera_alle).toLocaleString(S.lingua, { dateStyle: "medium", timeStyle: "short" });
+  el.replaceChildren(h("div", { class: "scheda entra", id: "quota-pillole", role: "status" },
+    h("p", {}, t("quota_pillole", { massimo: dati.massimo, ore: dati.ore })),
+    h("p", {}, t("quota_pillole_quando", { quando })),
+    h("div", { style: "display:flex;gap:10px" },
+      h("button", { class: "btn btn-primario", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, icona("indietro"), t("torna_mappa")))));
 }
 
 function pulsanteVerifica(sp) {

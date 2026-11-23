@@ -1,0 +1,216 @@
+"""Misura delle fughe F1...F12 di PROGETTO_PROTEZIONI_v01 §1.2, per profilo: che cosa porta via in un colpo un
+utente appena entrato, senza rispondere a nulla. Avvia il server VERO (uvicorn su 127.0.0.1) con lo stato in una
+cartella temporanea nuova, prova con HTTP vero, spegne e cancella tutto alla fine.
+
+Uso (dalla radice del progetto, con l'ambiente virtuale attivo):
+    python strumenti/misura_fughe.py --profilo alpha --porta 9263 --uscita misura_alpha.json
+    python strumenti/misura_fughe.py --profilo beta  --porta 9263 --uscita misura_beta.json
+
+--profilo alpha: config/piattaforma.json com'e' (si entra con il codice condiviso).
+--profilo beta: con sopra config/profilo_beta.json; lo strumento crea un invito di prova in una tabella temporanea
+  (mai quella vera) e prova sia come estraneo con il codice condiviso sia come tester invitato.
+Il server usa un orologio che lo strumento sposta avanti fra una fase e l'altra (oltre le finestre dei limiti di
+velocita'): cosi' ogni fuga si misura da sola, senza aspettare minuti veri. L'ultima fase e' la raffica di accessi.
+Stampa una riga per fuga (APERTA / CHIUSA / nota) e scrive il JSON con i numeri. Codice d'uscita 0.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import time
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RADICE))
+
+import httpx  # noqa: E402
+import uvicorn  # noqa: E402
+
+from corso.app import crea_app  # noqa: E402
+from corso.config import Config, carica_config  # noqa: E402
+from corso.inviti import TabellaInviti  # noqa: E402
+from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo  # noqa: E402
+
+EMAIL_ESTRANEO = "chiunque@esempio.invalid"
+EMAIL_TESTER = "tester.misura@esempio.invalid"
+CHIAVI_SOLUZIONE = ("corretta", "perche", "spiegazione")
+
+
+class Orologio:
+    def __init__(self):
+        self.scarto = timedelta(0)
+
+    def __call__(self) -> datetime:
+        return datetime.now(timezone.utc) + self.scarto
+
+    def avanza(self, secondi: int) -> None:
+        self.scarto += timedelta(seconds=secondi)
+
+
+def ha_chiave(x, chiavi) -> bool:
+    if isinstance(x, dict):
+        return any(k in chiavi or ha_chiave(v, chiavi) for k, v in x.items())
+    return isinstance(x, list) and any(ha_chiave(v, chiavi) for v in x)
+
+
+def main(argomenti: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--profilo", choices=PROFILI, required=True)
+    ap.add_argument("--porta", type=int, required=True)
+    ap.add_argument("--uscita", required=True)
+    ap.add_argument("--raffica", type=int, required=True, help="accessi sbagliati di fila (prova dei limiti, F4)")
+    a = ap.parse_args(argomenti)
+    tmp = Path(tempfile.mkdtemp(prefix="misura_fughe_"))
+    orologio = Orologio()
+    base_cfg = carica_config()
+    codice_condiviso = base_cfg.prendi("account", "codici_stub", tipo=list)[0]
+    if a.profilo == PROFILO_BETA:
+        dati = copy.deepcopy(config_di_profilo(base_cfg, PROFILO_BETA)._dati)
+        dati["percorsi_file"]["inviti"] = str(tmp / "inviti" / "inviti.json")  # tabella di prova, mai quella vera
+        cfg = Config(dati, "config di misura [beta]")
+        codice = TabellaInviti(cfg, orologio, crea_se_manca=True).aggiungi(EMAIL_TESTER, nda=date.today())[1]
+        email = EMAIL_TESTER
+    else:
+        cfg, codice, email = base_cfg, codice_condiviso, EMAIL_ESTRANEO
+    app = crea_app(cfg, orologio=orologio, cartella_stato=tmp / "stato", cartella_esercizi=tmp / "esercizi")
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.porta, log_level="error"))
+    filo = threading.Thread(target=server.run, daemon=True)
+    filo.start()
+    for _ in range(200):
+        if server.started:
+            break
+        time.sleep(0.1)
+    base = f"http://127.0.0.1:{a.porta}"
+    nome_cookie = cfg.prendi("account", "nome_cookie", tipo=str)
+    pausa = 2 * max(cfg.prendi("protezioni", "limiti", n, "finestra_secondi", tipo=int)
+                    for n in ("richieste_per_utente", "richieste_per_ip", "accesso_per_ip"))
+    R: dict = {"profilo": a.profilo, "limiti_attivi": cfg.prendi("protezioni", "limiti", "attivi"),
+               "consegna_attiva": cfg.prendi("protezioni", "consegna", "attiva")}
+
+    def entra(email: str, codice: str) -> tuple[int, httpx.Client, str]:
+        c = httpx.Client(base_url=base, timeout=60)
+        r = c.post("/api/accesso", json={"email": email, "codice": codice})
+        intestazione = r.headers.get("set-cookie", "")
+        if r.status_code == 200:
+            # il cookie Secure non viaggia su http: qui lo si rimanda a mano, come farebbe il browser dietro HTTPS
+            c = httpx.Client(base_url=base, timeout=60, headers={"cookie": f"{nome_cookie}={r.cookies.get(nome_cookie) or intestazione.split('=', 1)[1].split(';')[0]}"})
+        return r.status_code, c, intestazione
+
+    try:
+        # F3: codice condiviso + email qualunque
+        stato_estraneo, _, _ = entra(EMAIL_ESTRANEO, codice_condiviso)
+        R["F3_accesso_codice_condiviso_email_qualunque"] = stato_estraneo
+        orologio.avanza(pausa)
+        stato, c, cookie = entra(email, codice)
+        R["accesso_utente_di_prova"] = stato
+        R["F9_cookie_secure"] = "secure" in cookie.lower()
+        # F9: secondo dispositivo con la stessa email
+        _, c2, _ = entra(email, codice)
+        R["F9_due_dispositivi"] = [c.get("/api/stato?lingua=it").status_code, c2.get("/api/stato?lingua=it").status_code]
+        R["F9_sessioni_persistenti"] = cfg.prendi("account", "persistenza_sessioni")
+        c = c2
+        orologio.avanza(pausa)
+        # mappa del livello 1 e stato dell'Officina (F2)
+        mappa = c.get("/api/percorso?lingua=it").json()
+        pids = [s["pillola"] for an in mappa["anelli"] for s in an["spicchi"]]
+        R["F2_assumi_superato"] = c.post(f"/api/spicchi/{pids[0]}/assumi_superato").status_code
+        R["F2_officina_percorso"] = c.get("/api/officina/percorso?lingua=it").status_code
+        R["F10_rapporto"] = c.get("/api/rapporto").status_code
+        # F1: riepilogo di spicchi mai iniziati
+        orologio.avanza(pausa)
+        riepiloghi = [c.get(f"/api/spicchi/{p}/riepilogo?lingua=it") for p in pids]
+        R["F1_riepiloghi_aperti"] = sum(r.status_code == 200 for r in riepiloghi)
+        R["F1_domande_visibili"] = sum(len(r.json().get("voci", [])) for r in riepiloghi if r.status_code == 200)
+        # F6 (prima delle pillole): animazioni senza aver ricevuto nessuna pillola
+        componenti_l1 = sorted({l.componente for l in app.state.catalogo.tutte_le_lezioni()})
+        componenti_l2 = sorted({l.componente for l in app.state.catalogo_officina.tutte_le_lezioni()} - set(componenti_l1))
+        animazioni = {}
+        for nome, elenco in (("livello1", componenti_l1), ("officina", componenti_l2)):
+            orologio.avanza(pausa)
+            animazioni[nome] = {"moduli": len(elenco),
+                                "scaricati": sum(c.get(f"/protetto/animazioni/{n}.js").status_code == 200 for n in elenco)}
+        R["F6_animazioni_senza_pillole"] = animazioni
+        # F7 (prima delle pillole): schede degli esercizi
+        orologio.avanza(pausa)
+        numeri = [e["numero"] for e in c.get("/api/esercizi?lingua=it").json()["esercizi"]]
+        R["F7_schede_esercizi_livello1"] = {"esercizi": len(numeri), "scaricate": sum(
+            c.get(f"/api/esercizi/{n}?lingua=it").status_code == 200 for n in numeri)}
+        numeri_l2 = sorted(app.state.esercizi_officina.esercizi)
+        R["F7_schede_esercizi_officina"] = {"esercizi": len(numeri_l2), "scaricate": sum(
+            c.get(f"/api/officina/esercizi/{n}?lingua=it").status_code == 200 for n in numeri_l2)}
+        # F5: pillole in blocco
+        orologio.avanza(pausa)
+        stati, byte, soluzioni = {}, 0, 0
+        for p in pids:
+            r = c.get(f"/api/pillole/{p}?lingua=it")
+            stati[r.status_code] = stati.get(r.status_code, 0) + 1
+            if r.status_code == 200:
+                byte += len(r.content)
+                lezione = r.json().get("lezione") or {}
+                soluzioni += ha_chiave(lezione.get("scenario"), CHIAVI_SOLUZIONE)
+        R["F5_pillole_livello1"] = {"in_mappa": len(pids), "stati": stati, "byte": byte}
+        R["F11_lezioni_con_soluzione_delle_attivita"] = soluzioni
+        orologio.avanza(pausa)
+        if R["F2_officina_percorso"] == 200:
+            pids2 = [s["pillola"] for an in c.get("/api/officina/percorso?lingua=it").json()["anelli"] for s in an["spicchi"]]
+            stati2 = {}
+            for p in pids2:
+                s = c.get(f"/api/officina/pillole/{p}?lingua=it").status_code
+                stati2[s] = stati2.get(s, 0) + 1
+            R["F5_pillole_officina"] = {"in_mappa": len(pids2), "stati": stati2}
+        # F6 (dopo le pillole): solo quelle ricevute?
+        orologio.avanza(pausa)
+        R["F6_animazioni_dopo_le_pillole"] = sum(c.get(f"/protetto/animazioni/{n}.js").status_code == 200 for n in componenti_l1)
+        # F12: registro degli accessi
+        R["F12_registro_attivo_in_config"] = cfg.prendi("protezioni", "registro", "attivo")
+        R["F12_file_di_registro"] = len(list(tmp.rglob("*.jsonl")))
+        # F4: raffica di accessi sbagliati (ultima: lascia l'indirizzo bloccato)
+        orologio.avanza(pausa)
+        anonimo = httpx.Client(base_url=base, timeout=60)
+        raffica, t0 = {}, time.time()
+        for i in range(a.raffica):
+            s = anonimo.post("/api/accesso", json={"email": f"x{i}@esempio.invalid", "codice": f"SBAGLIATO-{i}"}).status_code
+            raffica[s] = raffica.get(s, 0) + 1
+        R["F4_raffica_accessi_sbagliati"] = {"tentativi": a.raffica, "stati": raffica, "secondi": round(time.time() - t0, 2)}
+    finally:
+        server.should_exit = True
+        filo.join(timeout=10)
+        for nome in ("esercizi", "esercizi_officina"):
+            if getattr(app.state, nome, None) is not None:
+                app.state.esercizi.chiudi() if nome == "esercizi" else app.state.esercizi_officina.chiudi()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    quota = cfg.prendi("protezioni", "consegna", "pillole_nuove", tipo=int)
+    serviti = R["F5_pillole_livello1"]["stati"].get(200, 0) + R.get("F5_pillole_officina", {}).get("stati", {}).get(200, 0)
+    an = R["F6_animazioni_senza_pillole"]
+    esiti = {
+        "F1": ("APERTA" if R["F1_riepiloghi_aperti"] else "CHIUSA", f"riepiloghi di spicchi mai iniziati: {R['F1_riepiloghi_aperti']} ({R['F1_domande_visibili']} domande)"),
+        "F2": ("APERTA" if 200 in (R["F2_assumi_superato"], R["F2_officina_percorso"]) else "CHIUSA", f"assumi_superato {R['F2_assumi_superato']}, Officina a utente nuovo {R['F2_officina_percorso']}"),
+        "F3": ("APERTA" if stato_estraneo == 200 else "CHIUSA", f"codice condiviso + email qualunque: {stato_estraneo}"),
+        "F4": ("CHIUSA" if 429 in R["F4_raffica_accessi_sbagliati"]["stati"] else "APERTA", f"raffica: {R['F4_raffica_accessi_sbagliati']['stati']}"),
+        "F5": ("CHIUSA" if R["consegna_attiva"] and serviti <= quota else "APERTA", f"pillole scaricate in un colpo: {serviti} (quota {quota}, consegna attiva: {R['consegna_attiva']})"),
+        "F6": ("CHIUSA" if an["livello1"]["scaricati"] + an["officina"]["scaricati"] == 0 else "APERTA", f"animazioni senza pillole: L1 {an['livello1']['scaricati']}/{an['livello1']['moduli']}, Officina {an['officina']['scaricati']}/{an['officina']['moduli']}; dopo le pillole: {R['F6_animazioni_dopo_le_pillole']}"),
+        "F7": ("CHIUSA" if R["F7_schede_esercizi_livello1"]["scaricate"] + R["F7_schede_esercizi_officina"]["scaricate"] == 0 else "APERTA", f"schede esercizi a utente nuovo: L1 {R['F7_schede_esercizi_livello1']['scaricate']}/{R['F7_schede_esercizi_livello1']['esercizi']}, Officina {R['F7_schede_esercizi_officina']['scaricate']}/{R['F7_schede_esercizi_officina']['esercizi']}"),
+        "F8": ("FUORI DAL SERVER", "repo GitHub dello studente: non si misura qui (decisione di France, progetto §4 punto 7)"),
+        "F9": ("CHIUSA" if R["F9_due_dispositivi"] == [401, 200] and R["F9_cookie_secure"] and R["F9_sessioni_persistenti"] else "APERTA", f"due dispositivi {R['F9_due_dispositivi']}, cookie Secure {R['F9_cookie_secure']}, sessioni persistenti {R['F9_sessioni_persistenti']}"),
+        "F10": ("APERTA" if R["F10_rapporto"] == 200 else "CHIUSA", f"/api/rapporto: {R['F10_rapporto']}"),
+        "F11": ("APERTA (voluta)", f"lezioni servite con la soluzione delle attivita' interne: {R['F11_lezioni_con_soluzione_delle_attivita']} (non sono le domande valutate)"),
+        "F12": ("CHIUSA" if R["F12_file_di_registro"] else "APERTA", f"registro attivo in config: {R['F12_registro_attivo_in_config']}, file di registro scritti: {R['F12_file_di_registro']}"),
+    }
+    R["esiti"] = {k: {"esito": e, "misura": m} for k, (e, m) in esiti.items()}
+    Path(a.uscita).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.uscita).write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Profilo {a.profilo}")
+    for k, (e, m) in esiti.items():
+        print(f"{k:4} {e:18} {m}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

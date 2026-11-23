@@ -1,0 +1,45 @@
+{
+  "_why": "Parametri di tests/test_protezioni_fughe.py (PROGETTO_PROTEZIONI §2.1.1): che cosa NON deve mai uscire dal server verso un utente che non ha risposto a nulla, e le eccezioni dichiarate.",
+  "chiavi_vietate": [
+    "corretta",
+    "risposta_corretta",
+    "posizione_corretta",
+    "risposta_giusta",
+    "perche",
+    "perche_livello1",
+    "tipo_distrattore",
+    "spiegazione"
+  ],
+  "_why_chiavi_vietate": "Nomi di campo che portano la risposta giusta o la sua spiegazione. Fuori da un esito di risposta (POST .../risposta, che questa prova non chiama) non devono comparire in nessuna risposta GET.",
+  "chiavi_riepilogo": [
+    "voci"
+  ],
+  "_why_chiavi_riepilogo": "Il riepilogo di uno spicchio (voci = domande con risposta data, giusta e spiegazione) non deve uscire per spicchi mai superati (F1).",
+  "lunghezza_minima_enunciato": 30,
+  "_why_lunghezza_minima_enunciato": "Gli enunciati delle domande valutate si cercano come testo dentro ogni risposta diversa da .../domanda; sotto questa lunghezza una coincidenza con una frase qualunque sarebbe un falso allarme.",
+  "secondi_fra_richieste": 2,
+  "_why_secondi_fra_richieste": "La prova percorre le rotte al passo di una persona (30 richieste al minuto): cosi' non scattano i limiti di velocita', che hanno le loro prove, e si misura solo che cosa esce.",
+  "eccezioni": [
+    {
+      "_why": "F11 (bassa, voluta): le attivita' interattive DENTRO le lezioni hanno la soluzione nello scenario della lezione, perche' le animazioni non chiamano il server per progetto. Non sono le domande valutate (quelle restano sul server). In beta ne esce al piu' una quota di pillole al giorno. «voci» dentro uno scenario e' un dato dell'animazione, non il riepilogo di uno spicchio. Lo stesso vale per stato_animazione dei segmenti (che cosa mostra l'animazione in quel passo).",
+      "percorso": "^\\.(lezione|laboratorio)\\.(scenario(\\.|\\[)|segmenti\\[\\d+\\]\\.stato_animazione\\.)",
+      "chiavi": [
+        "corretta",
+        "perche",
+        "spiegazione",
+        "voci"
+      ]
+    },
+    {
+      "_why": "Testi dell'interfaccia (/api/interfaccia e l'elenco degli esercizi): qui le chiavi sono i NOMI delle etichette («Risposta giusta», «Perché»), non contenuti del corso.",
+      "percorso": "^\\.testi\\.[a-z0-9_]+$",
+      "chiavi": [
+        "risposta_giusta",
+        "perche",
+        "perche_livello1",
+        "spiegazione",
+        "corretta"
+      ]
+    }
+  ]
+}

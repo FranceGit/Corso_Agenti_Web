@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -20,12 +21,14 @@ from pydantic import BaseModel
 
 from .account import MODALITA_INVITI, Sessioni, accedi, modalita_account
 from .catalogo import Catalogo
+from .consegna import LIVELLO_1, LIVELLO_OFFICINA, Consegna, unita_per_esercizio_da_config
 from .config import RADICE_PROGETTO, Config, carica_config, leggi_json
 from .errori import (
     CODICI_ACCESSO_SPIEGATI, ErroreAccesso, ErroreConfigurazione, ErroreDati, ErroreFlusso, ErroreNonTrovato,
     TraduzioneMancante,
 )
 from .inviti import TabellaInviti
+from .limiti import ERRORE_TROPPE_RICHIESTE, ErroreLimite, Limiti
 from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
@@ -183,6 +186,13 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         raise ErroreConfigurazione(f"config/interfaccia.json: mancano i testi {mancanti} (motivi di un accesso rifiutato)")
     presentazione = carica_presentazione(cfg)
     nome_cookie = cfg.prendi("account", "nome_cookie", tipo=str)
+    # PROTEZIONI P2: limiti di velocita' (corso/limiti.py) e consegna registrata con quota (corso/consegna.py).
+    # Con gli interruttori spenti (alpha) non contano e non scrivono nulla.
+    limiti = Limiti(cfg, orologio)
+    consegna = Consegna(cfg, orologio, archivio.cartella, interfaccia)
+    consegna.collega_catalogo(LIVELLO_1, catalogo)
+    if ERRORE_TROPPE_RICHIESTE not in interfaccia:
+        raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{ERRORE_TROPPE_RICHIESTE}' (serve a protezioni.limiti)")
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
     cartella_webapp = cfg.percorso_file("cartella_webapp")
     cartella_anim = cfg.percorso_file("cartella_animazioni")
@@ -196,6 +206,36 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     app.state.catalogo = catalogo
     app.state.sessioni = sessioni
     app.state.inviti = inviti
+    app.state.limiti = limiti
+    app.state.consegna = consegna
+
+    def lingua_della_richiesta(request: Request) -> str:
+        """Lingua dei messaggi dei limiti: quella chiesta (?lingua=) se e' prevista, altrimenti la predefinita."""
+        chiesta = request.query_params.get("lingua")
+        return chiesta if chiesta in cfg.lingue() else cfg.prendi("lingue", "predefinita", tipo=str)
+
+    def indirizzo_di(request: Request) -> str:
+        return limiti.indirizzo(request.client.host if request.client else None, request.headers)
+
+    def risposta_limite(request: Request, e: ErroreLimite) -> JSONResponse:
+        """429 con Retry-After. troppe_richieste: testo dell'interfaccia; la quota porta gia' il suo testo."""
+        messaggio = str(e)
+        if e.codice == ERRORE_TROPPE_RICHIESTE:
+            messaggio = interfaccia[ERRORE_TROPPE_RICHIESTE][lingua_della_richiesta(request)].replace(
+                "{minuti}", str(math.ceil(e.secondi / 60)))
+        return JSONResponse({"errore": e.codice, "messaggio": messaggio, "riprova_fra_secondi": e.secondi, **e.dati},
+                            status_code=429, headers={"Retry-After": str(e.secondi)})
+
+    if limiti.attivi:
+        # definito PRIMA di `protezione`: resta piu' interno, cosi' anche i 429 escono con le intestazioni no-store
+        @app.middleware("http")
+        async def limiti_velocita(request: Request, call_next):
+            try:
+                limiti.richiesta(request.url.path, indirizzo_di(request),
+                                 sessioni.email_se_valida(request.cookies.get(nome_cookie)))
+            except ErroreLimite as e:
+                return risposta_limite(request, e)
+            return await call_next(request)
     app.state.versione = versione
 
     @app.middleware("http")
@@ -210,6 +250,10 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     @app.exception_handler(ErroreAccesso)
     async def _accesso(_: Request, e: ErroreAccesso):
         return JSONResponse({"errore": e.codice, "messaggio": str(e)}, status_code=401)
+
+    @app.exception_handler(ErroreLimite)
+    async def _limite(request: Request, e: ErroreLimite):
+        return risposta_limite(request, e)
 
     @app.exception_handler(ErroreFlusso)
     async def _flusso(_: Request, e: ErroreFlusso):
@@ -273,8 +317,13 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     # ------------------------------------------------------------ account
 
     @app.post("/api/accesso")
-    def api_accesso(dati: Accesso):
-        email, invito = accedi(dati.email, dati.codice, cfg, inviti)
+    def api_accesso(dati: Accesso, request: Request):
+        limiti.prima_dell_accesso(indirizzo_di(request), dati.email)  # PROTEZIONI P2 (F4): 429 oltre i limiti
+        try:
+            email, invito = accedi(dati.email, dati.codice, cfg, inviti)
+        except ErroreAccesso:
+            limiti.accesso_fallito(dati.email)
+            raise
         motore.stato(email)
         if getattr(app.state, "motore_officina", None) is not None:
             # stato dell'Officina creato qui, una volta sola: la prima apertura fa richieste in parallelo
@@ -308,9 +357,12 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             componenti |= {lez.componente for lez in app.state.catalogo_officina.tutte_le_lezioni()}
         if nome not in componenti:
             raise ErroreNonTrovato(f"animazione '{nome}' inesistente")
+        # PROTEZIONI P2 (F6): con la consegna accesa, solo le animazioni delle pillole gia' ricevute (404 altrimenti)
+        cancello_l2 = getattr(app.state, "cancello_officina", None)
+        consegna.autorizza_animazione(email, nome, lambda: cancello_l2 is not None and cancello_l2.stato(email)["sbloccato"])
         return FileResponse(cartella_anim / f"{nome}.js", media_type="text/javascript")
 
-    def monta_percorso(base: str, motore: Motore, catalogo: Catalogo, chi: Callable) -> None:
+    def monta_percorso(base: str, motore: Motore, catalogo: Catalogo, chi: Callable, livello: str) -> None:
         """Rotte del percorso (stato, pillole, spicchi, quiz, debriefing, riepilogo) di UN livello.
 
         Livello 1 su /api (indirizzi storici invariati), Officina su /api/officina con la dipendenza del cancello.
@@ -329,7 +381,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
         @app.get(f"{base}/pillole/{{pid}}")
         def api_pillola(pid: str, lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
-            return motore.contenuto_pillola(email, pid, lingua)
+            vista = motore.contenuto_pillola(email, pid, lingua)  # pillola chiusa: 409, come sempre
+            consegna.registra_pillola(livello, email, pid, lingua)  # PROTEZIONI P2 (F5): quota -> 429 quota_pillole
+            return vista
 
         @app.post(f"{base}/spicchi/{{pid}}/inizia")
         def api_inizia(pid: str, email: str = Depends(chi)):
@@ -378,7 +432,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         def api_assumi_superato(pid: str, email: str = Depends(chi)):
             return motore.assumi_superato(email, pid)
 
-    monta_percorso("/api", motore, catalogo, studente)
+    monta_percorso("/api", motore, catalogo, studente, LIVELLO_1)
 
     # ------------------------------------------------------------ livello 2 «Officina» (corso/officina.py)
 
@@ -397,7 +451,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         def studente_officina(request: Request) -> str:
             return cancello.verifica(studente(request))
 
-        monta_percorso("/api/officina", motore_l2, catalogo_l2, studente_officina)
+        monta_percorso("/api/officina", motore_l2, catalogo_l2, studente_officina, LIVELLO_OFFICINA)
+        consegna.collega_catalogo(LIVELLO_OFFICINA, catalogo_l2)
 
         @app.get("/api/officina/cornice")
         def api_cornice(lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
@@ -408,11 +463,15 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
         @app.get("/api/officina/guidati/{eid}")
         def api_guidato(eid: str, lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
+            if eid in guidati.esercizi:  # PROTEZIONI P2: solo dopo aver ricevuto la pillola che lo collega
+                consegna.autorizza_guidato(LIVELLO_OFFICINA, email, guidati.esercizi[eid].pillola, lingua)
             return guidati.vista(email, eid, lingua)
 
         @app.post("/api/officina/guidati/{eid}/passi/{passo}")
         def api_guidato_passo(eid: str, passo: str, dati: TestoPasso, lingua: str = Depends(lingua_valida),
                               email: str = Depends(studente_officina)):
+            if eid in guidati.esercizi:
+                consegna.autorizza_guidato(LIVELLO_OFFICINA, email, guidati.esercizi[eid].pillola, lingua)
             return guidati.verifica_passo(email, eid, passo, dati.testo, lingua)
 
     @app.get("/api/presentazione")
@@ -438,15 +497,26 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     if cfg.prendi("esercizi", "attivi", tipo=bool):
         from esercizi.motore.portale import monta_esercizi
-        monta_esercizi(app, cfg, studente, lingua_valida, orologio,
-                       cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None))
+        # PROTEZIONI P2 (F7): con la consegna accesa un esercizio si apre solo dopo una pillola della sua unita'
+        lab_l1 = monta_esercizi(app, cfg, studente, lingua_valida, orologio,
+                                cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None),
+                                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_1, email, numero, lingua))
+        if consegna.attiva:
+            consegna.collega_esercizi(
+                LIVELLO_1, catalogo, unita_per_esercizio_da_config(cfg, "protezioni", "consegna", "esercizi_livello1", inverti=False),
+                sorted(lab_l1.esercizi), "protezioni.consegna.esercizi_livello1")
         if officina_attiva:
             # esercizi dell'Officina (7-12): stesso motore e stessa pagina, laboratorio e stato propri, dietro il cancello
             base = cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None)
             app.state.esercizi_officina = monta_esercizi(
                 app, cfg, studente_officina, lingua_valida, orologio, (base / "officina") if base else None,
                 prefisso="/api/officina/esercizi", file_laboratorio=cfg.prendi("officina", "file_laboratorio", tipo=str),
-                con_pagina=False, attributo_stato="esercizi_officina")
+                con_pagina=False, attributo_stato="esercizi_officina",
+                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_OFFICINA, email, numero, lingua))
+            if consegna.attiva:
+                consegna.collega_esercizi(
+                    LIVELLO_OFFICINA, catalogo_l2, unita_per_esercizio_da_config(cfg, "officina", "esercizi_per_unita", inverti=True),
+                    sorted(app.state.esercizi_officina.esercizi), "officina.esercizi_per_unita")
 
     # ------------------------------------------------------------ fonti mai allo studente (V5, R1; corso/fonti_studente.py)
     if cfg.prendi("fonti_studente", "togli_sigle", tipo=bool):

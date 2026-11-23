@@ -64,13 +64,15 @@ def riga(i: Invito) -> str:
 
 
 def dati_della_persona(cfg: Config, email: str) -> list[Path]:
-    """File e cartelle con i dati di studio di una persona (esistenti o no): stato dei due livelli e laboratori
-    degli esercizi. I nomi su disco sono impronte dell'email, mai l'email."""
+    """File e cartelle con i dati di studio di una persona (esistenti o no): stato dei due livelli, registro delle
+    consegne e laboratori degli esercizi. I nomi su disco sono impronte dell'email, mai l'email."""
+    from corso.consegna import ArchivioConsegne
     from esercizi.motore.configurazione import carica_laboratorio
     from esercizi.motore.esecutore import pseudonimo
     nome = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest() + ".json"
     stato = cfg.percorso_file("cartella_stato_studenti")
-    percorsi = [stato / nome, RADICE_PROGETTO / cfg.prendi("officina", "cartella_stato", tipo=str) / nome]
+    percorsi = [stato / nome, RADICE_PROGETTO / cfg.prendi("officina", "cartella_stato", tipo=str) / nome,
+                ArchivioConsegne.file_di(stato, cfg, email)]
     for file_lab in (cfg.prendi("esercizi", "file_laboratorio", tipo=str), cfg.prendi("officina", "file_laboratorio", tipo=str)):
         percorsi.append(carica_laboratorio(RADICE_PROGETTO / file_lab).cartella_stato() / "studenti" / pseudonimo(email))
     return percorsi

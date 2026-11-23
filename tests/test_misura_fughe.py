@@ -1,0 +1,59 @@
+"""PROTEZIONI P2: lo strumento strumenti/misura_fughe.py (server vero su una porta libera, HTTP vero) deve dare,
+fuga per fuga, APERTA nel profilo alpha di oggi e CHIUSA nel profilo beta (rosso/verde di ogni protezione)."""
+from __future__ import annotations
+
+import json
+import socket
+
+import pytest
+
+from strumenti import misura_fughe
+
+CHIUSE_IN_BETA = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"]
+
+
+def porta_libera() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def misura(profilo: str, tmp_path, capsys) -> dict:
+    uscita = tmp_path / f"{profilo}.json"
+    assert misura_fughe.main(["--profilo", profilo, "--porta", str(porta_libera()), "--raffica", "40",
+                              "--uscita", str(uscita)]) == 0
+    stampato = capsys.readouterr().out
+    dati = json.loads(uscita.read_text(encoding="utf-8"))
+    for fuga, voce in dati["esiti"].items():
+        assert f"{fuga:4} {voce['esito']}" in stampato
+    return dati
+
+
+def test_profilo_alpha_di_oggi_fughe_aperte_come_misurato(tmp_path, capsys):
+    """Il profilo di France resta quello di oggi: nessuna protezione scatta (stessi numeri del progetto, §1.2)."""
+    dati = misura("alpha", tmp_path, capsys)
+    esiti = {k: v["esito"] for k, v in dati["esiti"].items()}
+    assert all(esiti[f] == "APERTA" for f in CHIUSE_IN_BETA + ["F12"]), esiti
+    assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 40}
+    assert dati["F5_pillole_livello1"]["stati"] == {"200": dati["F5_pillole_livello1"]["in_mappa"]}
+    assert dati["F9_due_dispositivi"] == [200, 200] and dati["F9_cookie_secure"] is False
+
+
+def test_profilo_beta_fughe_chiuse(tmp_path, capsys):
+    dati = misura("beta", tmp_path, capsys)
+    esiti = {k: v["esito"] for k, v in dati["esiti"].items()}
+    assert all(esiti[f] == "CHIUSA" for f in CHIUSE_IN_BETA), esiti
+    assert esiti["F8"] == "FUORI DAL SERVER" and esiti["F11"] == "APERTA (voluta)"
+    assert esiti["F12"] == "APERTA"  # il registro e' del lotto P3: finche' non c'e', la misura lo dice
+    assert dati["accesso_utente_di_prova"] == 200 and dati["F3_accesso_codice_condiviso_email_qualunque"] == 401
+    assert dati["F5_pillole_livello1"]["stati"]["200"] == 8 and "429" in dati["F5_pillole_livello1"]["stati"]
+    assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 10, "429": 30}
+    assert dati["F6_animazioni_senza_pillole"]["livello1"]["scaricati"] == 0
+    assert dati["F6_animazioni_senza_pillole"]["officina"]["scaricati"] == 0
+    assert dati["F6_animazioni_dopo_le_pillole"] <= 8
+    assert dati["F9_due_dispositivi"] == [401, 200] and dati["F9_cookie_secure"] is True
+
+
+def test_argomenti_obbligatori():
+    with pytest.raises(SystemExit):
+        misura_fughe.main(["--profilo", "gamma", "--porta", "1", "--uscita", "x", "--raffica", "1"])
