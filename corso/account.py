@@ -1,26 +1,54 @@
-"""Account minimi (STUB): email + codice, sessioni in memoria con scadenza.
+"""Account e sessioni.
 
-Nella fase successiva il codice verra' inviato per email come in CWEG; qui un codice e' valido se e'
-elencato in config account.codici_stub. Il token di sessione viaggia solo in un cookie HttpOnly.
+Due modalita' (`account.modalita`):
+  - "stub" (alpha e collaudi): email + un codice elencato in config account.codici_stub;
+  - "inviti" (beta, PROTEZIONI P1): email + codice personale della tabella degli inviti (corso/inviti.py).
+Il token di sessione viaggia solo in un cookie HttpOnly; in memoria e su disco se ne tiene solo l'impronta SHA-256.
+
+Sessioni (PROTEZIONI P1, PROGETTO_PROTEZIONI §2.3.2):
+  - `account.sessioni_per_utente`: null = nessun vincolo (alpha); N = al piu' N sessioni per persona, un nuovo
+    accesso chiude le piu' vecchie, che alla richiesta seguente ricevono 401 `sessione_sostituita`;
+  - `account.persistenza_sessioni`: true = le sessioni si salvano in un file della cartella di stato (impronte,
+    mai i token) e un riavvio del server non fa uscire nessuno;
+  - `controllo`: funzione chiamata a ogni richiesta con l'id dell'invito della sessione (scadenze, revoche).
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import re
 import secrets
+import threading
 from datetime import datetime, timedelta
-from typing import Callable
+from pathlib import Path
+from typing import Callable, Optional
+
+from pydantic import ValidationError
 
 from .config import Config
-from .errori import ErroreAccesso, ErroreConfigurazione
+from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
+from .modello import Base
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MODALITA_STUB = "stub"
+MODALITA_INVITI = "inviti"
+MODALITA = (MODALITA_STUB, MODALITA_INVITI)
+
+
+def modalita_account(cfg: Config) -> str:
+    modalita = cfg.prendi("account", "modalita", tipo=str)
+    if modalita not in MODALITA:
+        raise ErroreConfigurazione(f"account.modalita '{modalita}' non prevista (disponibili: {', '.join(MODALITA)})")
+    return modalita
 
 
 def verifica_credenziali(email: str, codice: str, cfg: Config) -> str:
-    """Restituisce l'email normalizzata oppure solleva ErroreAccesso."""
-    modalita = cfg.prendi("account", "modalita", tipo=str)
-    if modalita != "stub":
-        raise ErroreConfigurazione(f"account.modalita '{modalita}' non ancora implementata (disponibile: stub)")
+    """Modalita' stub: restituisce l'email normalizzata oppure solleva ErroreAccesso."""
+    modalita = modalita_account(cfg)
+    if modalita != MODALITA_STUB:
+        raise ErroreConfigurazione(f"account.modalita '{modalita}': le credenziali si verificano con la tabella "
+                                   "degli inviti (corso/inviti.py), non con i codici stub")
     email = email.strip().lower()
     if len(email) > cfg.prendi("account", "lunghezza_massima_email", tipo=int) or not RE_EMAIL.match(email):
         raise ErroreAccesso("email non valida")
@@ -29,27 +57,134 @@ def verifica_credenziali(email: str, codice: str, cfg: Config) -> str:
     return email
 
 
+def accedi(email: str, codice: str, cfg: Config, inviti) -> tuple[str, str | None]:
+    """(email, id dell'invito) di chi entra; l'id e' None in modalita' stub. `inviti` = TabellaInviti o None."""
+    if inviti is None:
+        return verifica_credenziali(email, codice, cfg), None
+    invito = inviti.verifica(email, codice)
+    return invito.email, invito.id
+
+
+class Sessione(Base):
+    email: str
+    scade: datetime
+    creata: datetime
+    invito: Optional[str] = None
+    ordine: int = 0  # progressivo di creazione: a parita' di istante decide quale sessione e' la piu' vecchia
+
+
+class FileSessioni(Base):
+    attive: dict[str, Sessione]  # impronta SHA-256 del token -> sessione
+    sostituite: dict[str, datetime]  # impronta -> scadenza della sessione chiusa da un nuovo accesso
+    progressivo: int = 0
+
+
+def impronta_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 class Sessioni:
-    def __init__(self, cfg: Config, orologio: Callable[[], datetime]):
+    def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella: Path | None = None,
+                 controllo: Callable[[str | None], None] | None = None):
         self.durata = timedelta(hours=cfg.prendi("account", "durata_sessione_ore", tipo=(int, float)))
         self.byte_token = cfg.prendi("account", "lunghezza_token_byte", tipo=int)
         self.adesso = orologio
-        self._attive: dict[str, tuple[str, datetime]] = {}
+        self.controllo = controllo
+        massimo = cfg.prendi("account", "sessioni_per_utente")
+        if massimo is not None and (isinstance(massimo, bool) or not isinstance(massimo, int) or massimo < 1):
+            raise ErroreConfigurazione(f"{cfg.origine}: account.sessioni_per_utente deve essere null (nessun "
+                                       f"vincolo) o un intero >= 1, trovato {massimo!r}")
+        self.massimo: int | None = massimo
+        self._attive: dict[str, Sessione] = {}
+        self._sostituite: dict[str, datetime] = {}
+        self._progressivo = 0
+        self._blocco = threading.Lock()
+        self._file: Path | None = None
+        if cfg.prendi("account", "persistenza_sessioni", tipo=bool):
+            if cartella is None:
+                raise ErroreConfigurazione(f"{cfg.origine}: account.persistenza_sessioni = true richiede la cartella "
+                                           "di stato in cui salvare le sessioni")
+            self._file = cartella / cfg.prendi("account", "cartella_sessioni", tipo=str) / \
+                cfg.prendi("account", "file_sessioni", tipo=str)
+            self._file.parent.mkdir(parents=True, exist_ok=True)
+            self._carica()
 
-    def crea(self, email: str) -> str:
+    # ------------------------------------------------------------ file (solo impronte, mai i token)
+
+    def _carica(self) -> None:
+        if not self._file.is_file():
+            return
+        try:
+            dati = FileSessioni.model_validate(json.loads(self._file.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, ValidationError) as e:
+            raise ErroreDati(f"file delle sessioni illeggibile ({self._file}): {e}") from e
+        adesso = self.adesso()
+        self._attive = {k: s for k, s in dati.attive.items() if s.scade > adesso}
+        self._sostituite = {k: scade for k, scade in dati.sostituite.items() if scade > adesso}
+        self._progressivo = dati.progressivo
+
+    def _salva(self) -> None:
+        if self._file is None:
+            return
+        tmp = self._file.with_suffix(".tmp")
+        tmp.write_text(FileSessioni(attive=self._attive, sostituite=self._sostituite,
+                                    progressivo=self._progressivo).model_dump_json(indent=1), encoding="utf-8")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, self._file)
+
+    def _togli_scadute(self, adesso: datetime) -> None:
+        for k in [k for k, s in self._attive.items() if s.scade <= adesso]:
+            del self._attive[k]
+        for k in [k for k, scade in self._sostituite.items() if scade <= adesso]:
+            del self._sostituite[k]
+
+    # ------------------------------------------------------------ uso
+
+    def crea(self, email: str, invito: str | None = None) -> str:
         token = secrets.token_urlsafe(self.byte_token)
-        self._attive[token] = (email, self.adesso() + self.durata)
+        with self._blocco:
+            adesso = self.adesso()
+            self._togli_scadute(adesso)
+            if self.massimo is not None:
+                sue = sorted((k for k, s in self._attive.items() if s.email == email),
+                             key=lambda k: (self._attive[k].creata, self._attive[k].ordine))
+                while len(sue) >= self.massimo:
+                    vecchia = sue.pop(0)
+                    self._sostituite[vecchia] = self._attive.pop(vecchia).scade
+            self._progressivo += 1
+            self._attive[impronta_token(token)] = Sessione(email=email, scade=adesso + self.durata, creata=adesso,
+                                                           invito=invito, ordine=self._progressivo)
+            self._salva()
         return token
 
+    def sessione_di(self, token: str | None) -> Sessione:
+        """La sessione valida del token, oppure ErroreAccesso (con il motivo, se la shell lo deve spiegare)."""
+        chiave = impronta_token(token) if token else None
+        with self._blocco:
+            if chiave is None or chiave not in self._attive:
+                if chiave is not None and chiave in self._sostituite and self._sostituite[chiave] > self.adesso():
+                    raise ErroreAccesso("sessione chiusa: il corso e' stato aperto su un altro dispositivo",
+                                        codice="sessione_sostituita")
+                raise ErroreAccesso("accesso richiesto")
+            sessione = self._attive[chiave]
+            if self.adesso() >= sessione.scade:
+                del self._attive[chiave]
+                self._salva()
+                raise ErroreAccesso("sessione scaduta: accedi di nuovo")
+            if self.controllo is not None:
+                try:
+                    self.controllo(sessione.invito)
+                except ErroreAccesso:
+                    del self._attive[chiave]  # invito scaduto o revocato durante l'uso: la sessione finisce qui
+                    self._salva()
+                    raise
+            return sessione
+
     def email_di(self, token: str | None) -> str:
-        if not token or token not in self._attive:
-            raise ErroreAccesso("accesso richiesto")
-        email, scade = self._attive[token]
-        if self.adesso() >= scade:
-            del self._attive[token]
-            raise ErroreAccesso("sessione scaduta: accedi di nuovo")
-        return email
+        return self.sessione_di(token).email
 
     def chiudi(self, token: str | None) -> None:
         if token:
-            self._attive.pop(token, None)
+            with self._blocco:
+                if self._attive.pop(impronta_token(token), None) is not None:
+                    self._salva()

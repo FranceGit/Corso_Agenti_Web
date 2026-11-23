@@ -23,3 +23,53 @@ def config_beta(dati_config: dict, **modifiche) -> Config:
     for percorso, valore in modifiche.items():
         metti(dati, percorso, valore)
     return Config(dati, "config di prova [beta]")
+
+
+# ------------------------------------------------------------ profilo beta con inviti (PROTEZIONI P1)
+
+from datetime import date  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from corso.app import crea_app  # noqa: E402
+from corso.inviti import TabellaInviti  # noqa: E402
+
+EMAIL_BETA = "tester@esempio.it"
+ALTRA_BETA = "collega@esempio.it"
+SCRYPT_DI_PROVA = 16  # costo minimo: le prove fanno centinaia di accessi; i parametri veri hanno la loro prova
+NDA = date(2026, 11, 10)
+
+
+def config_beta_inviti(dati_config: dict, cartella: Path, **modifiche) -> Config:
+    """Config beta con la tabella degli inviti in `cartella` (fuori dal repo) e scrypt leggero."""
+    base = {"percorsi_file.inviti": str(cartella / "inviti" / "inviti.json"), "account.inviti.scrypt.n": SCRYPT_DI_PROVA}
+    return config_beta(dati_config, **{**base, **modifiche})
+
+
+def invita(cfg: Config, orologio, email: str = EMAIL_BETA, **opzioni) -> str:
+    """Crea l'invito e restituisce il codice personale."""
+    opzioni.setdefault("nda", NDA)
+    return TabellaInviti(cfg, orologio, crea_se_manca=True).aggiungi(email, **opzioni)[1]
+
+
+class ClientBeta(TestClient):
+    """TestClient che manda i cookie Secure anche se la prova parla in http (come un browser dietro HTTPS)."""
+
+    def __init__(self, app, **kw):
+        super().__init__(app, base_url="https://corso.esempio.it", **kw)
+
+
+def app_beta(dati_config: dict, cartella: Path, orologio, **modifiche):
+    """(app, cfg, codice di EMAIL_BETA): server beta vero con un invito gia' creato."""
+    cfg = config_beta_inviti(dati_config, cartella, **modifiche)
+    codice = invita(cfg, orologio)
+    app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / "stato", cartella_esercizi=cartella / "esercizi")
+    return app, cfg, codice
+
+
+def entra(app, email: str, codice: str) -> ClientBeta:
+    c = ClientBeta(app)
+    r = c.post("/api/accesso", json={"email": email, "codice": codice})
+    assert r.status_code == 200, r.text
+    return c

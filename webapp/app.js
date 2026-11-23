@@ -116,7 +116,7 @@ async function api(metodo, url, corpo) {
   }
   const dati = await risposta.json().catch(() => ({}));
   if (risposta.status === 401 && !url.endsWith("/api/accesso")) {
-    mostraAccesso();
+    mostraAccesso(dati.errore);
     throw new Error("accesso richiesto");
   }
   return { ok: risposta.ok, status: risposta.status, dati, metodo, indirizzo: instrada(url) };
@@ -308,11 +308,18 @@ function marchio() {
 
 // ------------------------------------------------------------------ accesso
 
-function mostraAccesso() {
+// PROTEZIONI P1: motivi di un 401 che il server spiega (campo "errore"); ognuno ha il testo omonimo in
+// config/interfaccia.json. Qualunque altro motivo resta il generico accesso_negato, come sempre.
+const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita"];
+const testoAccesso = (motivo) => t(MOTIVI_ACCESSO.includes(motivo) ? motivo : "accesso_negato");
+
+function mostraAccesso(motivo) {
   S.stato = null;
   distruggiModulo();
   radice.replaceChildren();
   const err = h("div", { class: "accesso-errore", role: "alert" });
+  // sessione chiusa dal server con un motivo (altro dispositivo, invito scaduto, beta conclusa): lo si dice
+  if (MOTIVI_ACCESSO.includes(motivo)) err.textContent = t(motivo);
   const email = h("input", { id: "email", type: "email", autocomplete: "email", required: true });
   const codice = h("input", { id: "codice", type: "password", autocomplete: "one-time-code", required: true });
   const form = h("form", {
@@ -320,7 +327,7 @@ function mostraAccesso() {
       ev.preventDefault();
       err.textContent = "";
       const r = await api("POST", "/api/accesso", { email: email.value, codice: codice.value });
-      if (!r.ok) { err.textContent = r.status === 401 ? t("accesso_negato") : (r.dati.messaggio || `HTTP ${r.status}`); return; }
+      if (!r.ok) { err.textContent = r.status === 401 ? testoAccesso(r.dati.errore) : (r.dati.messaggio || `HTTP ${r.status}`); return; }
       await avvia();
     },
   },
@@ -2320,6 +2327,6 @@ function disegnaFineDebriefing(vuoto) {
   const lingua = preferita && base.lingue.includes(preferita) ? preferita : base.predefinita;
   await caricaInterfaccia(lingua);
   const r = await fetch(conLingua("/api/stato"), { credentials: "same-origin" });
-  if (r.status === 401) { mostraAccesso(); return; }
+  if (r.status === 401) { mostraAccesso((await r.json().catch(() => ({}))).errore); return; }
   await avvia();
 })();

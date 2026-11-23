@@ -18,12 +18,14 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from .account import Sessioni, verifica_credenziali
+from .account import MODALITA_INVITI, Sessioni, accedi, modalita_account
 from .catalogo import Catalogo
 from .config import RADICE_PROGETTO, Config, carica_config, leggi_json
 from .errori import (
-    ErroreAccesso, ErroreConfigurazione, ErroreDati, ErroreFlusso, ErroreNonTrovato, TraduzioneMancante,
+    CODICI_ACCESSO_SPIEGATI, ErroreAccesso, ErroreConfigurazione, ErroreDati, ErroreFlusso, ErroreNonTrovato,
+    TraduzioneMancante,
 )
+from .inviti import TabellaInviti
 from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
@@ -170,8 +172,15 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     catalogo = Catalogo(cfg)
     archivio = Archivio(cartella_stato or cfg.percorso_file("cartella_stato_studenti"))
     motore = Motore(catalogo, archivio, orologio)
-    sessioni = Sessioni(cfg, orologio)
+    # PROTEZIONI P1: con account.modalita = "inviti" si entra con il codice personale della tabella degli inviti
+    # (file mancante = il server non parte) e ogni richiesta ricontrolla scadenza e revoca dell'invito
+    inviti = TabellaInviti(cfg, orologio) if modalita_account(cfg) == MODALITA_INVITI else None
+    sessioni = Sessioni(cfg, orologio, cartella=archivio.cartella, controllo=inviti.controlla if inviti else None)
+    cookie_secure = cfg.prendi("account", "cookie_secure", tipo=bool)
     interfaccia = carica_interfaccia(cfg)
+    mancanti = [c for c in CODICI_ACCESSO_SPIEGATI if c not in interfaccia]
+    if mancanti:
+        raise ErroreConfigurazione(f"config/interfaccia.json: mancano i testi {mancanti} (motivi di un accesso rifiutato)")
     presentazione = carica_presentazione(cfg)
     nome_cookie = cfg.prendi("account", "nome_cookie", tipo=str)
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
@@ -186,6 +195,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     app.state.motore = motore
     app.state.catalogo = catalogo
     app.state.sessioni = sessioni
+    app.state.inviti = inviti
     app.state.versione = versione
 
     @app.middleware("http")
@@ -199,7 +209,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     @app.exception_handler(ErroreAccesso)
     async def _accesso(_: Request, e: ErroreAccesso):
-        return JSONResponse({"errore": "accesso", "messaggio": str(e)}, status_code=401)
+        return JSONResponse({"errore": e.codice, "messaggio": str(e)}, status_code=401)
 
     @app.exception_handler(ErroreFlusso)
     async def _flusso(_: Request, e: ErroreFlusso):
@@ -264,15 +274,15 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     @app.post("/api/accesso")
     def api_accesso(dati: Accesso):
-        email = verifica_credenziali(dati.email, dati.codice, cfg)
+        email, invito = accedi(dati.email, dati.codice, cfg, inviti)
         motore.stato(email)
         if getattr(app.state, "motore_officina", None) is not None:
             # stato dell'Officina creato qui, una volta sola: la prima apertura fa richieste in parallelo
             # (stato + percorso) e due creazioni simultanee dello stesso file si scontrerebbero
             app.state.motore_officina.stato(email)
-        token = sessioni.crea(email)
+        token = sessioni.crea(email, invito)
         risposta = JSONResponse({"email": email})
-        risposta.set_cookie(nome_cookie, token, httponly=True, samesite="strict",
+        risposta.set_cookie(nome_cookie, token, httponly=True, samesite="strict", secure=cookie_secure,
                             max_age=int(sessioni.durata.total_seconds()))
         return risposta
 

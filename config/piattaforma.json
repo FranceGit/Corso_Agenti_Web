@@ -23,6 +23,8 @@
     "cartella_lezioni": "dati/lezioni",
     "interfaccia": "config/interfaccia.json",
     "cartella_stato_studenti": "stato_studenti",
+    "inviti": "inviti/inviti.json",
+    "_why_inviti": "PROTEZIONI P1: tabella degli inviti della beta (email, impronta del codice, scadenza). Dati personali: la cartella inviti/ e' nel .gitignore, mai nel repository. Letta solo con account.modalita = 'inviti'.",
     "cartella_webapp": "webapp",
     "cartella_animazioni": "webapp/animazioni",
     "bibliografia": "dati/bibliografia.json",
@@ -107,7 +109,33 @@
     "cookie_secure": false,
     "_why_cookie_secure": "PROTEZIONI (F9): true = il cookie di sessione viaggia solo su HTTPS (attributo Secure). false in alpha perche' il server locale di France e' su http://127.0.0.1; il profilo beta lo pretende true (corso/protezioni.py).",
     "sessioni_per_utente": null,
-    "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 sessione_sostituita."
+    "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 sessione_sostituita.",
+    "persistenza_sessioni": false,
+    "cartella_sessioni": "sessioni",
+    "file_sessioni": "sessioni_attive.json",
+    "_why_persistenza_sessioni": "PROTEZIONI P1 (F9): true = le sessioni si salvano in <cartella di stato degli studenti>/<cartella_sessioni>/<file_sessioni> (solo l'impronta SHA-256 del token, mai il token), cosi' un riavvio del server per un aggiornamento non fa uscire i tester. false in alpha: sessioni solo in memoria, come sempre. Il profilo beta la accende.",
+    "inviti": {
+      "_why": "PROTEZIONI P1 (F3): account personali a invito, usati con account.modalita = 'inviti' (profilo beta). La tabella sta in percorsi_file.inviti, fuori dal repository; si gestisce con strumenti/inviti.py. Del codice personale si salva solo l'impronta scrypt con un sale per voce.",
+      "richiede_nda": true,
+      "_why_richiede_nda": "true = lo strumento rifiuta un invito senza la data di firma dell'accordo di riservatezza (prima l'accordo, poi l'accesso).",
+      "giorni_validita": 45,
+      "_why_giorni_validita": "Durata di un invito quando lo strumento non riceve --giorni. 45 giorni: valore scelto da France per la beta (23/11/2026).",
+      "fine_beta": null,
+      "_why_fine_beta": "Fine globale della beta: data AAAA-MM-GG (l'accesso vale fino alla fine di quel giorno, UTC; dopo: 401 beta_conclusa per tutti, anche a sessione aperta). null = nessuna fine globale: valgono solo le scadenze dei singoli inviti.",
+      "lunghezza_codice": 12,
+      "alfabeto_codice": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+      "_why_codice": "Codice personale: 12 caratteri estratti con il generatore sicuro del sistema da 32 simboli (circa 60 bit: non si indovina, e i limiti di velocita' fermano chi prova). Niente 0/O e 1/I, che si confondono a voce e in stampa. Senza minuscole nell'alfabeto il codice si accetta anche scritto in minuscolo.",
+      "byte_id": 4,
+      "_why_byte_id": "Id dell'invito: 4 byte casuali in esadecimale (8 caratteri). E' il nome della persona nei registri e nelle filigrane al posto dell'email.",
+      "scrypt": {
+        "_why": "Parametri dell'impronta del codice (hashlib.scrypt, libreria standard): n = costo (potenza di 2), r e p standard, 32 byte di impronta, 16 di sale. n = 16384 costa circa 50 ms e 16 MB a tentativo: impercettibile per chi entra, pesante per chi prova codici rubando il file.",
+        "n": 16384,
+        "r": 8,
+        "p": 1,
+        "byte_impronta": 32,
+        "byte_sale": 16
+      }
+    }
   },
 
   "fonti_studente": {

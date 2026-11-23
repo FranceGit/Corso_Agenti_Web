@@ -18,7 +18,19 @@ class ErroreNonTrovato(ErroreDati):
 
 
 class ErroreAccesso(ErrorePiattaforma):
-    """Credenziali non valide o sessione assente/scaduta."""
+    """Credenziali non valide o sessione assente/scaduta.
+
+    `codice` va nel campo "errore" della risposta 401: "accesso" (di sempre) oppure, con le protezioni della beta,
+    il motivo che la shell mostra con il testo omonimo di config/interfaccia.json (CODICI_ACCESSO_SPIEGATI)."""
+
+    def __init__(self, messaggio: str, codice: str = "accesso"):
+        self.codice = codice
+        super().__init__(messaggio)
+
+
+# motivi di un 401 che la shell spiega allo studente (ognuno ha il suo testo in config/interfaccia.json)
+CODICI_ACCESSO_SPIEGATI = ("accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa",
+                           "sessione_sostituita")
 
 
 class TraduzioneMancante(ErrorePiattaforma):
