@@ -8,7 +8,7 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | docker_build_doc | DOCKER-BUILD-DOC | https://docs.docker.com/build/building/multi-stage/<br>https://docs.docker.com/build/concepts/context/ | 2026-11-20 |
 | compose_doc | COMPOSE-DOC | https://docs.docker.com/compose/how-tos/networking/<br>https://docs.docker.com/reference/compose-file/networks/<br>https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/<br>https://docs.docker.com/compose/how-tos/use-secrets/<br>https://docs.docker.com/engine/logging/ | 2026-11-20 |
 | twelve_factor | TWELVE-FACTOR | https://12factor.net/logs<br>https://12factor.net/config | 2026-11-20 |
-| python_doc | PY-DOC | https://docs.python.org/3/howto/logging.html<br>https://docs.python.org/3/library/asyncio-dev.html<br>https://docs.python.org/3/library/hmac.html | 2026-11-20 |
+| python_doc | PY-DOC | https://docs.python.org/3/howto/logging.html<br>https://docs.python.org/3/library/asyncio-dev.html<br>https://docs.python.org/3/library/hmac.html<br>https://docs.python.org/3/reference/compound_stmts.html#the-if-statement<br>https://docs.python.org/3/reference/expressions.html#membership-test-operations<br>https://docs.python.org/3/library/os.html#os.environ | 2026-11-20 |
 | pytest_doc | PYTEST-DOC | https://docs.pytest.org/en/stable/how-to/assert.html<br>https://docs.pytest.org/en/stable/how-to/monkeypatch.html | 2026-11-20 |
 | gh_licenze | GH-LICENZE | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository | 2026-11-20 |
 | spdx_list | SPDX-LIST | https://spdx.org/licenses/ | 2026-11-20 |
@@ -51,10 +51,14 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | posix_base | POSIX-BASE | https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html | 2026-11-23 |
 | json_rfc | JSON-RFC | https://www.rfc-editor.org/rfc/rfc8259 | 2026-11-23 |
 | yaml_spec | YAML-SPEC | https://yaml.org/spec/1.2.2/ | 2026-11-23 |
-| mdn_web | MDN-WEB | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods<br>https://developer.mozilla.org/en-US/docs/Glossary/Port<br>https://developer.mozilla.org/en-US/docs/Glossary/Server<br>https://developer.mozilla.org/en-US/docs/Glossary/API | 2026-11-23 |
+| mdn_web | MDN-WEB | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods<br>https://developer.mozilla.org/en-US/docs/Glossary/Port<br>https://developer.mozilla.org/en-US/docs/Glossary/Server<br>https://developer.mozilla.org/en-US/docs/Glossary/API<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401 | 2026-11-23 |
 | localhost_rfc | LOCALHOST-RFC | https://www.rfc-editor.org/rfc/rfc6761 | 2026-11-23 |
 | bash_doc | BASH-DOC | https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html | 2026-11-23 |
 | py_cmdline | PY-CMDLINE | https://docs.python.org/3/using/cmdline.html | 2026-11-23 |
-| git_doc | GIT-DOC | https://git-scm.com/docs/git-add<br>https://git-scm.com/docs/git-commit<br>https://git-scm.com/docs/git-push<br>https://git-scm.com/docs/git-pull<br>https://git-scm.com/docs/gitignore | 2026-11-23 |
+| git_doc | GIT-DOC | https://git-scm.com/docs/git-add<br>https://git-scm.com/docs/git-commit<br>https://git-scm.com/docs/git-push<br>https://git-scm.com/docs/git-pull<br>https://git-scm.com/docs/gitignore<br>https://git-scm.com/docs/git-clone<br>https://git-scm.com/docs/git-status | 2026-11-23 |
 | gh_repo_doc | GH-REPO-DOC | https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories | 2026-11-23 |
 | curl_doc | CURL-DOC | https://curl.se/docs/manpage.html | 2026-11-23 |
+| campagne_crm | CAMPAGNE-CRM | (fonte interna: esercizi/officina/materiale/o2/campagne-crm) | 2026-11-23 |
+| gh_readme | GH-README | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes | 2026-11-23 |
+| scegli_licenza | SCEGLI-LICENZA | https://choosealicense.com/no-permission/<br>https://choosealicense.com/licenses/ | 2026-11-23 |
+| gnu_gpl_faq | GNU-GPL-FAQ | https://www.gnu.org/licenses/gpl-faq.html | 2026-11-23 |

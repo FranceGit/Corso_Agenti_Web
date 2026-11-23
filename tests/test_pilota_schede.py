@@ -33,12 +33,15 @@ def parole_scheda(lez: Lezione, lingua: str) -> int:
     return n
 
 
-def testi_scenario(valore) -> set[str]:
+def testi_scenario(valore, letterali: tuple[str, ...] = ()) -> set[str]:
+    """Nomi che un «fai» puo' citare fra «»: i testi {it, en} dello scenario e, per i nomi propri uguali in tutte le
+    lingue, le stringhe semplici sotto le chiavi di regole_schede.chiavi_etichetta_letterale."""
     if isinstance(valore, dict):
         return {v for k, v in valore.items() if k in ("it", "en") and isinstance(v, str)} | \
-            {x for k, v in valore.items() if not k.startswith("_") for x in testi_scenario(v)}
+            {v for k, v in valore.items() if k in letterali and isinstance(v, str)} | \
+            {x for k, v in valore.items() if not k.startswith("_") for x in testi_scenario(v, letterali)}
     if isinstance(valore, list):
-        return {x for v in valore for x in testi_scenario(v)}
+        return {x for v in valore for x in testi_scenario(v, letterali)}
     return set()
 
 
@@ -68,7 +71,7 @@ def violazioni(cat: Catalogo, regole: dict, cfg) -> list[str]:
                 n = parole_scheda(lez, lingua)
                 if n > limite:
                     errori.append(f"{p.id}: {n} parole in {lingua} (massimo {limite})")
-        etichette = testi_scenario(lez.scenario)
+        etichette = testi_scenario(lez.scenario, tuple(regole["chiavi_etichetta_letterale"]))
         for s in lez.segmenti:
             if s.prova is not None:
                 errori.append(f"{p.id}/{s.id}: «Prova tu» in forma di testo (serve prova_tu con dove, fai, guarda)")
@@ -147,12 +150,14 @@ def test_esenzione_inutile_o_mancante_e_rilevata(dati_prova):
     cat, _ = _catalogo(dati_prova)
     assert esenzioni_non_valide(cat, regole) == []
     regole["esenti"] += ["PO0.1", "PO99.1"]
-    regole["esenti"].remove("PO2.1")
+    regole["esenti"].remove("PO3.1")  # V5: O2 e' riscritto, la prima pillola ancora esente e' PO3.1
     regole["deroghe"] = [{"pillola": "PO0.1", "regola": "parole_massime_nucleo", "valore": 300}]
     errori = esenzioni_non_valide(cat, regole)
     assert any("PO0.1 dichiara gia'" in e for e in errori)
     assert any("PO99.1 non esiste" in e for e in errori)
-    assert any(e.startswith("PO2.1: non dichiara") for e in errori)
+    assert any(e.startswith("PO3.1: non dichiara") for e in errori)
+    # V5: nessuna pillola di O0, O1, O2 e' esente (tutte dichiarano le regole del pilota)
+    assert not [p for p in dati_prova["regole_schede"]["esenti"] if p.startswith(("PO0.", "PO1.", "PO2."))]
     assert any(e.startswith("deroga non valida") for e in errori)
 
 

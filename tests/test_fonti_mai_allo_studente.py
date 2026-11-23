@@ -1,6 +1,6 @@
 """R1 di France (23/11/2026): gli studenti non vedono MAI le fonti su cui poggia il corso.
 
-- Il server toglie le citazioni di fonte («[REPO-PATOWARI]», «[WP3 p.12; STG p.14]») da OGNI risposta JSON delle rotte
+- Il server toglie le citazioni di fonte («[DOCKER-DOC]», «[WP3 p.12; STG p.14]») da OGNI risposta JSON delle rotte
   /api/ (corso/fonti_studente.py, config fonti_studente), con spazi e punteggiatura a posto; i dati non cambiano.
 - La pagina «Bibliografia» non esiste per lo studente (presentazione.bibliografia.visibile = false): niente voce, 404.
 - Lo strumento interno strumenti/elenco_fonti.py continua a funzionare.
@@ -31,12 +31,6 @@ def _dati_veri() -> dict:
     return json.loads(FILE_CONFIG.read_text(encoding="utf-8"))
 
 
-# Nomi propri che sono anche titoli di bibliografia e che oggi stanno ancora nei testi di O2: li riscrive il cantiere
-# dell'anello 2 (R2 di France: il repo adottato si sostituisce con un artefatto originale). Non e' compito di questa
-# prova: quando il cantiere O2 li toglie, la voce va tolta anche da qui.
-TITOLI_IN_RISCRITTURA_O2 = {"AI-Enhanced-Sales-Campaign-CRM"}
-
-
 def _nuova_app(cartella):
     app = crea_app(config_da(_dati_veri()), cartella_stato=cartella / "stato")
     c = TestClient(app)
@@ -60,7 +54,7 @@ def app_vera(tmp_path_factory):
 
 
 @pytest.mark.parametrize("prima, dopo", [
-    ("Il repo promette un CRM completo [REPO-PATOWARI].", "Il repo promette un CRM completo."),
+    ("Il repo promette un CRM completo [CAMPAGNE-CRM].", "Il repo promette un CRM completo."),
     ("Testo [WP3 p.12-13; STG p.14], poi.", "Testo, poi."),
     ("x [NB1b celle 59-60].", "x."),
     ("[OAI] Frase.", "Frase."),
@@ -68,7 +62,7 @@ def app_vera(tmp_path_factory):
     ("Riga di log  con due spazi [DOCKER-DOC]", "Riga di log  con due spazi"),
 ])
 def test_toglie_le_citazioni_e_sistema_la_punteggiatura(prima, dopo):
-    r = Ripulitore({"REPO-PATOWARI", "WP3", "STG", "NB1b", "OAI", "R11", "DOCKER-DOC"})
+    r = Ripulitore({"CAMPAGNE-CRM", "WP3", "STG", "NB1b", "OAI", "R11", "DOCKER-DOC"})
     assert r.testo(prima) == dopo
 
 
@@ -171,7 +165,7 @@ def test_nessuna_risposta_della_shell_contiene_fonti_o_bibliografia(tmp_path, li
     rip: Ripulitore = app.state.ripulitore
     sigle_distintive = sorted(s for s in rip.sigle if "-" in s)  # quelle che non possono essere parole comuni
     titoli = [o["titolo"] for o in json.loads((RADICE_PROGETTO / "dati" / "bibliografia.json").read_text(encoding="utf-8"))["opere"]
-              if isinstance(o.get("titolo"), str) and len(o["titolo"]) >= 25 and o["titolo"] not in TITOLI_IN_RISCRITTURA_O2]
+              if isinstance(o.get("titolo"), str) and len(o["titolo"]) >= 25]
     assert titoli, "la bibliografia vera deve esserci (altrimenti la prova sulle voci non prova niente)"
     raccolte = _risposte_della_shell(c, "/api", lingua, con_cornice=False) + \
         _risposte_della_shell(c, "/api/officina", lingua, con_cornice=True)

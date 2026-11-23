@@ -1,0 +1,486 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O2, dentro il portale senza Codespace (agente V5-O2-NUCLEO, 23/11/2026; PROGETTO_O2_v01 §1.3.3). Rifà con le parole dello studente i passi essenziali dell'adozione di campagne-crm visti nelle schede PO2.N1-PO2.N7. Il passo 5 (risultato del test) si scrive a memoria, con il rimando alla scheda del test: la scena di PO2.N8 non ha il test.",
+ "versione_schema": 1,
+ "id": "o2_adotta_campagne",
+ "pillola": "PO2.N8",
+ "titolo": {
+  "it": "Adotta campagne-crm, nel portale",
+  "en": "Adopt campagne-crm, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale (questo sito del corso). Ogni passo ha una casella bianca: scrivi la risposta e premi il pulsante «Verifica». Il controllo automatico colora la casella: verde giusto, rosso sbagliato con la spiegazione di che cosa fare. Puoi riprovare quante volte vuoi. Se non ricordi una cosa, riapri la scheda indicata nel passo.",
+  "en": "Six steps, about 10 minutes, all inside the portal (this course website). Each step has a white box: type your answer and press the «Check» button. The automatic check colours the box: green right, red wrong with an explanation of what to do. You may try as many times as you like. If you do not remember something, reopen the lesson named in the step."
+ },
+ "passi": [
+  {
+   "id": "clona",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che copia sul tuo computer il repo campagne-crm. L'indirizzo d'esempio del repo è https://github.example/o-lunardi/campagne-crm",
+     "en": "Type the command that copies the campagne-crm repo to your computer. The repo's example address is https://github.example/o-lunardi/campagne-crm"
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*git\\s+clone\\s+\\S",
+      "campagne-crm"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: git clone crea la cartella campagne-crm con tutti i file e tutti i commit. L'originale su GitHub non cambia.",
+     "en": "Right: git clone creates the campagne-crm folder with all the files and all the commits. The original on GitHub does not change."
+    },
+    "esito_no": {
+     "it": "Non è ancora il comando giusto: serve il comando di git che copia un repo, seguito dall'indirizzo. Lo trovi nella scheda «Copiare il repo di uno sconosciuto», passo 1.",
+     "en": "Not the right command yet: you need the git command that copies a repo, followed by the address. It is in the lesson «Copying a stranger's repo», step 1."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "git\\s+status",
+     "spiega": {
+      "it": "git status guarda se la tua copia è cambiata: non copia niente.",
+      "en": "git status looks at whether your copy changed: it copies nothing."
+     },
+     "fai": {
+      "it": "Scrivi il comando che copia, seguito dall'indirizzo.",
+      "en": "Type the command that copies, followed by the address."
+     }
+    },
+    {
+     "se_compare": "git\\s+pull",
+     "spiega": {
+      "it": "git pull aggiorna una copia che hai già: qui la copia non c'è ancora.",
+      "en": "git pull updates a copy you already have: here there is no copy yet."
+     },
+     "fai": {
+      "it": "Scrivi il comando che crea la copia.",
+      "en": "Type the command that creates the copy."
+     }
+    },
+    {
+     "se_compare": "^\\s*git\\s+clone\\s*$",
+     "spiega": {
+      "it": "Manca l'indirizzo del repo da copiare.",
+      "en": "The address of the repo to copy is missing."
+     },
+     "fai": {
+      "it": "Aggiungi l'indirizzo dopo git clone.",
+      "en": "Add the address after git clone."
+     }
+    },
+    {
+     "se_compare": "^\\s*clone\\b",
+     "spiega": {
+      "it": "Il comando comincia con git.",
+      "en": "The command starts with git."
+     },
+     "fai": {
+      "it": "Scrivi git clone seguito dall'indirizzo.",
+      "en": "Type git clone followed by the address."
+     }
+    }
+   ]
+  },
+  {
+   "id": "file_chiave",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Accendi il programma e si ferma con KeyError: 'LLM_API_KEY'. Il README non ne parla. Scrivi il nome del file che apri per capire che cosa manca.",
+     "en": "You start the program and it stops with KeyError: 'LLM_API_KEY'. The README does not mention it. Type the name of the file you open to find out what is missing."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il nome del file",
+     "en": "The file name"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "settings\\.py"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: settings.py è il file delle impostazioni. La sua riga 4 chiede la chiave nella variabile d'ambiente LLM_API_KEY.",
+     "en": "Right: settings.py is the settings file. Its line 4 asks for the key in the environment variable LLM_API_KEY."
+    },
+    "esito_no": {
+     "it": "Non è quel file: ripensa alla zona 3 della mappa, «Impostazioni», nella scheda «Leggere prima di accendere».",
+     "en": "Not that file: think of zone 3 of the map, «Settings», in the lesson «Read before you start it»."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "readme",
+     "spiega": {
+      "it": "Il README di campagne-crm non nomina mai la chiave: l'hai visto nella scheda «Leggere prima di accendere».",
+      "en": "The campagne-crm README never mentions the key: you saw it in «Read before you start it»."
+     },
+     "fai": {
+      "it": "Guarda nella zona delle impostazioni.",
+      "en": "Look in the settings zone."
+     }
+    },
+    {
+     "se_compare": "\\.env",
+     "spiega": {
+      "it": "Nel file .env metterai la chiave, ma nel repo quel file non c'è: prima devi scoprire che cosa il programma chiede.",
+      "en": "The .env file is where the key will go, but the repo has no such file: first find out what the program asks for."
+     },
+     "fai": {
+      "it": "Scrivi il nome del file delle impostazioni del programma.",
+      "en": "Type the name of the program's settings file."
+     }
+    },
+    {
+     "se_compare": "^\\s*settings\\s*$",
+     "spiega": {
+      "it": "Manca la fine del nome.",
+      "en": "The end of the name is missing."
+     },
+     "fai": {
+      "it": "Scrivi il nome completo: settings.py",
+      "en": "Type the full name: settings.py"
+     }
+    }
+   ]
+  },
+  {
+   "id": "env_esempio",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Per chi verrà dopo di te prepari il file .env.example: un esempio del file .env, senza segreti. Scrivi la sua unica riga: il nome della variabile, il segno = e poi nessun valore.",
+     "en": "For whoever comes after you, you prepare the file .env.example: a sample of the .env file, with no secrets. Type its only line: the variable name, the = sign and then no value."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga di .env.example",
+     "en": "The .env.example line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*LLM_API_KEY\\s*=\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: il nome senza valore dice che cosa serve senza svelare niente. La chiave vera sta solo nel tuo file .env, che git non spedisce.",
+     "en": "Right: the name with no value says what is needed and reveals nothing. The real key lives only in your .env file, which git does not send."
+    },
+    "esito_no": {
+     "it": "Serve il nome esatto della variabile, poi il segno = e poi niente. Il nome è nella riga 4 di settings.py.",
+     "en": "You need the exact variable name, then the = sign and then nothing. The name is in line 4 of settings.py."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "LLM_API_KEY\\s*=\\s*\\S",
+     "spiega": {
+      "it": "Hai scritto qualcosa dopo il segno =. In un file del repo non va mai una chiave, nemmeno finta.",
+      "en": "You typed something after the = sign. A key never goes in a repo file, not even a fake one."
+     },
+     "fai": {
+      "it": "Cancella tutto ciò che viene dopo il segno =.",
+      "en": "Delete everything after the = sign."
+     }
+    },
+    {
+     "se_compare": "GROQ",
+     "spiega": {
+      "it": "Il programma legge la variabile LLM_API_KEY: il nome deve essere quello, qualunque servizio tu usi.",
+      "en": "The program reads the variable LLM_API_KEY: the name must be that, whichever service you use."
+     },
+     "fai": {
+      "it": "Scrivi LLM_API_KEY seguito dal segno =.",
+      "en": "Type LLM_API_KEY followed by the = sign."
+     }
+    },
+    {
+     "se_compare": "^\\s*LLM_API_KEY\\s*$",
+     "spiega": {
+      "it": "Manca il segno = dopo il nome.",
+      "en": "The = sign after the name is missing."
+     },
+     "fai": {
+      "it": "Aggiungi = alla fine.",
+      "en": "Add = at the end."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ordine",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "In replies.py due controlli sono nell'ordine sbagliato. Scrivi l'etichetta che va controllata per prima.",
+     "en": "In replies.py two checks are in the wrong order. Type the label that must be checked first."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "L'etichetta",
+     "en": "The label"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*[\\\"'«]?not interested[\\\"'»]?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: «not interested» è il caso più lungo e va controllato prima di «interested», che gli sta dentro.",
+     "en": "Right: «not interested» is the longer case and must be checked before «interested», which sits inside it."
+    },
+    "esito_no": {
+     "it": "Scrivi una delle tre etichette così com'è nel file: interested, not interested oppure call back.",
+     "en": "Type one of the three labels as it is in the file: interested, not interested or call back."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*[\\\"'«]?interested",
+     "spiega": {
+      "it": "«interested» per primo è proprio il difetto: prende anche chi ha risposto «not interested».",
+      "en": "«interested» first is exactly the flaw: it also catches those who answered «not interested»."
+     },
+     "fai": {
+      "it": "Scrivi l'etichetta più lunga delle due.",
+      "en": "Type the longer of the two labels."
+     }
+    },
+    {
+     "se_compare": "call back",
+     "spiega": {
+      "it": "«call back» non contiene nessuna delle altre due etichette: spostarlo non cambia niente.",
+      "en": "«call back» contains neither of the other two labels: moving it changes nothing."
+     },
+     "fai": {
+      "it": "Scegli fra le due etichette che si assomigliano.",
+      "en": "Choose between the two labels that look alike."
+     }
+    },
+    {
+     "se_compare": "non interessat",
+     "spiega": {
+      "it": "Nel file le etichette sono in inglese.",
+      "en": "In the file the labels are in English."
+     },
+     "fai": {
+      "it": "Scrivila in inglese, come nella scena.",
+      "en": "Type it in English, as in the scene."
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_verde",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Hai scambiato le due regole e rilanci il test nuovo. Scrivi la riga che deve comparire nei risultati se la correzione funziona. Se non la ricordi, riapri la scheda «Il test: rosso, correzione, verde», passo 2.",
+     "en": "You swapped the two rules and run the new test again. Type the line that must show in the results if the fix works. If you do not remember it, reopen the lesson «The test: red, fix, green», step 2."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga dei risultati",
+     "en": "The results line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\b1\\s+passed\\b"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: «1 passed» vuol dire «1 controllo superato». Lo stesso test che era rosso ora è verde: la correzione è dimostrata.",
+     "en": "Right: «1 passed» means one check passed. The same test that was red is now green: the fix is proven."
+    },
+    "esito_no": {
+     "it": "Serve la riga in inglese che il test scrive quando il controllo è superato: un numero e una parola.",
+     "en": "You need the English line the test writes when the check passes: a number and a word."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "failed",
+     "spiega": {
+      "it": "«failed» vuol dire fallito: è ciò che compare prima della correzione, con il test rosso.",
+      "en": "«failed» is what shows before the fix, with the red test."
+     },
+     "fai": {
+      "it": "Scrivi la riga del test verde.",
+      "en": "Type the green test's line."
+     }
+    },
+    {
+     "se_compare": "2\\s+passed",
+     "spiega": {
+      "it": "«2 passed» è il risultato del test dell'autore, che guarda solo il punteggio.",
+      "en": "«2 passed» is the result of the author's test, which only looks at the score."
+     },
+     "fai": {
+      "it": "Scrivi il risultato del test nuovo, che ha un controllo solo.",
+      "en": "Type the result of the new test, which has a single check."
+     }
+    },
+    {
+     "se_compare": "verde|green|superato",
+     "spiega": {
+      "it": "Il colore è giusto, ma qui serve la riga scritta nei risultati.",
+      "en": "The colour is right, but here you need the line written in the results."
+     },
+     "fai": {
+      "it": "Scrivi il numero dei controlli superati e la parola inglese che lo segue.",
+      "en": "Type the number of passed checks and the English word after it."
+     }
+    },
+    {
+     "se_compare": "^\\s*passed\\s*$",
+     "spiega": {
+      "it": "Manca il numero dei controlli superati.",
+      "en": "The number of passed checks is missing."
+     },
+     "fai": {
+      "it": "Mettilo davanti a passed.",
+      "en": "Put it before passed."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cliente",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Un cliente ti chiede di installargli campagne-crm. Nella nostra storia il repo non ha nessuna licenza. Scrivi in una parola che cosa ti serve dall'autore prima di consegnarlo.",
+     "en": "A client asks you to install campagne-crm for them. In our story the repo has no licence. Type in one word what you need from the author before handing it over."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Che cosa ti serve",
+     "en": "What you need"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "consenso|permesso|autorizzazione|licenza|consent|permission|licen[cs]e"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: senza licenza serve il consenso scritto dell'autore, oppure che aggiunga lui una licenza. Altrimenti si sceglie un altro programma.",
+     "en": "Right: with no licence you need the author's written consent, or the author adding a licence. Otherwise you pick another program."
+    },
+    "esito_no": {
+     "it": "Ripensa alla scheda «Posso usarlo? La licenza»: con «Nessuna licenza» la consegna era rossa. Che cosa la sbloccherebbe?",
+     "en": "Think of the lesson «May I use it? The licence»: with «No licence» the handover was red. What would unlock it?"
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "niente|nulla|nothing",
+     "spiega": {
+      "it": "Senza licenza i diritti restano tutti all'autore: così non puoi consegnare il programma.",
+      "en": "With no licence all rights stay with the author: you may not hand the program over like that."
+     },
+     "fai": {
+      "it": "Scrivi che cosa devi ottenere dall'autore.",
+      "en": "Type what you must obtain from the author."
+     }
+    },
+    {
+     "se_compare": "nome|citar|citazion|name|credit",
+     "spiega": {
+      "it": "Citare l'autore basta con una licenza come MIT. Qui non c'è nessuna licenza.",
+      "en": "Naming the author is enough with a licence such as MIT. Here there is no licence."
+     },
+     "fai": {
+      "it": "Scrivi che cosa devi ottenere dall'autore.",
+      "en": "Type what you must obtain from the author."
+     }
+    },
+    {
+     "se_compare": "pagar|soldi|pay|money",
+     "spiega": {
+      "it": "Pagare non basta se l'autore non ha detto che cosa concede.",
+      "en": "Paying is not enough unless the author has said what is granted."
+     },
+     "fai": {
+      "it": "Scrivi che cosa deve darti l'autore, per iscritto.",
+      "en": "Type what the author must give you, in writing."
+     }
+    },
+    {
+     "se_compare": "codice|code",
+     "spiega": {
+      "it": "Il codice ce l'hai già: l'hai copiato. Ti manca il diritto di consegnarlo.",
+      "en": "You already have the code: you copied it. What you lack is the right to hand it over."
+     },
+     "fai": {
+      "it": "Scrivi che cosa devi ottenere dall'autore.",
+      "en": "Type what you must obtain from the author."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai rifatto i passi essenziali dell'adozione di campagne-crm: copiare, leggere, correggere, provare, chiedere. Gli approfondimenti di O2 sono facoltativi.",
+  "en": "You redid the essential steps of adopting campagne-crm: copy, read, fix, test, ask. The O2 deep dives are optional."
+ }
+}

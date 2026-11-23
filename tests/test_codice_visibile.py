@@ -53,7 +53,11 @@ def test_codici_di_o1_nucleo_numerato_e_approfondimenti_a_lettere(dati_pilota):
     assert it == [f"O1 · {k}" for k in range(1, 9)]
     assert [cat.codice(p, "it") for p in pilota_dati.BONUS_O1] == [f"O1 · Approfondimento {x}" for x in "ABCD"]
     assert [cat.codice(p, "en") for p in pilota_dati.BONUS_O1] == [f"O1 · Deep dive {x}" for x in "ABCD"]
-    assert cat.codice("PO2.3", "it") == "O2 · 3" and cat.codice("PO0.4", "en") == "O0 · 4"
+    assert cat.codice("PO3.3", "it") == "O3 · 3" and cat.codice("PO0.4", "en") == "O0 · 4"
+    # V5: O2 riscritto come O1 (8 schede di nucleo numerate, i 4 approfondimenti a lettere, in ordine di numerazione)
+    assert [cat.codice(f"PO2.N{k}", "it") for k in range(1, 9)] == [f"O2 · {k}" for k in range(1, 9)]
+    assert [cat.codice(f"PO2.{k}", "it") for k in range(1, 5)] == [f"O2 · Approfondimento {x}" for x in "ABCD"]
+    assert [cat.codice(f"PO2.{k}", "en") for k in range(1, 5)] == [f"O2 · Deep dive {x}" for x in "ABCD"]
     # nessun codice visibile ricorda l'id interno
     assert not [c for d in cat.codici.values() for c in d.values() if re.search(r"\bPO\d", c)]
 

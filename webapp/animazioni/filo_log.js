@@ -1,16 +1,16 @@
-// Lezione interattiva "Il filo dei log" (PO2.3, Officina O2), costruita con il kit delle animazioni (contesto.kit,
-// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre viste dello stesso difetto secondario del repo adottato (il
-// ripiego silenzioso di _get_completion; il difetto principale dell'esercizio 8 NON compare):
-//  - campagna: a sinistra le parti del repo che scrivono (LLMService, agenti, EmailService), a destra il nastro dei log
-//    che si riempie riga per riga, ogni riga legata con un filo alla parte che l'ha scritta; sopra la risposta dell'API
-//    che si gonfia in verde. «Tira il filo» risale dalla riga alla parte, fino alla prima causa (_get_completion, la
-//    telecamera si avvicina); da li' la cascata si accende e il contatore delle email vuote sale. print o
-//    logger.exception cambiano il nastro (livello, traccia, righe INFO nascoste);
-//  - banco: il test si compone con tre blocchi; un gettone li attraversa e accende il semaforo (rosso per il motivo
-//    giusto, rosso per il motivo sbagliato, verde inutile) con il messaggio di pytest;
-//  - coda: l'orologio corre, i lead passano uno ogni 6 secondi e GET /api/report aspetta dietro la sbarra (time.sleep)
-//    o passa subito (asyncio.sleep).
-// Tutti i testi visibili e i dati vengono dallo scenario; le righe di log sono ricostruite dai print veri del repo.
+// Lezione interattiva "Dal log al test piccolo" (PO2.3, approfondimento di O2), costruita con il kit delle animazioni
+// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre viste dell'errore nascosto del repo della finzione
+// «campagne-crm» (con la chiave scaduta la campagna risulta «completata»):
+//  - campagna: a sinistra le parti del programma da cui nasce ogni riga, a destra il log che si riempie riga per riga,
+//    ogni riga legata con un filo alla sua parte; sopra la risposta del servizio che si gonfia in verde. «Tira il filo»
+//    risale dalla riga alla parte, lungo la catena dichiarata nello scenario, fino alla prima causa
+//    (sc.stazione_causa: la telecamera si avvicina); da li' le conseguenze si accendono e il contatore delle email
+//    vuote sale. print o logger cambiano il log (gravita' davanti alla riga, punto del programma, righe INFO nascoste);
+//  - banco: il test si compone con tre blocchi; un segnalino li attraversa e accende una delle tre luci (rosso per il
+//    motivo giusto, rosso per il motivo sbagliato, verde inutile) con il messaggio di pytest;
+//  - coda: l'orologio corre, i contatti passano uno ogni sc.attesa_secondi secondi e la seconda richiesta aspetta
+//    dietro la sbarra (attesa che blocca) o passa subito (attesa che non blocca).
+// Tutti i testi visibili e i dati vengono dallo scenario; le righe del log sono quelle stampate dal programma.
 
 const COMPONENTE = "filo_log";
 const VISTE = ["campagna", "banco", "coda"];
@@ -49,14 +49,18 @@ export function stazione(sc, id) {
   if (!x) throw new Error(`parte del repo sconosciuta: ${id}`);
   return x;
 }
-/** Le righe del primo lead secondo la chiave. */
+/** La parte dove nasce l'errore (la prima causa): la dichiara lo scenario. */
+export function stazioneCausa(sc) { return stazione(sc, sc.stazione_causa).id; }
+/** Una riga e' rossa se e' un errore o la seconda riga dello stesso messaggio d'errore (gravita' SEGUITO). */
+export const rigaRossa = (r) => r.livello === "ERROR" || r.livello === "SEGUITO";
+/** Le righe del primo contatto secondo la chiave. */
 export function righeLead(sc, s) {
   return s.chiave === "scaduta" ? sc.righe_scaduta : sc.righe_valida;
 }
 /**
- * Il nastro dei log come lo vede lo studente: voci (riga, eventuale traccia), righe riassuntive. Con print: tutte le
- * righe del primo lead e il riassunto degli altri lead. Con logger.exception: livello e traccia accanto agli errori, le
- * righe INFO nascoste (livello predefinito WARNING), solo le prime voci del lead e un riassunto del resto.
+ * Il log come lo vede lo studente: voci (riga, eventuale punto del programma), righe riassuntive. Con print: tutte le
+ * righe del primo contatto e il riassunto degli altri. Con il logger: gravita' e punto del programma accanto agli
+ * errori, le righe INFO nascoste (di norma un logger mostra da WARNING in su), solo le prime voci e un riassunto.
  */
 export function nastro(sc, s) {
   const righe = righeLead(sc, s);
@@ -85,17 +89,16 @@ export function righeRosse(sc, s) {
   return righeLead(sc, s).filter((r) => r.livello === "ERROR").length * sc.numero_lead;
 }
 /**
- * Il filo tirato da una riga: le parti attraversate fino alla prima causa. Dalla riga dell'errore di Groq si arriva
- * subito a LLMService; da una riga di decodifica si passa dall'agente che ha ricevuto ""; dall'email inviata si risale
- * da EmailService all'OutreachAgent (corpo vuoto) e poi a LLMService.
+ * Il filo tirato da una riga: le parti attraversate fino alla prima causa. La catena e' dichiarata nella riga
+ * (campo `catena`): comincia dalla parte da cui nasce la riga e finisce sempre nella parte della prima causa.
  */
 export function filo(sc, id) {
   const r = sc.righe_scaduta.find((x) => x.id === id);
   if (!r) throw new Error(`riga di log sconosciuta: ${id}`);
-  const catena = [r.stazione];
-  if (r.stazione === "email") catena.push("outreach");
-  if (catena.at(-1) !== "llm") catena.push("llm");
-  return { riga: r, catena, causa: "llm" };
+  const causa = stazioneCausa(sc);
+  if (!Array.isArray(r.catena) || r.catena[0] !== r.stazione || r.catena.at(-1) !== causa) throw new Error(`riga ${id}: catena assente o che non va da ${r.stazione} a ${causa}`);
+  for (const x of r.catena) stazione(sc, x);
+  return { riga: r, catena: r.catena, causa };
 }
 /** Esito del test composto con i tre blocchi. */
 export function esitoTest(sc, s) {
@@ -108,7 +111,7 @@ export function esitoTest(sc, s) {
   if (!e) throw new Error(`esito del test senza testi: ${id}`);
   return { id, ...e, testo: sc.testi[`test_${id}`], fermo: id === "segreto" ? 2 : null };
 }
-/** La coda: quando riceve la risposta GET /api/report (secondi) con time.sleep o asyncio.sleep. */
+/** La coda: dopo quanti secondi riceve la risposta la seconda richiesta, con l'attesa che blocca o con quella che non blocca. */
 export function coda(sc, s) {
   const totale = sc.numero_lead * sc.attesa_secondi;
   return { totale, risposta: s.sonno === "time" ? totale : 1, bloccato: s.sonno === "time" };
@@ -186,7 +189,7 @@ export function luci(nome) {
 /** Il server della vista coda (riquadro a destra del binario) e la quota del binario. */
 export const SERVER = { x: 560, w: 64, h: 52 };
 export function binarioCoda(nome) { return formato(nome).coda.corsia2 + 24; }
-/** Quale scritta porta il server: con time.sleep il ciclo degli eventi e' fermo, con asyncio no. */
+/** Quale scritta porta il servizio: con l'attesa che blocca il ciclo degli eventi e' fermo, con l'altra no. */
 export function statoServer(s) {
   if (!VALORI.sonno.includes(s.sonno)) throw new Error(`sonno sconosciuto: ${s.sonno}`);
   return s.sonno === "time" ? "bloccato" : "libero";
@@ -219,8 +222,8 @@ export function geometriaEtichette(sc, kit, vista, nome) {
   } else if (vista === "coda") {
     out.push({ id: "orologio", x: 8, y: f.coda.orologio_y + 16, anchor: "start", testo: E.orologio, px: PX.testo });
     out.push({ id: "campagna", x: 8, y: f.coda.corsia1 - 10, anchor: "start", testo: E.campagna, px: PX.mono, mono: true, grassetto: true });
-    out.push({ id: "report", x: 8, y: f.coda.corsia2 - 10, anchor: "start", testo: E.richiesta_report, px: PX.mono, mono: true, grassetto: true });
-    // il disegno a destra e' il server; sotto la sbarra il suo stato (bloccato con time.sleep, libero con asyncio)
+    out.push({ id: "report", x: 8, y: f.coda.corsia2 - 10, anchor: "start", testo: E.richiesta_salute, px: PX.mono, mono: true, grassetto: true });
+    // il disegno a destra e' il servizio; sotto la sbarra il suo stato (chiuso con l'attesa che blocca, aperto con l'altra)
     const y2 = binarioCoda(nome);
     out.push({ id: "server", x: SERVER.x + SERVER.w / 2, y: y2 - SERVER.h / 2 - 8, anchor: "middle", testo: E.server, px: PX.testo, grassetto: true });
     out.push({ id: "stato_server", x: f.coda.barriera_x, y: y2 + 30 + 20, anchor: "middle", testo: E.server_bloccato, varianti: [E.server_bloccato, E.server_libero], px: PX.testo, grassetto: true });
@@ -308,8 +311,8 @@ export function monta(radice, lez, contesto) {
       v.staz = {};
       for (const st of sc.stazioni) {
         const r = riquadroStazione(sc, st.id, nomeFormato);
-        const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("carta"), stroke: C(st.id === "llm" ? "ragiona" : "agente"), "stroke-width": 2 });
-        const nomeT = etichetta(trova(`staz_${st.id}`), { fill: C(st.id === "llm" ? "ragiona" : "agente", "testo") });
+        const box = s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 10, fill: C("carta"), stroke: C(st.id === stazioneCausa(sc) ? "ragiona" : "agente"), "stroke-width": 2 });
+        const nomeT = etichetta(trova(`staz_${st.id}`), { fill: C(st.id === stazioneCausa(sc) ? "ragiona" : "agente", "testo") });
         const sotto = etichetta(trova(`sotto_${st.id}`), { fill: C("tenue") });
         const g = s_("g", {}, box, nomeT, sotto);
         v.cam.append(g);
@@ -321,7 +324,7 @@ export function monta(radice, lez, contesto) {
       v.righe = s_("g", {});
       v.scintilla = s_("g", { opacity: 0 });
       v.scintilla.append(s_("circle", { cx: 0, cy: 0, r: 5, fill: C("azione") }));
-      R.posiziona(v.scintilla, { x: riquadroStazione(sc, "llm", nomeFormato).x + 170, y: riquadroStazione(sc, "llm", nomeFormato).y + 20 });
+      R.posiziona(v.scintilla, { x: riquadroStazione(sc, stazioneCausa(sc), nomeFormato).x + 170, y: riquadroStazione(sc, stazioneCausa(sc), nomeFormato).y + 20 });
       v.cam.append(v.fili, v.righe, v.scintilla);
     } else if (s.vista === "banco") {
       const b = f.banco;
@@ -414,7 +417,7 @@ export function monta(radice, lez, contesto) {
       g.append(s_("rect", { x, y: p.y - 15, width: 50, height: 20, rx: 5, fill: C(ruolo, "testo") }), tx({ class: "ka-mono", x: x + 25, y: p.y, "text-anchor": "middle", "font-size": PX.mono, "font-weight": 800, fill: C("carta") }, voce.livello));
       x += 56;
     }
-    const colore = voce.tipo === "riassunto" ? C("linea") : voce.tipo === "traccia" ? C("neutro") : voce.riga.livello === "ERROR" ? C("errore", "chiaro") : C("ok", "chiaro");
+    const colore = voce.tipo === "riassunto" ? C("linea") : voce.tipo === "traccia" ? C("neutro") : rigaRossa(voce.riga) ? C("errore", "chiaro") : C("ok", "chiaro");
     g.append(tx({ class: voce.tipo === "riassunto" ? null : "ka-mono", x, y: p.y, "font-size": PX.mono, "font-weight": voce.tipo === "riassunto" ? 700 : 500, fill: colore }, voce.testo));
     return g;
   }
@@ -428,7 +431,7 @@ export function monta(radice, lez, contesto) {
       const on = accese.includes(st.id);
       v.sotto.textContent = on ? st.stato : st.sotto;
       v.sotto.style.setProperty("fill", on ? C("errore", "testo") : C("tenue"));
-      v.box.style.setProperty("stroke", on ? C("errore") : C(st.id === "llm" ? "ragiona" : "agente"));
+      v.box.style.setProperty("stroke", on ? C("errore") : C(st.id === stazioneCausa(sc) ? "ragiona" : "agente"));
       v.box.style.setProperty("fill", on ? C("errore", "chiaro") : C("carta"));
     }
   }
@@ -456,7 +459,7 @@ export function monta(radice, lez, contesto) {
         const st = V.staz[voce.riga.stazione];
         R.pulsa(st.box, { scala: 1.04, durata: D.breve * 2 });
         const tr = kit.tracciato(segmentoFilo(sc, k, voce.riga.stazione, nomeFormato));
-        const p = s_("path", { d: tr.d, fill: "none", stroke: C(voce.riga.livello === "ERROR" ? "errore" : "ok"), "stroke-width": 2 });
+        const p = s_("path", { d: tr.d, fill: "none", stroke: C(rigaRossa(voce.riga) ? "errore" : "ok"), "stroke-width": 2 });
         V.fili.append(p);
         V.scintilla.setAttribute("opacity", "1");
         if (!(await R.viaggia(V.scintilla, tr, { da: 1, a: 0, durata: D.viaggio * 0.4 }))) return false;
@@ -472,10 +475,10 @@ export function monta(radice, lez, contesto) {
     V.bolla.style.setProperty("fill", C("ok", "chiaro"));
     V.bollaT.textContent = sc.risposta_api;
     V.bollaT.style.setProperty("fill", C("ok", "testo"));
-    await R.pulsa(V.bolla, { scala: 1.05 });
+    if (!(await R.pulsa(V.bolla, { scala: 1.05 }))) return false;
     const vuote = emailVuote(sc, s);
     V.contatoreT.style.setProperty("fill", vuote ? C("errore", "testo") : C("ok", "testo"));
-    await R.contatore(V.contatoreT, 0, vuote, { durata: D.lunga });
+    if (!(await R.contatore(V.contatoreT, 0, vuote, { durata: D.lunga }))) return false;
     eseguito = true;
     esito = esitoCampagna();
     disegnaDestra();
@@ -509,36 +512,37 @@ export function monta(radice, lez, contesto) {
     const fondo = s_("rect", { x: fr.x, y: fr.y, width: fr.w, height: fr.h, rx: 5, fill: C("azione", "testo"), stroke: C("azione"), "stroke-width": 2, opacity: 0 });
     riga.prepend(fondo);
     for (const t of riga.querySelectorAll("text")) t.style.setProperty("fill", C("carta"));
-    await R.trasforma(fondo, { opacity: 1 }, { durata: D.breve });
-    await R.pulsa(riga, { scala: 1.03 });
+    if (!(await R.trasforma(fondo, { opacity: 1 }, { durata: D.breve }))) return false;
+    if (!(await R.pulsa(riga, { scala: 1.03 }))) return false;
     let tr = kit.tracciato(segmentoFilo(sc, k, f.catena[0], nomeFormato));
     let p = s_("path", { d: tr.d, fill: "none", stroke: C("azione"), "stroke-width": 3.5 });
     V.fili.append(p);
     if (!(await R.traccia(p, tr.lunghezza, { durata: D.lunga }))) return false;
-    await R.pulsa(V.staz[f.catena[0]].box, { scala: 1.05 });
+    if (!(await R.pulsa(V.staz[f.catena[0]].box, { scala: 1.05 }))) return false;
     for (let i = 1; i < f.catena.length; i++) {
       tr = kit.tracciato(segmentoFraParti(sc, f.catena[i - 1], f.catena[i], nomeFormato));
       p = s_("path", { d: tr.d, fill: "none", stroke: C("azione"), "stroke-width": 3.5 });
       V.fili.append(p);
       if (!(await R.traccia(p, tr.lunghezza, { durata: D.lunga }))) return false;
-      await R.pulsa(V.staz[f.catena[i]].box, { scala: 1.05 });
+      if (!(await R.pulsa(V.staz[f.catena[i]].box, { scala: 1.05 }))) return false;
     }
-    // la telecamera si avvicina alla prima causa, che restituisce ""
-    const rc = V.staz.llm.r;
+    // la telecamera si avvicina alla prima causa
+    const causa = stazioneCausa(sc);
+    const rc = V.staz[causa].r;
     if (!(await R.camera(V.cam, { x: rc.x - 6, y: rc.y - 10, w: 320, h: (320 * V.f.vb.h) / V.f.vb.w }, V.f.vb))) return false;
-    disegnaStazioniFerme(["llm"]);
-    await R.scuoti(V.staz.llm.g);
+    disegnaStazioniFerme([causa]);
+    if (!(await R.scuoti(V.staz[causa].g))) return false;
     if (!(await R.attendi(D.pausa * 1.5))) return false;
     if (!(await R.camera(V.cam, null, V.f.vb))) return false;
     // da li' la cascata si accende una parte alla volta e le email vuote si contano
-    const accese = ["llm"];
+    const accese = [causa];
     for (const id2 of sc.cascata) {
       accese.push(id2);
       disegnaStazioniFerme(accese);
       if (!(await R.pulsa(V.staz[id2].box, { scala: 1.05 }))) return false;
     }
-    await R.contatore(V.contatoreT, 0, emailVuote(sc, s), { durata: D.lunga });
-    esito = { classe: "avviso", testo: T[`filo_${id}`], dettagli: id === "groq" ? [] : [{ classe: "neutro", testo: T.filo_groq }] };
+    if (!(await R.contatore(V.contatoreT, 0, emailVuote(sc, s), { durata: D.lunga }))) return false;
+    esito = { classe: "avviso", testo: T[`filo_${id}`], dettagli: id === sc.riga_causa ? [] : [{ classe: "neutro", testo: T[`filo_${sc.riga_causa}`] }] };
     disegnaDestra();
     return true;
   }
@@ -572,19 +576,19 @@ export function monta(radice, lez, contesto) {
       const r = V.slot[i].r;
       const tr = kit.tracciato([{ linea: [{ x, y: i === 0 ? r.y + 8 : V.slot[i - 1].r.y + V.slot[i - 1].r.h / 2 }, { x, y: r.y + r.h / 2 }] }]);
       if (!(await R.viaggia(V.gettone, tr, { durata: D.viaggio * 0.5 }))) return false;
-      await R.pulsa(V.slot[i].striscia, { scala: 1.02, durata: D.breve * 2 });
+      if (!(await R.pulsa(V.slot[i].striscia, { scala: 1.02, durata: D.breve * 2 }))) return false;
     }
-    if (e.fermo) { await R.scuoti(V.slot[e.fermo - 1].g); V.slot[e.fermo - 1].box.style.setProperty("stroke", C("avviso")); }
+    if (e.fermo) { if (!(await R.scuoti(V.slot[e.fermo - 1].g))) return false; V.slot[e.fermo - 1].box.style.setProperty("stroke", C("avviso")); }
     const luce = V.luci.find((l) => l.ruolo === e.luce);
     const tr = kit.tracciato([{ cubica: [{ x, y: V.slot[fino].r.y + V.slot[fino].r.h / 2 }, { x: x + 30, y: V.slot[fino].r.y + 10 }, { x: luce.cx - 40, y: luce.cy }, { x: luce.cx - luce.r, y: luce.cy }] }]);
     if (!(await R.viaggia(V.gettone, tr))) return false;
     V.gettone.setAttribute("opacity", "0");
-    await R.trasforma(luce.c, { fill: C(e.luce) }, { durata: D.media });
+    if (!(await R.trasforma(luce.c, { fill: C(e.luce) }, { durata: D.media }))) return false;
     luce.t.textContent = E[`luce_${e.luce}`];
     luce.t.style.setProperty("fill", C(e.luce, "testo"));
-    await R.pulsa(luce.c, { scala: 1.2 });
+    if (!(await R.pulsa(luce.c, { scala: 1.2 }))) return false;
     scriviMessaggio([`$ python -m pytest ${sc.file_test} -q`, e.messaggio], e.luce);
-    await R.anima(V.msg.lastChild, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media });
+    if (!(await R.anima(V.msg.lastChild, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media }))) return false;
     esito = { classe: e.id === "rosso_giusto" ? "ok" : "avviso", testo: e.testo, dettagli: [] };
     eseguito = true;
     disegnaDestra();
@@ -608,7 +612,7 @@ export function monta(radice, lez, contesto) {
       if (!(await R.pulsa(V.server, { scala: 1.08 }))) return false;
       V.richiesta.querySelector("rect").style.setProperty("fill", C("ok"));
       if (!(await R.viaggia(V.richiesta, kit.tracciato([{ linea: [{ x: SERVER.x, y: y2 }, { x: 24, y: y2 }] }]), { durata: D.viaggio * 0.8 }))) return false;
-      V.rispostaT.textContent = `${E.risposta_report}: ${riempi(E.secondi, { n: q.risposta })}`;
+      V.rispostaT.textContent = `${E.risposta_salute}: ${riempi(E.secondi, { n: q.risposta })}`;
       risposto = true;
       return true;
     };
@@ -620,11 +624,11 @@ export function monta(radice, lez, contesto) {
       const corsa = [R.contatore({ set textContent(x) { V.orologio.textContent = riempi(E.secondi, { n: x }); } }, tempo, fine, { durata: D.lunga * 1.4 }),
         R.trasforma(t.barra, { width: `${t.t.w - 16}px` }, { durata: D.lunga * 1.4, curva: kit.CURVE.lineare })];
       if (i === 0) {
-        // al primo secondo parte GET /api/report: con time.sleep si ferma alla sbarra, con asyncio passa subito
+        // al primo secondo parte la seconda richiesta: con l'attesa che blocca si ferma alla sbarra, con l'altra passa subito
         V.richiesta.setAttribute("opacity", "1");
         corsa.push((async () => {
           if (!(await R.viaggia(V.richiesta, versoSbarra, { durata: D.viaggio * 0.6 }))) return false;
-          if (q.bloccato) { await R.scuoti(V.sbarra); return true; }
+          if (q.bloccato) return R.scuoti(V.sbarra);
           return rispondi();
         })());
       }
@@ -637,7 +641,7 @@ export function monta(radice, lez, contesto) {
       // la campagna e' finita: il ciclo degli eventi riparte, la sbarra si apre e il server torna libero
       V.sbarra.style.setProperty("fill", C("ok", "testo"));
       V.statoServerT.textContent = E.server_libero;
-      await R.trasforma(V.statoServerT, { fill: C("ok", "testo") }, { durata: D.media });
+      if (!(await R.trasforma(V.statoServerT, { fill: C("ok", "testo") }, { durata: D.media }))) return false;
       if (!(await rispondi())) return false;
     }
     esito = { classe: q.bloccato ? "male" : "ok", testo: q.bloccato ? riempi(T.coda_time, { secondi: q.totale }) : T.coda_asyncio, dettagli: [] };

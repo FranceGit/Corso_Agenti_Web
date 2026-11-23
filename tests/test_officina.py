@@ -27,9 +27,11 @@ def dati_l2() -> dict:
 UNITA_OFFICINA = [f"O{n}" for n in range(0, 11)]  # OFFICINA-V2: O1-O10 da 4 pillole; PILOTA (23/11/2026): O0 in testa
 ESERCIZI_OFFICINA = [None] + list(range(7, 17))  # O0 senza esercizio numerato (null); O1 -> 7 ... O10 -> 16
 # PILOTA: pillole attese per unita' (nucleo + approfondimenti), da dati/officina/corso_officina.json
+# V5 (23/11/2026): anche O2 e' riscritto col metodo del pilota (8 schede di nucleo + i 4 approfondimenti di prima)
 PILLOLE_PILOTA = {"O0": [f"PO0.{n}" for n in range(1, 9)],
-                  "O1": [f"PO1.N{n}" for n in range(1, 9)] + [f"PO1.{n}" for n in range(1, 5)]}
-N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 9  # 8 + 12 + O2-O10 da 4 = 56
+                  "O1": [f"PO1.N{n}" for n in range(1, 9)] + [f"PO1.{n}" for n in range(1, 5)],
+                  "O2": [f"PO2.N{n}" for n in range(1, 9)] + [f"PO2.{n}" for n in range(1, 5)]}
+N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 8  # 8 + 12 + 12 + O3-O10 da 4 = 64
 
 
 def test_struttura_officina_10_unita_da_4_pillole():
@@ -136,7 +138,12 @@ def test_api_livelli_e_officina_in_alpha(client_dentro):
     p = client_dentro.get("/api/officina/percorso?lingua=en").json()
     assert len(p["anelli"]) == len(UNITA_OFFICINA) and not any(s["stato"] == "in_preparazione" for a in p["anelli"] for s in a["spicchi"])
     assert p["corso"] == "Workshop: agents at the workbench"
-    assert client_dentro.get("/api/officina/pillole/PO2.2?lingua=it").json()["titolo"] == "Containerizzare e correggere"
+    # V5: O2 riscritto sul repo originale campagne-crm (approfondimento B e prima scheda di nucleo)
+    po22 = client_dentro.get("/api/officina/pillole/PO2.2?lingua=it").json()
+    assert po22["titolo"] == "Installare uguale fra sei mesi" and po22["codice"] == "O2 · Approfondimento B"
+    n1 = client_dentro.get("/api/officina/pillole/PO2.N1?lingua=it").json()
+    assert n1["titolo"] == "Copiare il repo di uno sconosciuto" and n1["codice"] == "O2 · 1"
+    assert client_dentro.get("/api/officina/pillole/PO2.N1?lingua=en").json()["titolo"] == "Copying a stranger's repo"
     assert client_dentro.get("/api/officina/stato?lingua=it").json()["salute"] == 100
     # stato separato: la salute dell'Officina non e' quella del livello 1
     assert client_dentro.post("/api/officina/spicchi/PO1.1/inizia").status_code == 200  # domande del cantiere contenuti
@@ -145,7 +152,9 @@ def test_api_livelli_e_officina_in_alpha(client_dentro):
     assert [e["numero"] for e in es] == [n for n in ESERCIZI_OFFICINA if n is not None]
     assert [e["numero"] for e in client_dentro.get("/api/esercizi?lingua=it").json()["esercizi"]] == [1, 2, 3, 4, 5, 6]
     s = client_dentro.get("/api/officina/esercizi/8?lingua=it").json()
-    assert s["tipo_area"] == "officina" and any(f["percorso"] == "app/agents/response_classifier.py" for f in s["area"]["file"])
+    assert s["tipo_area"] == "officina" and [f["percorso"] for f in s["area"]["file"]] == \
+        ["replies.py", "requirements.txt", "Dockerfile", "docker-compose.yml", ".env.example"]
+    assert s["versione"] == "3.0" and s["area"]["materiale"][0]["percorso"] == "o2/NOTA_DIDATTICA.md"
 
 
 def test_api_officina_bloccata_in_beta(dati_config, tmp_path, orologio):

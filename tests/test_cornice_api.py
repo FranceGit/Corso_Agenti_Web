@@ -347,8 +347,9 @@ def test_presentazione_valori_del_contratto(dati_config):
     assert p["icone_esito"]["chiusura_unita"] == "🏁"
     assert p["briefing_ingresso"] == {"attivo": True, "chiave_memoria_locale": "officina_briefing_visto_v1"}
     assert p["chiusura_unita"] == {"attiva": True}
-    # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato
-    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1"], "rimando_guidato": True}
+    # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato;
+    # V5: lo stesso per O2 riscritto (esercizio 8 = approfondimento, esercizio guidato in PO2.N8)
+    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1", "O2"], "rimando_guidato": True}
 
 
 @pytest.mark.parametrize("chiave", CHIAVI_PRESENTAZIONE)
@@ -367,8 +368,10 @@ def test_cornice_e_cast_veri_si_caricano(dati_config):
     assert cornice.avvisi == []
     for lingua in ("it", "en"):
         v = cornice.vista(lingua)
-        # PILOTA: O0 (8 schede) + O1 (8 di nucleo + 4 approfondimenti) + O2-O10 (36) = 11 unita', 56 pillole
-        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 56
+        # V5: O0 (8 schede) + O1 e O2 (8 di nucleo + 4 approfondimenti ciascuno) + O3-O10 (32) = 11 unita', 64 pillole
+        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 64
+        o2 = next(u for u in v["unita"] if u["id"] == "O2")
+        assert [p["id"] for p in o2["pillole"]] == [f"PO2.N{k}" for k in range(1, 9)] + [f"PO2.{k}" for k in range(1, 5)]
     assert sum(1 for p in cornice.cast.personaggi if p.ruolo == "lead_esempio") == 1
 
 

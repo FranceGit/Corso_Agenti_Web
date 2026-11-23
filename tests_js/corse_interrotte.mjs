@@ -1,6 +1,7 @@
 // V4 FIX-FINALI (23/11/2026, difetto D2 del collaudo finale): comandi premuti A CORSA IN MOTO.
 // Uso, dalla radice del progetto:  JSDOM_DIR=<cartella con node_modules/jsdom> node tests_js/corse_interrotte.mjs
 //   opzioni: --solo comp1,comp2 (solo questi componenti)   --lingua it|en (default: CRITERIO.lingue_default)
+//            --estesa (V5-O2-INTEGRAZIONE: vedi CRITERIO.estesa_why; piu' lenta, da usare con --solo sulle lezioni toccate)
 //
 // Il difetto: dopo un `await` una lezione toccava i nodi di un disegno che un altro comando aveva gia' rifatto
 // (P6.2 schemi_orchestrazione, «Cannot read properties of undefined (reading 'box')»). layout_chrome e misura_testi
@@ -33,6 +34,7 @@ const CRITERIO = {
   max_comandi_why: "comandi provati per passo, come MAX_COMANDI di misura_testi: bastano a toccare tutti i comandi dei pannelli attuali",
   quiete_max_ms: 4000,
   quiete_max_ms_why: "attesa massima, alla fine di ogni passo, perche' le corse annullate o rilanciate finiscano (animazioni simulate pendenti = 0); oltre si continua (le animazioni infinite, es. i nastri, non contano)",
+  estesa_why: "Modalita' --estesa (V5-O2-INTEGRAZIONE, 23/11/2026; difetto visto su Chrome vero in PO2.2: «Cannot read properties of undefined (reading '1')» cambiando passo 2,6 s dopo aver premuto «Nel repo», che non e' un bottone primario): (a) ogni comando visibile della finestra 3 fa anche da avvio (molte corse partono da un comando normale: un selettore, un interruttore); (b) per ogni comando si prova anche il CAMBIO DI PASSO a corsa in moto (dopo il ritardo si applica lo stato del passo successivo, o del precedente se e' l'ultimo), perche' un passo con un'altra vista rifa' il disegno. Le coppie crescono col quadrato dei comandi: per questo non e' la modalita' di default.",
   starter: ".btn-primario",
   starter_why: "«Avvia» e gli altri comandi che fanno partire una corsa (Controlla, Esegui il compito…) sono i bottoni primari della lezione (classe btn-primario del CSS della shell)",
   comandi: "button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=switch], [role=checkbox], [role=radio], [role=tab], [role=option], [role=slider]",
@@ -151,10 +153,11 @@ function premi(b) {
 const finestra3 = () => [...contenitore.querySelectorAll(".banco > *")].filter((f) => !f.classList.contains("scena") && !f.classList.contains("destra"));
 const visibile = (el) => { for (let x = el; x && x !== contenitore; x = x.parentElement) { if (x.hidden || w.getComputedStyle(x).display === "none" || w.getComputedStyle(x).visibility === "hidden") return false; } return true; };
 const comandiF3 = () => finestra3().flatMap((f) => [...f.querySelectorAll(CRITERIO.comandi)]).filter(visibile).slice(0, CRITERIO.max_comandi);
-const starters = () => [...contenitore.querySelectorAll(`.banco ${CRITERIO.starter}`)].filter(visibile);
+const ESTESA = process.argv.includes("--estesa");
+const starters = () => (ESTESA ? comandiF3() : [...contenitore.querySelectorAll(`.banco ${CRITERIO.starter}`)].filter(visibile));
 
 const fileLezioni = CARTELLE.flatMap((c) => fs.existsSync(c) ? fs.readdirSync(c).filter((f) => f.endsWith(".json")).sort().map((f) => path.join(c, f)) : []);
-let lezioniProvate = 0, coppie = 0, rotazione = 0;
+let lezioniProvate = 0, coppie = 0, rotazione = 0, cambiPasso = 0;
 const senzaStarter = [];
 const errorePrima = errori.length;
 for (const f of fileLezioni) {
@@ -192,6 +195,23 @@ for (const f of fileLezioni) {
             await dormi(CRITERIO.dopo_comando_ms);
           }
         }
+        if (ESTESA && m && m.applica && lez.segmenti.length > 1) {
+          // (b) cambio di passo a corsa in moto: comando, ritardo, stato di un altro passo
+          const k = lez.segmenti.indexOf(seg);
+          const altro = lez.segmenti[k + 1 < lez.segmenti.length ? k + 1 : k - 1];
+          for (let ci = 0; ci < nC; ci++) {
+            m.applica(seg.stato_animazione);
+            const c = comandiF3()[ci];
+            if (!c) continue;
+            const d = CRITERIO.ritardi_ms[rotazione++ % CRITERIO.ritardi_ms.length];
+            dove = `[${lingua}] ${grezza.componente} passo ${seg.id}: «${nome(c)}» poi, dopo ${d} ms, cambio di passo verso ${altro.id}`;
+            premi(c);
+            await dormi(d);
+            m.applica(altro.stato_animazione);
+            cambiPasso += 1;
+            await dormi(CRITERIO.dopo_comando_ms);
+          }
+        }
         await quiete();
       }
     } catch (e) {
@@ -212,6 +232,7 @@ await dormi(20);
 if (!lezioniProvate) errori.push("nessuna lezione provata (cartelle o --solo sbagliati?)");
 if (!coppie) errori.push("nessun comando premuto a corsa in moto");
 console.log(`lezioni provate: ${lezioniProvate}, coppie «Avvia» → comando: ${coppie}, passi senza bottone primario (solo comandi): ${senzaStarter.length}`);
+if (ESTESA) console.log(`modalita' estesa: ogni comando fa da avvio; cambi di passo a corsa in moto: ${cambiPasso}`);
 if (errori.length > errorePrima || errori.length) {
   const unici = [...new Set(errori)];
   console.log(`ERRORI NON GESTITI: ${unici.length}`);

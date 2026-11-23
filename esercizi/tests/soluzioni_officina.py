@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
 from pathlib import Path
 
 from corso.config import RADICE_PROGETTO
+
+from esercizi.tests.correzioni_campagne_crm import correggi
 
 DOCKERFILE_O1 = """FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
@@ -40,66 +44,38 @@ DOCKERIGNORE_O1 = """# Fuori dal contesto di build: segreti, storia di git, dati
 dati/
 __pycache__/
 """
-CLASSIFICATORE_ORIGINALE = (RADICE_PROGETTO / "esercizi/officina/materiale/o2/crm_adottato/app/agents/response_classifier.py").read_text(encoding="utf-8")
-VECCHIO_IF = '''            if "Interested" in status_str:
-                status = EmailStatus.INTERESTED
-            elif "Not Interested" in status_str:
-                status = EmailStatus.NOT_INTERESTED'''
-NUOVO_IF = '''            etichetta = str(status_str).strip().lower()
-            if "not interested" in etichetta:
-                status = EmailStatus.NOT_INTERESTED
-            elif "interested" in etichetta:
-                status = EmailStatus.INTERESTED'''
-SOLO_ORDINE = '''            if "Not Interested" in status_str:
-                status = EmailStatus.NOT_INTERESTED
-            elif "Interested" in status_str:
-                status = EmailStatus.INTERESTED'''
-assert VECCHIO_IF in CLASSIFICATORE_ORIGINALE
-CLASSIFICATORE_GIUSTO = CLASSIFICATORE_ORIGINALE.replace(VECCHIO_IF, NUOVO_IF)
-CLASSIFICATORE_SOLO_ORDINE = CLASSIFICATORE_ORIGINALE.replace(VECCHIO_IF, SOLO_ORDINE)
-REQUISITI_O2 = """fastapi==0.115.6
-uvicorn==0.34.0
-pandas==2.2.3
-pydantic==2.10.4
-pydantic-settings==2.7.1
-python-dotenv==1.0.1
-groq==0.13.1
-"""
-DOCKERFILE_O2 = """FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-RUN useradd --create-home crm && chown -R crm /app
-USER crm
-EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-"""
-COMPOSE_O2 = """services:
-  app:
-    build: .
-    ports:
-      - "127.0.0.1:8000:8000"
-    env_file:
-      - .env
-    volumes:
-      - ./data:/app/data
-      - ./reports:/app/reports
-    depends_on:
-      - mailpit
-    environment:
-      - SMTP_HOST=mailpit
-      - SMTP_PORT=1025
-  mailpit:
-    image: axllent/mailpit:v1.20.0
-    ports:
-      - "127.0.0.1:8025:8025"
-"""
-ENV_O2 = """# Copia in .env e metti la tua chiave li' (il .env non va mai nel repo)
-GROQ_API_KEY=
-SMTP_HOST=mailpit
-SMTP_PORT=1025
-"""
+# O2 (esercizio 8, V5): la soluzione di riferimento NON e' scritta qui: e' il repo campagne-crm corretto dalle
+# funzioni della specifica (esercizi/tests/correzioni_campagne_crm.py), le stesse che dimostrano i difetti.
+_CFG_O2 = json.loads((RADICE_PROGETTO / "esercizi/config/campagne_crm.json").read_text(encoding="utf-8"))
+_REPO_O2 = RADICE_PROGETTO / _CFG_O2["percorsi"]["materiale_o2"] / _CFG_O2["percorsi"]["repo"]
+FILE_REPLIES = _CFG_O2["banco"]["file"]
+
+
+def _repo_o2_corretto(difetti=None) -> dict:
+    """I file di una copia temporanea di campagne-crm dopo le correzioni indicate (tutte, se non si dice quali)."""
+    with tempfile.TemporaryDirectory() as t:
+        copia = Path(t) / _REPO_O2.name
+        shutil.copytree(_REPO_O2, copia, ignore=shutil.ignore_patterns(*_CFG_O2["file_del_repo"]["cartelle_generate"]))
+        correggi(copia, _CFG_O2, difetti)
+        return {f.relative_to(copia).as_posix(): f.read_text(encoding="utf-8") for f in sorted(copia.rglob("*")) if f.is_file()}
+
+
+_O2 = _repo_o2_corretto()
+REPLIES_ORIGINALE = (_REPO_O2 / FILE_REPLIES).read_text(encoding="utf-8")
+REPLIES_GIUSTO = _O2[FILE_REPLIES]
+_VECCHIO_IF = '''    if "interested" in label:
+        return "interested"
+    elif "not interested" in label:
+        return "not interested"'''
+_SOLO_ORDINE = '''    if "not interested" in label:
+        return "not interested"
+    elif "interested" in label:
+        return "interested"'''
+assert REPLIES_ORIGINALE.count(_VECCHIO_IF) == 1
+REPLIES_SOLO_ORDINE = REPLIES_ORIGINALE.replace(_VECCHIO_IF, _SOLO_ORDINE)  # corretto l'ordine, non maiuscole e spazi
+REQUISITI_O2, DOCKERFILE_O2, COMPOSE_O2, ENV_O2 = _O2["requirements.txt"], _O2["Dockerfile"], _O2["docker-compose.yml"], _O2[".env.example"]
+# tappa 1 dell'esercizio 16: stesso file, stesso banco
+CLASSIFICATORE_ORIGINALE, CLASSIFICATORE_GIUSTO = REPLIES_ORIGINALE, REPLIES_GIUSTO
 SCHEMA_O3 = json.dumps({
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://officina.local/schemas/lead-create-request.schema.json",
@@ -187,7 +163,7 @@ DEVCONTAINER_O6 = (RADICE_PROGETTO / "strumenti/codespaces/devcontainer.json").r
 SOLUZIONI = {
     7: ({"Dockerfile": DOCKERFILE_O1, "docker-compose.yml": COMPOSE_O1, ".dockerignore": DOCKERIGNORE_O1},
         {"dati_senza_volume": "zero", "cambio_codice": "dalla_copia_codice", "rete_db": "db_5432", "log_file": "poco"}),
-    8: ({"app/agents/response_classifier.py": CLASSIFICATORE_GIUSTO, "requirements.txt": REQUISITI_O2, "Dockerfile": DOCKERFILE_O2,
+    8: ({FILE_REPLIES: REPLIES_GIUSTO, "requirements.txt": REQUISITI_O2, "Dockerfile": DOCKERFILE_O2,
          "docker-compose.yml": COMPOSE_O2, ".env.example": ENV_O2},
         {"sintomo": "ordine_controlli", "chiave_scaduta": "silenzio", "dove_chiave": "segreto", "prima_causa": "chiamata_modello",
          "licenza": "studio"}),

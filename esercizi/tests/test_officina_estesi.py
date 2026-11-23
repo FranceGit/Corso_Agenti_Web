@@ -40,7 +40,9 @@ def con_file(officina, numero, **file):  # noqa: F811
 @pytest.mark.parametrize("numero", NUMERI)
 def test_versione_2_e_scelte_bloccanti_dichiarate(officina, numero):  # noqa: F811
     es = officina.esercizio(numero)
-    versioni = {10: "2.1", 11: "2.1"}  # 10: controllo «descrizioni» (decisione C1); 11: nomi delle uscite finte cambiati nella chiave (decisione B7); France, 22/11/2026
+    # 10: controllo «descrizioni» (decisione C1); 11: nomi delle uscite finte cambiati nella chiave (decisione B7); France, 22/11/2026
+    # 8: riscritto sul repo originale campagne-crm (V5, 23/11/2026)
+    versioni = {8: "3.0", 10: "2.1", 11: "2.1"}
     assert es.versione == versioni.get(numero, "2.0") and sum(c.peso for c in es.controlli()) == 100
     bloccanti = {7: {"nessun_segreto"}, 8: {"difetto_corretto", "chiave_fuori"}, 9: {"nessuna_distruttiva"},
                  10: {"radici_minime", "trasporto_sicuro"}, 11: {"nessuna_chiave", "ciclo_con_tetto"}, 12: {"nessun_segreto"}}
@@ -139,18 +141,70 @@ def test_e07_compose_illeggibile_e_scelte_nuove(officina):  # noqa: F811
 
 def test_e08_dipendenze_inutili_e_scelte_nuove(officina):  # noqa: F811
     req = SOLUZIONI[8][0]["requirements.txt"] + "requests==2.32.3\njinja2==3.1.4\n"
-    risolvi(officina, EMAIL, 8, file={"requirements.txt": req}, scelte={"prima_causa": "json_scoring", "licenza": "mit"})
+    risolvi(officina, EMAIL, 8, file={"requirements.txt": req}, scelte={"prima_causa": "punteggio", "licenza": "mit"})
     v = officina.verifica(EMAIL, 8)
-    assert falliti(v) == {"dipendenze_inutili", "scelte"} and riga(v, "dipendenze_inutili")["punti"] == round(5 / 3, 1)
-    assert "Error calling Groq API" in riga(v, "scelte")["spiegazione"]["it"]
+    # inutili per campagne-crm: pandas e requests (jinja2 non e' nell'elenco: nessun file del repo lo nomina)
+    assert falliti(v) == {"dipendenze_inutili", "scelte"} and riga(v, "dipendenze_inutili")["punti"] == round(5 / 2, 1)
+    assert "requests" in riga(v, "dipendenze_inutili")["spiegazione"]["it"] and "jinja2" not in riga(v, "dipendenze_inutili")["spiegazione"]["it"]
+    assert "model call failed" in riga(v, "scelte")["spiegazione"]["it"] and "401" in riga(v, "scelte")["spiegazione"]["it"]
 
 
-def test_e08_il_log_e_materiale_dichiarato_ricostruito(officina):  # noqa: F811
+def test_e08_il_log_nel_materiale_e_quello_vero_generato_dal_programma(officina):  # noqa: F811
+    """V5: il log non e' piu' una ricostruzione scritta a mano: lo genera strumenti/genera_log_campagna_o2.py eseguendo
+    davvero la campagna con un servizio finto che risponde 401 (la prova che il file e' quello generato sta in
+    esercizi/tests/test_campagne_crm_difetti.py)."""
     area = officina.scheda(EMAIL, 8, "en")["area"]
     log = next(m for m in area["materiale"] if m["percorso"] == "o2/log_campagna_chiave_scaduta.txt")
-    assert log["testo"].startswith("# RICOSTRUZIONE") and "Campaign processed successfully" in log["testo"]
-    assert log["testo"].index("Error calling Groq API") < log["testo"].index("Error decoding Scoring Agent response")
-    assert "Interested" not in log["testo"]  # il difetto principale non si vede nel log
+    righe = log["testo"].splitlines()
+    assert "RICOSTRUZIONE" not in log["testo"] and righe[-1] == "campaign completed: 5 emails"
+    assert log["testo"].count("model call failed") == 10 and log["testo"].count("401 Unauthorized") == 10
+    # la prima causa viene prima dei suoi effetti: errore del modello, poi l'email (vuota) salvata, poi «unknown»
+    assert log["testo"].index("model call failed") < log["testo"].index("email saved for") < log["testo"].index(": unknown")
+    assert "interested" not in log["testo"]  # il difetto principale (l'ordine dei controlli) non si vede nel log
+    # il resto del materiale: la nota didattica onesta e i file veri del repo, nessun rimando al repo di prima
+    percorsi = [m["percorso"] for m in area["materiale"]]
+    assert percorsi[0] == "o2/NOTA_DIDATTICA.md" and "o2/campagne-crm/README.md" in percorsi and len(percorsi) == 7
+    assert "MIT" in area["materiale"][0]["testo"]
+
+
+def test_e08_file_di_partenza_e_controlli_su_campagne_crm(officina):  # noqa: F811
+    area = officina.scheda(EMAIL, 8, "it")["area"]
+    file = {f["percorso"]: f["contenuto"] for f in area["file"]}
+    assert list(file) == ["replies.py", "requirements.txt", "Dockerfile", "docker-compose.yml", ".env.example"]
+    assert "LLM_API_KEY" not in file[".env.example"] and file[".env.example"].startswith("#")
+    assert [s["id"] for s in area["scelte"]] == ["sintomo", "chiave_scaduta", "dove_chiave", "prima_causa", "licenza"]
+    v = officina.verifica(EMAIL, 8)  # partenza: tutto da fare
+    assert v["voto"] == 0 and set(v["bloccato_da"]) == {"difetto_corretto", "chiave_fuori"}
+    assert "LLM_API_KEY=" in riga(v, "chiave_fuori")["spiegazione"]["it"]
+    assert riga(v, "requisiti_fissati")["spiegazione"]["it"] == "Senza versione fissata: fastapi, uvicorn, httpx, pandas, requests."
+    assert riga(v, "dockerfile_sano")["spiegazione"]["it"].startswith("Manca: Python ≥ 3.10 fissato (ora: python:3.8-slim), dipendenze prima del codice, utente non root")
+    assert riga(v, "compose_sano")["spiegazione"]["it"] == "Porte aperte alla rete: crm 8000."
+    risolvi(officina, EMAIL, 8)
+    v = officina.verifica(EMAIL, 8)
+    assert v["voto"] == 100 and v["superato"] and officina.esercizio(8).versione == "3.0"
+    # compose senza servizi o illeggibile, immagine aggiunta senza versione
+    risolvi(officina, EMAIL, 8, file={"docker-compose.yml": "services: {}\n"})
+    assert riga(officina.verifica(EMAIL, 8), "compose_sano")["spiegazione"]["it"] == "Nel compose non c'è nessun servizio."
+    risolvi(officina, EMAIL, 8, file={"docker-compose.yml": "services: ["})
+    assert "illeggibile" in riga(officina.verifica(EMAIL, 8), "compose_sano")["spiegazione"]["it"]
+    con_immagine = SOLUZIONI[8][0]["docker-compose.yml"] + "  posta:\n    image: axllent/mailpit\n"
+    risolvi(officina, EMAIL, 8, file={"docker-compose.yml": con_immagine})
+    r = riga(officina.verifica(EMAIL, 8), "compose_sano")
+    assert "immagini senza tag fisso: posta (axllent/mailpit)" in r["spiegazione"]["it"].lower() and r["punti"] == 5
+    # requisiti: manca una dipendenza necessaria
+    risolvi(officina, EMAIL, 8, file={"requirements.txt": "fastapi==0.115.0\nuvicorn==0.30.6\n", "docker-compose.yml": SOLUZIONI[8][0]["docker-compose.yml"]})
+    assert riga(officina.verifica(EMAIL, 8), "requisiti_fissati")["spiegazione"]["it"] == "Mancano httpx."
+    # .env.example senza la riga della chiave
+    risolvi(officina, EMAIL, 8, file={".env.example": "# niente\n"})
+    v = officina.verifica(EMAIL, 8)
+    assert "chiave_fuori" in v["bloccato_da"] and "manca la riga LLM_API_KEY=" in riga(v, "chiave_fuori")["spiegazione"]["it"]
+    # file che il banco non puo' provare: senza la funzione
+    risolvi(officina, EMAIL, 8, file={"replies.py": "x = 1\n"})
+    v = officina.verifica(EMAIL, 8)
+    assert "non si è potuto provare" in riga(v, "difetto_corretto")["spiegazione"]["it"]
+    assert "non si è potuto provare" in riga(v, "robustezza")["spiegazione"]["it"]
+    risolvi(officina, EMAIL, 8, file={"replies.py": "import os\n"})
+    assert "Il banco non esegue il file" in riga(officina.verifica(EMAIL, 8), "difetto_corretto")["spiegazione"]["it"]
 
 
 # ---------------------------------------------------------------- e09 permessi

@@ -87,7 +87,7 @@ Config `officina.*` in `config/piattaforma.json`:
 **Cornice e cast** (`corso/cornice.py`, config `officina.file_cornice`, `officina.file_cast`, `officina.unita_progetto_finale`):
 
 - `dati/officina/cornice_officina.json`: promessa del livello, 4-6 voci «come si lavora», e per ogni unità promessa, gancio (un problema concreto preso dal materiale), consegna («Esercizio N: …»), pezzo del progetto finale, più il gancio di ognuna delle 40 pillole. Sono testi di presentazione, non contenuti valutati. Limiti di parole in `_regole.parole_massime` (controllati da `tests/test_contenuti_officina_v3.py`).
-- `dati/officina/cast_officina.json`: i personaggi di fantasia dell'Officina (`nome`, `ruolo` fra `lead_esempio`/`lead`/`collega`/`cliente`, `descrizione` IT/EN) e `nomi_vietati` (i 5 nomi originali del repo adottato). Oggi 20 personaggi; lead d'esempio: Sofia Bianchi.
+- `dati/officina/cast_officina.json`: i personaggi di fantasia dell'Officina (`nome`, `ruolo` fra `lead_esempio`/`lead`/`collega`/`cliente`, `descrizione` IT/EN) e `nomi_vietati` (i 5 nomi originali del repo di terzi usato in O2 fino al V4). Dal V5 25 personaggi (con i 5 contatti di campagne-crm); lead d'esempio: Sofia Bianchi.
 - Validazione all'avvio (modelli pydantic con `extra="forbid"`), con l'Officina attiva i due file sono **obbligatori**: un file mancante, una chiave in più, un'unità o una pillola mancante, in più o fuori ordine rispetto a `corso_officina.json`, un testo IT o EN vuoto, `pezzo_progetto` nullo fuori dall'unità finale, zero o due `lead_esempio`, un nome ripetuto o un cognome condiviso da due personaggi fermano l'avvio con un `ErroreConfigurazione` che nomina l'elemento.
 - Tutto ciò che si ricava dal corso **non** sta nella cornice e si calcola (mai a mano): durata delle lezioni (somma di `durata_min`), numero di unità e pillole, esercizio dell'unità (`officina.esercizi_per_unita`, un numero intero per ogni unità, controllato all'avvio), tappe del progetto finale (le pillole dell'unità `officina.unita_progetto_finale`, nell'ordine del corso), unità che alimentano ogni tappa (dai `prerequisiti`), tappa a cui contribuisce ogni unità, concetti dell'unità (nomi dal grafo nella lingua chiesta). Con i dati di oggi: tappa 1 ← O1, O2, O3; tappa 2 ← O4, O5; tappa 3 ← O6, O7, O8; tappa 4 ← O9. Un'unità non finale che non alimenta nessuna tappa è un avviso nel log (`tappa_progetto = null`), non un errore.
 - Rotta `GET /api/officina/cornice?lingua=it|en`, dietro lo stesso cancello delle altre rotte `/api/officina/*` (`officina_bloccata` se chiuso; lingua sconosciuta 400; testo senza traduzione 409 `traduzione_mancante`).
@@ -195,7 +195,7 @@ Il pilota riscrive l'ingresso dell'Officina per manager senza basi tecniche (mod
 | N. | Unità | Tema | Controlli bloccanti |
 |---|---|---|---|
 | 7 | O1 | Dockerfile e compose da sistemare | chiave nell'immagine |
-| 8 | O2 | repo adottato (patowari): correggere il classificatore | difetto non corretto, chiave nel repo |
+| 8 | O2 | repo adottato (campagne-crm, programma originale del corso): correggere lo smistamento delle risposte | difetto non corretto, chiave nel repo |
 | 9 | O3 | CRM enterprise (nebula): schemi, permessi dell'agente, eventi | azione distruttiva concessa |
 | 10 | O4 | server MCP: radici, trasporto, `description` di ogni strumento | radice del filesystem troppo larga, trasporto senza difese |
 | 11 | O5 | assistente su modelli gratuiti: configurazione e ciclo con strumenti (versione 2.1) | chiave nei file, ciclo senza tetto e conferma |
@@ -215,7 +215,7 @@ L'esercizio di ogni unità è in `config/piattaforma.json` → `officina.eserciz
 
 ### Banco isolato dell'esercizio 8
 
-L'unico codice dello studente che viene eseguito è il `response_classifier.py` dell'esercizio 8 (riusato nella tappa 1 dell'esercizio 16), in `esercizi/officina/banco_classificatore.py`:
+L'unico codice dello studente che viene eseguito è il `replies.py` dell'esercizio 8 (riusato nella tappa 1 dell'esercizio 16 come `app/replies.py`), in `esercizi/officina/banco_risposte.py` (parametri in `esercizi/config/campagne_crm.json` → `banco`):
 
 1. controllo dell'albero sintattico (import ammessi, niente `eval`/`exec`/`open`, niente attributi `__`);
 2. esecuzione in un processo `python -I` isolato, con ambiente vuoto, tempo massimo e modello finto;
@@ -248,14 +248,14 @@ Gli esiti entrano nella fotografia del tentativo: la correzione resta una funzio
 
 ### Repo dello studente
 
-`codespaces_modello/` (generata) contiene solo esercizi, materiale e assistente, con devcontainer e un `pacchetto.py` che produce il pacchetto di consegna da importare nel portale. `PUBBLICA_OFFICINA.cmd` la pubblica su `FranceGit/corso-officina` (privato). La copia del repo adottato (patowari) non è identica all'originale: per decisione di France del 22/11/2026 i 5 lead d'esempio sono persone inventate (Sofia Bianchi, Davide Ferraris, Chiara Pozzi, Pietro Gatti, Noemi Galbiati; email `.example`, aziende di fantasia) in `data/leads.csv` e `reports/campaign_summary.md`; codice, numeri e difetto invariati. La modifica è dichiarata in `esercizi/officina/materiale/o2/PROVENIENZA.md`.
+`codespaces_modello/` (generata) contiene solo esercizi, materiale e assistente, con devcontainer e un `pacchetto.py` che produce il pacchetto di consegna da importare nel portale. `PUBBLICA_OFFICINA.cmd` la pubblica su `FranceGit/corso-officina` (privato). Dal V5 (23/11/2026) il repo adottato di O2 è `campagne-crm`, un programma originale del corso con difetti voluti (licenza MIT in `officina/o2/LICENSE_campagne-crm.txt`, finzione spiegata in `officina/o2/NOTA_DIDATTICA.md`): il repo di terzi usato fino al V4 non è più nel progetto.
 
 ## 5. Regole del progetto
 
 1. **Config-first con `_why`.** Ogni numero e ogni scelta stanno in `config/piattaforma.json` (o nei file di config degli esercizi e dell'assistente) accompagnati da un `_why` che dice perché. Il codice non contiene valori di comodo. `null` significa «nessun vincolo», dichiarato in config, non dedotto dal codice.
 2. **Errori espliciti, mai ripieghi silenziosi.** Una chiave di config mancante, un testo senza traduzione, una domanda non erogabile, un'Officina chiusa: ognuno produce un errore o un motivo che dice che cosa manca e dove. Il server non mostra mai l'italiano al posto dell'inglese. Una domanda non conforme resta nel modello, non viene servita, e il motivo sta nel rapporto. Unica eccezione dichiarata (nel `_why`): la bibliografia mostra le voci d'esempio con la scritta «Dati d'esempio» se manca `dati/bibliografia.json`.
 3. **Grader deterministici.** Il correttore è una funzione pura della fotografia del tentativo: stesso lavoro, stesso verbale, anche ricorretto mesi dopo; le manomissioni sono rilevate dalle impronte. Le risposte del modello passano dal registro LLM (impronta della richiesta → risposta). Anche animazioni e percorso sono deterministici (seme).
-4. **Licenze permissive.** Solo dipendenze gratuite con licenza MIT/BSD o simili, niente CDN, niente API a pagamento (Groq solo sul piano gratuito e solo per prove facoltative: tutti i test girano col backend finto). Il materiale di terzi entra solo con licenza compatibile e attribuzione; patowari, senza licenza, è il motivo per cui il repo studente è privato.
+4. **Licenze permissive.** Solo dipendenze gratuite con licenza MIT/BSD o simili, niente CDN, niente API a pagamento (Groq solo sul piano gratuito e solo per prove facoltative: tutti i test girano col backend finto). Il materiale di terzi entra solo con licenza compatibile e attribuzione; dal V5 nel repo studente non c'è più materiale senza licenza (il repo di terzi di O2 è stato sostituito da un programma originale); renderlo pubblico resta una decisione di France.
 5. **Regola di France sul numero di risposte.** Più le opzioni sono lunghe, meno sono (`domande.budget_lettura`, misura = media dei caratteri delle opzioni in italiano):
 
    | Lunghezza media | Opzioni |

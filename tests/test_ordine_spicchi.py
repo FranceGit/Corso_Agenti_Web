@@ -30,10 +30,13 @@ def test_config_vera_officina_ordine_corso_livello1_seme(cfg):
 
 
 def test_officina_anello_2_nell_ordine_della_numerazione(catalogo_officina):
-    """Il caso di France: PO2.3 e PO2.4 dipendono entrambe da PO2.2; prima si mostrava PO2.4 prima di PO2.3."""
+    """Il caso di France: PO2.3 e PO2.4 dipendevano entrambe da PO2.2; prima si mostrava PO2.4 prima di PO2.3.
+    V5: O2 ha 8 schede di nucleo e i 4 approfondimenti, che dipendono TUTTI dalla sola PO2.N8 (un approfondimento non
+    puo' essere prerequisito di un altro): l'ordine A, B, C, D lo garantisce la numerazione, per ogni studente."""
+    assert [catalogo_officina.pillola(f"PO2.{k}").prerequisiti for k in range(1, 5)] == [["PO2.N8"]] * 4
     for seme in SEMI:
         anelli = {a.numero: a.spicchi for a in genera_anelli(catalogo_officina, seme)}
-        assert anelli[2] == ["PO2.1", "PO2.2", "PO2.3", "PO2.4"], seme
+        assert anelli[2] == [f"PO2.N{k}" for k in range(1, 9)] + ["PO2.1", "PO2.2", "PO2.3", "PO2.4"], seme
 
 
 def test_officina_ogni_anello_segue_i_dati_e_uguale_per_tutti(catalogo_officina):
@@ -50,6 +53,7 @@ def test_officina_ogni_anello_segue_i_dati_e_uguale_per_tutti(catalogo_officina)
         assert primo[numero] == membri, numero
     # O1: prima le 8 schede di nucleo, poi i 4 approfondimenti
     assert primo[1][:8] == [f"PO1.N{k}" for k in range(1, 9)] and primo[1][8:] == ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]
+    assert primo[2][:8] == [f"PO2.N{k}" for k in range(1, 9)] and primo[2][8:] == ["PO2.1", "PO2.2", "PO2.3", "PO2.4"]
 
 
 def test_ordine_corso_rispetta_i_prerequisiti_se_la_numerazione_non_li_segue(catalogo_officina):
@@ -63,7 +67,7 @@ def test_ordine_corso_rispetta_i_prerequisiti_se_la_numerazione_non_li_segue(cat
     cat.pillola = lambda pid: next(p for m in corso.moduli for p in m.pillole if p.id == pid)
     spicchi = {a.numero: a.spicchi for a in genera_anelli(cat, "x")}[2]
     assert spicchi.index("PO2.4") < spicchi.index("PO2.3")
-    assert spicchi == ["PO2.1", "PO2.2", "PO2.4", "PO2.3"]
+    assert spicchi == [f"PO2.N{k}" for k in range(1, 9)] + ["PO2.1", "PO2.2", "PO2.4", "PO2.3"]
 
 
 def test_le_domande_restano_personali_con_ordine_corso(catalogo_officina):

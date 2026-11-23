@@ -12,7 +12,7 @@ Pacchetto di una tappa: `python strumenti/pacchetto.py o10 --tappa 1` (senza `--
 - `docker-compose.yml`: app e CRM, volume nominato per i dati del CRM, controllo di salute sul CRM, l'app parte quando il CRM è sano
   (`depends_on` con `condition: service_healthy`).
 - `requirements.txt` con versioni fissate.
-- `app/agents/response_classifier.py`: lo stesso difetto dell'esercizio 8 (bloccante). Prova: il banco di `officina/o2`.
+- `app/replies.py`: lo stesso difetto dell'esercizio 8 (bloccante): «not interested» contiene «interested». Prova: i casi di `officina/o2/test_risposte.py`.
 - `schema/lead.schema.json`: obbligatori `id`, `email`, `stato`; `stato` con i valori ammessi
   (`interessato`, `non_interessato`, `da_richiamare`, `disiscritto`); `additionalProperties: false`.
   Il portale lo prova su lead nascosti con un validatore minimo (type, required, enum, properties, additionalProperties,

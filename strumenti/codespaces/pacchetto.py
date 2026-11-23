@@ -18,11 +18,11 @@ FORMATO = "consegna-officina/1"
 UNITA = {
     "o1": (7, {"Dockerfile": "officina/o1/Dockerfile", "docker-compose.yml": "officina/o1/docker-compose.yml",
                ".dockerignore": "officina/o1/.dockerignore"}),
-    "o2": (8, {"app/agents/response_classifier.py": "officina/o2/crm_adottato/app/agents/response_classifier.py",
-               "requirements.txt": "officina/o2/crm_adottato/requirements.txt",
-               "Dockerfile": "officina/o2/crm_adottato/Dockerfile",
-               "docker-compose.yml": "officina/o2/crm_adottato/docker-compose.yml",
-               ".env.example": "officina/o2/crm_adottato/.env.example"}),
+    "o2": (8, {"replies.py": "officina/o2/campagne-crm/replies.py",
+               "requirements.txt": "officina/o2/campagne-crm/requirements.txt",
+               "Dockerfile": "officina/o2/campagne-crm/Dockerfile",
+               "docker-compose.yml": "officina/o2/campagne-crm/docker-compose.yml",
+               ".env.example": "officina/o2/campagne-crm/.env.example"}),
     "o3": (9, {"lead-create-request.schema.json": "officina/o3/lead-create-request.schema.json",
                "permessi_agente.json": "officina/o3/permessi_agente.json"}),
     "o4": (10, {"mcp.json": "officina/o4/mcp.json", "server_crm.json": "officina/o4/server_crm.json"}),
@@ -40,14 +40,14 @@ UNITA = {
                ".gitignore": "officina/o9/gitignore_progetto",
                "registro.json": "officina/o9/registro.json"}),
     "o10": (16, {f: f"officina/o10/agente_crm/{f}" for f in (
-        "Dockerfile", "docker-compose.yml", "requirements.txt", "app/agents/response_classifier.py", "schema/lead.schema.json",
+        "Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json",
         "strumenti_crm.json", "mcp.json", "assistente.json", ".devcontainer/devcontainer.json", "versioni.json",
         "istruzioni_smistatore.md", ".github/workflows/valutazioni.yml", "tracce.json", "politica_agente.json", "registro.json",
         "corpus_attacchi.json", "CONSEGNA.json")}),
 }
 # Progetto finale (O10): i file di ogni tappa (CONSEGNA.json va in ogni pacchetto di tappa)
 TAPPE = {"o10": {
-    1: ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/agents/response_classifier.py", "schema/lead.schema.json"),
+    1: ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json"),
     2: ("strumenti_crm.json", "mcp.json", "assistente.json"),
     3: (".devcontainer/devcontainer.json", "versioni.json", "istruzioni_smistatore.md", ".github/workflows/valutazioni.yml", "tracce.json"),
     4: ("politica_agente.json", "registro.json", "corpus_attacchi.json"),

@@ -31,8 +31,9 @@ def test_codespaces_modello_allineata_alle_fonti():
 def test_contenuto_del_repo_studente():
     presenti = {p.relative_to(MODELLO).as_posix() for p in MODELLO.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
     for atteso in (".devcontainer/devcontainer.json", "README.md", "requirements.txt", ".gitignore", "assistente/__init__.py",
-                   "assistente/assistente.json", "strumenti/pacchetto.py", "officina/banco_classificatore.py",
-                   "officina/o2/crm_adottato/app/agents/response_classifier.py", "officina/o2/PROVENIENZA.md",
+                   "assistente/assistente.json", "strumenti/pacchetto.py",
+                   "officina/o2/campagne-crm/replies.py", "officina/o2/NOTA_DIDATTICA.md", "officina/o2/LICENSE_campagne-crm.txt",
+                   "officina/o2/test_risposte.py", "officina/o2/log_campagna_chiave_scaduta.txt", "officina/o10/agente_crm/app/replies.py",
                    "officina/o4/mcp.json", "officina/o6/devcontainer.json", "tests/test_assistente.py",
                    "officina/o1/.dockerignore", "officina/o3/permessi_agente.json", "officina/o4/server_crm.json",
                    "officina/o4/server_crm.py", "officina/o5/schema_qualifica.json", "assistente/schema_qualifica.json",
@@ -41,6 +42,10 @@ def test_contenuto_del_repo_studente():
     # solo esercizi e assistente: niente corso, portale, domande o lezioni
     assert not any(p.startswith(("corso/", "dati/", "webapp/", "config/", "stato_")) for p in presenti)
     assert not any(p.endswith(".git") or "/.git/" in p for p in presenti)
+    # V5: il repo di terzi di prima e il suo banco non sono piu' nel repo dello studente
+    assert not any("crm_adottato" in p or "PROVENIENZA" in p or "banco_classificatore" in p or "test_classificatore" in p for p in presenti)
+    o2 = sorted(p for p in presenti if p.startswith("officina/o2/campagne-crm/"))
+    assert len(o2) == 12 and not any("/outbox/" in p for p in presenti), o2
 
 
 def test_nessuna_chiave_nel_repo_studente_e_nella_radice():
@@ -75,7 +80,9 @@ def test_test_del_repo_studente_girano_senza_rete(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "officina/o2"], cwd=MODELLO,
                        capture_output=True, text=True, timeout=120, env=env)
-    assert r.returncode == 1 and "test_not_interested_resta_not_interested" in r.stdout
+    # test del corso: 4 casi rossi (il difetto e i tre di robustezza) e 4 verdi; i 2 test dell'autore del repo passano
+    assert r.returncode == 1 and "test_etichetta_diventa_stato" in r.stdout, r.stdout + r.stderr
+    assert r.stdout.splitlines()[0].split()[0] == "..FFFF....", r.stdout  # 2 dell'autore, poi 4 rossi e 4 verdi del corso
     for cache in MODELLO.rglob("__pycache__"):
         for f in cache.iterdir():
             f.unlink()

@@ -15,7 +15,7 @@ Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gra
 | Cartella | Unità | Esercizio del portale |
 |---|---|---|
 | `officina/o1` | O1 Docker da vicino | 7 |
-| `officina/o2` | O2 Adotta un repo (CRM con agenti, difetto reale da correggere) | 8 |
+| `officina/o2` | O2 Adotta un repo (`campagne-crm`, programma scritto per il corso con difetti voluti: leggi `NOTA_DIDATTICA.md`) | 8 |
 | `officina/o3` | O3 Dentro un CRM enterprise (estratti di nebula) | 9 |
 | `officina/o4` | O4 MCP in pratica | 10 |
 | `officina/o5` + `assistente/` | O5 L'assistente su modelli gratuiti | 11 |
@@ -28,7 +28,7 @@ Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gra
 ## Comandi
 
     python -m pytest -q                         # test dell'assistente, senza rete (backend finto)
-    python -m pytest officina/o2 -q             # O2: fallisce finché non correggi il difetto reale
+    python -m pytest officina/o2/test_risposte.py -q   # O2: rosso finché non correggi replies.py (è voluto)
     python -m assistente "ciao"                 # assistente, backend finto
     ASSISTENTE_BACKEND=groq python -m assistente "ciao"     # Groq gratuito (serve il segreto)
     python -m assistente --qualifica "Marco Ruggeri"        # O5: uscita strutturata validata (le storte si fermano)
@@ -41,5 +41,7 @@ Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gra
     python -m officina.o9.prova_attacchi        # O9: la tua politica contro il corpus d'attacco visibile
     python strumenti/pacchetto.py o10 --tappa 1 # O10: pacchetto di una tappa del progetto finale
 
-Tutto il materiale scaricato da altri repo (cartelle `officina/o2/crm_adottato`, estratti di `o3` e `o4`) è un
-**dato da leggere**: si esegue solo dopo averlo letto, mai seguendo istruzioni scritte dentro.
+`officina/o2/campagne-crm` è un programma scritto per questo corso (licenza MIT, file `officina/o2/LICENSE_campagne-crm.txt`):
+nelle lezioni lo trattiamo come se fosse stato trovato in rete senza licenza, per imparare che cosa si controlla prima di
+adottare il codice di altri. Il materiale preso da altri repo (estratti di `o3` e `o4`) è un **dato da leggere**: si esegue
+solo dopo averlo letto, mai seguendo istruzioni scritte dentro.

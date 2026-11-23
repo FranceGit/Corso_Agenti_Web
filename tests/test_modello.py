@@ -8,7 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from corso.config import RADICE_PROGETTO
-from corso.modello import Corso, KnowledgeGraph, Lezione, Livello, Opzione, Testo
+from corso.modello import Corso, KnowledgeGraph, Lezione, Livello, Nodo, Opzione, Testo
 from strumenti.esporta_schema import SCHEMI, testo_schema
 
 DATI = RADICE_PROGETTO / "dati"
@@ -124,3 +124,17 @@ def test_lezioni_valide_e_segmenti_unici():
 def test_schemi_json_allineati_al_modello(nome):
     su_disco = (RADICE_PROGETTO / "schema" / nome).read_text(encoding="utf-8")
     assert su_disco == testo_schema(SCHEMI[nome]), "schema non aggiornato: lanciare python strumenti/esporta_schema.py"
+
+
+@pytest.mark.parametrize("cid, valido", [
+    ("C05", True), ("CO05", True), ("CO99", True), ("CO130", True), ("CO157", True), ("C123", True),
+    ("CO5", False), ("CO1300", False), ("CX13", False), ("co130", False), ("CO13a", False), ("", False),
+])
+def test_id_dei_concetti_a_due_o_tre_cifre(cid, valido):
+    """V5: gli anelli riscritti dopo O2 usano CO130-CO157; una cifra sola o quattro restano un errore."""
+    dati = {"id": cid, "nome": {"it": "Concetto", "en": "Concept"}, "pillole": ["PO3.N1"], "anello": 3}
+    if valido:
+        assert Nodo.model_validate(dati).id == cid
+    else:
+        with pytest.raises(ValidationError):
+            Nodo.model_validate(dati)

@@ -50,7 +50,7 @@ Titoli: quelli qui sotto sono i titoli nuovi di OFFICINA-V3 (riscritti come prom
 | Unità | Pillole (concetti) | Esercizio | Fonti / materiale |
 |---|---|---|---|
 | **O1 Docker da vicino** | PO1.1 Immagini, container e strati (CO01, CO02) · PO1.2 Dati che sopravvivono: volumi, porte e compose (CO03, CO04) · PO1.3 Immagini snelle: build multi-stage e contesto (CO18, CO19) · PO1.4 Rete, configurazione e segreti nel compose (CO20, CO21) | 7 | `esercizi/officina/materiale/o1/` |
-| **O2 Adotta un repo** | PO2.1 Leggere un repo che non è tuo (CO05) · PO2.2 Containerizzare e correggere (CO06, CO07) · PO2.3 Dai log al test che fallisce (CO22, CO23) · PO2.4 Dipendenze, vulnerabilità e licenze (CO24, CO25) | 8 | `materiale/o2/crm_adottato/` (repo patowari), §5 |
+| **O2 Adotta un repo** (V5: riscritto) | Nucleo: PO2.N1 Copiare il repo di uno sconosciuto (CO92) · PO2.N2 Leggere prima di accendere (CO93) · PO2.N3 Le promesse del README (CO94) · PO2.N4 Il filtro bucato (CO95) · PO2.N5 Il test: rosso, correzione, verde (CO96) · PO2.N6 Tutto a posto? Il log dice di no (CO97) · PO2.N7 Posso usarlo? La licenza (CO98) · PO2.N8 La prova guidata (CO99). Approfondimenti: PO2.1 Seguire un contatto nel codice (CO05) · PO2.2 Installare uguale fra sei mesi (CO06, CO07) · PO2.3 Dal log al test piccolo, e l'attesa che blocca (CO22, CO23) · PO2.4 Le dipendenze: licenze, avvisi, aggiornamenti (CO24, CO25) | 8 (approfondimento); guidato `o2_adotta_campagne` in PO2.N8 | `materiale/o2/campagne-crm/` (programma originale del corso, MIT), §5 |
 | **O3 Dentro un CRM enterprise** | PO3.1 Leggere il progetto di un CRM vero (CO08) · PO3.2 Schemi dati e agenti costruttori (CO09, CO10) · PO3.3 Permessi e ruoli: l'agente come utente del CRM (CO26, CO27) · PO3.4 Eventi e webhook fra CRM e agente (CO28, CO29) | 9 | `materiale/o3/` (estratti nebula, MIT) e `000_DOWNLOAD\3x_officina_nebula-*` |
 | **O4 MCP in pratica** | PO4.1 Tre server MCP di riferimento (CO11) · PO4.2 Stringere i confini degli strumenti (CO12) · PO4.3 Il tuo server MCP per il CRM (CO30, CO31) · PO4.4 Stdio o HTTP: trasporti e autorizzazione (CO32, CO33) | 10 | `materiale/o4/` (`README_estratti.md`, `server_crm.py`) e `000_DOWNLOAD\3x_officina_modelcontextprotocol-servers`; specifica MCP 2026-07-28 (vedi sotto) |
 | **O5 L'assistente su modelli gratuiti** | PO5.1 Tre backend, un'interfaccia (CO13) · PO5.2 Chiavi, errori parlanti e limiti (CO14, CO15) · PO5.3 Uscite strutturate e validazione dello schema (CO34) · PO5.4 L'assistente usa gli strumenti (CO35, CO36) | 11 | `esercizi/assistente/` (codice e `assistente.json`) |
@@ -90,7 +90,7 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
 - **Regola: i nomi di persona di lezioni, domande e animazioni dell'Officina vengono solo dal cast.** Un nome nuovo si aggiunge prima al cast, poi si usa.
 - Ogni personaggio: `nome` (completo e unico), `ruolo` fra `lead_esempio`, `lead`, `collega`, `cliente`, `descrizione` IT/EN (al massimo 15 parole, solo i tratti che servono alle scene). Esattamente un `lead_esempio`: **Sofia Bianchi** (decisione di France del 22/11/2026). Un cognome appartiene a un solo personaggio: lo stesso cognome con un altro nome di battesimo è un personaggio non dichiarato.
 - Ogni personaggio del cast deve comparire almeno una volta in lezioni o domande (nome intero o «Nome I.»). Per questo i nomi usati **solo** nel materiale degli esercizi o nel kit non entrano nel cast (vedi KT, decisioni aperte).
-- `nomi_vietati`: nomi presi da file reali (oggi i 5 lead originali del repo adottato). Non devono comparire in `dati/officina/`, `webapp/animazioni/`, `strumenti/domande_autori/`, `esercizi/officina/materiale/`, `codespaces_modello/`.
+- `nomi_vietati`: nomi presi da file reali (i 5 lead originali del repo di terzi usato in O2 fino al V4: restano vietati anche ora che quel repo non c'è più). Non devono comparire in `dati/officina/`, `webapp/animazioni/`, `strumenti/domande_autori/`, `esercizi/officina/materiale/`, `codespaces_modello/`.
 - Le prove sono in `tests/test_contenuti_officina_v3.py` (personaggi usati, cognomi del cast non usati con un altro nome, nomi vietati); un nome del tutto nuovo fuori dal cast non è rilevato in automatico: si controlla in revisione. Il server valida struttura, unicità e lead d'esempio all'avvio.
 
 ---
@@ -148,57 +148,59 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
 
 ---
 
-## 5. Il difetto reale del repo adottato (O2, esercizio 8)
+## 5. Il repo adottato di O2: «campagne-crm» (esercizio 8)
 
-**Repo**: `patowari/AI-Enhanced-Sales-Campaign-CRM`, commit `49959e3`. La copia pulita, senza `.git`, sta in `esercizi/officina/materiale/o2/crm_adottato/`.
+**Dal V5 (23/11/2026) il repo adottato è un programma ORIGINALE del corso**, scritto apposta con difetti voluti: `esercizi/officina/materiale/o2/campagne-crm/` (12 file, codice e README in inglese). Il repo di terzi usato fino al V4 non è più nel progetto (R2 di France): né la copia, né il suo nome, né i suoi identificatori (prova `tests/test_stringhe_vietate.py`).
 
-**La copia è modificata, e lo dichiara** `esercizi/officina/materiale/o2/PROVENIENZA.md`: per decisione di France del 22/11/2026 i 5 lead d'esempio sono persone inventate. In `data/leads.csv` e `reports/campaign_summary.md` sono cambiati solo nome, email (dominio `.example`) e azienda: il primo lead è **Sofia Bianchi** (Lumetra AI), poi Davide Ferraris, Chiara Pozzi, Pietro Gatti, Noemi Galbiati. Colonne, righe, ruoli, punteggi, stati e i numeri del report («Interested: 5, Not Interested: 0») sono invariati. I nomi originali sono in `nomi_vietati` del cast e non si ripetono nel corso.
+**Finzione dichiarata.** Nella storia il repo è «trovato in rete, di uno sconosciuto (Ottavio Lunardi, inventato), senza licenza»: dentro la cartella non c'è nessun file LICENSE, e serve alla lezione sulla licenza (PO2.N7). Accanto, fuori dalla finzione, `NOTA_DIDATTICA.md` (IT + EN) dice che è scritto per il corso e `LICENSE_campagne-crm.txt` è la licenza vera (MIT). Lo studente vede la nota come prima voce del materiale dell'esercizio 8.
 
-### Difetto principale (corretto e verificato dal correttore, controllo bloccante)
+**Persone.** I 5 contatti di `contacts.csv` (Clelia Moretto, Tullio Lanzi, Ludovica Arnaldi, Ettore Mainardi, Gaia Torricelli) sono nel cast dell'Officina perché le lezioni di O2 li citano; l'autore inventato no. Nessun altro personaggio del cast compare nel repo (prova `test_nel_repo_del_cast_ci_sono_solo_i_suoi_contatti`).
 
-In `app/agents/response_classifier.py`:
+**Fonte unica dei valori**: `esercizi/config/campagne_crm.json` (percorsi, finzione, modello finto delle prove, esiti attesi, casi del banco, valori dell'esercizio 8, stringhe vietate). Nessun valore nel codice dei correttori.
+
+### I 9 difetti piantati (ognuno dimostrato da `esercizi/tests/test_campagne_crm_difetti.py`: «presente» sul repo, «corretto» su una copia)
+
+| # | Difetto | Dove | Dove si impara |
+|---|---|---|---|
+| D1 | Chiave obbligatoria senza istruzioni (`KeyError: 'LLM_API_KEY'`, nessun `.env.example`) | `settings.py`, README | PO2.N2, esercizio 8 |
+| D2 | Il README promette ciò che il codice non fa (modalità demo, soglia 60) | `README.md`, `server.py` | PO2.N3 |
+| D3 | **Controlli nell'ordine sbagliato** (difetto principale): «not interested» contiene «interested» | `replies.py` | PO2.N4, PO2.N5, PO2.2, esercizio 8 (bloccante) |
+| D4 | Errore nascosto: `ask_model` stampa l'errore e restituisce `""` (ripiego silenzioso) | `ai.py` | PO2.N6, PO2.3 |
+| D5 | Attesa che blocca tutto (`time.sleep(5)` in una funzione `async`) | `server.py` | PO2.3 |
+| D6 | Dipendenze senza versione, due inutili (pandas, requests) | `requirements.txt` | PO2.2, PO2.4, esercizio 8 |
+| D7 | Dockerfile: `python:3.8-slim`, codice copiato prima delle dipendenze, nessun `USER` | `Dockerfile` | PO2.2, esercizio 8 |
+| D8 | Porta aperta a tutta la rete (`8000:8000`) | `docker-compose.yml` | PO2.2, esercizio 8 |
+| D9 | Nessuna licenza (nella finzione) | cartella | PO2.N7, esercizio 8 (scelta) |
+
+### Difetto principale (controllo bloccante dell'esercizio 8)
+
+In `replies.py`:
 
 ```python
-status_str = data.get("classification", "Needs Follow-up")
-if "Interested" in status_str:          # <- controllato per primo
-    status = EmailStatus.INTERESTED
-elif "Not Interested" in status_str:    # <- mai raggiunto
-    status = EmailStatus.NOT_INTERESTED
+def status_from_label(label):
+    if "interested" in label:            # <- controllato per primo
+        return "interested"
+    elif "not interested" in label:      # <- mai raggiunto
+        return "not interested"
 ```
 
-«Not Interested» contiene la sottostringa «Interested», quindi ogni risposta «Not Interested» diventa INTERESTED e il ramo NOT_INTERESTED non si raggiunge mai.
-
-- **Prova dal repo stesso**: `reports/campaign_summary.md` dice «Interested: 5, Not Interested: 0» su 5 lead. Non è un risultato, è il sintomo.
-- **Conseguenza commerciale**: chi ha detto di no finisce fra gli interessati e riceve follow-up. È lo stesso errore che l'esercizio 3 del livello 1 simulava («Not Interested → interessato»): qui lo si trova e lo si corregge nel codice vero.
-- **Come lo verifica il correttore** (`esercizi/officina/banco_classificatore.py`):
-  - controlla prima l'albero sintattico del file: import ammessi, niente eval/exec/open, niente attributi «__»;
-  - poi lo esegue in un processo Python isolato, con tempo massimo e modello finto, su 8 casi fissi;
-  - i casi sono il difetto, la robustezza (minuscole, spazi, JSON fra ```) e le regressioni (Interested, Needs Follow-up, classificazione assente, risposta non JSON → Unknown);
+- **Prova dal repo stesso**: il README vanta «not interested: 0» su 5 contatti, ma in `contacts.csv` due persone hanno risposto di no. Non è un risultato, è il sintomo.
+- **Come lo verifica il correttore** (`esercizi/officina/banco_risposte.py`, parametri in `campagne_crm.json` → `banco`):
+  - controlla prima l'albero sintattico del file: import ammessi (solo `re`, `typing`), niente eval/exec/open, niente attributi «__»;
+  - poi lo esegue in un processo Python isolato (`-I`), con tempo massimo, e chiama `status_from_label` sugli 8 casi fissi;
+  - i casi: il difetto (`not interested`), la robustezza (`Not Interested`, spazi attorno, ` Interested`) e le regressioni (`interested`, `call back`, etichetta vuota e frase sconosciuta → `unknown`);
   - gli esiti entrano nella fotografia del tentativo, quindi la ricorrezione dà sempre lo stesso verbale.
-- **Correzione minima accettata**: controllare «Not Interested» prima di «Interested». Quella completa normalizza anche l'etichetta (strip + minuscole).
-- **Prova locale per lo studente**: `python -m pytest officina/o2 -q` nel repo Codespaces. Fallisce finché il difetto c'è.
+- **Correzione minima accettata**: controllare «not interested» prima di «interested» (restano rossi 2 casi di robustezza: voto sopra la soglia). Quella completa normalizza anche l'etichetta (strip + minuscole).
+- **Prova locale per lo studente**: `python -m pytest officina/o2/test_risposte.py -q` nel Codespace (gli stessi 8 casi; una prova li confronta col config). Rosso finché il difetto c'è: 4 falliti, 4 passati.
+- **Soluzione di riferimento**: non è scritta a mano. È il repo corretto dalle funzioni di `esercizi/tests/correzioni_campagne_crm.py` (una per difetto), le stesse che dimostrano i difetti.
 
-### Difetti secondari reali (materia per lezioni e domande, non tutti valutati)
+### Il log della chiave scaduta
 
-1. **Ripiego silenzioso sugli errori del modello**. `LLMService._get_completion` inghiotte ogni eccezione e restituisce `""`. Con una chiave scaduta la campagna gira lo stesso: ogni lead prende 50 «Medium», persona «Unknown», ed **email vuote** vengono inviate. È il contro-esempio di O5 («mai ripiego silenzioso»), usato nella scelta `chiave_scaduta` dell'esercizio 8.
-2. **Chiave obbligatoria all'import**. `config.Settings` richiede `GROQ_API_KEY`: senza chiave l'app non parte, con un errore pydantic poco parlante. Per i test non c'è un backend finto.
-3. **Dipendenze senza versione** in `requirements.txt`. Alcune (aiofiles, jinja2, requests) non sono usate.
-4. **Dockerfile**: `python:3.9-slim` è fuori supporto, il container gira come root.
-5. **Compose**:
-   - `mailhog/mailhog` senza tag (e progetto abbandonato);
-   - porte aperte su tutte le interfacce;
-   - `.env` montato dentro il container.
-6. **Il `.gitignore` del repo ignora `.env.*`**, quindi anche `.env.example`: chi adotta il repo non riceve il modello delle variabili. Per questo il pacchetto di consegna chiede di crearlo a mano.
-7. **`time.sleep(6)` dentro un endpoint `async`** blocca l'intero server per ogni lead. Inoltre le email partono a tutti i lead, senza soglia di punteggio né approvazione (tema del livello 1, M3/M8).
-8. **README e codice non concordano sul modello**: il README dice Llama3-8b-8192, il codice usa `llama-3.1-8b-instant`.
+`esercizi/officina/materiale/o2/log_campagna_chiave_scaduta.txt` è il log VERO del programma: lo genera `python strumenti/genera_log_campagna_o2.py` eseguendo la campagna con un servizio finto che risponde 401 (`--verifica` controlla che il file sia quello generato; lo fa anche una prova). Non si modifica a mano.
 
-**Licenza**: il repo **non ha un file LICENSE**.
+### Che cosa non è verificato
 
-- Va bene per lo studio.
-- Prima di rendere **pubblico** `FranceGit/corso-officina` serve il permesso dell'autore, oppure va sostituito con un repo con licenza permissiva. Per questo `PUBBLICA_OFFICINA.cmd` crea il repo privato.
-- Gli estratti di nebula sono MIT (licenza inclusa). Quelli dei README MCP sono documentazione CC-BY-4.0, con attribuzione inclusa.
-
----
+Docker non c'è nell'ambiente di sviluppo: Dockerfile e compose sono letti, mai costruiti. La prova sul PC è lo script `prova_docker_o2_v01.ps1` (cartella di consegna del cantiere V5). Nessuna chiamata a un modello vero: le etichette di un modello reale potrebbero avere maiuscole diverse (è il motivo dei casi di robustezza).
 
 ## 6. Che cosa NON fare
 

@@ -1,0 +1,150 @@
+{
+  "_why": "Dati delle prove di verità del repo didattico originale «campagne-crm» (O2, cantiere V5): percorsi, finzione, modello finto dichiarato, esiti attesi con i difetti e con le correzioni, valori delle correzioni, nomi ammessi e vietati. Li leggono esercizi/tests/test_campagne_crm_difetti.py, esercizi/tests/correzioni_campagne_crm.py, strumenti/campagne_crm_prova.py e strumenti/genera_log_campagna_o2.py: nessun valore è scritto nei test.",
+  "percorsi": {
+    "_why": "Relativi alla radice del progetto. Il file della licenza vera e la nota didattica stanno FUORI dalla cartella del repo della finzione (specifica §2.3).",
+    "materiale_o2": "esercizi/officina/materiale/o2",
+    "repo": "campagne-crm",
+    "nota_didattica": "NOTA_DIDATTICA.md",
+    "licenza": "LICENSE_campagne-crm.txt",
+    "test_del_corso": "test_risposte.py",
+    "log_chiave_scaduta": "log_campagna_chiave_scaduta.txt"
+  },
+  "file_del_repo": {
+    "_why": "I 12 file della specifica §3: né uno di più né uno di meno (cartelle generate come outbox/ e __pycache__/ escluse).",
+    "elenco": ["README.md", "requirements.txt", "Dockerfile", "docker-compose.yml", ".gitignore", "settings.py", "server.py", "scoring.py", "ai.py", "replies.py", "contacts.csv", "tests/test_scoring.py"],
+    "cartelle_generate": ["outbox", "__pycache__", ".pytest_cache"]
+  },
+  "finzione": {
+    "_why": "Nella storia il repo è di uno sconosciuto e non ha licenza; nella realtà è nostro con licenza MIT. La nota didattica deve dire tutte e due le cose.",
+    "autore_inventato": "Ottavio Lunardi",
+    "nomi_file_licenza": ["LICENSE", "LICENSE.txt", "LICENSE.md", "LICENCE", "COPYING", "COPYING.txt"],
+    "parole_licenza_readme": ["license", "licence"],
+    "frasi_nota": {
+      "it": ["scritto per questo corso", "inventati", "licenza MIT", "senza licenza", "gioco di ruolo"],
+      "en": ["written for this course", "made up", "MIT licence", "with no licence", "role play"]
+    }
+  },
+  "licenza": {
+    "_why": "Titolare del copyright scritto nel file della licenza vera. DA RATIFICARE da France: nel progetto non c'è un titolare già usato; «FranceGit» è il nome dell'account del repo corso-officina citato in MANUTENZIONE.md.",
+    "tipo": "MIT License",
+    "titolare": "FranceGit",
+    "anno": 2026
+  },
+  "variabili": {
+    "_why": "Nomi delle variabili d'ambiente lette da settings.py (specifica §5.6).",
+    "chiave": "LLM_API_KEY",
+    "indirizzo": "LLM_BASE_URL",
+    "modello": "LLM_MODEL"
+  },
+  "modello_finto": {
+    "_why": "Sostituto DICHIARATO del modello linguistico: nessuna chiamata di rete nelle prove. Un trasporto finto di httpx risponde al posto del servizio: alle richieste di scrivere un'email dà «email»; alle richieste di etichettare una risposta dà l'etichetta di «etichette» (quella che un modello vero darebbe a quel testo). La chiave finta non ha la forma di una chiave vera. «stato_chiave_scaduta» è il codice con cui un servizio vero rifiuta una chiave non valida.",
+    "chiave_finta": "chiave-finta-solo-per-le-prove",
+    "email": "Hello, this is a short sales email written by the fake model of the course tests.",
+    "etichette": {
+      "Sounds interesting, can we talk on Thursday?": "interested",
+      "No thanks, we are not interested.": "not interested",
+      "Please call back after the summer.": "call back",
+      "Not interested at the moment, thank you.": "not interested",
+      "Yes, I am interested: send me the details.": "interested"
+    },
+    "stato_chiave_scaduta": 401,
+    "percorso_chiamata": "/chat/completions"
+  },
+  "attesi": {
+    "_why": "Numeri della specifica §4 e §5: contatti, soglia, attesa, punteggi (ricalcolati dall'agente V5-O2-REPO: uguali alla specifica), esito della campagna con i difetti e con le correzioni. «corretto.senza_email» è il solo contatto sotto la soglia.",
+    "contatti": 5,
+    "soglia": 60,
+    "attesa_secondi": 5,
+    "chiamate_per_contatto": 2,
+    "punteggi": {"Clelia Moretto": 65, "Tullio Lanzi": 90, "Ludovica Arnaldi": 50, "Ettore Mainardi": 65, "Gaia Torricelli": 90},
+    "con_difetti": {"message": "Campaign completed", "emails_sent": 5, "replies": {"interested": 4, "not interested": 0, "call back": 1, "unknown": 0}},
+    "chiave_scaduta": {"message": "Campaign completed", "emails_sent": 5, "replies": {"interested": 0, "not interested": 0, "call back": 0, "unknown": 5}, "frase_log": "model call failed", "frase_stato": "401 Unauthorized"},
+    "corretto": {"message": "Campaign completed", "emails_sent": 4, "replies": {"interested": 2, "not interested": 2, "call back": 1, "unknown": 0}, "senza_email": ["ludovica.arnaldi@pratoverde.example"]},
+    "readme": {"promessa_demo": "no API key needed in demo mode", "promessa_soglia": "Only writes to qualified contacts (score 60 or more)", "vanto": "Zero rejections!"},
+    "errore_senza_chiave": "KeyError: 'LLM_API_KEY'",
+    "dipendenze": ["fastapi", "uvicorn", "httpx", "pandas", "requests"],
+    "dipendenze_inutili": ["pandas", "requests"],
+    "base_docker": "python:3.8-slim",
+    "porta": "8000"
+  },
+  "banco": {
+    "_why": "Banco del correttore (esercizi/officina/banco_risposte.py, usato dall'esercizio 8 e dalla tappa 1 dell'esercizio 16): esegue il replies.py dello studente in un processo isolato e ne prova la funzione «funzione» sugli 8 casi fissi (specifica §7): etichetta del modello, stato atteso, gruppo. I casi devono essere gli stessi di esercizi/officina/materiale/o2/test_risposte.py (una prova li confronta). «gruppi» dice l'ordine e i nomi dei gruppi attesi dal correttore.",
+    "file": "replies.py",
+    "funzione": "status_from_label",
+    "gruppi": ["difetto", "robustezza", "regressione"],
+    "import_ammessi": ["__future__", "re", "typing"],
+    "_why_import_ammessi": "Lo smistamento delle risposte non ha bisogno di nessuna libreria: si ammettono solo re e typing, per chi normalizza l'etichetta. Qualunque altro import ferma il banco prima dell'esecuzione.",
+    "nomi_vietati": ["eval", "exec", "compile", "open", "__import__", "getattr", "setattr", "delattr", "globals", "locals", "vars", "input", "breakpoint", "exit", "quit", "memoryview", "help", "__builtins__"],
+    "_why_nomi_vietati": "Nomi che il file dello studente non puo' usare: aprono file, eseguono codice costruito a mano o escono dal recinto. Stesso elenco del banco precedente.",
+    "lunghezza_massima_caratteri": 20000,
+    "tempo_massimo_secondi": 10,
+    "_why_tempo_massimo_secondi": "Otto chiamate a una funzione di poche righe durano millisecondi: 10 secondi bastano anche su una macchina lenta e fermano un ciclo infinito.",
+    "variabili_ambiente_passate": ["SYSTEMROOT"],
+    "_why_variabili_ambiente_passate": "Nessuna variabile del portale (chiavi comprese) passa al processo figlio; su Windows Python ha bisogno di SYSTEMROOT per partire.",
+    "casi": [
+      ["not interested", "not interested", "difetto"],
+      ["Not Interested", "not interested", "robustezza"],
+      ["  not interested ", "not interested", "robustezza"],
+      [" Interested", "interested", "robustezza"],
+      ["interested", "interested", "regressione"],
+      ["call back", "call back", "regressione"],
+      ["", "unknown", "regressione"],
+      ["I am not sure", "unknown", "regressione"]
+    ]
+  },
+  "correzioni": {
+    "_why": "Valori delle correzioni previste dalla specifica §4, applicate dalle prove a una copia temporanea del repo. I messaggi sono quelli della specifica. Le versioni delle dipendenze NON sono qui: la correzione le legge dalle librerie installate nell'ambiente.",
+    "messaggio_chiave_mancante": "LLM_API_KEY mancante: copia .env.example in .env e scrivi la chiave",
+    "messaggio_chiave_non_valida": "chiamata al modello fallita: chiave non valida (401)",
+    "base_docker": "python:3.12-slim",
+    "utente_docker": "crm",
+    "indirizzo_porta": "127.0.0.1",
+    "dipendenze_tenute": ["fastapi", "uvicorn", "httpx"]
+  },
+  "esercizio_8": {
+    "_why": "Valori del correttore dell'esercizio 8 (esercizi/catalogo/e08_adotta_repo.py) che non sono gia' altrove in questo file: le dipendenze necessarie sono correzioni.dipendenze_tenute, quelle inutili attesi.dipendenze_inutili, il nome della chiave variabili.chiave, la base difettosa attesi.base_docker e quella consigliata correzioni.base_docker. PROGETTO_O2 §1.3.4 punto 4 li voleva in esercizi/config/officina.json: stanno qui per avere UNA sola fonte dei dati di campagne-crm (da ratificare).",
+    "versione": "3.0",
+    "_why_versione": "3.0 = esercizio riscritto sul repo originale campagne-crm (V5, 23/11/2026). I tentativi fatti con le versioni 1.x e 2.x restano col loro verbale: la fotografia di un tentativo non cambia.",
+    "python_minimo": [3, 10],
+    "_why_python_minimo": "Versione minima di Python accettata nella riga FROM del Dockerfile: la 3.8 del repo non riceve piu' correzioni di sicurezza; dalla 3.10 in su le versioni sono ancora mantenute alla data del corso (23/11/2026, da riverificare a ogni edizione).",
+    "punti": {"difetto_corretto": 25, "robustezza": 10, "nessuna_regressione": 15, "requisiti_fissati": 12, "dipendenze_inutili": 5, "dockerfile_sano": 8, "compose_sano": 10, "chiave_fuori": 5, "scelte": 10},
+    "_why_punti": "Stessi pesi della versione 2.0 (somma 100): meta' del voto sul difetto vero (smistamento delle risposte), il resto su dipendenze, container, chiave e diagnosi.",
+    "indirizzi_locali": ["127.0.0.1", "localhost"],
+    "_why_indirizzi_locali": "Indirizzi davanti alla porta pubblicata che il controllo del compose accetta come «solo da questo computer»."
+  },
+  "prova": {
+    "_why": "Parametri delle prove: le attese del programma (5 s a contatto) sono accorciate al tetto indicato, così le prove durano poco senza cambiare il comportamento. Per la prova dell'attesa che blocca: un compito concorrente avanza di un passo ogni «passo_compito_secondi»; con il difetto deve fare 0 passi durante la campagna, con la correzione almeno «passi_minimi_corretto».",
+    "tetto_attesa_campagna_secondi": 0,
+    "tetto_attesa_blocco_secondi": 0.05,
+    "passo_compito_secondi": 0.01,
+    "passi_minimi_corretto": 5,
+    "tempo_massimo_processo_secondi": 90,
+    "tempo_massimo_avvio_server_secondi": 30
+  },
+  "nomi": {
+    "_why": "Persone e aziende inventate ammesse nel repo (specifica §5.11 e autore della finzione): nessun altro nome. Nessuna di queste parole deve comparire nel cast dell'Officina né nei testi del Livello 1 (fonti elencate in config/regola_cast_corso.json), e nessun nome del cast deve comparire nel repo.",
+    "persone": ["Clelia Moretto", "Tullio Lanzi", "Ludovica Arnaldi", "Ettore Mainardi", "Gaia Torricelli", "Ottavio Lunardi"],
+    "aziende": ["Orvea Logistica", "Clinica Fontealta", "Pratoverde Shop", "Cassa Brunelli", "Fonderie Valtorta"],
+    "parole_proprie_aziende": ["Orvea", "Fontealta", "Pratoverde", "Brunelli", "Valtorta"]
+  },
+  "vietati_repo_vecchio": {
+    "_why": "Nome e identificatori tipici del repo di terzi usato in O2 fino al V5 (elenco di PROGETTO_O2_v01.md §1.1 e dello strumento di censimento del progetto; NON ricavato leggendo quel repo). Nessuno deve comparire nel repo nuovo né nel materiale nuovo accanto: il programma è opera originale. Confronto senza distinguere maiuscole e minuscole. Questo file li contiene per definizione (è l'elenco di guardia).",
+    "stringhe": ["patowari", "AI-Enhanced", "crm_adottato", "response_classifier", "ResponseClassifier", "outreach_agent", "OutreachAgent", "enrichment_agent", "EnrichmentAgent", "scoring_agent", "ScoringAgent", "llm_service", "LLMService", "email_service", "EmailService", "csv_service", "report_generator", "campaign_summary", "process_campaign", "_get_completion", "DOCKER_SETUP", "leads_output", "mailhog", "Error calling Groq API", "Campaign processed successfully", "llama-3.1-8b-instant", "Llama3-8b"]
+  },
+  "guardia_corso": {
+    "_why": "Prova tests/test_stringhe_vietate.py (R2 di France, 23/11/2026): nome, autore e identificatori del repo di terzi usato in O2 fino al V5 non devono ricomparire in nessun file servito o consegnato agli studenti. «stringhe» = sottoinsieme di vietati_repo_vecchio.stringhe guardato in tutto il corso (confronto senza distinguere maiuscole e minuscole, anche nei nomi dei file); «radici» = file e cartelle, relativi alla radice del progetto, che il server serve (pagine, scene, dati dei due livelli, testi dell'interfaccia, esercizi e materiale) o che finiscono nel repo dello studente (Codespace), piu' le loro fonti (domande degli autori, kit del Codespace). Questo file non e' fra le radici: contiene l'elenco per definizione e non viene mai servito.",
+    "stringhe": ["patowari", "AI-Enhanced", "crm_adottato", "response_classifier", "ResponseClassifier", "outreach_agent", "OutreachAgent", "enrichment_agent", "EnrichmentAgent", "scoring_agent", "ScoringAgent", "llm_service", "LLMService", "email_service", "EmailService", "csv_service", "report_generator", "campaign_summary", "process_campaign", "_get_completion", "DOCKER_SETUP", "leads_output", "Error calling Groq API", "Campaign processed successfully"],
+    "non_guardate": {
+      "_why": "Voci dell'elenco generale che NON sono proprie di quel repo e che il corso usa legittimamente altrove: «mailhog» e' un programma pubblico di posta finta (citato nel Livello 1 e in domande di O1 e O6); «llama-3.1-8b-instant» e «Llama3-8b» sono nomi pubblici di modelli di Groq (assistente di O5, ricette di O7). Restano vietate dentro campagne-crm (prova test_nessuna_stringa_del_repo_vecchio).",
+      "stringhe": ["mailhog", "llama-3.1-8b-instant", "Llama3-8b"]
+    },
+    "radici": ["webapp", "esercizi/webapp", "config/interfaccia.json", "esercizi/config/interfaccia_esercizi.json", "dati/corso_v1.json", "dati/knowledge_graph.json", "dati/lezioni", "dati/officina", "dati/bibliografia.json", "esercizi/catalogo", "esercizi/officina", "esercizi/assistente", "strumenti/codespaces", "strumenti/domande_autori", "codespaces_modello"],
+    "cartelle_saltate": ["__pycache__", ".pytest_cache", "node_modules"],
+    "file_minimi_attesi": 400,
+    "_why_file_minimi_attesi": "Soglia di sicurezza: il 23/11/2026 i file di testo guardati sono piu' di 500; se scendono sotto 400 la guardia sta guardando molto meno del corso (cartelle spostate o svuotate) e deve dirlo.",
+    "eccezioni": [
+      {"file": "dati/bibliografia.json",
+       "_why": "Bibliografia INTERNA (pagina spenta per gli studenti: presentazione.bibliografia.visibile = false, la rotta risponde 404; la prova lo ricontrolla). La voce r11 e' la fonte di alcune pillole del Livello 1 (sigla [R11], tolta dal server da ogni risposta): cancellarla romperebbe la tracciatura interna delle fonti del Livello 1, che non e' nel perimetro di O2. DA RATIFICARE da France: se anche il Livello 1 deve smettere di citarla, la voce e le sigle [R11] si tolgono nel cantiere del Livello 1 e questa eccezione sparisce."}
+    ]
+  }
+}

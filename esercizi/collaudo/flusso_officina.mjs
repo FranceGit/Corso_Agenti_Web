@@ -153,9 +153,13 @@ async function scegliEAttendi(sid, valore) {
 // V5 (A9): la testata mostra il codice visibile; l'id interno della pillola aperta sta in data-pillola
 const S_pid = () => $("#principale .pillola-testa .sopratitolo")?.dataset.pillola || "";
 const vai = (sel) => { const el = $(sel); if (!el) throw new Error(`manca ${sel}`); el.click(); };
-const CLASSIFICATORE_FIX = (testo) => testo.replace(
-  '            if "Interested" in status_str:\n                status = EmailStatus.INTERESTED\n            elif "Not Interested" in status_str:\n                status = EmailStatus.NOT_INTERESTED',
-  '            etichetta = str(status_str).strip().lower()\n            if "not interested" in etichetta:\n                status = EmailStatus.NOT_INTERESTED\n            elif "interested" in etichetta:\n                status = EmailStatus.INTERESTED');
+// V5: esercizio 8 su campagne-crm (replies.py): la correzione mette prima «not interested» e normalizza l'etichetta
+const SEGNO_FIX = "label = label.strip().lower()";
+const CLASSIFICATORE_FIX = (testo) => {
+  const vecchio = '    if "interested" in label:\n        return "interested"\n    elif "not interested" in label:\n        return "not interested"';
+  if (!testo.includes(vecchio)) throw new Error("replies.py di partenza diverso dall'atteso: aggiorna il collaudo");
+  return testo.replace(vecchio, `    ${SEGNO_FIX}\n    if "not interested" in label:\n        return "not interested"\n    elif "interested" in label:\n        return "interested"`);
+};
 
 // jsdom non scarica i fogli di stile: app.css (servito dal server) va nella pagina a mano, perche' la shell legge da li'
 // le sue misure (custom property di :root) e si ferma con un errore esplicito se mancano
@@ -387,24 +391,24 @@ await aspetta(() => $$(".es-carta").length === ESERCIZI_L2.length && ESERCIZI_L2
 controlla(ESERCIZI_L1.every((n) => !$(`.es-carta[data-esercizio="${n}"]`)), `gli esercizi ${PRIMO_L1}-${ULTIMO_L1} non compaiono nell'Officina`);
 controlla($(".es-spiega")?.textContent.includes("Dockerfile") && !$(".es-spiega")?.textContent.includes("CRM di prova"), "l'introduzione degli esercizi e' quella dell'Officina, non del livello 1");
 vai('.es-carta[data-esercizio="8"] button');
-await aspetta(() => $('[data-scheda="8"]') && $('textarea[data-file="app/agents/response_classifier.py"]'), "esercizio 8: area con i file da sistemare");
+await aspetta(() => $('[data-scheda="8"]') && $('textarea[data-file="replies.py"]'), "esercizio 8: area con i file da sistemare");
 controlla($$("textarea[data-file]").length === 5, "esercizio 8: 5 file");
-controlla($$("#es-materiale .es-materiale-voce").length === 7, "esercizio 8: 7 voci di materiale in sola lettura (con il log ricostruito)");
+controlla($$("#es-materiale .es-materiale-voce").length === 7, "esercizio 8: 7 voci di materiale in sola lettura (nota didattica, file del repo, log generato)");
 // partenza: verifica con voto 0 (difetto reale non corretto, bloccante)
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="difetto_corretto"].male'), "esercizio 8: partenza bocciata dal difetto reale");
 // correzione nel browser: modifica, bozza conservata durante un altro salvataggio, poi salva
-const ta = $('textarea[data-file="app/agents/response_classifier.py"]');
+const ta = $('textarea[data-file="replies.py"]');
 ta.value = CLASSIFICATORE_FIX(ta.value);
 ta.dispatchEvent(new w.Event("input", { bubbles: true }));
 const tr = $('textarea[data-file="requirements.txt"]');
-tr.value = "fastapi==0.115.6\nuvicorn==0.34.0\npandas==2.2.3\npydantic==2.10.4\npydantic-settings==2.7.1\ngroq==0.13.1\n";
+tr.value = "fastapi==0.115.0\nuvicorn==0.30.6\nhttpx==0.27.2\n";
 tr.dispatchEvent(new w.Event("input", { bubbles: true }));
 $('section[data-percorso="requirements.txt"] [data-azione="salva"]').click();
 await aspetta(() => $('section[data-percorso="requirements.txt"] .es-badge'), "requirements.txt salvato (segnato «modificato»)");
-controlla($('textarea[data-file="app/agents/response_classifier.py"]').value.includes("not interested"), "la bozza non salvata del classificatore sopravvive al ridisegno");
-$('section[data-percorso="app/agents/response_classifier.py"] [data-azione="salva"]').click();
-await aspetta(() => $('section[data-percorso="app/agents/response_classifier.py"] .es-badge'), "classificatore salvato");
+controlla($('textarea[data-file="replies.py"]').value.includes(SEGNO_FIX), "la bozza non salvata di replies.py sopravvive al ridisegno");
+$('section[data-percorso="replies.py"] [data-azione="salva"]').click();
+await aspetta(() => $('section[data-percorso="replies.py"] .es-badge'), "classificatore salvato");
 for (const [sid, valore] of [["sintomo", "ordine_controlli"], ["chiave_scaduta", "silenzio"], ["dove_chiave", "segreto"], ["prima_causa", "chiamata_modello"], ["licenza", "studio"]]) {
   await scegliEAttendi(sid, valore);
 }
@@ -413,7 +417,7 @@ vai("#es-verifica");
 await aspetta(() => $(".es-verbale") && $('li[data-controllo="difetto_corretto"].ok'), "esercizio 8: il difetto reale risulta corretto", 15000);
 controlla($('li[data-controllo="requisiti_fissati"].ok') && $('li[data-controllo="scelte"].ok'), "esercizio 8: requisiti fissati e diagnosi giusti");
 controlla($(".es-verbale").dataset.voto === "0" && $('li[data-controllo="chiave_fuori"].male') && $('li[data-controllo="dockerfile_sano"].male'),
-  "esercizio 8: voto ancora 0, bloccato dalla chiave d'esempio nel .env.example (Dockerfile da sistemare)");
+  "esercizio 8: voto ancora 0, bloccato dal .env.example senza la riga della chiave (Dockerfile da sistemare)");
 
 // ---------------------------------------------------------------- pacchetto di consegna (esercizio 7)
 vai(".es-indietro");

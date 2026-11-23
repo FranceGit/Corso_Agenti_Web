@@ -27,6 +27,10 @@ PREFISSI_LIVELLO = {1: ("M", "P"), 2: ("O", "PO")}
 # Id di pillola: P<m>.<n> (livello 1), PO<u>.<n> (Officina); le schede di nucleo riscritte dal PILOTA aggiungono
 # una N davanti al numero (PO1.N3) per convivere con le pillole di oggi che restano col loro id (PO1.1 bonus).
 SCHEMA_ID_PILLOLA = r"^PO?\d+\.N?\d+$"
+# Id di concetto: C<nn> (livello 1), CO<nn> o CO<nnn> (Officina). Due o tre cifre (V5, 23/11/2026): con CO99 gli id
+# a due cifre dell'Officina erano finiti e gli anelli riscritti dopo O2 usano CO130-CO157. Una sola cifra o quattro
+# restano un errore: un id scritto male non deve passare per un concetto nuovo.
+SCHEMA_ID_CONCETTO = r"^CO?\d{2,3}$"
 # Fascia di una pillola (PILOTA, regola di France 5): nucleo = serve per superare il modulo; bonus = approfondimento
 # facoltativo con punti separati, non apre e non blocca nulla. Assente nei dati = vale percorso.fascia_predefinita.
 Fascia = Literal["nucleo", "bonus"]
@@ -212,7 +216,7 @@ class Corso(Base):
 
 
 class Nodo(Base):
-    id: str = Field(pattern=r"^CO?\d{2}$")  # C<nn> nel livello 1, CO<nn> nell'Officina
+    id: str = Field(pattern=SCHEMA_ID_CONCETTO)  # C<nn> nel livello 1, CO<nn>/CO<nnn> nell'Officina
     nome: Testo
     pillole: list[str] = Field(min_length=1)
     anello: int = Field(ge=0)

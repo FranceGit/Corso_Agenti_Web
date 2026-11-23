@@ -1,0 +1,706 @@
+{
+ "id": "L_o2n5_test",
+ "pillola": "PO2.N5",
+ "componente": "banco_repo",
+ "titolo": {
+  "it": "Il test: rosso, correzione, verde",
+  "en": "The test: red, fix, green"
+ },
+ "sottotitolo": {
+  "it": "Un test è una domanda fatta al programma con la risposta giusta già scritta. Resta nel repo e avvisa se qualcosa si rompe.",
+  "en": "A test is a question put to the program with the right answer already written down. It stays in the repo and warns when something breaks."
+ },
+ "segmenti": [
+  {
+   "id": "rosso",
+   "titolo": {
+    "it": "1. Test rosso: il difetto dimostrato",
+    "en": "1. Red test: the flaw proven"
+   },
+   "narrazione": [
+    {
+     "it": "Un test è un piccolo programma che fa una domanda a un altro programma e confronta la risposta con quella attesa. Verde: uguali. Rosso: diverse.",
+     "en": "A test is a small program that asks another program a question and compares the answer with the expected one. Green: same. Red: different."
+    },
+    {
+     "it": "L'autore ha lasciato un test, ed è verde. Ma controlla solo il punteggio.",
+     "en": "The author left a test, and it is green. But it only checks the score."
+    },
+    {
+     "it": "Verde vuol dire «ciò che il test controlla funziona», non «tutto funziona». Serve un test nuovo, sullo smistamento.",
+     "en": "Green means «what the test checks works», not «everything works». We need a new test, on sorting."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Lancia il test dell'autore».",
+      "en": "Press «Run the author's test»."
+     },
+     {
+      "it": "Premi «Lancia il test nuovo».",
+      "en": "Press «Run the new test»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quale spia si accende. Nei risultati «passed» vuol dire superato, «failed» fallito.",
+     "en": "In window 2 see which lamp lights up. In the results «passed» and «failed» say how checks went."
+    }
+   },
+   "concetti": [
+    "CO96"
+   ],
+   "stato_animazione": {
+    "passo": "rosso",
+    "formato": "spie",
+    "comandi": [
+     "test_autore",
+     "test_nuovo"
+    ],
+    "v": {
+     "ordine": "repo",
+     "autore": null,
+     "nuovo": null,
+     "era_verde": false,
+     "terminale": [],
+     "spie": {
+      "rosso": false,
+      "correzione": false,
+      "verde": false,
+      "regressione": false
+     }
+    }
+   }
+  },
+  {
+   "id": "verde",
+   "titolo": {
+    "it": "2. Correzione, poi test verde",
+    "en": "2. Fix, then green test"
+   },
+   "narrazione": [
+    {
+     "it": "Le tre spie si accendono in quest'ordine: «1 Test rosso», «2 Correzione», «3 Test verde».",
+     "en": "The three lamps light up in this order: «1 Red test», «2 Fix», «3 Green test»."
+    },
+    {
+     "it": "• Il test rosso dimostra il difetto.",
+     "en": "• The red test proves the flaw."
+    },
+    {
+     "it": "• La correzione scambia le due regole.",
+     "en": "• The fix swaps the two rules."
+    },
+    {
+     "it": "• Lo stesso test, rilanciato, diventa verde: la correzione funziona.",
+     "en": "• The same test, run again, turns green: the fix works."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Scambia le regole».",
+      "en": "Press «Swap the rules»."
+     },
+     {
+      "it": "Premi «Lancia il test nuovo».",
+      "en": "Press «Run the new test»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda accendersi le spie 2 e 3.",
+     "en": "In window 2 watch lamps 2 and 3."
+    }
+   },
+   "concetti": [
+    "CO96"
+   ],
+   "stato_animazione": {
+    "passo": "verde",
+    "formato": "spie",
+    "comandi": [
+     "scambia",
+     "test_nuovo"
+    ],
+    "v": {
+     "ordine": "repo",
+     "autore": null,
+     "nuovo": "rosso",
+     "era_verde": false,
+     "terminale": [],
+     "spie": {
+      "rosso": true,
+      "correzione": false,
+      "verde": false,
+      "regressione": false
+     }
+    }
+   }
+  },
+  {
+   "id": "regressione",
+   "titolo": {
+    "it": "3. La spia «Regressione»",
+    "en": "3. The «Regression» lamp"
+   },
+   "narrazione": [
+    {
+     "it": "Il test nuovo resta nel repo: si rilancia a ogni modifica del programma.",
+     "en": "The new test stays in the repo: it is rerun at every change."
+    },
+    {
+     "it": "Se un test che era verde torna rosso dopo una modifica, è una regressione: qualcosa che funzionava si è rotto.",
+     "en": "A green test turning red after a change is a regression: something that worked broke."
+    },
+    {
+     "it": "Prova: un collega rimette le regole com'erano.",
+     "en": "Try it: a colleague puts the rules back."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Rimetti l'ordine sbagliato».",
+      "en": "Press «Put the wrong order back»."
+     },
+     {
+      "it": "Premi «Lancia il test nuovo».",
+      "en": "Press «Run the new test»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda la spia «Regressione» e la riga con «failed».",
+     "en": "In window 2 look at the «Regression» lamp and the «failed» line."
+    }
+   },
+   "concetti": [
+    "CO96"
+   ],
+   "stato_animazione": {
+    "passo": "regressione",
+    "formato": "spie",
+    "comandi": [
+     "rimetti",
+     "test_nuovo"
+    ],
+    "v": {
+     "ordine": "scambiato",
+     "autore": null,
+     "nuovo": "verde",
+     "era_verde": true,
+     "terminale": [],
+     "spie": {
+      "rosso": true,
+      "correzione": true,
+      "verde": true,
+      "regressione": false
+     }
+    }
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Un test confronta la risposta del programma con quella attesa: verde se uguali, rosso se no.",
+     "en": "A test compares the program's answer with the expected one: green if equal, red if not."
+    },
+    {
+     "it": "Prima il test rosso, poi la correzione, poi lo stesso test verde.",
+     "en": "First the red test, then the fix, then the same test green."
+    },
+    {
+     "it": "Una regressione è un test verde che torna rosso dopo una modifica.",
+     "en": "A regression is a green test turning red after a change."
+    }
+   ],
+   "concetti": [
+    "CO96"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "spie",
+    "comandi": [
+     "test_autore",
+     "test_nuovo",
+     "scambia",
+     "rimetti"
+    ],
+    "v": {
+     "ordine": "repo",
+     "autore": null,
+     "nuovo": null,
+     "era_verde": false,
+     "terminale": [],
+     "spie": {
+      "rosso": false,
+      "correzione": false,
+      "verde": false,
+      "regressione": false
+     }
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è successo",
+    "en": "What happened"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Adesso",
+    "en": "Now"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "non_ancora": {
+    "it": "–",
+    "en": "–"
+   },
+   "titolo_scena_spie": {
+    "it": "Le spie del test",
+    "en": "The test lamps"
+   },
+   "descrizione_scena": {
+    "it": "Quattro spie con il loro nome, il test nuovo, l'ordine delle regole in replies.py e i risultati dei test.",
+    "en": "Four named lamps, the new test, the rule order in replies.py and the test results."
+   },
+   "spia_rosso": {
+    "it": "1 Test rosso",
+    "en": "1 Red test"
+   },
+   "spia_correzione": {
+    "it": "2 Correzione",
+    "en": "2 Fix"
+   },
+   "spia_verde": {
+    "it": "3 Test verde",
+    "en": "3 Green test"
+   },
+   "spia_regressione": {
+    "it": "Regressione",
+    "en": "Regression"
+   },
+   "test_nuovo": {
+    "it": "Il test nuovo: una riga sola",
+    "en": "The new test: one line"
+   },
+   "regole_adesso": {
+    "it": "replies.py adesso",
+    "en": "replies.py now"
+   },
+   "regola_posto": {
+    "it": "{k}ª: {nome}, «{cerca}»",
+    "en": "No. {k}: {nome}, «{cerca}»"
+   },
+   "ordine_repo": {
+    "it": "ordine dell'autore: sbagliato",
+    "en": "the author's order: wrong"
+   },
+   "ordine_scambiato": {
+    "it": "ordine corretto",
+    "en": "fixed order"
+   },
+   "risultati": {
+    "it": "Risultati dei test",
+    "en": "Test results"
+   },
+   "risultati_vuoto": {
+    "it": "(nessun test lanciato)",
+    "en": "(no test run yet)"
+   },
+   "rie_ordine": {
+    "it": "Ordine delle regole",
+    "en": "Rule order"
+   },
+   "rie_test_autore": {
+    "it": "Test dell'autore",
+    "en": "Author's test"
+   },
+   "rie_test_nuovo": {
+    "it": "Test nuovo",
+    "en": "New test"
+   },
+   "esito_test_null": {
+    "it": "non lanciato",
+    "en": "not run"
+   },
+   "esito_test_verde": {
+    "it": "verde",
+    "en": "green"
+   },
+   "esito_test_rosso": {
+    "it": "rosso",
+    "en": "red"
+   }
+  },
+  "testi": {
+   "giusto": {
+    "it": "Giusto.",
+    "en": "Right."
+   },
+   "sbagliato": {
+    "it": "Non è così.",
+    "en": "Not quite."
+   },
+   "esito_autore": {
+    "it": "Il test dell'autore è verde: «2 passed» vuol dire «2 controlli superati». Ma tutti e due guardano il punteggio: nessuno guarda come vengono smistate le risposte.",
+    "en": "The author's test is green: «2 passed» means two checks passed. But both look at the score: none looks at how the replies are sorted."
+   },
+   "esito_rosso": {
+    "it": "Test rosso: «1 failed» vuol dire «1 controllo fallito». Nella riga con E, «AssertionError» vuol dire «controllo non superato»; a sinistra di == c'è ciò che il programma ha risposto («{ottenuto}»), a destra ciò che il test si aspettava («{atteso}»). Il difetto è dimostrato: si accende «1 Test rosso».",
+    "en": "Red test: «1 failed» means one check failed. In the line with E, «AssertionError» says a check did not hold; left of == is what the program answered («{ottenuto}»), right is what the test expected («{atteso}»). The flaw is proven: «1 Red test» lights up."
+   },
+   "esito_correzione": {
+    "it": "Correzione fatta: ora «not interested» viene controllato per primo. Si accende «2 Correzione». Ma una correzione non provata è solo una speranza: rilancia il test nuovo.",
+    "en": "Fix done: now «not interested» is checked first. «2 Fix» lights up. But an untested fix is only a hope: run the new test again."
+   },
+   "esito_correzione_gia": {
+    "it": "Le regole sono già nell'ordine corretto.",
+    "en": "The rules are already in the fixed order."
+   },
+   "esito_verde": {
+    "it": "Test verde: «1 passed» vuol dire «1 controllo superato». Per «{etichetta}» il programma ora risponde «{ottenuto}», come atteso. Si accende «3 Test verde».",
+    "en": "Green test: «1 passed» means one check passed. For «{etichetta}» the program now answers «{ottenuto}», as expected. «3 Green test» lights up."
+   },
+   "esito_rimetti": {
+    "it": "Le regole sono tornate nell'ordine sbagliato, come se un collega avesse ritoccato il file. Nessuno se n'è accorto. Rilancia il test nuovo.",
+    "en": "The rules are back in the wrong order, as if a colleague had edited the file. Nobody noticed. Run the new test again."
+   },
+   "esito_rimetti_gia": {
+    "it": "Le regole sono già nell'ordine dell'autore.",
+    "en": "The rules are already in the author's order."
+   },
+   "esito_regressione": {
+    "it": "Regressione: il test era verde e dopo la modifica è tornato rosso. Per «{etichetta}» il programma risponde di nuovo «{ottenuto}». Qualcosa che funzionava si è rotto, e il test l'ha detto subito.",
+    "en": "Regression: the test was green and after the change it is red again. For «{etichetta}» the program again answers «{ottenuto}». Something that worked got broken, and the test said so at once."
+   }
+  },
+  "comandi": {
+   "test_autore": {
+    "etichetta": {
+     "it": "Lancia il test dell'autore",
+     "en": "Run the author's test"
+    }
+   },
+   "test_nuovo": {
+    "etichetta": {
+     "it": "Lancia il test nuovo",
+     "en": "Run the new test"
+    }
+   },
+   "scambia": {
+    "etichetta": {
+     "it": "Scambia le regole",
+     "en": "Swap the rules"
+    }
+   },
+   "rimetti": {
+    "etichetta": {
+     "it": "Rimetti l'ordine sbagliato",
+     "en": "Put the wrong order back"
+    }
+   }
+  },
+  "spie": {
+   "caso": {
+    "etichetta": "not interested",
+    "atteso": "not interested"
+   },
+   "riga_test": {
+    "it": "assert status_from_label(\"not interested\") == \"not interested\"",
+    "en": "assert status_from_label(\"not interested\") == \"not interested\""
+   },
+   "riga_test_italiano": {
+    "it": "In italiano: «controlla che, per l'etichetta not interested, replies.py risponda not interested».",
+    "en": "In plain words: «check that, for the label not interested, replies.py answers not interested»."
+   },
+   "titolo_autore": {
+    "it": "» test dell'autore (punteggio)",
+    "en": "» the author's test (score)"
+   },
+   "titolo_nuovo": {
+    "it": "» test nuovo (smistamento)",
+    "en": "» new test (sorting)"
+   },
+   "righe_autore": [
+    {
+     "it": "2 passed",
+     "en": "2 passed"
+    }
+   ],
+   "righe_nuovo_rosso": [
+    {
+     "it": "E   AssertionError: assert '{ottenuto}' == '{atteso}'",
+     "en": "E   AssertionError: assert '{ottenuto}' == '{atteso}'"
+    },
+    {
+     "it": "1 failed",
+     "en": "1 failed"
+    }
+   ],
+   "righe_nuovo_verde": [
+    {
+     "it": "1 passed",
+     "en": "1 passed"
+    }
+   ]
+  },
+  "note": {
+   "clone": null,
+   "mappa": null,
+   "promesse": null,
+   "setaccio": null,
+   "spie": null,
+   "log": null,
+   "semaforo": null,
+   "casi": null
+  },
+  "tempi": {
+   "_why": "Pausa fra una rivelazione e la successiva quando la scena mostra più cose in fila (per esempio le cinque risposte che cadono nei cesti): abbastanza lenta da leggere un nome alla volta (segnalazione B5 di France: animazioni troppo veloci).",
+   "pausa_rivelazione_ms": 900
+  },
+  "setaccio": {
+   "regole": [
+    {
+     "id": "a",
+     "nome": {
+      "it": "Regola A",
+      "en": "Rule A"
+     },
+     "cerca": "interested",
+     "cesto": "interested"
+    },
+    {
+     "id": "b",
+     "nome": {
+      "it": "Regola B",
+      "en": "Rule B"
+     },
+     "cerca": "not interested",
+     "cesto": "not interested"
+    },
+    {
+     "id": "c",
+     "nome": {
+      "it": "Regola C",
+      "en": "Rule C"
+     },
+     "cerca": "call back",
+     "cesto": "call back"
+    }
+   ],
+   "cesto_ignoto": "unknown",
+   "cesti": [
+    {
+     "id": "interested",
+     "ruolo": "ok",
+     "sotto": {
+      "it": "interessati",
+      "en": "said yes"
+     }
+    },
+    {
+     "id": "not interested",
+     "ruolo": "errore",
+     "sotto": {
+      "it": "non interessati",
+      "en": "said no"
+     }
+    },
+    {
+     "id": "call back",
+     "ruolo": "azione",
+     "sotto": {
+      "it": "da richiamare",
+      "en": "call later"
+     }
+    }
+   ],
+   "contatti": [
+    {
+     "id": "moretto",
+     "nome": "Clelia Moretto",
+     "etichetta": "interested",
+     "vero": "interested"
+    },
+    {
+     "id": "lanzi",
+     "nome": "Tullio Lanzi",
+     "etichetta": "not interested",
+     "vero": "not interested"
+    },
+    {
+     "id": "arnaldi",
+     "nome": "Ludovica Arnaldi",
+     "etichetta": "call back",
+     "vero": "call back"
+    },
+    {
+     "id": "mainardi",
+     "nome": "Ettore Mainardi",
+     "etichetta": "not interested",
+     "vero": "not interested"
+    },
+    {
+     "id": "torricelli",
+     "nome": "Gaia Torricelli",
+     "etichetta": "interested",
+     "vero": "interested"
+    }
+   ],
+   "codice": {
+    "primo": "if \"{cerca}\" in label:",
+    "dopo": "elif \"{cerca}\" in label:",
+    "esito": "    return \"{cesto}\""
+   }
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "rosso",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un test è un piccolo programma",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "rosso",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "L'autore ha lasciato un test, ed",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "rosso",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Verde vuol dire «ciò che il",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "verde",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Le tre spie si accendono in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "verde",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Il test rosso dimostra il",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "verde",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• La correzione scambia le due",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "verde",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• Lo stesso test, rilanciato, diventa",
+   "fonti": [
+    "CAMPAGNE-CRM",
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "regressione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il test nuovo resta nel repo:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "regressione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se un test che era verde",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "regressione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Prova: un collega rimette le regole",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un test confronta la risposta del",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Prima il test rosso, poi la",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Una regressione è un test verde",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
+}

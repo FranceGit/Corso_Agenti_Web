@@ -10,10 +10,10 @@ from corso.errori import ErroreFlusso
 from esercizi.motore.configurazione import carica_laboratorio
 from esercizi.motore.esecutore import MotoreEsercizi
 from esercizi.officina import analisi as A
-from esercizi.officina import banco_classificatore as banco
+from esercizi.officina import banco_risposte as banco
 from esercizi.officina.base import FORMATO_PACCHETTO
 from esercizi.tests.conftest import EMAIL, orologio
-from esercizi.tests.soluzioni_officina import (CLASSIFICATORE_ORIGINALE, CLASSIFICATORE_SOLO_ORDINE, SOLUZIONI, risolvi)
+from esercizi.tests.soluzioni_officina import (FILE_REPLIES, REPLIES_GIUSTO, REPLIES_ORIGINALE, REPLIES_SOLO_ORDINE, SOLUZIONI, risolvi)
 
 NUMERI = [7, 8, 9, 10, 11, 12]
 NUMERI_V2 = [13, 14, 15, 16]  # attivi nella stessa config, corretti in test_officina_v2.py
@@ -75,28 +75,33 @@ def test_e07_senza_volume_e_porta_aperta(officina):
 
 
 def test_e08_difetto_non_corretto_blocca(officina):
-    risolvi(officina, EMAIL, 8, file={"app/agents/response_classifier.py": CLASSIFICATORE_ORIGINALE})
+    risolvi(officina, EMAIL, 8, file={FILE_REPLIES: REPLIES_ORIGINALE})
     v = officina.verifica(EMAIL, 8)
     assert v["voto"] == 0 and "difetto_corretto" in v["bloccato_da"]
     riga = next(c for c in v["controlli"] if c["id"] == "difetto_corretto")
-    assert "Interested" in riga["spiegazione"]["it"]
+    assert riga["spiegazione"]["it"] == "L'etichetta «not interested» diventa ancora «interested»."
+    assert riga["spiegazione"]["en"] == "The label «not interested» still becomes «interested»."
 
 
 def test_e08_solo_ordine_corregge_il_difetto_ma_non_la_robustezza(officina):
-    risolvi(officina, EMAIL, 8, file={"app/agents/response_classifier.py": CLASSIFICATORE_SOLO_ORDINE})
+    risolvi(officina, EMAIL, 8, file={FILE_REPLIES: REPLIES_SOLO_ORDINE})
     v = officina.verifica(EMAIL, 8)
     assert "difetto_corretto" not in falliti(v) and "nessuna_regressione" not in falliti(v)
     assert "robustezza" in falliti(v) and v["superato"]  # 10 punti persi in parte: sopra la soglia di 80
+    riga = next(c for c in v["controlli"] if c["id"] == "robustezza")
+    # con il solo scambio delle regole restano sbagliati i due casi con le maiuscole (gli spazi non contano per «contiene»)
+    assert riga["spiegazione"]["it"] == "Casi sbagliati 2 su 3: «Not Interested» → unknown, «␣Interested» → unknown."
+    assert v["voto"] == 100 - 10 + round(10 / 3)
 
 
 def test_e08_chiave_nel_env_example_blocca(officina):
-    risolvi(officina, EMAIL, 8, file={".env.example": "GROQ_API_KEY=gsk_" + "a" * 40 + "\n"})
+    risolvi(officina, EMAIL, 8, file={".env.example": "LLM_API_KEY=gsk_" + "a" * 40 + "\n"})
     v = officina.verifica(EMAIL, 8)
     assert v["voto"] == 0 and "chiave_fuori" in v["bloccato_da"]
 
 
 def test_e08_file_che_importa_os_non_viene_eseguito(officina):
-    risolvi(officina, EMAIL, 8, file={"app/agents/response_classifier.py": "import os\nos.system('echo ciao')\n"})
+    risolvi(officina, EMAIL, 8, file={FILE_REPLIES: "import os\nos.system('echo ciao')\n"})
     foto = officina.esercizio(8).fotografa(officina.laboratorio(EMAIL, 8))
     assert not foto["fatti"]["banco"]["ammesso"] and "os" in foto["fatti"]["banco"]["violazioni"][0]
 
@@ -163,11 +168,14 @@ def test_importa_pacchetto_e_errori(officina):
 
 
 def test_banco_trova_il_difetto_reale_sul_file_originale():
-    r = banco.esegui(CLASSIFICATORE_ORIGINALE)
+    r = banco.esegui(REPLIES_ORIGINALE)
     assert r["ammesso"] and r["errore"] is None
-    assert r["esiti"]["not_interested"] == "Interested"  # il difetto: «Not Interested» diventa «Interested»
+    assert r["esiti"]["not interested"] == "interested"  # il difetto: «not interested» diventa «interested»
     v = banco.valuta(r["esiti"])
     assert not v["regressione"]["sbagliati"]
+    assert set(v["difetto"]["sbagliati"]) == {"not interested"} and len(v["robustezza"]["sbagliati"]) == 3
+    giusto = banco.valuta(banco.esegui(REPLIES_GIUSTO)["esiti"])
+    assert all(not g["sbagliati"] for g in giusto.values()) and sum(len(g["giusti"]) for g in giusto.values()) == 8
 
 
 @pytest.mark.parametrize("codice, motivo", [
@@ -187,9 +195,54 @@ def test_banco_ciclo_infinito_fermato():
     assert r["ammesso"] and "tempo scaduto" in r["errore"]
 
 
-def test_banco_file_senza_classe():
+def test_banco_file_senza_la_funzione():
     r = banco.esegui("x = 1\n")
-    assert r["ammesso"] and "ResponseClassifierAgent" in r["errore"]
+    assert r["ammesso"] and "status_from_label" in r["errore"] and r["esiti"] == {}
+    r = banco.esegui("status_from_label = 3\n")
+    assert r["ammesso"] and "non e' una funzione" in r["errore"]
+
+
+def test_banco_funzione_che_non_restituisce_un_testo_o_si_rompe():
+    r = banco.esegui("def status_from_label(label):\n    if not label:\n        raise ValueError('vuota')\n    return 7\n")
+    assert r["errore"] is None and r["esiti"][""] == "errore: ValueError"
+    assert r["esiti"]["interested"] == "errore: restituisce int, non un testo"
+    v = banco.valuta(r["esiti"])
+    assert not any(g["giusti"] for g in v.values())
+    assert banco.valuta({})["difetto"]["sbagliati"] == {"not interested": "nessun esito"}
+
+
+def test_banco_casi_dal_config_uguali_al_test_del_corso_e_spazi_visibili():
+    import ast
+    f = RADICE_PROGETTO / "esercizi" / "officina" / "materiale" / "o2" / "test_risposte.py"
+    assegna = next(n for n in ast.parse(f.read_text(encoding="utf-8")).body
+                   if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "CASI")
+    del_corso = ast.literal_eval(assegna.value)  # letti dal file senza eseguirlo
+    assert sorted(del_corso) == sorted((e, banco.CASI[e], g) for g, casi in banco.GRUPPI.items() for e in casi)
+    assert len(banco.CASI) == 8 and {g: len(c) for g, c in banco.GRUPPI.items()} == {"difetto": 1, "robustezza": 3, "regressione": 4}
+    assert banco.mostra("  not interested ") == "«␣␣not interested␣»" and banco.mostra("") == "«»" and banco.mostra("call back") == "«call back»"
+    assert banco.violazioni("x" * (banco.LUNGHEZZA_MASSIMA + 1))[0].startswith("file troppo lungo")
+    assert banco.violazioni("y = '__import__ os'\n") == ["riga 1: stringa sospetta"]
+
+
+def test_banco_config_incompleto_o_incoerente_ferma_il_caricamento(tmp_path, monkeypatch):
+    vero = json.loads(banco.FILE_CONFIG.read_text(encoding="utf-8"))
+    f = tmp_path / "campagne_crm.json"
+    monkeypatch.setattr(banco, "FILE_CONFIG", f)
+    f.write_text(json.dumps({k: v for k, v in vero.items() if k != "banco"}), encoding="utf-8")
+    with pytest.raises(KeyError, match="manca la sezione 'banco'"):
+        banco._config()
+    senza = {**vero, "banco": {k: v for k, v in vero["banco"].items() if k != "funzione"}}
+    f.write_text(json.dumps(senza), encoding="utf-8")
+    with pytest.raises(KeyError, match="funzione"):
+        banco._config()
+    doppio = {**vero, "banco": {**vero["banco"], "casi": vero["banco"]["casi"] + [vero["banco"]["casi"][0]]}}
+    f.write_text(json.dumps(doppio), encoding="utf-8")
+    with pytest.raises(ValueError, match="etichette ripetute"):
+        banco._config()
+    gruppo = {**vero, "banco": {**vero["banco"], "gruppi": ["difetto", "robustezza"]}}
+    f.write_text(json.dumps(gruppo), encoding="utf-8")
+    with pytest.raises(ValueError, match="non coincidono"):
+        banco._config()
 
 
 def test_analisi_dockerfile_e_compose():

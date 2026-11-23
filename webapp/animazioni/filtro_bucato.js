@@ -1,14 +1,15 @@
-// Lezione interattiva "Il filtro bucato" (PO2.2, Officina O2), riscritta con il kit delle animazioni (contesto.kit,
-// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre viste dello stesso repo adottato:
-//  - dipendenze: le 10 righe di requirements.txt entrano una alla volta nell'immagine, oggi o fra sei mesi, con o senza
-//    versioni fissate; i pacchetti mai importati cadono fuori; l'immagine base cambia etichetta (versioni illustrative);
+// Lezione interattiva "Uguale fra sei mesi" (PO2.2, approfondimento di O2), fatta con il kit delle animazioni
+// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre viste del repo della finzione «campagne-crm»:
+//  - dipendenze: le righe di requirements.txt entrano una alla volta nell'immagine, oggi o fra sei mesi, con o senza
+//    versioni fissate; le dipendenze che nessun file chiama cadono fuori; l'immagine base cambia etichetta (versioni
+//    illustrative); la porta pubblicata dal compose si sceglie fra «a tutta la rete» e «solo questo computer»;
 //  - chiave e test: la chiave viaggia verso il suo posto (repo, variabile d'ambiente, assente); tre giri dello stesso
-//    test fanno scendere la risposta del modello (vero o finto) nel CRM e accendono la luce dell'esito;
-//  - il filtro: 8 risposte tipo (come il banco del correttore) scendono lungo lo scivolo, si fermano davanti a ogni
+//    test fanno scendere l'etichetta scritta dal modello (vero o finto) nel CRM e accendono la luce dell'esito;
+//  - i controlli: 8 etichette tipo (come il banco del correttore) scendono lungo lo scivolo, si fermano davanti a ogni
 //    controllo nell'ordine scelto e, quando un controllo scatta, viaggiano sul cavo fino al loro cesto (verde se e'
-//    quello atteso, rosso se no). La striscia «test rosso → correzione → test verde» segue il ciclo.
-// Nessun codice corretto mostrato (regola di France D1): il filtro si descrive con regole a parole, il codice in ④ e'
-// quello vero del repo. Tutti i testi visibili e i dati vengono dallo scenario.
+//    quello atteso, rosso se no). Sotto la scena i tre indicatori «1. Test rosso», «2. Correzione», «3. Test verde».
+// Nessun codice corretto mostrato (regola di France D1): i controlli si descrivono con regole a parole, il codice nella
+// finestra 4 e' quello del repo. Tutti i testi visibili e i dati vengono dallo scenario.
 
 const COMPONENTE = "filtro_bucato";
 const VISTE = ["dipendenze", "ambiente", "filtro"];
@@ -17,11 +18,12 @@ const CHIAVI = ["repo", "ambiente", "assente"];
 const MODELLI = ["vero", "finto"];
 const ORDINI = ["interested_prima", "not_prima"];
 const CONFRONTI = ["contiene", "uguale"];
+const PORTE = ["aperta", "locale"];
 const PX = { titolo: 15, testo: 14, mono: 14, palla: 14 };
-const STRISCIA_PX = 44; // altezza riservata alla striscia del ciclo sotto l'SVG (vista filtro) quando si sceglie il formato
+const STRISCIA_PX = 44; // altezza riservata ai tre indicatori del ciclo sotto l'SVG (vista filtro) quando si sceglie il formato
 const STATO_BASE = {
   vista: "dipendenze", comandi: [], fissate: false, pulite: false, quando: "oggi", base: "vecchia", chiave: "ambiente", modello: "vero",
-  ordine: "interested_prima", confronto: "contiene", normalizza: false, pulisci: true, lanciato: false,
+  porta: "aperta", ordine: "interested_prima", confronto: "contiene", normalizza: false, lanciato: false,
 };
 
 const STILE = `
@@ -97,17 +99,19 @@ export function esitoDipendenze(sc, s) {
   else righe.push({ classe: r.rotte.length ? "male" : "avviso", testo: conNumero(T, "esito_libere", { n: r.libere }) });
   righe.push(r.inutili ? { classe: "avviso", testo: riempi(T.esito_inutili, { n: r.inutili }) } : { classe: "ok", testo: riempi(T.esito_pulite, { n: r.righe }) });
   righe.push(r.base.supportata ? { classe: "ok", testo: riempi(T.esito_base_ok, { immagine: r.base.immagine }) }
-    : { classe: "male", testo: riempi(T.esito_base_vecchia, { immagine: r.base.immagine, minimo: sc.python_minimo }) });
+    : { classe: "male", testo: riempi(T.esito_base_vecchia, { immagine: r.base.immagine }) });
+  if (!PORTE.includes(s.porta)) throw new Error(`porta sconosciuta: ${s.porta}`);
+  righe.push({ classe: s.porta === "locale" ? "ok" : "avviso", testo: T[`esito_porta_${s.porta}`] });
   const classe = righe.some((x) => x.classe === "male") ? "male" : righe.some((x) => x.classe === "avviso") ? "avviso" : "ok";
   return { classe, righe, riepilogo: r };
 }
 
-// il classificatore descritto a parole
+// i controlli di replies.py descritti a parole
 export function codiceDi(s) {
-  return { ordine: s.ordine, confronto: s.confronto, normalizza: s.normalizza, pulisci: s.pulisci };
+  return { ordine: s.ordine, confronto: s.confronto, normalizza: s.normalizza };
 }
 export function stessoCodice(a, b) {
-  return a.ordine === b.ordine && a.confronto === b.confronto && a.normalizza === b.normalizza && a.pulisci === b.pulisci;
+  return a.ordine === b.ordine && a.confronto === b.confronto && a.normalizza === b.normalizza;
 }
 /** Le etichette nei due controlli, nell'ordine scelto. */
 export function ordineControlli(sc, codice) {
@@ -115,40 +119,38 @@ export function ordineControlli(sc, codice) {
   return codice.ordine === "not_prima" ? [K.not_interested, K.interested] : [K.interested, K.not_interested];
 }
 /**
- * Il classificatore configurato applicato a una risposta del modello: etichetta e indice del controllo che ha deciso
- * (0 = JSON illeggibile, 1 e 2 = i due controlli, 3 = altrimenti).
+ * I controlli configurati applicati all'etichetta scritta dal modello: stato deciso e indice del controllo che ha
+ * deciso (0 e 1 = i due controlli nell'ordine scelto, 2 = il controllo di sc.classi.terzo, 3 = altrimenti).
  */
-export function classifica(sc, codice, risposta) {
+export function classifica(sc, codice, etichettaModello) {
   const K = sc.classi;
-  let testo = risposta;
-  if (codice.pulisci) testo = testo.split("```json").join("").split("```").join("").trim();
-  let dati;
-  try { dati = JSON.parse(testo); } catch (e) { return { etichetta: K.unknown, porta: 0 }; }
-  if (!dati || typeof dati !== "object" || Array.isArray(dati)) return { etichetta: K.unknown, porta: 0 };
-  const grezza = "classification" in dati ? String(dati.classification) : sc.classe_predefinita;
-  const valore = codice.normalizza ? grezza.trim().toLowerCase() : grezza;
-  const forma = (e) => (codice.normalizza ? e.toLowerCase() : e);
-  const scatta = (e) => (codice.confronto === "contiene" ? valore.includes(forma(e)) : valore === forma(e));
-  const ordine = ordineControlli(sc, codice);
-  for (const [i, e] of ordine.entries()) if (scatta(e)) return { etichetta: e, porta: i + 1 };
-  return { etichetta: K.follow_up, porta: 3 };
+  if (typeof etichettaModello !== "string") throw new Error("etichetta del modello mancante");
+  const valore = codice.normalizza ? etichettaModello.trim().toLowerCase() : etichettaModello;
+  const scatta = (e) => (codice.confronto === "contiene" ? valore.includes(e) : valore === e);
+  const ordine = [...ordineControlli(sc, codice), K.terzo];
+  for (const [i, e] of ordine.entries()) if (scatta(e)) return { etichetta: e, porta: i };
+  return { etichetta: K.unknown, porta: 3 };
+}
+/** Lo stato giusto per un'etichetta: quello dei controlli nell'ordine corretto, su etichetta senza spazi ne' maiuscole. */
+export function statoGiusto(sc, etichettaModello) {
+  return classifica(sc, { ordine: "not_prima", confronto: "contiene", normalizza: true }, etichettaModello).etichetta;
 }
 export function cestoDi(sc, etichetta) {
   const k = Object.keys(sc.classi).find((x) => sc.classi[x] === etichetta);
   if (!k) throw new Error(`etichetta senza cesto: ${etichetta}`);
   return k;
 }
-/** Le quattro porte del filtro, nell'ordine in cui la risposta le incontra, con il cesto a cui portano. */
+/** I quattro controlli, nell'ordine in cui l'etichetta li incontra, con il cesto a cui portano. */
 export function porte(sc, codice) {
   const E = sc.etichette, T = sc.testi;
   const [a, b] = ordineControlli(sc, codice);
   const controllo = (e) => riempi(T.controllo, { confronto: E[`confronto_${codice.confronto}`], etichetta: e });
   const sotto = codice.normalizza ? E.normalizzata : E.grezza;
   return [
-    { id: "json", testo: E.controllo_json, sotto: codice.pulisci ? E.pulizia_si : E.pulizia_no, cesto: "unknown" },
     { id: "primo", testo: controllo(a), sotto, cesto: cestoDi(sc, a) },
     { id: "secondo", testo: controllo(b), sotto, cesto: cestoDi(sc, b) },
-    { id: "altrimenti", testo: E.controllo_altrimenti, sotto: `→ ${sc.classi.follow_up}`, cesto: "follow_up" },
+    { id: "terzo", testo: controllo(sc.classi.terzo), sotto, cesto: cestoDi(sc, sc.classi.terzo) },
+    { id: "altrimenti", testo: E.controllo_altrimenti, sotto: `→ ${sc.classi.unknown}`, cesto: "unknown" },
   ];
 }
 /** Esegue gli 8 casi: esito per caso e per gruppo. */
@@ -166,9 +168,8 @@ export function eseguiTest(sc, codice) {
 /** Perche' un caso e' rosso: la causa breve (per il display della scena) e la frase completa (per la finestra ④). */
 export function percheBreve(sc, caso) {
   const T = sc.testi, K = sc.classi;
-  if (caso.uscito === K.unknown && caso.atteso !== K.unknown) return T.perche_json;
   if (caso.uscito === K.interested && caso.atteso === K.not_interested) return T.perche_contiene;
-  if (caso.uscito === K.follow_up && caso.atteso !== K.follow_up) return T.perche_scrittura;
+  if (caso.uscito === K.unknown && caso.atteso !== K.unknown) return T.perche_scrittura;
   return riempi(T.perche_altro, { atteso: caso.atteso });
 }
 export function percheRosso(sc, caso) {
@@ -197,8 +198,8 @@ export function ciclo(storia, codiceAttuale, idDifetto) {
 
 // chiave e modello
 /**
- * Tre giri dello stesso test: che cosa scrive il modello, che cosa arriva nel CRM, esito. Il test controlla che
- * l'etichetta del modello arrivi intatta nel CRM. Modello vero senza chiave: errore a ogni giro.
+ * Tre giri dello stesso test: che cosa scrive il modello, che stato arriva nel CRM, esito. Il test controlla che lo
+ * stato nel CRM sia quello giusto per l'etichetta scritta. Modello vero senza chiave: errore a ogni giro.
  */
 export function giriTest(sc, s) {
   const caso = sc.casi.find((c) => c.id === sc.caso_dei_giri);
@@ -206,10 +207,9 @@ export function giriTest(sc, s) {
   const codice = codiceDi(s);
   return sc.giri_modello_vero.map((vero) => {
     if (s.modello === "vero" && s.chiave === "assente") return { scrive: null, crm: null, esito: "errore" };
-    const risposta = s.modello === "vero" ? JSON.stringify({ classification: vero }) : caso.risposta;
-    const scrive = s.modello === "vero" ? vero : caso.atteso;
-    const crm = classifica(sc, codice, risposta).etichetta;
-    return { scrive, crm, esito: crm === scrive ? "verde" : "rosso" };
+    const scrive = s.modello === "vero" ? vero : caso.risposta;
+    const crm = classifica(sc, codice, scrive).etichetta;
+    return { scrive, crm, esito: crm === statoGiusto(sc, scrive) ? "verde" : "rosso" };
   });
 }
 export function giudizioGiri(giri) {
@@ -313,7 +313,7 @@ export function geometriaEtichette(sc, kit, vista, nome, s = STATO_BASE) {
   if (vista === "dipendenze") {
     const d = f.dip;
     out.push({ id: "titolo_foglio", x: d.foglio.x + 4, y: d.y_titolo, anchor: "start", testo: E.file_requisiti, px: PX.titolo, grassetto: true, mono: true });
-    out.push({ id: "conta_righe", x: d.foglio.x + d.foglio.w, y: d.y_titolo, anchor: "end", testo: conNumero(T, "righe_n", { n: 10 }), px: PX.testo, grassetto: true });
+    out.push({ id: "conta_righe", x: d.foglio.x + d.foglio.w, y: d.y_titolo, anchor: "end", testo: conNumero(T, "righe_n", { n: sc.requisiti.length }), px: PX.testo, grassetto: true });
     out.push({ id: "titolo_immagine", x: d.immagine.x + 4, y: d.y_titolo, anchor: "start", testo: s.quando === "oggi" ? E.immagine_oggi : E.immagine_poi, px: PX.titolo, grassetto: true });
     righeRequisiti(sc, s).forEach((r, i) => {
       const g = rigaDip(i, nome);
@@ -420,12 +420,12 @@ export function monta(radice, lez, contesto) {
   gruppi.fissate = interruttore("fissate");
   gruppi.pulite = interruttore("pulite");
   gruppi.base = segmentato("base", sc.basi.map((b) => b.id), (v) => sc.basi.find((b) => b.id === v).immagine);
+  gruppi.porta = segmentato("porta", PORTE, (v) => E[`porta_${v}`]);
   gruppi.chiave = segmentato("chiave", CHIAVI, (v) => E[`chiave_${v}`]);
   gruppi.modello = segmentato("modello", MODELLI, (v) => E[`modello_${v}`]);
   gruppi.ordine = segmentato("ordine", ORDINI, (v) => E[`ordine_${v}`]);
   gruppi.confronto = segmentato("confronto", CONFRONTI, (v) => E[`confronto_${v}`]);
   gruppi.normalizza = interruttore("normalizza");
-  gruppi.pulisci = interruttore("pulisci");
   gruppi.riparti = h("button", { class: "btn fb-azione", onclick: () => riparti() }, E.riparti);
   gruppi.lancia = h("button", { class: "btn btn-primario fb-azione", onclick: () => lancia() }, E.lancia);
   for (const g of GRUPPI) if (!gruppi[g]) throw new Error(`gruppo di comandi sconosciuto nello scenario: ${g}`);
@@ -533,8 +533,8 @@ export function monta(radice, lez, contesto) {
       v.cam.append(v.cavi);
       v.porte = porte(sc, codiceDi(s)).map((p, i) => {
         const r = riquadroPorta(i, nomeFormato);
-        const box = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C(i === 0 ? "dato" : i === 3 ? "neutro" : "ragiona"), "stroke-width": 2 });
-        const t1 = etichetta(trova(`porta_${i}`), { fill: C(i === 0 ? "dato" : i === 3 ? "tenue" : "ragiona", "testo") });
+        const box = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C("carta"), stroke: C(i === 3 ? "neutro" : "ragiona"), "stroke-width": 2 });
+        const t1 = etichetta(trova(`porta_${i}`), { fill: C(i === 3 ? "tenue" : "ragiona", "testo") });
         const t2 = etichetta(trova(`porta_sotto_${i}`), { fill: C("tenue") });
         const braccio = s_("path", { d: `M${r.x + r.w},${r.y + r.h / 2} L${x - 14},${r.y + r.h / 2}`, stroke: C("linea"), "stroke-width": 3, fill: "none" });
         const badge = s_("g", { opacity: 0 });
@@ -577,8 +577,8 @@ export function monta(radice, lez, contesto) {
   // ------------------------------------------------ disegno fermo e pannelli
   function aggiornaComandi() {
     const premi = (nodo, valore) => nodo.querySelectorAll("button[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(valore))));
-    for (const k of ["quando", "base", "chiave", "modello", "ordine", "confronto"]) premi(gruppi[k], s[k]);
-    for (const k of ["fissate", "pulite", "normalizza", "pulisci"]) gruppi[k].inp.checked = s[k];
+    for (const k of ["quando", "base", "porta", "chiave", "modello", "ordine", "confronto"]) premi(gruppi[k], s[k]);
+    for (const k of ["fissate", "pulite", "normalizza"]) gruppi[k].inp.checked = s[k];
     for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
     nessuno.classList.toggle("nascosto", s.comandi.length > 0);
   }
@@ -602,7 +602,7 @@ export function monta(radice, lez, contesto) {
       const classe = giud === "stabili_verdi" ? "ok" : giud === "variabili" ? "avviso" : "male";
       figli.push(h("div", { class: `esito-scheda ${s.chiave === "repo" ? "male" : classe}`, "aria-live": "polite" }, h("div", {}, T[`chiave_${s.chiave}`])));
       figli.push(h("h4", {}, E.titolo_giri), h("div", { class: "fb-righe" }, h("div", { class: classe }, T[`giri_${giud}`]),
-        h("div", { class: "neutro" }, riempi(T[`modello_${s.modello}`] || T.giri_variabili, { t: sc.temperatura }))));
+        h("div", { class: "neutro" }, riempi(T[`modello_${s.modello}`]))));
     } else {
       const c = disegnaStriscia();
       let principale = T.non_lanciato, classe = "neutro";
@@ -622,7 +622,7 @@ export function monta(radice, lez, contesto) {
         figli.push(h("h4", {}, E.titolo_ciclo), h("p", { class: "fb-nota" }, testoCiclo));
       }
       figli.push(h("h4", {}, E.codice_titolo), h("div", { class: "fb-codice" },
-        ...sc.righe_repo.map((r) => h("span", { class: r.colpa && s.lanciato ? "fb-colpa" : null }, `${r.n}  ${r.codice}`))),
+        ...sc.righe_repo.map((r) => h("span", { class: r.colpa && s.lanciato ? "fb-colpa" : null }, r.n === null ? r.codice : `${r.n}  ${r.codice}`))),
         h("p", { class: "fb-nota" }, E.nota_codice));
     }
     figli.push(h("div", { class: "fb-esercizio" }, riempi(E.esercizio, { numero: sc.esercizio.numero, titolo: sc.esercizio.titolo })));
@@ -652,14 +652,14 @@ export function monta(radice, lez, contesto) {
     V.titoloImmagine.textContent = s.quando === "oggi" ? E.immagine_oggi : E.immagine_poi;
     disegnaBase();
     scriviPiede(null);
-    let contati = 10;
+    let contati = sc.requisiti.length;
     V.contaRighe.textContent = conNumero(T, "righe_n", { n: contati });
     for (let i = 0; i < righe.length; i++) {
       const r = righe[i], v = V.righe[i];
       v.testo.textContent = r.fissata ? riempi(T.riga_fissata, { nome: r.nome, versione: r.oggi }) : riempi(T.riga_libera, { nome: r.nome });
       v.fondo.style.setProperty("fill", C("dato", "chiaro"));
       if (r.tolta) {
-        // il pacchetto mai importato cade fuori dal foglio
+        // la dipendenza che nessun file chiama cade fuori dal foglio
         v.barra.style.setProperty("opacity", "1");
         v.testo.style.setProperty("fill", C("neutro", "testo"));
         v.pacco.setAttribute("opacity", "1");
@@ -685,11 +685,10 @@ export function monta(radice, lez, contesto) {
       v.instTesto.style.setProperty("fill", C(r.cambiata ? ruolo : "inchiostro", r.cambiata ? "testo" : "tinta"));
       if (!(await R.anima(v.inst, [{ opacity: 0, translate: "-10px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.breve * 1.5 }))) return false;
       v.fondo.style.setProperty("fill", C("carta"));
-      if (r.rotta) { await R.scuoti(v.inst); scriviPiede(riempi(T.nota_rompe, { nome: r.nome, versione: r.versione }), "errore"); }
+      if (r.rotta) { if (!(await R.scuoti(v.inst))) return false; scriviPiede(riempi(T.nota_rompe, { nome: r.nome, versione: r.versione }), "errore"); }
     }
     if (contati !== totale) throw new Error("conteggio delle righe incoerente");
-    await R.pulsa(V.immagineBox, { scala: 1.02 });
-    return true;
+    return R.pulsa(V.immagineBox, { scala: 1.02 });
   }
 
   // ------------------------------------------------ vista ambiente: la chiave e i tre giri
@@ -714,7 +713,7 @@ export function monta(radice, lez, contesto) {
       // la chiave entra nella cronologia e ci resta: il commit si colora
       const ok = await R.anima(V.chiave, [{ transform: `translate(${a.x}px, ${a.y}px)` }, { transform: `translate(${posto.r.x + posto.r.w - 56}px, ${posto.r.y + 18}px) scale(.8)` }], { durata: D.media, curva: kit.CURVE.muove });
       if (!ok) return false;
-      await R.scuoti(posto.g);
+      if (!(await R.scuoti(posto.g))) return false;
     } else if (s.chiave === "assente") {
       if (!(await R.anima(V.chiave, [{ opacity: 1 }, { opacity: 0.15 }], { durata: D.media }))) return false;
     } else if (!(await R.pulsa(posto.box, { scala: 1.03 }))) return false;
@@ -743,7 +742,7 @@ export function monta(radice, lez, contesto) {
       V.gettone.setAttribute("opacity", "0");
       gv.crmT.textContent = g.crm;
       const r2 = g.esito === "verde" ? "ok" : "errore";
-      await R.trasforma(gv.luce, { fill: C(r2), stroke: C(r2, "testo") }, { durata: D.media });
+      if (!(await R.trasforma(gv.luce, { fill: C(r2), stroke: C(r2, "testo") }, { durata: D.media }))) return false;
       gv.luceT.textContent = T[g.esito];
       gv.luceT.setAttribute("fill", C(r2, "testo"));
       if (!(await R.pulsa(gv.luce, { scala: 1.25 }))) return false;
@@ -801,8 +800,8 @@ export function monta(radice, lez, contesto) {
       da = p.fermate[i];
       const pv = V.porte[i];
       const scatta = i === p.porta;
-      pv.badgeT.textContent = scatta ? (i === 0 ? T.no : T["sì"]) : (i === 0 ? T["sì"] : T.no);
-      const ruolo = scatta ? (i === 0 ? "errore" : "azione") : "neutro";
+      pv.badgeT.textContent = scatta ? T["sì"] : T.no;
+      const ruolo = scatta ? "azione" : "neutro";
       pv.badgeFondo.style.setProperty("fill", C(ruolo, scatta ? "testo" : "chiaro"));
       pv.badgeT.setAttribute("fill", scatta ? C("carta") : C("tenue"));
       pv.badge.setAttribute("opacity", "1");
@@ -909,9 +908,9 @@ export function monta(radice, lez, contesto) {
     if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
     if (!Array.isArray(nuovo.comandi)) throw new Error("stato_animazione: comandi deve essere un elenco");
     for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
-    const ammessiValori = { quando: QUANDO, chiave: CHIAVI, modello: MODELLI, ordine: ORDINI, confronto: CONFRONTI, base: sc.basi.map((b) => b.id) };
+    const ammessiValori = { quando: QUANDO, chiave: CHIAVI, modello: MODELLI, ordine: ORDINI, confronto: CONFRONTI, porta: PORTE, base: sc.basi.map((b) => b.id) };
     for (const [k, valori] of Object.entries(ammessiValori)) if (!valori.includes(nuovo[k])) throw new Error(`stato_animazione: ${k} «${nuovo[k]}» non ammesso`);
-    for (const k of ["fissate", "pulite", "normalizza", "pulisci", "lanciato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
+    for (const k of ["fissate", "pulite", "normalizza", "lanciato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
     R.annulla();
     Object.assign(s, nuovo, { comandi: [...nuovo.comandi] });
     storia = []; ultimo = null; occupato = false;

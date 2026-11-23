@@ -1,20 +1,20 @@
-// Lezione interattiva "Il passaporto delle dipendenze" (PO2.4, Officina O2), costruita con il kit delle animazioni
-// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Al centro il repo adottato come un pacco con
-// l'etichetta della licenza vuota; intorno le dieci righe di requirements.txt e l'immagine della posta, ognuna legata
-// al pacco da un filo e con un passaporto (licenza SPDX, uso, avvisi, manutenzione: clic = primo piano).
-// Un'azione sul pacco manda una freccia al suo cancello (via libera o fermo per la licenza mancante); «Leggi le
-// licenze» fa passare un raggio che scrive gli identificatori SPDX; la scansione degli import taglia i fili dei
-// pacchetti mai importati e «Togli» li stacca, con il contatore che scende; pip-audit fa pulsare il pacchetto con
-// l'avviso illustrativo e accende il semaforo della pipeline (exit 1 ferma, exit 0 prosegue); l'immagine senza tag
-// sbiadisce finche' non la si sostituisce. «Decidi tu»: la scena accende ogni voce con il verdetto.
-// Tutti i testi e i dati vengono dallo scenario (licenze dichiarate su PyPI il 20/11/2026).
+// Lezione interattiva "Il passaporto delle dipendenze" (PO2.4, approfondimento di O2), costruita con il kit delle
+// animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Al centro il repo della finzione
+// «campagne-crm» come un pacco; intorno le righe di requirements.txt e l'immagine base del Dockerfile, ognuna legata al
+// pacco da un filo e con un passaporto (licenza, uso, avvisi; per l'immagine: numero scritto e correzioni: clic = primo
+// piano). Scegliere una famiglia di licenze manda una freccia al suo cancello (via libera o fermo, con il perche'
+// scritto nello scenario); «Leggi le licenze» fa passare un raggio che scrive il nome della licenza sotto ogni
+// dipendenza; la ricerca degli import taglia i fili delle dipendenze che nessun file chiama e «Togli» le stacca, con
+// il contatore che scende; pip-audit fa pulsare la dipendenza con l'avviso d'esempio e accende la luce della consegna
+// (codice 1 ferma, codice 0 prosegue); l'immagine base che non riceve piu' correzioni resta sbiadita finche' non la si
+// cambia. «Decidi tu»: le spiegazioni si rivelano A COMANDO, una per volta (segnalazione B5).
+// Tutti i testi e i dati vengono dallo scenario.
 
 const COMPONENTE = "passaporto_dipendenze";
 const VISTE = ["passaporto", "decidi"];
-const POSTE = ["mailhog", "mailpit"];
 const PX = { titolo: 15, testo: 14, mono: 14, numero: 26 };
 const MIN_SCALA = 13 / 14;
-const STATO_BASE = { vista: "passaporto", comandi: [], azione: "", letto: false, scansione: false, tolte: false, audit: false, aggiornato: false, posta: "mailhog", scelte: {}, verificato: false };
+const STATO_BASE = { vista: "passaporto", comandi: [], azione: "", letto: false, scansione: false, tolte: false, audit: false, aggiornato: false, base: "", scelte: {}, verificato: false };
 
 const STILE = `
 .lz-${COMPONENTE} .scena { display: flex; flex-direction: column; }
@@ -43,21 +43,27 @@ export function riempi(modello, valori = {}) {
     return String(valori[k]);
   });
 }
-/** Le voci intorno al pacco: le righe di requirements.txt e l'immagine della posta, con il loro stato. */
+/** Le immagini base fra cui scegliere (id nello scenario) e quella del repo, da cui si parte. */
+export function basi(sc) { return Object.keys(sc.immagini); }
+export function baseIniziale(sc) {
+  if (!sc.immagini[sc.immagine_iniziale]) throw new Error(`immagine iniziale sconosciuta: ${sc.immagine_iniziale}`);
+  return sc.immagine_iniziale;
+}
+/** Le voci intorno al pacco: le righe di requirements.txt e l'immagine base, con il loro stato. */
 export function voci(sc, s) {
   const req = sc.requisiti.map((r) => ({ id: r.nome, tipo: "pacchetto", ...r, tolta: s.tolte && r.uso === "inutile", avvisoAttivo: r.avviso && !s.aggiornato && !(s.tolte && r.uso === "inutile") }));
-  const img = sc.immagini[s.posta];
-  if (!img) throw new Error(`immagine della posta sconosciuta: ${s.posta}`);
-  return [...req, { id: "posta", tipo: "immagine", nome: img.nome, etichetta: img.etichetta, tag: img.tag, mantenuta: img.mantenuta, tolta: false, avvisoAttivo: false }];
+  const img = sc.immagini[s.base || baseIniziale(sc)];
+  if (!img) throw new Error(`immagine base sconosciuta: ${s.base}`);
+  return [...req, { id: "base", tipo: "immagine", nome: img.nome, etichetta: img.etichetta, tag: img.tag, mantenuta: img.mantenuta, tolta: false, avvisoAttivo: false }];
 }
-/** Pacchetti da tenere aggiornati (le righe di requirements.txt rimaste). */
+/** Dipendenze da tenere aggiornate (le righe di requirements.txt rimaste). */
 export function daAggiornare(sc, s) {
   return voci(sc, s).filter((v) => v.tipo === "pacchetto" && !v.tolta).length;
 }
 export function inutili(sc) {
   return sc.requisiti.filter((r) => r.uso === "inutile").map((r) => r.nome);
 }
-/** Esito di pip-audit: codice d'uscita e pacchetti segnalati. */
+/** Esito di pip-audit: codice di esito e dipendenze segnalate. */
 export function esitoAudit(sc, s) {
   const segnalati = voci(sc, s).filter((v) => v.avvisoAttivo).map((v) => v.nome);
   return { codice: segnalati.length ? 1 : 0, segnalati, pipeline: segnalati.length ? "ferma" : "prosegue" };
@@ -65,6 +71,7 @@ export function esitoAudit(sc, s) {
 export function azione(sc, id) {
   const a = sc.azioni.find((x) => x.id === id);
   if (!a) throw new Error(`azione sconosciuta: ${id}`);
+  if (typeof a.spiega !== "string" || !a.spiega.trim()) throw new Error(`azione ${id}: manca la spiegazione`);
   return a;
 }
 /** Riscontro del «Decidi tu». */
@@ -196,6 +203,7 @@ export function monta(radice, lez, contesto) {
   const GRUPPI = sc.gruppi_comandi;
 
   const s = { ...STATO_BASE, comandi: [], scelte: {} };
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate (una per ogni comando dello studente)
   let nomeFormato = "alto";
   let V = null;
   let lente = null;
@@ -211,8 +219,8 @@ export function monta(radice, lez, contesto) {
   gruppi.togli = h("button", { class: "btn pd-azione", onclick: () => togli() }, E.togli);
   gruppi.audit = h("button", { class: "btn btn-primario pd-azione", onclick: () => audit() }, E.audit);
   gruppi.aggiorna = h("button", { class: "btn pd-azione", onclick: () => aggiorna() }, E.aggiorna);
-  gruppi.posta = h("div", { class: "pd-gruppo" }, h("h4", {}, E.posta), h("div", { class: "segmentato verticale", role: "group", "aria-label": E.posta },
-    ...POSTE.map((p) => h("button", { "data-v": p, onclick: () => cambiaPosta(p) }, sc.immagini[p].nome))));
+  gruppi.base = h("div", { class: "pd-gruppo" }, h("h4", {}, E.base), h("div", { class: "segmentato verticale", role: "group", "aria-label": E.base },
+    ...basi(sc).map((p) => h("button", { "data-v": p, onclick: () => cambiaBase(p) }, sc.immagini[p].nome))));
   const tendine = {};
   gruppi.decidi = h("div", { class: "pd-gruppo" });
   sc.casi.forEach((c, i) => {
@@ -221,7 +229,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     gruppi.decidi.append(h("label", { class: "pd-caso" }, h("b", {}, riempi(T.caso, { n: i + 1 })), h("span", {}, c.testo), sel));
   });
-  gruppi.decidi.append(h("button", { class: "btn btn-primario pd-azione", onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario pd-azione", onclick: () => controlla() }, E.controlla);
+  gruppi.decidi.append(btnControlla);
   for (const g of GRUPPI) if (!gruppi[g]) throw new Error(`gruppo di comandi sconosciuto: ${g}`);
   const nessuno = h("p", { class: "pd-vuoto" }, E.comandi_nessuno);
   comandi.append(h("h3", {}, E.titolo_comandi), nessuno, ...GRUPPI.map((g) => gruppi[g]));
@@ -268,7 +277,7 @@ export function monta(radice, lez, contesto) {
       v.cam.append(g);
       v.sat.push({ g, box, nomeT, riga2, allarme, filo, r, vo });
     });
-    // zona bassa: cancelli delle azioni, semaforo della pipeline o verdetto
+    // zona bassa: cancelli delle famiglie di licenze, luce della consegna o verdetto
     const z = f.zona;
     v.zona = s_("g", {});
     v.cam.append(v.zona);
@@ -346,10 +355,14 @@ export function monta(radice, lez, contesto) {
   function aggiornaComandi() {
     const premi = (nodo, valore) => nodo.querySelectorAll("button[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === valore)));
     premi(gruppi.azione, s.azione);
-    premi(gruppi.posta, s.posta);
+    premi(gruppi.base, s.base);
     for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
     nessuno.classList.toggle("nascosto", s.comandi.length > 0);
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    // il comando del «Decidi tu» dice che cosa fara' il prossimo colpo
+    const fine = s.verificato && rivelati >= sc.casi.length;
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : fine ? E.rivelate_tutte : E.prossima;
+    btnControlla.disabled = fine;
   }
   function dettagli() {
     const d = [];
@@ -361,7 +374,7 @@ export function monta(radice, lez, contesto) {
       const a = esitoAudit(sc, s);
       d.push(!s.audit ? { classe: "neutro", testo: T.audit_da_lanciare } : a.codice ? { classe: "male", testo: riempi(T.audit_1, { nome: a.segnalati[0] }) } : { classe: "ok", testo: T.audit_0 });
     }
-    if (s.comandi.includes("posta") || s.posta !== "mailhog") d.push({ classe: s.posta === "mailpit" ? "ok" : "avviso", testo: T[`posta_${s.posta}`] });
+    if (s.comandi.includes("base") || s.base !== baseIniziale(sc)) { const img = sc.immagini[s.base]; d.push({ classe: img.tag && img.mantenuta ? "ok" : "avviso", testo: T[`base_${s.base}`] }); }
     return d;
   }
   function disegnaDestra() {
@@ -370,8 +383,10 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "pd-righe" }, ...v.righe.map((r) => h("div", { class: r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "male" }, r.testo))));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" },
+          h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "pd-righe" }, ...v.righe.slice(0, rivelati).map((r) => h("div", { class: r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "male" }, r.testo))));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
@@ -379,7 +394,7 @@ export function monta(radice, lez, contesto) {
       if (e) figli.push(h("div", { class: `esito-scheda ${e.classe}`, "aria-live": "polite" }, h("div", {}, e.testo)));
       const d = dettagli();
       if (d.length) figli.push(h("div", { class: "pd-righe" }, ...d.map((x) => h("div", { class: x.classe }, x.testo))));
-      if (s.letto) figli.push(h("p", { class: "pd-vuoto" }, riempi(E.fonte, { fonte: sc.fonte_licenze })));
+      if (s.letto) figli.push(h("p", { class: "pd-vuoto" }, riempi(E.lette_il, { data: sc.data_licenze })));
     }
     figli.push(h("div", { class: "pd-esercizio" }, riempi(E.esercizio, { numero: sc.esercizio.numero, titolo: sc.esercizio.titolo })));
     figli.push(h("div", { class: "pd-regola" }, E.regola));
@@ -406,7 +421,7 @@ export function monta(radice, lez, contesto) {
     aggiornaComandi();
     costruisci(); disegnaFermo();
     const a = azione(sc, id);
-    ultimo = { classe: a.permesso ? "ok" : "male", testo: riempi(T[a.permesso ? "azione_si" : "azione_no"], { azione: a.nome }) };
+    ultimo = { classe: a.permesso ? "ok" : "male", testo: a.spiega };
     disegnaDestra();
     const i = sc.azioni.findIndex((x) => x.id === id);
     const pv = V.porte[i];
@@ -417,13 +432,13 @@ export function monta(radice, lez, contesto) {
       if (!(await R.trasforma(pv.sbarra, { fill: C("ok"), transform: "translate(0px, -18px)" }, { durata: D.media }))) return false;
       V.verdetto.textContent = E.via_libera;
       V.verdetto.style.setProperty("fill", C("ok", "testo"));
-      await R.pulsa(pv.sbarra, { scala: 1.1 });
+      if (!(await R.pulsa(pv.sbarra, { scala: 1.1 }))) return false;
     } else {
       const ok = await R.rimbalza(V.freccia, tr, { fino: 1, suUrto: () => { pv.sbarra.style.setProperty("fill", C("errore", "testo")); R.scuoti(pv.sbarra); } });
       if (!ok) return false;
       V.verdetto.textContent = E.serve_permesso;
       V.verdetto.style.setProperty("fill", C("errore", "testo"));
-      await R.scuoti(V.etichettaLic);
+      if (!(await R.scuoti(V.etichettaLic))) return false;
     }
     V.freccia.setAttribute("opacity", "0");
     return true;
@@ -455,7 +470,7 @@ export function monta(radice, lez, contesto) {
     disegnaFermo();
     if (!(await raggio())) return false;
     s.scansione = true;
-    // i fili dei pacchetti mai importati si tagliano: tratteggio arancione e satellite segnato
+    // i fili delle dipendenze che nessun file chiama si tagliano: tratteggio arancione e satellite segnato
     for (const sv of V.sat) if (sv.vo.uso === "inutile") { disegnaSatellite(sv); if (!(await R.scuoti(sv.g))) return false; }
     ultimo = null;
     disegnaDestra();
@@ -471,8 +486,8 @@ export function monta(radice, lez, contesto) {
     await Promise.all(via.map((sv) => Promise.all([
       R.anima(sv.g, [{ opacity: 1, transform: "translate(0px, 0px)" }, { opacity: 0, transform: `translate(${sv.r.sinistra ? -30 : 30}px, 0px)` }], { durata: D.lunga, curva: kit.CURVE.esce }),
       R.anima(sv.filo, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media })])));
-    await R.contatore(V.numero, da, daAggiornare(sc, s), { durata: D.lunga });
-    await R.pulsa(V.numero, { scala: 1.2 });
+    if (!(await R.contatore(V.numero, da, daAggiornare(sc, s), { durata: D.lunga }))) return false;
+    if (!(await R.pulsa(V.numero, { scala: 1.2 }))) return false;
     disegnaFermo();
     ultimo = null;
     disegnaDestra();
@@ -487,10 +502,13 @@ export function monta(radice, lez, contesto) {
     if (!(await raggio())) return false;
     s.audit = true;
     const a = esitoAudit(sc, s);
-    for (const sv of V.sat) if (sv.vo.avvisoAttivo) { sv.allarme.setAttribute("opacity", "1"); await R.pulsa(sv.allarme, { scala: 1.4 }); await R.pulsa(sv.box, { scala: 1.06 }); }
+    for (const sv of V.sat) if (sv.vo.avvisoAttivo) {
+      sv.allarme.setAttribute("opacity", "1");
+      if (!(await R.pulsa(sv.allarme, { scala: 1.4 })) || !(await R.pulsa(sv.box, { scala: 1.06 }))) return false;
+    }
     disegnaAudit();
-    await R.pulsa(V.luce, { scala: 1.3 });
-    if (a.codice) await R.scuoti(V.luceT);
+    if (!(await R.pulsa(V.luce, { scala: 1.3 }))) return false;
+    if (a.codice && !(await R.scuoti(V.luceT))) return false;
     ultimo = null;
     disegnaDestra();
     return true;
@@ -499,22 +517,22 @@ export function monta(radice, lez, contesto) {
     s.aggiornato = true;
     return audit();
   }
-  async function cambiaPosta(p) {
+  async function cambiaBase(p) {
     R.annulla();
     if (!(await chiudiPassaporto())) return false;
-    const prima = s.posta;
-    s.posta = p;
+    const prima = s.base;
+    s.base = p;
     aggiornaComandi();
     const sv = V.sat.at(-1);
-    if (p === "mailhog") {
-      // l'immagine senza tag invecchia a vista: il colore sbiadisce
+    if (!sc.immagini[p].mantenuta) {
+      // l'immagine che non riceve piu' correzioni invecchia a vista: il colore sbiadisce
       disegnaSatellite(sv);
-      await R.anima(sv.g, [{ opacity: 1 }, { opacity: 0.55 }], { durata: D.lunga * 1.5 });
+      if (!(await R.anima(sv.g, [{ opacity: 1 }, { opacity: 0.55 }], { durata: D.lunga * 1.5 }))) return false;
     } else if (prima !== p) {
       if (!(await R.anima(sv.g, [{ opacity: 0.55 }, { opacity: 0.1 }], { durata: D.media }))) return false;
       disegnaSatellite(sv);
       if (!(await R.anima(sv.g, [{ opacity: 0.1 }, { opacity: 1 }], { durata: D.media }))) return false;
-      await R.pulsa(sv.box, { scala: 1.08 });
+      if (!(await R.pulsa(sv.box, { scala: 1.08 }))) return false;
     }
     ultimo = null;
     disegnaDestra();
@@ -524,31 +542,41 @@ export function monta(radice, lez, contesto) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte; s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
+    if (s.vista === "decidi" && V) { V.verdetto.textContent = " "; V.verdetto2.textContent = " "; }
     disegnaDestra();
   }
+  /**
+   * «Decidi tu» a comando: il primo colpo («Controlla») rivela la spiegazione del caso 1, ogni colpo dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole (segnalazione B5).
+   */
   async function controlla() {
+    if (s.vista !== "decidi") return false;
     R.annulla();
     if (!(await chiudiPassaporto())) return false;
-    s.verificato = true;
     const v = verifica(sc, s);
+    if (s.verificato && rivelati >= v.totali) return true;
+    s.verificato = true;
+    rivelati += 1;
+    const i = rivelati - 1;
+    aggiornaComandi();
     disegnaDestra();
     const tutti = [V.pacco, ...V.sat.map((x) => x.g)];
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i], r = v.righe[i];
-      const bersaglio = c.voce === "repo" ? V.pacco : V.sat.find((x) => x.vo.id === c.voce).g;
-      const ruolo = r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "errore";
-      if (!(await R.evidenzia([bersaglio], tutti, { opacita: 0.3 }))) return false;
-      V.verdetto2.textContent = riempi(E.caso_corrente, { n: i + 1, esito: r.breve });
-      V.verdetto2.style.setProperty("fill", C(ruolo, "testo"));
-      V.verdetto.textContent = sc.risposte_gioco.find((x) => x.id === c.migliore).nome;
-      V.verdetto.style.setProperty("fill", C("inchiostro"));
-      await R.pulsa(bersaglio, { scala: 1.08 });
-      if (!(await R.attendi(D.pausa * 1.8))) return false;
+    const c = sc.casi[i], r = v.righe[i];
+    const bersaglio = c.voce === "repo" ? V.pacco : V.sat.find((x) => x.vo.id === c.voce).g;
+    const ruolo = r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "errore";
+    V.verdetto2.textContent = riempi(E.caso_corrente, { n: i + 1, esito: r.breve });
+    V.verdetto2.style.setProperty("fill", C(ruolo, "testo"));
+    V.verdetto.textContent = sc.risposte_gioco.find((x) => x.id === c.migliore).nome;
+    V.verdetto.style.setProperty("fill", C("inchiostro"));
+    if (!(await R.evidenzia([bersaglio], tutti, { opacita: 0.3 }))) return false;
+    if (!(await R.pulsa(bersaglio, { scala: 1.08 }))) return false;
+    if (rivelati >= v.totali) {
+      V.verdetto2.textContent = riempi(E.punteggio_scena, { giuste: v.giuste, totali: v.totali });
+      V.verdetto2.style.setProperty("fill", C(v.giuste === v.totali ? "ok" : "avviso", "testo"));
     }
-    if (!(await R.ripristina(tutti))) return false;
-    V.verdetto2.textContent = " ";
-    V.verdetto.textContent = riempi(E.punteggio_scena, { giuste: v.giuste, totali: v.totali });
-    V.verdetto.style.setProperty("fill", C(v.giuste === v.totali ? "ok" : "avviso", "testo"));
     return true;
   }
   /** Chiude il passaporto aperto. false = mentre si chiudeva un altro comando ha annullato la corsa (scena ridisegnata). */
@@ -580,7 +608,7 @@ export function monta(radice, lez, contesto) {
   }
   async function intro() {
     if (s.vista !== "passaporto") return true;
-    if (s.comandi.includes("azione")) { await R.pulsa(V.pacco, { scala: 1.05 }); return R.scuoti(V.etichettaLic); }
+    if (s.comandi.includes("azione")) { if (!(await R.pulsa(V.pacco, { scala: 1.05 }))) return false; return R.scuoti(V.etichettaLic); }
     // i fili portano il flusso dal pacco alle voci
     const flussi = V.sat.filter((x) => !x.vo.tolta).map((x) => R.nastro(x.filo, { tratteggio: [6, 6] }));
     const ok = await R.attendi(D.lunga * 1.5);
@@ -596,7 +624,8 @@ export function monta(radice, lez, contesto) {
     if (!VISTE.includes(nuovo.vista)) throw new Error(`stato_animazione: vista sconosciuta «${nuovo.vista}»`);
     for (const g of nuovo.comandi) if (!GRUPPI.includes(g)) throw new Error(`stato_animazione: gruppo di comandi sconosciuto «${g}»`);
     if (nuovo.azione) azione(sc, nuovo.azione);
-    if (!POSTE.includes(nuovo.posta)) throw new Error(`stato_animazione: posta «${nuovo.posta}» non ammessa`);
+    if (nuovo.base === "") nuovo.base = baseIniziale(sc);
+    if (!basi(sc).includes(nuovo.base)) throw new Error(`stato_animazione: immagine base «${nuovo.base}» non ammessa`);
     for (const k of ["letto", "scansione", "tolte", "audit", "aggiornato", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
     for (const [id, r] of Object.entries(nuovo.scelte)) {
       if (!sc.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: caso sconosciuto «${id}»`);
@@ -605,6 +634,7 @@ export function monta(radice, lez, contesto) {
     R.annulla();
     Object.assign(s, nuovo, { comandi: [...nuovo.comandi], scelte: { ...nuovo.scelte } });
     ultimo = null;
+    rivelati = s.verificato ? sc.casi.length : 0;
     costruisci();
     disegnaFermo();
     aggiornaComandi();
@@ -639,6 +669,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); if (osservatore) osservatore.disconnect(); },
-    _prova: { stato: s, regia: R, leggi, scansiona, togli, audit, controlla, formato: () => nomeFormato },
+    _prova: { stato: s, regia: R, leggi, scansiona, togli, audit, controlla, scegli, rivelati: () => rivelati, formato: () => nomeFormato },
   };
 }

@@ -34,8 +34,9 @@ set "OFFICINA_TOKEN=<INCOLLA_QUI_IL_TOKEN_GITHUB>"
 
 rem ------------------------------ PARAMETRI (di solito non si toccano) ------------------------------
 rem  GITHUB_UTENTE: il profilo GitHub di France. NOME_REPO: il repo che gli studenti apriranno in Codespaces.
-rem  VISIBILITA: private (predefinito). _why: il repo contiene la copia del CRM patowari, che NON ha una licenza
-rem  esplicita (vedi codespaces_modello\officina\o2\PROVENIENZA.md): pubblico solo dopo il permesso dell'autore.
+rem  VISIBILITA: private (predefinito). _why: dal V5 (23/11/2026) il repo non contiene piu' materiale senza licenza
+rem  (il programma di O2, campagne-crm, e' opera originale del corso con licenza MIT: vedi
+rem  codespaces_modello\officina\o2\NOTA_DIDATTICA.md); renderlo pubblico resta una decisione di France.
 rem  Con un repo privato gli studenti vanno invitati come collaboratori (Settings > Collaborators).
 rem  AUTORE_EMAIL: indirizzo "noreply" di GitHub, cosi' l'email vera non finisce nella storia del repo.
 set "GITHUB_UTENTE=FranceGit"

@@ -9,8 +9,9 @@ Fonti (uniche fonti di verita', la cartella generata NON si modifica a mano):
                                    valuta, canarino), test del repo studente
   - esercizi/assistente/           l'assistente libero (O5), diventa assistente/ in radice
   - esercizi/officina/materiale/   materiale e file di partenza delle unita' O1-O10, diventa officina/o1..o10
-  - esercizi/officina/banco_classificatore.py, agentops.py, simulatore_recinto.py   codice del corso che il portale usa
-                                   per correggere e lo studente per provare (O2, O7-O8, O9-O10)
+  - esercizi/officina/agentops.py, simulatore_recinto.py   codice del corso che il portale usa per correggere e lo
+                                   studente per provare (O7-O8, O9-O10). Il banco dell'esercizio 8 NON va nel Codespace
+                                   (V5): lo studente prova con officina/o2/test_risposte.py, che non ne ha bisogno
 Solo esercizi e assistente: NON il corso (lezioni, domande, portale restano sul server).
 Un test (esercizi/tests/test_officina_kit.py) verifica che la cartella sia allineata alle fonti.
 """
@@ -23,7 +24,9 @@ RADICE = Path(__file__).resolve().parent.parent
 DESTINAZIONE = RADICE / "codespaces_modello"
 KIT = RADICE / "strumenti" / "codespaces"
 MATERIALE = RADICE / "esercizi" / "officina" / "materiale"
-SALTA = {"__pycache__", ".pytest_cache"}
+# outbox: cartella che campagne-crm (O2) crea quando gira; una prova fatta per sbaglio dentro l'originale non deve
+# finire nel Codespace
+SALTA = {"__pycache__", ".pytest_cache", "outbox"}
 
 INIZIO_OFFICINA = '"""Esercizi dell\'Officina (O1-O10): materiale, file di partenza e codice del corso condiviso con il portale."""\n'
 # copie di lavoro: il file di partenza difettoso, col nome che lo studente modifica (e che pacchetto.py raccoglie)
@@ -54,7 +57,7 @@ COPIE_DI_LAVORO.update({_O10 + dest: sorgente for dest, sorgente in {
     "Dockerfile": "o10/partenza/Dockerfile",
     "docker-compose.yml": "o10/partenza/docker-compose.yml",
     "requirements.txt": "o10/partenza/requirements.txt",
-    "app/agents/response_classifier.py": "o2/crm_adottato/app/agents/response_classifier.py",
+    "app/replies.py": "o2/campagne-crm/replies.py",
     "schema/lead.schema.json": "o10/partenza/schema/lead.schema.json",
     "strumenti_crm.json": "o10/partenza/strumenti_crm.json",
     "mcp.json": "o10/partenza/mcp.json",
@@ -71,7 +74,6 @@ COPIE_DI_LAVORO.update({_O10 + dest: sorgente for dest, sorgente in {
 }.items()})
 # codice del corso condiviso fra correttore e Codespace (stesse funzioni, stesso esito)
 CODICE_CONDIVISO = {
-    "officina/banco_classificatore.py": "banco_classificatore.py",
     "officina/agentops.py": "agentops.py",
     "officina/simulatore_recinto.py": "simulatore_recinto.py",
 }

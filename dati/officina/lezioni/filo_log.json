@@ -3,57 +3,14 @@
  "pillola": "PO2.3",
  "componente": "filo_log",
  "titolo": {
-  "it": "Il filo dei log",
-  "en": "The log thread"
+  "it": "Dal log al test piccolo",
+  "en": "From the log to the small test"
  },
  "sottotitolo": {
-  "it": "Con una chiave scaduta la campagna dice «successo» ma i log dicono errore: si risale alla prima causa e la si inchioda con un test che fallisce, senza ancora correggere.",
-  "en": "With an expired key the campaign says «success» but the logs say error: you trace back to the first cause and pin it down with a failing test, without fixing it yet."
+  "it": "Con la chiave scaduta la campagna risulta completata ma il log dice errore: si risale alla prima causa, la si riproduce con un test piccolo, e si scopre un'attesa che chiude lo sportello a tutti.",
+  "en": "With the expired key the campaign looks completed but the log says error: you trace the first cause, reproduce it with a small test, and discover a wait that closes the counter to everyone."
  },
  "segmenti": [
-  {
-   "id": "sintomo",
-   "titolo": {
-    "it": "Successo per l'API, errore per i log",
-    "en": "Success for the API, error for the logs"
-   },
-   "narrazione": [
-    {
-     "it": "Con una chiave Groq scaduta la campagna del repo adottato risponde «Campaign processed successfully». Sembra tutto a posto.",
-     "en": "With an expired Groq key the adopted repo's campaign answers «Campaign processed successfully». Everything looks fine."
-    },
-    {
-     "it": "I log raccontano un'altra storia: per ogni lead quattro volte «Error calling Groq API», poi gli errori di decodifica degli agenti. La risposta dice successo, i log dicono errore.",
-     "en": "The logs tell another story: for every lead «Error calling Groq API» four times, then the agents' decoding errors. The answer says success, the logs say error."
-    },
-    {
-     "it": "Le righe del nastro sono ricostruite dalle stringhe dei print; l'errore di Groq è illustrativo.",
-     "en": "The tape lines are rebuilt from the print strings; the Groq error text is illustrative."
-    }
-   ],
-   "prova": {
-    "it": "Nella finestra 3 lancia la campagna con la chiave valida, poi con quella scaduta: che cosa cambia nella risposta dell'API, e che cosa nel nastro della finestra 2?",
-    "en": "In window 3 run the campaign with the valid key, then the expired one: what changes in the API answer, and on the tape in window 2?"
-   },
-   "concetti": [
-    "CO22"
-   ],
-   "stato_animazione": {
-    "vista": "campagna",
-    "comandi": [
-     "chiave",
-     "lancia"
-    ],
-    "chiave": "valida",
-    "registro": "print",
-    "filo": "",
-    "client": "finto",
-    "chiave_test": "finta",
-    "attesa": "raises",
-    "sonno": "time",
-    "lanciato": true
-   }
-  },
   {
    "id": "prima_causa",
    "titolo": {
@@ -62,25 +19,29 @@
    },
    "narrazione": [
     {
-     "it": "I log si leggono come una prova, in ordine di tempo: il primo errore è la causa, quelli dopo sono la cascata.",
-     "en": "Logs are read as evidence, in time order: the first error is the cause, the ones after are the cascade."
-    },
-    {
-     "it": "• «Error calling Groq API» nasce in _get_completion, che inghiotte l'eccezione e restituisce una stringa vuota;",
-     "en": "• «Error calling Groq API» is born in _get_completion, which swallows the exception and returns an empty string;"
-    },
-    {
-     "it": "• «Error decoding Scoring Agent response» viene dopo: lo ScoringAgent riceve \"\" e ripiega su 50 «Medium»;",
-     "en": "• «Error decoding Scoring Agent response» comes after: the ScoringAgent gets \"\" and falls back to 50 «Medium»;"
-    },
-    {
-     "it": "• l'email inviata è l'ultima conseguenza: parte con il corpo vuoto.",
-     "en": "• the sent email is the last consequence: it leaves with an empty body."
+     "it": "Con la chiave scaduta il log di campagne-crm ripete «model call failed». Un log si legge dall'alto: il primo errore è la causa, il resto è conseguenza.",
+     "en": "With the expired key campagne-crm's log repeats «model call failed». Read a log from the top: the first error is the cause, the rest consequence."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 tira il filo di una riga: dove porta nella finestra 2? Prova con la prima riga rossa e con una della cascata.",
-    "en": "In window 3 pull the thread of a line: where does it lead in window 2? Try the first red line and one from the cascade."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "In «Tira il filo di una riga» scegli «La prima riga rossa».",
+      "en": "In «Pull the thread of a line» choose «The first red line»."
+     },
+     {
+      "it": "Poi le altre due righe, una alla volta.",
+      "en": "Then the other two lines, one at a time."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il filo va dalla riga alla parte del programma da cui nasce; nella finestra 4 la traduzione. Dove finiscono i tre fili?",
+     "en": "In window 2 the thread goes from the line to the part of the program behind it; window 4 translates it. Where do the three threads end?"
+    }
    },
    "concetti": [
     "CO22"
@@ -103,22 +64,34 @@
   {
    "id": "print_logger",
    "titolo": {
-    "it": "print o logger.exception",
-    "en": "print or logger.exception"
+    "it": "print o logger: quanto è grave ogni riga",
+    "en": "print or logger: how serious each line is"
    },
    "narrazione": [
     {
-     "it": "print scrive una riga senza livello e senza traccia: un errore e un messaggio qualunque si confondono.",
-     "en": "print writes a line with no level and no traceback: an error and any other message look alike."
+     "it": "campagne-crm scrive nel log con print: righe nude, dove un errore sembra una notizia.",
+     "en": "campagne-crm writes to the log with print: bare lines, where an error looks like a piece of news."
     },
     {
-     "it": "Con il modulo logging, logger.exception scrive al livello ERROR e aggiunge la traccia; il livello predefinito è WARNING, quindi i messaggi INFO non compaiono [PY-DOC].",
-     "en": "With the logging module, logger.exception writes at ERROR level and adds the traceback; the default level is WARNING, so INFO messages do not show [PY-DOC]."
+     "it": "Un logger, strumento di Python per i log, scrive davanti a ogni riga quanto è grave (ERROR = errore, INFO = notizia) e, per gli errori, dove sono nati.",
+     "en": "A logger, Python's tool for logs, puts in front of each line how serious it is (ERROR, or INFO for news) and, for errors, where they arose."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 passa da print a logger.exception e guarda il nastro della finestra 2: che cosa compare accanto a ogni errore?",
-    "en": "In window 3 switch from print to logger.exception and watch the tape in window 2: what appears next to each error?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "In «Come scrive il programma» scegli «logger», poi di nuovo «print».",
+      "en": "In «How the program writes» choose «logger», then «print» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: che cosa compare davanti agli errori? Quali righe spariscono?",
+     "en": "In window 2: what appears in front of the errors? Which lines disappear?"
+    }
    },
    "concetti": [
     "CO22"
@@ -141,34 +114,96 @@
   {
    "id": "banco_prova",
    "titolo": {
-    "it": "Riprodurre in piccolo: il test che fallisce",
-    "en": "Reproduce it small: the failing test"
+    "it": "Un test piccolo, con un sostituto del modello",
+    "en": "A small test, with a stand-in for the model"
    },
    "narrazione": [
     {
-     "it": "Prima di correggere si riproduce il difetto in piccolo, senza rete e senza chiave vera:",
-     "en": "Before fixing, you reproduce the defect small, with no network and no real key:"
+     "it": "Prima di correggere si riproduce il difetto con un test piccolo, che prova un pezzo solo: ask_model, la parte di ai.py che chiama il modello. Lo lancia pytest, il programma che esegue i test.",
+     "en": "Before fixing, reproduce the defect with a small test on one piece: ask_model, the part of ai.py that calls the model. pytest, the program that runs tests, runs it."
     },
     {
-     "it": "• monkeypatch.setattr mette al posto del client di Groq uno finto che solleva l'errore;",
-     "en": "• monkeypatch.setattr swaps the Groq client for a fake one that raises the error;"
+     "it": "Tre blocchi. 1: al posto del servizio vero, un sostituto che risponde sempre «chiave non valida». 2: una chiave finta, valida solo nel test. 3: che cosa ci aspettiamo: che ask_model si fermi con un errore chiaro.",
+     "en": "Three blocks. 1: instead of the real service, a stand-in that always answers «invalid key». 2: a fake key, valid in the test only. 3: what we expect: ask_model stops with a clear error."
     },
     {
-     "it": "• monkeypatch.setenv dà una chiave finta solo a quel test: a fine test tutto torna com'era [PYTEST-DOC];",
-     "en": "• monkeypatch.setenv gives a fake key to that test only: at the end everything goes back as it was [PYTEST-DOC];"
-    },
-    {
-     "it": "• pytest.raises dice che cosa ci si aspetta: _get_completion deve fermarsi con un errore parlante.",
-     "en": "• pytest.raises states the expectation: _get_completion must stop with a talking error."
-    },
-    {
-     "it": "Il test descrive il comportamento giusto, non quello attuale: oggi è rosso, e per il motivo giusto, letto nel messaggio.",
-     "en": "The test describes the right behaviour, not the current one: today it is red, for the right reason, read in the message."
+     "it": "Oggi ask_model va avanti con un testo vuoto: il test è rosso, e per il motivo giusto.",
+     "en": "Today ask_model goes on with an empty text: the test is red, and for the right reason."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Esegui il test»: di che colore è il semaforo, e perché? Poi cambia un blocco alla volta e rileggi il messaggio.",
-    "en": "In window 3 press «Run the test»: what colour is the light, and why? Then change one block at a time and reread the message."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Esegui il test» senza cambiare i blocchi.",
+      "en": "Press «Run the test» without changing the blocks."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 la luce e il messaggio di pytest; nella finestra 4 il suo significato.",
+     "en": "In window 2 the light and pytest's message; in window 4 its meaning."
+    }
+   },
+   "concetti": [
+    "CO23"
+   ],
+   "stato_animazione": {
+    "vista": "banco",
+    "comandi": [
+     "esegui_test"
+    ],
+    "chiave": "scaduta",
+    "registro": "print",
+    "filo": "",
+    "client": "finto",
+    "chiave_test": "finta",
+    "attesa": "raises",
+    "sonno": "time",
+    "lanciato": false
+   }
+  },
+  {
+   "id": "rosso_giusto",
+   "titolo": {
+    "it": "Rosso per il motivo sbagliato, verde inutile",
+    "en": "Red for the wrong reason, useless green"
+   },
+   "narrazione": [
+    {
+     "it": "Un test può essere rosso per il motivo sbagliato, o verde e inutile:",
+     "en": "A test can be red for the wrong reason, or green and useless:"
+    },
+    {
+     "it": "• con il servizio vero dipende da internet, non dal difetto;",
+     "en": "• with the real service it depends on the internet, not the defect;"
+    },
+    {
+     "it": "• con la chiave vera nel file, la chiave finisce nel repo;",
+     "en": "• with the real key in the file, the key ends up in the repo;"
+    },
+    {
+     "it": "• se ti aspetti un testo vuoto è verde: approva il difetto.",
+     "en": "• expecting an empty text makes it green: it approves the defect."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Cambia un blocco alla volta e premi «Esegui il test»; poi rimettilo com'era.",
+      "en": "Change one block at a time, press «Run the test», then put it back."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 la luce e il messaggio dopo ogni prova: quale è verde ma inutile?",
+     "en": "In window 2 light and message after each try: which is green but useless?"
+    }
    },
    "concetti": [
     "CO23"
@@ -194,26 +229,46 @@
   {
    "id": "coda",
    "titolo": {
-    "it": "Secondo indizio: il server che non risponde",
-    "en": "Second clue: the server that does not answer"
+    "it": "L'attesa che blocca: lo sportello chiuso",
+    "en": "The wait that blocks: the closed counter"
    },
    "narrazione": [
     {
-     "it": "Nei log un lead arriva ogni sei secondi, e intanto il server non risponde ad altre richieste.",
-     "en": "In the logs a lead arrives every six seconds, and meanwhile the server does not answer other requests."
+     "it": "Pensa a uno sportello con un solo impiegato che, dopo ogni cliente, aspetta 5 secondi. Se intanto chiude lo sportello, nessuno viene servito.",
+     "en": "Picture a counter with one clerk who waits 5 seconds after each customer. If the counter closes meanwhile, nobody is served."
     },
     {
-     "it": "process_campaign è async ma chiama time.sleep(6): una chiamata bloccante ferma il ciclo degli eventi, e con lui tutto il server [PY-DOC]. await asyncio.sleep(6) aspetta senza bloccare.",
-     "en": "process_campaign is async but calls time.sleep(6): a blocking call stops the event loop, and the whole server with it [PY-DOC]. await asyncio.sleep(6) waits without blocking."
+     "it": "server.py fa così: dopo ogni contatto aspetta 5 secondi senza rispondere a nessuno. Con 5 contatti, 25 secondi di silenzio anche per GET /health, la richiesta «sei vivo?».",
+     "en": "server.py does this: after each contact it waits 5 seconds answering nobody. With 5 contacts, 25 silent seconds even for GET /health, the «are you alive?» request."
     },
     {
-     "it": "Lo metti in pratica nell'esercizio 8 «Adotta un repo»: una scelta chiede che cosa produce la campagna con la chiave scaduta.",
-     "en": "You put it into practice in exercise 8 «Adopt a repo»: one choice asks what the campaign produces with the expired key."
+     "it": "I nomi tecnici: l'impiegato è il ciclo degli eventi; l'attesa che chiude lo sportello è una chiamata bloccante; async, davanti alla funzione, promette lo sportello aperto. time.sleep rompe la promessa, await asyncio.sleep la mantiene.",
+     "en": "Technical names: the clerk is the event loop; the wait that closes the counter is a blocking call; async, in front of the function, promises an open counter. time.sleep breaks the promise, await asyncio.sleep keeps it."
+    },
+    {
+     "it": "In pratica: esercizio 8, facoltativo, nel Codespace.",
+     "en": "In practice: exercise 8, optional, in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Lancia e chiedi il report»: quando risponde il server alla seconda richiesta? Poi passa ad asyncio.sleep e riprova.",
-    "en": "In window 3 press «Run and ask for the report»: when does the server answer the second request? Then switch to asyncio.sleep and try again."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Lancia e chiedi GET /health».",
+      "en": "Press «Run and ask GET /health»."
+     },
+     {
+      "it": "Scegli «Attesa che non blocca» e rilancia.",
+      "en": "Choose «Wait that does not block» and run again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, l'orologio: dopo quanti secondi risponde GET /health, ogni volta?",
+     "en": "In window 2, the clock: after how many seconds does GET /health answer, each time?"
+    }
    },
    "concetti": [
     "CO22"
@@ -242,16 +297,16 @@
    },
    "narrazione": [
     {
-     "it": "I log sono una prova: si leggono in ordine di tempo, il primo errore è la causa e il resto è cascata.",
-     "en": "Logs are evidence: you read them in time order, the first error is the cause and the rest is cascade."
+     "it": "In un log il primo errore è la causa; un logger dice quanto è grave ogni riga.",
+     "en": "In a log the first error is the cause; a logger says how serious each line is."
     },
     {
-     "it": "logger.exception registra livello e traccia; un ripiego silenzioso trasforma un errore in un falso successo.",
-     "en": "logger.exception records level and traceback; a silent fallback turns an error into a false success."
+     "it": "Un difetto si riproduce con un test piccolo, rosso per il motivo giusto.",
+     "en": "Reproduce a defect with a small test, red for the right reason."
     },
     {
-     "it": "Il difetto si inchioda con un test piccolo, client finto, chiave finta e pytest.raises: rosso per il motivo giusto prima della correzione.",
-     "en": "The defect is pinned down with a small test, fake client, fake key and pytest.raises: red for the right reason before the fix."
+     "it": "Un'attesa bloccante chiude lo sportello a tutte le richieste.",
+     "en": "A blocking wait closes the counter to every request."
     }
    ],
    "concetti": [
@@ -263,7 +318,7 @@
     "comandi": [],
     "chiave": "scaduta",
     "registro": "logger",
-    "filo": "groq",
+    "filo": "modello",
     "client": "finto",
     "chiave_test": "finta",
     "attesa": "raises",
@@ -285,129 +340,138 @@
    "sonno",
    "lancia_coda"
   ],
+  "stazione_causa": "ask",
+  "riga_causa": "modello",
   "stazioni": [
    {
-    "id": "llm",
-    "nome": "LLMService",
-    "sotto": "_get_completion",
+    "id": "ask",
+    "nome": "ask_model",
+    "sotto": "ai.py",
     "stato": "return \"\""
    },
    {
-    "id": "scoring",
-    "nome": "ScoringAgent",
-    "sotto": "score_lead",
-    "stato": "50 · Medium"
+    "id": "punti",
+    "nome": "score",
+    "sotto": "scoring.py",
+    "stato": "65"
    },
    {
-    "id": "enrichment",
-    "nome": "EnrichmentAgent",
-    "sotto": "enrich_lead",
-    "stato": "persona: Unknown"
-   },
-   {
-    "id": "outreach",
-    "nome": "OutreachAgent",
-    "sotto": "draft_email",
+    "id": "scrivi",
+    "nome": "write_email",
+    "sotto": "ai.py",
     "stato": "email: \"\""
    },
    {
-    "id": "classifier",
-    "nome": "ResponseClassifier",
-    "sotto": "simulate_response",
-    "stato": "Unknown"
+    "id": "salva",
+    "nome": "server.py",
+    "sotto": {
+     "it": "mette in outbox/",
+     "en": "puts in outbox/"
+    },
+    "stato": {
+     "it": "file vuoto",
+     "en": "empty file"
+    }
    },
    {
-    "id": "email",
-    "nome": "EmailService",
-    "sotto": "send_email",
-    "stato": "body: \"\""
-   }
-  ],
-  "lead": [
-   {
-    "nome": "Sofia Bianchi",
-    "email": "sofia.bianchi@lumetra.example"
+    "id": "etichetta",
+    "nome": "label_reply",
+    "sotto": "ai.py",
+    "stato": "label: \"\""
    },
    {
-    "nome": "Davide Ferraris",
-    "email": "d.ferraris@curalis.example"
-   },
-   {
-    "nome": "Chiara Pozzi",
-    "email": "chiara.p@shelfwise.example"
-   },
-   {
-    "nome": "Pietro Gatti",
-    "email": "pietro.gatti@fintora.example"
-   },
-   {
-    "nome": "Noemi Galbiati",
-    "email": "n.galbiati@ferrobrio.example"
+    "id": "stato",
+    "nome": "status_from_label",
+    "sotto": "replies.py",
+    "stato": "unknown"
    }
   ],
   "righe_scaduta": [
    {
-    "id": "groq",
-    "stazione": "llm",
-    "testo": "Error calling Groq API: Error code: 401",
-    "livello": "ERROR",
-    "traccia": "  traceback: AuthenticationError"
-   },
-   {
-    "id": "decodifica",
-    "stazione": "scoring",
-    "testo": "Error decoding Scoring Agent response",
-    "livello": "ERROR",
-    "traccia": "  traceback: JSONDecodeError"
-   },
-   {
-    "id": "groq2",
-    "stazione": "llm",
-    "testo": "Error calling Groq API: Error code: 401",
-    "livello": "ERROR",
-    "traccia": "  traceback: AuthenticationError"
-   },
-   {
-    "id": "decodifica2",
-    "stazione": "enrichment",
-    "testo": "Error decoding Enrichment Agent response",
-    "livello": "ERROR",
-    "traccia": "  traceback: JSONDecodeError"
-   },
-   {
-    "id": "groq3",
-    "stazione": "llm",
-    "testo": "Error calling Groq API: Error code: 401",
-    "livello": "ERROR",
-    "traccia": "  traceback: AuthenticationError"
-   },
-   {
-    "id": "groq4",
-    "stazione": "llm",
-    "testo": "Error calling Groq API: Error code: 401",
-    "livello": "ERROR",
-    "traccia": "  traceback: AuthenticationError"
-   },
-   {
-    "id": "decodifica3",
-    "stazione": "classifier",
-    "testo": "Error decoding Response Classifier data",
-    "livello": "ERROR",
-    "traccia": "  traceback: JSONDecodeError"
-   },
-   {
-    "id": "email",
-    "stazione": "email",
-    "testo": "Email sent to sarah.chen@… via SMTP",
+    "id": "punti",
+    "stazione": "punti",
+    "testo": "Clelia Moretto: score 65",
     "livello": "INFO",
     "traccia": ""
+   },
+   {
+    "id": "modello",
+    "stazione": "ask",
+    "testo": "model call failed: … '401 Unauthorized'",
+    "livello": "ERROR",
+    "traccia": "  File \"ai.py\", line 23, in ask_model",
+    "catena": [
+     "ask"
+    ]
+   },
+   {
+    "id": "seguito",
+    "stazione": "ask",
+    "testo": "For more information check: https://…/401",
+    "livello": "SEGUITO",
+    "traccia": ""
+   },
+   {
+    "id": "salvata",
+    "stazione": "salva",
+    "testo": "email saved for clelia.moretto@orvea.example",
+    "livello": "INFO",
+    "traccia": "",
+    "catena": [
+     "salva",
+     "scrivi",
+     "ask"
+    ]
+   },
+   {
+    "id": "modello2",
+    "stazione": "ask",
+    "testo": "model call failed: … '401 Unauthorized'",
+    "livello": "ERROR",
+    "traccia": "  File \"ai.py\", line 23, in ask_model",
+    "catena": [
+     "ask"
+    ]
+   },
+   {
+    "id": "seguito2",
+    "stazione": "ask",
+    "testo": "For more information check: https://…/401",
+    "livello": "SEGUITO",
+    "traccia": ""
+   },
+   {
+    "id": "stato",
+    "stazione": "stato",
+    "testo": "reply of Clelia Moretto: unknown",
+    "livello": "INFO",
+    "traccia": "",
+    "catena": [
+     "stato",
+     "etichetta",
+     "ask"
+    ]
    }
   ],
   "righe_valida": [
    {
-    "id": "email",
-    "stazione": "email",
-    "testo": "Email sent to sarah.chen@… via SMTP",
+    "id": "punti",
+    "stazione": "punti",
+    "testo": "Clelia Moretto: score 65",
+    "livello": "INFO",
+    "traccia": ""
+   },
+   {
+    "id": "salvata",
+    "stazione": "salva",
+    "testo": "email saved for clelia.moretto@orvea.example",
+    "livello": "INFO",
+    "traccia": ""
+   },
+   {
+    "id": "stato",
+    "stazione": "stato",
+    "testo": "reply of Clelia Moretto: interested",
     "livello": "INFO",
     "traccia": ""
    }
@@ -415,56 +479,64 @@
   "righe_logger_mostrate": 4,
   "fili": [
    {
-    "id": "groq",
+    "id": "modello",
     "nome": {
      "it": "La prima riga rossa",
      "en": "The first red line"
     }
    },
    {
-    "id": "decodifica",
+    "id": "salvata",
     "nome": {
-     "it": "Una riga della cascata (decodifica)",
-     "en": "A cascade line (decoding)"
+     "it": "La riga email saved for",
+     "en": "The email saved for line"
     }
    },
    {
-    "id": "email",
+    "id": "stato",
     "nome": {
-     "it": "La riga dell'email inviata",
-     "en": "The sent-email line"
+     "it": "La riga reply of … unknown",
+     "en": "The reply of … unknown line"
     }
    }
   ],
   "cascata": [
-   "scoring",
-   "enrichment",
-   "outreach",
-   "classifier",
-   "email"
+   "scrivi",
+   "salva",
+   "etichetta",
+   "stato"
   ],
-  "risposta_api": "200 · Campaign processed successfully",
+  "risposta_api": "200 · Campaign completed · emails_sent: 5",
   "numero_lead": 5,
-  "attesa_secondi": 6,
+  "attesa_secondi": 5,
   "blocchi": {
    "client": [
     {
      "id": "finto",
-     "codice": "setattr(llm, \"client\", ClientFinto401())"
+     "codice": "setattr(ai, \"_client\", sostituto_401)"
     },
     {
      "id": "vero",
-     "codice": "llm = LLMService()  # Groq vero, in rete"
+     "codice": {
+      "it": "ai._client()  # il servizio vero",
+      "en": "ai._client()  # the real service"
+     }
     }
    ],
    "chiave_test": [
     {
      "id": "finta",
-     "codice": "setenv(\"GROQ_API_KEY\", \"chiave-finta\")"
+     "codice": {
+      "it": "setenv(\"LLM_API_KEY\", \"chiave-finta\")",
+      "en": "setenv(\"LLM_API_KEY\", \"fake-key\")"
+     }
     },
     {
      "id": "vera_nel_file",
-     "codice": "GROQ_API_KEY = \"gsk_…\"  # nel file"
+     "codice": {
+      "it": "LLM_API_KEY = \"…la chiave vera…\"",
+      "en": "LLM_API_KEY = \"…the real key…\""
+     }
     }
    ],
    "attesa": [
@@ -474,11 +546,11 @@
     },
     {
      "id": "successo",
-     "codice": "assert llm._get_completion(p) == \"\""
+     "codice": "assert ai.ask_model(p) == \"\""
     }
    ]
   },
-  "file_test": "test_campagna.py",
+  "file_test": "test_chiave_scaduta.py",
   "esiti_test": {
    "rosso_giusto": {
     "luce": "errore",
@@ -486,15 +558,24 @@
    },
    "rete": {
     "luce": "avviso",
-    "messaggio": "FAILED · ConnectionError (rete, chiave vera)"
+    "messaggio": {
+     "it": "FAILED · ConnectError (internet, chiave vera)",
+     "en": "FAILED · ConnectError (internet, real key)"
+    }
    },
    "segreto": {
     "luce": "avviso",
-    "messaggio": "una chiave vera nel file finisce nel repo"
+    "messaggio": {
+     "it": "fermo: una chiave vera nel file finisce nel repo",
+     "en": "stopped: a real key in the file ends up in the repo"
+    }
    },
    "verde_inutile": {
     "luce": "ok",
-    "messaggio": "PASSED · il test approva il ripiego"
+    "messaggio": {
+     "it": "PASSED · il test approva il testo vuoto",
+     "en": "PASSED · the test approves the empty text"
+    }
    }
   },
   "esercizio": {
@@ -510,8 +591,8 @@
     "en": "Commands for this step"
    },
    "chiave": {
-    "it": "Chiave di Groq",
-    "en": "Groq key"
+    "it": "Chiave LLM_API_KEY",
+    "en": "LLM_API_KEY key"
    },
    "chiave_valida": {
     "it": "Valida",
@@ -530,36 +611,36 @@
     "en": "Pull the thread of a line"
    },
    "registro": {
-    "it": "Come scrive il repo",
-    "en": "How the repo writes"
+    "it": "Come scrive il programma",
+    "en": "How the program writes"
    },
    "registro_print": {
     "it": "print",
     "en": "print"
    },
    "registro_logger": {
-    "it": "logger.exception",
-    "en": "logger.exception"
+    "it": "logger",
+    "en": "logger"
    },
    "client": {
-    "it": "Blocco 1 · client del modello",
-    "en": "Block 1 · model client"
+    "it": "Blocco 1 · chi risponde al posto del modello",
+    "en": "Block 1 · who answers in place of the model"
    },
    "client_finto": {
-    "it": "finto, solleva 401",
-    "en": "fake, raises 401"
+    "it": "un sostituto",
+    "en": "a stand-in"
    },
    "client_vero": {
-    "it": "Groq vero",
-    "en": "real Groq"
+    "it": "il servizio vero",
+    "en": "the real service"
    },
    "chiave_test": {
-    "it": "Blocco 2 · chiave nel test",
-    "en": "Block 2 · key in the test"
+    "it": "Blocco 2 · quale chiave usa il test",
+    "en": "Block 2 · which key the test uses"
    },
    "chiave_test_finta": {
-    "it": "finta, con setenv",
-    "en": "fake, with setenv"
+    "it": "finta, solo nel test",
+    "en": "fake, in the test only"
    },
    "chiave_test_vera_nel_file": {
     "it": "vera, scritta nel file",
@@ -570,60 +651,56 @@
     "en": "Block 3 · what you expect"
    },
    "attesa_raises": {
-    "it": "pytest.raises",
-    "en": "pytest.raises"
+    "it": "un errore chiaro",
+    "en": "a clear error"
    },
    "attesa_successo": {
-    "it": "risultato \"\"",
-    "en": "result \"\""
+    "it": "un testo vuoto",
+    "en": "an empty text"
    },
    "esegui_test": {
     "it": "Esegui il test",
     "en": "Run the test"
    },
    "sonno": {
-    "it": "Attesa fra due lead",
-    "en": "Wait between two leads"
+    "it": "Come aspetta fra due contatti",
+    "en": "How it waits between two contacts"
    },
    "sonno_time": {
-    "it": "time.sleep(6)",
-    "en": "time.sleep(6)"
+    "it": "Attesa che blocca",
+    "en": "Wait that blocks"
    },
    "sonno_asyncio": {
-    "it": "await asyncio.sleep(6)",
-    "en": "await asyncio.sleep(6)"
+    "it": "Attesa che non blocca",
+    "en": "Wait that does not block"
    },
    "lancia_coda": {
-    "it": "Lancia e chiedi il report",
-    "en": "Run and ask for the report"
+    "it": "Lancia e chiedi GET /health",
+    "en": "Run and ask GET /health"
    },
    "comandi_nessuno": {
     "it": "In questo passo non ci sono comandi: rileggi la finestra 1 e guarda la finestra 2.",
     "en": "There are no commands in this step: reread window 1 and watch window 2."
    },
    "descrizione_scena": {
-    "it": "Il filo dei log: a sinistra le parti del repo che scrivono, a destra il nastro dei log, sopra la risposta dell'API; poi il banco del test e la coda delle richieste.",
-    "en": "The log thread: on the left the parts of the repo that write, on the right the log tape, above the API answer; then the test bench and the request queue."
-   },
-   "nastro": {
-    "it": "nastro dei log",
-    "en": "log tape"
+    "it": "A sinistra le parti di campagne-crm da cui nasce ogni riga, a destra il log, sopra la risposta del servizio; poi i tre blocchi del test con le tre luci, e la coda delle richieste davanti allo sportello.",
+    "en": "On the left the parts of campagne-crm each line comes from, on the right the log, above it the service's answer; then the three blocks of the test with the three lights, and the queue of requests in front of the counter."
    },
    "email_vuote": {
     "it": "email vuote",
     "en": "empty emails"
    },
    "altri_lead": {
-    "it": "+ {n} righe uguali per gli altri {lead} lead",
-    "en": "+ {n} identical lines for the other {lead} leads"
+    "it": "+ {n} righe uguali per gli altri {lead} contatti",
+    "en": "+ {n} similar lines for the other {lead} contacts"
    },
    "altre_righe": {
-    "it": "+ altre {n} righe di questo lead",
-    "en": "+ {n} more lines for this lead"
+    "it": "+ altre {n} righe di questo contatto",
+    "en": "+ {n} more lines for this contact"
    },
    "info_nascoste": {
-    "it": "le righe INFO non compaiono: livello WARNING",
-    "en": "INFO lines do not show: WARNING level"
+    "it": "righe INFO nascoste: si vedono avvisi ed errori",
+    "en": "INFO lines hidden: warnings and errors show"
    },
    "in_attesa": {
     "it": "Premi «Lancia la campagna»",
@@ -634,8 +711,8 @@
     "en": "waiting for the answer…"
    },
    "semaforo": {
-    "it": "esito",
-    "en": "outcome"
+    "it": "esito del test",
+    "en": "test outcome"
    },
    "luce_errore": {
     "it": "rosso giusto",
@@ -654,32 +731,32 @@
     "en": "clock"
    },
    "campagna": {
-    "it": "POST /api/process-campaign",
-    "en": "POST /api/process-campaign"
+    "it": "POST /campaign",
+    "en": "POST /campaign"
    },
-   "richiesta_report": {
-    "it": "GET /api/report",
-    "en": "GET /api/report"
+   "richiesta_salute": {
+    "it": "GET /health",
+    "en": "GET /health"
    },
-   "risposta_report": {
+   "risposta_salute": {
     "it": "risposta",
     "en": "answer"
    },
    "server": {
-    "it": "server",
-    "en": "server"
+    "it": "server.py",
+    "en": "server.py"
    },
    "server_bloccato": {
-    "it": "server bloccato",
-    "en": "server blocked"
+    "it": "sportello chiuso",
+    "en": "counter closed"
    },
    "server_libero": {
-    "it": "server libero",
-    "en": "server free"
+    "it": "sportello aperto",
+    "en": "counter open"
    },
    "lead_n": {
-    "it": "lead {n}",
-    "en": "lead {n}"
+    "it": "contatto {n}",
+    "en": "contact {n}"
    },
    "secondi": {
     "it": "{n} s",
@@ -690,84 +767,154 @@
     "en": "What happens"
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio {numero}: {titolo}.",
-    "en": "You put it into practice in exercise {numero}: {titolo}."
+    "it": "Per approfondire nel Codespace: esercizio {numero}, {titolo}.",
+    "en": "To go deeper in the Codespace: exercise {numero}, {titolo}."
    },
    "regola": {
-    "it": "Dalla prima riga rossa al test che la inchioda: prima di toccare il codice.",
-    "en": "From the first red line to the test that pins it down: before touching the code."
+    "it": "Dalla prima riga rossa al test che la riproduce: prima di toccare il codice.",
+    "en": "From the first red line to the test that reproduces it: before touching the code."
    }
   },
   "testi": {
    "esito_valida": {
-    "it": "Chiave valida: 5 email inviate, nessun errore nel nastro. La risposta e i log dicono la stessa cosa.",
-    "en": "Valid key: 5 emails sent, no errors on the tape. The answer and the logs say the same thing."
+    "it": "Chiave valida: 5 email scritte, nessun errore nel log. La risposta e il log dicono la stessa cosa.",
+    "en": "Valid key: 5 emails written, no error in the log. The answer and the log say the same thing."
    },
    "esito_scaduta": {
-    "it": "Chiave scaduta: l'API risponde lo stesso «successo», ma il nastro è pieno di errori e partono 5 email vuote.",
-    "en": "Expired key: the API still answers «success», but the tape is full of errors and 5 empty emails go out."
+    "it": "Chiave scaduta: il servizio risponde lo stesso «Campaign completed», ma il log è pieno di errori e in outbox ci sono 5 email vuote.",
+    "en": "Expired key: the service still answers «Campaign completed», but the log is full of errors and outbox holds 5 empty emails."
    },
    "dettaglio_scaduta": {
-    "it": "{righe} righe di log rosse per {n} lead, nessuna nella risposta dell'API.",
-    "en": "{righe} red log lines for {n} leads, none in the API answer."
+    "it": "{righe} volte «model call failed» per {n} contatti (due chiamate al modello ciascuno); nessun segno nella risposta del servizio.",
+    "en": "«model call failed» {righe} times for {n} contacts (two calls to the model each); no sign of it in the service's answer."
    },
-   "filo_groq": {
-    "it": "Prima causa: _get_completion inghiotte l'errore di Groq e restituisce \"\". Da lì la cascata: 50 «Medium», persona «Unknown», email vuote.",
-    "en": "First cause: _get_completion swallows the Groq error and returns \"\". From there the cascade: 50 «Medium», persona «Unknown», empty emails."
+   "filo_modello": {
+    "it": "Prima causa. «model call failed» = la chiamata al modello è fallita; «401 Unauthorized» = chiave non valida. La scrive ask_model (ai.py, riga 26), che subito dopo restituisce un testo vuoto invece di fermarsi. La riga sotto, «For more information check…», è la seconda metà dello stesso messaggio: un indirizzo che spiega il codice 401.",
+    "en": "First cause. «model call failed» says the call to the model failed; «401 Unauthorized» = invalid key. It is written by ask_model (ai.py, line 26), which right after returns an empty text instead of stopping. The line below, «For more information check…», is the second half of the same message: an address explaining code 401."
    },
-   "filo_decodifica": {
-    "it": "Lo ScoringAgent non è la causa: ha ricevuto \"\". Il filo continua fino a _get_completion, una riga prima nel tempo.",
-    "en": "The ScoringAgent is not the cause: it received \"\". The thread goes on to _get_completion, one line earlier in time."
+   "filo_salvata": {
+    "it": "«email saved for…» = email salvata. Sembra una buona notizia, ma è una conseguenza: server.py salva quello che riceve da write_email, e write_email ha ricevuto un testo vuoto da ask_model. Il file in outbox è vuoto.",
+    "en": "«email saved for…» looks like good news, but it is a consequence: server.py saves what it gets from write_email, and write_email got an empty text from ask_model. The file in outbox is empty."
    },
-   "filo_email": {
-    "it": "L'email inviata è l'ultima conseguenza: il corpo vuoto arriva da OutreachAgent, che a sua volta ha ricevuto \"\".",
-    "en": "The sent email is the last consequence: the empty body comes from OutreachAgent, which in turn received \"\"."
+   "filo_stato": {
+    "it": "«reply of Clelia Moretto: unknown» = risposta di Clelia: sconosciuta. Altra conseguenza: label_reply ha ricevuto un testo vuoto da ask_model, e status_from_label, con un'etichetta vuota, sceglie «unknown».",
+    "en": "«reply of Clelia Moretto: unknown» is another consequence: label_reply got an empty text from ask_model, and status_from_label, given an empty label, picks «unknown»."
    },
    "filo_nessuno": {
     "it": "Scegli una riga nella finestra 3 e segui il filo.",
     "en": "Choose a line in window 3 and follow the thread."
    },
    "registro_print": {
-    "it": "print: righe senza livello e senza traccia; per trovare l'errore devi leggerle tutte.",
-    "en": "print: lines with no level and no traceback; to find the error you must read them all."
+    "it": "print: righe nude. Per trovare l'errore devi leggerle tutte.",
+    "en": "print: bare lines. To find the error you have to read them all."
    },
    "registro_logger": {
-    "it": "logger.exception: livello ERROR e traccia dell'eccezione accanto a ogni errore; con il livello predefinito WARNING gli errori si vedono sempre.",
-    "en": "logger.exception: ERROR level and the exception's traceback next to each error; with the default WARNING level errors always show."
+    "it": "logger: davanti a ogni errore c'è ERROR e, sotto, il punto del programma dove è nato (ai.py, riga 23). Così sarebbe il log se campagne-crm usasse un logger.",
+    "en": "logger: each error has ERROR in front and, below, the point of the program where it was born (ai.py, line 23). This is how the log would look if campagne-crm used a logger."
    },
    "test_rosso_giusto": {
-    "it": "Rosso per il motivo giusto: «DID NOT RAISE». Il test vuole un errore parlante e _get_completion lo inghiotte. Ora puoi correggere.",
-    "en": "Red for the right reason: «DID NOT RAISE». The test wants a talking error and _get_completion swallows it. Now you can fix it."
+    "it": "Rosso per il motivo giusto. «FAILED» = fallito; «DID NOT RAISE» = non ha sollevato l'errore: il test voleva che ask_model si fermasse con un errore chiaro, e invece ask_model ha restituito un testo vuoto. Ora si può correggere.",
+    "en": "Red for the right reason. «DID NOT RAISE» says the error was not raised: the test wanted ask_model to stop with a clear error, and instead ask_model returned an empty text. Now you can fix it."
    },
    "test_rete": {
-    "it": "Rosso per il motivo sbagliato: il client vero va in rete e usa una chiave vera. Il test dipende da Groq, non dal difetto.",
-    "en": "Red for the wrong reason: the real client goes over the network and uses a real key. The test depends on Groq, not on the defect."
+    "it": "Rosso per il motivo sbagliato. «ConnectError» = errore di collegamento: il test usa il servizio vero, quindi dipende da internet e da una chiave vera, non dal difetto.",
+    "en": "Red for the wrong reason. «ConnectError» is a connection error: the test uses the real service, so it depends on the internet and on a real key, not on the defect."
    },
    "test_segreto": {
-    "it": "Fermo prima di partire: una chiave vera scritta nel file di test finisce nel repo. La chiave dei test è finta.",
-    "en": "Stopped before starting: a real key written in the test file ends up in the repo. The test key is fake."
+    "it": "Fermo prima di partire: una chiave vera scritta nel file del test finisce nel repo. La chiave dei test è sempre finta.",
+    "en": "Stopped before starting: a real key written in the test file ends up in the repo. The key in tests is always fake."
    },
    "test_verde_inutile": {
-    "it": "Verde, ma inutile: il test controlla che esca \"\", cioè approva il ripiego silenzioso. Descrive il comportamento attuale, non quello giusto.",
-    "en": "Green, but useless: the test checks that \"\" comes out, so it approves the silent fallback. It describes the current behaviour, not the right one."
+    "it": "Verde, ma inutile. «PASSED» = superato: il test controlla che esca un testo vuoto, cioè approva proprio il difetto. Descrive quello che il programma fa oggi, non quello che dovrebbe fare.",
+    "en": "Green, but useless. «PASSED»: the test checks that an empty text comes out, that is it approves the very defect. It describes what the program does today, not what it should do."
    },
    "test_da_eseguire": {
     "it": "Componi il test con i tre blocchi e premi «Esegui il test».",
     "en": "Build the test with the three blocks and press «Run the test»."
    },
    "coda_time": {
-    "it": "Con time.sleep(6) il server resta fermo: GET /api/report aspetta la fine della campagna, {secondi} secondi.",
-    "en": "With time.sleep(6) the server stays frozen: GET /api/report waits for the end of the campaign, {secondi} seconds."
+    "it": "Sportello chiuso: con time.sleep(5) la richiesta GET /health aspetta la fine della campagna, {secondi} secondi. È una chiamata bloccante: finché dura, il ciclo degli eventi (l'unico impiegato di server.py) non serve nessun altro.",
+    "en": "Counter closed: with time.sleep(5) the GET /health request waits for the end of the campaign, {secondi} seconds. It is a blocking call: while it lasts, the event loop (server.py's only clerk) serves nobody else."
    },
    "coda_asyncio": {
-    "it": "Con await asyncio.sleep(6) il ciclo degli eventi resta libero: GET /api/report riceve la risposta subito, mentre la campagna continua.",
-    "en": "With await asyncio.sleep(6) the event loop stays free: GET /api/report gets its answer at once, while the campaign goes on."
+    "it": "Sportello aperto: con await asyncio.sleep(5) durante l'attesa il ciclo degli eventi serve le altre richieste. GET /health riceve la risposta subito, mentre la campagna continua.",
+    "en": "Counter open: with await asyncio.sleep(5) the event loop serves the other requests during the wait. GET /health gets its answer at once, while the campaign goes on."
    },
    "coda_da_lanciare": {
-    "it": "Premi «Lancia e chiedi il report».",
-    "en": "Press «Run and ask for the report»."
+    "it": "Premi «Lancia e chiedi GET /health».",
+    "en": "Press «Run and ask GET /health»."
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "prima_causa",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "il log di campagne-crm ripete «model call failed»",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "print_logger",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un logger, strumento di Python per i log",
+   "fonti": [
+    "PY-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "banco_prova",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Lo lancia pytest",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "banco_prova",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "un sostituto che risponde sempre",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "coda",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Pensa a uno sportello con un solo impiegato",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "coda",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "dopo ogni contatto aspetta 5 secondi",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "coda",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "l'impiegato è il ciclo degli eventi",
+   "fonti": [
+    "PY-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

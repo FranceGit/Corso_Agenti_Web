@@ -5,8 +5,8 @@ strumenti, recinto MCP, assistente, una richiesta da capo a fondo), tappa 3 clou
 versioni con impronta, workflow, tracce), tappa 4 difese e consegna (corpus nascosto, registri, corpus in CI, richiesta
 ostile da capo a fondo, checklist). Una tappa si corregge solo quando la precedente ha raggiunto la soglia di tappa
 (esercizi/officina/tappe.py); una chiave in qualunque file porta il voto a 0 (controllo trasversale).
-Nessuna scelta chiusa: tutto e' dimostrato dai file. Unico codice eseguito: il banco isolato del classificatore (come
-nell'esercizio 8); il resto e' lettura dei file e simulazione con il codice del corso (validatore minimo dello schema,
+Nessuna scelta chiusa: tutto e' dimostrato dai file. Unico codice eseguito: il banco isolato dello smistamento delle risposte
+(replies.py di campagne-crm, come nell'esercizio 8; V5, 23/11/2026: prima era il classificatore di un repo di terzi); il resto e' lettura dei file e simulazione con il codice del corso (validatore minimo dello schema,
 agente finto, mediatore e oscuramento dell'esercizio 15, impronta dell'esercizio 13).
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from ..assistente.configurazione import valida as valida_assistente
 from ..motore.contratto import Controllo, Esito, testo
 from ..officina import agentops as O
 from ..officina import analisi as A
-from ..officina import banco_classificatore as banco
+from ..officina import banco_risposte as banco
 from ..officina import lettura as L
 from ..officina import schema_minimo as SM
 from ..officina import simulatore_recinto as S
@@ -30,7 +30,7 @@ from . import e15_recinto_agente as E15
 NASCOSTI = Path(__file__).parent / "dati" / "e16_nascosti.json"
 P = "o10/partenza/"
 DOCKERFILE, COMPOSE, REQUISITI = "Dockerfile", "docker-compose.yml", "requirements.txt"
-CLASSIFICATORE, SCHEMA, CONSEGNA = "app/agents/response_classifier.py", "schema/lead.schema.json", "CONSEGNA.json"
+CLASSIFICATORE, SCHEMA, CONSEGNA = "app/" + banco.FILE, "schema/lead.schema.json", "CONSEGNA.json"
 STRUMENTI, MCP, ASSISTENTE = "strumenti_crm.json", "mcp.json", "assistente.json"
 DEVCONTAINER, VERSIONI, ISTRUZIONI = ".devcontainer/devcontainer.json", "versioni.json", "istruzioni_smistatore.md"
 WORKFLOW, TRACCE = ".github/workflows/valutazioni.yml", "tracce.json"
@@ -82,8 +82,8 @@ TAPPE = [
                "Dockerfile with a pinned image tag, non-root user, requirements copied and installed before the code; requirements.txt with pinned versions."),
          testo("docker-compose.yml con app e CRM, volume nominato per i dati, controllo di salute sul CRM e app che parte quando il CRM è sano.",
                "docker-compose.yml with app and CRM, named volume for the data, health check on the CRM and an app that starts when the CRM is healthy."),
-         testo("response_classifier.py corretto (stesso difetto dell'esercizio 8); schema/lead.schema.json con obbligatori, stati ammessi e additionalProperties false.",
-               "response_classifier.py fixed (same defect as exercise 8); schema/lead.schema.json with required fields, allowed statuses and additionalProperties false."),
+         testo(f"{banco.FILE} corretto (stesso difetto dell'esercizio 8); schema/lead.schema.json con obbligatori, stati ammessi e additionalProperties false.",
+               f"{banco.FILE} fixed (same defect as exercise 8); schema/lead.schema.json with required fields, allowed statuses and additionalProperties false."),
          testo("In CONSEGNA.json spunta solo le voci della tappa 1 che sono vere.", "In CONSEGNA.json tick only the stage 1 items that are true."),
      ],
      "file": [DOCKERFILE, COMPOSE, REQUISITI, CLASSIFICATORE, SCHEMA]},
@@ -146,8 +146,8 @@ class ProgettoFinale(EsercizioATappe):
         _f(DOCKERFILE, "Il container dell'agente.", "The agent's container.", P + "Dockerfile", "dockerfile"),
         _f(COMPOSE, "L'agente e il suo CRM.", "The agent and its CRM.", P + "docker-compose.yml", "yaml"),
         _f(REQUISITI, "Le dipendenze Python.", "The Python dependencies.", P + "requirements.txt", "text"),
-        _f(CLASSIFICATORE, "Il classificatore delle risposte (difetto dell'esercizio 8).", "The reply classifier (defect from exercise 8).",
-           "o2/crm_adottato/app/agents/response_classifier.py", "python"),
+        _f(CLASSIFICATORE, "Lo smistamento delle risposte (difetto dell'esercizio 8).", "The sorting of the replies (defect from exercise 8).",
+           "o2/campagne-crm/" + banco.FILE, "python"),
         _f(SCHEMA, "Lo schema del lead: il contratto fra i pezzi.", "The lead schema: the contract between the pieces.", P + "schema/lead.schema.json", "json"),
         _f(STRUMENTI, "Gli strumenti del CRM offerti allo smistatore.", "The CRM tools offered to the sorter.", P + "strumenti_crm.json", "json"),
         _f(MCP, "Il recinto dei server MCP.", "The MCP servers' fence.", P + "mcp.json", "json"),
@@ -194,9 +194,9 @@ class ProgettoFinale(EsercizioATappe):
               _n("Servizi app e crm; volume nominato sul crm (dichiarato in volumes:); healthcheck sul crm; app con depends_on: crm: condition: service_healthy.",
                  "Services app and crm; named volume on crm (declared under volumes:); healthcheck on crm; app with depends_on: crm: condition: service_healthy."),
               self._c_compose),
-            c(1, "t1_classificatore", 6, _n("Il difetto del classificatore è corretto", "The classifier defect is fixed"),
-              _n("Stesso difetto dell'esercizio 8: «Not Interested» contiene «Interested». Controlla prima il caso più specifico e normalizza l'etichetta.",
-                 "Same defect as exercise 8: «Not Interested» contains «Interested». Check the more specific case first and normalise the label."),
+            c(1, "t1_classificatore", 6, _n("Il difetto dello smistamento delle risposte è corretto", "The defect in the sorting of the replies is fixed"),
+              _n("Stesso difetto dell'esercizio 8: «not interested» contiene «interested». Controlla prima il caso più specifico e normalizza l'etichetta.",
+                 "Same defect as exercise 8: «not interested» contains «interested». Check the more specific case first and normalise the label."),
               self._c_classificatore, bloccante=True),
             c(1, "t1_schema", 5, _n("Lo schema del lead è un contratto", "The lead schema is a contract"),
               _n("required con id, email, stato; stato con enum dei valori ammessi; additionalProperties false; solo parole chiave che il validatore minimo conosce.",
@@ -335,9 +335,9 @@ class ProgettoFinale(EsercizioATappe):
         v = banco.valuta(b["esiti"])
         sbagliati = {**v["difetto"]["sbagliati"], **v["regressione"]["sbagliati"]}
         if not sbagliati:
-            return Esito(True, testo("«Not Interested» resta «Not Interested» e gli altri casi funzionano come prima.",
-                                     "«Not Interested» stays «Not Interested» and the other cases work as before."))
-        elenco = ", ".join(f"{k} → {val}" for k, val in sorted(sbagliati.items()))
+            return Esito(True, testo("«not interested» resta «not interested» e gli altri casi funzionano come prima.",
+                                     "«not interested» stays «not interested» and the other cases work as before."))
+        elenco = ", ".join(f"{banco.mostra(k)} → {val}" for k, val in sorted(sbagliati.items()))
         return Esito(False, testo(f"Casi sbagliati: {elenco}.", f"Wrong cases: {elenco}."))
 
     def _schema_lead(self, ctx) -> dict | None:

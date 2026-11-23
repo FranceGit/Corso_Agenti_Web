@@ -76,8 +76,8 @@
      "en": "Groq backend, empty variable. The assistant stops at once, when creating the backend: the error names GROQ_API_KEY, says how to set it in Codespaces and on the PC, or how to work offline."
     },
     {
-     "it": "Il repo adottato non parte: config.Settings pretende GROQ_API_KEY e pydantic risponde «Field required». Almeno non tace, ma non dice come rimediare [REPO-PATOWARI].",
-     "en": "The adopted repo does not start: config.Settings demands GROQ_API_KEY and pydantic answers «Field required». Not silent, but no remedy either [REPO-PATOWARI]."
+     "it": "Un CRM d'esempio non parte: la sua configurazione pretende GROQ_API_KEY e risponde «Field required». Almeno non tace, ma non dice come rimediare.",
+     "en": "A sample CRM does not start: its configuration demands GROQ_API_KEY and answers «Field required». Not silent, but no remedy either."
     }
    ],
    "prova": {
@@ -111,12 +111,12 @@
    },
    "narrazione": [
     {
-     "it": "Ora la chiave c'è ma è scaduta: Groq risponde HTTP 401. In LLMService._get_completion ogni eccezione finisce in un print e in return \"\".",
-     "en": "Now the key exists but has expired: Groq answers HTTP 401. In LLMService._get_completion every exception ends in a print and return \"\"."
+     "it": "Ora la chiave c'è ma è scaduta: Groq risponde HTTP 401. Nel CRM d'esempio ogni eccezione finisce in un print e in return \"\".",
+     "en": "Now the key exists but has expired: Groq answers HTTP 401. In the sample CRM every exception ends in a print and return \"\"."
     },
     {
-     "it": "Il silenzio si propaga: ogni lead prende punteggio 50 «Medium», persona «Unknown», e parte un'email vuota. L'API risponde «Campaign processed successfully» per 5 lead: sembra vero, è falso.",
-     "en": "The silence spreads: every lead gets score 50 «Medium», persona «Unknown», and an empty email goes out anyway. The API answers «Campaign processed successfully» for 5 leads: it looks true, it is false."
+     "it": "Il silenzio si propaga: ogni lead prende punteggio 50 «Medium», persona «Unknown», e parte un'email vuota. L'API risponde «Campaign completed» per 5 lead: sembra vero, è falso.",
+     "en": "The silence spreads: every lead gets score 50 «Medium», persona «Unknown», and an empty email goes out anyway. The API answers «Campaign completed» for 5 leads: it looks true, it is false."
     },
     {
      "it": "L'assistente invece esce con codice 2 e dice di rigenerare la chiave.",
@@ -153,12 +153,12 @@
    },
    "narrazione": [
     {
-     "it": "Per openai/gpt-oss-20b il piano gratuito ammette 30 richieste e 8000 token al minuto (letti il 20/11/2026, da riverificare [GROQ-DOC]). Il repo adottato fa 4 chiamate per lead e aspetta 6 secondi prima di ognuno, «per evitare i limiti».",
-     "en": "For openai/gpt-oss-20b the free plan allows 30 requests and 8000 tokens per minute (read on 20/11/2026, to be checked again [GROQ-DOC]). The adopted repo makes 4 calls per lead and waits 6 seconds before each, «to avoid the limits»."
+     "it": "Per openai/gpt-oss-20b il piano gratuito ammette 30 richieste e 8000 token al minuto (letti il 20/11/2026, da riverificare [GROQ-DOC]). Il CRM d'esempio fa 4 chiamate per lead e aspetta 6 secondi prima di ognuno, «per evitare i limiti».",
+     "en": "For openai/gpt-oss-20b the free plan allows 30 requests and 8000 tokens per minute (read on 20/11/2026, to be checked again [GROQ-DOC]). The sample CRM makes 4 calls per lead and waits 6 seconds before each, «to avoid the limits»."
     },
     {
-     "it": "Con 600 token per chiamata, una stima, il limite dei token scatta alla quattordicesima chiamata, sul quarto lead. Da lì Groq risponde 429: il repo adottato lo trasforma in punteggi 50 ed email vuote, l'assistente si ferma e dice fra quanti secondi riprovare.",
-     "en": "With 600 tokens per call, an estimate, the token limit triggers at the fourteenth call, on the fourth lead. Then Groq answers 429: the adopted repo turns it into scores of 50 and empty emails, the assistant stops and says when to retry."
+     "it": "Con 600 token per chiamata, una stima, il limite dei token scatta alla quattordicesima chiamata, sul quarto lead. Da lì Groq risponde 429: il CRM d'esempio lo trasforma in punteggi 50 ed email vuote, l'assistente si ferma e dice fra quanti secondi riprovare.",
+     "en": "With 600 tokens per call, an estimate, the token limit triggers at the fourteenth call, on the fourth lead. Then Groq answers 429: the sample CRM turns it into scores of 50 and empty emails, the assistant stops and says when to retry."
     }
    ],
    "prova": {
@@ -375,8 +375,8 @@
      "en": "The .gitignore excludes .env: committing it takes force."
     },
     "spiega": {
-     "it": "Il .gitignore del repo adottato esclude .env (riga 39). Se è stato committato, la chiave va revocata e rigenerata: cancellare il file non basta, la cronologia la conserva.",
-     "en": "The adopted repo's .gitignore excludes .env (line 39). If it was committed, the key must be revoked and regenerated: deleting the file is not enough, the history keeps it."
+     "it": "Il .gitignore del progetto esclude .env. Se è stato committato, la chiave va revocata e rigenerata: cancellare il file non basta, la cronologia la conserva.",
+     "en": "The project's .gitignore excludes .env. If it was committed, the key must be revoked and regenerated: deleting the file is not enough, the history keeps it."
     }
    },
    {
@@ -494,8 +494,8 @@
     "repo": "non_parte",
     "chiamata": null,
     "spiega": {
-     "it": "GROQ_API_KEY non è impostata. L'assistente se ne accorge quando crea il backend groq, prima di qualunque chiamata; il repo adottato quando importa app.config.",
-     "en": "GROQ_API_KEY is not set. The assistant notices when it creates the groq backend, before any call; the adopted repo when it imports app.config."
+     "it": "GROQ_API_KEY non è impostata. L'assistente se ne accorge quando crea il backend groq, prima di qualunque chiamata; il CRM d'esempio quando legge la sua configurazione.",
+     "en": "GROQ_API_KEY is not set. The assistant notices when it creates the groq backend, before any call; the sample CRM when it reads its configuration."
     }
    },
    {
@@ -507,8 +507,8 @@
     "repo": "silenzio",
     "chiamata": 1,
     "spiega": {
-     "it": "La chiave c'è ma Groq la rifiuta. Nel repo adottato l'eccezione finisce nella console e il metodo restituisce una stringa vuota.",
-     "en": "The key is there but Groq rejects it. In the adopted repo the exception ends up in the console and the method returns an empty string."
+     "it": "La chiave c'è ma Groq la rifiuta. Nel CRM d'esempio l'eccezione finisce nella console e il metodo restituisce una stringa vuota.",
+     "en": "The key is there but Groq rejects it. In the sample CRM the exception ends up in the console and the method returns an empty string."
     }
    },
    {
@@ -533,8 +533,8 @@
     "repo": "silenzio",
     "chiamata": 1,
     "spiega": {
-     "it": "Il modello non esiste più nel piano gratuito, per esempio llama3-8b-8192 citato nel README del repo adottato.",
-     "en": "The model no longer exists on the free plan, for example llama3-8b-8192 quoted in the adopted repo's README."
+     "it": "Il modello non esiste più nel piano gratuito, per esempio llama3-8b-8192.",
+     "en": "The model no longer exists on the free plan, for example llama3-8b-8192."
     }
    },
    {
@@ -639,8 +639,8 @@
     ],
     "giusta": "ripiego",
     "spiega": {
-     "it": "È il ripiego di LLMService._get_completion: la campagna prosegue con punteggi 50 ed email vuote.",
-     "en": "It is the fallback of LLMService._get_completion: the campaign goes on with scores of 50 and empty emails."
+     "it": "È il ripiego silenzioso del CRM d'esempio: la campagna prosegue con punteggi 50 ed email vuote.",
+     "en": "It is the silent fallback of the sample CRM: the campaign goes on with scores of 50 and empty emails."
     }
    },
    {
@@ -725,8 +725,8 @@
     "en": "Check"
    },
    "descrizione_scena": {
-    "it": "Dove vive la chiave e chi la vede; l'assistente e il repo adottato davanti allo stesso guasto; le chiamate della campagna contro i limiti del minuto",
-    "en": "Where the key lives and who sees it; the assistant and the adopted repo facing the same failure; the campaign calls against the per-minute limits"
+    "it": "Dove vive la chiave e chi la vede; l'assistente e il CRM d'esempio davanti allo stesso guasto; le chiamate della campagna contro i limiti del minuto",
+    "en": "Where the key lives and who sees it; the assistant and the sample CRM facing the same failure; the campaign calls against the per-minute limits"
    },
    "titolo_chiave": {
     "it": "DOVE VIVE LA CHIAVE, CHI LA VEDE",
@@ -762,8 +762,8 @@
     "en": "Assistant"
    },
    "repo_adottato": {
-    "it": "Repo adottato",
-    "en": "Adopted repo"
+    "it": "CRM d'esempio",
+    "en": "Sample CRM"
    },
    "verdetto_parla": {
     "it": "errore parlante",
@@ -781,12 +781,12 @@
     "it": "non parte, senza rimedio",
     "en": "does not start, no remedy"
    },
-   "successo": "Campaign processed successfully",
+   "successo": "Campaign completed",
    "falso": {
     "it": "FALSO",
     "en": "FALSE"
    },
-   "non_parte_1": "pydantic: config.Settings",
+   "non_parte_1": "pydantic: Settings",
    "non_parte_2": "GROQ_API_KEY: Field required",
    "lead_breve": "L{n}",
    "conta_token": {
@@ -908,8 +908,8 @@
     "en": "exit code {n}"
    },
    "esito_guasto": {
-    "it": "{guasto}: l'assistente si ferma con codice {n} e dice come rimediare; il repo adottato {repo}.",
-    "en": "{guasto}: the assistant stops with code {n} and says how to fix it; the adopted repo {repo}."
+    "it": "{guasto}: l'assistente si ferma con codice {n} e dice come rimediare; il CRM d'esempio {repo}.",
+    "en": "{guasto}: the assistant stops with code {n} and says how to fix it; the sample CRM {repo}."
    },
    "esito_nessuno": {
     "it": "Nessun guasto: entrambi rispondono con valori veri.",
@@ -932,16 +932,16 @@
     "en": "{n} emails, {vuote} empty"
    },
    "esito_limiti": {
-    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il repo adottato ne svuota {vuote}.",
-    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the adopted repo empties {vuote}."
+    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il CRM d'esempio ne svuota {vuote}.",
+    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the sample CRM empties {vuote}."
    },
    "esito_limiti_ok": {
     "it": "Nessun 429: le {totali} chiamate restano sotto il limite dei token del minuto ({max} al massimo).",
     "en": "No 429: the {totali} calls stay under the per-minute token limit ({max} at most)."
    },
    "esito_limiti_1": {
-    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il repo adottato ne svuota 1.",
-    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the adopted repo empties 1."
+    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il CRM d'esempio ne svuota 1.",
+    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the sample CRM empties 1."
    },
    "nota_429": {
     "it": "429: riprova fra {attesa} s",

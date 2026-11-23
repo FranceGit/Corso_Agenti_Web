@@ -3,12 +3,12 @@
  "pillola": "PO2.2",
  "componente": "filtro_bucato",
  "titolo": {
-  "it": "Il filtro bucato",
-  "en": "The leaky filter"
+  "it": "Uguale fra sei mesi",
+  "en": "The same in six months"
  },
  "sottotitolo": {
-  "it": "Il CRM adottato in un container riproducibile, con la chiave fuori dal repo, e un difetto reale dimostrato con un test rosso e poi verde.",
-  "en": "The adopted CRM in a reproducible container, with the key out of the repo, and a real defect proven with a red test and then a green one."
+  "it": "campagne-crm che si installa uguale oggi e fra sei mesi, con la chiave fuori dal repo, e una correzione dimostrata dai tre indicatori Test rosso, Correzione, Test verde.",
+  "en": "campagne-crm installing the same today and in six months, with the key outside the repo, and a fix proved by the three indicators Red test, Fix, Green test."
  },
  "segmenti": [
   {
@@ -19,29 +19,41 @@
    },
    "narrazione": [
     {
-     "it": "Il requirements.txt del repo ha 10 righe senza versione: pip installa l'ultima uscita del giorno, e fra sei mesi una riga può cambiare interfaccia.",
-     "en": "The repo's requirements.txt has 10 lines without versions: pip installs the latest release of the day, and in six months a line can change interface."
+     "it": "requirements.txt di campagne-crm ha 5 righe senza versione: fra sei mesi la stessa installazione porta dipendenze diverse.",
+     "en": "campagne-crm's requirements.txt has 5 lines with no version: in six months the same install brings different dependencies."
     },
     {
-     "it": "Riproducibile vuol dire:",
-     "en": "Reproducible means:"
+     "it": "Per installare uguale: ogni riga con il suo numero dopo == (fastapi==0.115.0); via pandas e requests, che nessun file chiama con import; un'immagine di partenza ancora aggiornata (python:3.8-slim non lo è più).",
+     "en": "To install the same: every line with its number after == (fastapi==0.115.0); drop pandas and requests, which no file calls with import; a starting image still updated (python:3.8-slim no longer is)."
     },
     {
-     "it": "• ogni riga con ==versione, letta con pip freeze;",
-     "en": "• every line with ==version, read with pip freeze;"
-    },
-    {
-     "it": "• solo i pacchetti usati: aiofiles, jinja2 e requests non li importa nessuno;",
-     "en": "• only the packages in use: nobody imports aiofiles, jinja2 and requests;"
-    },
-    {
-     "it": "• un'immagine base fissata e supportata: python:3.9-slim non lo è più [DOCKER-DOC].",
-     "en": "• a pinned, supported base image: python:3.9-slim no longer is [DOCKER-DOC]."
+     "it": "Nel compose, 127.0.0.1 davanti alla porta: il CRM risponde solo a questo computer.",
+     "en": "In compose, 127.0.0.1 in front of the port: the CRM answers this computer only."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli «Fra sei mesi», poi accendi «Versioni fissate» e «Solo ciò che serve»: che cosa cambia nell'immagine della finestra 2 (versioni illustrative)?",
-    "en": "In window 3 choose «In six months», then turn on «Pinned versions» and «Only what is needed»: what changes in the window 2 image (illustrative versions)?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Fra sei mesi».",
+      "en": "Choose «In six months»."
+     },
+     {
+      "it": "Accendi «Versioni fissate (==)» e «Solo ciò che serve».",
+      "en": "Switch on «Pinned versions (==)» and «Only what is needed»."
+     },
+     {
+      "it": "Scegli «python:3.12-slim» e «127.0.0.1:8000:8000».",
+      "en": "Choose «python:3.12-slim» and «127.0.0.1:8000:8000»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quali righe cambiano versione e quali cadono fuori; nella finestra 4 le quattro righe diventano verdi.",
+     "en": "In window 2 which lines change version and which fall out; in window 4 the four lines turn green."
+    }
    },
    "concetti": [
     "CO06"
@@ -52,18 +64,19 @@
      "quando",
      "fissate",
      "pulite",
-     "base"
+     "base",
+     "porta"
     ],
     "fissate": false,
     "pulite": false,
     "quando": "oggi",
     "base": "vecchia",
+    "porta": "aperta",
     "chiave": "ambiente",
     "modello": "vero",
     "ordine": "interested_prima",
     "confronto": "contiene",
     "normalizza": false,
-    "pulisci": true,
     "lanciato": false
    }
   },
@@ -71,21 +84,37 @@
    "id": "chiave_finto",
    "titolo": {
     "it": "La chiave fuori dal repo, il modello finto nei test",
-    "en": "The key out of the repo, the fake model in tests"
+    "en": "The key outside the repo, the fake model in tests"
    },
    "narrazione": [
     {
-     "it": "La chiave di Groq arriva da una variabile d'ambiente: .env ignorato da git o segreto di Codespaces. Nel repo solo .env.example con GROQ_API_KEY= vuota: una chiave committata resta nella cronologia.",
-     "en": "The Groq key comes from an environment variable: a git-ignored .env or a Codespaces secret. The repo holds only .env.example, with an empty GROQ_API_KEY=: a committed key stays in the history."
+     "it": "La chiave LLM_API_KEY arriva da una variabile d'ambiente. Nel repo sta solo .env.example, con LLM_API_KEY= vuota: una chiave finita in un commit resta nella storia del repo.",
+     "en": "LLM_API_KEY comes from an environment variable. The repo holds only .env.example, with an empty LLM_API_KEY=: a key in a commit stays in the repo's history."
     },
     {
-     "it": "I test non chiamano il modello vero: con temperature 0.5 risponde ogni volta in modo diverso, e va in rete. Un modello finto risponde sempre uguale: test deterministico, senza rete né costi.",
-     "en": "Tests do not call the real model: at temperature 0.5 it answers differently each time, over the network. A fake model always answers the same: a deterministic test, no network, no cost."
+     "it": "I test non usano il modello vero: consuma la quota gratuita e può scrivere l'etichetta ogni volta in modo diverso. Un modello finto risponde sempre uguale: se il test è rosso, la colpa è del programma.",
+     "en": "Tests do not use the real model: it uses up the free quota and may write the label differently each time. A fake model always answers the same: if the test is red, the program is to blame."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 metti la chiave «Nel repo», poi «Assente»; poi alterna modello vero e finto: i tre giri della finestra 2 danno lo stesso esito?",
-    "en": "In window 3 set the key «In the repo», then «Missing»; then switch real and fake model: do the three runs in window 2 agree?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "In «Dove sta LLM_API_KEY» scegli «Nel repo», «Assente», poi «Variabile d'ambiente».",
+      "en": "In «Where LLM_API_KEY lives» choose «In the repo», «Missing», then «Environment variable»."
+     },
+     {
+      "it": "In «Modello usato dai test» scegli «Vero», poi «Finto».",
+      "en": "In «Model used by the tests» choose «Real», then «Fake»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 lo stesso test lanciato tre volte (i tre giri): con quale modello dà sempre lo stesso esito?",
+     "en": "In window 2 the same test run three times: with which model does it always give the same outcome?"
+    }
    },
    "concetti": [
     "CO06",
@@ -101,83 +130,62 @@
     "pulite": false,
     "quando": "oggi",
     "base": "vecchia",
+    "porta": "aperta",
     "chiave": "ambiente",
     "modello": "vero",
     "ordine": "interested_prima",
     "confronto": "contiene",
     "normalizza": false,
-    "pulisci": true,
-    "lanciato": false
-   }
-  },
-  {
-   "id": "difetto",
-   "titolo": {
-    "it": "Il filtro bucato",
-    "en": "The leaky filter"
-   },
-   "narrazione": [
-    {
-     "it": "In response_classifier.py la riga 19 chiede se l'etichetta contiene «Interested», la riga 21 se contiene «Not Interested». Ma «Not Interested» contiene «Interested»: il primo controllo cattura anche i no.",
-     "en": "In response_classifier.py line 19 checks whether the label contains «Interested», line 21 whether it contains «Not Interested». But «Not Interested» contains «Interested»: the first check catches the noes too."
-    },
-    {
-     "it": "Ecco il report «Interested: 5, Not Interested: 0»: chi ha detto no riceve i follow-up.",
-     "en": "Hence the report «Interested: 5, Not Interested: 0»: those who said no get follow-ups."
-    },
-    {
-     "it": "Otto casi tipo, costruiti come il banco del correttore: il difetto, tre varianti di scrittura, quattro casi da non rompere.",
-     "en": "Eight typical cases, built like the grader's bench: the defect, three writing variants, four cases not to break."
-    }
-   ],
-   "prova": {
-    "it": "Premi «Lancia gli 8 test» nella finestra 3 e segui le risposte nella finestra 2: dove cade «Not Interested», e quale controllo la devia?",
-    "en": "Press «Run the 8 tests» in window 3 and follow the replies in window 2: where does «Not Interested» fall, and which check diverts it?"
-   },
-   "concetti": [
-    "CO07"
-   ],
-   "stato_animazione": {
-    "vista": "filtro",
-    "comandi": [
-     "lancia"
-    ],
-    "fissate": false,
-    "pulite": false,
-    "quando": "oggi",
-    "base": "vecchia",
-    "chiave": "ambiente",
-    "modello": "vero",
-    "ordine": "interested_prima",
-    "confronto": "contiene",
-    "normalizza": false,
-    "pulisci": true,
     "lanciato": false
    }
   },
   {
    "id": "ordine",
    "titolo": {
-    "it": "L'ordine dei controlli e la normalizzazione",
-    "en": "The order of the checks and normalisation"
+    "it": "Maiuscole e spazi: gli 8 casi",
+    "en": "Capitals and spaces: the 8 cases"
    },
    "narrazione": [
     {
-     "it": "Con i controlli «contiene» si va dal più specifico al più generale: prima l'etichetta più lunga, che contiene l'altra. E il modello può scrivere in minuscolo o aggiungere spazi.",
-     "en": "With «contains» checks you go from most specific to most general: first the longer label, which contains the other. And the model may write in lower case or add spaces."
+     "it": "Nel nucleo hai messo «not interested» prima di «interested». Non basta: il modello può scrivere «Not Interested», o aggiungere uno spazio.",
+     "en": "In the core you put «not interested» before «interested». Not enough: the model may write «Not Interested», or add a space."
     },
     {
-     "it": "Per questo si normalizza l'etichetta prima del confronto; confrontarla intera senza normalizzare lascia qualche caso rosso.",
-     "en": "That is why you normalise the label before comparing; comparing it whole without normalising leaves some cases red."
+     "it": "Qui i casi sono 8: il difetto, tre modi diversi di scrivere, quattro casi che già funzionano.",
+     "en": "Here are 8 cases: the defect, three different ways of writing, four cases that already work."
     },
     {
-     "it": "Attenzione: un caso verde che diventa rosso è una regressione.",
-     "en": "Careful: a green case that turns red is a regression."
+     "it": "Togliere spazi e maiuscole prima dei controlli li sistema tutti. Se invece una modifica fa diventare rosso un caso verde, hai creato una regressione.",
+     "en": "Removing spaces and capitals before the checks fixes them all. If a change turns a green case red instead, that is a regression."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 cambia una regola alla volta e rilancia: dove si ferma ogni risposta? Cerca gli 8 casi nel cesto giusto, e un cambio che rompe un caso verde.",
-    "en": "In window 3 change one rule at a time and rerun: where does each reply stop? Find all 8 cases in the right basket, and a change that breaks a green case."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Lancia gli 8 test».",
+      "en": "Press «Run the 8 tests»."
+     },
+     {
+      "it": "Scegli «Prima not interested» e rilancia.",
+      "en": "Choose «First not interested» and run again."
+     },
+     {
+      "it": "Accendi «Togli spazi e maiuscole» e rilancia.",
+      "en": "Switch on «Remove spaces and capitals» and run again."
+     },
+     {
+      "it": "Scegli «è uguale a», spegni «Togli spazi e maiuscole» e rilancia.",
+      "en": "Choose «is equal to», switch off «Remove spaces and capitals» and run again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 in quale cesto (uno per stato) cade ogni etichetta; nella finestra 4 i casi verdi per gruppo e, all'ultimo lancio, la riga «Regressione».",
+     "en": "In window 2 the basket (one per status) each label falls into; in window 4 the green cases per group and, last, the «Regression» line."
+    }
    },
    "concetti": [
     "CO07"
@@ -188,57 +196,72 @@
      "ordine",
      "confronto",
      "normalizza",
-     "pulisci",
      "lancia"
     ],
     "fissate": false,
     "pulite": false,
     "quando": "oggi",
     "base": "vecchia",
+    "porta": "aperta",
     "chiave": "ambiente",
     "modello": "vero",
     "ordine": "interested_prima",
     "confronto": "contiene",
     "normalizza": false,
-    "pulisci": true,
-    "lanciato": true
+    "lanciato": false
    }
   },
   {
    "id": "ciclo",
    "titolo": {
-    "it": "Rosso, correzione, verde",
-    "en": "Red, fix, green"
+    "it": "Test rosso, Correzione, Test verde",
+    "en": "Red test, Fix, Green test"
    },
    "narrazione": [
     {
-     "it": "Una correzione si dimostra con un test, in tre tempi:",
-     "en": "A fix is proven with a test, in three beats:"
+     "it": "Sotto la finestra 2 ci sono tre indicatori: «1. Test rosso», «2. Correzione», «3. Test verde».",
+     "en": "Below window 2 are three indicators: «1. Red test», «2. Fix», «3. Green test»."
     },
     {
-     "it": "1. il test fallisce: vede il difetto;",
-     "en": "1. the test fails: it sees the defect;"
+     "it": "1. Test rosso: lanci i test sul codice del repo e uno fallisce. Il test vede il difetto.",
+     "en": "1. Red test: run the tests on the repo's code: one fails. The test sees the defect."
     },
     {
-     "it": "2. la correzione più piccola che basta;",
-     "en": "2. the smallest fix that is enough;"
+     "it": "2. Correzione: cambi le regole dei controlli.",
+     "en": "2. Fix: you change the rules of the checks."
     },
     {
-     "it": "3. lo stesso test verde, con quelli già verdi.",
-     "en": "3. the same test green, with those already green."
+     "it": "3. Test verde: rilanci e tutti gli 8 casi sono verdi.",
+     "en": "3. Green test: run again, all 8 cases green."
     },
     {
-     "it": "Il test resta nel repo come regressione: se qualcuno rimette l'ordine sbagliato, torna rosso.",
-     "en": "The test stays in the repo for regression: if someone restores the wrong order, it turns red."
-    },
-    {
-     "it": "Lo fai nell'esercizio 8 «Adotta un repo»: correggi response_classifier.py e nel Codespace lanci python -m pytest officina/o2 -q.",
-     "en": "Do it in exercise 8 «Adopt a repo»: fix response_classifier.py, then in the Codespace run python -m pytest officina/o2 -q."
+     "it": "Il test resta nel repo: se qualcuno rimette l'ordine sbagliato, torna rosso. In pratica: esercizio 8 «Adotta un repo», approfondimento facoltativo nel Codespace.",
+     "en": "The test stays in the repo: if someone puts the wrong order back, it turns red. In practice: exercise 8 «Adopt a repo», optional, in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Premi «Riparti dal codice del repo», lancia, poi cambia le regole e rilancia: quando la striscia sotto la finestra 2 completa i tre tempi?",
-    "en": "Press «Start again from the repo's code», run, then change the rules and rerun: when does the strip below window 2 complete the three beats?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Riparti dal codice del repo», poi «Lancia gli 8 test».",
+      "en": "Press «Restart from the repo's code», then «Run the 8 tests»."
+     },
+     {
+      "it": "Scegli «Prima not interested» e accendi «Togli spazi e maiuscole».",
+      "en": "Choose «First not interested» and switch on «Remove spaces and capitals»."
+     },
+     {
+      "it": "Premi di nuovo «Lancia gli 8 test».",
+      "en": "Press «Run the 8 tests» again."
+     }
+    ],
+    "guarda": {
+     "it": "Sotto la finestra 2: quale indicatore si accende dopo ogni azione?",
+     "en": "Below window 2: which indicator lights up after each action?"
+    }
    },
    "concetti": [
     "CO07"
@@ -250,19 +273,18 @@
      "ordine",
      "confronto",
      "normalizza",
-     "pulisci",
      "lancia"
     ],
     "fissate": false,
     "pulite": false,
     "quando": "oggi",
     "base": "vecchia",
+    "porta": "aperta",
     "chiave": "ambiente",
     "modello": "vero",
     "ordine": "interested_prima",
     "confronto": "contiene",
     "normalizza": false,
-    "pulisci": true,
     "lanciato": false
    }
   },
@@ -274,16 +296,16 @@
    },
    "narrazione": [
     {
-     "it": "Dipendenze riproducibili: versioni fissate con ==, solo i pacchetti usati, immagine base supportata.",
-     "en": "Reproducible dependencies: versions pinned with ==, only the packages in use, a supported base image."
+     "it": "Per installare uguale: versioni fissate con ==, solo le dipendenze usate, immagine aggiornata.",
+     "en": "To install the same: versions pinned with ==, only the dependencies in use, an up-to-date image."
     },
     {
-     "it": "La chiave arriva da una variabile d'ambiente, mai dal repo; i test usano un modello finto, senza rete né costi.",
-     "en": "The key comes from an environment variable, never the repo; tests use a fake model, no network, no cost."
+     "it": "La chiave sta in una variabile d'ambiente, mai nel repo; i test usano un modello finto, che risponde sempre uguale.",
+     "en": "The key lives in an environment variable, never in the repo; tests use a fake model that always answers the same."
     },
     {
-     "it": "Un «contiene» nell'ordine sbagliato trasforma ogni «Not Interested» in «Interested»: test rosso, correzione, e il test verde resta come regressione.",
-     "en": "A «contains» in the wrong order turns every «Not Interested» into «Interested»: red test, fix, green test kept for regression."
+     "it": "Una correzione si dimostra con test rosso, correzione, test verde; poi il test resta.",
+     "en": "A fix is proved by red test, fix, green test; then the test stays."
     }
    ],
    "concetti": [
@@ -297,34 +319,29 @@
     "pulite": false,
     "quando": "oggi",
     "base": "vecchia",
+    "porta": "aperta",
     "chiave": "ambiente",
     "modello": "vero",
-    "ordine": "interested_prima",
+    "ordine": "not_prima",
     "confronto": "contiene",
-    "normalizza": false,
-    "pulisci": true,
+    "normalizza": true,
     "lanciato": true
    }
   }
  ],
  "scenario": {
-  "viste": [
-   "dipendenze",
-   "ambiente",
-   "filtro"
-  ],
   "gruppi_comandi": [
    "quando",
    "fissate",
    "pulite",
    "base",
+   "porta",
    "chiave",
    "modello",
    "riparti",
    "ordine",
    "confronto",
    "normalizza",
-   "pulisci",
    "lancia"
   ],
   "requisiti": [
@@ -343,52 +360,17 @@
     "rompe": false
    },
    {
-    "nome": "pandas",
+    "nome": "httpx",
     "uso": "codice",
-    "oggi": "2.2.3",
-    "poi": "2.3.0",
-    "rompe": false
-   },
-   {
-    "nome": "pydantic",
-    "uso": "codice",
-    "oggi": "2.9.2",
-    "poi": "2.10.0",
-    "rompe": false
-   },
-   {
-    "nome": "pydantic-settings",
-    "uso": "codice",
-    "oggi": "2.5.2",
-    "poi": "2.6.0",
-    "rompe": false
-   },
-   {
-    "nome": "python-dotenv",
-    "uso": "dipendenza",
-    "oggi": "1.0.1",
-    "poi": "1.0.1",
-    "rompe": false
-   },
-   {
-    "nome": "groq",
-    "uso": "codice",
-    "oggi": "0.11.0",
-    "poi": "0.13.0",
+    "oggi": "0.27.2",
+    "poi": "1.0.0",
     "rompe": true
    },
    {
-    "nome": "aiofiles",
+    "nome": "pandas",
     "uso": "inutile",
-    "oggi": "24.1.0",
-    "poi": "24.1.0",
-    "rompe": false
-   },
-   {
-    "nome": "jinja2",
-    "uso": "inutile",
-    "oggi": "3.1.4",
-    "poi": "3.1.5",
+    "oggi": "2.2.3",
+    "poi": "2.3.0",
     "rompe": false
    },
    {
@@ -399,28 +381,10 @@
     "rompe": false
    }
   ],
-  "usi": {
-   "codice": {
-    "it": "importato dal codice",
-    "en": "imported by the code"
-   },
-   "avvio": {
-    "it": "lo lancia il Dockerfile",
-    "en": "started by the Dockerfile"
-   },
-   "dipendenza": {
-    "it": "serve a pydantic-settings",
-    "en": "used by pydantic-settings"
-   },
-   "inutile": {
-    "it": "mai importato",
-    "en": "never imported"
-   }
-  },
   "basi": [
    {
     "id": "vecchia",
-    "immagine": "python:3.9-slim",
+    "immagine": "python:3.8-slim",
     "supportata": false
    },
    {
@@ -429,168 +393,126 @@
     "supportata": true
    }
   ],
-  "python_minimo": "3.10",
-  "temperatura": "0.5",
-  "comando_test": "python -m pytest officina/o2 -q",
   "giri_modello_vero": [
-   "Needs Follow-up",
+   "not interested",
    "Not Interested",
-   "Interested"
+   "call back"
   ],
   "caso_dei_giri": "not_interested",
   "classi": {
-   "interested": "Interested",
-   "not_interested": "Not Interested",
-   "follow_up": "Needs Follow-up",
-   "unknown": "Unknown"
+   "interested": "interested",
+   "not_interested": "not interested",
+   "terzo": "call back",
+   "unknown": "unknown"
   },
   "ordine_cesti": [
    "interested",
    "not_interested",
-   "follow_up",
+   "terzo",
    "unknown"
   ],
-  "classe_predefinita": "Needs Follow-up",
   "casi": [
    {
     "id": "not_interested",
     "gruppo": "difetto",
-    "atteso": "Not Interested",
-    "etichetta": {
-     "it": "«Not Interested»",
-     "en": "«Not Interested»"
-    },
-    "risposta": "{\"response_text\": \"No thanks, we already have a tool.\", \"classification\": \"Not Interested\"}"
+    "atteso": "not interested",
+    "etichetta": "«not interested»",
+    "risposta": "not interested"
    },
    {
-    "id": "not_interested_minuscolo",
+    "id": "not_interested_maiuscole",
     "gruppo": "robustezza",
-    "atteso": "Not Interested",
-    "etichetta": {
-     "it": "«not interested»",
-     "en": "«not interested»"
-    },
-    "risposta": "{\"response_text\": \"We will pass for now.\", \"classification\": \"not interested\"}"
+    "atteso": "not interested",
+    "etichetta": "«Not Interested»",
+    "risposta": "Not Interested"
    },
    {
-    "id": "not_interested_recintato",
+    "id": "not_interested_spazi",
     "gruppo": "robustezza",
-    "atteso": "Not Interested",
-    "etichetta": {
-     "it": "```json «Not Interested»",
-     "en": "```json «Not Interested»"
-    },
-    "risposta": "```json\n{\"response_text\": \"Not this year.\", \"classification\": \"Not Interested\"}\n```"
+    "atteso": "not interested",
+    "etichetta": "«␣␣not interested␣»",
+    "risposta": "  not interested "
+   },
+   {
+    "id": "interested_spazio",
+    "gruppo": "robustezza",
+    "atteso": "interested",
+    "etichetta": "«␣Interested»",
+    "risposta": " Interested"
    },
    {
     "id": "interested",
     "gruppo": "regressione",
-    "atteso": "Interested",
-    "etichetta": {
-     "it": "«Interested»",
-     "en": "«Interested»"
-    },
-    "risposta": "{\"response_text\": \"Sounds good, call me on Monday.\", \"classification\": \"Interested\"}"
+    "atteso": "interested",
+    "etichetta": "«interested»",
+    "risposta": "interested"
    },
    {
-    "id": "interested_spazi",
-    "gruppo": "robustezza",
-    "atteso": "Interested",
-    "etichetta": {
-     "it": "«␣␣Interested␣»",
-     "en": "«␣␣Interested␣»"
-    },
-    "risposta": "{\"response_text\": \"Yes, tell me more.\", \"classification\": \"  Interested \"}"
-   },
-   {
-    "id": "follow_up",
+    "id": "call_back",
     "gruppo": "regressione",
-    "atteso": "Needs Follow-up",
-    "etichetta": {
-     "it": "«Needs Follow-up»",
-     "en": "«Needs Follow-up»"
-    },
-    "risposta": "{\"response_text\": \"Write again after the summer.\", \"classification\": \"Needs Follow-up\"}"
+    "atteso": "call back",
+    "etichetta": "«call back»",
+    "risposta": "call back"
    },
    {
-    "id": "senza_classificazione",
+    "id": "vuota",
     "gruppo": "regressione",
-    "atteso": "Needs Follow-up",
+    "atteso": "unknown",
     "etichetta": {
-     "it": "senza classification",
-     "en": "no classification"
+     "it": "etichetta vuota",
+     "en": "empty label"
     },
-    "risposta": "{\"response_text\": \"Hmm, maybe.\"}"
+    "risposta": ""
    },
    {
-    "id": "non_json",
+    "id": "non_so",
     "gruppo": "regressione",
-    "atteso": "Unknown",
-    "etichetta": {
-     "it": "testo non JSON",
-     "en": "non-JSON text"
-    },
-    "risposta": "Sorry, I cannot answer in JSON right now."
+    "atteso": "unknown",
+    "etichetta": "«I am not sure»",
+    "risposta": "I am not sure"
    }
   ],
   "codice_repo": {
    "ordine": "interested_prima",
    "confronto": "contiene",
-   "normalizza": false,
-   "pulisci": true
+   "normalizza": false
   },
   "righe_repo": [
    {
-    "n": 18,
-    "codice": "status_str = data.get(\"classification\", \"Needs Follow-up\")"
-   },
-   {
-    "n": 19,
-    "codice": "if \"Interested\" in status_str:",
+    "n": 5,
+    "codice": "if \"interested\" in label:",
     "colpa": true
    },
    {
-    "n": 20,
-    "codice": "    status = EmailStatus.INTERESTED"
-   },
-   {
-    "n": 21,
-    "codice": "elif \"Not Interested\" in status_str:",
+    "n": 7,
+    "codice": "elif \"not interested\" in label:",
     "colpa": true
    },
    {
-    "n": 22,
-    "codice": "    status = EmailStatus.NOT_INTERESTED"
-   },
-   {
-    "n": 23,
-    "codice": "else:"
-   },
-   {
-    "n": 24,
-    "codice": "    status = EmailStatus.NEEDS_FOLLOW_UP"
+    "n": 9,
+    "codice": "elif \"call back\" in label:"
    }
   ],
   "gruppi": [
    {
     "id": "difetto",
     "nome": {
-     "it": "difetto",
-     "en": "defect"
+     "it": "il difetto",
+     "en": "the defect"
     }
    },
    {
     "id": "robustezza",
     "nome": {
-     "it": "robustezza",
-     "en": "robustness"
+     "it": "maiuscole e spazi",
+     "en": "capitals and spaces"
     }
    },
    {
     "id": "regressione",
     "nome": {
-     "it": "regressione",
-     "en": "regression"
+     "it": "casi che già funzionano",
+     "en": "cases that already work"
     }
    }
   ],
@@ -630,9 +552,21 @@
     "it": "Immagine base",
     "en": "Base image"
    },
+   "porta": {
+    "it": "Porta pubblicata dal compose",
+    "en": "Port published by compose"
+   },
+   "porta_aperta": {
+    "it": "8000:8000",
+    "en": "8000:8000"
+   },
+   "porta_locale": {
+    "it": "127.0.0.1:8000:8000",
+    "en": "127.0.0.1:8000:8000"
+   },
    "chiave": {
-    "it": "Dove sta GROQ_API_KEY",
-    "en": "Where GROQ_API_KEY lives"
+    "it": "Dove sta LLM_API_KEY",
+    "en": "Where LLM_API_KEY lives"
    },
    "chiave_repo": {
     "it": "Nel repo",
@@ -651,32 +585,24 @@
     "en": "Model used by the tests"
    },
    "modello_vero": {
-    "it": "Vero (Groq)",
-    "en": "Real (Groq)"
+    "it": "Vero",
+    "en": "Real"
    },
    "modello_finto": {
     "it": "Finto",
     "en": "Fake"
-   },
-   "rilancia_giri": {
-    "it": "Rilancia i tre giri",
-    "en": "Rerun the three runs"
-   },
-   "ricostruisci": {
-    "it": "Ricostruisci l'immagine",
-    "en": "Rebuild the image"
    },
    "ordine": {
     "it": "Ordine dei controlli",
     "en": "Order of the checks"
    },
    "ordine_interested_prima": {
-    "it": "Prima «Interested»",
-    "en": "«Interested» first"
+    "it": "Prima interested",
+    "en": "First interested"
    },
    "ordine_not_prima": {
-    "it": "Prima «Not Interested»",
-    "en": "«Not Interested» first"
+    "it": "Prima not interested",
+    "en": "First not interested"
    },
    "confronto": {
     "it": "Tipo di confronto",
@@ -688,15 +614,11 @@
    },
    "confronto_uguale": {
     "it": "è uguale a",
-    "en": "equals"
+    "en": "is equal to"
    },
    "normalizza": {
-    "it": "Normalizza (spazi, minuscole)",
-    "en": "Normalise (spaces, lower case)"
-   },
-   "pulisci": {
-    "it": "Togli i ``` attorno al JSON",
-    "en": "Strip the ``` around the JSON"
+    "it": "Togli spazi e maiuscole",
+    "en": "Remove spaces and capitals"
    },
    "lancia": {
     "it": "Lancia gli 8 test",
@@ -704,15 +626,15 @@
    },
    "riparti": {
     "it": "Riparti dal codice del repo",
-    "en": "Start again from the repo's code"
+    "en": "Restart from the repo's code"
    },
    "comandi_nessuno": {
     "it": "In questo passo non ci sono comandi: rileggi la finestra 1 e guarda la finestra 2.",
     "en": "There are no commands in this step: reread window 1 and watch window 2."
    },
    "descrizione_scena": {
-    "it": "Il repo adottato: dipendenze che entrano nell'immagine, la chiave e i giri del test, le risposte che cadono nei cesti del classificatore.",
-    "en": "The adopted repo: dependencies going into the image, the key and the test runs, the replies falling into the classifier's baskets."
+    "it": "campagne-crm da tre punti di vista: le dipendenze che entrano nell'immagine, la chiave e i tre giri dello stesso test, le etichette del modello che cadono nei cesti dei quattro controlli.",
+    "en": "campagne-crm from three points of view: the dependencies going into the image, the key and the three runs of the same test, the model's labels falling into the baskets of the four checks."
    },
    "file_requisiti": {
     "it": "requirements.txt",
@@ -727,8 +649,8 @@
     "en": "Image built in six months"
    },
    "illustrative": {
-    "it": "versioni illustrative",
-    "en": "illustrative versions"
+    "it": "numeri di versione d'esempio",
+    "en": "example version numbers"
    },
    "posto_repo": {
     "it": "Nel repo",
@@ -743,64 +665,52 @@
     "en": "No key"
    },
    "sotto_repo": {
-    "it": "cronologia di git",
-    "en": "git history"
+    "it": "storia dei commit",
+    "en": "commit history"
    },
    "sotto_ambiente": {
     "it": ".env o segreto",
     "en": ".env or secret"
    },
    "sotto_assente": {
-    "it": "Settings() la chiede",
-    "en": "Settings() demands it"
+    "it": "settings.py la chiede",
+    "en": "settings.py asks for it"
    },
    "base_ok_breve": {
-    "it": "supportata",
-    "en": "supported"
+    "it": "aggiornata",
+    "en": "updated"
    },
    "base_vecchia_breve": {
-    "it": "fuori supporto",
-    "en": "out of support"
+    "it": "non aggiornata",
+    "en": "outdated"
    },
    "atteso": {
-    "it": "atteso: {x}",
-    "en": "expected: {x}"
+    "it": "stato giusto: {x}",
+    "en": "right status: {x}"
    },
    "modello_dice": {
     "it": "il modello scrive",
     "en": "the model writes"
    },
    "nel_crm": {
-    "it": "nel CRM",
-    "en": "in the CRM"
-   },
-   "controllo_json": {
-    "it": "JSON leggibile?",
-    "en": "Readable JSON?"
+    "it": "stato nel CRM",
+    "en": "status in the CRM"
    },
    "controllo_altrimenti": {
     "it": "Altrimenti",
     "en": "Otherwise"
    },
-   "pulizia_si": {
-    "it": "dopo aver tolto i ```",
-    "en": "after stripping the ```"
-   },
-   "pulizia_no": {
-    "it": "con i ``` ancora attorno",
-    "en": "with the ``` still around"
-   },
    "normalizzata": {
-    "it": "su etichetta normalizzata",
-    "en": "on the normalised label"
+    "it": "senza spazi né maiuscole",
+    "en": "with no spaces or capitals"
    },
    "grezza": {
     "it": "sull'etichetta così com'è",
     "en": "on the label as it is"
    },
    "risposta_n": {
-    "it": "Risposta {n} di {totale}",
-    "en": "Reply {n} of {totale}"
+    "it": "Etichetta {n} di {totale}",
+    "en": "Label {n} of {totale}"
    },
    "in_attesa": {
     "it": "Premi «Lancia gli 8 test»",
@@ -811,36 +721,32 @@
     "en": "What happens"
    },
    "codice_titolo": {
-    "it": "Il codice del repo (righe 18-24)",
-    "en": "The repo's code (lines 18-24)"
+    "it": "I tre controlli di replies.py (righe 5, 7 e 9)",
+    "en": "The three checks in replies.py (lines 5, 7 and 9)"
    },
    "nota_codice": {
-    "it": "Le regole della finestra 3 descrivono il filtro a parole: il codice corretto lo scrivi tu nell'esercizio 8.",
-    "en": "The rules in window 3 describe the filter in words: you write the fixed code yourself in exercise 8."
+    "it": "Le regole della finestra 3 descrivono i controlli a parole: il codice corretto lo scrivi tu, se vuoi, nell'esercizio 8.",
+    "en": "The rules in window 3 describe the checks in words: the fixed code is yours to write, if you wish, in exercise 8."
    },
    "titolo_gruppi": {
     "it": "Gli 8 casi per gruppo",
     "en": "The 8 cases by group"
    },
    "titolo_ciclo": {
-    "it": "Il ciclo del test",
-    "en": "The test cycle"
-   },
-   "titolo_righe": {
-    "it": "Le 10 righe",
-    "en": "The 10 lines"
+    "it": "I tre indicatori",
+    "en": "The three indicators"
    },
    "titolo_giri": {
     "it": "I tre giri",
     "en": "The three runs"
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio {numero}: {titolo}.",
-    "en": "You put it into practice in exercise {numero}: {titolo}."
+    "it": "Per approfondire nel Codespace: esercizio {numero}, {titolo}.",
+    "en": "To go deeper in the Codespace: exercise {numero}, {titolo}."
    },
    "regola": {
-    "it": "Prima il test rosso, poi la correzione più piccola, poi il verde: e il test resta.",
-    "en": "First the red test, then the smallest fix, then green: and the test stays."
+    "it": "Prima il test rosso, poi la correzione più piccola, poi il test verde: e il test resta.",
+    "en": "First the red test, then the smallest fix, then the green test: and the test stays."
    }
   },
   "testi": {
@@ -852,10 +758,6 @@
     "it": "{nome}=={versione}",
     "en": "{nome}=={versione}"
    },
-   "riga_tolta": {
-    "it": "{nome} (tolto)",
-    "en": "{nome} (removed)"
-   },
    "righe_n": {
     "it": "{n} righe",
     "en": "{n} lines"
@@ -865,88 +767,96 @@
     "en": "1 line"
    },
    "nota_rompe": {
-    "it": "{nome} {versione}: interfaccia nuova",
-    "en": "{nome} {versione}: new interface"
+    "it": "{nome} {versione}: regole d'uso nuove",
+    "en": "{nome} {versione}: new rules of use"
    },
    "modello_vero": {
-    "it": "Modello vero: temperature {t}, ogni giro va in rete e consuma la quota gratuita.",
-    "en": "Real model: temperature {t}, every run goes over the network and uses the free quota."
+    "it": "Modello vero: ogni giro passa da internet, consuma la quota gratuita e può scrivere l'etichetta in modo diverso.",
+    "en": "Real model: every run goes over the internet, uses up the free quota and may write the label differently."
    },
    "modello_finto": {
-    "it": "Modello finto: risponde sempre uguale, senza rete e senza costi.",
-    "en": "Fake model: always answers the same, with no network and no cost."
+    "it": "Modello finto: risponde sempre uguale, senza internet e senza costi.",
+    "en": "Fake model: it always answers the same, with no internet and no cost."
    },
    "esito_libere": {
-    "it": "{n} righe senza versione: fra sei mesi la stessa build installa altro, e un pacchetto cambia interfaccia.",
-    "en": "{n} lines without a version: in six months the same build installs something else, and a package changes interface."
+    "it": "{n} righe senza versione: fra sei mesi la stessa installazione porta altre versioni, e una dipendenza funziona in modo diverso.",
+    "en": "{n} lines with no version: in six months the same install brings other versions, and one dependency works differently."
    },
    "esito_libere_1": {
-    "it": "1 riga senza versione: fra sei mesi la stessa build può installare altro.",
-    "en": "1 line without a version: in six months the same build can install something else."
+    "it": "1 riga senza versione: fra sei mesi la stessa installazione può portare un'altra versione.",
+    "en": "1 line with no version: in six months the same install may bring another version."
    },
    "esito_oggi": {
-    "it": "Oggi le due strade installano le stesse cose: la differenza si vede solo ricostruendo più avanti.",
-    "en": "Today both ways install the same things: the difference only shows when you rebuild later."
+    "it": "Oggi le due strade installano le stesse cose: la differenza si vede solo ricostruendo l'immagine più avanti.",
+    "en": "Today both ways install the same things: the difference shows only when you rebuild the image later."
    },
    "esito_fissate": {
     "it": "Tutte le righe con ==: oggi e fra sei mesi la stessa installazione.",
-    "en": "All lines with ==: the same install today and in six months."
+    "en": "Every line with ==: the same install today and in six months."
    },
    "esito_inutili": {
-    "it": "{n} pacchetti mai importati: si installano e si aggiornano per niente.",
-    "en": "{n} never-imported packages: installed and updated for nothing."
+    "it": "{n} dipendenze che nessun file chiama con import: si installano e si aggiornano per niente.",
+    "en": "{n} dependencies no file calls with import: installed and updated for nothing."
    },
    "esito_pulite": {
     "it": "Solo ciò che serve: {n} righe.",
     "en": "Only what is needed: {n} lines."
    },
    "esito_base_vecchia": {
-    "it": "{immagine}: Python fuori supporto, niente più correzioni di sicurezza. L'esercizio chiede Python {minimo} o più.",
-    "en": "{immagine}: Python out of support, no more security fixes. The exercise asks for Python {minimo} or later."
+    "it": "{immagine}: i suoi autori non lo aggiornano più, nemmeno per i difetti di sicurezza.",
+    "en": "{immagine}: its authors no longer update it, not even for security defects."
    },
    "esito_base_ok": {
-    "it": "{immagine}: tag fissato e Python supportato.",
-    "en": "{immagine}: pinned tag and supported Python."
+    "it": "{immagine}: numero scritto per intero e Python ancora aggiornato.",
+    "en": "{immagine}: number written in full and a Python that is still updated."
+   },
+   "esito_porta_aperta": {
+    "it": "8000:8000: chi è sulla stessa rete (per esempio il wifi dell'ufficio) può collegarsi al CRM.",
+    "en": "8000:8000: anyone on the same network (for example the office wifi) can connect to the CRM."
+   },
+   "esito_porta_locale": {
+    "it": "127.0.0.1:8000:8000: il CRM risponde solo a questo computer.",
+    "en": "127.0.0.1:8000:8000: the CRM answers this computer only."
    },
    "chiave_repo": {
-    "it": "Chiave nel repo: resta nella cronologia di git anche se poi la cancelli. Va revocata e rigenerata.",
-    "en": "Key in the repo: it stays in the git history even if you delete it later. It must be revoked and regenerated."
+    "it": "Chiave nel repo: resta nella storia dei commit anche se poi la cancelli. Va buttata e rifatta sul sito del servizio.",
+    "en": "Key in the repo: it stays in the commit history even if you delete it later. It must be thrown away and made again on the service's site."
    },
    "chiave_ambiente": {
-    "it": "La chiave arriva da una variabile d'ambiente: segreto di Codespaces o .env ignorato da git.",
-    "en": "The key comes from an environment variable: a Codespaces secret or a .env ignored by git."
+    "it": "La chiave arriva da una variabile d'ambiente: segreto di Codespaces o file .env che git non salva.",
+    "en": "The key comes from an environment variable: a Codespaces secret or a .env file git does not save."
    },
    "chiave_assente": {
     "it": "Nessuna chiave: al modello finto non serve; al modello vero sì.",
-    "en": "No key: the fake model does not need it; the real one does."
+    "en": "No key: the fake model does not need one; the real model does."
    },
    "breve_repo": {
-    "it": "resta nella cronologia",
+    "it": "resta nella storia",
     "en": "stays in the history"
    },
    "breve_ambiente": {
     "it": "fuori dal repo",
-    "en": "out of the repo"
+    "en": "outside the repo"
    },
    "breve_assente": {
-    "it": "l'app non parte",
-    "en": "the app does not start"
+    "it": "il CRM non parte",
+    "en": "CRM will not start"
    },
    "giri_errore": {
-    "it": "Senza chiave il modello vero non risponde e app.main si ferma all'import: Settings() pretende GROQ_API_KEY.",
-    "en": "Without a key the real model does not answer and app.main stops at import: Settings() demands GROQ_API_KEY."
+    "it": "Senza chiave il modello vero non risponde e il programma si ferma subito: settings.py pretende LLM_API_KEY.",
+    "en": "With no key the real model does not answer and the program stops at once: settings.py demands LLM_API_KEY."
    },
    "giri_variabili": {
-    "it": "Stesso codice, esiti diversi: dipende da che cosa ha scritto il modello in quel giro, non dal classificatore.",
-    "en": "Same code, different outcomes: it depends on what the model wrote in that run, not on the classifier."
+    "it": "Stesso codice, esiti diversi: dipende da che cosa ha scritto il modello in quel giro, non dal programma. Un test così non dice niente.",
+    "en": "Same code, different outcomes: it depends on what the model wrote in that run, not on the program. Such a test tells nothing."
    },
    "giri_stabili_rossi": {
-    "it": "Rosso a ogni giro, sempre per lo stesso motivo: un segnale affidabile, il difetto c'è.",
-    "en": "Red at every run, always for the same reason: a reliable signal, the defect is there."
+    "it": "Rosso a ogni giro, sempre per lo stesso motivo: un segnale di cui fidarsi, il difetto c'è.",
+    "en": "Red at every run, always for the same reason: a signal you can trust, the defect is there."
    },
    "giri_stabili_verdi": {
-    "it": "Verde a ogni giro: il classificatore di adesso tiene «Not Interested».",
-    "en": "Green at every run: the current classifier keeps «Not Interested»."
+    "it": "Verde a ogni giro: i controlli di adesso riconoscono «not interested».",
+    "en": "Green at every run: the current checks recognise «not interested»."
    },
    "giro": {
     "it": "Giro {n}",
@@ -977,32 +887,28 @@
     "en": "{confronto} «{etichetta}»?"
    },
    "perche_contiene": {
-    "it": "«Not Interested» contiene «Interested»",
-    "en": "«Not Interested» contains «Interested»"
+    "it": "«not interested» contiene «interested»",
+    "en": "«not interested» contains «interested»"
    },
    "perche_scrittura": {
-    "it": "maiuscole o spazi non coincidono",
-    "en": "case or spaces do not match"
-   },
-   "perche_json": {
-    "it": "i ``` impediscono di leggere il JSON",
-    "en": "the ``` prevent reading the JSON"
+    "it": "maiuscole o spazi: nessun controllo la riconosce",
+    "en": "capitals or spaces: no check recognises it"
    },
    "perche_altro": {
-    "it": "atteso {atteso}",
-    "en": "expected {atteso}"
+    "it": "lo stato giusto era {atteso}",
+    "en": "the right status was {atteso}"
    },
    "dettaglio_rosso": {
     "it": "{etichetta} → {uscito}: {perche}.",
     "en": "{etichetta} → {uscito}: {perche}."
    },
    "regressione": {
-    "it": "Regressione: {etichetta} era verde e ora è rosso.",
-    "en": "Regression: {etichetta} was green and is now red."
+    "it": "Regressione: {etichetta} era verde e ora è rosso. La modifica ha rotto qualcosa che funzionava.",
+    "en": "Regression: {etichetta} was green and is now red. The change broke something that worked."
    },
    "gruppo_riga": {
-    "it": "{nome}: {verdi} su {totale}",
-    "en": "{nome}: {verdi} of {totale}"
+    "it": "{nome}: {verdi} verdi su {totale}",
+    "en": "{nome}: {verdi} green out of {totale}"
    },
    "lancio_verdi": {
     "it": "Lancio {n}: {verdi} verdi su {totale}.",
@@ -1029,22 +935,94 @@
     "en": "3. Green test"
    },
    "ciclo_completo": {
-    "it": "Ciclo completo: il test ha visto il difetto, la correzione l'ha tolto, e gli 8 casi sono verdi. Il test resta come regressione.",
-    "en": "Cycle complete: the test saw the defect, the fix removed it, and the 8 cases are green. The test stays as a regression test."
+    "it": "Tutti e tre gli indicatori accesi: il test ha visto il difetto (1), hai corretto (2) e gli 8 casi sono verdi (3). Il test resta nel repo e si accorge delle regressioni.",
+    "en": "All three indicators on: the test saw the defect (1), you fixed it (2) and the 8 cases are green (3). The test stays in the repo and notices regressions."
    },
    "ciclo_da_rosso": {
-    "it": "Prima lancia i test sul codice del repo: senza un rosso non sai se il test vede il difetto.",
-    "en": "First run the tests on the repo's code: without a red you do not know whether the test sees the defect."
+    "it": "Nessun indicatore acceso. Lancia i test sul codice del repo: senza un test rosso non sai se il test vede il difetto.",
+    "en": "No indicator on. Run the tests on the repo's code: without a red test you do not know whether the test sees the defect."
    },
    "ciclo_da_correggere": {
-    "it": "Rosso visto. Ora cambia le regole e rilancia.",
-    "en": "Red seen. Now change the rules and rerun."
+    "it": "Acceso «1. Test rosso». Ora cambia le regole nella finestra 3: si accende «2. Correzione».",
+    "en": "«1. Red test» is on. Now change the rules in window 3: «2. Fix» lights up."
    },
    "ciclo_da_verde": {
-    "it": "Correzione fatta, ma non tutti gli 8 casi sono verdi: sistema e rilancia.",
-    "en": "Fix made, but not all 8 cases are green: sort it out and rerun."
+    "it": "Accesi «1. Test rosso» e «2. Correzione». «3. Test verde» si accende quando rilanci e tutti gli 8 casi sono verdi.",
+    "en": "«1. Red test» and «2. Fix» are on. «3. Green test» lights up when you run again and all 8 cases are green."
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "fissate",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "requirements.txt di campagne-crm ha 5 righe senza versione",
+   "fonti": [
+    "CAMPAGNE-CRM",
+    "PIP-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "fissate",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "python:3.8-slim non lo è più",
+   "fonti": [
+    "DOCKER-DOC",
+    "PY-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "fissate",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "127.0.0.1 davanti alla porta",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave_finto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "una chiave finita in un commit resta nella storia",
+   "fonti": [
+    "GIT-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave_finto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un modello finto risponde sempre uguale",
+   "fonti": [
+    "PYTEST-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "ordine",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Qui i casi sono 8",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "ciclo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Sotto la finestra 2 ci sono tre indicatori",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

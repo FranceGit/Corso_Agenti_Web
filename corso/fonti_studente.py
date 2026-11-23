@@ -9,7 +9,7 @@ Che cosa e' una sigla di fonte: un elemento del REGISTRO, costruito all'avvio da
 - le sigle dichiarate nella bibliografia (nota «Sigla nelle fonti del corso: …», con gli intervalli come NB1a-NB5b).
 
 Che cosa si toglie: un gruppo fra parentesi quadre in cui OGNI parte (separate da «;») comincia con una sigla del registro,
-eventualmente seguita da pagine o celle: «[REPO-PATOWARI]», «[WP3 p.12-13; STG p.14]», «[NB1b celle 59-60]». I segnaposto
+eventualmente seguita da pagine o celle: «[DOCKER-DOC]», «[WP3 p.12-13; STG p.14]», «[NB1b celle 59-60]». I segnaposto
 dei contenuti ([EMAIL], [NOME], [MASCHERATO], [Errno 111]…) non sono sigle e restano. Dopo la rimozione si sistemano spazi
 e punteggiatura («completo [R11].» -> «completo.»). Nessun ripiego muto: un registro che non si legge ferma l'avvio.
 """

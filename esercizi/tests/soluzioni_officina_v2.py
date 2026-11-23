@@ -278,7 +278,7 @@ def consegna_o10(spunta: bool = True, tappe=(1, 2, 3, 4)) -> str:
 def file_o10() -> dict:
     return {
         "Dockerfile": DOCKERFILE_O10, "docker-compose.yml": COMPOSE_O10, "requirements.txt": REQUISITI_O10,
-        "app/agents/response_classifier.py": CLASSIFICATORE_GIUSTO, "schema/lead.schema.json": SCHEMA_O10,
+        "app/replies.py": CLASSIFICATORE_GIUSTO, "schema/lead.schema.json": SCHEMA_O10,
         "strumenti_crm.json": STRUMENTI_O10, "mcp.json": MCP_O10, "assistente.json": assistente_o10(),
         ".devcontainer/devcontainer.json": DEVCONTAINER_O10, "versioni.json": versioni_o10(), "istruzioni_smistatore.md": ISTRUZIONI_O10,
         ".github/workflows/valutazioni.yml": WORKFLOW_O10, "tracce.json": TRACCE_O10,

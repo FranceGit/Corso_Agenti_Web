@@ -162,7 +162,9 @@ def test_override_officina_di_default(dati_config):
                               "deroga_alpha_sblocco": True, "consigliata": {"attiva": True},
                               "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [
                                   {"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
-                                  {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}]}}
+                                  {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
+                                  # V5: chi aveva superato le 4 lezioni di prima di O2 non rifa' il nucleo nuovo
+                                  {"modulo": "O2", "pillole": ["PO2.1", "PO2.2", "PO2.3", "PO2.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
     assert cfg.prendi("percorso", "moduli_aperti_dopo_tutti") == [] and cfg.prendi("percorso", "deroga_alpha_sblocco") is False
@@ -214,7 +216,7 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
     assert s["si_apre_dopo"]["pillole"] == [{"id": A, "codice": m.cat.codice(A, "it"), "titolo": m.cat.pillola(A).titolo.it}]  # V5: anche il codice visibile
     assert s["si_apre_dopo"]["moduli"] == []
     finale = spicchi(v)["PO10.1"]["si_apre_dopo"]
-    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.2", "PO3.2"]  # PILOTA: PO1.2 e' diventata bonus
+    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.N8", "PO3.2"]  # PILOTA: PO1.2 e' diventata bonus; V5: anche PO2.2
     assert [x["id"] for x in finale["moduli"]] == [f"O{i}" for i in range(0, 10)]
     with pytest.raises(ErroreFlusso, match=f"{B} si apre dopo") as e:
         m.inizia_spicchio(EMAIL, B)

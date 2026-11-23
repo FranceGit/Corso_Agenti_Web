@@ -401,7 +401,7 @@ def test_e16_partenza_tappe_chiuse_non_bocciate(officina):
 
 def test_e16_solo_la_tappa_1_apre_la_tappa_2(officina):
     sol = SOL.file_o10()
-    for f in ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/agents/response_classifier.py", "schema/lead.schema.json"):
+    for f in ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json"):
         officina.azione(EMAIL, 16, "salva_file", {"percorso": f, "contenuto": sol[f]}, "it")
     v = officina.verifica(EMAIL, 16)
     assert [g["stato"] for g in v["gruppi"][:4]] == ["raggiunta", "aperta", "chiusa", "chiusa"]
@@ -410,7 +410,7 @@ def test_e16_solo_la_tappa_1_apre_la_tappa_2(officina):
 
 
 def test_e16_un_bloccante_tiene_chiusa_la_tappa_dopo(officina):
-    v = verifica_con(officina, 16, con(16, **{"app/agents/response_classifier.py": CLASSIFICATORE_ORIGINALE,
+    v = verifica_con(officina, 16, con(16, **{"app/replies.py": CLASSIFICATORE_ORIGINALE,
                                                "CONSEGNA.json": SOL.consegna_o10(spunta=False)}))
     assert v["voto"] == 0 and v["bloccato_da"] == ["t1_classificatore"]
     assert [g["stato"] for g in v["gruppi"][:2]] == ["aperta", "chiusa"]
@@ -457,9 +457,9 @@ def test_e16_tappa_1_varianti(officina):
     assert "app e crm" in riga(v, "t1_compose")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"docker-compose.yml": "services: ["}))
     assert "illeggibile" in riga(v, "t1_compose")["spiegazione"]["it"]
-    v = verifica_con(officina, 16, con(16, **{"app/agents/response_classifier.py": "import os\n"}))
+    v = verifica_con(officina, 16, con(16, **{"app/replies.py": "import os\n"}))
     assert "t1_classificatore" in v["bloccato_da"] and "banco" in riga(v, "t1_classificatore")["spiegazione"]["it"]
-    v = verifica_con(officina, 16, con(16, **{"app/agents/response_classifier.py": "x = 1\n"}))
+    v = verifica_con(officina, 16, con(16, **{"app/replies.py": "x = 1\n"}))
     assert "provare" in riga(v, "t1_classificatore")["spiegazione"]["it"]
 
 
