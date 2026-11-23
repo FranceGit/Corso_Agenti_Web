@@ -20,7 +20,7 @@ export const FORMATI = {
   build: { sinistra: { x: 16, y: 40, w: 320, h: 196 }, risma: { x: 346, y: 40, w: 116, h: 196 }, posti: [{ x: 472, y: 40, w: 112, h: 196 }], terminale: { x: 16, y: 250, w: 568, h: 182 } },
   porte: { pc: [{ x: 16, y: 52, w: 200, h: 64 }, { x: 16, y: 156, w: 200, h: 64 }], crm: { x: 360, y: 40, w: 224, h: 196 }, regola: { x: 16, y: 262, w: 568, h: 150 } },
 };
-const AZIONI = ["run", "post", "post_errore", "get", "ps", "ps_a", "stop", "rm", "up", "up_build", "down", "restart", "compose_ps", "logs", "logs_f", "build", "codice", "history", "connessioni", "cd", "curl_post", "curl_get", "ricomincia"];
+const AZIONI = ["run", "post", "post_errore", "get", "ps", "ps_a", "stop", "rm", "up", "up_build", "down", "restart", "compose_ps", "logs", "logs_f", "ferma_log", "build", "codice", "history", "connessioni", "cd", "curl_post", "curl_get", "ricomincia"];
 const SCELTE = ["scelta_volume", "chiave", "scelta_porta"];
 const CHIAVI_STATO = ["passo", "formato", "comandi", "immagine", "fogli", "volume", "volume_lead", "cartella", "codice", "chiave_dockerfile", "porta", "log", "segui", "evidenzia"];
 
@@ -254,6 +254,12 @@ export function esegui(sc, stato, azione, iniziale) {
       s.segui = azione === "logs_f";
       eventi.push({ tipo: "diario" });
       return esito("ok", s.segui ? "esito_logs_f" : s.log.length ? "esito_logs" : "esito_logs_vuoto", { righe: plurale(sc, "n_righe", s.log.length) });
+    }
+    case "ferma_log": {  // Ctrl+C: chiude il log aperto con -f e ridà il terminale (PILOTA-INTEGRAZIONE)
+      comando("ferma_log");
+      const aperto = s.segui;
+      s.segui = false;
+      return esito(aperto ? "ok" : "avviso", aperto ? "esito_ferma_log" : "esito_ferma_log_niente");
     }
     case "build": {
       comando("build");

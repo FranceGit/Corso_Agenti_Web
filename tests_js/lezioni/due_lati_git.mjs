@@ -38,6 +38,9 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       let st = { ...seg.stato_animazione };
       for (const f of seg.prova_tu.fai) for (const m of f.matchAll(/«([^»]+)»/g)) {
         const r = applicaComando(sc, st, nomiCmd[m[1]]);
+        // PILOTA-INTEGRAZIONE (studente simulato): il push rifiutato si fa VEDERE, ma solo nel passo il cui testo lo spiega
+        const spiegaRifiuto = seg.narrazione.some((x) => /rifiuta|refuses/.test(typeof x === "string" ? x : x[lingua]));
+        if (r.rifiutato && spiegaRifiuto) { assert.equal(r.esito, "male"); continue; }
         assert.notEqual(r.esito, "male", `${seg.id}: «${m[1]}» rifiutato`);
         assert.equal(r.esito, "ok", `${seg.id}: «${m[1]}» non fa niente`);
         st = { ...st, lavoro: r.lavoro, pronti: r.pronti, locali: r.locali, remoti: r.remoti };

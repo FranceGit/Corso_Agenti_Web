@@ -35,7 +35,9 @@ def t(etichetta: str) -> dict:
 
 
 def cornice_di_prova(dati_config: dict) -> dict:
+    """Unita' senza esercizio numerato (PILOTA: O0, esercizi_per_unita = null): consegna e pezzo del progetto null."""
     finale = dati_config["officina"]["unita_progetto_finale"]
+    esercizi = dati_config["officina"]["esercizi_per_unita"]
     return {
         "_why": "cornice di prova",
         "versione_schema": 1,
@@ -43,8 +45,8 @@ def cornice_di_prova(dati_config: dict) -> dict:
         "livello": {"promessa": t("promessa livello"), "come_si_lavora": [t("voce 1"), t("voce 2")]},
         "unita": [
             {"id": m["id"], "promessa": t(f"promessa {m['id']}"), "gancio": t(f"gancio {m['id']}"),
-             "consegna": t(f"consegna {m['id']}"),
-             "pezzo_progetto": None if m["id"] == finale else t(f"pezzo {m['id']}"),
+             "consegna": None if esercizi[m["id"]] is None else t(f"consegna {m['id']}"),
+             "pezzo_progetto": None if m["id"] == finale or esercizi[m["id"]] is None else t(f"pezzo {m['id']}"),
              "pillole": [{"id": p["id"], "gancio": t(f"gancio {p['id']}")} for p in m["pillole"]]}
             for m in corso_l2(dati_config)["moduli"]
         ],
@@ -129,9 +131,11 @@ def test_cornice_completa(client_cornice, dati_config, lingua):
         assert set(u) == {"id", "titolo", "promessa", "gancio", "consegna", "esercizio", "pezzo_progetto",
                           "tappa_progetto", "concetti", "pillole"}
         assert u["titolo"] == m["titolo"][lingua]
-        assert u["gancio"] == f"gancio {m['id']} {suff}" and u["consegna"] == f"consegna {m['id']} {suff}"
+        senza = esercizi[m["id"]] is None
+        assert u["gancio"] == f"gancio {m['id']} {suff}"
+        assert u["consegna"] == (None if senza else f"consegna {m['id']} {suff}")
         assert u["esercizio"] == esercizi[m["id"]]
-        assert u["pezzo_progetto"] == (None if m["id"] == finale else f"pezzo {m['id']} {suff}")
+        assert u["pezzo_progetto"] == (None if m["id"] == finale or senza else f"pezzo {m['id']} {suff}")
         prima = min((n for n, fonti in attese.items() if m["id"] in fonti), default=None)
         assert u["tappa_progetto"] == prima
         concetti_attesi = list(dict.fromkeys(c for p in m["pillole"] for c in p["concetti"]))
@@ -201,8 +205,13 @@ def _rompi(dati_config, tmp_path, modifica_cornice=None, modifica_cast=None, mod
     return str(e.value)
 
 
+def _unita(c: dict, uid: str) -> dict:
+    """Unita' della cornice per id (con O0 in testa gli indici non coincidono piu' con i numeri delle unita')."""
+    return next(u for u in c["unita"] if u["id"] == uid)
+
+
 def test_errore_unita_mancante(dati_config, tmp_path):
-    msg = _rompi(dati_config, tmp_path, modifica_cornice=lambda c: c["unita"].pop(3))
+    msg = _rompi(dati_config, tmp_path, modifica_cornice=lambda c: c["unita"].remove(_unita(c, "O4")))
     assert "mancanti ['O4']" in msg
 
 
@@ -215,13 +224,13 @@ def test_errore_unita_fuori_ordine(dati_config, tmp_path):
 
 def test_errore_pillola_in_piu(dati_config, tmp_path):
     msg = _rompi(dati_config, tmp_path,
-                 modifica_cornice=lambda c: c["unita"][1]["pillole"].append({"id": "PO2.9", "gancio": t("x")}))
+                 modifica_cornice=lambda c: _unita(c, "O2")["pillole"].append({"id": "PO2.9", "gancio": t("x")}))
     assert "unita' O2" in msg and "in piu' ['PO2.9']" in msg
 
 
 def test_errore_testo_en_vuoto(dati_config, tmp_path):
     def svuota(c):
-        c["unita"][2]["pillole"][1]["gancio"]["en"] = "  "
+        _unita(c, "O3")["pillole"][1]["gancio"]["en"] = "  "
     msg = _rompi(dati_config, tmp_path, modifica_cornice=svuota)
     assert "unita[O3].pillole[PO3.2].gancio.en" in msg
 
@@ -239,7 +248,7 @@ def test_errore_chiave_in_piu(dati_config, tmp_path):
 
 
 def test_errore_pezzo_nullo_fuori_dall_unita_finale(dati_config, tmp_path):
-    msg = _rompi(dati_config, tmp_path, modifica_cornice=lambda c: c["unita"][4].update({"pezzo_progetto": None}))
+    msg = _rompi(dati_config, tmp_path, modifica_cornice=lambda c: _unita(c, "O5").update({"pezzo_progetto": None}))
     assert "unita' O5, pezzo_progetto nullo" in msg
 
 
@@ -294,10 +303,14 @@ def test_avviso_unita_che_non_alimenta_tappe(dati_config, tmp_path, caplog):
     corso = corso_l2(dati_config)
     pf = next(m for m in corso["moduli"] if m["id"] == "O10")
     pf["pillole"][3]["prerequisiti"] = [x for x in pf["pillole"][3]["prerequisiti"] if not x.startswith("PO9.")]
-    assert unita_senza_tappa(Corso.model_validate(corso), "O10") == ["O9"]
+    esercizi = dati_config["officina"]["esercizi_per_unita"]
+    senza_esercizio = [u for u in unita_senza_tappa(Corso.model_validate(corso), "O10") if esercizi[u] is None]
+    assert unita_senza_tappa(Corso.model_validate(corso), "O10") == senza_esercizio + ["O9"]
     with caplog.at_level(logging.WARNING, logger="corso.cornice"):
         cornice = cornice_da(dati_con_file(dati_config, tmp_path, corso=corso))
+    # PILOTA: le unita' senza esercizio numerato (O0) restano fuori dalle tappe per scelta: nessun avviso per loro
     assert cornice.avvisi == ["O9"]
+    assert not any(u in r.getMessage() for u in senza_esercizio for r in caplog.records)
     assert any("O9" in r.getMessage() and "nessuna tappa" in r.getMessage() for r in caplog.records)
     o9 = next(u for u in cornice.vista("it")["unita"] if u["id"] == "O9")
     assert o9["tappa_progetto"] is None
@@ -352,7 +365,8 @@ def test_cornice_e_cast_veri_si_caricano(dati_config):
     assert cornice.avvisi == []
     for lingua in ("it", "en"):
         v = cornice.vista(lingua)
-        assert v["livello"]["numero_unita"] == 10 and v["livello"]["numero_pillole"] == 40
+        # PILOTA: O0 (8 schede) + O1 (8 di nucleo + 4 approfondimenti) + O2-O10 (36) = 11 unita', 56 pillole
+        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 56
     assert sum(1 for p in cornice.cast.personaggi if p.ruolo == "lead_esempio") == 1
 
 

@@ -688,6 +688,7 @@ function vistaMappa() {
     ${gradiente("g-in-corso", stati.in_corso)}
     ${gradiente("g-non-superato", stati.non_superato)}
     <pattern id="tratteggio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" style="fill:${prep.sfondo}"/><line x1="0" y1="0" x2="0" y2="8" style="stroke:${prep.tratto}" stroke-width="3"/></pattern>
+    <pattern id="puntini-bonus" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4" class="puntino-bonus"/></pattern>
     <radialGradient id="g-centro"><stop offset="0" style="stop-color:var(--superficie)"/><stop offset="1" style="stop-color:var(--primario-chiaro)"/></radialGradient>
   </defs>`;
   const cx = 300, cy = 300, rMax = 292, rMin = 58;
@@ -731,6 +732,16 @@ function vistaMappa() {
       });
       path.addEventListener("mouseleave", () => tip.classList.remove("visibile"));
       gruppo.append(path);
+      if (eBonus(s)) {
+        // PILOTA: trama a puntini sopra lo spicchio approfondimento, anche quando e' chiuso (mai solo il colore o il bordo)
+        const trama = document.createElementNS(NS, "path");
+        trama.setAttribute("d", arco(cx, cy, r1, r2, a1, a2));
+        trama.setAttribute("fill", "url(#puntini-bonus)");
+        trama.setAttribute("class", "trama-bonus");
+        trama.setAttribute("pointer-events", "none");
+        trama.setAttribute("aria-hidden", "true");
+        gruppo.append(trama);
+      }
       if (s.ha_lezione) {
         const am = (a1 + a2) / 2, rm = (r1 + r2) / 2;
         const stella = document.createElementNS(NS, "path");

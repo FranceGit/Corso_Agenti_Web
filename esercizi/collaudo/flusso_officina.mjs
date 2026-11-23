@@ -18,7 +18,8 @@ const numeriInOrdine = (numeri, origine) => {
   if (!numeri.length || !numeri.every(Number.isInteger)) throw new Error(`${origine}: elenco di numeri d'esercizio vuoto o non intero`);
   return [...numeri].sort((a, b) => a - b);
 };
-const ESERCIZI_L2 = numeriInOrdine(Object.entries(CONFIG.officina.esercizi_per_unita).filter(([k]) => !k.startsWith("_")).map(([, n]) => n), "config/piattaforma.json officina.esercizi_per_unita");
+// PILOTA: un'unita' con esercizio null (O0 «Il banco di lavoro») non ha esercizio numerato: resta fuori da questo elenco
+const ESERCIZI_L2 = numeriInOrdine(Object.entries(CONFIG.officina.esercizi_per_unita).filter(([k, n]) => !k.startsWith("_") && n !== null).map(([, n]) => n), "config/piattaforma.json officina.esercizi_per_unita");
 const ESERCIZI_L1 = numeriInOrdine(JSON.parse(fs.readFileSync(path.join(RADICE, CONFIG.esercizi.file_laboratorio), "utf8")).esercizi.attivi.map((e) => e.numero), CONFIG.esercizi.file_laboratorio);
 const [PRIMO_L2, ULTIMO_L2] = [ESERCIZI_L2[0], ESERCIZI_L2[ESERCIZI_L2.length - 1]];
 // OFFICINA-V3 (cornice, briefing, ponte, chiusura d'unita'): attese ricavate dai file, mai scritte qui
@@ -35,6 +36,8 @@ PILLOLE_DI[UNITA_FINALE].forEach((p, i) => { for (const pre of p.prerequisiti) {
 const CONCETTI_DI = (u) => [...new Set(PILLOLE_DI[u].flatMap((p) => p.concetti))];
 const ESERCIZIO_DI = (u) => CONFIG.officina.esercizi_per_unita[u];
 const PRIMA_UNITA = CORSO_L2.moduli[0].id;
+// PILOTA: la prima unita' puo' non avere esercizio (O0); le prove del ponte verso l'esercizio usano la prima che ce l'ha
+const PRIMA_CON_ESERCIZIO = CORSO_L2.moduli.find((m) => ESERCIZIO_DI(m.id) !== null).id;
 // V4-REGOLE (A.3.2): sblocco per prerequisiti dell'Officina, ricavato dai dati e dall'override di config (mai scritto qui).
 // Uno studente nuovo ha aperte le pillole senza prerequisiti; un'unita' e' aperta se lo e' una sua pillola; le unita' di
 // percorso.moduli_aperti_dopo_tutti (override) aspettano anche tutte le altre.
@@ -174,7 +177,7 @@ await aspetta(() => $("#briefing") && $$("#briefing-unita li").length === N_UNIT
 controlla($("#briefing-durata")?.textContent.includes(testo("briefing_durata", "it", { minuti: DURATA_L2, unita: N_UNITA, pillole: N_PILLOLE })),
   `(a) briefing: durata calcolata dai dati (${DURATA_L2} minuti, ${N_UNITA} unita', ${N_PILLOLE} pillole)`);
 controlla($$("#briefing-unita li").map((li) => li.dataset.unita).join(",") === CORNICE.unita.map((u) => u.id).join(",")
-  && $$("#briefing-unita .briefing-unita-esercizio").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => testo("esercizio_n", "it", { n: ESERCIZIO_DI(u.id) })).join("|"),
+  && $$("#briefing-unita .briefing-unita-esercizio").map((x) => x.textContent).join("|") === CORNICE.unita.filter((u) => ESERCIZIO_DI(u.id) !== null).map((u) => testo("esercizio_n", "it", { n: ESERCIZIO_DI(u.id) })).join("|"),
   "(a) briefing: unita' nell'ordine della cornice, ciascuna con il suo esercizio");
 controlla($$("#briefing-progetto li").length === PILLOLE_DI[UNITA_FINALE].length && $("#briefing").textContent.includes(CORNICE.livello.promessa.it),
   `(a) briefing: promessa del livello e ${PILLOLE_DI[UNITA_FINALE].length} tappe del progetto finale`);
@@ -242,8 +245,13 @@ controlla(pilloleAperteOra.every((pid) => { const b = $$(".laterale .voce").find
   && $$(".laterale .voce.chiusa").length === N_PILLOLE - pilloleAperteOra.length,
   `(h) barra laterale: dopo ${PRIMA_UNITA} aperte ${pilloleAperteOra.join(", ")}, le altre chiuse con il motivo`);
 controlla($$("#chiusura-concetti li").map((x) => x.dataset.concetto).join(",") === CONCETTI_DI(PRIMA_UNITA).join(","), `(e) chiusura: concetti ${CONCETTI_DI(PRIMA_UNITA).join(", ")}`);
-controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "it", { tappa: TAPPA_DI[PRIMA_UNITA] })), `(e) chiusura: pezzo guadagnato per la tappa ${TAPPA_DI[PRIMA_UNITA]}`);
-controlla($("#ponte-chiusura")?.textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(PRIMA_UNITA) })) && $("#chiusura-prossima"), "(e) chiusura: esercizio dell'unita' e pulsante della prossima unita'");
+if (ESERCIZIO_DI(PRIMA_UNITA) === null) {
+  // PILOTA: unita' senza esercizio (O0): niente pezzo del progetto e niente ponte verso un esercizio, ma la prossima unita' si'
+  controlla(!$("#chiusura-pezzo") && !$("#ponte-chiusura") && $("#chiusura-prossima"), `(e) chiusura di ${PRIMA_UNITA} (senza esercizio): nessun pezzo, nessun ponte, pulsante della prossima unita'`);
+} else {
+  controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "it", { tappa: TAPPA_DI[PRIMA_UNITA] })), `(e) chiusura: pezzo guadagnato per la tappa ${TAPPA_DI[PRIMA_UNITA]}`);
+  controlla($("#ponte-chiusura")?.textContent.includes(testo("ponte_esercizio", "it", { n: ESERCIZIO_DI(PRIMA_UNITA) })) && $("#chiusura-prossima"), "(e) chiusura: esercizio dell'unita' e pulsante della prossima unita'");
+}
 controlla($("#chiusura-unita h1").textContent === testo("unita_completata", "it", { unita: PRIMA_UNITA }), "(e) chiusura: titolo «Unita' completata»");
 controlla(d.activeElement && d.activeElement.id === "chiusura-titolo", "(e) chiusura: il focus e' sul titolo della vista");
 // con «Assumi superato» non ci sono risposte: ogni concetto dice a vista «non ancora allenato», la barra e' una progressbar a 0
@@ -254,7 +262,8 @@ controlla($$("#chiusura-concetti li").every((li) => li.querySelector(".chiusura-
 // (f) in inglese gli stessi elementi (chiusura ridisegnata nella lingua nuova, poi mappa, briefing, testata)
 $$(".lingue button").find((b) => b.textContent === "EN").click();
 await aspetta(() => $("#chiusura-unita h1")?.textContent === testo("unita_completata", "en", { unita: PRIMA_UNITA }), "(f) [en] chiusura in inglese", 8000);
-controlla($("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "en", { tappa: TAPPA_DI[PRIMA_UNITA] })) && $("#chiusura-unita").textContent.includes(CORNICE.unita[0].promessa.en), "(f) [en] chiusura: pezzo e promessa in inglese");
+controlla((ESERCIZIO_DI(PRIMA_UNITA) === null ? !$("#chiusura-pezzo") : $("#chiusura-pezzo")?.textContent.includes(testo("unita_pezzo", "en", { tappa: TAPPA_DI[PRIMA_UNITA] })))
+  && $("#chiusura-unita").textContent.includes(CORNICE.unita[0].promessa.en), "(f) [en] chiusura: pezzo (se l'unita' ha un esercizio) e promessa in inglese");
 vai("#chiusura-mappa");
 await aspetta(() => $$(".voce-cornice-promessa").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => u.promessa.en).join("|"), "(f) [en] legenda con le promesse inglesi");
 controlla($$(".voce-cornice .distintivo-esercizio")[0].textContent === testo("esercizio_n", "en", { n: PRIMO_L2 }), "(f) [en] distintivo «Exercise»");
@@ -407,10 +416,10 @@ for (const [sid, valore] of [["dati_senza_volume", "zero"], ["cambio_codice", "d
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "100", "esercizio 7: voto 100 dal pacchetto importato", 8000);
 // (g) uscendo dagli esercizi lo stato si rilegge: il ponte e il distintivo dell'unita' dicono «superato»
-apriVoce(PILLOLE_DI[PRIMA_UNITA][0].id);
-await aspetta(() => $("#ponte-pillola.fatto"), `(g) dopo la verifica dell'esercizio ${ESERCIZIO_DI(PRIMA_UNITA)} il ponte della pillola lo segna superato`, 10000);
+apriVoce(PILLOLE_DI[PRIMA_CON_ESERCIZIO][0].id);
+await aspetta(() => $("#ponte-pillola.fatto"), `(g) dopo la verifica dell'esercizio ${ESERCIZIO_DI(PRIMA_CON_ESERCIZIO)} il ponte della pillola lo segna superato`, 10000);
 vai("#ponte-pillola");
-await aspetta(() => $(`[data-scheda="${ESERCIZIO_DI(PRIMA_UNITA)}"]`), "(g) dal ponte di nuovo alla scheda dell'esercizio", 8000);
+await aspetta(() => $(`[data-scheda="${ESERCIZIO_DI(PRIMA_CON_ESERCIZIO)}"]`), "(g) dal ponte di nuovo alla scheda dell'esercizio", 8000);
 
 // ---------------------------------------------------------------- esercizi 13-16 (O7-O10)
 const apri = async (n, prova) => {

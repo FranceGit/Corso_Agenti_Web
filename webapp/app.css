@@ -55,6 +55,7 @@
   --ora-il-perche: #7e22ce;      /* «Ora dimostra di aver capito il perché» (livello 2 della domanda) */
   --cornice-larghezza-briefing: 1180px;  /* larghezza massima del briefing d'ingresso dell'Officina */
   --bonus-opacita: .55;          /* PILOTA: spicchio «approfondimento» piu' leggero del nucleo (con bordo tratteggiato: mai solo colore) */
+  --bonus-trama-opacita: .8;    /* PILOTA-INTEGRAZIONE: trama a puntini e bordo tratteggiato degli approfondimenti, visibili anche sugli spicchi chiusi */
   --bonus-tratto: 4 3;           /* tratteggio del bordo degli spicchi e dei campioni degli approfondimenti */
   --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
 }
@@ -785,8 +786,10 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 
 /* ------------------------------------------------------------------ PILOTA: nucleo e bonus, «Prova tu» in tre parti,
    glossario a portata di mano, esercizio guidato */
-.mappa-svg .spicchio.bonus { fill-opacity: var(--bonus-opacita); stroke: var(--tenue); stroke-dasharray: var(--bonus-tratto); stroke-width: 2; }
-.campione-bonus { background: var(--superficie); border: 2px dashed var(--tenue); box-sizing: border-box; }
+.mappa-svg .spicchio.bonus { fill-opacity: var(--bonus-opacita); stroke: var(--inchiostro); stroke-dasharray: var(--bonus-tratto); stroke-width: 2.5; }
+.mappa-svg .trama-bonus { stroke: var(--inchiostro); stroke-dasharray: var(--bonus-tratto); stroke-width: 2; opacity: var(--bonus-trama-opacita); }
+.mappa-svg .puntino-bonus { fill: var(--inchiostro); }
+.campione-bonus { background: radial-gradient(circle, var(--inchiostro) 1.4px, transparent 1.6px) 0 0 / 7px 7px, var(--superficie); border: 2px dashed var(--inchiostro); box-sizing: border-box; }
 .distintivo-bonus { background: var(--superficie-2); color: var(--tenue); border: 1px dashed var(--tenue); margin-left: 6px; font-weight: 600; }
 .laterale .voce.bonus { opacity: .85; }
 .conteggio-bonus { color: var(--tenue); }

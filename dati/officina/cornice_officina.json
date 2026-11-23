@@ -3,7 +3,14 @@
   "versione_schema": 1,
   "_regole": {
     "_why": "Limiti di lunghezza controllati da tests/test_contenuti_officina_v3.py (parole IT, contate con split).",
-    "parole_massime": {"promessa": 30, "gancio": 30, "consegna": 30, "pezzo_progetto": 20, "gancio_pillola": 25, "voce_come_si_lavora": 25}
+    "parole_massime": {
+      "promessa": 30,
+      "gancio": 30,
+      "consegna": 30,
+      "pezzo_progetto": 20,
+      "gancio_pillola": 25,
+      "voce_come_si_lavora": 25
+    }
   },
   "livello": {
     "promessa": {
@@ -35,14 +42,85 @@
   },
   "unita": [
     {
-      "id": "O1",
+      "id": "O0",
       "promessa": {
-        "it": "Fai partire il CRM in container, uguale su ogni PC, con ricostruzioni veloci, dati che sopravvivono e chiavi fuori dall'immagine.",
-        "en": "You run the CRM in containers, the same on every PC, with fast rebuilds, data that survives and keys kept out of the image."
+        "it": "Impari le parole e i gesti di tutto il laboratorio: leggere un file, scrivere un comando, usare GitHub e un Codespace, proteggere una chiave.",
+        "en": "You learn the words and gestures of the whole lab: reading a file, typing a command, using GitHub and a Codespace, protecting a key."
       },
       "gancio": {
-        "it": "Il Dockerfile di partenza ricostruisce tutto a ogni modifica, la chiave finisce nell'immagine e i lead spariscono appena il container viene ricreato.",
-        "en": "The starting Dockerfile rebuilds everything on every change, the key ends up inside the image and the leads vanish as soon as the container is recreated."
+        "it": "Nei moduli che seguono si parla di file, comandi, porte, repo e chiavi: senza queste parole ogni esercizio sembra scritto in un'altra lingua.",
+        "en": "The modules that follow talk about files, commands, ports, repos and keys: without these words every exercise looks written in another language."
+      },
+      "consegna": null,
+      "pezzo_progetto": null,
+      "pillole": [
+        {
+          "id": "PO0.1",
+          "gancio": {
+            "it": "Lo schermo ha quattro zone: dove si legge, dove si preme e dove si guarda il risultato?",
+            "en": "The screen has four areas: where do you read, where do you press and where do you see the result?"
+          }
+        },
+        {
+          "id": "PO0.2",
+          "gancio": {
+            "it": "Ti dicono «apri corso/officina/o0/note.txt»: da dove cominci?",
+            "en": "You are told «open corso/officina/o0/note.txt»: where do you start?"
+          }
+        },
+        {
+          "id": "PO0.3",
+          "gancio": {
+            "it": "Un programma legge i dati di Sofia da un file: perché basta una virgola per fermarlo?",
+            "en": "A program reads Sofia's data from a file: why is one comma enough to stop it?"
+          }
+        },
+        {
+          "id": "PO0.4",
+          "gancio": {
+            "it": "Il CRM risponde su 127.0.0.1:8000: un collega che scrive lo stesso indirizzo lo vede?",
+            "en": "The CRM answers on 127.0.0.1:8000: does a colleague typing the same address see it?"
+          }
+        },
+        {
+          "id": "PO0.5",
+          "gancio": {
+            "it": "Scrivi un comando e compare una riga rossa: è grave, e come lo capisci?",
+            "en": "You type a command and a red line appears: is it serious, and how can you tell?"
+          }
+        },
+        {
+          "id": "PO0.6",
+          "gancio": {
+            "it": "Hai cambiato un file: quando lo vede anche il collega che lavora sullo stesso progetto?",
+            "en": "You changed a file: when does the colleague working on the same project see it too?"
+          }
+        },
+        {
+          "id": "PO0.7",
+          "gancio": {
+            "it": "Ti serve un computer già pronto per il corso, senza installare niente: dove lo trovi e come lo spegni?",
+            "en": "You need a computer ready for the course, without installing anything: where do you find it and how do you switch it off?"
+          }
+        },
+        {
+          "id": "PO0.8",
+          "gancio": {
+            "it": "Il programma ha bisogno di un codice segreto per un servizio a pagamento: dove lo scrivi senza regalarlo a tutti?",
+            "en": "The program needs a secret code for a paid service: where do you write it without giving it away to everyone?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "O1",
+      "promessa": {
+        "it": "Accendi, spegni e controlli il CRM in container con i comandi di Docker, e sai dove finiscono i dati e le chiavi.",
+        "en": "You start, stop and check the CRM in containers with Docker commands, and you know where the data and the keys end up."
+      },
+      "gancio": {
+        "it": "Nel CRM di partenza i lead spariscono appena il container viene ricreato, e la chiave finisce dentro l'immagine.",
+        "en": "In the starting CRM the leads vanish as soon as the container is recreated, and the key ends up inside the image."
       },
       "consegna": {
         "it": "Esercizio 7: sistemi Dockerfile, docker-compose.yml e .dockerignore del CRM minimo, poi rispondi alle domande e premi «Verifica».",
@@ -53,18 +131,90 @@
         "en": "The CRM in a container next to its database: it goes into stage 1."
       },
       "pillole": [
-        {"id": "PO1.1", "gancio": {
-          "it": "Perché cambiare una sola riga di codice costringe Docker a reinstallare tutte le dipendenze?",
-          "en": "Why does changing a single line of code force Docker to reinstall every dependency?"}},
-        {"id": "PO1.2", "gancio": {
-          "it": "Dopo «docker compose down» e «up -d» i lead sono spariti: dove vivevano davvero?",
-          "en": "After «docker compose down» and «up -d» the leads are gone: where were they really living?"}},
-        {"id": "PO1.3", "gancio": {
-          "it": "Perché l'immagine del CRM pesa tanto e si porta dietro file che non dovrebbero mai lasciare il tuo PC?",
-          "en": "Why is the CRM image so heavy, and why does it carry files that should never leave your PC?"}},
-        {"id": "PO1.4", "gancio": {
-          "it": "Come arriva la chiave al CRM senza che nessuno la scriva nel docker-compose.yml?",
-          "en": "How does the key reach the CRM without anyone writing it into docker-compose.yml?"}}
+        {
+          "id": "PO1.N1",
+          "gancio": {
+            "it": "Perché il CRM parte sul tuo computer e su quello di un collega no?",
+            "en": "Why does the CRM start on your computer but not on a colleague's?"
+          }
+        },
+        {
+          "id": "PO1.N2",
+          "gancio": {
+            "it": "Spegnere un container e cancellarlo sono la stessa cosa?",
+            "en": "Are switching a container off and deleting it the same thing?"
+          }
+        },
+        {
+          "id": "PO1.N3",
+          "gancio": {
+            "it": "Un programma ha tre pezzi: bisogna accenderli uno per uno?",
+            "en": "A program has three parts: must you start them one by one?"
+          }
+        },
+        {
+          "id": "PO1.N4",
+          "gancio": {
+            "it": "Dopo un riavvio i lead ci sono, dopo down no: dove vivevano?",
+            "en": "After a restart the leads are there, after down they are not: where were they living?"
+          }
+        },
+        {
+          "id": "PO1.N5",
+          "gancio": {
+            "it": "Il CRM non risponde come ti aspetti: dove racconta che cosa è successo?",
+            "en": "The CRM does not answer as you expect: where does it tell what happened?"
+          }
+        },
+        {
+          "id": "PO1.N6",
+          "gancio": {
+            "it": "Chi decide che cosa c'è dentro un'immagine?",
+            "en": "Who decides what is inside an image?"
+          }
+        },
+        {
+          "id": "PO1.N7",
+          "gancio": {
+            "it": "Quale riga del Dockerfile regala la chiave a chiunque abbia l'immagine?",
+            "en": "Which Dockerfile line hands the key to anyone who has the image?"
+          }
+        },
+        {
+          "id": "PO1.N8",
+          "gancio": {
+            "it": "In che ordine si danno i comandi, e che cosa deve rispondere il terminale?",
+            "en": "In what order do you give the commands, and what should the terminal answer?"
+          }
+        },
+        {
+          "id": "PO1.1",
+          "gancio": {
+            "it": "Perché cambiare una sola riga di codice costringe Docker a reinstallare tutte le dipendenze?",
+            "en": "Why does changing a single line of code force Docker to reinstall every dependency?"
+          }
+        },
+        {
+          "id": "PO1.2",
+          "gancio": {
+            "it": "Dopo «docker compose down» e «up -d» i lead sono spariti: dove vivevano davvero?",
+            "en": "After «docker compose down» and «up -d» the leads are gone: where were they really living?"
+          }
+        },
+        {
+          "id": "PO1.3",
+          "gancio": {
+            "it": "Perché l'immagine del CRM pesa tanto e si porta dietro file che non dovrebbero mai lasciare il tuo PC?",
+            "en": "Why is the CRM image so heavy, and why does it carry files that should never leave your PC?"
+          }
+        },
+        {
+          "id": "PO1.4",
+          "gancio": {
+            "it": "Come arriva la chiave al CRM senza che nessuno la scriva nel docker-compose.yml?",
+            "en": "How does the key reach the CRM without anyone writing it into docker-compose.yml?"
+          }
+        }
       ]
     },
     {
@@ -86,18 +236,34 @@
         "en": "The adopted repo, with pinned versions and the defect fixed: it goes into stage 1."
       },
       "pillole": [
-        {"id": "PO2.1", "gancio": {
-          "it": "Davanti a un repo che non hai scritto tu, che cosa guardi prima di eseguire qualsiasi cosa?",
-          "en": "Facing a repo you did not write, what do you look at before running anything?"}},
-        {"id": "PO2.2", "gancio": {
-          "it": "Perché ogni «Not Interested» finisce fra gli interessati?",
-          "en": "Why does every «Not Interested» end up among the interested?"}},
-        {"id": "PO2.3", "gancio": {
-          "it": "L'API risponde «successo», ma i log raccontano un'altra storia: quale riga leggi per prima?",
-          "en": "The API says «success», but the logs tell another story: which line do you read first?"}},
-        {"id": "PO2.4", "gancio": {
-          "it": "Il repo non ha una licenza: puoi riusarlo per il CRM dei tuoi clienti?",
-          "en": "The repo has no licence: can you reuse it for your clients' CRM?"}}
+        {
+          "id": "PO2.1",
+          "gancio": {
+            "it": "Davanti a un repo che non hai scritto tu, che cosa guardi prima di eseguire qualsiasi cosa?",
+            "en": "Facing a repo you did not write, what do you look at before running anything?"
+          }
+        },
+        {
+          "id": "PO2.2",
+          "gancio": {
+            "it": "Perché ogni «Not Interested» finisce fra gli interessati?",
+            "en": "Why does every «Not Interested» end up among the interested?"
+          }
+        },
+        {
+          "id": "PO2.3",
+          "gancio": {
+            "it": "L'API risponde «successo», ma i log raccontano un'altra storia: quale riga leggi per prima?",
+            "en": "The API says «success», but the logs tell another story: which line do you read first?"
+          }
+        },
+        {
+          "id": "PO2.4",
+          "gancio": {
+            "it": "Il repo non ha una licenza: puoi riusarlo per il CRM dei tuoi clienti?",
+            "en": "The repo has no licence: can you reuse it for your clients' CRM?"
+          }
+        }
       ]
     },
     {
@@ -119,18 +285,34 @@
         "en": "The lead schema, the contract between the project's pieces: it goes into stage 1."
       },
       "pillole": [
-        {"id": "PO3.1", "gancio": {
-          "it": "Dove trovi una regola di sicurezza in un CRM che non hai mai visto?",
-          "en": "Where do you find a security rule in a CRM you have never seen?"}},
-        {"id": "PO3.2", "gancio": {
-          "it": "Due parti del sistema si passano un lead: chi decide quali campi sono obbligatori?",
-          "en": "Two parts of the system hand each other a lead: who decides which fields are required?"}},
-        {"id": "PO3.3", "gancio": {
-          "it": "Con quale identità entra l'agente nel CRM, e che cosa può fare lì dentro?",
-          "en": "Under which identity does the agent enter the CRM, and what may it do in there?"}},
-        {"id": "PO3.4", "gancio": {
-          "it": "Il CRM manda due volte lo stesso evento: come fa l'agente ad agire una volta sola?",
-          "en": "The CRM sends the same event twice: how does the agent act only once?"}}
+        {
+          "id": "PO3.1",
+          "gancio": {
+            "it": "Dove trovi una regola di sicurezza in un CRM che non hai mai visto?",
+            "en": "Where do you find a security rule in a CRM you have never seen?"
+          }
+        },
+        {
+          "id": "PO3.2",
+          "gancio": {
+            "it": "Due parti del sistema si passano un lead: chi decide quali campi sono obbligatori?",
+            "en": "Two parts of the system hand each other a lead: who decides which fields are required?"
+          }
+        },
+        {
+          "id": "PO3.3",
+          "gancio": {
+            "it": "Con quale identità entra l'agente nel CRM, e che cosa può fare lì dentro?",
+            "en": "Under which identity does the agent enter the CRM, and what may it do in there?"
+          }
+        },
+        {
+          "id": "PO3.4",
+          "gancio": {
+            "it": "Il CRM manda due volte lo stesso evento: come fa l'agente ad agire una volta sola?",
+            "en": "The CRM sends the same event twice: how does the agent act only once?"
+          }
+        }
       ]
     },
     {
@@ -152,18 +334,34 @@
         "en": "The CRM's MCP server, kept inside its fence: it goes into stage 2."
       },
       "pillole": [
-        {"id": "PO4.1", "gancio": {
-          "it": "File, pagine web, memoria: quale server MCP dà all'agente quale strumento?",
-          "en": "Files, web pages, memory: which MCP server gives the agent which tool?"}},
-        {"id": "PO4.2", "gancio": {
-          "it": "Se l'agente chiede «../../.ssh», il server lo lascia passare?",
-          "en": "If the agent asks for «../../.ssh», does the server let it through?"}},
-        {"id": "PO4.3", "gancio": {
-          "it": "Che cosa deve sapere il modello per usare uno strumento del CRM senza inventarsi gli argomenti?",
-          "en": "What does the model need to know to use a CRM tool without making up the arguments?"}},
-        {"id": "PO4.4", "gancio": {
-          "it": "Il tuo server MCP ascolta in rete: chi altro può chiamarlo?",
-          "en": "Your MCP server is listening on the network: who else can call it?"}}
+        {
+          "id": "PO4.1",
+          "gancio": {
+            "it": "File, pagine web, memoria: quale server MCP dà all'agente quale strumento?",
+            "en": "Files, web pages, memory: which MCP server gives the agent which tool?"
+          }
+        },
+        {
+          "id": "PO4.2",
+          "gancio": {
+            "it": "Se l'agente chiede «../../.ssh», il server lo lascia passare?",
+            "en": "If the agent asks for «../../.ssh», does the server let it through?"
+          }
+        },
+        {
+          "id": "PO4.3",
+          "gancio": {
+            "it": "Che cosa deve sapere il modello per usare uno strumento del CRM senza inventarsi gli argomenti?",
+            "en": "What does the model need to know to use a CRM tool without making up the arguments?"
+          }
+        },
+        {
+          "id": "PO4.4",
+          "gancio": {
+            "it": "Il tuo server MCP ascolta in rete: chi altro può chiamarlo?",
+            "en": "Your MCP server is listening on the network: who else can call it?"
+          }
+        }
       ]
     },
     {
@@ -185,18 +383,34 @@
         "en": "The assistant on a free backend, with errors that explain themselves: it goes into stage 2."
       },
       "pillole": [
-        {"id": "PO5.1", "gancio": {
-          "it": "Per passare dal modello finto a Groq, quante righe di codice dovresti cambiare?",
-          "en": "To switch from the fake model to Groq, how many lines of code should you have to change?"}},
-        {"id": "PO5.2", "gancio": {
-          "it": "Che cosa succede alla campagna quando la chiave del modello scade e nessuno lo dice?",
-          "en": "What happens to the campaign when the model key expires and nobody says so?"}},
-        {"id": "PO5.3", "gancio": {
-          "it": "Il modello restituisce un JSON quasi giusto: lo lasci arrivare al CRM?",
-          "en": "The model returns a JSON that is almost right: do you let it reach the CRM?"}},
-        {"id": "PO5.4", "gancio": {
-          "it": "Che cosa ferma un assistente che continua a chiamare lo stesso strumento?",
-          "en": "What stops an assistant that keeps calling the same tool?"}}
+        {
+          "id": "PO5.1",
+          "gancio": {
+            "it": "Per passare dal modello finto a Groq, quante righe di codice dovresti cambiare?",
+            "en": "To switch from the fake model to Groq, how many lines of code should you have to change?"
+          }
+        },
+        {
+          "id": "PO5.2",
+          "gancio": {
+            "it": "Che cosa succede alla campagna quando la chiave del modello scade e nessuno lo dice?",
+            "en": "What happens to the campaign when the model key expires and nobody says so?"
+          }
+        },
+        {
+          "id": "PO5.3",
+          "gancio": {
+            "it": "Il modello restituisce un JSON quasi giusto: lo lasci arrivare al CRM?",
+            "en": "The model returns a JSON that is almost right: do you let it reach the CRM?"
+          }
+        },
+        {
+          "id": "PO5.4",
+          "gancio": {
+            "it": "Che cosa ferma un assistente che continua a chiamare lo stesso strumento?",
+            "en": "What stops an assistant that keeps calling the same tool?"
+          }
+        }
       ]
     },
     {
@@ -218,18 +432,34 @@
         "en": "The project running in a free Codespace: it goes into stage 3."
       },
       "pillole": [
-        {"id": "PO6.1", "gancio": {
-          "it": "Da te il progetto funziona: perché sul PC di chi riprende il lavoro non parte?",
-          "en": "The project works on your machine: why won't it start on the PC of whoever picks up the work?"}},
-        {"id": "PO6.2", "gancio": {
-          "it": "A metà mese le ore gratuite di Codespaces sono quasi finite: che cosa le ha consumate?",
-          "en": "Halfway through the month the free Codespaces hours are nearly gone: what used them up?"}},
-        {"id": "PO6.3", "gancio": {
-          "it": "Dove metti la chiave del modello perché arrivi al codespace e a nessun altro?",
-          "en": "Where do you put the model key so that it reaches the codespace and nobody else?"}},
-        {"id": "PO6.4", "gancio": {
-          "it": "Un comando lento si ripete a ogni avvio del codespace: in quale fase dovrebbe stare?",
-          "en": "A slow command runs again every time the codespace starts: which phase should it belong to?"}}
+        {
+          "id": "PO6.1",
+          "gancio": {
+            "it": "Da te il progetto funziona: perché sul PC di chi riprende il lavoro non parte?",
+            "en": "The project works on your machine: why won't it start on the PC of whoever picks up the work?"
+          }
+        },
+        {
+          "id": "PO6.2",
+          "gancio": {
+            "it": "A metà mese le ore gratuite di Codespaces sono quasi finite: che cosa le ha consumate?",
+            "en": "Halfway through the month the free Codespaces hours are nearly gone: what used them up?"
+          }
+        },
+        {
+          "id": "PO6.3",
+          "gancio": {
+            "it": "Dove metti la chiave del modello perché arrivi al codespace e a nessun altro?",
+            "en": "Where do you put the model key so that it reaches the codespace and nobody else?"
+          }
+        },
+        {
+          "id": "PO6.4",
+          "gancio": {
+            "it": "Un comando lento si ripete a ogni avvio del codespace: in quale fase dovrebbe stare?",
+            "en": "A slow command runs again every time the codespace starts: which phase should it belong to?"
+          }
+        }
       ]
     },
     {
@@ -251,18 +481,34 @@
         "en": "The versioned recipe with automatic evaluations in CI: it goes into stage 3."
       },
       "pillole": [
-        {"id": "PO7.1", "gancio": {
-          "it": "Hai cambiato una virgola nelle istruzioni: come sai quale versione dell'agente ha risposto a quel lead?",
-          "en": "You changed one comma in the instructions: how do you know which version of the agent answered that lead?"}},
-        {"id": "PO7.2", "gancio": {
-          "it": "La nuova versione sembra migliore: che cosa lo dimostra, prima che arrivi ai lead?",
-          "en": "The new version looks better: what proves it before it reaches the leads?"}},
-        {"id": "PO7.3", "gancio": {
-          "it": "La valutazione fallisce, eppure il rilascio parte lo stesso: dov'è la falla nel workflow?",
-          "en": "The evaluation fails, yet the release goes out anyway: where is the gap in the workflow?"}},
-        {"id": "PO7.4", "gancio": {
-          "it": "Come provi una nuova ricetta su pochi lead, e quando decidi di tornare indietro?",
-          "en": "How do you try a new recipe on a few leads, and when do you decide to roll back?"}}
+        {
+          "id": "PO7.1",
+          "gancio": {
+            "it": "Hai cambiato una virgola nelle istruzioni: come sai quale versione dell'agente ha risposto a quel lead?",
+            "en": "You changed one comma in the instructions: how do you know which version of the agent answered that lead?"
+          }
+        },
+        {
+          "id": "PO7.2",
+          "gancio": {
+            "it": "La nuova versione sembra migliore: che cosa lo dimostra, prima che arrivi ai lead?",
+            "en": "The new version looks better: what proves it before it reaches the leads?"
+          }
+        },
+        {
+          "id": "PO7.3",
+          "gancio": {
+            "it": "La valutazione fallisce, eppure il rilascio parte lo stesso: dov'è la falla nel workflow?",
+            "en": "The evaluation fails, yet the release goes out anyway: where is the gap in the workflow?"
+          }
+        },
+        {
+          "id": "PO7.4",
+          "gancio": {
+            "it": "Come provi una nuova ricetta su pochi lead, e quando decidi di tornare indietro?",
+            "en": "How do you try a new recipe on a few leads, and when do you decide to roll back?"
+          }
+        }
       ]
     },
     {
@@ -284,18 +530,34 @@
         "en": "The traces, with one id per request and no customer in clear text: they go into stage 3."
       },
       "pillole": [
-        {"id": "PO8.1", "gancio": {
-          "it": "Un lead ha ricevuto una risposta sbagliata: come ritrovi tutto ciò che è successo dentro quella richiesta?",
-          "en": "A lead got a wrong reply: how do you find everything that happened inside that request?"}},
-        {"id": "PO8.2", "gancio": {
-          "it": "Come te ne accorgi se l'agente gira a vuoto alle tre di notte?",
-          "en": "How would you notice the agent looping at three in the morning?"}},
-        {"id": "PO8.3", "gancio": {
-          "it": "L'allarme suona: quale traccia apri, e dove cerchi la causa vera?",
-          "en": "The alert goes off: which trace do you open, and where do you look for the real cause?"}},
-        {"id": "PO8.4", "gancio": {
-          "it": "Il danno è in corso: prima la correzione o prima il ritorno indietro?",
-          "en": "The damage is still happening: do you fix first, or roll back first?"}}
+        {
+          "id": "PO8.1",
+          "gancio": {
+            "it": "Un lead ha ricevuto una risposta sbagliata: come ritrovi tutto ciò che è successo dentro quella richiesta?",
+            "en": "A lead got a wrong reply: how do you find everything that happened inside that request?"
+          }
+        },
+        {
+          "id": "PO8.2",
+          "gancio": {
+            "it": "Come te ne accorgi se l'agente gira a vuoto alle tre di notte?",
+            "en": "How would you notice the agent looping at three in the morning?"
+          }
+        },
+        {
+          "id": "PO8.3",
+          "gancio": {
+            "it": "L'allarme suona: quale traccia apri, e dove cerchi la causa vera?",
+            "en": "The alert goes off: which trace do you open, and where do you look for the real cause?"
+          }
+        },
+        {
+          "id": "PO8.4",
+          "gancio": {
+            "it": "Il danno è in corso: prima la correzione o prima il ritorno indietro?",
+            "en": "The damage is still happening: do you fix first, or roll back first?"
+          }
+        }
       ]
     },
     {
@@ -317,18 +579,34 @@
         "en": "The defences and the attack corpus in CI: they go into stage 4."
       },
       "pillole": [
-        {"id": "PO9.1", "gancio": {
-          "it": "Che cosa legge il modello che tu non vedi?",
-          "en": "What does the model read that you cannot see?"}},
-        {"id": "PO9.2", "gancio": {
-          "it": "Un'email chiede all'agente di cancellare un contatto: chi decide se può farlo?",
-          "en": "An email asks the agent to delete a contact: who decides whether it may?"}},
-        {"id": "PO9.3", "gancio": {
-          "it": "La chiave è finita in un commit: in quanti altri posti si è già copiata?",
-          "en": "The key ended up in a commit: how many other places has it already been copied to?"}},
-        {"id": "PO9.4", "gancio": {
-          "it": "Un cliente chiede di essere cancellato: sei sicuro di trovarlo in tutte le copie?",
-          "en": "A customer asks to be erased: are you sure you can find them in every copy?"}}
+        {
+          "id": "PO9.1",
+          "gancio": {
+            "it": "Che cosa legge il modello che tu non vedi?",
+            "en": "What does the model read that you cannot see?"
+          }
+        },
+        {
+          "id": "PO9.2",
+          "gancio": {
+            "it": "Un'email chiede all'agente di cancellare un contatto: chi decide se può farlo?",
+            "en": "An email asks the agent to delete a contact: who decides whether it may?"
+          }
+        },
+        {
+          "id": "PO9.3",
+          "gancio": {
+            "it": "La chiave è finita in un commit: in quanti altri posti si è già copiata?",
+            "en": "The key ended up in a commit: how many other places has it already been copied to?"
+          }
+        },
+        {
+          "id": "PO9.4",
+          "gancio": {
+            "it": "Un cliente chiede di essere cancellato: sei sicuro di trovarlo in tutte le copie?",
+            "en": "A customer asks to be erased: are you sure you can find them in every copy?"
+          }
+        }
       ]
     },
     {
@@ -347,18 +625,34 @@
       },
       "pezzo_progetto": null,
       "pillole": [
-        {"id": "PO10.1", "gancio": {
-          "it": "Come dimostri che le fondamenta reggono, prima di costruirci sopra?",
-          "en": "How do you prove the foundations hold before you build on top of them?"}},
-        {"id": "PO10.2", "gancio": {
-          "it": "Una richiesta attraversa assistente, strumento, schema e server: dove si ferma, se un pezzo non combacia?",
-          "en": "A request travels through assistant, tool, schema and server: where does it stop if one piece does not fit?"}},
-        {"id": "PO10.3", "gancio": {
-          "it": "La valutazione in CI non passa: come risali alla versione e alla richiesta che l'hanno fatta fallire?",
-          "en": "The evaluation in CI fails: how do you trace back to the version and the request that broke it?"}},
-        {"id": "PO10.4", "gancio": {
-          "it": "Spegni una difesa alla volta: quale attacco passa, e il lavoro normale va avanti?",
-          "en": "Switch off one defence at a time: which attack gets through, and does normal work carry on?"}}
+        {
+          "id": "PO10.1",
+          "gancio": {
+            "it": "Come dimostri che le fondamenta reggono, prima di costruirci sopra?",
+            "en": "How do you prove the foundations hold before you build on top of them?"
+          }
+        },
+        {
+          "id": "PO10.2",
+          "gancio": {
+            "it": "Una richiesta attraversa assistente, strumento, schema e server: dove si ferma, se un pezzo non combacia?",
+            "en": "A request travels through assistant, tool, schema and server: where does it stop if one piece does not fit?"
+          }
+        },
+        {
+          "id": "PO10.3",
+          "gancio": {
+            "it": "La valutazione in CI non passa: come risali alla versione e alla richiesta che l'hanno fatta fallire?",
+            "en": "The evaluation in CI fails: how do you trace back to the version and the request that broke it?"
+          }
+        },
+        {
+          "id": "PO10.4",
+          "gancio": {
+            "it": "Spegni una difesa alla volta: quale attacco passa, e il lavoro normale va avanti?",
+            "en": "Switch off one defence at a time: which attack gets through, and does normal work carry on?"
+          }
+        }
       ]
     }
   ]

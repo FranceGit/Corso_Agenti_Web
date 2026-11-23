@@ -217,7 +217,19 @@ def controlla(schede: list[dict], prereq: dict[str, list[str]], voc: Vocabolario
     moduli_esaminati = {s["modulo"] for s in schede}
     introduce_di = {s["id"]: set(s["introduce"]) for s in schede}
     errori: list[tuple[str, str, str]] = []
-    eccez = {(e["scheda"], e["termine"]) for e in voc.dati.eccezioni_dichiarate}
+    # eccezioni dichiarate nel vocabolario (ognuna con _why): {scheda, termine} toglie gli errori 1-2 di quel termine in
+    # quella scheda; {scheda, termine, sinonimo} toglie l'errore 3 di quel sinonimo (es. PATH, nome letterale della
+    # variabile di Linux, non e' «percorso» detto in inglese). Una voce con chiavi diverse ferma il controllo.
+    eccez: set[tuple[str, str]] = set()
+    eccez_sin: set[tuple[str, str, str]] = set()
+    for e in voc.dati.eccezioni_dichiarate:
+        chiavi = set(e) - {"_why"}
+        if chiavi == {"scheda", "termine"}:
+            eccez.add((e["scheda"], e["termine"]))
+        elif chiavi == {"scheda", "termine", "sinonimo"}:
+            eccez_sin.add((e["scheda"], e["termine"], norm(e["sinonimo"])))
+        else:
+            raise ValueError(f"eccezione del vocabolario non prevista {e}: chiavi ammesse scheda, termine [, sinonimo], _why")
     for t in voc.dati.termini:
         mod = modulo_di_scheda(t.scheda_introduzione)
         if mod in moduli_esaminati:
@@ -242,6 +254,12 @@ def controlla(schede: list[dict], prereq: dict[str, list[str]], voc: Vocabolario
                 viste.add(o["id"])
         testo = " ".join(s["testi"])
         t = norm(testo)
+        # regola 7 (PILOTA-INTEGRAZIONE, dallo studente simulato): un termine che la scheda introduce deve comparire nel
+        # suo testo visibile (altrimenti la scheda lo «introduce» senza mai nominarlo, quindi senza spiegarlo)
+        presenti = voc.termini_in(testo)
+        for tid in s["introduce"]:
+            if tid in per_id and per_id[tid].forme_regex and tid not in presenti:  # senza forme: non controllabile
+                errori.append(("errore_7_termine_introdotto_mai_nominato", s["id"], tid))
         if s["tipo"] == "nucleo":
             for tid in sorted(voc.termini_in(testo)):
                 v = per_id[tid]
@@ -254,11 +272,21 @@ def controlla(schede: list[dict], prereq: dict[str, list[str]], voc: Vocabolario
             for p in voc.dati.vietate_nucleo:
                 if re.search(r"(?<!\w)" + re.escape(norm(p["parola"])) + r"(?!\w)", t):
                     errori.append(("errore_4_parola_vietata_nucleo", s["id"], p["parola"]))
+        if s["tipo"] == "bonus":
+            # regola 6 (PILOTA-INTEGRAZIONE): anche un approfondimento non usa termini che il corso spiega solo in un
+            # modulo successivo (es. «ricetta», di O7, in O1): lo studente non li ha mai visti
+            numero = int(s["modulo"][1:])
+            for tid in sorted(voc.termini_in(testo)):
+                mod_t = modulo_di_scheda(per_id[tid].scheda_introduzione)
+                if mod_t is not None and int(mod_t[1:]) > numero and (s["id"], tid) not in eccez:
+                    errori.append(("errore_6_termine_di_un_modulo_successivo", s["id"], tid))
         for v in voc.dati.termini:
             for sin in v.sinonimi_vietati:
                 if "(" in sin:
                     continue  # sinonimo che dipende dal senso: solo revisione (errore_3 nel vocabolario)
                 base = norm(sin)
+                if (s["id"], v.id, base) in eccez_sin:
+                    continue
                 if re.search(r"(?<!\w)" + re.escape(base) + r"(?!\w)", t):
                     errori.append(("errore_3_sinonimo_vietato", s["id"], f"{v.id}:{base}"))
     return errori

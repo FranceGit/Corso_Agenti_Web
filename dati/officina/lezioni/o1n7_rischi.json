@@ -19,20 +19,12 @@
    },
    "narrazione": [
     {
-     "it": "Primo rischio: la chiave scritta nel Dockerfile, in una riga ENV.",
-     "en": "First risk: the key written in the Dockerfile, in an ENV line."
+     "it": "Primo rischio: la chiave scritta nel Dockerfile, in una riga ENV NOME=valore, che mette una variabile d'ambiente nell'immagine.",
+     "en": "First risk: the key in an ENV line of the Dockerfile, which puts an environment variable in the image."
     },
     {
      "it": "Quella riga resta dentro l'immagine: chi ha l'immagine la legge con docker history crm.",
-     "en": "That line stays inside the image: whoever has the image reads it with docker history crm."
-    },
-    {
-     "it": "È come stampare la password della carta aziendale su ogni foglio della risma.",
-     "en": "It is like printing the company card password on every sheet of the ream."
-    },
-    {
-     "it": "La chiave sta nel file .env, che non va mai su GitHub, e arriva al container quando parte.",
-     "en": "The key lives in the .env file, which never goes to GitHub, and reaches the container when it starts."
+     "en": "That line stays in the image: anyone with the image reads it with docker history crm."
     }
    ],
    "prova_tu": {
@@ -44,19 +36,11 @@
      {
       "it": "Premi «docker history crm».",
       "en": "Press «docker history crm»."
-     },
-     {
-      "it": "Togli la spunta «Chiave scritta nel Dockerfile» e premi «docker build -t crm .».",
-      "en": "Untick «Key written in the Dockerfile» and press «docker build -t crm .»."
-     },
-     {
-      "it": "Premi di nuovo «docker history crm».",
-      "en": "Press «docker history crm» again."
      }
     ],
     "guarda": {
-     "it": "Nel terminale confronta le due risposte di «docker history crm»; nella finestra 2 guarda la risma.",
-     "en": "In the terminal compare the two answers of «docker history crm»; in window 2 look at the ream."
+     "it": "Nel terminale cerca la riga ENV.",
+     "en": "In the terminal find the ENV line."
     }
    },
    "concetti": [
@@ -87,23 +71,90 @@
    }
   },
   {
-   "id": "porta",
+   "id": "rimedio",
    "titolo": {
-    "it": "2. La porta aperta a tutti",
-    "en": "2. The port open to everyone"
+    "it": "2. Togliere la chiave dall'immagine",
+    "en": "2. Taking the key out of the image"
    },
    "narrazione": [
     {
-     "it": "Secondo rischio: la porta pubblicata, cioè la porta del container che il computer apre verso fuori.",
-     "en": "Second risk: the published port, that is the container port the computer opens to the outside."
+     "it": "La chiave sta nel file .env, che non va mai su GitHub, e arriva al container quando parte.",
+     "en": "The key lives in the .env file, which never goes to GitHub and reaches the container at start."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Togli la spunta dalla casella «Chiave scritta nel Dockerfile»: la riga ENV esce dal file.",
+      "en": "Untick the «Key written in the Dockerfile» box: the ENV line leaves the file."
+     },
+     {
+      "it": "Premi «docker history crm».",
+      "en": "Press «docker history crm»."
+     },
+     {
+      "it": "Premi «docker build -t crm .», poi di nuovo «docker history crm».",
+      "en": "Press «docker build -t crm .», then «docker history crm» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nel terminale confronta le due risposte di «docker history crm».",
+     "en": "Compare the two answers of «docker history crm»."
+    }
+   },
+   "concetti": [
+    "CO86"
+   ],
+   "stato_animazione": {
+    "passo": "rimedio",
+    "formato": "build",
+    "comandi": [
+     "history",
+     "chiave",
+     "build"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": true
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": true,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "porta",
+   "titolo": {
+    "it": "3. La porta aperta a tutti",
+    "en": "3. The port open to everyone"
+   },
+   "narrazione": [
+    {
+     "it": "Secondo rischio: la porta pubblicata, lo sportello del CRM verso gli altri computer; nel docker-compose.yml è la riga ports.",
+     "en": "Second risk: the published port, the CRM's counter towards other computers; in docker-compose.yml it is the ports line."
     },
     {
-     "it": "Con 8000:8000 il CRM risponde a tutti i computer che raggiungono il tuo; con 127.0.0.1:8000:8000 risponde solo a questo computer.",
-     "en": "With 8000:8000 the CRM answers every computer that can reach yours; with 127.0.0.1:8000:8000 it answers only this computer."
+     "it": "• 8000:8000 è uno sportello sulla strada: chiunque raggiunga il tuo computer si collega.",
+     "en": "• 8000:8000 is a counter on the street: anyone who reaches your computer connects."
     },
     {
-     "it": "Nell'esercizio 7 correggerai la chiave e la porta del CRM.",
-     "en": "In exercise 7 you will fix the CRM key and port."
+     "it": "• 127.0.0.1:8000:8000 è uno sportello in cortile: entra solo chi è già sul tuo computer.",
+     "en": "• 127.0.0.1:8000:8000 is a counter in the courtyard: only who is already on your computer gets in."
+    },
+    {
+     "it": "Chiave fuori dall'immagine e sportello in cortile: sono le due correzioni da ricordare.",
+     "en": "Key out of the image, counter in the courtyard: two fixes to remember."
     }
    ],
    "prova_tu": {
@@ -122,8 +173,8 @@
      }
     ],
     "guarda": {
-     "it": "Nella finestra 2 guarda quali frecce arrivano al CRM.",
-     "en": "In window 2 look at which arrows reach the CRM."
+     "it": "«Prova le connessioni» manda una freccia da ogni computer: nella finestra 2 guarda quali arrivano al CRM.",
+     "en": "«Try the connections» sends an arrow from each computer: in window 2 see which reach the CRM."
     }
    },
    "concetti": [
@@ -408,7 +459,7 @@
     "en": "Image rebuilt, with the ENV line and the key inside."
    },
    "esito_history_chiave": {
-    "it": "docker history mostra la riga ENV con la chiave in chiaro: chi ha l'immagine la legge.",
+    "it": "docker history mostra la riga ENV con la chiave leggibile: chi ha l'immagine la legge.",
     "en": "docker history shows the ENV line with the key in plain text: whoever has the image reads it."
    },
    "esito_history_pulita": {
@@ -564,8 +615,8 @@
    {
     "id": "env",
     "testo": {
-     "it": "ENV GROQ_API_KEY=la-mia-chiave",
-     "en": "ENV GROQ_API_KEY=la-mia-chiave"
+     "it": "ENV MAIL_API_KEY=la-mia-chiave",
+     "en": "ENV MAIL_API_KEY=la-mia-chiave"
     },
     "spiega": {
      "it": "scrive una variabile d'ambiente dentro l'immagine.",
@@ -624,17 +675,9 @@
    "tipo": "fatto"
   },
   {
-   "segmento": "chiave",
+   "segmento": "rimedio",
    "campo": "narrazione",
-   "indice": 2,
-   "inizio": "È come stampare la password della",
-   "fonti": [],
-   "tipo": "didattica"
-  },
-  {
-   "segmento": "chiave",
-   "campo": "narrazione",
-   "indice": 3,
+   "indice": 0,
    "inizio": "La chiave sta nel file .env,",
    "fonti": [
     "TWELVE-FACTOR",
@@ -646,9 +689,10 @@
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 0,
-   "inizio": "Secondo rischio: la porta pubblicata, cioè",
+   "inizio": "Secondo rischio: la porta pubblicata, lo",
    "fonti": [
-    "DOCKER-DOC"
+    "DOCKER-DOC",
+    "COMPOSE-DOC"
    ],
    "tipo": "fatto"
   },
@@ -656,7 +700,7 @@
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "Con 8000:8000 il CRM risponde a",
+   "inizio": "• 8000:8000 è uno sportello sulla",
    "fonti": [
     "DOCKER-DOC"
    ],
@@ -666,11 +710,19 @@
    "segmento": "porta",
    "campo": "narrazione",
    "indice": 2,
-   "inizio": "Nell'esercizio 7 correggerai la chiave e",
+   "inizio": "• 127.0.0.1:8000:8000 è uno sportello in",
    "fonti": [
-    "LAB-L1"
+    "DOCKER-DOC"
    ],
    "tipo": "fatto"
+  },
+  {
+   "segmento": "porta",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Chiave fuori dall'immagine e sportello in",
+   "fonti": [],
+   "tipo": "didattica"
   },
   {
    "segmento": "riassunto",

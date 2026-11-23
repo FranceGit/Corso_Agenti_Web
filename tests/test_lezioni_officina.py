@@ -56,9 +56,13 @@ def test_ogni_pillola_dell_officina_ha_la_sua_lezione(cat2):
 
 def test_lezioni_nella_cartella_dell_officina_e_non_nel_livello_1(cat2, catalogo_vero):
     cartella = RADICE / cat2.cfg.prendi("officina", "cartella_lezioni", tipo=str)
-    nomi = {f.stem for f in cartella.glob("*.json")}
-    assert nomi == {lez.componente for lez in cat2.tutte_le_lezioni()}
-    assert not nomi & {lez.componente for lez in catalogo_vero.tutte_le_lezioni()}, "componente con lo stesso nome nei due livelli"
+    # PILOTA: piu' lezioni possono usare lo stesso componente (le 8 schede di nucleo di O1 usano banco_docker), quindi i
+    # file si confrontano con gli id delle lezioni del catalogo (ogni file = una lezione caricata, nessun file ignorato)
+    ids_file = {json.loads(f.read_text(encoding="utf-8"))["id"] for f in cartella.glob("*.json")}
+    assert len(ids_file) == len(list(cartella.glob("*.json"))) == len(cat2.tutte_le_lezioni())
+    assert ids_file == {lez.id for lez in cat2.tutte_le_lezioni()}
+    componenti = {lez.componente for lez in cat2.tutte_le_lezioni()}
+    assert not componenti & {lez.componente for lez in catalogo_vero.tutte_le_lezioni()}, "componente con lo stesso nome nei due livelli"
     assert not any(lez.pillola.startswith("PO") for lez in catalogo_vero.tutte_le_lezioni())
 
 
@@ -67,10 +71,12 @@ def test_passi_con_prova_e_riassunto_finale_in_tre_frasi(cat2):
     for lez in cat2.tutte_le_lezioni():
         *passi, ultimo = lez.segmenti
         assert len(passi) >= 3, f"{lez.id}: troppo pochi passi"
-        assert ultimo.id == r["id_segmento_riassunto"] and ultimo.prova is None, lez.id
+        assert ultimo.id == r["id_segmento_riassunto"] and ultimo.prova is None and ultimo.prova_tu is None, lez.id
         assert len(ultimo.narrazione) == r["frasi_riassunto"], f"{lez.id}: il riassunto non ha {r['frasi_riassunto']} frasi"
         for s in passi:
-            assert s.prova is not None, f"{lez.id}/{s.id}: manca il 'Prova tu'"
+            # «Prova tu» come testo (lezioni di prima) oppure in tre parti dove/fai/guarda (schede del pilota): uno dei due
+            # (il modello rifiuta i due insieme)
+            assert s.prova is not None or s.prova_tu is not None, f"{lez.id}/{s.id}: manca il 'Prova tu'"
             assert s.stato_animazione, f"{lez.id}/{s.id}: manca lo stato dell'animazione"
         assert len({tuple(sorted(s.stato_animazione)) for s in lez.segmenti}) == 1, f"{lez.id}: chiavi di stato diverse fra i passi"
 
@@ -79,6 +85,8 @@ def test_durata_della_pillola(cat2):
     massimo = regole(cat2)["parole_massime_lezione"]
     for lez in cat2.tutte_le_lezioni():
         testi = [t.it for s in lez.segmenti for t in s.narrazione] + [s.prova.it for s in lez.segmenti if s.prova]
+        # «Prova tu» in tre parti (schede del pilota): contano dove, fai e guarda, come contava il testo di 'prova'
+        testi += [x.it for s in lez.segmenti if s.prova_tu for x in (s.prova_tu.dove, *s.prova_tu.fai, s.prova_tu.guarda)]
         parole = sum(len(t.split()) for t in testi)
         assert parole <= massimo, f"{lez.id}: {parole} parole, oltre le {massimo}"
 
@@ -190,7 +198,8 @@ def test_domande_dell_officina_ben_formate_e_uguali_ai_lotti(cat2):
     assert len(nel_corso) >= 51 and {d["id"] for d in nel_corso} == set(lotti)
     for d in nel_corso:
         assert d == lotti[d["id"]], f"{d['id']}: corso diverso dal lotto (si inserisce solo con inserisci_domande.py)"
-        assert re.fullmatch(r"DO\d+\.\d+-\d+", d["id"]) and d["id"][2:].split("-")[0] == d["pillola"][2:], d["id"]
+        # id DO<u>.<n>-<k>; per le schede di nucleo nuove di O1 DO1.N<n>-<k> (pillole PO1.N<n>, CONTRATTO_PILOTA §3.4)
+        assert re.fullmatch(r"DO\d+\.N?\d+-\d+", d["id"]) and d["id"][2:].split("-")[0] == d["pillola"][2:], d["id"]
         assert cat2.erogabile(d["id"]), (d["id"], cat2.motivi_non_erogabile[d["id"]])
         assert d["glossario"] and all(v["termine"] and v["it"] and v["en"] for v in d["glossario"]), d["id"]
         segmenti = {s.id for s in cat2.lezioni[d["pillola"]].segmenti} - {"riassunto"}

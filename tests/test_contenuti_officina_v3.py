@@ -145,8 +145,10 @@ def _testi_cornice(cornice):
 def test_cornice_testi_pieni_e_nei_limiti(cornice):
     limiti = cornice["_regole"]["parole_massime"]
     voci = list(_testi_cornice(cornice))
+    # consegna e pezzo_progetto possono essere null (O0 senza esercizio numerato; unita' finale senza pezzo): li
+    # controllano test_consegna_cita_l_esercizio_dell_unita e test_pezzo_progetto_nullo_...
     assert len(voci) == 1 + len(cornice["livello"]["come_si_lavora"]) + sum(
-        3 + (u["pezzo_progetto"] is not None) + len(u["pillole"]) for u in cornice["unita"])
+        2 + (u["consegna"] is not None) + (u["pezzo_progetto"] is not None) + len(u["pillole"]) for u in cornice["unita"])
     for dove, tipo, testo in voci:
         assert set(testo) == set(LINGUE), dove
         for lingua in LINGUE:
@@ -175,9 +177,15 @@ def test_pezzo_progetto_nullo_solo_nell_unita_finale_e_tappa_derivata(cornice, c
     finale = cfg_officina["unita_progetto_finale"]
     tappa_di = _tappe_derivate(corso, finale)
     parola = {"it": "tappa", "en": "stage"}
+    per_unita = cfg_officina["esercizi_per_unita"]
     for u in cornice["unita"]:
         if u["id"] == finale:
             assert u["pezzo_progetto"] is None
+            continue
+        if per_unita[u["id"]] is None:
+            # PILOTA: unita' senza esercizio numerato (O0): nessun pezzo e nessuna tappa che la usi
+            assert u["pezzo_progetto"] is None, f"{u['id']}: unita' senza esercizio con un pezzo del progetto"
+            assert u["id"] not in tappa_di, f"{u['id']}: unita' senza esercizio usata dalla tappa {tappa_di.get(u['id'])}"
             continue
         assert u["pezzo_progetto"] is not None, f"{u['id']}: manca il pezzo del progetto"
         assert u["id"] in tappa_di, f"{u['id']} non alimenta nessuna tappa del progetto finale: pezzo_progetto da rivedere"
@@ -189,8 +197,12 @@ def test_pezzo_progetto_nullo_solo_nell_unita_finale_e_tappa_derivata(cornice, c
 
 def test_consegna_cita_l_esercizio_dell_unita(cornice, cfg_officina, titoli_esercizi):
     per_unita = {k: v for k, v in cfg_officina["esercizi_per_unita"].items() if not k.startswith("_")}
+    assert any(per_unita[u["id"]] is not None for u in cornice["unita"])
     for u in cornice["unita"]:
         n = per_unita[u["id"]]
+        if n is None:  # PILOTA: unita' senza esercizio numerato (O0): consegna nulla, mai un testo
+            assert u["consegna"] is None, f"{u['id']}: consegna senza esercizio"
+            continue
         assert n in titoli_esercizi, f"{u['id']}: esercizio {n} assente dal catalogo"
         for lingua in LINGUE:
             atteso = f"{PAROLA_ESERCIZIO[lingua].capitalize()} {n}:"
@@ -210,6 +222,9 @@ def _testi_passi(lez: dict, lingua: str, id_riassunto: str) -> list[str]:
         out += [t[lingua] for t in s["narrazione"]]
         if s.get("prova"):
             out.append(s["prova"][lingua])
+        if s.get("prova_tu"):  # forma in tre parti delle schede del pilota
+            p = s["prova_tu"]
+            out += [p["dove"][lingua], *(x[lingua] for x in p["fai"]), p["guarda"][lingua]]
     return out
 
 
@@ -217,11 +232,20 @@ def test_ogni_lezione_cita_il_suo_esercizio_nei_passi(lezioni, corso, cfg_offici
     regole = json.loads(FILE_CONFIG.read_text(encoding="utf-8"))["regole_lezioni"]
     per_unita = cfg_officina["esercizi_per_unita"]
     unita_di = {p["id"]: m["id"] for m in corso["moduli"] for p in m["pillole"]}
+    # PILOTA (decisione del 23/11/2026, giro 3 dello studente simulato): il percorso di NUCLEO delle schede riscritte
+    # (regole pilota_v1) non propone l'esercizio numerato: si fa l'esercizio guidato nel portale. Quelle schede non lo
+    # citano; tutte le altre lezioni (approfondimenti e moduli non riscritti) continuano a citarlo.
+    nucleo_pilota = {p["id"] for m in corso["moduli"] for p in m["pillole"]
+                     if p.get("regole") == "pilota_v1" and p.get("fascia") == "nucleo"}
+    assert nucleo_pilota
     assert len(lezioni) == len(unita_di)
     for comp, lez in lezioni.items():
-        n = per_unita[unita_di[lez["pillola"]]]
+        n = None if lez["pillola"] in nucleo_pilota else per_unita[unita_di[lez["pillola"]]]
         for lingua in LINGUE:
             testo = " ".join(_testi_passi(lez, lingua, regole["id_segmento_riassunto"]))
+            if n is None:  # PILOTA: unita' senza esercizio numerato (O0) o scheda di nucleo riscritta: nessun esercizio citato
+                assert not re.search(rf"\b{PAROLA_ESERCIZIO[lingua]} \d+\b", testo, re.I), f"{comp} [{lingua}]: cita un esercizio"
+                continue
             assert re.search(rf"\b{PAROLA_ESERCIZIO[lingua]} {n}\b", testo, re.I), (
                 f"{comp} ({lez['pillola']}) [{lingua}]: nessun «{PAROLA_ESERCIZIO[lingua]} {n}» nei passi")
 
@@ -233,6 +257,8 @@ def test_lezioni_entro_il_limite_di_parole_in_entrambe_le_lingue(lezioni):
         for lingua in LINGUE:
             n = sum(_parole(t[lingua]) for s in lez["segmenti"] for t in s["narrazione"])
             n += sum(_parole(s["prova"][lingua]) for s in lez["segmenti"] if s.get("prova"))
+            n += sum(_parole(x[lingua]) for s in lez["segmenti"] if s.get("prova_tu")
+                     for x in (s["prova_tu"]["dove"], *s["prova_tu"]["fai"], s["prova_tu"]["guarda"]))
             assert n <= massimo, f"{comp} [{lingua}]: {n} parole, oltre le {massimo}"
 
 

@@ -162,7 +162,15 @@ def consigliata_attesa(vista: dict, ordine: list[str]) -> str | None:
 
 
 def ordine_corso(m: Motore) -> list[str]:
-    return [p.id for mod in m.cat.corso.moduli for p in mod.pillole]
+    """Ordine del corso; PILOTA (percorso.consigliata.bonus_dopo_nucleo): prima tutte le pillole di nucleo, poi le bonus."""
+    tutte = [p.id for mod in m.cat.corso.moduli for p in mod.pillole]
+    return [x for x in tutte if m.cat.fascia(x) == "nucleo"] + [x for x in tutte if m.cat.fascia(x) == "bonus"]
+
+
+def prime_due(m: Motore) -> tuple[str, str, str]:
+    """Le prime due pillole del corso e il loro modulo (PILOTA: PO0.1, PO0.2 di O0; prima erano PO1.1, PO1.2 di O1)."""
+    mod = m.cat.corso.moduli[0]
+    return mod.pillole[0].id, mod.pillole[1].id, mod.id
 
 
 def test_config_consigliata(dati_config):
@@ -196,9 +204,10 @@ def test_officina_studente_nuovo_una_sola_consigliata_o1(dati_config, tmp_path, 
     m = motore(dati_config, tmp_path, orologio, 2, **{"alpha.modalita_alpha": False})
     v = m.vista_percorso(EMAIL, "it")
     c = v["consigliata"]
-    assert c["attiva"] is True and c["pillola"] == "PO1.1" and c["modulo"] == "O1"
-    assert c["titolo"] == m.cat.pillola("PO1.1").titolo.it and c["titolo_modulo"] == m.cat.corso.moduli[0].titolo.it
-    assert m.vista_percorso(EMAIL, "en")["consigliata"]["titolo"] == m.cat.pillola("PO1.1").titolo.en
+    prima, _, modulo = prime_due(m)
+    assert c["attiva"] is True and c["pillola"] == prima and c["modulo"] == modulo
+    assert c["titolo"] == m.cat.pillola(prima).titolo.it and c["titolo_modulo"] == m.cat.corso.moduli[0].titolo.it
+    assert m.vista_percorso(EMAIL, "en")["consigliata"]["titolo"] == m.cat.pillola(prima).titolo.en
     # piu' pillole aperte (PO1.1, PO3.1, PO4.1) ma una sola consigliata, la prima in ordine O1 -> O10
     aperte = [s["pillola"] for a in v["anelli"] for s in a["spicchi"] if s["sbloccato"]]
     assert len(aperte) > 1 and c["pillola"] == consigliata_attesa(v, ordine_corso(m))
@@ -223,31 +232,34 @@ def test_officina_consigliata_segue_l_ordine_mentre_si_supera(dati_config, tmp_p
 def test_consigliata_ignora_la_deroga_alpha(dati_config, tmp_path, orologio):
     """In alpha le pillole chiuse sono apribili (deroga), ma la consigliata e' sempre una pillola aperta davvero."""
     m = motore(dati_config, tmp_path, orologio, 2, **{"alpha.modalita_alpha": True})
-    m.assumi_superato(EMAIL, "PO1.1")
+    prima, seconda, _ = prime_due(m)
+    m.assumi_superato(EMAIL, prima)
     m.inizia_spicchio(EMAIL, "PO10.1")  # chiusa: aperta solo per la deroga del collaudo
     v = m.vista_percorso(EMAIL, "it")
     assert v["sblocco"]["deroga_alpha"] is True
     c = v["consigliata"]["pillola"]
     s = {s["pillola"]: s for a in v["anelli"] for s in a["spicchi"]}
-    assert s[c]["sbloccato"] is True and c == "PO1.2"
+    assert s[c]["sbloccato"] is True and c == seconda
 
 
 def test_consigliata_salta_le_pillole_in_preparazione(dati_config, tmp_path, orologio):
     m = motore(dati_config, tmp_path, orologio, 2, **{"alpha.modalita_alpha": False})
-    for d in m.cat.domande_erogabili("PO1.1"):
+    prima, seconda, _ = prime_due(m)
+    for d in m.cat.domande_erogabili(prima):
         m.cat.motivi_non_erogabile[d.id] = ["resa non erogabile dalla prova"]
     v = m.vista_percorso(EMAIL, "it")
     s = {s["pillola"]: s for a in v["anelli"] for s in a["spicchi"]}
-    assert s["PO1.1"]["stato"] == "in_preparazione"
-    assert v["consigliata"]["pillola"] == consigliata_attesa(v, ordine_corso(m)) == "PO1.2"
+    assert s[prima]["stato"] == "in_preparazione"
+    assert v["consigliata"]["pillola"] == consigliata_attesa(v, ordine_corso(m)) == seconda
 
 
 def test_consigliata_pillola_iniziata_resta_consigliata(dati_config, tmp_path, orologio):
     m = motore(dati_config, tmp_path, orologio, 2, **{"alpha.modalita_alpha": False})
+    prima, _, _ = prime_due(m)
     m.inizia_spicchio(EMAIL, "PO3.1")
-    assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == "PO1.1"  # l'ordine del corso prevale
-    m.inizia_spicchio(EMAIL, "PO1.1")
-    assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == "PO1.1"
+    assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == prima  # l'ordine del corso prevale
+    m.inizia_spicchio(EMAIL, prima)
+    assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == prima
 
 
 def test_consigliata_criterio_ordine_percorso(dati_config, tmp_path, orologio):
@@ -264,7 +276,7 @@ def test_api_percorso_consigliata(dati_config, tmp_path, orologio):
     l1 = c.get("/api/percorso?lingua=it").json()["consigliata"]
     l2 = c.get("/api/officina/percorso?lingua=en").json()["consigliata"]
     assert l1["attiva"] is False and l1["pillola"] is None
-    assert l2["attiva"] is True and l2["pillola"] == "PO1.1" and l2["modulo"] == "O1"
+    assert l2["attiva"] is True and l2["pillola"] == "PO0.1" and l2["modulo"] == "O0"  # PILOTA: O0 in testa
 
 
 # ================================================================ server vecchio (server.controllo_versione)

@@ -16,7 +16,9 @@ from corso.officina import config_officina
 from corso.stato import Archivio, StatoSpicchio
 from strumenti import misura_gaming as mg
 
-PRIMA = ["PO1.1", "PO3.1", "PO4.1"]  # pillole dell'Officina senza prerequisiti
+PRIMA = ["PO0.1", "PO3.1", "PO4.1"]  # pillole dell'Officina senza prerequisiti (PILOTA: PO0.1 al posto di PO1.1)
+# PILOTA: la catena di prova e' PO0.1 -> PO0.2 -> PO0.3 (prima PO1.1 -> PO1.2/PO1.3 -> PO1.4)
+A, B, C = "PO0.1", "PO0.2", "PO0.3"
 
 
 def dati_con(dati_config: dict, **modifiche) -> dict:
@@ -157,6 +159,7 @@ def test_override_officina_di_default(dati_config):
     assert ov["percorso"] == {"politica_sblocco": "prerequisiti", "moduli_aperti_dopo_tutti": ["O10"],
                               "deroga_alpha_sblocco": True, "consigliata": {"attiva": True},
                               "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [
+                                  {"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
                                   {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
@@ -182,7 +185,7 @@ def test_moduli_finali_solo_con_prerequisiti_e_non_tutti(dati_config, tmp_path, 
     dati = dati_con(dati_config, **{"officina.override_config": {}})
     with pytest.raises(ErroreConfigurazione, match="vale solo con politica_sblocco 'prerequisiti'"):
         motore_l2(dati, tmp_path, orologio, **{"percorso.moduli_aperti_dopo_tutti": ["O10"]})
-    tutti = [f"O{i}" for i in range(1, 11)]
+    tutti = [f"O{i}" for i in range(0, 11)]  # PILOTA: O0-O10
     with pytest.raises(ErroreConfigurazione, match="tutti i moduli"):
         motore_l2(dati, tmp_path, orologio, **{"percorso.politica_sblocco": "prerequisiti",
                                                "percorso.moduli_aperti_dopo_tutti": tutti})
@@ -204,54 +207,54 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
     aperte = sorted(pid for pid, s in spicchi(v).items() if s["sbloccato"])
     assert aperte == PRIMA
     assert v["sblocco"] == {"politica": "prerequisiti", "deroga_alpha": False}
-    s = spicchi(v)["PO1.2"]
+    s = spicchi(v)[B]
     assert not s["apribile"] and s["si_apre_dopo"]["tipo"] == "prerequisiti"
-    assert s["si_apre_dopo"]["pillole"] == [{"id": "PO1.1", "titolo": m.cat.pillola("PO1.1").titolo.it}]
+    assert s["si_apre_dopo"]["pillole"] == [{"id": A, "titolo": m.cat.pillola(A).titolo.it}]
     assert s["si_apre_dopo"]["moduli"] == []
     finale = spicchi(v)["PO10.1"]["si_apre_dopo"]
-    assert [x["id"] for x in finale["pillole"]] == ["PO1.2", "PO2.2", "PO3.2"]
-    assert [x["id"] for x in finale["moduli"]] == [f"O{i}" for i in range(1, 10)]
-    with pytest.raises(ErroreFlusso, match="PO1.2 si apre dopo") as e:
-        m.inizia_spicchio(EMAIL, "PO1.2")
+    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.2", "PO3.2"]  # PILOTA: PO1.2 e' diventata bonus
+    assert [x["id"] for x in finale["moduli"]] == [f"O{i}" for i in range(0, 10)]
+    with pytest.raises(ErroreFlusso, match=f"{B} si apre dopo") as e:
+        m.inizia_spicchio(EMAIL, B)
     assert e.value.codice == "pillola_bloccata"
     with pytest.raises(ErroreFlusso, match="si apre dopo"):
         m.contenuto_pillola(EMAIL, "PO10.1", "it")
     with pytest.raises(ErroreFlusso, match="alpha"):
-        m.assumi_superato(EMAIL, "PO1.2")
+        m.assumi_superato(EMAIL, B)
 
 
 def test_vista_dei_moduli_con_il_motivo_d_ingresso(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
     mod = {x["id"]: x for x in m.vista_percorso(EMAIL, "en")["moduli"]}
-    assert [k for k, x in mod.items() if x["sbloccato"]] == ["O1", "O3", "O4"]
-    assert [p["id"] for p in mod["O2"]["si_apre_dopo"]["pillole"]] == ["PO1.2"]
-    assert mod["O2"]["si_apre_dopo"]["pillole"][0]["titolo"] == m.cat.pillola("PO1.2").titolo.en
+    assert [k for k, x in mod.items() if x["sbloccato"]] == ["O0", "O3", "O4"]
+    assert [p["id"] for p in mod["O2"]["si_apre_dopo"]["pillole"]] == ["PO1.N8"]
+    assert mod["O2"]["si_apre_dopo"]["pillole"][0]["titolo"] == m.cat.pillola("PO1.N8").titolo.en
     assert [p["id"] for p in mod["O7"]["si_apre_dopo"]["pillole"]] == ["PO5.1", "PO5.2"]
-    assert len(mod["O10"]["si_apre_dopo"]["moduli"]) == 9 and mod["O10"]["si_apre_dopo"]["moduli"][0]["titolo"]
+    assert len(mod["O10"]["si_apre_dopo"]["moduli"]) == 10 and mod["O10"]["si_apre_dopo"]["moduli"][0]["titolo"]
     assert not mod["O10"]["apribile"]
 
 
 def test_superata_una_pillola_si_aprono_le_successive(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
-    e = supera(m, "PO1.1")
+    e = supera(m, A)
     assert e["spicchio"]["stato"] == "superato"
     s = spicchi(m.vista_percorso(EMAIL, "it"))
-    assert s["PO1.2"]["sbloccato"] and s["PO1.3"]["sbloccato"] and not s["PO1.4"]["sbloccato"]
-    assert m.stato(EMAIL).storico_superati == ["PO1.1"]
-    m.inizia_spicchio(EMAIL, "PO1.2")  # ora si apre
+    assert s[B]["sbloccato"] and not s[C]["sbloccato"]
+    assert m.stato(EMAIL).storico_superati == [A]
+    m.inizia_spicchio(EMAIL, B)  # ora si apre
 
 
 def test_lo_storico_sopravvive_a_ricomincia(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
-    supera(m, "PO1.1")
-    m.inizia_spicchio(EMAIL, "PO1.3")  # aperta ma non finita
+    supera(m, A)
+    m.inizia_spicchio(EMAIL, B)  # aperta ma non finita
     m.ricomincia(EMAIL)
     st = m.stato(EMAIL)
-    assert st.spicchi == {} and st.storico_superati == ["PO1.1"] and st.storico_aperti == ["PO1.1", "PO1.3"]
+    assert st.spicchi == {} and st.storico_superati == [A] and st.storico_aperti == [A, B]
     s = spicchi(m.vista_percorso(EMAIL, "it"))
-    # nuovo giro: PO1.1 torna da fare ma non serve rifarla per aprire PO1.2 (mai richiedere cio' che e' superato)
-    assert s["PO1.1"]["stato"] == "da_iniziare" and s["PO1.2"]["sbloccato"] and s["PO1.3"]["sbloccato"]
-    m.inizia_spicchio(EMAIL, "PO1.2")
+    # nuovo giro: PO0.1 torna da fare ma non serve rifarla per aprire PO0.2 (mai richiedere cio' che e' superato)
+    assert s[A]["stato"] == "da_iniziare" and s[B]["sbloccato"] and not s[C]["sbloccato"]
+    m.inizia_spicchio(EMAIL, B)
 
 
 def test_stato_salvato_vecchio_resta_leggibile_e_non_chiude_nessuno(dati_config, tmp_path, orologio):
@@ -304,13 +307,13 @@ def test_o10_si_apre_solo_dopo_o1_o9(dati_config, tmp_path, orologio):
 
 def test_pillola_in_preparazione_non_blocca(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
-    for d in m.cat.domande_erogabili("PO1.1"):
+    for d in m.cat.domande_erogabili(A):
         m.cat.motivi_non_erogabile[d.id] = ["resa non erogabile dalla prova"]
     v = m.vista_percorso(EMAIL, "it")
     s = spicchi(v)
-    assert not s["PO1.1"]["erogabile"] and s["PO1.2"]["sbloccato"]  # PO1.1 non si puo' superare: non blocca PO1.2
+    assert not s[A]["erogabile"] and s[B]["sbloccato"]  # PO0.1 non si puo' superare: non blocca PO0.2
     st = m.stato(EMAIL)
-    st.storico_superati = sorted(p for p in moduli_tranne(m, "O10") if p != "PO1.1")
+    st.storico_superati = sorted(p for p in moduli_tranne(m, "O10") if p != A)
     m.archivio.salva(st)
     assert spicchi(m.vista_percorso(EMAIL, "it"))["PO10.1"]["sbloccato"]
 
@@ -357,8 +360,8 @@ def test_api_officina_sblocco(dati_config, tmp_path, orologio):
     v = c.get("/api/officina/percorso?lingua=it").json()
     assert v["sblocco"] == {"politica": "prerequisiti", "deroga_alpha": False}
     assert {x["id"]: x["sbloccato"] for x in v["moduli"]}["O10"] is False
-    r = c.post("/api/officina/spicchi/PO1.2/inizia")
-    assert r.status_code == 409 and r.json()["errore"] == "pillola_bloccata" and "PO1.1" in r.json()["messaggio"]
+    r = c.post(f"/api/officina/spicchi/{B}/inizia")
+    assert r.status_code == 409 and r.json()["errore"] == "pillola_bloccata" and A in r.json()["messaggio"]
     l1 = c.get("/api/percorso?lingua=it").json()
     assert l1["sblocco"]["politica"] == "libero" and all(m["sbloccato"] for m in l1["moduli"])
 

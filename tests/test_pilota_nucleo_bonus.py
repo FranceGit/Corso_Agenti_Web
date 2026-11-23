@@ -1,5 +1,6 @@
 """PILOTA: fascia nucleo/bonus, superamento del modulo col solo nucleo, punti bonus, consigliata, compatibilita' con i
-progressi salvati, fonti mai al browser, glossario, cornice con un'unita' senza esercizio (dati di prova: pilota_dati)."""
+progressi salvati, fonti mai al browser, glossario, cornice con un'unita' senza esercizio (dati: pilota_dati, cioe' le
+schede vere di O0 e O1 copiate in una cartella temporanea)."""
 from __future__ import annotations
 
 import copy
@@ -47,7 +48,8 @@ def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, oro
     m = motore_l2(dati_pilota, tmp_path, orologio)
     assert {pid: m.cat.fascia(pid) for pid in pilota_dati.BONUS_O1} == {pid: "bonus" for pid in pilota_dati.BONUS_O1}
     assert m.cat.fascia("PO2.1") == "nucleo"  # dal default di config
-    assert m.cat.nucleo("O1") == [pilota_dati.NUOVA_O1]
+    assert m.cat.nucleo("O1") == list(pilota_dati.NUCLEO_O1)
+    assert m.cat.nucleo("O0") == list(pilota_dati.PILLOLE_O0)
 
 
 def test_senza_fascia_e_senza_default_errore_che_nomina_la_pillola(dati_pilota):
@@ -85,12 +87,12 @@ def test_config_vera_officina_solo_nucleo_e_livello1_tutte(cfg):
 
 def test_modulo_superato_col_solo_nucleo_e_bonus_non_blocca(dati_pilota, tmp_path, orologio):
     m = motore_l2(dati_pilota, tmp_path, orologio)
-    for pid in ("PO0.1", "PO0.2", pilota_dati.NUOVA_O1):
+    for pid in pilota_dati.NUCLEO_O0_O1:
         supera(m, pid)
     v = m.vista_percorso(EMAIL, "it")
     moduli = {x["id"]: x for x in v["moduli"]}
     assert moduli["O0"]["superato"] and moduli["O1"]["superato"]
-    assert (moduli["O1"]["pillole_nucleo"], moduli["O1"]["pillole_bonus"]) == (1, 4)
+    assert (moduli["O1"]["pillole_nucleo"], moduli["O1"]["pillole_bonus"]) == (len(pilota_dati.NUCLEO_O1), len(pilota_dati.BONUS_O1)) == (8, 4)
     spicchi = {s["pillola"]: s for a in v["anelli"] for s in a["spicchi"]}
     # le bonus restano aperte, da fare, e non tengono chiusa O2 (PO2.1 dipendeva da PO1.2, ora dal nucleo)
     assert all(spicchi[b]["fascia"] == "bonus" and spicchi[b]["sbloccato"] for b in pilota_dati.BONUS_O1)
@@ -123,7 +125,7 @@ def test_consigliata_propone_la_bonus_solo_senza_nucleo_da_fare(dati_pilota, tmp
     dati["officina"]["cartella_lezioni"] = str(lez)
     dati["officina"]["override_config"]["percorso"]["moduli_aperti_dopo_tutti"] = []
     m = motore_l2(dati, tmp_path, orologio)
-    for pid in ("PO0.1", "PO0.2", pilota_dati.NUOVA_O1):
+    for pid in pilota_dati.NUCLEO_O0_O1:
         supera(m, pid)
     v = m.vista_percorso(EMAIL, "it")
     assert v["consigliata"]["pillola"] == "PO1.1" and v["consigliata"]["fascia"] == "bonus"
@@ -146,7 +148,7 @@ def test_o10_guarda_solo_il_nucleo(dati_pilota, tmp_path, orologio):
 
 def test_punti_bonus_separati_mai_sottratti_e_una_volta_per_domanda(dati_pilota, tmp_path, orologio):
     m = motore_l2(dati_pilota, tmp_path, orologio)
-    for pid in ("PO0.1", "PO0.2", pilota_dati.NUOVA_O1):
+    for pid in pilota_dati.NUCLEO_O0_O1:
         supera(m, pid)
     assert m.vista_percorso(EMAIL, "it")["punti_bonus"]["punti"] == 0  # il nucleo non da' punti bonus
     supera(m, "PO1.1")
@@ -199,16 +201,16 @@ def test_chi_ha_superato_o1_con_le_4_pillole_di_prima_non_rifa_nulla(dati_config
     for pid in pilota_dati.BONUS_O1:
         supera(m_oggi, pid)
     assert m_oggi.vista_percorso(EMAIL, "it")["moduli"][0]["superato"]
-    # stesso archivio, dati nuovi (con l'equivalenza di O1 estesa a O0, come proposto in «Da ratificare»)
+    # stesso archivio, dati nuovi: la config vera estende l'equivalenza di O1 anche a O0 (PILOTA-INTEGRAZIONE, da ratificare)
     dati = copy.deepcopy(dati_pilota)
-    dati["officina"]["override_config"]["percorso"]["superamento"]["equivalenze_storico"].append(
-        {"modulo": "O0", "pillole": list(pilota_dati.BONUS_O1)})
+    assert {"modulo": "O0", "pillole": list(pilota_dati.BONUS_O1)} in \
+        dati["officina"]["override_config"]["percorso"]["superamento"]["equivalenze_storico"]
     m = motore_l2(dati, tmp_path, orologio, sub="stato_comune")
     v = m.vista_percorso(EMAIL, "it")
     moduli = {x["id"]: x for x in v["moduli"]}
     spicchi = {s["pillola"]: s for a in v["anelli"] for s in a["spicchi"]}
     assert moduli["O0"]["superato"] and moduli["O1"]["superato"]
-    for pid in ("PO0.1", "PO0.2", pilota_dati.NUOVA_O1):
+    for pid in pilota_dati.NUCLEO_O0_O1:
         assert spicchi[pid]["stato"] == "superato" and spicchi[pid]["per_equivalenza"]
     assert spicchi["PO2.1"]["sbloccato"]
     assert v["consigliata"]["modulo"] not in ("O0", "O1")
@@ -247,17 +249,23 @@ def _chiavi(valore) -> set[str]:
     return set()
 
 
-def test_le_fonti_non_arrivano_mai_al_browser(client_pilota, dati_pilota):
+@pytest.mark.parametrize("pid", ["PO0.2", "PO1.N8"])
+def test_le_fonti_non_arrivano_mai_al_browser(client_pilota, dati_pilota, pid):
+    from pathlib import Path
+    corso = json.loads(open(dati_pilota["officina"]["file_corso"], encoding="utf-8").read())
+    pillola = next(p for m in corso["moduli"] for p in m["pillole"] if p["id"] == pid)
+    lez = next(d for f in Path(dati_pilota["officina"]["cartella_lezioni"]).glob("*.json")
+               if (d := json.loads(f.read_text(encoding="utf-8")))["pillola"] == pid)
+    # la tracciatura c'e' davvero nei file (pillola e lezione): il server la toglie
+    sigle = set(pillola["fonti"]) | {s for v in lez["fonti"] for s in v["fonti"]}
+    assert pillola["fonti"] and lez["fonti"] and sigle
     for lingua in ("it", "en"):
-        r = client_pilota.get(f"/api/officina/pillole/PO0.1?lingua={lingua}")
+        r = client_pilota.get(f"/api/officina/pillole/{pid}?lingua={lingua}")
         assert r.status_code == 200
         j = r.json()
         assert "fonti" not in _chiavi(j)
-        assert "LAB-L1" not in r.text  # nemmeno la sigla della pillola
+        assert not [s for s in sigle if s in r.text]  # nemmeno le sigle della pillola e della lezione
         assert j["fascia"] == "nucleo" and j["lezione"]["segmenti"][0]["prova_tu"]["fai"]
-    # la tracciatura c'e' davvero nel file: il server la toglie
-    lez = json.loads((open(dati_pilota["officina"]["cartella_lezioni"] + "/prova_po0_1.json", encoding="utf-8")).read())
-    assert lez["fonti"]
 
 
 def test_glossario_solo_termini_gia_introdotti_e_nella_lingua_chiesta(client_pilota):

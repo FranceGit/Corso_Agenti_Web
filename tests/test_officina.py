@@ -24,15 +24,19 @@ def dati_l2() -> dict:
     return json.loads(FILE_CORSO_L2.read_text(encoding="utf-8"))
 
 
-UNITA_OFFICINA = [f"O{n}" for n in range(1, 11)]  # OFFICINA-V2 (20/11/2026): 10 unita' da 4 pillole, approvate da France
-ESERCIZI_OFFICINA = list(range(7, 17))  # un esercizio per unita': O1 -> 7 ... O10 -> 16
+UNITA_OFFICINA = [f"O{n}" for n in range(0, 11)]  # OFFICINA-V2: O1-O10 da 4 pillole; PILOTA (23/11/2026): O0 in testa
+ESERCIZI_OFFICINA = [None] + list(range(7, 17))  # O0 senza esercizio numerato (null); O1 -> 7 ... O10 -> 16
+# PILOTA: pillole attese per unita' (nucleo + approfondimenti), da dati/officina/corso_officina.json
+PILLOLE_PILOTA = {"O0": [f"PO0.{n}" for n in range(1, 9)],
+                  "O1": [f"PO1.N{n}" for n in range(1, 9)] + [f"PO1.{n}" for n in range(1, 5)]}
+N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 9  # 8 + 12 + O2-O10 da 4 = 56
 
 
 def test_struttura_officina_10_unita_da_4_pillole():
     c = Corso.model_validate(dati_l2())
     assert c.livello == 2 and [m.id for m in c.moduli] == UNITA_OFFICINA
-    assert all(p.id.startswith("PO") for p in c.pillole()) and len(c.pillole()) == 40
-    assert all([p.id for p in m.pillole] == [f"P{m.id}.{n}" for n in range(1, 5)] for m in c.moduli)
+    assert all(p.id.startswith("PO") for p in c.pillole()) and len(c.pillole()) == N_PILLOLE_OFFICINA
+    assert all([p.id for p in m.pillole] == PILLOLE_PILOTA.get(m.id, [f"P{m.id}.{n}" for n in range(1, 5)]) for m in c.moduli)
     # dal cantiere OFFICINA-CONTENUTI ogni pillola ha le sue domande (origine autori, dai lotti lotto_o*.json)
     assert all(p.domande and all(d.origine == "autori" for d in p.domande) for p in c.pillole())
     kg = KnowledgeGraph.model_validate(json.loads(FILE_KG_L2.read_text(encoding="utf-8")))
@@ -61,10 +65,13 @@ def test_catalogo_officina_si_carica_con_la_config_derivata(dati_config):
     cfg2 = config_officina(config_da(dati_config))
     cat = Catalogo(cfg2)
     r = cat.rapporto()
-    # OFFICINA-V2: una lezione interattiva per ciascuna delle 40 pillole; ogni concetto del grafo ha almeno 4 domande
+    # OFFICINA-V2: una lezione interattiva per ogni pillola; ogni concetto del grafo ha almeno 4 domande, tranne quelli
+    # delle schede di nucleo del PILOTA (fabbisogno ridotto, CONTRATTO_PILOTA §3.4: almeno 3 da strisce diverse, V4)
     n_concetti = len(json.loads(FILE_KG_L2.read_text(encoding="utf-8"))["nodi"])
-    assert r["pillole"] == 40 and r["concetti"] == n_concetti and len(r["lezioni_interattive"]) == 40
-    assert r["domande_totali"] >= 4 * n_concetti and r["domande_erogabili"] == r["domande_totali"]
+    assert r["pillole"] == N_PILLOLE_OFFICINA and r["concetti"] == n_concetti and len(r["lezioni_interattive"]) == N_PILLOLE_OFFICINA
+    pilota = {c for p in cat.corso.pillole() if p.regole and p.fascia == "nucleo" for c in p.concetti}
+    assert pilota and r["domande_totali"] >= 4 * (n_concetti - len(pilota)) + 3 * len(pilota)
+    assert r["domande_erogabili"] == r["domande_totali"]
     # il file del livello 1 non e' toccato dalla config derivata
     assert config_da(dati_config).percorso_file("corso").name == "corso_v1.json"
 
@@ -73,7 +80,7 @@ def test_esercizi_per_unita_coprono_tutte_le_unita(dati_config):
     mappa = {k: v for k, v in dati_config["officina"]["esercizi_per_unita"].items() if not k.startswith("_")}
     assert mappa == dict(zip(UNITA_OFFICINA, ESERCIZI_OFFICINA))
     lab = json.loads((RADICE_PROGETTO / dati_config["officina"]["file_laboratorio"]).read_text(encoding="utf-8"))
-    assert [e["numero"] for e in lab["esercizi"]["attivi"]] == sorted(mappa.values())
+    assert [e["numero"] for e in lab["esercizi"]["attivi"]] == sorted(v for v in mappa.values() if v is not None)
 
 
 # ---------------------------------------------------------------- cancello
@@ -135,7 +142,7 @@ def test_api_livelli_e_officina_in_alpha(client_dentro):
     assert client_dentro.post("/api/officina/spicchi/PO1.1/inizia").status_code == 200  # domande del cantiere contenuti
     assert client_dentro.get("/api/stato?lingua=it").json()["salute"] == 100  # il livello 1 non e' toccato
     es = client_dentro.get("/api/officina/esercizi?lingua=it").json()["esercizi"]
-    assert [e["numero"] for e in es] == ESERCIZI_OFFICINA
+    assert [e["numero"] for e in es] == [n for n in ESERCIZI_OFFICINA if n is not None]
     assert [e["numero"] for e in client_dentro.get("/api/esercizi?lingua=it").json()["esercizi"]] == [1, 2, 3, 4, 5, 6]
     s = client_dentro.get("/api/officina/esercizi/8?lingua=it").json()
     assert s["tipo_area"] == "officina" and any(f["percorso"] == "app/agents/response_classifier.py" for f in s["area"]["file"])
@@ -227,4 +234,5 @@ def test_inserisci_domande_riconosce_l_officina(dati_config):
     corso = json.loads(FILE_CORSO_L2.read_text(encoding="utf-8"))
     nuovo, motivi = m.verifica(corso, [DOMANDA_ESEMPIO_OFFICINA], cfg2)
     assert motivi == {"DO1.1-esempio": []}, motivi
-    assert any(d["id"] == "DO1.1-esempio" for p in nuovo["moduli"][0]["pillole"] for d in p["domande"])
+    o1 = next(m for m in nuovo["moduli"] if m["id"] == "O1")  # PILOTA: O0 sta in testa
+    assert any(d["id"] == "DO1.1-esempio" for p in o1["pillole"] for d in p["domande"])

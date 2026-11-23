@@ -48,3 +48,13 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | gh_token_permessi | GH-TOKEN-PERMESSI | https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token | 2026-11-20 |
 | edpb_llm_2025 | EDPB-LLM-2025 | https://www.edpb.europa.eu/our-work-tools/our-documents/support-pool-experts-projects/ai-privacy-risks-mitigations-large_en | 2026-11-20 |
 | garante_gdpr | GARANTE-GDPR | https://www.garanteprivacy.it/regolamentoue | 2026-11-20 |
+| posix_base | POSIX-BASE | https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html | 2026-11-23 |
+| json_rfc | JSON-RFC | https://www.rfc-editor.org/rfc/rfc8259 | 2026-11-23 |
+| yaml_spec | YAML-SPEC | https://yaml.org/spec/1.2.2/ | 2026-11-23 |
+| mdn_web | MDN-WEB | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods<br>https://developer.mozilla.org/en-US/docs/Glossary/Port<br>https://developer.mozilla.org/en-US/docs/Glossary/Server<br>https://developer.mozilla.org/en-US/docs/Glossary/API | 2026-11-23 |
+| localhost_rfc | LOCALHOST-RFC | https://www.rfc-editor.org/rfc/rfc6761 | 2026-11-23 |
+| bash_doc | BASH-DOC | https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html | 2026-11-23 |
+| py_cmdline | PY-CMDLINE | https://docs.python.org/3/using/cmdline.html | 2026-11-23 |
+| git_doc | GIT-DOC | https://git-scm.com/docs/git-add<br>https://git-scm.com/docs/git-commit<br>https://git-scm.com/docs/git-push<br>https://git-scm.com/docs/git-pull<br>https://git-scm.com/docs/gitignore | 2026-11-23 |
+| gh_repo_doc | GH-REPO-DOC | https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories | 2026-11-23 |
+| curl_doc | CURL-DOC | https://curl.se/docs/manpage.html | 2026-11-23 |

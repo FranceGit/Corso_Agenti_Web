@@ -164,18 +164,20 @@ def test_ogni_regola_ha_la_sua_prova_negativa(dati_prova):
     p.termini_introdotti = ["finestra", "file", "cartella", "percorso"]
     seg = lez.segmenti[0]
     seg.narrazione.append(seg.narrazione[0].model_copy(update={"it": "parola " * 260 + "[DOCKER-DOC]", "en": "word " * 10}))
+    aggiunta = len(seg.narrazione) - 1  # indice della frase aggiunta (la lezione vera ne ha gia' piu' d'una)
     seg.prova_tu.dove = seg.prova_tu.dove.model_copy(update={"en": "Somewhere."})
     seg.prova_tu.fai.append(seg.prova_tu.fai[0].model_copy(update={"it": "Premi «Inesistente»."}))
     lez.segmenti[1].prova = lez.segmenti[1].narrazione[0]
     cat._banca["PO0.1"] = cat._banca["PO0.1"][:1]
     errori = violazioni(cat, regole, cfg2)
     attesi = ["4 termini nuovi (massimo 3)", "parole in it (massimo 250)", "«dove» (en) non nomina una finestra",
-              "pulsante «Inesistente» assente", "in forma di testo", "narrazione[2] senza voce di fonte",
+              "pulsante «Inesistente» assente", "in forma di testo", f"narrazione[{aggiunta}] senza voce di fonte",
               "sigla di fonte nel testo visibile", "concetto CO66 con 1 domande erogabili e 1 strisce"]
     for a in attesi:
         assert any(a in e for e in errori), (a, errori)
     # le deroghe dichiarate alzano i limiti
-    regole["deroghe"] = [{"pillola": "PO0.1", "regola": "termini_nuovi_massimi_nucleo", "valore": 4, "_why": "prova"}]
+    # (in coda alle deroghe vere della config: senza di loro PO0.4, PO0.6... superano il limite)
+    regole["deroghe"] = regole["deroghe"] + [{"pillola": "PO0.1", "regola": "termini_nuovi_massimi_nucleo", "valore": 4, "_why": "prova"}]
     assert not any("termini nuovi" in e for e in violazioni(cat, regole, cfg2))
     del lez.segmenti[0].prova_tu
     lez.segmenti[0].prova_tu = None
@@ -186,18 +188,20 @@ def test_ogni_regola_ha_la_sua_prova_negativa(dati_prova):
 
 def test_modello_rifiuta_prova_doppia_e_fonti_incoerenti(dati_prova):
     import json
-    lez = json.loads(open(dati_prova["officina"]["cartella_lezioni"] + "/prova_po0_1.json", encoding="utf-8").read())
+    # lezione vera di PO0.2 (percorso_cartelle): fonti[0] e' un «fatto» con sigla, fonti[1] una frase didattica
+    lez = json.loads(open(dati_prova["officina"]["cartella_lezioni"] + "/percorso_cartelle.json", encoding="utf-8").read())
     Lezione.model_validate(lez)
+    assert lez["fonti"][0]["tipo"] == "fatto" and lez["fonti"][0]["fonti"]
     casi = []
     a = copy.deepcopy(lez); a["segmenti"][0]["prova"] = {"it": "x", "en": "x"}; casi.append((a, "insieme"))
     b = copy.deepcopy(lez); b["fonti"][0]["inizio"] = "Frase che non c'e'"; casi.append((b, "non si trova"))
-    c = copy.deepcopy(lez); c["fonti"][1]["fonti"] = []; casi.append((c, "senza fonti"))
+    c = copy.deepcopy(lez); c["fonti"][0]["fonti"] = []; casi.append((c, "senza fonti"))
     d = copy.deepcopy(lez); d["fonti"][0]["segmento"] = "nessuno"; casi.append((d, "segmento inesistente"))
     e = copy.deepcopy(lez); e["fonti"][0]["indice"] = 9; casi.append((e, "fuori dai"))
     f = copy.deepcopy(lez); f["fonti"].append({"segmento": "riassunto", "campo": "prova_tu.fai", "indice": 0,
                                                "inizio": "x", "fonti": [], "tipo": "didattica"}); casi.append((f, "non ha prova_tu"))
-    g = copy.deepcopy(lez); g["fonti"].append({"segmento": "finestre", "campo": "prova_tu.guarda", "indice": 0,
-                                               "inizio": "la scena cambia", "fonti": [], "tipo": "didattica"})
+    g = copy.deepcopy(lez); g["fonti"].append({"segmento": "file", "campo": "prova_tu.guarda", "indice": 0,
+                                               "inizio": "il foglio si apre", "fonti": [], "tipo": "didattica"})
     Lezione.model_validate(g)  # fonte su una parte del «Prova tu»: valida
     for dati, errore in casi:
         with pytest.raises(ValueError, match=errore):

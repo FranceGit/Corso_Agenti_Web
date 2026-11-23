@@ -103,6 +103,42 @@ def test_controllo_trova_ogni_tipo_di_errore():
     assert set(controlla(schede, prereq, voc)) == attesi
 
 
+def test_eccezione_di_un_sinonimo_vale_solo_per_quella_scheda_e_quel_sinonimo():
+    """PILOTA-INTEGRAZIONE: {scheda, termine, sinonimo} toglie l'errore 3 solo li' (es. PATH letterale di Linux)."""
+    dati = copy.deepcopy(VOC_PROVA)
+    dati["eccezioni_dichiarate"] = [{"scheda": "PO1.N4", "termine": "container", "sinonimo": "Contenitore software", "_why": "prova"}]
+    voc = Vocabolario(FileVocabolario.model_validate(dati), "prova")
+    schede = [_scheda("PO1.N4", "O1", "bonus", 0, [], "Un contenitore software."),
+              _scheda("PO1.N5", "O1", "bonus", 1, [], "Un contenitore software.")]
+    assert [e for e in controlla(schede, {}, voc) if e[0] == "errore_3_sinonimo_vietato"] == [
+        ("errore_3_sinonimo_vietato", "PO1.N5", "container:contenitore software")]
+    dati["eccezioni_dichiarate"] = [{"scheda": "PO1.N4", "sinonimo": "x"}]
+    with pytest.raises(ValueError, match="eccezione del vocabolario non prevista"):
+        controlla(schede, {}, Vocabolario(FileVocabolario.model_validate(dati), "prova"))
+
+
+def test_errore_7_termine_introdotto_ma_mai_nominato():
+    """PILOTA-INTEGRAZIONE (studente simulato): la scheda che introduce un termine lo deve nominare nel testo visibile."""
+    voc = Vocabolario(FileVocabolario.model_validate(VOC_PROVA), "prova")
+    senza = [_scheda("PO1.N1", "O1", "nucleo", 0, ["docker", "container"], "Un programma impacchettato.")]
+    con = [_scheda("PO1.N1", "O1", "nucleo", 0, ["docker", "container"], "Docker accende un container.")]
+    sette = lambda schede: {e for e in controlla(schede, {}, voc) if e[0].startswith("errore_7")}
+    assert sette(senza) == {("errore_7_termine_introdotto_mai_nominato", "PO1.N1", "docker"),
+                            ("errore_7_termine_introdotto_mai_nominato", "PO1.N1", "container")}
+    assert sette(con) == set()
+
+
+def test_errore_6_bonus_con_termine_di_un_modulo_successivo():
+    """PILOTA-INTEGRAZIONE: un approfondimento non usa termini spiegati solo in un modulo dopo (salvo eccezione dichiarata)."""
+    dati = copy.deepcopy(VOC_PROVA)
+    voc = Vocabolario(FileVocabolario.model_validate(dati), "prova")
+    schede = [_scheda("PO1.1", "O1", "bonus", 0, [], "Le entità del CRM.")]
+    sei = lambda v: {e for e in controlla(schede, {}, v) if e[0].startswith("errore_6")}
+    assert sei(voc) == {("errore_6_termine_di_un_modulo_successivo", "PO1.1", "entita")}
+    dati["eccezioni_dichiarate"] = [{"scheda": "PO1.1", "termine": "entita", "_why": "prova"}]
+    assert sei(Vocabolario(FileVocabolario.model_validate(dati), "prova")) == set()
+
+
 def test_errore_5_introduzioni_mancanti_e_termini_ignoti():
     voc = Vocabolario(FileVocabolario.model_validate(VOC_PROVA), "prova")
     schede = [_scheda("PO1.N1", "O1", "nucleo", 0, ["docker", "inesistente"], "Docker.")]

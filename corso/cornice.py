@@ -267,7 +267,9 @@ class Cornice:
                 raise ErroreConfigurazione(
                     f"{origine}: unita' {m.id}, consegna {'nulla' if consegna is None else 'presente'} ma esercizio "
                     f"{numero!r}: la consegna e' null se e solo se l'unita' non ha un esercizio")
-        self.avvisi = unita_senza_tappa(catalogo_l2.corso, self.finale)
+        # un'unita' senza esercizio numerato (esercizi_per_unita = null, PILOTA: O0) per scelta non porta pezzi al
+        # progetto finale: non e' un'anomalia da segnalare (la config lo dichiara); le altre senza tappa si', con avviso
+        self.avvisi = [u for u in unita_senza_tappa(catalogo_l2.corso, self.finale) if self.esercizi[u] is not None]
         for u in self.avvisi:
             log.warning("cornice dell'Officina: l'unita' %s non alimenta nessuna tappa del progetto finale %s "
                         "(tappa_progetto = null)", u, self.finale)

@@ -19,16 +19,12 @@
    },
    "narrazione": [
     {
-     "it": "Ogni pezzo descritto nel docker-compose.yml si chiama servizio: qui il servizio crm e il servizio db.",
-     "en": "Each part described in docker-compose.yml is called a service: here the crm service and the db service."
+     "it": "Ogni pezzo descritto nel docker-compose.yml si chiama servizio: qui crm e db.",
+     "en": "Each part described in docker-compose.yml is called a service: here crm and db."
     },
     {
-     "it": "Mentre lavora, il CRM scrive righe brevi: che cosa ha ricevuto e come ha risposto. Queste righe sono il log.",
-     "en": "While it works, the CRM writes short lines: what it received and how it answered. These lines are the log."
-    },
-    {
-     "it": "È il diario di bordo del programma.",
-     "en": "It is the program's logbook."
+     "it": "Mentre lavora, il CRM scrive righe brevi: che cosa ha ricevuto e come ha risposto. Queste righe sono il log, stampato da docker compose logs crm.",
+     "en": "While it works, the CRM writes short lines: what it received and how it answered. These lines are the log, printed by docker compose logs crm."
     }
    ],
    "prova_tu": {
@@ -105,12 +101,16 @@
    },
    "narrazione": [
     {
-     "it": "docker compose logs crm stampa le righe scritte fino a quel momento e si ferma.",
+     "it": "docker compose logs crm stampa le righe scritte finora e si ferma.",
      "en": "docker compose logs crm prints the lines written so far and stops."
     },
     {
      "it": "Con -f il diario resta aperto: ogni riga nuova compare appena il CRM la scrive.",
-     "en": "With -f the diary stays open: every new line appears as soon as the CRM writes it."
+     "en": "With -f the diary stays open: each new line appears as soon as it is written."
+    },
+    {
+     "it": "Per chiuderlo: Ctrl+C, che nel terminale ferma il comando; in scena «Ferma il log (Ctrl+C)».",
+     "en": "To close it: Ctrl+C, which in the terminal stops the command; in the scene «Stop the log (Ctrl+C)»."
     }
    ],
    "prova_tu": {
@@ -126,6 +126,10 @@
      {
       "it": "Premi due volte «POST /lead».",
       "en": "Press «POST /lead» twice."
+     },
+     {
+      "it": "Premi «Ferma il log (Ctrl+C)».",
+      "en": "Press «Stop the log (Ctrl+C)»."
      }
     ],
     "guarda": {
@@ -142,7 +146,8 @@
     "comandi": [
      "logs_f",
      "post",
-     "get"
+     "get",
+     "ferma_log"
     ],
     "immagine": {
      "versione": 1,
@@ -187,12 +192,20 @@
    },
    "narrazione": [
     {
-     "it": "In fondo a ogni riga c'è un numero: 200 vuol dire richiesta riuscita, 422 dati non validi, per esempio un lead senza email.",
-     "en": "At the end of each line there is a number: 200 means the request succeeded, 422 invalid data, for example a lead without email."
+     "it": "In fondo a ogni riga c'è un numero:",
+     "en": "Each line ends with a number:"
     },
     {
-     "it": "Nell'esercizio 7, se il CRM non risponde come ti aspetti, il log è il primo posto dove guardare.",
-     "en": "In exercise 7, if the CRM does not answer as you expect, the log is the first place to look."
+     "it": "• 200 vuol dire richiesta riuscita;",
+     "en": "• 200 means the request succeeded;"
+    },
+    {
+     "it": "• 422 vuol dire dati non validi, per esempio un lead senza email.",
+     "en": "• 422 means invalid data, for example a lead without email."
+    },
+    {
+     "it": "Se qualcosa non va, guarda prima il log.",
+     "en": "If something goes wrong, look at the log first."
     }
    ],
    "prova_tu": {
@@ -202,17 +215,17 @@
     },
     "fai": [
      {
-      "it": "Premi «docker compose logs -f crm».",
-      "en": "Press «docker compose logs -f crm»."
-     },
-     {
       "it": "Premi «POST /lead senza email», poi «POST /lead».",
       "en": "Press «POST /lead without email», then «POST /lead»."
+     },
+     {
+      "it": "Premi «docker compose logs crm».",
+      "en": "Press «docker compose logs crm»."
      }
     ],
     "guarda": {
-     "it": "Nel terminale confronta il numero in fondo alle due righe nuove.",
-     "en": "In the terminal compare the number at the end of the two new lines."
+     "it": "Nel terminale confronta il numero in fondo alle ultime due righe.",
+     "en": "In the terminal compare the number at the end of the last two lines."
     }
    },
    "concetti": [
@@ -222,7 +235,7 @@
     "passo": "errore",
     "formato": "compose",
     "comandi": [
-     "logs_f",
+     "logs",
      "post_errore",
      "post"
     ],
@@ -499,6 +512,14 @@
    "esito_logs_f": {
     "it": "Il log resta aperto: ogni riga nuova comparirà qui appena il CRM la scrive.",
     "en": "The log stays open: every new line will appear here as soon as the CRM writes it."
+   },
+   "esito_ferma_log": {
+    "it": "Ctrl+C ha chiuso il log: il terminale è di nuovo libero.",
+    "en": "Ctrl+C closed the log: the terminal is free again."
+   },
+   "esito_ferma_log_niente": {
+    "it": "Nessun log aperto: Ctrl+C non ha niente da chiudere.",
+    "en": "No open log: Ctrl+C has nothing to close."
    }
   },
   "risposte": {
@@ -535,16 +556,16 @@
     "en": "no configuration file provided: not found"
    },
    "log_post": {
-    "it": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK",
-    "en": "crm-1  | \"POST /lead HTTP/1.1\" 200 OK"
+    "it": "crm-1  | \"POST /lead\" 200 OK",
+    "en": "crm-1  | \"POST /lead\" 200 OK"
    },
    "log_get": {
-    "it": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK",
-    "en": "crm-1  | \"GET /lead HTTP/1.1\" 200 OK"
+    "it": "crm-1  | \"GET /lead\" 200 OK",
+    "en": "crm-1  | \"GET /lead\" 200 OK"
    },
    "log_post_422": {
-    "it": "crm-1  | \"POST /lead HTTP/1.1\" 422 Unprocessable Content",
-    "en": "crm-1  | \"POST /lead HTTP/1.1\" 422 Unprocessable Content"
+    "it": "crm-1  | \"POST /lead\" 422 Unprocessable Content",
+    "en": "crm-1  | \"POST /lead\" 422 Unprocessable Content"
    },
    "log_nessuno": {
     "it": "no container found for service crm",
@@ -611,6 +632,16 @@
      "it": "docker compose logs -f crm",
      "en": "docker compose logs -f crm"
     }
+   },
+   "ferma_log": {
+    "etichetta": {
+     "it": "Ferma il log (Ctrl+C)",
+     "en": "Stop the log (Ctrl+C)"
+    },
+    "riga": {
+     "it": "^C",
+     "en": "^C"
+    }
    }
   },
   "riepilogo": [
@@ -674,14 +705,6 @@
    "tipo": "fatto"
   },
   {
-   "segmento": "servizio",
-   "campo": "narrazione",
-   "indice": 2,
-   "inizio": "È il diario di bordo del",
-   "fonti": [],
-   "tipo": "didattica"
-  },
-  {
    "segmento": "segui",
    "campo": "narrazione",
    "indice": 0,
@@ -702,6 +725,14 @@
    "tipo": "fatto"
   },
   {
+   "segmento": "segui",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per chiuderlo: Ctrl+C, che nel terminale",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
    "segmento": "errore",
    "campo": "narrazione",
    "indice": 0,
@@ -715,7 +746,27 @@
    "segmento": "errore",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "Nell'esercizio 7, se il CRM non",
+   "inizio": "• 200 vuol dire richiesta riuscita;",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errore",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• 422 vuol dire dati non",
+   "fonti": [
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errore",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Se qualcosa non va, guarda prima",
    "fonti": [],
    "tipo": "didattica"
   },

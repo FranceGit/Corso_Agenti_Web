@@ -50,7 +50,8 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
         for (const x of testi) assert.ok(!/\[[A-Z0-9][A-Z0-9-]+\]/.test(x), `${nome}: sigla nel testo`);
       }
       assert.ok(n <= 250, `${nome}: ${n} parole`);
-      assert.match(passi.join(" "), lingua === "it" ? /\besercizio 7\b/i : /\bexercise 7\b/i, `${nome}: esercizio 7 non citato`);
+      // PILOTA-INTEGRAZIONE (giro 3): il nucleo non propone l'esercizio numerato (si fa l'esercizio guidato nel portale)
+      assert.doesNotMatch(passi.join(" "), lingua === "it" ? /\besercizio 7\b/i : /\bexercise 7\b/i, `${nome}: cita l'esercizio 7`);
     }
   });
 
@@ -199,13 +200,13 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     const sc = di("o1n7_rischi").scenario;
     const st = passo("o1n7_rischi", "chiave").stato_animazione;
     let r = esegui(sc, st, "history", st);
-    assert.ok(r.righe.some((x) => x.tipo === "errore" && x.testo.includes("GROQ_API_KEY")));
+    assert.ok(r.righe.some((x) => x.tipo === "errore" && x.testo.includes("MAIL_API_KEY")));
     let { s } = sequenza(sc, st, [["chiave", false]]);
     r = esegui(sc, s, "history", st);
-    assert.ok(r.righe.some((x) => x.testo.includes("GROQ_API_KEY")), "senza build l'immagine ha ancora la chiave");
+    assert.ok(r.righe.some((x) => x.testo.includes("MAIL_API_KEY")), "senza build l'immagine ha ancora la chiave");
     ({ s } = sequenza(sc, s, ["build"]));
     r = esegui(sc, s, "history", st);
-    assert.ok(!r.righe.some((x) => x.testo.includes("GROQ_API_KEY")));
+    assert.ok(!r.righe.some((x) => x.testo.includes("MAIL_API_KEY")));
     assert.equal(r.esito.classe, "ok");
     const sp = passo("o1n7_rischi", "porta").stato_animazione;
     assert.deepEqual(provaConnessioni(sp), { tuo: true, altro: true });

@@ -24,11 +24,11 @@
     },
     {
      "it": "docker compose restart spegne e riaccende gli stessi container, senza cancellarli: i lead restano.",
-     "en": "docker compose restart stops and starts the same containers again, without deleting them: the leads stay."
+     "en": "docker compose restart stops and restarts the same containers, without deleting them: the leads stay."
     },
     {
-     "it": "docker compose down invece li cancella, come hai visto con Compose.",
-     "en": "docker compose down instead deletes them, as you saw with Compose."
+     "it": "docker compose down invece li cancella.",
+     "en": "docker compose down instead deletes them."
     }
    ],
    "prova_tu": {
@@ -48,7 +48,7 @@
     ],
     "guarda": {
      "it": "Nella finestra 4 guarda la riga «Lead salvati» dopo ogni comando.",
-     "en": "In window 4 look at the «Saved leads» row after each command."
+     "en": "In window 4 watch «Saved leads» after each command."
     }
    },
    "concetti": [
@@ -97,19 +97,15 @@
    "narrazione": [
     {
      "it": "Un volume è uno spazio di dati fuori dal container: Docker lo collega alla cartella dove il CRM scrive.",
-     "en": "A volume is a data space outside the container: Docker connects it to the folder where the CRM writes."
+     "en": "A volume is a data space outside the container, connected to the folder where the CRM writes."
     },
     {
-     "it": "Pensa al raccoglitore dove archivi i fogli compilati: se butti il foglio, il raccoglitore resta.",
-     "en": "Think of the binder where you file the filled-in sheets: if you throw the sheet away, the binder stays."
+     "it": "Pensa a un raccoglitore: butti il foglio e il raccoglitore resta.",
+     "en": "Think of a binder: throw the sheet away and the binder stays."
     },
     {
-     "it": "Nel docker-compose.yml il volume si scrive sotto crm e si dichiara in fondo al file.",
-     "en": "In docker-compose.yml the volume is written under crm and declared at the end of the file."
-    },
-    {
-     "it": "docker compose down non cancella i volumi con nome. Nell'esercizio 7 aggiungerai proprio questo volume.",
-     "en": "docker compose down does not delete named volumes. In exercise 7 you will add exactly this volume."
+     "it": "docker compose down non cancella un volume che ha un nome, come dati_crm. I pallini sono i lead.",
+     "en": "docker compose down does not delete a named volume like dati_crm. The dots are leads."
     }
    ],
    "prova_tu": {
@@ -141,6 +137,74 @@
    ],
    "stato_animazione": {
     "passo": "volume",
+    "formato": "compose",
+    "comandi": [
+     "scelta_volume",
+     "up",
+     "post",
+     "down"
+    ],
+    "immagine": {
+     "versione": 1,
+     "chiave": false
+    },
+    "fogli": [],
+    "volume": false,
+    "volume_lead": null,
+    "cartella": "o1",
+    "codice": 1,
+    "chiave_dockerfile": false,
+    "porta": "tutti",
+    "log": [],
+    "segui": false,
+    "evidenzia": -1
+   }
+  },
+  {
+   "id": "nel_file",
+   "titolo": {
+    "it": "3. Il volume nel file",
+    "en": "3. The volume in the file"
+   },
+   "narrazione": [
+    {
+     "it": "Nel docker-compose.yml il volume si scrive in due punti:",
+     "en": "In docker-compose.yml the volume is written in two places:"
+    },
+    {
+     "it": "• sotto crm, alla riga volumes («volumi»);",
+     "en": "• under crm, in the volumes line;"
+    },
+    {
+     "it": "• in fondo al file, dove si scrive il suo nome.",
+     "en": "• at the end of the file, where its name is written."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Volume: nessuno», poi «Volume: dati_crm».",
+      "en": "Choose «Volume: none», then «Volume: dati_crm»."
+     },
+     {
+      "it": "Premi «docker compose up -d».",
+      "en": "Press «docker compose up -d»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quali righe cambiano nel file.",
+     "en": "In window 2 see which file lines change."
+    }
+   },
+   "concetti": [
+    "CO83"
+   ],
+   "stato_animazione": {
+    "passo": "nel_file",
     "formato": "compose",
     "comandi": [
      "scelta_volume",
@@ -564,7 +628,7 @@
    "segmento": "restart",
    "campo": "narrazione",
    "indice": 2,
-   "inizio": "docker compose down invece li cancella,",
+   "inizio": "docker compose down invece li cancella.",
    "fonti": [
     "COMPOSE-DOC"
    ],
@@ -584,7 +648,7 @@
    "segmento": "volume",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "Pensa al raccoglitore dove archivi i",
+   "inizio": "Pensa a un raccoglitore: butti il",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -592,6 +656,16 @@
    "segmento": "volume",
    "campo": "narrazione",
    "indice": 2,
+   "inizio": "docker compose down non cancella un",
+   "fonti": [
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "nel_file",
+   "campo": "narrazione",
+   "indice": 0,
    "inizio": "Nel docker-compose.yml il volume si scrive",
    "fonti": [
     "COMPOSE-DOC"
@@ -599,13 +673,22 @@
    "tipo": "fatto"
   },
   {
-   "segmento": "volume",
+   "segmento": "nel_file",
    "campo": "narrazione",
-   "indice": 3,
-   "inizio": "docker compose down non cancella i",
+   "indice": 1,
+   "inizio": "• sotto crm, alla riga volumes",
    "fonti": [
-    "COMPOSE-DOC",
-    "LAB-L1"
+    "COMPOSE-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "nel_file",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• in fondo al file, dove",
+   "fonti": [
+    "COMPOSE-DOC"
    ],
    "tipo": "fatto"
   },

@@ -120,24 +120,41 @@ def test_la_cartella_vera_degli_esercizi_guidati_esiste(dati_config):
 # ---------------------------------------------------------------- elenco delle fonti per France
 
 
+def _lezioni(dati: dict) -> list[dict]:
+    from pathlib import Path
+    return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(dati["officina"]["cartella_lezioni"]).glob("*.json"))]
+
+
 def test_elenco_fonti_md_e_csv(dati_pilota, tmp_path, capsys):
+    """Sulle lezioni vere: una frase «fatto» di PO0.2 con la sua sigla, una lezione di prima senza tracciatura, i
+    totali contati dai file (frasi tracciate, lezioni senza tracciatura) e le righe CSV di una sola pillola."""
+    lezioni = _lezioni(dati_pilota)
+    tracciate = [x for x in lezioni if x.get("fonti")]
+    senza = [x for x in lezioni if not x.get("fonti")]
+    assert tracciate and senza
     f = tmp_path / "config.json"
     f.write_text(json.dumps(dati_pilota), encoding="utf-8")
     uscita = tmp_path / "fonti.md"
     assert elenco_fonti.main(["--formato", "md", "--uscita", str(uscita), "--config", str(f)]) == 0
     md = uscita.read_text(encoding="utf-8")
-    assert "## PO0.1 · prova_po0_1" in md and "| finestre | narrazione[1] | Nella prima leggi, nella terza agisci. | LAB-L1 | fatto |" in md
-    assert "## Lezioni senza tracciatura" in md and "PO1.1 L_pila_strati" in md
-    assert "10 frasi tracciate, 40 lezioni senza tracciatura" in capsys.readouterr().out
-    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO0.1", "--config", str(f)]) == 0
+    lez = next(x for x in lezioni if x["pillola"] == "PO0.2")
+    voce = next(v for v in lez["fonti"] if v["tipo"] == "fatto" and v["campo"] == "narrazione")
+    seg = next(sg for sg in lez["segmenti"] if sg["id"] == voce["segmento"])
+    frase = seg["narrazione"][voce["indice"]]["it"]
+    assert f"## PO0.2 · {lez['id']}" in md
+    assert f"| {voce['segmento']} | narrazione[{voce['indice']}] | {frase} | {', '.join(voce['fonti'])} | fatto |" in md
+    assert "## Lezioni senza tracciatura" in md and "PO2.1 L_mappa_repo" in md
+    assert f"{sum(len(x['fonti']) for x in tracciate)} frasi tracciate, {len(senza)} lezioni senza tracciatura" in capsys.readouterr().out
+    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO0.2", "--config", str(f)]) == 0
     csv_testo = capsys.readouterr().out
     righe = csv_testo.strip().splitlines()
-    assert righe[0] == ",".join(elenco_fonti.COLONNE) and len(righe) == 1 + 5
+    assert righe[0] == ",".join(elenco_fonti.COLONNE) and len(righe) == 1 + len(lez["fonti"])
     rotta = tmp_path / "rotta.json"
     rotta.write_text("{}", encoding="utf-8")
     assert elenco_fonti.main(["--formato", "md", "--config", str(rotta)]) == 1
 
 
 def test_elenco_fonti_csv_con_lezioni_senza_tracciatura(dati_config, capsys):
-    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO1.1"]) == 0
+    # PO2.1 (lezione di prima, non riscritta dal pilota) non ha tracciatura; PO1.1 ora ce l'ha (approfondimento ritoccato)
+    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO2.1"]) == 0
     assert capsys.readouterr().out.strip().splitlines()[1].endswith(",nessuna")
