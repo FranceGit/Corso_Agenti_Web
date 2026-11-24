@@ -127,7 +127,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       if (lingua === "it") {
         // parole che il nucleo di O6 non usa: nascono in altri moduli, sono vietate o sono verbi esclusi («un programma parte»)
         assert.doesNotMatch(visibile, /\bschem[ai]\b|\bversion[ei]\b|\bpermess[oi]\b|\bevent[oi]\b|conferm[ae]|\btoken\b|\bbackend\b|\bcache\b|\btag\b|\bnastr[oi]\b|\bgetton[ei]\b|\buscit[ae]\b|\briquadr[oi]\b|\btagli[ae]\b|\btimeout\b|\bbranch\b|\bgira(no)?\b|\blanci[ao]\b|\briavvi\w+|\bavvi[ao]\b|\bprebuild\b/i, `${nome}: parola riservata, vietata o verbo escluso`);
-        assert.doesNotMatch(visibile, /(?<!Stop |-del-)\bcodespace\b/, `${nome}: «Codespace» si scrive con la maiuscola (tranne nel nome del pulsante «Stop codespace»)`);
+        assert.doesNotMatch(visibile, /(?<!Stop |Create |-del-)\bcodespace\b/, `${nome}: «Codespace» si scrive con la maiuscola (tranne nei nomi dei pulsanti di GitHub «Stop codespace» e «Create codespace»)`);
       }
       // tracciatura interna: ogni frase della narrazione ha la sua voce, i fatti hanno una fonte
       for (const s of grezza.segmenti) s.narrazione.forEach((f, i) => {
