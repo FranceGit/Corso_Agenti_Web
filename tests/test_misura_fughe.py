@@ -9,7 +9,7 @@ import pytest
 
 from strumenti import misura_fughe
 
-CHIUSE_IN_BETA = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10"]
+CHIUSE_IN_BETA = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "F12"]
 
 
 def porta_libera() -> int:
@@ -33,7 +33,8 @@ def test_profilo_alpha_di_oggi_fughe_aperte_come_misurato(tmp_path, capsys):
     """Il profilo di France resta quello di oggi: nessuna protezione scatta (stessi numeri del progetto, §1.2)."""
     dati = misura("alpha", tmp_path, capsys)
     esiti = {k: v["esito"] for k, v in dati["esiti"].items()}
-    assert all(esiti[f] == "APERTA" for f in CHIUSE_IN_BETA + ["F12"]), esiti
+    assert all(esiti[f] == "APERTA" for f in CHIUSE_IN_BETA), esiti
+    assert dati["F12_righe_di_registro"] == 0 and dati["F12_file_di_registro"] == 0  # alpha: il registro non scrive
     assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 40}
     assert dati["F5_pillole_livello1"]["stati"] == {"200": dati["F5_pillole_livello1"]["in_mappa"]}
     assert dati["F9_due_dispositivi"] == [200, 200] and dati["F9_cookie_secure"] is False
@@ -44,7 +45,11 @@ def test_profilo_beta_fughe_chiuse(tmp_path, capsys):
     esiti = {k: v["esito"] for k, v in dati["esiti"].items()}
     assert all(esiti[f] == "CHIUSA" for f in CHIUSE_IN_BETA), esiti
     assert esiti["F8"] == "FUORI DAL SERVER" and esiti["F11"] == "APERTA (voluta)"
-    assert esiti["F12"] == "APERTA"  # il registro e' del lotto P3: finche' non c'e', la misura lo dice
+    # PROTEZIONI P3: registro scritto, con gli eventi della misura, senza email ne' indirizzo intero
+    assert dati["F12_email_nel_registro"] == 0 and dati["F12_indirizzi_interi_nel_registro"] == 0
+    assert {"accesso_ok", "accesso_rifiutato", "sessione_sostituita", "pillola_consegnata", "quota_superata",
+            "animazione", "limite_superato"} <= set(dati["F12_eventi"]), dati["F12_eventi"]
+    assert dati["F12_eventi"]["pillola_consegnata"] == 8 and dati["F12_utenti_distinti"] == 1
     assert dati["accesso_utente_di_prova"] == 200 and dati["F3_accesso_codice_condiviso_email_qualunque"] == 401
     assert dati["F5_pillole_livello1"]["stati"]["200"] == 8 and "429" in dati["F5_pillole_livello1"]["stati"]
     assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 10, "429": 30}

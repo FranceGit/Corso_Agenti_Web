@@ -226,16 +226,17 @@ class TabellaInviti:
     # ------------------------------------------------------------ accesso
 
     def _validita(self, invito: Invito | None) -> None:
-        """Solleva ErroreAccesso con il motivo se l'invito non vale in questo istante."""
+        """Solleva ErroreAccesso con il motivo se l'invito non vale in questo istante (con l'id dell'invito, che va
+        solo nel registro degli accessi: la risposta resta quella di sempre)."""
         if invito is None or invito.stato != STATO_ATTIVO:
-            raise ErroreAccesso("accesso negato", codice="accesso_negato")
+            raise ErroreAccesso("accesso negato", codice="accesso_negato", invito=invito.id if invito else None)
         adesso = self.adesso()
         if self.fine_beta is not None and adesso >= self.fine_beta:
-            raise ErroreAccesso("la beta e' conclusa", codice="beta_conclusa")
+            raise ErroreAccesso("la beta e' conclusa", codice="beta_conclusa", invito=invito.id)
         if adesso < invito.valido_dal:
-            raise ErroreAccesso("invito non ancora valido", codice="invito_non_ancora_valido")
+            raise ErroreAccesso("invito non ancora valido", codice="invito_non_ancora_valido", invito=invito.id)
         if adesso >= invito.scade_il:
-            raise ErroreAccesso("invito scaduto", codice="invito_scaduto")
+            raise ErroreAccesso("invito scaduto", codice="invito_scaduto", invito=invito.id)
 
     def verifica(self, email: str, codice: str) -> Invito:
         """L'invito di chi entra, oppure ErroreAccesso. Stesso errore e stesso lavoro per email sconosciuta e

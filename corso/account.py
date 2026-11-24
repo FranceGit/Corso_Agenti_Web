@@ -77,6 +77,8 @@ class FileSessioni(Base):
     attive: dict[str, Sessione]  # impronta SHA-256 del token -> sessione
     sostituite: dict[str, datetime]  # impronta -> scadenza della sessione chiusa da un nuovo accesso
     progressivo: int = 0
+    # PROTEZIONI P3: impronta -> id dell'invito della sessione sostituita (per il registro); assente nei file vecchi
+    inviti_sostituite: dict[str, Optional[str]] = {}
 
 
 def impronta_token(token: str) -> str:
@@ -97,6 +99,7 @@ class Sessioni:
         self.massimo: int | None = massimo
         self._attive: dict[str, Sessione] = {}
         self._sostituite: dict[str, datetime] = {}
+        self._inviti_sostituite: dict[str, str | None] = {}
         self._progressivo = 0
         self._blocco = threading.Lock()
         self._file: Path | None = None
@@ -121,14 +124,16 @@ class Sessioni:
         adesso = self.adesso()
         self._attive = {k: s for k, s in dati.attive.items() if s.scade > adesso}
         self._sostituite = {k: scade for k, scade in dati.sostituite.items() if scade > adesso}
+        self._inviti_sostituite = {k: v for k, v in dati.inviti_sostituite.items() if k in self._sostituite}
         self._progressivo = dati.progressivo
 
     def _salva(self) -> None:
         if self._file is None:
             return
         tmp = self._file.with_suffix(".tmp")
-        tmp.write_text(FileSessioni(attive=self._attive, sostituite=self._sostituite,
-                                    progressivo=self._progressivo).model_dump_json(indent=1), encoding="utf-8")
+        tmp.write_text(FileSessioni(attive=self._attive, sostituite=self._sostituite, progressivo=self._progressivo,
+                                    inviti_sostituite=self._inviti_sostituite).model_dump_json(indent=1),
+                       encoding="utf-8")
         os.chmod(tmp, 0o600)
         os.replace(tmp, self._file)
 
@@ -137,6 +142,7 @@ class Sessioni:
             del self._attive[k]
         for k in [k for k, scade in self._sostituite.items() if scade <= adesso]:
             del self._sostituite[k]
+            self._inviti_sostituite.pop(k, None)
 
     # ------------------------------------------------------------ uso
 
@@ -150,7 +156,9 @@ class Sessioni:
                              key=lambda k: (self._attive[k].creata, self._attive[k].ordine))
                 while len(sue) >= self.massimo:
                     vecchia = sue.pop(0)
-                    self._sostituite[vecchia] = self._attive.pop(vecchia).scade
+                    chiusa = self._attive.pop(vecchia)
+                    self._sostituite[vecchia] = chiusa.scade
+                    self._inviti_sostituite[vecchia] = chiusa.invito
             self._progressivo += 1
             self._attive[impronta_token(token)] = Sessione(email=email, scade=adesso + self.durata, creata=adesso,
                                                            invito=invito, ordine=self._progressivo)
@@ -164,7 +172,7 @@ class Sessioni:
             if chiave is None or chiave not in self._attive:
                 if chiave is not None and chiave in self._sostituite and self._sostituite[chiave] > self.adesso():
                     raise ErroreAccesso("sessione chiusa: il corso e' stato aperto su un altro dispositivo",
-                                        codice="sessione_sostituita")
+                                        codice="sessione_sostituita", invito=self._inviti_sostituite.get(chiave))
                 raise ErroreAccesso("accesso richiesto")
             sessione = self._attive[chiave]
             if self.adesso() >= sessione.scade:
@@ -186,11 +194,17 @@ class Sessioni:
     def email_se_valida(self, token: str | None) -> str | None:
         """Sola lettura per i limiti di velocita': l'email della sessione se il token e' attivo e non scaduto,
         altrimenti None. Non controlla l'invito e non chiude nulla (lo fa `sessione_di` quando la rotta lo chiede)."""
+        sessione = self.sessione_se_valida(token)
+        return sessione.email if sessione is not None else None
+
+    def sessione_se_valida(self, token: str | None) -> Sessione | None:
+        """Sola lettura (limiti di velocita', registro degli accessi): la sessione se il token e' attivo e non
+        scaduto, altrimenti None. Non controlla l'invito e non chiude nulla."""
         if not token:
             return None
         with self._blocco:
             sessione = self._attive.get(impronta_token(token))
-            return sessione.email if sessione is not None and self.adesso() < sessione.scade else None
+            return sessione if sessione is not None and self.adesso() < sessione.scade else None
 
     def chiudi(self, token: str | None) -> None:
         if token:

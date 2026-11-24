@@ -167,9 +167,6 @@ def main(argomenti: list[str] | None = None) -> int:
         # F6 (dopo le pillole): solo quelle ricevute?
         orologio.avanza(pausa)
         R["F6_animazioni_dopo_le_pillole"] = sum(c.get(f"/protetto/animazioni/{n}.js").status_code == 200 for n in componenti_l1)
-        # F12: registro degli accessi
-        R["F12_registro_attivo_in_config"] = cfg.prendi("protezioni", "registro", "attivo")
-        R["F12_file_di_registro"] = len(list(tmp.rglob("*.jsonl")))
         # F4: raffica di accessi sbagliati (ultima: lascia l'indirizzo bloccato)
         orologio.avanza(pausa)
         anonimo = httpx.Client(base_url=base, timeout=60)
@@ -178,6 +175,21 @@ def main(argomenti: list[str] | None = None) -> int:
             s = anonimo.post("/api/accesso", json={"email": f"x{i}@esempio.invalid", "codice": f"SBAGLIATO-{i}"}).status_code
             raffica[s] = raffica.get(s, 0) + 1
         R["F4_raffica_accessi_sbagliati"] = {"tentativi": a.raffica, "stati": raffica, "secondi": round(time.time() - t0, 2)}
+        # F12: registro degli accessi (dopo la raffica, cosi' contiene anche i limiti superati): quante righe, quali
+        # eventi, e la prova che nessuna riga contiene un'email o l'indirizzo intero della connessione (127.0.0.1)
+        R["F12_registro_attivo_in_config"] = cfg.prendi("protezioni", "registro", "attivo")
+        file_registro = sorted(app.state.registro.cartella.glob("*.jsonl")) if app.state.registro.cartella.is_dir() else []
+        testo = "".join(f.read_text(encoding="utf-8") for f in file_registro)
+        righe = [json.loads(r) for r in testo.splitlines()]
+        eventi: dict = {}
+        for r in righe:
+            eventi[r["evento"]] = eventi.get(r["evento"], 0) + 1
+        R["F12_file_di_registro"] = len(file_registro)
+        R["F12_righe_di_registro"] = len(righe)
+        R["F12_eventi"] = eventi
+        R["F12_email_nel_registro"] = testo.count("@")
+        R["F12_indirizzi_interi_nel_registro"] = testo.count("127.0.0.1")
+        R["F12_utenti_distinti"] = len({r["utente"] for r in righe if r["utente"]})
     finally:
         server.should_exit = True
         filo.join(timeout=10)
@@ -201,7 +213,9 @@ def main(argomenti: list[str] | None = None) -> int:
         "F9": ("CHIUSA" if R["F9_due_dispositivi"] == [401, 200] and R["F9_cookie_secure"] and R["F9_sessioni_persistenti"] else "APERTA", f"due dispositivi {R['F9_due_dispositivi']}, cookie Secure {R['F9_cookie_secure']}, sessioni persistenti {R['F9_sessioni_persistenti']}"),
         "F10": ("APERTA" if R["F10_rapporto"] == 200 else "CHIUSA", f"/api/rapporto: {R['F10_rapporto']}"),
         "F11": ("APERTA (voluta)", f"lezioni servite con la soluzione delle attivita' interne: {R['F11_lezioni_con_soluzione_delle_attivita']} (non sono le domande valutate)"),
-        "F12": ("CHIUSA" if R["F12_file_di_registro"] else "APERTA", f"registro attivo in config: {R['F12_registro_attivo_in_config']}, file di registro scritti: {R['F12_file_di_registro']}"),
+        "F12": ("CHIUSA" if R["F12_righe_di_registro"] and not R["F12_email_nel_registro"] and not R["F12_indirizzi_interi_nel_registro"] else "APERTA",
+                f"registro attivo in config: {R['F12_registro_attivo_in_config']}, file {R['F12_file_di_registro']}, righe {R['F12_righe_di_registro']}, "
+                f"eventi {R['F12_eventi']}, email nel registro {R['F12_email_nel_registro']}, indirizzi interi {R['F12_indirizzi_interi_nel_registro']}"),
     }
     R["esiti"] = {k: {"esito": e, "misura": m} for k, (e, m) in esiti.items()}
     Path(a.uscita).parent.mkdir(parents=True, exist_ok=True)

@@ -41,7 +41,8 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
                    cartella_stato: Path | None = None, *, prefisso: str = "/api/esercizi",
                    file_laboratorio: str | None = None, con_pagina: bool = True,
                    attributo_stato: str = "esercizi",
-                   permesso: Callable[[str, int, str | None], None] | None = None) -> MotoreEsercizi:
+                   permesso: Callable[[str, int, str | None], None] | None = None,
+                   dopo_scheda: Callable[[int], None] | None = None) -> MotoreEsercizi:
     """Monta un laboratorio di esercizi sotto `prefisso`.
 
     Livello 1: /api/esercizi con esercizi/config/laboratorio.json (indirizzi storici). Officina: /api/officina/esercizi
@@ -49,6 +50,8 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
 
     `permesso(email, numero, lingua)` (PROTEZIONI P2, corso/consegna.py): chiamato prima di ogni rotta di UN esercizio,
     solleva l'errore se lo studente non puo' ancora averlo; None = nessun controllo in piu' (comportamento di sempre).
+    `dopo_scheda(numero)` (PROTEZIONI P3, corso/registro.py): chiamato dopo aver costruito la scheda di un esercizio
+    (registro degli accessi); None = nulla.
     """
     def consenti(email: str, numero: int, lingua: str | None = None) -> None:
         if permesso is not None:
@@ -75,7 +78,10 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
     @app.get(f"{prefisso}/{{numero}}")
     def api_esercizio(numero: int, lingua: str = Depends(lingua_valida), email: str = Depends(studente)):
         consenti(email, numero, lingua)
-        return motore.scheda(email, numero, lingua)
+        vista = motore.scheda(email, numero, lingua)
+        if dopo_scheda is not None:
+            dopo_scheda(numero)
+        return vista
 
     @app.post(f"{prefisso}/{{numero}}/azione")
     def api_azione(numero: int, dati: Azione, lingua: str = Depends(lingua_valida), email: str = Depends(studente)):

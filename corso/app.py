@@ -34,6 +34,7 @@ from .motore import Motore
 from .cornice import Cornice, carica_presentazione
 from .officina import Cancello, config_officina, vista_livelli
 from .protezioni import verifica_avvio
+from .registro import SEPARATORE_OGGETTO, Registro
 from .stato import Archivio
 from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
@@ -191,6 +192,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     limiti = Limiti(cfg, orologio)
     consegna = Consegna(cfg, orologio, archivio.cartella, interfaccia)
     consegna.collega_catalogo(LIVELLO_1, catalogo)
+    # PROTEZIONI P3: registro degli accessi (corso/registro.py); spento in alpha: non scrive nulla
+    registro = Registro(cfg, orologio, archivio.cartella)
+    registro.collega(limiti, consegna, lambda token: getattr(sessioni.sessione_se_valida(token), "invito", None))
     if ERRORE_TROPPE_RICHIESTE not in interfaccia:
         raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{ERRORE_TROPPE_RICHIESTE}' (serve a protezioni.limiti)")
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
@@ -208,6 +212,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     app.state.inviti = inviti
     app.state.limiti = limiti
     app.state.consegna = consegna
+    app.state.registro = registro
 
     def lingua_della_richiesta(request: Request) -> str:
         """Lingua dei messaggi dei limiti: quella chiesta (?lingua=) se e' prevista, altrimenti la predefinita."""
@@ -245,10 +250,21 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             risposta.headers[k] = v
         return risposta
 
+    if registro.attivo:
+        # PROTEZIONI P3: piu' esterno dei limiti, cosi' anche i 429 dei limiti sanno indirizzo, dispositivo e sessione
+        @app.middleware("http")
+        async def contesto_registro(request: Request, call_next):
+            segno = registro.apri_contesto(indirizzo_di(request), request.headers, request.cookies.get(nome_cookie))
+            try:
+                return await call_next(request)
+            finally:
+                registro.chiudi_contesto(segno)
+
     # ------------------------------------------------------------ errori espliciti
 
     @app.exception_handler(ErroreAccesso)
     async def _accesso(_: Request, e: ErroreAccesso):
+        registro.errore_accesso(e)  # PROTEZIONI P3: rifiuti, inviti scaduti, sessioni sostituite
         return JSONResponse({"errore": e.codice, "messaggio": str(e)}, status_code=401)
 
     @app.exception_handler(ErroreLimite)
@@ -330,6 +346,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             # (stato + percorso) e due creazioni simultanee dello stesso file si scontrerebbero
             app.state.motore_officina.stato(email)
         token = sessioni.crea(email, invito)
+        registro.evento("accesso_ok", utente=invito)
         risposta = JSONResponse({"email": email})
         risposta.set_cookie(nome_cookie, token, httponly=True, samesite="strict", secure=cookie_secure,
                             max_age=int(sessioni.durata.total_seconds()))
@@ -337,6 +354,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     @app.post("/api/uscita")
     def api_uscita(request: Request):
+        registro.uscita()
         sessioni.chiudi(request.cookies.get(nome_cookie))
         risposta = JSONResponse({"uscito": True})
         risposta.delete_cookie(nome_cookie)
@@ -360,6 +378,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         # PROTEZIONI P2 (F6): con la consegna accesa, solo le animazioni delle pillole gia' ricevute (404 altrimenti)
         cancello_l2 = getattr(app.state, "cancello_officina", None)
         consegna.autorizza_animazione(email, nome, lambda: cancello_l2 is not None and cancello_l2.stato(email)["sbloccato"])
+        registro.evento("animazione", oggetto=nome)
         return FileResponse(cartella_anim / f"{nome}.js", media_type="text/javascript")
 
     def monta_percorso(base: str, motore: Motore, catalogo: Catalogo, chi: Callable, livello: str) -> None:
@@ -465,7 +484,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         def api_guidato(eid: str, lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
             if eid in guidati.esercizi:  # PROTEZIONI P2: solo dopo aver ricevuto la pillola che lo collega
                 consegna.autorizza_guidato(LIVELLO_OFFICINA, email, guidati.esercizi[eid].pillola, lingua)
-            return guidati.vista(email, eid, lingua)
+            vista = guidati.vista(email, eid, lingua)
+            registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_OFFICINA}{SEPARATORE_OGGETTO}{eid}")
+            return vista
 
         @app.post("/api/officina/guidati/{eid}/passi/{passo}")
         def api_guidato_passo(eid: str, passo: str, dati: TestoPasso, lingua: str = Depends(lingua_valida),
@@ -500,7 +521,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         # PROTEZIONI P2 (F7): con la consegna accesa un esercizio si apre solo dopo una pillola della sua unita'
         lab_l1 = monta_esercizi(app, cfg, studente, lingua_valida, orologio,
                                 cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None),
-                                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_1, email, numero, lingua))
+                                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_1, email, numero, lingua),
+                                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_1}{SEPARATORE_OGGETTO}{numero}"))
         if consegna.attiva:
             consegna.collega_esercizi(
                 LIVELLO_1, catalogo, unita_per_esercizio_da_config(cfg, "protezioni", "consegna", "esercizi_livello1", inverti=False),
@@ -512,7 +534,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
                 app, cfg, studente_officina, lingua_valida, orologio, (base / "officina") if base else None,
                 prefisso="/api/officina/esercizi", file_laboratorio=cfg.prendi("officina", "file_laboratorio", tipo=str),
                 con_pagina=False, attributo_stato="esercizi_officina",
-                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_OFFICINA, email, numero, lingua))
+                permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_OFFICINA, email, numero, lingua),
+                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_OFFICINA}{SEPARATORE_OGGETTO}{numero}"))
             if consegna.attiva:
                 consegna.collega_esercizi(
                     LIVELLO_OFFICINA, catalogo_l2, unita_per_esercizio_da_config(cfg, "officina", "esercizi_per_unita", inverti=True),

@@ -218,8 +218,24 @@
       }
     },
     "registro": {
-      "_why": "Registro degli accessi (F12). Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P3 (finche' manca, il server lo scrive nel log all'avvio).",
-      "attivo": false
+      "_why": "Registro degli accessi (F12; PROTEZIONI P3, corso/registro.py): una riga JSON per evento (accesso riuscito o rifiutato, uscita, sessione sostituita, invito scaduto, pillola consegnata, animazione, scheda di un esercizio, quota o limite superati) nel file del giorno <cartella>/AAAA-MM-GG.jsonl. Si scrivono solo ora UTC, evento, id dell'invito (MAI l'email), oggetto (id della pillola/animazione/esercizio, nessun contenuto), indirizzo troncato e impronta breve del browser. Non impedisce nulla: dice chi ha ricevuto che cosa e quando. Spento in alpha (non scrive nulla); il profilo beta lo pretende acceso. Acceso richiede account.modalita = 'inviti'.",
+      "attivo": false,
+      "cartella": "registro_accessi",
+      "_why_cartella": "Nome della cartella del registro, ACCANTO alla cartella di stato degli studenti (stessa cartella madre: oggi la radice del progetto, accanto a stato_studenti/). Fuori dal repository (.gitignore). Se non si puo' scrivere, il server non parte.",
+      "giorni_conservazione": 90,
+      "_why_giorni_conservazione": "Giorni di conservazione dei file del registro, scelto da France per la beta (23/11/2026): la beta dura settimane, 90 giorni bastano a indagare una copia trovata dopo la fine. I file dei giorni piu' vecchi si cancellano all'avvio e poi ogni ore_tra_pulizie (evento nel log del server).",
+      "ore_tra_pulizie": 24,
+      "_why_ore_tra_pulizie": "Ogni quante ore il server ricontrolla i file da cancellare (oltre che all'avvio): una volta al giorno, come da progetto.",
+      "bit_ipv4": 24,
+      "bit_ipv6": 48,
+      "_why_bit_ip": "Parte dell'indirizzo che si conserva: IPv4 i primi 24 bit (ultimo numero a zero), IPv6 i primi 48 bit. Basta a vedere «due reti diverse nella stessa ora», non identifica una persona. Un indirizzo intero non si scrive mai (il server non parte con 32 o 128). Se la connessione non ha un indirizzo IP (client di prova) il campo e' null.",
+      "caratteri_dispositivo": 8,
+      "intestazione_dispositivo": "User-Agent",
+      "_why_dispositivo": "Del browser si scrive solo l'impronta SHA-256 dell'intestazione indicata, troncata a caratteri_dispositivo caratteri esadecimali: basta a vedere che il dispositivo e' cambiato, non dice quale browser. null se il browser non manda l'intestazione.",
+      "secondi_fra_righe_limite": 60,
+      "_why_secondi_fra_righe_limite": "Un limite di velocita' superato si scrive al piu' una volta ogni tanti secondi per lo stesso limite, la stessa rete (indirizzo troncato) e la stessa persona: una raffica respinta (migliaia di 429) non deve riempire il disco; la prima riga basta a sapere chi e quando. 60 = la finestra piu' breve dei limiti.",
+      "permessi_file": "600",
+      "_why_permessi_file": "Permessi (ottale) dei file del registro appena creati: leggibili solo dall'utente del server (dati personali, accesso solo al titolare)."
     },
     "filigrana_visibile": {
       "_why": "Filigrana visibile sopra i contenuti. Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P4 (finche' manca, il server lo scrive nel log all'avvio).",
