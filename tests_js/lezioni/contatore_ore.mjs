@@ -1,4 +1,4 @@
-// Prove della lezione PO6.2 "Il contatore delle ore" (logica e geometria pure, entrambe le lingue).
+// Prove della lezione PO6.2 "Il conto del mese" (approfondimento B di O6; logica e geometria pure, entrambe le lingue).
 import { mese, esitoMese, trasloco, verifica, indiciRisposte, giorniLavoro, geometriaEtichette, riquadroEtichetta, riquadroCella, tracciatoGoccia, limiti, VIEWBOX, plurale, moltiplicatore } from "../../webapp/animazioni/contatore_ore.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
@@ -17,16 +17,20 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(Object.keys(s.stato_animazione).sort().join(), chiavi, s.id);
       for (const c of s.stato_animazione.comandi) assert.ok(sc.comandi.some((x) => x.id === c), `${s.id}: ${c}`);
       assert.ok(mese(sc, s.stato_animazione).giorni.length === sc.modello.giorni_mese);
-      if (s.id !== "riassunto") assert.ok(s.prova && new RegExp(`${W} [1-4]`).test(s.prova), `${s.id}: prova con le finestre`);
+      if (s.id !== "riassunto") assert.ok(s.prova_tu && new RegExp(`${W} [1-4]`, "i").test(s.prova_tu.dove), `${s.id}: prova con le finestre`);
     }
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
-    assert.ok(!L.segmenti.at(-1).prova);
+    assert.ok(!L.segmenti.at(-1).prova_tu);
   });
 
   prova(`[${lingua}] contatore_ore: quote dallo scenario, con data, uguali al testo; ore = quota / moltiplicatore`, () => {
-    assert.ok(narr("ore_core").includes(String(P.ore_core)) && narr("ore_core").includes(String(P.gb_mese)) && narr("ore_core").includes(P.verificato_il));
-    for (const m of P.macchine) assert.ok(narr("ore_core").includes(String(P.ore_core / m.molt)), `${P.ore_core / m.molt} ore`);
+    // la quota e' d'esempio: sta nello scenario e la nota della finestra 4 la legge da li' e la dichiara tale
+    assert.ok(sc.etichette.fonte.includes("{quota}") && sc.etichette.fonte.includes("{quota_gb}") && /esempio|example/i.test(sc.etichette.fonte));
+    assert.ok(!/\d/.test(sc.etichette.fonte), "nessuna cifra scritta a mano nella nota");
+    // il conto del passo 1 e' scritto per esteso con le ipotesi della scena (non con la quota)
+    const m2 = sc.modello.ore_giorno * sc.modello.giorni_lavoro;
+    assert.ok(narr("ore_core").includes(String(m2)) && narr("ore_core").includes(String(m2 * 2)), "il conto ore x giorni x core");
     assert.ok(narr("inattivita").includes(String(P.inattivita_min)));
     assert.ok(narr("trasloco").includes(String(P.conservazione_giorni)));
     assert.ok(narr("ore_core").includes(String(sc.modello.ore_giorno)) && narr("ore_core").includes(String(sc.modello.giorni_lavoro)), "le ipotesi del calendario sono dichiarate");
@@ -40,7 +44,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.equal(caso.classe, "errore");
     assert.equal(mese(sc, st({ core: 2, a_mano: true })).classe, "ok");
     assert.notEqual(mese(sc, st({ core: 2, a_mano: false })).classe, "ok", "ore a vuoto: almeno un avviso");
-    assert.equal(mese(sc, st({ core: 2, inattivita: 240 })).classe, "errore");
+    assert.equal(mese(sc, st({ core: 2, inattivita: 240, a_mano: false })).classe, "errore");
     for (const c of [2, 4, 8]) for (const i of [30, 60, 240]) for (const a of [true, false]) {
       const m = mese(sc, st({ core: c, inattivita: i, a_mano: a }));
       if (m.totale > P.ore_core) assert.notEqual(m.classe, "ok", `${c}/${i}/${a}`);
@@ -83,7 +87,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
 
   prova(`[${lingua}] contatore_ore: il «Prova tu» non anticipa il risultato`, () => {
     const vietati = Object.keys(sc.testi).filter((k) => k.startsWith("esito_")).map((k) => sc.testi[k].split("{")[0].trim()).filter((x) => x.length > 8);
-    for (const s of L.segmenti.filter((x) => x.prova)) for (const v of vietati) assert.ok(!s.prova.includes(v), `${s.id}: «${v}»`);
+    for (const s of L.segmenti.filter((x) => x.prova_tu)) for (const v of vietati) assert.ok(![...s.prova_tu.fai, s.prova_tu.guarda].join(" ").includes(v), `${s.id}: «${v}»`);
   });
 
   prova(`[${lingua}] contatore_ore: Decidi tu senza sequenze indovinabili, la mossa giusta migliora davvero il mese`, () => {
@@ -143,4 +147,61 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     raccogli(L.segmenti); raccogli(sc.casi); raccogli(sc.azioni);
     for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t), `segnaposto in «${t}»`); }
   });
+  prova(`[${lingua}] contatore_ore: regole degli approfondimenti (Prova tu in tre parti con «Guarda» a domanda, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, nessun numero del piano nel testo, rivelazioni a comando, legenda, limite di parole)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    let parole = 0;
+    const conta = (x) => { parole += x.split(/\s+/).filter(Boolean).length; };
+    for (const seg of L.segmenti) {
+      assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+      seg.narrazione.forEach(conta);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      assert.ok(p.guarda.includes("?"), `${seg.id}: il «Guarda» non è una domanda`);
+      [p.dove, p.guarda, ...p.fai].forEach(conta);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    assert.ok(L.segmenti.some((x) => x.narrazione.some((n) => n.startsWith("• "))), "almeno un elenco puntato nella lezione");
+    assert.ok(parole <= 500, `${parole} parole: il limite degli approfondimenti è 500 per lingua`);
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/valigi/i, /scintill/i, /serbatoi/i, /valvol/i, /tubatur/i, /tesser/i, /\bnastr[oi]\b/i, /gettone/i, /capannone/i, /\bgocci/i, /\bgir[aoi]\b/i, /\bgirano\b/i, /riavvi/i, /Live Share/, /Mailpit/, /MailHog/, /\bTeam\b/, /Enterprise/, /GitHub Actions/, /verificat[ae] il/i, /nessun addebito/i, /\bbudget\b/i, /Needs Follow/, /Not Interested/, /smistatore/i, /classificatore/i, /adottato/i, /\bversion[ei]\b/i, /segret[oi] personal/i, /laboratorio in cloud/i, /\bscontro\b/i, /\bfeature\b/i] : [/suitcase/i, /\bsparks?\b/i, /\btanks?\b/i, /\bvalves?\b/i, /\bpipes?\b/i, /\btiles?\b/i, /\bbelt\b/i, /\bshed\b/i, /\bdrops?\b/i, /restart/i, /Live Share/, /Mailpit/, /MailHog/, /\bTeam\b/, /Enterprise/, /GitHub Actions/, /checked on/i, /no charge/i, /\bbudget\b/i, /Needs Follow/, /Not Interested/, /(?<!-)\bversions?\b/i, /personal secret/i, /lab in the cloud/i];
+    for (const t of testi.filter((x) => !/^[a-z0-9_]+$/.test(x)).map((x) => x.replace(/\{\w+\}/g, ""))) { // gli identificativi interni (id, ruoli di colore) non sono testo visibile
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      assert.ok(!/^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$/.test(t), `sigla di fonte fra i dati dello scenario: «${t}»`);
+      for (const rx of tolte) assert.ok(!rx.test(t), `parola tolta ${rx} in «${t}»`);
+    }
+    // regola del lotto 2: nessun numero del piano come fatto. La quota d'esempio sta solo nello scenario (letta dalle scene
+    // e dichiarata «valore d'esempio»): il testo della lezione non la scrive, ne' scrive le ore che ne derivano
+    const P = sc.piano_gratuito;
+    assert.ok(!("verificato_il" in P) && !("fonte" in P), "la quota d'esempio non porta data ne' sigla");
+    const testo = L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu ? [x.prova_tu.guarda, ...x.prova_tu.fai] : []]).flat(3).join(" ");
+    const derivati = [P.ore_core, ...P.macchine.map((m) => Math.floor(P.ore_core / m.molt))];
+    for (const n of derivati) assert.ok(!new RegExp(`(^|[^\\d.,])${n}([^\\d]|$)`).test(testo), `il testo scrive il numero ${n}, che viene dalla quota d'esempio`);
+    assert.ok(!new RegExp(`(^|\\D)${P.gb_mese} ?GB`).test(testo), "il testo scrive lo spazio d'esempio");
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // legenda: una voce per ogni vista della scena (anche quelle che il «Decidi tu» mostra), con almeno una riga
+    for (const vista of ["mese", "trasloco"]) {
+      assert.ok(Array.isArray(sc.legenda[vista]) && sc.legenda[vista].length >= 1, `legenda della vista ${vista}`);
+      for (const r of sc.legenda[vista]) assert.ok(r.segno && r.significa, `legenda ${vista}: riga incompleta`);
+    }
+    // l'esercizio 12 è un approfondimento facoltativo: la lezione lo dice
+    assert.ok(/facoltativ|optional/i.test(L.segmenti.at(-2).narrazione.join(" ")) && L.segmenti.at(-2).narrazione.join(" ").includes(String(sc.esercizio.numero)));
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("contatore_ore.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
+  });
+
 }

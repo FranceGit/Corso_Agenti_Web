@@ -11,25 +11,12 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Quale comando del devcontainer.json gira a ogni avvio del codespace?",
-        "en": "Which devcontainer.json command runs at every codespace start?"
+        "it": "Quale campo del devcontainer.json si esegue a ogni accensione del Codespace?",
+        "en": "Which devcontainer.json field runs at every switch-on of the Codespace?"
       },
       "opzioni": [
         {
           "id": "A",
-          "testo": {
-            "it": "postStartCommand",
-            "en": "postStartCommand"
-          },
-          "corretta": true,
-          "tipo_distrattore": null,
-          "spiegazione": {
-            "it": "Gira ogni volta che il codespace parte.",
-            "en": "It runs every time the codespace starts."
-          }
-        },
-        {
-          "id": "B",
           "testo": {
             "it": "postAttachCommand",
             "en": "postAttachCommand"
@@ -37,12 +24,12 @@
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Gira a ogni collegamento, non a ogni avvio.",
-            "en": "It runs at every attach, not at every start."
+            "it": "Si esegue a ogni collegamento, cioè quando apri la finestra.",
+            "en": "It runs at every connection, that is when you open the window."
           }
         },
         {
-          "id": "C",
+          "id": "B",
           "testo": {
             "it": "postCreateCommand",
             "en": "postCreateCommand"
@@ -50,8 +37,21 @@
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Gira una volta, alla creazione.",
-            "en": "It runs once, on creation."
+            "it": "Una volta, alla creazione.",
+            "en": "Once, on creation."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "onCreateCommand",
+            "en": "onCreateCommand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Una volta, alla creazione.",
+            "en": "Once, on creation."
           }
         },
         {
@@ -63,21 +63,21 @@
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Gira alla creazione, prebuild compresa.",
-            "en": "It runs on creation, prebuild included."
+            "it": "Alla creazione, ed entra nella prebuild.",
+            "en": "On creation, and it goes into the prebuild."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "onCreateCommand",
-            "en": "onCreateCommand"
+            "it": "postStartCommand",
+            "en": "postStartCommand"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È il primo dei comandi di creazione.",
-            "en": "It is the first of the creation commands."
+            "it": "È il campo del comando di ogni accensione.",
+            "en": "It is the field of the command run at every switch-on."
           }
         },
         {
@@ -89,112 +89,112 @@
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Elenca porte, non esegue comandi.",
-            "en": "It lists ports, it runs no commands."
+            "it": "Apre porte, non esegue comandi.",
+            "en": "It opens ports, it runs no commands."
           }
         },
         {
           "id": "G",
           "testo": {
-            "it": "hostRequirements",
-            "en": "hostRequirements"
+            "it": "customizations",
+            "en": "customizations"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Fissa le risorse minime della macchina.",
-            "en": "It sets the machine's minimum resources."
+            "it": "Porta le estensioni: non esegue comandi.",
+            "en": "It brings extensions: it runs no commands."
           }
         }
       ],
       "perche": {
-        "it": "I nomi delle fasi dicono quando scattano: alla nascita del codespace, a ogni sua accensione, a ogni collegamento. Chiediti quale di questi momenti si ripete ogni volta che la macchina riparte.",
-        "en": "The phase names say when they fire: at the codespace's birth, at each power-on, at each connection. Ask yourself which of these moments repeats every time the machine starts again."
+        "it": "postStartCommand si esegue a ogni accensione; i tre comandi di creazione una volta sola.",
+        "en": "postStartCommand runs at every switch-on; the three creation commands only once."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché i container del CRM non si avviano in postCreateCommand?",
-        "en": "Why are the CRM containers not started in postCreateCommand?"
+        "it": "Perché il comando che avvia i container del CRM non va in postCreateCommand?",
+        "en": "Why does the command that starts the CRM containers not go in postCreateCommand?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Si fermano con il codespace, e postCreateCommand non gira più dopo la creazione",
-            "en": "They stop with the codespace, and postCreateCommand does not run again after creation"
+            "it": "postCreateCommand non può avviare programmi",
+            "en": "postCreateCommand cannot start programs"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Alla creazione partirebbero una volta sola.",
-            "en": "On creation they would start only once."
+            "it": "Può eseguire qualunque comando: il problema è quando.",
+            "en": "It can run any command: the problem is when."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché postCreateCommand entra nella prebuild e il CRM partirebbe in anticipo con Actions",
-            "en": "Because postCreateCommand goes into the prebuild and the CRM would start early with Actions"
+            "it": "Si esegue una volta: riaprendo, il CRM è spento",
+            "en": "It runs once: on reopening the CRM is off"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La prebuild arriva solo fino a updateContentCommand: postCreateCommand ne resta fuori.",
-            "en": "The prebuild only reaches updateContentCommand: postCreateCommand stays out of it."
+            "it": "I container si fermano con il Codespace e lì non ripartono.",
+            "en": "The containers stop with the Codespace and do not start again there."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché in postCreateCommand il CRM partirebbe anche se un comando prima fallisce",
-            "en": "Because in postCreateCommand the CRM would start even if an earlier command fails"
+            "it": "Il CRM avviato lì consuma il doppio delle ore-core",
+            "en": "A CRM started there uses twice the hours"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Se un comando fallisce, quelli dopo non partono.",
-            "en": "If a command fails, the ones after it do not run."
+            "it": "Le ore dipendono da quanto resta acceso.",
+            "en": "Hours depend on how long it stays on."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché postCreateCommand consuma ore-core e gli altri comandi no",
-            "en": "Because postCreateCommand uses core-hours and the other commands do not"
+            "it": "postCreateCommand si esegue troppe volte",
+            "en": "postCreateCommand runs too many times"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Ogni comando gira a codespace acceso.",
-            "en": "Every command runs with the codespace on."
+            "it": "È il contrario: conta quante volte si esegue.",
+            "en": "It is the opposite: count how many times it runs."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Perché Docker non funziona durante la creazione",
-            "en": "Because Docker does not work during creation"
+            "it": "Lì il CRM non vede i segreti del Codespace",
+            "en": "There the CRM does not see the Codespace secrets"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Docker funziona, ma il CRM ripartirebbe solo una volta.",
-            "en": "Docker works, but the CRM would restart only once."
+            "it": "I segreti non c'entrano: conta il momento.",
+            "en": "Secrets have nothing to do with it: the moment matters."
           }
         }
       ],
       "perche": {
-        "it": "Un servizio che si ferma con il codespace va in postStartCommand, che gira a ogni avvio.",
-        "en": "A service that stops with the codespace goes in postStartCommand, which runs at every start."
+        "it": "postCreateCommand si esegue solo alla creazione: i container del CRM si fermano con il Codespace e vanno accesi di nuovo a ogni accensione.",
+        "en": "postCreateCommand runs only on creation: the CRM containers stop with the Codespace and must be started again at every switch-on."
       }
     },
     "glossario": [
       {
-        "termine": "codespace",
-        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
-        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+        "termine": "fase",
+        "it": "Il momento in cui un comando del devcontainer.json si esegue: alla creazione, a ogni accensione o a ogni collegamento.",
+        "en": "The moment a devcontainer.json command runs: on creation, at every switch-on or at every connection."
       }
     ]
   },
@@ -210,169 +210,169 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "postCreateCommand installa i requisiti e fallisce per un pacchetto sbagliato. Che cosa succede a postStartCommand e postAttachCommand?",
-        "en": "postCreateCommand installs the requirements and fails because of a wrong package. What happens to postStartCommand and postAttachCommand?"
+        "it": "postCreateCommand installa le dipendenze e fallisce per un nome sbagliato. Che cosa succede a postStartCommand e postAttachCommand?",
+        "en": "postCreateCommand installs the dependencies and fails because of a wrong name. What happens to postStartCommand and postAttachCommand?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Non partono: se un comando del ciclo di vita fallisce, i successivi saltano",
-            "en": "They do not run: if a lifecycle command fails, the following ones are skipped"
+            "it": "Si eseguono lo stesso, come sempre",
+            "en": "They run anyway, as always"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il codespace si apre, ma resta a metà.",
-            "en": "The codespace opens, but stays half-done."
+            "it": "Un comando fallito ferma la catena.",
+            "en": "A failed command stops the chain."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Partono lo stesso, perché appartengono a momenti diversi del ciclo",
-            "en": "They run anyway, because they belong to different moments of the cycle"
+            "it": "Si eseguono due volte, per recuperare",
+            "en": "They run twice, to catch up"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il fallimento ferma tutti i comandi successivi.",
-            "en": "The failure stops all the following commands."
+            "it": "Nessun comando si ripete per recuperare.",
+            "en": "No command repeats to catch up."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Partono solo al secondo avvio, dopo che il codespace ha reinstallato da solo i requisiti",
-            "en": "They run only at the second start, after the codespace has reinstalled the requirements by itself"
+            "it": "Non si eseguono: le fasi dopo restano ferme",
+            "en": "They do not run: the later phases stay still"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Il codespace non ripara da solo i comandi.",
-            "en": "The codespace does not repair commands by itself."
+            "it": "Un comando fallito ferma quelli delle fasi dopo.",
+            "en": "A failed command stops those in later phases."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Partono, ma su una macchina da 2 core invece che da 4",
-            "en": "They run, but on a 2-core machine instead of 4"
+            "it": "Si eseguono, ma senza le dipendenze installate",
+            "en": "They run, without the dependencies"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La macchina non cambia per un errore.",
-            "en": "The machine does not change because of an error."
+            "it": "Non arrivano nemmeno a eseguirsi.",
+            "en": "They do not even get to run."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Vengono copiati in postCreateCommand al posto di quello rotto",
-            "en": "They are copied into postCreateCommand in place of the broken one"
+            "it": "GitHub cancella il Codespace a metà",
+            "en": "GitHub deletes the half-ready Codespace"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Nessun comando si sposta da solo.",
-            "en": "No command moves by itself."
+            "it": "Il Codespace resta, a metà.",
+            "en": "The Codespace stays, half-ready."
           }
         }
       ],
       "perche": {
-        "it": "Se uno dei comandi del ciclo di vita fallisce, quelli dopo non vengono eseguiti.",
-        "en": "If one of the lifecycle commands fails, the following ones are not run."
+        "it": "Se un comando fallisce, quelli delle fasi dopo non si eseguono: il Codespace resta a metà.",
+        "en": "If a command fails, those in later phases do not run: the Codespace stays half-ready."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Come organizzi allora i comandi?",
-        "en": "How do you organise the commands then?"
+        "it": "Come metti in ordine i comandi, allora?",
+        "en": "How do you order the commands, then?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Comandi lunghi e fragili presto, ognuno con un messaggio d'errore chiaro",
-            "en": "Long, fragile commands early, each with a clear error message"
+            "it": "I lunghi alla fine, così non bloccano gli altri prima",
+            "en": "Long ones last, so they do not block the others first"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Così si vede subito che cosa si è rotto.",
-            "en": "That way you see at once what broke."
+            "it": "Un fallimento alla fine si scopre tardi, a lavoro già iniziato.",
+            "en": "A failure at the end is found late, with work already started."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Tutti in postAttachCommand, così un errore non blocca la creazione del codespace",
-            "en": "All in postAttachCommand, so an error does not block the codespace creation"
+            "it": "Tutti in postAttachCommand, che si ripete",
+            "en": "All in postAttachCommand, which repeats"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Girerebbero a ogni collegamento.",
-            "en": "They would run at every attach."
+            "it": "Si ripeterebbero a ogni collegamento.",
+            "en": "They would repeat at every connection."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Ogni comando in una fase diversa, a caso, per spargere il rischio",
-            "en": "Each command in a different phase, at random, to spread the risk"
+            "it": "Tutti in un solo comando, senza messaggi",
+            "en": "All in one command, with no messages"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "La fase dipende da quando serve il comando.",
-            "en": "The phase depends on when the command is needed."
+            "it": "Un errore senza messaggio non si capisce.",
+            "en": "An error with no message cannot be understood."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Un solo comando enorme in onCreateCommand che non fallisce mai",
-            "en": "A single huge command in onCreateCommand that never fails"
+            "it": "Nessun ordine: GitHub li sistema da sé",
+            "en": "No order: GitHub arranges them by itself"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Nessun comando è garantito; e un errore lì ferma tutto.",
-            "en": "No command is guaranteed; and an error there stops everything."
+            "it": "L'ordine lo decidono le fasi che scegli.",
+            "en": "The phases you choose decide the order."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Si spostano in forwardPorts, che non può fallire",
-            "en": "They are moved into forwardPorts, which cannot fail"
+            "it": "I lunghi e fragili presto, con un messaggio chiaro",
+            "en": "Long, fragile ones early, with a clear message"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "forwardPorts non esegue comandi.",
-            "en": "forwardPorts runs no commands."
+            "it": "Se uno fallisce lo sai subito, e capisci perché.",
+            "en": "If one fails you know at once, and understand why."
           }
         }
       ],
       "perche": {
-        "it": "I passi fragili vanno all'inizio e falliscono in modo leggibile: chi apre il codespace capisce cosa sistemare.",
-        "en": "Fragile steps go first and fail readably: whoever opens the codespace understands what to fix."
+        "it": "I comandi lunghi e fragili vanno presto, e ognuno deve fermarsi con un messaggio chiaro.",
+        "en": "Long, fragile commands go early, and each must stop with a clear message."
       }
     },
     "glossario": [
       {
-        "termine": "postCreateCommand",
-        "it": "Comando che gira una volta sola, appena il codespace è creato.",
-        "en": "A command that runs only once, as soon as the codespace is created."
+        "termine": "fase",
+        "it": "Il momento in cui un comando del devcontainer.json si esegue: alla creazione, a ogni accensione o a ogni collegamento.",
+        "en": "The moment a devcontainer.json command runs: on creation, at every switch-on or at every connection."
       },
       {
-        "termine": "postStartCommand",
-        "it": "Comando del devcontainer.json che gira a ogni avvio del codespace.",
-        "en": "devcontainer.json command that runs at every codespace start."
+        "termine": "postCreateCommand",
+        "it": "Campo del devcontainer.json con il comando che si esegue una volta, alla creazione del Codespace.",
+        "en": "A devcontainer.json field with the command that runs once, when the Codespace is created."
       }
     ]
   },
@@ -388,164 +388,169 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Quale affermazione sulla prebuild di Codespaces è FALSA?",
-        "en": "Which statement about the Codespaces prebuild is FALSE?"
+        "it": "Quale affermazione sulla prebuild è FALSA?",
+        "en": "Which statement about the prebuild is FALSE?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "La prebuild esegue anche postCreateCommand, così all'apertura non resta nulla da fare",
-            "en": "The prebuild also runs postCreateCommand, so nothing is left to do on opening"
+            "it": "La prebuild esegue anche postCreateCommand",
+            "en": "The prebuild also runs postCreateCommand"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È falsa: postCreateCommand gira alla creazione del codespace.",
-            "en": "It is false: postCreateCommand runs when the codespace is created."
+            "it": "È falsa: si ferma prima; postCreateCommand resta alla tua creazione.",
+            "en": "It is false: it stops before; postCreateCommand stays for your creation."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "La prebuild arriva fino a updateContentCommand compreso",
-            "en": "The prebuild goes up to and including updateContentCommand"
+            "it": "La prepara GitHub prima che tu crei il Codespace",
+            "en": "GitHub prepares it before you create the Codespace"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È vera.",
-            "en": "It is true."
+            "it": "È vera: è un Codespace preparato in anticipo.",
+            "en": "It is true: it is a Codespace prepared in advance."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "La prebuild usa un flusso di GitHub Actions e consuma minuti di Actions",
-            "en": "The prebuild uses a GitHub Actions workflow and uses Actions minutes"
+            "it": "Costa minuti di calcolo e spazio",
+            "en": "It costs computing minutes and space"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È vera.",
-            "en": "It is true."
+            "it": "È vera: per prepararla e per tenerla.",
+            "en": "It is true: to prepare it and to keep it."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "La prebuild occupa spazio della quota anche senza codespace aperti",
-            "en": "The prebuild takes quota storage even with no codespaces open"
+            "it": "Conviene se la creazione supera un paio di minuti",
+            "en": "It pays if creation takes over a couple of minutes"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È vera.",
-            "en": "It is true."
+            "it": "È vera: prima si misura.",
+            "en": "It is true: measure first."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "La prebuild conviene di solito quando la creazione supera un paio di minuti, non per i repo minuscoli",
-            "en": "The prebuild usually pays off when creation takes more than a couple of minutes, not for tiny repos"
+            "it": "Arriva fino a updateContentCommand compreso",
+            "en": "It goes up to updateContentCommand included"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È vera.",
-            "en": "It is true."
+            "it": "È vera: le fasi fino a lì.",
+            "en": "It is true: the phases up to there."
           }
         }
       ],
       "perche": {
-        "it": "La prebuild prepara il codespace fino a updateContentCommand; postCreateCommand resta per la creazione.",
-        "en": "The prebuild prepares the codespace up to updateContentCommand; postCreateCommand is left for creation."
+        "it": "La prebuild esegue le fasi fino a updateContentCommand; postCreateCommand resta alla tua creazione.",
+        "en": "The prebuild runs the phases up to updateContentCommand; postCreateCommand stays for your creation."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché alcuni comandi del ciclo di vita restano fuori dalla prebuild?",
-        "en": "Why do some lifecycle commands stay out of the prebuild?"
+        "it": "Allora, per avere le dipendenze già pronte con la prebuild, dove conviene installarle?",
+        "en": "So, to have the dependencies already ready with the prebuild, where is it best to install them?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Girano quando il codespace è assegnato a chi lo crea, non in anticipo",
-            "en": "They run when the codespace is assigned to whoever creates it, not in advance"
+            "it": "In postCreateCommand, al momento della tua creazione",
+            "en": "In postCreateCommand, at the moment of your creation"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È pensato per i passi legati all'utente.",
-            "en": "It is meant for user-related steps."
+            "it": "Funziona, ma resta fuori dalla prebuild.",
+            "en": "It works, but stays out of the prebuild."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché sono vietati nei repo personali, ammessi solo nelle organizzazioni",
-            "en": "Because they are forbidden in personal repos, allowed only in organisations"
+            "it": "In updateContentCommand, che entra nella prebuild",
+            "en": "In updateContentCommand, which goes into the prebuild"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Quei comandi funzionano in ogni repo.",
-            "en": "Those commands work in every repo."
+            "it": "Ciò che sta lì è pronto prima che tu crei il Codespace.",
+            "en": "What is there is ready before you create the Codespace."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché costerebbero ore-core invece di minuti di Actions",
-            "en": "Because they would cost core-hours instead of Actions minutes"
+            "it": "In postStartCommand, a ogni accensione",
+            "en": "In postStartCommand, at every switch-on"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Non è una questione di costo.",
-            "en": "It is not a matter of cost."
+            "it": "Le reinstalleresti ogni volta.",
+            "en": "You would reinstall them every time."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché non possono contenere pip",
-            "en": "Because they cannot contain pip"
+            "it": "In postAttachCommand, a ogni collegamento",
+            "en": "In postAttachCommand, at every connection"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Possono contenere qualsiasi comando.",
-            "en": "They can contain any command."
+            "it": "Ancora più spesso.",
+            "en": "Even more often."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Perché la prebuild non sa leggere il devcontainer.json",
-            "en": "Because the prebuild cannot read the devcontainer.json"
+            "it": "In forwardPorts, accanto alle porte",
+            "en": "In forwardPorts, next to the ports"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "La prebuild lo legge, fino a updateContentCommand.",
-            "en": "The prebuild reads it, up to updateContentCommand."
+            "it": "Lì non si eseguono comandi.",
+            "en": "No commands run there."
           }
         }
       ],
       "perche": {
-        "it": "postCreateCommand gira dopo updateContentCommand, quando il codespace viene assegnato all'utente.",
-        "en": "postCreateCommand runs after updateContentCommand, when the codespace is assigned to the user."
+        "it": "La prebuild esegue le fasi fino a updateContentCommand: ciò che sta lì è già pronto quando crei il Codespace.",
+        "en": "The prebuild runs the phases up to updateContentCommand: what is there is ready when you create the Codespace."
       }
     },
     "glossario": [
       {
         "termine": "prebuild",
-        "it": "Codespace preparato in anticipo da un flusso di GitHub Actions, fino a updateContentCommand compreso; consuma minuti di Actions e spazio.",
-        "en": "Codespace prepared in advance by a GitHub Actions workflow, up to and including updateContentCommand; it uses Actions minutes and storage."
+        "it": "Un Codespace preparato in anticipo per aprirsi più in fretta.",
+        "en": "A Codespace prepared in advance so that it opens faster."
+      },
+      {
+        "termine": "fase",
+        "it": "Il momento in cui un comando del devcontainer.json si esegue: alla creazione, a ogni accensione o a ogni collegamento.",
+        "en": "The moment a devcontainer.json command runs: on creation, at every switch-on or at every connection."
       }
     ]
   },
@@ -561,169 +566,164 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Il repo dell'Officina si crea in poco più di un minuto. Attivi la prebuild: minuti di Actions e spazio salgono, ma il tempo cambia poco. Che cosa è successo?",
-        "en": "The Workshop repo is created in just over a minute. You turn on the prebuild: Actions minutes and storage go up, but the time changes little. What happened?"
+        "it": "Il repo dell'Officina si crea in poco più di un minuto. Accendi la prebuild: minuti di calcolo e spazio salgono, il tempo cambia poco. Perché?",
+        "en": "The Workshop repo is created in just over a minute. You turn the prebuild on: computing minutes and space go up, the time barely changes. Why?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Sotto i due minuti la prebuild fa risparmiare poco e costa minuti e spazio",
-            "en": "Under two minutes the prebuild saves little and costs minutes and storage"
+            "it": "La prebuild funziona solo con i repo grandi",
+            "en": "The prebuild works only with large repos"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Per un repo piccolo di solito non conviene.",
-            "en": "For a small repo it usually does not pay off."
+            "it": "Funziona sempre: è il guadagno che cambia.",
+            "en": "It always works: the gain is what changes."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "La prebuild è rotta: dovrebbe portare la creazione a zero secondi",
-            "en": "The prebuild is broken: it should bring creation down to zero seconds"
+            "it": "postCreateCommand è finito dentro la prebuild",
+            "en": "postCreateCommand ended up inside the prebuild"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Avvio del container e postCreateCommand restano.",
-            "en": "Container start and postCreateCommand remain."
+            "it": "postCreateCommand resta fuori dalla prebuild.",
+            "en": "postCreateCommand stays out of the prebuild."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "La prebuild funziona solo se postCreateCommand installa i requisiti del repo",
-            "en": "The prebuild only works if postCreateCommand installs the repo requirements"
+            "it": "La prebuild si accende solo il mese dopo",
+            "en": "The prebuild only switches on next month"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "postCreateCommand è proprio la parte fuori dalla prebuild.",
-            "en": "postCreateCommand is exactly the part outside the prebuild."
+            "it": "Non c'è nessuna attesa di un mese.",
+            "en": "There is no month-long wait."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "La prebuild consuma ore-core invece di minuti di Actions",
-            "en": "The prebuild uses core-hours instead of Actions minutes"
+            "it": "Sotto un paio di minuti si risparmia poco",
+            "en": "Under a couple of minutes little is saved"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Consuma minuti di Actions e spazio.",
-            "en": "It uses Actions minutes and storage."
+            "it": "C'è poco da accorciare, e il costo resta.",
+            "en": "There is little to shorten, and the cost remains."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Il repo usa la porta 8025, che rallenta la prebuild",
-            "en": "The repo uses port 8025, which slows the prebuild"
+            "it": "Hai scelto la macchina da 8 core",
+            "en": "You picked the 8-core machine"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Le porte non c'entrano.",
-            "en": "Ports have nothing to do with it."
+            "it": "I core cambiano le ore, non il guadagno della prebuild.",
+            "en": "Cores change hours, not the prebuild's gain."
           }
         }
       ],
       "perche": {
-        "it": "La prebuild conviene quando la creazione supera un paio di minuti; sotto, si paga più di quanto si risparmia.",
-        "en": "The prebuild pays off when creation takes more than a couple of minutes; below that, you pay more than you save."
+        "it": "La prebuild conviene se la creazione supera un paio di minuti: sotto, risparmi pochi secondi e paghi minuti e spazio.",
+        "en": "The prebuild pays if creation takes over a couple of minutes: below that, you save a few seconds and pay minutes and space."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Che cosa fai prima di decidere su un repo nuovo?",
-        "en": "What do you do before deciding for a new repo?"
+        "it": "Su un repo nuovo, che cosa fai prima di decidere?",
+        "en": "On a new repo, what do you do before deciding?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Misuro quanto ci mette a crearsi senza prebuild",
-            "en": "I measure how long it takes to create without a prebuild"
+            "it": "Accendo la prebuild e guardo la quota",
+            "en": "I turn the prebuild on and watch the quota"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La decisione parte da un numero misurato.",
-            "en": "The decision starts from a measured number."
+            "it": "Prima si misura, poi si spende.",
+            "en": "Measure first, then spend."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Attivo subito la prebuild su ogni ramo, poi tolgo quelle inutili",
-            "en": "I turn on the prebuild on every branch at once, then remove the useless ones"
+            "it": "Scelgo la macchina più grande che c'è, per sicurezza",
+            "en": "I pick the biggest machine there is, to be safe"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Si spendono minuti e spazio prima di sapere se serve.",
-            "en": "You spend minutes and storage before knowing whether it is needed."
+            "it": "Non dice se la prebuild conviene.",
+            "en": "It does not say whether the prebuild pays."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Sposto tutti i comandi in postCreateCommand per vedere se è più veloce",
-            "en": "I move every command into postCreateCommand to see if it is faster"
+            "it": "Misuro quanto ci mette a crearsi senza prebuild",
+            "en": "I measure how long it takes to create without prebuild"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Così la prebuild non preparerebbe nulla.",
-            "en": "Then the prebuild would prepare nothing."
+            "it": "Prima si misura, poi si decide se spendere.",
+            "en": "Measure first, then decide whether to spend."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Scelgo 8 core così la prebuild non serve mai",
-            "en": "I choose 8 cores so the prebuild is never needed"
+            "it": "Chiedo ai colleghi di creare meno Codespace",
+            "en": "I ask colleagues to create fewer Codespaces"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "8 core consumano la quota quattro volte più in fretta.",
-            "en": "8 cores use the quota four times faster."
+            "it": "Non misura niente.",
+            "en": "It measures nothing."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Rendo pubblica la porta 8000 per accelerare la creazione",
-            "en": "I make port 8000 public to speed up creation"
+            "it": "Sposto tutto in postStartCommand",
+            "en": "I move everything to postStartCommand"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "La visibilità non cambia la creazione.",
-            "en": "Visibility does not change creation."
+            "it": "Ripeteresti i comandi a ogni accensione.",
+            "en": "You would repeat the commands at every switch-on."
           }
         }
       ],
       "perche": {
-        "it": "Prima si misura il tempo di creazione; solo sopra un paio di minuti si valuta la prebuild.",
-        "en": "First you measure creation time; only above a couple of minutes do you consider the prebuild."
+        "it": "Prima si misura: la prebuild conviene solo se la creazione è lenta.",
+        "en": "Measure first: the prebuild pays only if creation is slow."
       }
     },
     "glossario": [
       {
         "termine": "prebuild",
-        "it": "Codespace preparato in anticipo da un flusso di GitHub Actions, fino a updateContentCommand compreso; consuma minuti di Actions e spazio.",
-        "en": "Codespace prepared in advance by a GitHub Actions workflow, up to and including updateContentCommand; it uses Actions minutes and storage."
-      },
-      {
-        "termine": "postCreateCommand",
-        "it": "Comando che gira una volta sola, appena il codespace è creato.",
-        "en": "A command that runs only once, as soon as the codespace is created."
+        "it": "Un Codespace preparato in anticipo per aprirsi più in fretta.",
+        "en": "A Codespace prepared in advance so that it opens faster."
       }
     ]
   },
@@ -740,40 +740,27 @@
     "livello1": {
       "domanda": {
         "it": "In squadra sullo stesso repo, che cosa ha ognuno?",
-        "en": "As a team on the same repo, what does everyone have?"
+        "en": "In a team on the same repo, what does each person have?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Il proprio codespace e il proprio ramo; si unisce con le pull request",
-            "en": "Their own codespace and branch; merging is done with pull requests"
+            "it": "Un solo Codespace comune e il ramo main",
+            "en": "One shared Codespace and the main branch"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Ognuno lavora senza toccare il lavoro degli altri.",
-            "en": "Everyone works without touching the others' work."
+            "it": "Ognuno crea il suo, dallo stesso repo.",
+            "en": "Each creates their own, from the same repo."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Un codespace in comune su main, così nessuno resta indietro e tutti vedono tutto",
-            "en": "One shared codespace on main, so nobody falls behind and everyone sees everything"
-          },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
-          "spiegazione": {
-            "it": "Un solo codespace per tutti fa pestare i piedi.",
-            "en": "One codespace for everyone means stepping on toes."
-          }
-        },
-        {
-          "id": "C",
-          "testo": {
-            "it": "Il proprio codespace, ma tutti scrivono su main per fare prima",
-            "en": "Their own codespace, but everyone writes on main to be quicker"
+            "it": "Il suo Codespace, ma tutti scrivono insieme su main",
+            "en": "Their own Codespace, but everyone writes together on main"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
@@ -783,125 +770,138 @@
           }
         },
         {
+          "id": "C",
+          "testo": {
+            "it": "Il suo ramo, ma lo stesso segreto per tutti",
+            "en": "Their own branch, but the same secret for all"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "I segreti restano di ognuno.",
+            "en": "Secrets stay each person's own."
+          }
+        },
+        {
           "id": "D",
           "testo": {
-            "it": "Un repo diverso a testa, copiato dal devcontainer.json di un altro",
-            "en": "A different repo each, copied from someone else's devcontainer.json"
+            "it": "Il suo repo, copiato da quello comune",
+            "en": "Their own repo, copied from the shared one"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il repo è uno solo: il codespace si apre da lì.",
-            "en": "There is only one repo: the codespace opens from it."
+            "it": "Il repo è uno solo.",
+            "en": "There is only one repo."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Gli stessi segreti personali di chi ha creato il repo per primo",
-            "en": "The same personal secrets as whoever created the repo first"
+            "it": "Il suo Codespace e il suo ramo; poi pull request",
+            "en": "Their own Codespace and branch; then pull requests"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "I segreti personali restano personali.",
-            "en": "Personal secrets stay personal."
+            "it": "Ognuno lavora per conto suo; le pull request uniscono.",
+            "en": "Each works on their own; pull requests merge."
           }
         }
       ],
       "perche": {
-        "it": "Un codespace e un ramo a testa sullo stesso repo; le pull request uniscono il lavoro.",
-        "en": "One codespace and one branch each on the same repo; pull requests merge the work."
+        "it": "Ognuno crea il suo Codespace dallo stesso repo e lavora sul suo ramo; le pull request uniscono a main.",
+        "en": "Each creates their own Codespace from the same repo and works on their branch; pull requests merge into main."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché il devcontainer.json è il «contratto comune» della squadra?",
-        "en": "Why is the devcontainer.json the team's «shared contract»?"
+        "it": "Perché un cambio al devcontainer.json passa anche lui da una pull request?",
+        "en": "Why does a change to devcontainer.json also go through a pull request?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Dà a tutti lo stesso laboratorio, e cambiarlo è una scelta di squadra",
-            "en": "It gives everyone the same lab, and changing it is a team decision"
+            "it": "È il file comune: cambia il laboratorio di tutti",
+            "en": "It is the shared file: it changes everyone's lab"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Una modifica si discute prima di valere per tutti.",
-            "en": "A change is discussed before it applies to everyone."
+            "it": "Prepara il Codespace di ognuno: si legge prima di unirlo.",
+            "en": "It sets up everyone's Codespace: it is read before merging."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché contiene i segreti di tutti i membri della squadra, uno per riga",
-            "en": "Because it contains the secrets of all team members, one per line"
+            "it": "GitHub non accetta commit su quel file",
+            "en": "GitHub accepts no commits on that file"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Nel file non va nessun valore segreto.",
-            "en": "No secret value goes in the file."
+            "it": "Li accetta: il punto è chi ne è toccato.",
+            "en": "It accepts them: the point is who is affected."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché decide chi può aprire il codespace degli altri",
-            "en": "Because it decides who can open the others' codespaces"
+            "it": "Così il cambio arriva subito nei Codespace aperti",
+            "en": "So the change reaches open Codespaces at once"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "I codespace sono personali.",
-            "en": "Codespaces are personal."
+            "it": "Arriva nei Codespace creati dopo, da main.",
+            "en": "It reaches Codespaces created later, from main."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché fissa le ore-core di ciascuno nel mese",
-            "en": "Because it sets everyone's core-hours for the month"
+            "it": "Così il file non consuma quota",
+            "en": "So the file uses none of the quota"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "La quota è dell'account, non del file.",
-            "en": "The quota belongs to the account, not to the file."
+            "it": "Il file non consuma quota.",
+            "en": "The file uses no quota."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Perché Live Share lo riscrive a ogni sessione",
-            "en": "Because Live Share rewrites it at every session"
+            "it": "Perché contiene i segreti di tutti",
+            "en": "Because it holds everyone's secrets"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Live Share non tocca il file.",
-            "en": "Live Share does not touch the file."
+            "it": "Nel file i segreti non ci sono.",
+            "en": "Secrets are not in the file."
           }
         }
       ],
       "perche": {
-        "it": "Lo stesso file per tutti significa lo stesso ambiente; cambiarlo è una decisione di squadra.",
-        "en": "The same file for everyone means the same environment; changing it is a team decision."
+        "it": "Il devcontainer.json prepara il Codespace di tutti: un suo cambio si legge prima di entrare in main.",
+        "en": "devcontainer.json sets up everyone's Codespace: a change to it is read before entering main."
       }
     },
     "glossario": [
       {
-        "termine": "codespace",
-        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
-        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+        "termine": "ramo",
+        "it": "Una linea di lavoro separata nel repo. Le modifiche restano lì finché non si uniscono a main, la linea principale.",
+        "en": "A separate line of work in the repo. Changes stay there until they are merged into main, the main line."
       },
       {
-        "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
-        "en": "Extension for working together live in the same codespace."
+        "termine": "pull request",
+        "it": "La richiesta, su GitHub, di unire un ramo a main, dopo che un collega l'ha letta.",
+        "en": "The request, on GitHub, to merge a branch into main, after a colleague has read it."
       }
     ]
   },
@@ -917,190 +917,164 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Vuoi mostrare dal vivo a un collega fidato un errore nel tuo codespace e correggerlo insieme. Che cosa usi?",
-        "en": "You want to show a trusted colleague an error in your codespace live and fix it together. What do you use?"
+        "it": "Vuoi mostrare dal vivo a una collega fidata un errore nel tuo Codespace e correggerlo insieme. Che cosa usi?",
+        "en": "You want to show a trusted colleague, live, an error in your Codespace and fix it together. What do you use?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Live Share",
-            "en": "Live Share"
+            "it": "Una pull request con l'errore dentro",
+            "en": "A pull request with the error inside"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Lavorate insieme, dal vivo, nello stesso codespace.",
-            "en": "You work together, live, in the same codespace."
+            "it": "Serve per unire un ramo, non per lavorare insieme dal vivo.",
+            "en": "It serves to merge a branch, not to work together live."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Una pull request",
-            "en": "A pull request"
+            "it": "La porta 8000 resa pubblica per lei",
+            "en": "Port 8000 made public for her"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Serve a unire modifiche, non a lavorare insieme dal vivo.",
-            "en": "It merges changes, it is not for working together live."
+            "it": "Le mostri il CRM, non il tuo lavoro.",
+            "en": "You show her the CRM, not your work."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Un ramo condiviso",
-            "en": "A shared branch"
+            "it": "La sessione condivisa dal vivo",
+            "en": "The live shared session"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Ognuno resterebbe nel suo codespace.",
-            "en": "Each would stay in their own codespace."
+            "it": "Vi mette nello stesso Codespace, finché non la chiudi.",
+            "en": "It puts you in the same Codespace, until you close it."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Una porta pubblica",
-            "en": "A public port"
+            "it": "Il tuo segreto, così entra lei",
+            "en": "Your secret, so she gets in"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Mostra il CRM a chiunque, non il codice.",
-            "en": "It shows the CRM to anyone, not the code."
+            "it": "Un segreto non si condivide.",
+            "en": "A secret is not shared."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Un segreto comune",
-            "en": "A shared secret"
+            "it": "Lo stesso ramo, ognuno nel suo Codespace",
+            "en": "Same branch, each in their own Codespace"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "I segreti non condividono il lavoro.",
-            "en": "Secrets do not share work."
-          }
-        },
-        {
-          "id": "F",
-          "testo": {
-            "it": "Una prebuild",
-            "en": "A prebuild"
-          },
-          "corretta": false,
-          "tipo_distrattore": "errata",
-          "spiegazione": {
-            "it": "Serve a creare più in fretta.",
-            "en": "It is for creating faster."
-          }
-        },
-        {
-          "id": "G",
-          "testo": {
-            "it": "Un minimo di core",
-            "en": "A core minimum"
-          },
-          "corretta": false,
-          "tipo_distrattore": "errata",
-          "spiegazione": {
-            "it": "Riguarda la macchina, non la collaborazione.",
-            "en": "It concerns the machine, not collaboration."
+            "it": "Così lavorate in parallelo, non insieme dal vivo.",
+            "en": "That way you work in parallel, not together live."
           }
         }
       ],
       "perche": {
-        "it": "Live Share collega una persona fidata al tuo codespace per lavorare insieme dal vivo.",
-        "en": "Live Share connects a trusted person to your codespace to work together live."
+        "it": "La sessione condivisa porta la collega nel tuo Codespace, dal vivo, finché non la chiudi.",
+        "en": "The shared session brings the colleague into your Codespace, live, until you close it."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Mentre lavorate insieme dal vivo nel tuo codespace, tu chiudi la condivisione. Che cosa succede al collega?",
-        "en": "While you are working together live in your codespace, you close the sharing. What happens to the colleague?"
+        "it": "Mentre lavorate insieme, chiudi la sessione. Che cosa succede alla collega?",
+        "en": "While you work together, you close the session. What happens to the colleague?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Resta fuori: il lavoro insieme finisce con te",
-            "en": "They are left out: working together ends with you"
+            "it": "Resta nel tuo Codespace finché non esce lei",
+            "en": "She stays in your Codespace until she leaves"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La sessione vive finché chi ospita non la chiude.",
-            "en": "The session lives until the host closes it."
+            "it": "Chi ospita decide quando finisce.",
+            "en": "The host decides when it ends."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Continua: diventa il nuovo proprietario del codespace",
-            "en": "They carry on: they become the codespace's new owner"
+            "it": "Riceve una copia del tuo Codespace",
+            "en": "She gets a copy of your Codespace"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il codespace resta tuo.",
-            "en": "The codespace stays yours."
+            "it": "Non si copia niente.",
+            "en": "Nothing is copied."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Continua finché non fa push del suo lavoro",
-            "en": "They carry on until they push their work"
+            "it": "Il tuo Codespace si ferma con la sessione",
+            "en": "Your Codespace stops with the session"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il push non tiene aperta la sessione.",
-            "en": "Pushing does not keep the session open."
+            "it": "Il Codespace resta acceso.",
+            "en": "The Codespace stays on."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Si ritrova con una pull request automatica",
-            "en": "They end up with an automatic pull request"
+            "it": "Le sue modifiche vanno su main",
+            "en": "Her changes go straight to main"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Nessuna pull request nasce da sola.",
-            "en": "No pull request is born by itself."
+            "it": "Su main si arriva con una pull request.",
+            "en": "Main is reached with a pull request."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Il codespace viene cancellato insieme al repo",
-            "en": "The codespace is deleted together with the repo"
+            "it": "Esce: torna nel suo Codespace",
+            "en": "She leaves: back to her own Codespace"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Chiudere la sessione non cancella nulla.",
-            "en": "Closing the session deletes nothing."
+            "it": "La sessione finisce quando chi ospita la chiude.",
+            "en": "The session ends when the host closes it."
           }
         }
       ],
       "perche": {
-        "it": "La sessione Live Share finisce quando chi ospita la chiude.",
-        "en": "The Live Share session ends when the host closes it."
+        "it": "La sessione finisce quando chi ospita la chiude: la collega torna nel suo Codespace.",
+        "en": "The session ends when the host closes it: the colleague goes back to her own Codespace."
       }
     },
     "glossario": [
       {
-        "termine": "codespace",
-        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
-        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+        "termine": "sessione condivisa",
+        "it": "Un modo di lavorare in due dal vivo nello stesso Codespace, finché chi ospita non la chiude.",
+        "en": "A way for two people to work live in the same Codespace, until the host closes it."
       }
     ]
   },
@@ -1117,168 +1091,168 @@
     "livello1": {
       "domanda": {
         "it": "Quale scelta di squadra NON va bene?",
-        "en": "Which team choice is NOT right?"
+        "en": "Which team choice is NOT good?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Tutti modificano direttamente su main lo stesso devcontainer.json",
-            "en": "Everyone edits the same devcontainer.json directly on main"
+            "it": "Tutti cambiano direttamente su main lo stesso file",
+            "en": "Everyone changes the same file directly on main"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Le modifiche si scontrano e nessuno le rivede.",
-            "en": "Changes clash and nobody reviews them."
+            "it": "Le modifiche si scontrano e nessuno le legge prima.",
+            "en": "Changes clash and nobody reads them first."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Ognuno lavora sul suo ramo e apre una pull request per unire le modifiche a main",
-            "en": "Everyone works on their own branch and opens a pull request to merge the changes into main"
+            "it": "Un ramo a testa, uniti con le pull request",
+            "en": "One branch each, merged with pull requests"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Va bene.",
-            "en": "It is right."
+            "it": "Va bene: è il modo della lezione.",
+            "en": "It is fine: it is the lesson's way."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Si usa Live Share solo con persone fidate, per il tempo che serve",
-            "en": "Live Share is used only with trusted people, for as long as needed"
+            "it": "Ognuno con il suo segreto del Codespace",
+            "en": "Each with their own Codespace secret"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Va bene.",
-            "en": "It is right."
+            "it": "Va bene: i segreti restano di ognuno.",
+            "en": "It is fine: secrets stay each person's."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Ognuno tiene i propri segreti personali nei segreti di Codespaces",
-            "en": "Everyone keeps their personal secrets in the Codespaces secrets"
+            "it": "La sessione condivisa solo con persone fidate",
+            "en": "The shared session only with trusted people"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Va bene.",
-            "en": "It is right."
+            "it": "Va bene: è la regola.",
+            "en": "It is fine: it is the rule."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Ognuno apre il proprio codespace dallo stesso repo dell'Officina",
-            "en": "Everyone opens their own codespace from the same Workshop repo"
+            "it": "Ogni cambio al file comune passa da una pull request",
+            "en": "Every change to the shared file goes through a pull request"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Va bene.",
-            "en": "It is right."
+            "it": "Va bene: il file prepara il Codespace di tutti.",
+            "en": "It is fine: the file sets up everyone's Codespace."
           }
         }
       ],
       "perche": {
-        "it": "Scrivere tutti su main fa scontrare le modifiche: rami e pull request le uniscono una alla volta.",
-        "en": "Everyone writing on main makes changes clash: branches and pull requests merge them one at a time."
+        "it": "Su main, tutti insieme, le modifiche si scontrano: meglio un ramo a testa e le pull request.",
+        "en": "On main, all together, changes clash: better one branch each and pull requests."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Due persone modificano lo stesso file nello stesso momento, ciascuna sul suo ramo. Dove si accorgono dello scontro?",
-        "en": "Two people edit the same file at the same time, each on their own branch. Where do they notice the clash?"
+        "it": "Due persone cambiano lo stesso file, ognuna sul suo ramo. Dove si accorgono dello scontro?",
+        "en": "Two people change the same file, each on their own branch. Where do they notice the clash?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Nella pull request, dove le modifiche si rivedono prima di entrare",
-            "en": "In the pull request, where changes are reviewed before going in"
+            "it": "Nel terminale, appena salvano il file modificato",
+            "en": "In the terminal, as they save the changed file"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: la pull request è il punto in cui si confronta e si rivede.",
-            "en": "Right: the pull request is where things are compared and reviewed."
+            "it": "Ognuno lavora sul suo ramo: lì non si vede.",
+            "en": "Each works on their branch: it does not show there."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Nella scheda PORTS, che segnala i file modificati da due persone",
-            "en": "In the PORTS tab, which flags files edited by two people"
+            "it": "Nella pull request, prima di entrare in main",
+            "en": "In the pull request, before entering main"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "PORTS riguarda le porte.",
-            "en": "PORTS concerns ports."
+            "it": "Lì i rami si uniscono uno alla volta, dopo la lettura.",
+            "en": "There branches are merged one at a time, after reading."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Nel conteggio delle ore-core, che raddoppia quando c'è uno scontro",
-            "en": "In the core-hour count, which doubles when there is a clash"
+            "it": "Mai: vince sempre chi arriva per ultimo",
+            "en": "Never: whoever arrives last always wins"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il ramo non cambia le ore-core.",
-            "en": "The branch does not change core-hours."
+            "it": "Con le pull request si vede prima.",
+            "en": "With pull requests it shows earlier."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Mai: dopo la creazione il devcontainer.json non si può modificare",
-            "en": "Never: after creation the devcontainer.json cannot be changed"
+            "it": "Alla prossima accensione del Codespace",
+            "en": "At the Codespace's next switch-on"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Si può, con un commit.",
-            "en": "It can, with a commit."
+            "it": "L'accensione non confronta i rami.",
+            "en": "Switching on does not compare branches."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "In Live Share, che smette di funzionare quando due rami si scontrano",
-            "en": "In Live Share, which stops working when two branches clash"
+            "it": "Nella storia dei commit del ramo di ognuno",
+            "en": "In each person's branch commit history"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Live Share non dipende dal ramo.",
-            "en": "Live Share does not depend on the branch."
+            "it": "Ogni ramo vede solo i suoi commit.",
+            "en": "Each branch sees only its own commits."
           }
         }
       ],
       "perche": {
-        "it": "Con i rami gli scontri si vedono nella pull request, prima che le modifiche entrino.",
-        "en": "With branches clashes show up in the pull request, before changes go in."
+        "it": "Le pull request uniscono i rami a main una alla volta, dopo la lettura di un collega: lì lo scontro si vede.",
+        "en": "Pull requests merge branches into main one at a time, after a colleague reads them: the clash shows there."
       }
     },
     "glossario": [
       {
-        "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
-        "en": "Extension for working together live in the same codespace."
+        "termine": "ramo",
+        "it": "Una linea di lavoro separata nel repo. Le modifiche restano lì finché non si uniscono a main, la linea principale.",
+        "en": "A separate line of work in the repo. Changes stay there until they are merged into main, the main line."
       },
       {
-        "termine": "devcontainer",
-        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
-        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+        "termine": "pull request",
+        "it": "La richiesta, su GitHub, di unire un ramo a main, dopo che un collega l'ha letta.",
+        "en": "The request, on GitHub, to merge a branch into main, after a colleague has read it."
       }
     ]
   },
@@ -1294,169 +1268,169 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Bruno lavorava nel codespace di Ada con Live Share; all'improvviso non vede più i file. Che cosa è successo, molto probabilmente?",
-        "en": "Bruno was working in Ada's codespace with Live Share; suddenly he no longer sees the files. What most probably happened?"
+        "it": "Bruno lavorava nel Codespace di Ada con la sessione condivisa; all'improvviso non vede più i file. Che cosa è successo, molto probabilmente?",
+        "en": "Bruno was working in Ada's Codespace with the shared session; suddenly he no longer sees the files. What most likely happened?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Ada ha chiuso la sessione: Live Share finisce quando chi ospita chiude",
-            "en": "Ada closed the session: Live Share ends when the host closes it"
+            "it": "Ada, che ospitava, ha chiuso la sessione",
+            "en": "Ada, the host, closed the session"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Bruno torna fuori dal codespace di Ada.",
-            "en": "Bruno is back outside Ada's codespace."
+            "it": "La sessione dura finché chi ospita non la chiude.",
+            "en": "The session lasts until the host closes it."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Il codespace di Ada è stato cancellato dopo 30 giorni di inattività",
-            "en": "Ada's codespace was deleted after 30 days of inactivity"
+            "it": "La quota gratuita di Bruno è finita",
+            "en": "Bruno's free quota ran out"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Durante una sessione attiva il codespace non è inattivo.",
-            "en": "During an active session the codespace is not idle."
+            "it": "Bruno lavorava nel Codespace di Ada.",
+            "en": "Bruno was working in Ada's Codespace."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Bruno ha perso i permessi sul repo perché non ha aperto una pull request",
-            "en": "Bruno lost his repo permissions because he did not open a pull request"
+            "it": "Il ramo di Bruno è stato unito a main",
+            "en": "Bruno's branch was merged into main"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Le pull request non tolgono permessi.",
-            "en": "Pull requests do not remove permissions."
+            "it": "Unire un ramo non chiude una sessione.",
+            "en": "Merging a branch does not close a session."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "La porta 8000 è diventata pubblica e ha chiuso la sessione",
-            "en": "Port 8000 became public and closed the session"
+            "it": "Ada ha cambiato la visibilità della porta",
+            "en": "Ada changed the port's visibility"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Le porte non chiudono Live Share.",
-            "en": "Ports do not close Live Share."
+            "it": "La porta riguarda il CRM, non la sessione.",
+            "en": "The port concerns the CRM, not the session."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Il segreto GROQ_API_KEY di Bruno ha sostituito quello di Ada",
-            "en": "Bruno's GROQ_API_KEY secret replaced Ada's"
+            "it": "GitHub ha cancellato i file di Ada",
+            "en": "GitHub deleted Ada's files"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "I segreti restano personali.",
-            "en": "Secrets stay personal."
+            "it": "I file non spariscono così.",
+            "en": "Files do not vanish like that."
           }
         }
       ],
       "perche": {
-        "it": "Una sessione Live Share dipende da chi ospita: quando chiude, finisce per tutti.",
-        "en": "A Live Share session depends on the host: when they close it, it ends for everyone."
+        "it": "La sessione condivisa dura finché chi ospita non la chiude.",
+        "en": "The shared session lasts until the host closes it."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Come possono Ada e Bruno lavorare insieme anche quando uno dei due non è collegato?",
-        "en": "How can Ada and Bruno work together even when one of them is not connected?"
+        "it": "Come possono lavorare insieme anche quando uno dei due non è collegato?",
+        "en": "How can they work together even when one of them is not connected?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Ognuno nel proprio codespace e nel proprio ramo, poi una pull request",
-            "en": "Each in their own codespace and branch, then a pull request"
+            "it": "Ognuno nel suo Codespace e ramo, poi pull request",
+            "en": "Own Codespace and branch each, then a pull request"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È il modo normale di lavorare in squadra.",
-            "en": "It is the normal way to work as a team."
+            "it": "Si lavora in parallelo e si unisce dopo la lettura.",
+            "en": "They work in parallel and merge after reading."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Ada condivide con Bruno i suoi segreti personali, così lui può riaprire il codespace",
-            "en": "Ada shares her personal secrets with Bruno, so he can reopen the codespace"
+            "it": "Lasciando sempre aperta la sessione condivisa",
+            "en": "Always leaving the shared session open"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "I segreti personali non si condividono.",
-            "en": "Personal secrets are not shared."
+            "it": "Serve chi ospita: senza, la sessione finisce.",
+            "en": "It needs the host: without, the session ends."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Bruno lavora su main nel codespace di Ada anche quando lei è assente",
-            "en": "Bruno works on main in Ada's codespace even when she is away"
+            "it": "Usando lo stesso segreto del Codespace",
+            "en": "Using the same Codespace secret"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il codespace di Ada è suo; e su main le modifiche si scontrano.",
-            "en": "Ada's codespace is hers; and on main changes clash."
+            "it": "I segreti restano di ognuno.",
+            "en": "Secrets stay each person's own."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Rendono pubblica la porta 8000 e lavorano dal browser",
-            "en": "They make port 8000 public and work from the browser"
+            "it": "Rendendo pubblica la porta 8000 del Codespace di Ada",
+            "en": "Making port 8000 of Ada's Codespace public"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Esporrebbe i contatti a chiunque.",
-            "en": "It would expose the contacts to anyone."
+            "it": "La porta mostra il CRM, non fa lavorare insieme.",
+            "en": "The port shows the CRM, it does not let them work together."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Attivano la prebuild, che tiene aperta la sessione Live Share",
-            "en": "They turn on the prebuild, which keeps the Live Share session open"
+            "it": "Scrivendo tutti e due direttamente su main",
+            "en": "Both writing directly on main together"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La prebuild non c'entra con Live Share.",
-            "en": "The prebuild has nothing to do with Live Share."
+            "it": "Le modifiche si scontrerebbero.",
+            "en": "The changes would clash."
           }
         }
       ],
       "perche": {
-        "it": "Live Share è per i momenti insieme; il lavoro di tutti i giorni passa da codespace, rami e pull request personali.",
-        "en": "Live Share is for moments together; everyday work goes through personal codespaces, branches and pull requests."
+        "it": "Un Codespace e un ramo a testa, e le pull request per unire: si lavora anche senza essere collegati insieme.",
+        "en": "One Codespace and one branch each, and pull requests to merge: they can work without being connected together."
       }
     },
     "glossario": [
       {
-        "termine": "codespace",
-        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
-        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+        "termine": "sessione condivisa",
+        "it": "Un modo di lavorare in due dal vivo nello stesso Codespace, finché chi ospita non la chiude.",
+        "en": "A way for two people to work live in the same Codespace, until the host closes it."
       },
       {
-        "termine": "Live Share",
-        "it": "Estensione per lavorare insieme dal vivo nello stesso codespace.",
-        "en": "Extension for working together live in the same codespace."
+        "termine": "ramo",
+        "it": "Una linea di lavoro separata nel repo. Le modifiche restano lì finché non si uniscono a main, la linea principale.",
+        "en": "A separate line of work in the repo. Changes stay there until they are merged into main, the main line."
       }
     ]
   }

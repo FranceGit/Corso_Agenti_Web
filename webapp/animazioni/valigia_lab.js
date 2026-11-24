@@ -1,11 +1,12 @@
-// Lezione interattiva "Il laboratorio in un file" (PO6.1), riscritta con il kit delle animazioni (contesto.kit,
-// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). A sinistra la valigia con i sette oggetti del devcontainer.json; a
-// destra il codespace. «Apri il codespace»: la valigia viaggia sul binario fino al codespace e il terminale si riempie
-// riga per riga; per ogni riga una scintilla parte dall'oggetto che la produce (verde ok, arancione avviso, rosso
-// errore). Il segreto dichiarato arriva dalla cassetta «segreti»; quello in chiaro scende nel repo, che diventa rosso.
-// Vista «macchina»: hostRequirements e' un MINIMO (le macchine sotto spariscono dalla scelta, quelle sopra restano) e
-// le ore gratuite contano (quota dallo scenario). «Decidi tu»: dopo «Controlla» la scena ripercorre i sintomi.
-// Tutti i testi visibili, i numeri del piano gratuito e i dati vengono dallo scenario.
+// Lezione interattiva "Il file per intero" (PO6.1, approfondimento A di O6; componente valigia_lab), scritta con il kit
+// delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). A sinistra il file devcontainer.json
+// con i suoi sette campi; a destra il Codespace. «Create codespace»: il file viaggia sul binario fino al Codespace e il
+// terminale si riempie riga per riga; per ogni riga un pallino parte dal campo che la produce (verde ok, arancione
+// avviso, rosso errore). Il segreto dichiarato arriva dalla cassetta «segreti»; quello in chiaro scende nel repo, che
+// diventa rosso. Vista «macchina»: hostRequirements e' un MINIMO (le macchine sotto spariscono dalla scelta, quelle
+// sopra restano) e le ore di lavoro contano (quota D'ESEMPIO dallo scenario, dichiarata tale nella finestra 4).
+// «Decidi tu»: «Controlla» rivela la prima spiegazione, «Mostra la prossima» le altre, una per pressione (mai a tempo).
+// La finestra 4 mostra sempre la legenda della scena. Tutti i testi visibili, i numeri e i dati vengono dallo scenario.
 
 const COMPONENTE = "valigia_lab";
 const VISTE = ["valigia", "macchina", "decidi"];
@@ -45,7 +46,11 @@ const STILE = `
 .lz-${COMPONENTE} .vl-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .vl-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .vl-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .vl-caso.sbagliato, .lz-${COMPONENTE} .vl-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .vl-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .vl-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .vl-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .vl-caso.sbagliato, .lz-${COMPONENTE} .vl-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .vl-nota { font-size: 13px; color: var(--ka-tenue); }
 `;
 
 // ------------------------------------------------------------------ logica (pura)
@@ -272,6 +277,7 @@ export function monta(radice, lez, contesto) {
   let ultimoCambiato = null;
   let ultimaApertura = null;
   let ultimoEsitoMacchina = null;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
 
   // ------------------------------------------------ comandi (finestra ③): solo quelli del passo
   const comandi = h("aside", { class: "pannello" });
@@ -294,7 +300,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "vl-scelta" }, h("span", {}, riempi(T.sintomo_breve, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(zone), zonaDecidi);
 
   // ------------------------------------------------ scena (finestra ②)
@@ -304,7 +311,6 @@ export function monta(radice, lez, contesto) {
   scena.append(S.svg);
   // valigia
   const gValigia = s_("g", {});
-  gValigia.append(s_("path", { d: `M${G.valigia.x + 78},${G.valigia.y} v-12 a6,6 0 0 1 6,-6 h48 a6,6 0 0 1 6,6 v12`, fill: "none", stroke: C("inchiostro"), "stroke-width": 3 }));
   gValigia.append(s_("rect", { x: G.valigia.x, y: G.valigia.y, width: G.valigia.w, height: G.valigia.h, rx: 14, fill: C("agente", "chiaro"), stroke: C("agente"), "stroke-width": 2.5 }));
   const geo0 = geometriaEtichette(sc, kit, s);
   const eV = geo0.find((e) => e.id === "valigia");
@@ -349,7 +355,7 @@ export function monta(radice, lez, contesto) {
   const gSintomo = s_("g", {});
   gCs.append(csBox, csTitolo, gChip, term, righe, gMacchine, gSintomo);
   // oggetti in viaggio: la valigia in miniatura, la scintilla, la chiave (nascono al loro punto di partenza, mai in 0,0)
-  const mini = s_("g", { opacity: 0 }, s_("rect", { x: -14, y: -10, width: 28, height: 20, rx: 4, fill: C("agente"), stroke: C("carta"), "stroke-width": 2 }), s_("path", { d: "M-5,-10 v-4 h10 v4", fill: "none", stroke: C("agente"), "stroke-width": 2 }));
+  const mini = s_("g", { opacity: 0 }, s_("rect", { x: -14, y: -10, width: 28, height: 20, rx: 4, fill: C("agente"), stroke: C("carta"), "stroke-width": 2 }));
   const scintilla = s_("circle", { r: 7, fill: C("ok"), stroke: C("carta"), "stroke-width": 2, opacity: 0 });
   const chiave = s_("g", { opacity: 0 }, chiaveIcona(-10, 0, "identita_3"));
   const note = s_("g", {});
@@ -446,7 +452,7 @@ export function monta(radice, lez, contesto) {
     gSintomo.append(tx({ x: G.cs.x + 12, y: G.cs.y + 78, "font-size": PX.testo, fill: C("inchiostro") }, kit.aCapoPx(c.testo, PX.testo, L.max).slice(0, L.righe)));
     if (riga) {
       const scelta = riga.scelta ? riempi(T.tua_scelta, { scelta: oggetto(sc, riga.scelta).chiave }) : T.nessuna_scelta;
-      const ruolo = riga.esito === "giusto" ? "ok" : riga.esito === "quasi" ? "avviso" : "errore";
+      const ruolo = riga.esito === "giusto" ? "ok" : riga.esito === "quasi" ? "avviso" : "neutro";
       gSintomo.append(tx({ class: "ka-mono", x: G.cs.x + 12, y: 236, "font-size": PX.testo, fill: C("tenue") }, scelta));
       const verdetto = tx({ x: G.cs.x + 12, y: 262, "font-size": PX.nome, "font-weight": 800, fill: C(ruolo, "testo") }, riga.breve);
       gSintomo.append(verdetto, tx({ class: "ka-mono", x: G.cs.x + 12, y: 288, "font-size": PX.testo, "font-weight": 700, fill: C("ok", "testo") }, riga.migliore));
@@ -475,18 +481,26 @@ export function monta(radice, lez, contesto) {
     return h("div", { class: "vl-esercizio" }, h("b", {}, `${E.esercizio_titolo}: ${riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })}`),
       h("ul", {}, ...E.esercizio_punti.map((p) => h("li", {}, p))));
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda[vista]). Senza la voce si ferma. */
+  function schedaLegenda(vista) {
+    const righe = sc.legenda[vista];
+    if (!Array.isArray(righe) || !righe.length) throw new Error(`legenda mancante per la vista «${vista}»`);
+    return h("div", { class: "vl-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "vl-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
       figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "vl-casi" }, ...v.righe.map((r) => h("div", { class: `vl-caso ${r.esito}` }, r.testo))));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "vl-casi" }, ...v.righe.slice(0, rivelati).map((r) => h("div", { class: `vl-caso ${r.esito}` }, r.testo))));
       } else figli.push(h("p", {}, E.consegna_decidi));
     } else if (s.vista === "macchina") {
       figli.push(h("h3", {}, E.titolo_destra));
       if (ultimoEsitoMacchina) figli.push(h("div", { class: `esito-scheda ${ultimoEsitoMacchina.classe}`, "aria-live": "polite" }, h("div", {}, ultimoEsitoMacchina.testo)));
+      figli.push(h("p", { class: "vl-nota" }, riempi(T.nota_quota, { quota_ore_core: sc.piano_gratuito.ore_core })));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
       const a = ultimaApertura;
@@ -495,14 +509,14 @@ export function monta(radice, lez, contesto) {
         figli.push(h("div", { class: `esito-scheda ${classe}`, "aria-live": "polite" }, h("div", {}, h("b", {}, a.verdetto), h("div", {}, a.riepilogo))));
         const motivi = a.passi.filter((p) => p.livello !== "ok" || p.oggetto === ultimoCambiato);
         if (motivi.length) figli.push(h("div", { class: "vl-motivi" }, ...motivi.map((p) => h("div", { class: p.livello },
-          riempi(T.riga_esito, { livello: T[`livello_${p.livello}`], nome: oggetto(sc, p.oggetto).chiave, perche: variante(sc, s, p.oggetto).perche })))));
+          riempi(T.riga_esito, { tipo: T[`livello_${p.livello}`], nome: oggetto(sc, p.oggetto).chiave, perche: variante(sc, s, p.oggetto).perche })))));
       }
       figli.push(h("h4", {}, E.titolo_file));
       const f = fileComposto(sc, s);
       figli.push(h("pre", { class: "vl-file", "aria-label": sc.nome_file }, ...f.righe.map((r) => h("span", { class: r.oggetto && r.oggetto === ultimoCambiato ? "vl-attiva" : null }, r.testo))));
       figli.push(h("p", {}, E.nota_file));
     }
-    figli.push(h("div", { class: "vl-regola" }, E.regola), scatolaEsercizio());
+    figli.push(schedaLegenda(s.vista), h("div", { class: "vl-regola" }, E.regola), scatolaEsercizio());
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -510,6 +524,7 @@ export function monta(radice, lez, contesto) {
     for (const c of sc.comandi) if (bottoni[c.id]) bottoni[c.id].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(s[c.campo]))));
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
 
   // ------------------------------------------------ animazioni
@@ -631,48 +646,56 @@ export function monta(radice, lez, contesto) {
     return { testo, classe: eff.rifiutata ? "male" : livelloMacchina(sc, s) === "ok" ? "ok" : "avviso" };
   }
 
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rivela la prima spiegazione, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo fra un caso e
+   * l'altro: lo studente legge quanto vuole. Un comando dato durante l'animazione la interrompe: la spiegazione non si
+   * salta, si ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     disegnaFermo();
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      const riga = v.righe[i];
-      disegnaSintomo(i, null);
-      if (!(await R.attendi(D.pausa))) return false;
-      // dalla carta del sintomo alla tessera giusta (scintilla a ritroso), la tessera si sistema
-      const t = tessere[c.migliore];
-      const tr = kit.tracciato(tracciatoScintilla(t.i, 3));
-      scia.setAttribute("d", tr.d);
-      scia.style.setProperty("stroke", C("azione"));
-      scia.setAttribute("opacity", "0.8");
-      scintilla.style.setProperty("fill", C("azione"));
-      scintilla.setAttribute("opacity", "1");
-      R.evidenzia([t.g], tutteTessere());
-      let ok = await R.viaggia(scintilla, tr, { da: 1, a: 0, durata: D.viaggio });
-      scintilla.setAttribute("opacity", "0");
-      scia.setAttribute("opacity", "0");
-      if (!ok) return false;
-      // la tessera passa allo stato difettoso e poi a quello corretto (trasformazione visibile)
-      const difetto = { ...s };
-      const o = oggetto(sc, c.migliore);
-      const guasta = o.valori.find((x) => x.id !== String(c.correzione[c.migliore]));
-      Object.assign(s, { [c.migliore]: guasta.id });
-      disegnaTessera(o);
-      await R.scuoti(t.g, { ampiezza: 4 });
-      Object.assign(s, difetto);
-      Object.assign(s, c.correzione);
-      ok = await trasformaTessera(o);
-      Object.assign(s, difetto);
-      disegnaTessera(o);
-      if (!ok) return false;
-      if (riga.scelta && riga.scelta !== c.migliore) await R.scuoti(tessere[riga.scelta].g, { ampiezza: 6 });
-      const verdetto = disegnaSintomo(i, riga);
-      if (verdetto && !(await R.anima(verdetto, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
-      R.ripristina(tutteTessere());
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
+    const c = sc.casi[i];
+    const riga = v.righe[i];
+    disegnaSintomo(i, null);
+    if (!(await R.attendi(D.pausa))) return false;
+    // dal sintomo al campo giusto (pallino a ritroso), il campo si sistema
+    const t = tessere[c.migliore];
+    const tr = kit.tracciato(tracciatoScintilla(t.i, 3));
+    scia.setAttribute("d", tr.d);
+    scia.style.setProperty("stroke", C("azione"));
+    scia.setAttribute("opacity", "0.8");
+    scintilla.style.setProperty("fill", C("azione"));
+    scintilla.setAttribute("opacity", "1");
+    R.evidenzia([t.g], tutteTessere());
+    let ok = await R.viaggia(scintilla, tr, { da: 1, a: 0, durata: D.viaggio });
+    scintilla.setAttribute("opacity", "0");
+    scia.setAttribute("opacity", "0");
+    if (!ok) return false;
+    // il campo passa allo stato difettoso e poi a quello corretto (trasformazione visibile)
+    const difetto = { ...s };
+    const o = oggetto(sc, c.migliore);
+    const guasta = o.valori.find((x) => x.id !== String(c.correzione[c.migliore]));
+    Object.assign(s, { [c.migliore]: guasta.id });
+    disegnaTessera(o);
+    await R.scuoti(t.g, { ampiezza: 4 });
+    Object.assign(s, difetto);
+    Object.assign(s, c.correzione);
+    ok = await trasformaTessera(o);
+    Object.assign(s, difetto);
+    disegnaTessera(o);
+    if (!ok) return false;
+    if (riga.scelta && riga.scelta !== c.migliore) await R.scuoti(tessere[riga.scelta].g, { ampiezza: 6 });
+    const verdetto = disegnaSintomo(i, riga);
+    if (verdetto && !(await R.anima(verdetto, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
+    R.ripristina(tutteTessere());
+    rivelati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -681,6 +704,8 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
     disegnaDestra();
   }
 
@@ -725,6 +750,7 @@ export function monta(radice, lez, contesto) {
     }
     R.annulla();
     Object.assign(s, nuovo, { scelte: { ...(nuovo.scelte || {}) } });
+    rivelati = s.verificato ? sc.casi.length : 0;
     ultimoCambiato = null;
     ultimaApertura = null;
     ultimoEsitoMacchina = s.vista === "macchina" ? esitoMacchina() : null;
@@ -736,6 +762,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, apertura: () => apertura(sc, s), verifica: () => verifica(sc, s), regia: R, apri, controlla, cambia },
+    _prova: { rivelati: () => rivelati, stato: s, apertura: () => apertura(sc, s), verifica: () => verifica(sc, s), regia: R, apri, controlla, cambia },
   };
 }

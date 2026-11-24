@@ -11,51 +11,12 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Nel devcontainer.json, quale proprietà esegue un comando una volta sola, appena il codespace è creato?",
-        "en": "In the devcontainer.json, which property runs a command only once, as soon as the codespace is created?"
+        "it": "Nel devcontainer.json, quale campo esegue un comando alla creazione del Codespace?",
+        "en": "In devcontainer.json, which field runs a command when the Codespace is created?"
       },
       "opzioni": [
         {
           "id": "A",
-          "testo": {
-            "it": "features",
-            "en": "features"
-          },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
-          "spiegazione": {
-            "it": "Aggiunge pezzi all'immagine, come Docker, ma non esegue un tuo comando.",
-            "en": "It adds pieces to the image, such as Docker, but it does not run a command of yours."
-          }
-        },
-        {
-          "id": "B",
-          "testo": {
-            "it": "postAttachCommand",
-            "en": "postAttachCommand"
-          },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
-          "spiegazione": {
-            "it": "Gira a ogni collegamento al codespace, non una volta sola alla creazione.",
-            "en": "It runs at every attach to the codespace, not once at creation."
-          }
-        },
-        {
-          "id": "C",
-          "testo": {
-            "it": "containerEnv",
-            "en": "containerEnv"
-          },
-          "corretta": false,
-          "tipo_distrattore": "poco",
-          "spiegazione": {
-            "it": "Imposta variabili d'ambiente, non comandi; e non va usata per i segreti.",
-            "en": "It sets environment variables, not commands; and it must not be used for secrets."
-          }
-        },
-        {
-          "id": "D",
           "testo": {
             "it": "postCreateCommand",
             "en": "postCreateCommand"
@@ -63,21 +24,60 @@
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Gira una volta dopo la creazione: è lì che si installa requirements.txt.",
-            "en": "It runs once after creation: that is where requirements.txt gets installed."
+            "it": "È il comando eseguito alla creazione: lì si installano le dipendenze.",
+            "en": "It is the command run on creation: that is where dependencies get installed."
+          }
+        },
+        {
+          "id": "B",
+          "testo": {
+            "it": "features",
+            "en": "features"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Aggiunge programmi già pronti, come Docker: non esegue un tuo comando.",
+            "en": "It adds ready-made programs such as Docker: it does not run a command of yours."
+          }
+        },
+        {
+          "id": "C",
+          "testo": {
+            "it": "image",
+            "en": "image"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Sceglie il sistema di partenza: non esegue comandi tuoi.",
+            "en": "It picks the starting system: it runs no commands of yours."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "forwardPorts",
+            "en": "forwardPorts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Elenca le porte da aprire: non esegue comandi.",
+            "en": "It lists the ports to open: it runs no commands."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "hostRequirements",
-            "en": "hostRequirements"
+            "it": "customizations",
+            "en": "customizations"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Fissa le risorse minime della macchina, non che cosa eseguire.",
-            "en": "It sets the machine's minimum resources, not what to run."
+            "it": "Porta le estensioni per scrivere codice, non un comando.",
+            "en": "It brings the extensions for writing code, not a command."
           }
         },
         {
@@ -89,117 +89,117 @@
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Dichiara i segreti richiesti con una descrizione: non esegue nulla.",
-            "en": "It declares the required secrets with a description: it runs nothing."
+            "it": "Dichiara il nome di una chiave: non esegue nulla.",
+            "en": "It declares a key's name: it runs nothing."
           }
         },
         {
           "id": "G",
           "testo": {
-            "it": "forwardPorts",
-            "en": "forwardPorts"
+            "it": "hostRequirements",
+            "en": "hostRequirements"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Elenca le porte da inoltrare all'apertura: non esegue comandi.",
-            "en": "It lists the ports to forward on opening: it runs no commands."
+            "it": "Fissa il minimo della macchina, non che cosa eseguire.",
+            "en": "It sets the machine minimum, not what to run."
           }
         }
       ],
       "perche": {
-        "it": "postCreateCommand gira una volta, appena il codespace è creato: così chi lo apre trova tutto pronto.",
-        "en": "postCreateCommand runs once, as soon as the codespace is created: so whoever opens it finds everything ready."
+        "it": "postCreateCommand è il campo del comando eseguito alla creazione: chi crea il Codespace trova le dipendenze installate.",
+        "en": "postCreateCommand is the field of the command run on creation: whoever creates the Codespace finds the dependencies installed."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché nel laboratorio dell'Officina quel comando è pip install --user -r requirements.txt?",
-        "en": "Why, in the Officina lab, is that command pip install --user -r requirements.txt?"
+        "it": "Perché conviene che le dipendenze le installi il file, e non ognuno a mano?",
+        "en": "Why is it better for the file to install the dependencies, rather than each person by hand?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Chi apre il codespace trova già installate le versioni fissate nel repo",
-            "en": "Whoever opens the codespace finds the versions pinned in the repo already installed"
+            "it": "Chi crea il Codespace le trova pronte, uguali per tutti",
+            "en": "Whoever creates the Codespace finds them ready, the same for all"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "requirements.txt fissa pytest==8.3.4: stesse versioni per tutti, senza passaggi a mano.",
-            "en": "requirements.txt pins pytest==8.3.4: the same versions for everyone, with no manual steps."
+            "it": "Il file viaggia con il repo: stesso file, stesso laboratorio per chiunque.",
+            "en": "The file travels with the repo: same file, same lab for anyone."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Così a ogni apertura pip aggiorna i pacchetti all'ultima versione disponibile",
-            "en": "So that at every opening pip updates the packages to the latest available version"
+            "it": "Così la creazione del Codespace diventa più veloce",
+            "en": "That way creating the Codespace gets faster"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il comando gira una volta sola e installa le versioni fissate, non le ultime.",
-            "en": "The command runs only once and installs the pinned versions, not the latest ones."
+            "it": "Installare richiede tempo comunque: il guadagno non è la velocità.",
+            "en": "Installing takes time anyway: the gain is not speed."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Così requirements.txt entra nell'immagine e si può togliere dal repo",
-            "en": "So that requirements.txt goes into the image and can be removed from the repo"
+            "it": "Così le dipendenze non occupano spazio nel Codespace",
+            "en": "That way the dependencies take no space in the Codespace"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il file resta nel repo: è proprio da lì che il comando legge le versioni.",
-            "en": "The file stays in the repo: that is exactly where the command reads the versions from."
+            "it": "Occupano spazio in ogni caso: ripensa a chi le trova pronte.",
+            "en": "They take space anyway: think about who finds them ready."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Così il codespace consuma meno ore-core durante il mese",
-            "en": "So that the codespace uses fewer core-hours during the month"
+            "it": "Così il Codespace non consuma ore-core mentre le installa",
+            "en": "That way the Codespace uses no core-hours while installing them"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Installare i requisiti non cambia le ore-core: quelle dipendono da core e ore accese.",
-            "en": "Installing the requirements does not change core-hours: they depend on cores and hours running."
+            "it": "Acceso, il Codespace consuma ore-core in ogni caso.",
+            "en": "While on, the Codespace uses core-hours anyway."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Così la chiave di Groq viene letta da requirements.txt",
-            "en": "So that the Groq key is read from requirements.txt"
+            "it": "Così requirements.txt non serve più nel repo",
+            "en": "That way requirements.txt is no longer needed in the repo"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "requirements.txt elenca dipendenze; la chiave arriva dai segreti di Codespaces.",
-            "en": "requirements.txt lists dependencies; the key comes from the Codespaces secrets."
+            "it": "Il comando legge proprio quel file: senza, non saprebbe che cosa installare.",
+            "en": "The command reads exactly that file: without it, it would not know what to install."
           }
         }
       ],
       "perche": {
-        "it": "Un comando unico alla creazione, letto da un file versionato, dà a tutti lo stesso laboratorio.",
-        "en": "A single command on creation, read from a versioned file, gives everyone the same lab."
+        "it": "Il file sta nel repo: chiunque crei il Codespace trova le stesse dipendenze, senza passaggi a mano.",
+        "en": "The file lives in the repo: anyone creating the Codespace finds the same dependencies, with no manual steps."
       }
     },
     "glossario": [
       {
         "termine": "devcontainer",
-        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
-        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+        "it": "Il file devcontainer.json del repo: dice a GitHub come preparare il Codespace: quali programmi far trovare, quale comando eseguire alla creazione, quali porte aprire.",
+        "en": "The repo's devcontainer.json file: it tells GitHub how to set up the Codespace: which programs to have ready, which command to run at creation, which ports to open."
       },
       {
-        "termine": "codespace",
-        "it": "Macchina nel cloud creata da un repo GitHub secondo il suo devcontainer.json.",
-        "en": "A cloud machine created from a GitHub repo according to its devcontainer.json."
+        "termine": "dipendenza",
+        "it": "Un programma già pronto, scritto da altri, che il nostro programma usa.",
+        "en": "A ready-made program, written by others, that our program uses."
       }
     ]
   },
@@ -215,156 +215,169 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Hai aperto il repo dell'Officina in Codespaces: pytest è verde, ma in O1 docker compose up -d --build risponde «docker: command not found». Che cosa manca nel devcontainer.json?",
-        "en": "You opened the Officina repo in Codespaces: pytest is green, but in O1 docker compose up -d --build answers «docker: command not found». What is missing from the devcontainer.json?"
+        "it": "Nel Codespace i test sono verdi, ma in O1 docker compose up risponde «docker: command not found». Che cosa manca nel devcontainer.json?",
+        "en": "In the Codespace the tests are green, but in O1 docker compose up answers «docker: command not found». What is missing in devcontainer.json?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Un postCreateCommand con pip install docker, così il comando docker si installa alla creazione insieme ai requisiti del repo",
-            "en": "A postCreateCommand with pip install docker, so the docker command is installed on creation together with the repo requirements"
+            "it": "Un'immagine con il tag latest al posto del tag fisso",
+            "en": "An image with the latest tag instead of the pinned tag"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "pip installa librerie Python, non il motore Docker: il comando docker resterebbe assente.",
-            "en": "pip installs Python libraries, not the Docker engine: the docker command would still be missing."
+            "it": "latest cambia nel tempo, ma nessuna immagine Python porta Docker da sola.",
+            "en": "latest changes over time, but no Python image brings Docker by itself."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "La porta 8000 in forwardPorts: senza la porta inoltrata il comando docker non trova il servizio del CRM e risponde con quell'errore",
-            "en": "Port 8000 in forwardPorts: without the forwarded port the docker command cannot find the CRM service and answers with that error"
+            "it": "La porta 8000 nell'elenco di forwardPorts",
+            "en": "Port 8000 in the forwardPorts list"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "«command not found» vuol dire che il programma non c'è; le porte servono dopo, per aprire il CRM.",
-            "en": "«command not found» means the program is not there; ports matter later, to open the CRM."
+            "it": "Le porte servono ad aprire il CRM nel browser, non a trovare il comando.",
+            "en": "Ports serve to open the CRM in the browser, not to find the command."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "La feature ghcr.io/devcontainers/features/docker-in-docker:2 sotto «features», che porta i comandi docker nel codespace",
-            "en": "The ghcr.io/devcontainers/features/docker-in-docker:2 feature under «features», which brings the docker commands into the codespace"
+            "it": "Un minimo di 4 core in hostRequirements",
+            "en": "A 4-core minimum in hostRequirements"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "L'immagine Python non contiene Docker: lo aggiunge questa feature, e O1 e O2 tornano a girare.",
-            "en": "The Python image does not contain Docker: this feature adds it, and O1 and O2 run again."
+            "it": "Il minimo della macchina non aggiunge programmi.",
+            "en": "The machine minimum adds no programs."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Un'immagine con tag latest al posto di 1-3.12-bookworm, perché soltanto le immagini Python più recenti contengono già Docker al loro interno",
-            "en": "An image tagged latest instead of 1-3.12-bookworm, because only the newest Python images already contain Docker inside them"
+            "it": "Il comando docker compose up in postCreateCommand",
+            "en": "The docker compose up command in postCreateCommand"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Nessuna immagine Python porta Docker con sé, e latest renderebbe il laboratorio diverso nel tempo.",
-            "en": "No Python image brings Docker along, and latest would make the lab change over time."
+            "it": "Un comando può usare Docker solo se Docker c'è già nel Codespace.",
+            "en": "A command can use Docker only if Docker is already in the Codespace."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "L'aggiunta docker-in-docker sotto features",
+            "en": "The docker-in-docker add-on under features"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "L'immagine Python non contiene Docker: lo porta un'aggiunta.",
+            "en": "The Python image does not contain Docker: an add-on brings it."
           }
         }
       ],
       "perche": {
-        "it": "Docker nel codespace arriva da una feature: docker-in-docker:2 sotto «features».",
-        "en": "Docker in the codespace comes from a feature: docker-in-docker:2 under «features»."
+        "it": "L'immagine Python non contiene Docker: lo porta un'aggiunta, una riga sotto features.",
+        "en": "The Python image does not contain Docker: an add-on brings it, one line under features."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Il CRM di O1 gira sulla porta 8000. Che cosa la fa trovare pronta appena il codespace si apre?",
-        "en": "The O1 CRM runs on port 8000. What makes it ready as soon as the codespace opens?"
+        "it": "Ora il CRM di O1 parte, ma la porta 8000 va aperta a mano a ogni creazione. Quale campo la fa aprire da sola?",
+        "en": "Now the O1 CRM starts, but port 8000 must be opened by hand at every creation. Which field opens it by itself?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Solo l'etichetta della porta in portsAttributes, senza forwardPorts",
-            "en": "Only the port label in portsAttributes, without forwardPorts"
+            "it": "postCreateCommand, con docker compose up",
+            "en": "postCreateCommand, with docker compose up"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "portsAttributes dà un nome alla porta; a dichiararla da inoltrare è forwardPorts.",
-            "en": "portsAttributes gives the port a name; forwardPorts is what declares it to be forwarded."
+            "it": "Quel comando accende il CRM, non apre la porta nel browser.",
+            "en": "That command starts the CRM, it does not open the port in the browser."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "EXPOSE 8000 nel Dockerfile del CRM, senza toccare il devcontainer.json",
-            "en": "EXPOSE 8000 in the CRM Dockerfile, without touching the devcontainer.json"
+            "it": "features, con un'altra aggiunta per le porte",
+            "en": "features, with another add-on for ports"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Riguarda l'immagine del CRM, non le porte che il codespace prepara all'apertura.",
-            "en": "It concerns the CRM image, not the ports the codespace prepares on opening."
+            "it": "Le aggiunte portano programmi, non aprono porte.",
+            "en": "Add-ons bring programs, they do not open ports."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Un postCreateCommand che apra il browser sulla porta 8000",
-            "en": "A postCreateCommand that opens the browser on port 8000"
+            "it": "customizations, con un'estensione per il CRM",
+            "en": "customizations, with an extension for the CRM"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il comando gira una volta alla creazione, prima che il CRM sia avviato, e non apre porte.",
-            "en": "The command runs once on creation, before the CRM is started, and opens no ports."
+            "it": "Le estensioni aiutano a scrivere codice: non aprono porte.",
+            "en": "Extensions help write code: they do not open ports."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "hostRequirements con 8 core, così il CRM risponde prima",
-            "en": "hostRequirements with 8 cores, so the CRM answers sooner"
+            "it": "secrets, con il numero della porta",
+            "en": "secrets, with the port number"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "I core non c'entrano con le porte, e 8 core fanno durare le ore gratuite solo 15 ore.",
-            "en": "Cores have nothing to do with ports, and 8 cores make the free hours last only 15 hours."
+            "it": "Lì va solo il nome di una chiave.",
+            "en": "Only a key's name goes there."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "8000 nell'elenco forwardPorts del devcontainer.json",
-            "en": "8000 in the forwardPorts list of the devcontainer.json"
+            "it": "forwardPorts, con 8000 nel suo elenco",
+            "en": "forwardPorts, with 8000 in its list"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "forwardPorts dichiara le porte da inoltrare all'apertura, per tutti.",
-            "en": "forwardPorts declares the ports to forward on opening, for everyone."
+            "it": "È il campo delle porte da aprire: con 8000 nell'elenco il CRM si apre nel browser.",
+            "en": "It is the field of the ports to open: with 8000 in the list the CRM opens in the browser."
           }
         }
       ],
       "perche": {
-        "it": "Ciò che il laboratorio deve avere pronto si dichiara nel file: anche le porte.",
-        "en": "What the lab must have ready is declared in the file: ports too."
+        "it": "forwardPorts elenca le porte che il Codespace apre da solo: la 8000 del CRM e la 8025 della posta finta.",
+        "en": "forwardPorts lists the ports the Codespace opens by itself: 8000 for the CRM and 8025 for the fake mail."
       }
     },
     "glossario": [
       {
         "termine": "devcontainer",
-        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
-        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+        "it": "Il file devcontainer.json del repo: dice a GitHub come preparare il Codespace: quali programmi far trovare, quale comando eseguire alla creazione, quali porte aprire.",
+        "en": "The repo's devcontainer.json file: it tells GitHub how to set up the Codespace: which programs to have ready, which command to run at creation, which ports to open."
       },
       {
-        "termine": "forwardPorts",
-        "it": "Elenco delle porte che il codespace inoltra già all'apertura.",
-        "en": "The list of ports the codespace forwards right on opening."
+        "termine": "porta inoltrata",
+        "it": "Una porta del Codespace a cui GitHub dà un indirizzo che comincia con https, così la apri dal tuo browser.",
+        "en": "A Codespace port that GitHub gives an address starting with https, so you open it from your browser."
       }
     ]
   },
@@ -380,195 +393,169 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Quale di queste scelte NON rispetta la regola «i segreti si dichiarano, non si scrivono»?",
-        "en": "Which of these choices does NOT follow the rule «secrets are declared, not written»?"
+        "it": "Quale di queste righe NON rispetta la regola «la chiave: il nome sì, il valore no»?",
+        "en": "Which of these lines does NOT follow the rule «the key: the name yes, the value no»?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "secrets con GROQ_API_KEY e la descrizione «Chiave gratuita di Groq»",
-            "en": "secrets with GROQ_API_KEY and the description «Free Groq key»"
+            "it": "secrets con GROQ_API_KEY e una breve descrizione",
+            "en": "secrets with GROQ_API_KEY and a short description"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È proprio la dichiarazione giusta: nome e scopo, nessun valore.",
-            "en": "This is exactly the right declaration: name and purpose, no value."
+            "it": "Qui c'è solo il nome con il suo scopo: la regola è rispettata.",
+            "en": "Here there is only the name with its purpose: the rule is followed."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "containerEnv con GROQ_API_KEY e la chiave vera al posto del segnaposto",
-            "en": "containerEnv with GROQ_API_KEY and the real key instead of the placeholder"
+            "it": "containerEnv con ASSISTENTE_BACKEND=finto",
+            "en": "containerEnv with ASSISTENTE_BACKEND=finto"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il valore finisce nel repo e nella sua cronologia: chiunque legga il file lo vede.",
-            "en": "The value ends up in the repo and in its history: anyone reading the file sees it."
+            "it": "È un valore uguale per tutti e non segreto: può stare nel file.",
+            "en": "It is a value that is the same for all and not secret: it may be in the file."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Nessuna voce sulla chiave: l'assistente resta sul backend finto",
-            "en": "No entry about the key: the assistant stays on the fake backend"
+            "it": "Nessuna riga sulla chiave nel file",
+            "en": "No line about the key in the file"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Manca la dichiarazione, ma nessun segreto è scritto nel file: non viola la regola.",
-            "en": "The declaration is missing, but no secret is written in the file: it does not break the rule."
+            "it": "Manca la dichiarazione, ma nessun valore entra nel repo.",
+            "en": "The declaration is missing, but no value enters the repo."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Valore impostato in Settings → Codespaces → Secrets e abilitato per il repo",
-            "en": "Value set in Settings → Codespaces → Secrets and enabled for the repo"
+            "it": "containerEnv con GROQ_API_KEY e la chiave vera",
+            "en": "containerEnv with GROQ_API_KEY and the real key"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È il posto giusto per il valore: arriva come variabile d'ambiente, fuori dal repo.",
-            "en": "It is the right place for the value: it arrives as an environment variable, outside the repo."
+            "it": "Il valore finisce nel repo e nella sua storia: nell'esercizio 12 è bloccante.",
+            "en": "The value ends up in the repo and its history: in exercise 12 it is blocking."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "postCreateCommand con pip install --user -r requirements.txt",
-            "en": "postCreateCommand with pip install --user -r requirements.txt"
+            "it": "La chiave nel segreto del Codespace",
+            "en": "The key in the Codespace secret"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Installa i requisiti: non contiene alcun segreto.",
-            "en": "It installs the requirements: it contains no secret."
+            "it": "È il posto del valore, fuori dal repo: la regola è rispettata.",
+            "en": "It is the value's place, outside the repo: the rule is followed."
           }
         }
       ],
       "perche": {
-        "it": "Un valore segreto scritto in containerEnv entra nel repo: è il caso bloccante.",
-        "en": "A secret value written in containerEnv enters the repo: it is the blocking case."
+        "it": "Il valore della chiave non va mai nel file: nel file resta solo il nome, sotto secrets.",
+        "en": "The key's value never goes in the file: the file keeps only the name, under secrets."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Che cosa va scritto sotto «secrets» nel devcontainer.json per una chiave?",
-        "en": "What goes under «secrets» in the devcontainer.json for a key?"
+        "it": "Che cosa fa GitHub, alla creazione, con GROQ_API_KEY dichiarata sotto secrets?",
+        "en": "What does GitHub do, on creation, with GROQ_API_KEY declared under secrets?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Il valore vero",
-            "en": "The real value"
+            "it": "La legge dal file e la scrive nel terminale",
+            "en": "It reads it from the file and writes it in the terminal"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Un valore nel file finisce nel repo.",
-            "en": "A value in the file ends up in the repo."
+            "it": "Nel file non c'è il valore: c'è solo il nome.",
+            "en": "The file has no value: only the name."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Il valore in base64",
-            "en": "The value in base64"
+            "it": "La copia nel repo, così la trovano i colleghi",
+            "en": "It copies it into the repo, so colleagues find it"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il base64 si decodifica in un attimo.",
-            "en": "Base64 decodes in a moment."
+            "it": "Una chiave non entra mai nel repo.",
+            "en": "A key never enters the repo."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Nome e valore",
-            "en": "Name and value"
+            "it": "Propone di impostarla, se non hai ancora il segreto",
+            "en": "It offers to set it, if you do not have the secret yet"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Il valore non va mai nel file.",
-            "en": "The value never goes in the file."
+            "it": "La dichiarazione dice a GitHub che la chiave serve: te la propone alla creazione.",
+            "en": "The declaration tells GitHub the key is needed: it offers it to you on creation."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Solo il valore",
-            "en": "Only the value"
+            "it": "Blocca la creazione finché non la scrivi tu nel file",
+            "en": "It blocks creation until you write it yourself in the file"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il valore non va nel file, e senza nome non si sa che cosa serve.",
-            "en": "The value does not go in the file, and without a name nobody knows what is needed."
+            "it": "La creazione non si blocca; e la chiave nel file è proprio l'errore da evitare.",
+            "en": "Creation is not blocked; and the key in the file is exactly the mistake to avoid."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "La data di scadenza",
-            "en": "The expiry date"
+            "it": "Niente: la voce serve solo a chi legge il file",
+            "en": "Nothing: the entry is only for whoever reads the file"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Non è ciò che serve alla dichiarazione.",
-            "en": "It is not what the declaration needs."
-          }
-        },
-        {
-          "id": "f",
-          "testo": {
-            "it": "Nome e descrizione",
-            "en": "Name and description"
-          },
-          "corretta": true,
-          "tipo_distrattore": null,
-          "spiegazione": {
-            "it": "Giusto: si dichiara che cosa serve, senza il valore.",
-            "en": "Right: you declare what is needed, without the value."
-          }
-        },
-        {
-          "id": "g",
-          "testo": {
-            "it": "Il numero di porta",
-            "en": "The port number"
-          },
-          "corretta": false,
-          "tipo_distrattore": "errata",
-          "spiegazione": {
-            "it": "Le porte stanno in forwardPorts.",
-            "en": "Ports go in forwardPorts."
+            "it": "Serve anche a GitHub: ripensa al passo 5.",
+            "en": "It is for GitHub too: think back to step 5."
           }
         }
       ],
       "perche": {
-        "it": "Sotto «secrets» vanno nome e descrizione; il valore sta nei segreti di Codespaces.",
-        "en": "Under «secrets» go name and description; the value lives in the Codespaces secrets."
+        "it": "Sotto secrets ci sono il nome e lo scopo della chiave: alla creazione GitHub propone di impostarla, senza che il valore entri nel file.",
+        "en": "Under secrets are the key's name and purpose: on creation GitHub offers to set it, without the value entering the file."
       }
     },
     "glossario": [
       {
         "termine": "devcontainer",
-        "it": "File .devcontainer/devcontainer.json che descrive l'ambiente di lavoro: immagine, aggiunte, comandi, porte, segreti richiesti.",
-        "en": "The .devcontainer/devcontainer.json file that describes the working environment: image, add-ons, commands, ports, required secrets."
+        "it": "Il file devcontainer.json del repo: dice a GitHub come preparare il Codespace: quali programmi far trovare, quale comando eseguire alla creazione, quali porte aprire.",
+        "en": "The repo's devcontainer.json file: it tells GitHub how to set up the Codespace: which programs to have ready, which command to run at creation, which ports to open."
       },
       {
-        "termine": "segreto di Codespaces",
-        "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-        "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
+        "termine": "segreto del Codespace",
+        "it": "Un segreto custodito nelle impostazioni del tuo account GitHub; arriva al Codespace come variabile d'ambiente ogni volta che si accende.",
+        "en": "A secret kept in the settings of your GitHub account; it reaches the Codespace as an environment variable every time it switches on."
       }
     ]
   },
@@ -584,190 +571,195 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Piano gratuito: 120 ore-core al mese. Quante ore di lavoro hai su una macchina da 4 core?",
-        "en": "Free plan: 120 core-hours a month. How many working hours do you get on a 4-core machine?"
+        "it": "Una quota d'esempio di 80 ore-core (non il piano vero): quante ore di lavoro hai su una macchina da 4 core?",
+        "en": "An example quota of 80 core-hours (not the real plan): how many working hours do you get on a 4-core machine?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "60 ore",
-            "en": "60 hours"
+            "it": "40 ore",
+            "en": "40 hours"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "60 ore sono quelle su 2 core, non su 4.",
-            "en": "60 hours are those on 2 cores, not on 4."
+            "it": "Questo vale per la macchina da 2 core: qui sono 4.",
+            "en": "That is for the 2-core machine: here there are 4."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "15 ore",
-            "en": "15 hours"
+            "it": "10 ore",
+            "en": "10 hours"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "15 ore sono quelle su 8 core.",
-            "en": "15 hours are those on 8 cores."
+            "it": "Questo vale per 8 core: conta di nuovo i core.",
+            "en": "That is for 8 cores: count the cores again."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "120 ore",
-            "en": "120 hours"
+            "it": "20 ore",
+            "en": "20 hours"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Varrebbe solo con 1 core: le ore-core vanno divise per i core.",
-            "en": "It would hold only with 1 core: core-hours must be divided by the cores."
+            "it": "Ogni ora su 4 core costa 4 ore-core: 80 diviso 4.",
+            "en": "Each hour on 4 cores costs 4 core-hours: 80 divided by 4."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "480 ore",
-            "en": "480 hours"
+            "it": "80 ore",
+            "en": "80 hours"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "I core non moltiplicano le ore gratuite: le consumano più in fretta.",
-            "en": "Cores do not multiply the free hours: they use them up faster."
+            "it": "Le ore-core non sono ore di lavoro: contano anche i core.",
+            "en": "Core-hours are not working hours: the cores count too."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "30 ore",
-            "en": "30 hours"
+            "it": "76 ore",
+            "en": "76 hours"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "120 ore-core ÷ 4 core = 30 ore.",
-            "en": "120 core-hours ÷ 4 cores = 30 hours."
+            "it": "Non si tolgono i core: si divide per loro.",
+            "en": "You do not subtract the cores: you divide by them."
           }
         },
         {
           "id": "F",
           "testo": {
-            "it": "Senza limite se lo fermi",
-            "en": "Unlimited if you stop it"
+            "it": "320 ore",
+            "en": "320 hours"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Fermarlo smette di consumare ore, ma non crea ore in più: la quota resta 120.",
-            "en": "Stopping it stops using hours, but it creates no extra hours: the quota stays 120."
+            "it": "Più core consumano più in fretta: le ore calano, non crescono.",
+            "en": "More cores use up faster: hours go down, not up."
           }
         },
         {
           "id": "G",
           "testo": {
-            "it": "Dipende dai GB occupati",
-            "en": "It depends on the GB used"
+            "it": "84 ore",
+            "en": "84 hours"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Lo spazio ha la sua quota separata (15 GB-mese): non cambia le ore.",
-            "en": "Storage has its own separate quota (15 GB-months): it does not change the hours."
+            "it": "I core non si sommano alla quota.",
+            "en": "Cores are not added to the quota."
           }
         }
       ],
       "perche": {
-        "it": "Ore di lavoro = ore-core ÷ core: 120 ÷ 4 = 30.",
-        "en": "Working hours = core-hours ÷ cores: 120 ÷ 4 = 30."
+        "it": "Ogni ora su 4 core costa 4 ore-core: 80 diviso 4 fa 20 ore di lavoro.",
+        "en": "Each hour on 4 cores costs 4 core-hours: 80 divided by 4 makes 20 working hours."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Come si passa dalle 120 ore-core del piano alle ore di lavoro su una macchina?",
-        "en": "How do you get from the plan's 120 core-hours to working hours on a machine?"
+        "it": "Come si passa dalle ore-core della quota alle ore di lavoro su una macchina?",
+        "en": "How do you go from the quota's core-hours to working hours on a machine?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Ogni core ha una quota sua di 120 ore e le quote si sommano",
-            "en": "Each core has its own 120-hour quota and the quotas add up"
+            "it": "Si dividono le ore-core per il numero di core",
+            "en": "You divide the core-hours by the number of cores"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La quota è una sola per l'account: i core la consumano, non la moltiplicano.",
-            "en": "There is a single quota per account: cores use it up, they do not multiply it."
+            "it": "Un'ora costa tante ore-core quanti sono i core.",
+            "en": "An hour costs as many core-hours as there are cores."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Su 4 core si consuma come su 2, ma il lavoro finisce prima",
-            "en": "On 4 cores you use as much as on 2, but the work finishes sooner"
+            "it": "Si moltiplicano le ore-core per il numero di core",
+            "en": "You multiply the core-hours by the number of cores"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il consumo raddoppia con i core: per gli esercizi la velocità in più non serve.",
-            "en": "Consumption doubles with the cores: the extra speed is not needed for the exercises."
+            "it": "Più core consumano più in fretta: le ore calano.",
+            "en": "More cores use up faster: the hours go down."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Ogni ora conta tante ore-core quanti sono i core",
-            "en": "Every hour counts as many core-hours as there are cores"
+            "it": "Sono le stesse: un'ora è un'ora su ogni macchina",
+            "en": "They are the same: an hour is an hour on any machine"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La quota si conta in ore-core: più core, meno ore di lavoro.",
-            "en": "The quota is counted in core-hours: more cores, fewer working hours."
+            "it": "Ogni ora conta tante ore-core quanti sono i core.",
+            "en": "Each hour counts as many core-hours as there are cores."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Il piano dà le stesse ore fisse, qualunque macchina si scelga",
-            "en": "The plan gives the same fixed hours, whatever machine you choose"
+            "it": "Si tolgono le ore a vuoto delle pause",
+            "en": "You subtract the idle hours of breaks"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Con 2 core le ore sono 60, con 8 sono 15: dipende dalla macchina.",
-            "en": "With 2 cores the hours are 60, with 8 they are 15: it depends on the machine."
+            "it": "Le pause sprecano ore, ma il conto parte dai core.",
+            "en": "Breaks waste hours, but the count starts from cores."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Le ore si contano solo mentre il codespace è fermo",
-            "en": "Hours are counted only while the codespace is stopped"
+            "it": "Dipende dallo spazio usato dai file",
+            "en": "It depends on the space used by files"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È il contrario: da fermo non consuma ore, consuma solo spazio.",
-            "en": "It is the opposite: when stopped it uses no hours, only storage."
+            "it": "Lo spazio ha una quota sua, in GB-mese.",
+            "en": "Space has its own quota, in GB-months."
           }
         }
       ],
       "perche": {
-        "it": "La quota gratuita è in ore-core: ore × core.",
-        "en": "The free quota is in core-hours: hours × cores."
+        "it": "Ore-core = ore × core: le ore di lavoro sono la quota divisa per i core della macchina.",
+        "en": "Core-hours = hours × cores: working hours are the quota divided by the machine's cores."
       }
     },
     "glossario": [
       {
-        "termine": "GB-mese",
-        "it": "Unità dello spazio: 1 GB tenuto per un mese intero.",
-        "en": "Storage unit: 1 GB kept for a whole month."
+        "termine": "ore-core",
+        "it": "L'unità con cui GitHub conta il tempo del Codespace: le ore di accensione moltiplicate per i core della macchina. Un core è il pezzo del computer che fa i calcoli: più core, più calcoli insieme.",
+        "en": "The unit GitHub uses to count the Codespace's time: the hours switched on multiplied by the machine's cores. A core is the part of the computer that does the calculations: more cores, more calculations at once."
+      },
+      {
+        "termine": "quota gratuita",
+        "it": "Le ore-core e lo spazio che GitHub regala ogni mese; a inizio mese ricomincia da capo.",
+        "en": "The core-hours and the space GitHub gives away every month; at the start of the month it starts again from scratch."
       }
     ]
   },
@@ -783,144 +775,157 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Lavori poco e le ore-core sono a metà, ma lo spazio è quasi a 15 GB-mese. Nella lista hai quattro codespace fermi di prove vecchie. Che cosa sta succedendo?",
-        "en": "You work little and the core-hours are at half, but storage is almost at 15 GB-months. In the list you have four stopped codespaces from old tests. What is happening?"
+        "it": "Lavori poco e le ore-core sono a metà, ma lo spazio è quasi finito. Nella lista hai quattro Codespace fermi di prove vecchie. Che cosa succede?",
+        "en": "You work little and core-hours are at half, but space is nearly gone. Your list has four stopped Codespaces from old tests. What is happening?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Un codespace fermo consuma ore-core come uno acceso, solo più lentamente",
-            "en": "A stopped codespace uses core-hours like a running one, only more slowly"
+            "it": "I Codespace fermi consumano ancora ore-core di nascosto",
+            "en": "Stopped Codespaces still secretly use core-hours"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Da fermo non consuma ore: le ore sono a metà proprio per questo.",
-            "en": "When stopped it uses no hours: that is exactly why the hours are at half."
+            "it": "Fermi non consumano ore: guarda l'altra barra.",
+            "en": "Stopped, they use no hours: look at the other bar."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Lo spazio lo occupa solo il codespace acceso: il contatore sbaglia",
-            "en": "Storage is used only by the running codespace: the meter is wrong"
+            "it": "Le pause lasciate accese consumano lo spazio",
+            "en": "Breaks left on use up the space"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il disco dei codespace fermi resta e si conta: il contatore è giusto.",
-            "en": "The disk of stopped codespaces stays and is counted: the meter is right."
+            "it": "Le pause consumano ore, non spazio.",
+            "en": "Breaks use hours, not space."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Lo spazio cresce perché l'arresto per inattività è a 30 minuti",
-            "en": "Storage grows because the idle stop is at 30 minutes"
+            "it": "La macchina da 2 core occupa più spazio",
+            "en": "The 2-core machine takes more space"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "L'arresto per inattività riguarda le ore di calcolo, non il disco.",
-            "en": "The idle stop concerns compute hours, not the disk."
+            "it": "I core contano per le ore, non per lo spazio.",
+            "en": "Cores count for hours, not for space."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "I codespace fermi non consumano ore, ma il loro disco conta nello spazio",
-            "en": "Stopped codespaces use no hours, but their disk counts in storage"
+            "it": "GitHub ha ridotto la quota a metà mese",
+            "en": "GitHub cut the quota mid-month"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Finché esiste, un codespace occupa GB-mese anche da fermo.",
-            "en": "As long as it exists, a codespace takes up GB-months even when stopped."
+            "it": "La quota ricomincia solo a inizio mese.",
+            "en": "The quota restarts only at the start of the month."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Lo spazio dipende dai core della macchina scelta",
-            "en": "Storage depends on the cores of the chosen machine"
+            "it": "I Codespace fermi occupano spazio anche senza ore",
+            "en": "Stopped Codespaces take space even without hours"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "I core decidono le ore-core; lo spazio dipende dai codespace che esistono e da quanto pesano.",
-            "en": "Cores decide the core-hours; storage depends on which codespaces exist and how much they weigh."
+            "it": "Fermi non consumano ore, ma i loro file restano e si contano.",
+            "en": "Stopped, they use no hours, but their files stay and are counted."
           }
         }
       ],
       "perche": {
-        "it": "Lo spazio si conta in GB-mese finché il codespace esiste, anche da fermo.",
-        "en": "Storage is counted in GB-months as long as the codespace exists, even when stopped."
+        "it": "Un Codespace fermo non consuma ore, ma i suoi file occupano spazio, contato in GB-mese.",
+        "en": "A stopped Codespace uses no hours, but its files take space, counted in GB-months."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
         "it": "Quale mossa libera spazio senza perdere lavoro?",
-        "en": "Which move frees storage without losing work?"
+        "en": "Which move frees space without losing work?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Fermarli tutti con l'arresto per inattività a 5 minuti, perché un codespace fermo non occupa più spazio su disco",
-            "en": "Stop them all with the idle stop at 5 minutes, because a stopped codespace no longer takes up disk storage"
+            "it": "Fermare i Codespace fermi una seconda volta",
+            "en": "Stopping the stopped Codespaces a second time"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Sono già fermi: da fermi non consumano ore, ma il disco resta e si conta.",
-            "en": "They are already stopped: stopped they use no hours, but the disk stays and is counted."
+            "it": "Sono già fermi: lo spazio resta occupato.",
+            "en": "They are already stopped: space stays taken."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Fare commit e push di ciò che serve dai codespace fermi, poi cancellarli dalla lista",
-            "en": "Commit and push what you need from the stopped codespaces, then delete them from the list"
+            "it": "Commit e push di ciò che serve, poi cancellarli",
+            "en": "Commit and push what you need, then delete them"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Il lavoro è salvo sul repo e i GB-mese dei codespace cancellati non si contano più.",
-            "en": "The work is safe on the repo and the GB-months of the deleted codespaces no longer count."
+            "it": "Cancellare libera i GB-mese; prima si salva sul repo ciò che serve.",
+            "en": "Deleting frees GB-months; first what is needed goes to the repo."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Aspettare i 30 giorni di conservazione senza fare push: li cancella da sola e il lavoro intanto resta salvato sul repo",
-            "en": "Wait for the 30-day retention without pushing: it deletes them by itself and meanwhile the work stays saved on the repo"
+            "it": "Passare a una macchina da 2 core",
+            "en": "Switching to a 2-core machine"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Senza push il lavoro non è sul repo: con la cancellazione andrebbe perso.",
-            "en": "Without a push the work is not on the repo: with the deletion it would be lost."
+            "it": "Riduce le ore, non lo spazio.",
+            "en": "It cuts hours, not space."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Passare a una macchina da 2 core, perché con meno core anche il disco di ogni codespace si riduce della metà",
-            "en": "Switch to a 2-core machine, because with fewer cores the disk of each codespace also shrinks by half"
+            "it": "Cancellare subito i fermi, senza guardare dentro",
+            "en": "Deleting them at once, without looking inside"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "I core cambiano le ore-core, non lo spazio occupato dai codespace.",
-            "en": "Cores change the core-hours, not the storage taken by the codespaces."
+            "it": "Libera spazio, ma il lavoro mai mandato su GitHub si perde.",
+            "en": "It frees space, but work never sent to GitHub is lost."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Aspettare l'arresto per inattività",
+            "en": "Waiting for the idle shutdown"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Riguarda i Codespace accesi, non lo spazio.",
+            "en": "It concerns running Codespaces, not space."
           }
         }
       ],
       "perche": {
-        "it": "Prima si salva sul repo, poi si cancella: così spazio e lavoro sono al sicuro.",
-        "en": "First save to the repo, then delete: so both storage and work are safe."
+        "it": "Cancellare libera i GB-mese; prima commit e push, perché ciò che non è sul repo si perde con il Codespace.",
+        "en": "Deleting frees GB-months; first commit and push, because what is not on the repo is lost with the Codespace."
       }
     },
     "glossario": [
@@ -930,14 +935,9 @@
         "en": "Storage unit: 1 GB kept for a whole month."
       },
       {
-        "termine": "conservazione",
-        "it": "Periodo dopo cui un codespace fermo e inutilizzato viene cancellato (predefinito 30 giorni).",
-        "en": "The period after which a stopped, unused codespace is deleted (default 30 days)."
-      },
-      {
-        "termine": "arresto per inattività",
-        "it": "Spegnimento automatico del codespace dopo un periodo senza attività (predefinito 30 minuti).",
-        "en": "Automatic stop of the codespace after a period without activity (default 30 minutes)."
+        "termine": "commit",
+        "it": "Una copia del lavoro salvata con git, con un messaggio che dice che cosa è cambiato.",
+        "en": "A copy of the work saved with git, with a message saying what changed."
       }
     ]
   },
@@ -953,153 +953,169 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Account personale senza metodo di pagamento, limite di spesa a 0. Quale affermazione è FALSA?",
-        "en": "Personal account without a payment method, spending limit at 0. Which statement is FALSE?"
+        "it": "Account senza un modo di pagare registrato su GitHub. Quale affermazione è FALSA?",
+        "en": "An account with no payment method registered on GitHub. Which statement is FALSE?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Finite le 120 ore-core il codespace continua a funzionare e a fine mese arriva l'addebito delle ore in più, perché il limite a zero vale per lo spazio su disco ma non per il calcolo",
-            "en": "Once the 120 core-hours are used up the codespace keeps working and at the end of the month the extra hours are charged, because the zero limit applies to disk storage but not to compute"
+            "it": "Finita la quota, non crei né riapri Codespace fino al mese dopo",
+            "en": "After the quota, no new or reopened Codespaces until next month"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È falsa: con il limite a 0, finita la quota, i codespace non si avviano più e non c'è alcun addebito.",
-            "en": "It is false: with the limit at 0, once the quota is used up, codespaces no longer start and there is no charge."
+            "it": "È vera: è ciò che dice la pagina di GitHub.",
+            "en": "It is true: it is what GitHub's page says."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Finita la quota, i codespace non si avviano più fino al mese successivo, senza addebito, mentre il lavoro non spinto resta nel codespace fermo finché la conservazione di 30 giorni non lo cancella",
-            "en": "Once the quota is used up, codespaces do not start until the next month, with no charge, while unpushed work stays in the stopped codespace until the 30-day retention deletes it"
+            "it": "Il lavoro mandato con git push resta sul repo",
+            "en": "Work sent with git push stays on the repo"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È vera: ci si ferma senza pagare; il rischio è la conservazione, per questo si fa commit e push.",
-            "en": "It is true: you stop without paying; the risk is the retention, which is why you commit and push."
+            "it": "È vera: il repo non dipende dalla quota.",
+            "en": "It is true: the repo does not depend on the quota."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Per non fermarsi a metà mese conviene usare 2 core, lasciare lavorare l'arresto per inattività e cancellare i codespace che non servono: così le stesse 120 ore-core e i 15 GB-mese durano di più",
-            "en": "To avoid stopping halfway through the month it pays to use 2 cores, let the idle stop work and delete the codespaces you do not need: so the same 120 core-hours and 15 GB-months last longer"
+            "it": "A inizio mese la quota gratuita ricomincia da capo",
+            "en": "At the start of the month the free quota starts again"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È vera: sono le tre leve per far bastare il piano gratuito.",
-            "en": "It is true: these are the three levers to make the free plan last."
+            "it": "È vera: lo dice la definizione di quota gratuita.",
+            "en": "It is true: the definition of free quota says so."
+          }
+        },
+        {
+          "id": "D",
+          "testo": {
+            "it": "Finita la quota, il Codespace continua e paghi a fine mese",
+            "en": "Once the quota ends, the Codespace goes on and you pay at month end"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "È falsa: senza un modo di pagare, a quota finita l'uso si blocca fino al mese dopo.",
+            "en": "It is false: without a payment method, once the quota ends usage is blocked until next month."
+          }
+        },
+        {
+          "id": "E",
+          "testo": {
+            "it": "Anche lo spazio finito blocca l'uso, come le ore",
+            "en": "Running out of space also blocks usage, like hours"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "È vera: vale per le ore e per lo spazio.",
+            "en": "It is true: it holds for hours and for space."
           }
         }
       ],
       "perche": {
-        "it": "Con il limite di spesa a 0 la quota finita ferma i codespace: nessun addebito.",
-        "en": "With the spending limit at 0 a used-up quota stops the codespaces: no charge."
+        "it": "Senza un modo di pagare, a quota finita GitHub blocca l'uso: non crei né riapri Codespace fino al mese dopo.",
+        "en": "Without a payment method, once the quota ends GitHub blocks usage: you neither create nor reopen Codespaces until next month."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Su un account così, che cosa decide che cosa succede quando la quota finisce?",
-        "en": "On such an account, what decides what happens when the quota runs out?"
+        "it": "Con un modo di pagare registrato, che cosa decide se oltre la quota paghi?",
+        "en": "With a payment method registered, what decides whether you pay beyond the quota?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "La macchina da 2 core, che resta sempre dentro la quota gratuita",
-            "en": "The 2-core machine, which always stays within the free quota"
+            "it": "Il tipo di macchina scelto alla creazione",
+            "en": "The machine type chosen on creation"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Anche su 2 core le 60 ore possono finire: allunga il mese, non impedisce l'addebito.",
-            "en": "Even on 2 cores the 60 hours can run out: it stretches the month, it does not prevent a charge."
+            "it": "Cambia quanto consumi, non se paghi oltre la quota.",
+            "en": "It changes how much you use, not whether you pay beyond the quota."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "L'arresto per inattività, che spegne il codespace prima della fine della quota",
-            "en": "The idle stop, which turns off the codespace before the quota ends"
+            "it": "Il tetto di spesa che scegli tu: a zero ti fermi",
+            "en": "The spending cap you choose: at zero you stop"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Riduce le ore sprecate, ma non conosce la quota: a fermare la spesa è il limite.",
-            "en": "It reduces wasted hours, but it knows nothing about the quota: the limit is what stops spending."
+            "it": "Il tetto è il massimo che accetti di pagare al mese.",
+            "en": "The cap is the most you accept to pay per month."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Il fatto che lo spazio non si paga mai, neanche oltre i 15 GB-mese",
-            "en": "The fact that storage is never paid for, not even beyond 15 GB-months"
+            "it": "Il periodo di conservazione dei Codespace",
+            "en": "The Codespaces' retention period"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Anche lo spazio ha una quota; con il limite a 0 oltre la quota ci si ferma, non si paga.",
-            "en": "Storage has a quota too; with the limit at 0, beyond the quota you stop, you do not pay."
+            "it": "Riguarda i Codespace fermi, non la spesa.",
+            "en": "It concerns stopped Codespaces, not spending."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Il limite di spesa impostato sul profilo",
-            "en": "The spending limit set on the profile"
+            "it": "Il numero di Codespace che tieni fermi",
+            "en": "The number of Codespaces you keep stopped"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È il tetto alla spesa a decidere: a 0, finita la quota, i codespace non si avviano.",
-            "en": "The spending cap decides: at 0, once the quota is used up, codespaces do not start."
+            "it": "Consumano spazio, ma non decidono se paghi.",
+            "en": "They use space, but do not decide whether you pay."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Il segreto GROQ_API_KEY dichiarato nel devcontainer.json",
-            "en": "The GROQ_API_KEY secret declared in the devcontainer.json"
+            "it": "Niente: con un modo di pagare registrato paghi sempre",
+            "en": "Nothing: with a payment method you always pay"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "I segreti riguardano le chiavi, non la fatturazione di Codespaces.",
-            "en": "Secrets concern keys, not Codespaces billing."
+            "it": "C'è un'impostazione che scegli tu: ripensa al passo 4.",
+            "en": "There is a setting you choose: think back to step 4."
           }
         }
       ],
       "perche": {
-        "it": "Il limite di spesa a 0 trasforma la fine della quota in uno stop, non in un costo.",
-        "en": "The spending limit at 0 turns the end of the quota into a stop, not a cost."
+        "it": "Il tetto di spesa è il massimo che accetti di pagare al mese: a zero ti fermi, sopra zero paghi fino al tetto.",
+        "en": "The spending cap is the most you accept to pay per month: at zero you stop, above zero you pay up to the cap."
       }
     },
     "glossario": [
       {
-        "termine": "ora-core",
-        "it": "Unità con cui il piano gratuito di Codespaces conta il calcolo.",
-        "en": "Unit the free Codespaces plan uses to count compute."
+        "termine": "quota gratuita",
+        "it": "Le ore-core e lo spazio che GitHub regala ogni mese; a inizio mese ricomincia da capo.",
+        "en": "The core-hours and the space GitHub gives away every month; at the start of the month it starts again from scratch."
       },
       {
-        "termine": "GB-mese",
-        "it": "Unità dello spazio: 1 GB tenuto per un mese intero.",
-        "en": "Storage unit: 1 GB kept for a whole month."
-      },
-      {
-        "termine": "conservazione",
-        "it": "Periodo dopo cui un codespace fermo e inutilizzato viene cancellato (predefinito 30 giorni).",
-        "en": "The period after which a stopped, unused codespace is deleted (default 30 days)."
-      },
-      {
-        "termine": "limite di spesa",
-        "it": "Impostazione del profilo GitHub sulla spesa oltre la quota gratuita.",
-        "en": "GitHub profile setting about spending beyond the free quota."
+        "termine": "tetto di spesa",
+        "it": "Il massimo che accetti di pagare in un mese oltre la quota gratuita; a zero, a quota finita ti fermi.",
+        "en": "The most you accept to pay in a month beyond the free quota; at zero, when the quota ends you stop."
       }
     ]
   },
@@ -1115,164 +1131,169 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Nel devcontainer.json c'è «hostRequirements»: {\"cpus\": 2}. Alla creazione scegli la macchina da 8 core. Che cosa succede?",
-        "en": "The devcontainer.json has «hostRequirements»: {\"cpus\": 2}. On creation you choose the 8-core machine. What happens?"
+        "it": "Nel file hostRequirements chiede almeno 2 core. Creando il Codespace scegli la macchina da 8 core. Che cosa succede?",
+        "en": "In the file hostRequirements asks for at least 2 cores. Creating the Codespace you pick the 8-core machine. What happens?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Si crea su 8 core: hostRequirements fissa il minimo, non il massimo",
-            "en": "It is created on 8 cores: hostRequirements sets the minimum, not the maximum"
+            "it": "Si crea su 2 core: il campo fissa proprio la macchina",
+            "en": "It is created on 2 cores: the field sets the machine itself"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Le macchine uguali o più grandi del minimo restano selezionabili.",
-            "en": "Machines equal to or larger than the minimum stay selectable."
+            "it": "Il campo non sceglie la macchina: la scegli tu creando il Codespace.",
+            "en": "The field does not pick the machine: you pick it when creating the Codespace."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Viene rifiutata: hostRequirements fissa il numero esatto di core",
-            "en": "It is refused: hostRequirements sets the exact number of cores"
+            "it": "GitHub rifiuta la scelta: 8 supera il minimo",
+            "en": "GitHub refuses the choice: 8 is above the minimum"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Non fissa un numero esatto di core: la creazione non viene rifiutata.",
-            "en": "It does not set an exact number of cores: creation is not refused."
+            "it": "Sotto il minimo una macchina sparisce; sopra, no.",
+            "en": "Below the minimum a machine disappears; above it, no."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Si crea su 2 core: il file vince sempre sulla scelta fatta alla creazione",
-            "en": "It is created on 2 cores: the file always wins over the choice made on creation"
+            "it": "Si crea su 8 core, ma il file va cambiato",
+            "en": "It is created on 8 cores, but the file must change"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il file non prende il posto della scelta che fai alla creazione.",
-            "en": "The file does not replace the choice you make at creation."
+            "it": "Non c'è nulla da cambiare: il minimo è rispettato.",
+            "en": "There is nothing to change: the minimum is respected."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Si crea su 8 core, ma il file viene riscritto con cpus: 8",
-            "en": "It is created on 8 cores, but the file is rewritten with cpus: 8"
+            "it": "Si crea su 4 core, una via di mezzo",
+            "en": "It is created on 4 cores, a middle way"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "La scelta della macchina non modifica il devcontainer.json.",
-            "en": "Choosing the machine does not modify the devcontainer.json."
+            "it": "GitHub non sceglie al posto tuo una macchina diversa.",
+            "en": "GitHub does not pick a different machine for you."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Si crea senza Docker, perché 8 core non supportano le feature",
-            "en": "It is created without Docker, because 8 cores do not support features"
+            "it": "Si crea su 8 core: il campo fissa solo il minimo",
+            "en": "It is created on 8 cores: the field sets only the minimum"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Le feature non dipendono dai core della macchina.",
-            "en": "Features do not depend on the machine's cores."
+            "it": "Le macchine più grandi del minimo restano tutte nella scelta.",
+            "en": "Machines larger than the minimum all stay in the choice."
           }
         }
       ],
       "perche": {
-        "it": "hostRequirements è un requisito minimo: con cpus 2 puoi comunque scegliere 8 core, e la quota dura un quarto.",
-        "en": "hostRequirements is a minimum requirement: with cpus 2 you can still choose 8 cores, and the quota lasts a quarter."
+        "it": "hostRequirements è un minimo, non un tetto: le macchine più piccole spariscono, quelle più grandi restano.",
+        "en": "hostRequirements is a minimum, not a ceiling: smaller machines disappear, larger ones stay."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "L'esercizio 12 chiede che hostRequirements non superi 2 core. Perché?",
-        "en": "Exercise 12 asks that hostRequirements not go above 2 cores. Why?"
+        "it": "L'esercizio 12 chiede di non mettere un minimo oltre 2 core. Perché?",
+        "en": "Exercise 12 asks not to set a minimum above 2 cores. Why?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Chi apre il repo deve poter scegliere la macchina piccola, che consuma la quota più piano",
-            "en": "Whoever opens the repo must be able to choose the small machine, which uses the quota more slowly"
+            "it": "Così GitHub crea sempre la macchina da 2 core",
+            "en": "So GitHub always creates the 2-core machine"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Con cpus 8 si può creare solo la macchina da 8 core: 15 ore invece di 60.",
-            "en": "With cpus 8 only the 8-core machine can be created: 15 hours instead of 60."
+            "it": "Il minimo non decide la macchina: lascia solo libera la scelta.",
+            "en": "The minimum does not decide the machine: it only leaves the choice open."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché con cpus: 2 nessuno può più creare macchine più grandi di 2 core, così si risparmia sempre",
-            "en": "Because with cpus: 2 nobody can create machines larger than 2 cores any more, so you always save"
+            "it": "Così il Codespace si crea più in fretta",
+            "en": "So the Codespace is created faster"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "È proprio l'equivoco: un minimo non vieta le macchine più grandi.",
-            "en": "That is exactly the misunderstanding: a minimum does not forbid larger machines."
+            "it": "Il minimo della macchina non cambia i tempi di creazione.",
+            "en": "The machine minimum does not change creation time."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché le macchine da 2 core hanno più spazio su disco gratuito",
-            "en": "Because 2-core machines have more free disk space"
+            "it": "Così la quota gratuita aumenta ogni mese",
+            "en": "So the free quota grows every month"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Lo spazio gratuito si conta in GB-mese, non dipende dal minimo di core.",
-            "en": "Free storage is counted in GB-months, it does not depend on the core minimum."
+            "it": "La quota la decide GitHub, non il file.",
+            "en": "GitHub decides the quota, not the file."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché Docker dentro il codespace funziona solo su 2 core",
-            "en": "Because Docker inside the codespace only works on 2 cores"
+            "it": "Così i test del corso occupano meno spazio",
+            "en": "So the course tests take up less space"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "docker-in-docker funziona su qualsiasi macchina.",
-            "en": "docker-in-docker works on any machine."
+            "it": "Lo spazio dipende dai file, non dai core.",
+            "en": "Space depends on files, not on cores."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "Perché il valore 2 attiva da solo l'arresto per inattività",
-            "en": "Because the value 2 turns on the idle stop by itself"
+            "it": "Così chi lo crea può ancora scegliere 2 core",
+            "en": "So whoever creates it can still pick 2 cores"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "L'arresto per inattività è un'impostazione a parte.",
-            "en": "The idle stop is a separate setting."
+            "it": "Con la macchina più piccola le ore di lavoro della quota sono le più alte.",
+            "en": "With the smallest machine the quota gives the most working hours."
           }
         }
       ],
       "perche": {
-        "it": "Un minimo basso lascia libera la macchina da 2 core, quella che fa durare di più le ore-core.",
-        "en": "A low minimum keeps the 2-core machine available, the one that makes core-hours last longest."
+        "it": "Le ore di lavoro sono la quota divisa per i core: un minimo alto toglie la macchina più piccola, quella che fa durare di più la quota.",
+        "en": "Working hours are the quota divided by the cores: a high minimum removes the smallest machine, the one that makes the quota last longest."
       }
     },
     "glossario": [
       {
-        "termine": "hostRequirements",
-        "it": "Proprietà del devcontainer.json sulle risorse della macchina (core, memoria, spazio).",
-        "en": "devcontainer.json property about the machine's resources (cores, memory, storage)."
+        "termine": "tipo di macchina",
+        "it": "Quanti core ha il computer del Codespace, che scegli quando lo crei: 2, 4 o 8.",
+        "en": "How many cores the Codespace's computer has, which you choose when you create it: 2, 4 or 8."
+      },
+      {
+        "termine": "ore-core",
+        "it": "L'unità con cui GitHub conta il tempo del Codespace: le ore di accensione moltiplicate per i core della macchina. Un core è il pezzo del computer che fa i calcoli: più core, più calcoli insieme.",
+        "en": "The unit GitHub uses to count the Codespace's time: the hours switched on multiplied by the machine's cores. A core is the part of the computer that does the calculations: more cores, more calculations at once."
       }
     ]
   },
@@ -1288,195 +1309,169 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Che cosa conta un'ora-core del piano gratuito di Codespaces?",
-        "en": "What does a core-hour of the Codespaces free plan count?"
+        "it": "Come conta GitHub le ore-core di un Codespace?",
+        "en": "How does GitHub count a Codespace's core-hours?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Ore accese × core",
-            "en": "Hours running × cores"
+            "it": "Ore di lavoro vero, senza le pause",
+            "en": "Hours of real work, without breaks"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Un'ora su una macchina da 2 core vale 2 ore-core.",
-            "en": "One hour on a 2-core machine is worth 2 core-hours."
+            "it": "Anche le pause a Codespace acceso contano.",
+            "en": "Breaks with the Codespace on count too."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Ore accese e basta",
-            "en": "Just hours running"
+            "it": "Ore di accensione moltiplicate per i core",
+            "en": "Hours switched on multiplied by the cores"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Conta anche quanti core ha la macchina.",
-            "en": "It also counts how many cores the machine has."
+            "it": "Un'ora su 8 core vale 8 ore-core.",
+            "en": "One hour on 8 cores is worth 8 core-hours."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Ore accese × GB",
-            "en": "Hours running × GB"
+            "it": "Ore di accensione, uguali su ogni macchina",
+            "en": "Hours switched on, the same on any machine"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Lo spazio si conta a parte, in GB-mese.",
-            "en": "Storage is counted separately, in GB-months."
+            "it": "Ogni core conta: 8 core costano più di 2.",
+            "en": "Every core counts: 8 cores cost more than 2."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Ore di lavoro al PC",
-            "en": "Hours of work on the PC"
+            "it": "GB occupati moltiplicati per i giorni",
+            "en": "GB taken multiplied by the days"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Conta solo il tempo in cui il codespace è acceso.",
-            "en": "Only the time the codespace runs counts."
+            "it": "Così si conta lo spazio, in GB-mese.",
+            "en": "That is how space is counted, in GB-months."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Comandi eseguiti",
-            "en": "Commands executed"
-          },
-          "corretta": false,
-          "tipo_distrattore": "poco",
-          "spiegazione": {
-            "it": "Non si contano i comandi, ma il tempo di macchina.",
-            "en": "It is machine time that counts, not commands."
-          }
-        },
-        {
-          "id": "F",
-          "testo": {
-            "it": "Commit al giorno",
-            "en": "Commits per day"
+            "it": "Numero di Codespace creati nel mese",
+            "en": "Number of Codespaces created in the month"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "I commit non entrano nella quota di calcolo.",
-            "en": "Commits do not enter the compute quota."
-          }
-        },
-        {
-          "id": "G",
-          "testo": {
-            "it": "Porte aperte",
-            "en": "Open ports"
-          },
-          "corretta": false,
-          "tipo_distrattore": "errata",
-          "spiegazione": {
-            "it": "Le porte non consumano ore-core.",
-            "en": "Ports do not use core-hours."
+            "it": "Si conta il tempo, non quanti ne crei.",
+            "en": "Time is counted, not how many you create."
           }
         }
       ],
       "perche": {
-        "it": "Un'ora-core è un'ora di macchina per ogni core: la quota di 120 si consuma più in fretta su macchine grandi.",
-        "en": "A core-hour is one machine hour per core: the 120 quota is used up faster on large machines."
+        "it": "Le ore-core sono le ore di accensione per il numero di core: un'ora su 8 core vale 8 ore-core.",
+        "en": "Core-hours are the hours switched on times the number of cores: one hour on 8 cores is worth 8 core-hours."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Con le 120 ore-core del piano, quante ore di lavoro hai su una macchina da 8 core?",
-        "en": "With the plan's 120 core-hours, how many working hours do you get on an 8-core machine?"
+        "it": "Perché con la macchina da 2 core la quota dura il quadruplo che con quella da 8?",
+        "en": "Why does the quota last four times longer with the 2-core machine than with the 8-core one?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "15 ore: ogni ora su 8 core vale 8 ore-core",
-            "en": "15 hours: every hour on 8 cores is worth 8 core-hours"
+            "it": "La macchina da 2 core si ferma più spesso",
+            "en": "The 2-core machine stops more often"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Lo stesso conto su 2 core dà 60 ore.",
-            "en": "The same sum on 2 cores gives 60 hours."
+            "it": "L'arresto non dipende dai core.",
+            "en": "The shutdown does not depend on cores."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "120 ore: conta solo il tempo in cui il codespace è acceso",
-            "en": "120 hours: only the time the codespace is on counts"
+            "it": "Ogni ora costa 2 ore-core invece di 8",
+            "en": "Each hour costs 2 core-hours instead of 8"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Conta anche quanti core ha la macchina: 120 ore valgono solo con 1 core.",
-            "en": "The machine's cores count too: 120 hours hold only with 1 core."
+            "it": "Ore-core = ore × core: con 2 core ogni ora pesa un quarto.",
+            "en": "Core-hours = hours × cores: with 2 cores each hour weighs a quarter."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "60 ore: oltre i 4 core le ore-core si contano doppie",
-            "en": "60 hours: beyond 4 cores core-hours count double"
+            "it": "GitHub regala più quota alle macchine piccole",
+            "en": "GitHub gives more quota to small machines"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Non c'è una soglia: si moltiplica sempre per i core.",
-            "en": "There is no threshold: you always multiply by the cores."
+            "it": "La quota è la stessa: cambia quanto costa un'ora.",
+            "en": "The quota is the same: what an hour costs changes."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Meno di 15: le macchine grandi occupano più GB-mese e lo spazio si mangia le ore",
-            "en": "Fewer than 15: large machines take more GB-months and storage eats the hours"
+            "it": "Con 2 core le pause non contano",
+            "en": "With 2 cores breaks do not count"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Spazio e ore sono due quote separate.",
-            "en": "Storage and hours are two separate quotas."
+            "it": "Le pause contano su ogni macchina.",
+            "en": "Breaks count on every machine."
           }
         },
         {
           "id": "e",
           "testo": {
-            "it": "60 ore: con 8 core GitHub dimezza la quota mensile gratuita",
-            "en": "60 hours: with 8 cores GitHub halves the free monthly quota"
+            "it": "La macchina piccola occupa meno spazio",
+            "en": "The small machine takes less space"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "La quota resta 120: cambia quanto vale ogni ora.",
-            "en": "The quota stays 120: what changes is how much each hour is worth."
+            "it": "Lo spazio ha la sua quota, separata.",
+            "en": "Space has its own, separate quota."
           }
         }
       ],
       "perche": {
-        "it": "Il moltiplicatore della macchina è uguale ai suoi core: 120 ore-core diventano 60 ore su 2 core e 15 su 8.",
-        "en": "The machine multiplier equals its cores: 120 core-hours become 60 hours on 2 cores and 15 on 8."
+        "it": "Le ore-core sono ore × core: su 2 core un'ora ne costa 2, su 8 ne costa 8.",
+        "en": "Core-hours are hours × cores: on 2 cores an hour costs 2, on 8 it costs 8."
       }
     },
     "glossario": [
       {
-        "termine": "GB-mese",
-        "it": "Unità dello spazio: 1 GB tenuto per un mese intero.",
-        "en": "Storage unit: 1 GB kept for a whole month."
+        "termine": "ore-core",
+        "it": "L'unità con cui GitHub conta il tempo del Codespace: le ore di accensione moltiplicate per i core della macchina. Un core è il pezzo del computer che fa i calcoli: più core, più calcoli insieme.",
+        "en": "The unit GitHub uses to count the Codespace's time: the hours switched on multiplied by the machine's cores. A core is the part of the computer that does the calculations: more cores, more calculations at once."
       },
       {
-        "termine": "ora-core",
-        "it": "Unità con cui il piano gratuito di Codespaces conta il calcolo.",
-        "en": "Unit the free Codespaces plan uses to count compute."
+        "termine": "tipo di macchina",
+        "it": "Quanti core ha il computer del Codespace, che scegli quando lo crei: 2, 4 o 8.",
+        "en": "How many cores the Codespace's computer has, which you choose when you create it: 2, 4 or 8."
       }
     ]
   }

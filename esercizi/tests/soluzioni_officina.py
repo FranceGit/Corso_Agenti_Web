@@ -178,7 +178,7 @@ SOLUZIONI = {
          {"chiave_assente": "errore_parlante", "limite_429": "dire_e_attendere", "perche_finto": "riproducibile",
           "argomenti_groq": "stringa", "uscita_storta": "errore", "conto_chiamate": "40"}),
     12: ({"devcontainer.json": DEVCONTAINER_O6},
-         {"ore_2core": "60", "fermo": "spazio", "dove_segreto": "segreti_profilo", "quota_finita": "si_ferma",
+         {"ore_2core": "quadruplo", "fermo": "spazio", "dove_segreto": "segreti_profilo", "quota_finita": "si_ferma",
           "segreto_ora": "riavvio", "porta_pubblica": "org_o_share", "prebuild": "no_misura", "squadra": "rami"}),
 }
 

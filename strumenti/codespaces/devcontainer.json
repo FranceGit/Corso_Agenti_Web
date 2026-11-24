@@ -1,22 +1,22 @@
-// Laboratorio dell'Officina su GitHub Codespaces (piano gratuito: 120 ore-core al mese = 60 ore su 2 core).
+// Laboratorio dell'Officina su GitHub Codespaces (quota gratuita: ogni ora costa tante ore-core quanti sono i core).
 // _why di ogni scelta nei commenti: questo file e' anche la soluzione di riferimento dell'esercizio 12.
 {
   "name": "Officina - corso agenti AI",
   // immagine con tag fisso (Python 3.12 su Debian bookworm): lo stesso ambiente oggi e fra sei mesi
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
-  // Docker dentro il codespace, per O1 (Dockerfile e compose) e O2 (il CRM adottato in container)
+  // Docker dentro il Codespace, per O1 (Dockerfile e compose) e O2 (campagne-crm in container)
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  // hostRequirements e' un MINIMO: 2 core non esclude nessuna macchina; alla creazione si sceglie la 2 core (60 ore gratuite)
+  // hostRequirements e' un MINIMO: 2 core non esclude nessuna macchina; alla creazione si sceglie la 2 core (la quota dura di piu')
   "hostRequirements": { "cpus": 2 },
   // tutto pronto all'apertura: dipendenze dei test e dell'assistente, una volta sola alla creazione (non a ogni avvio)
   "postCreateCommand": "pip install --user -r requirements.txt",
-  // 8000 = CRM degli esercizi O1/O2, 8025 = interfaccia della posta finta (Mailpit, inoltrata senza notifiche)
+  // 8000 = CRM degli esercizi O1/O2, 8025 = interfaccia della posta finta (inoltrata senza notifiche)
   "forwardPorts": [8000, 8025],
   "portsAttributes": {
     "8000": { "label": "CRM dell'Officina" },
-    "8025": { "label": "Posta finta (Mailpit)", "onAutoForward": "silent" }
+    "8025": { "label": "Posta finta", "onAutoForward": "silent" }
   },
   // il segreto si DICHIARA qui e si imposta in Settings -> Codespaces -> Secrets: il valore non entra mai nel repo
   "secrets": {

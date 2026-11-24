@@ -43,7 +43,7 @@ def test_versione_2_e_scelte_bloccanti_dichiarate(officina, numero):  # noqa: F8
     # 10: controllo «descrizioni» (decisione C1); 11: nomi delle uscite finte cambiati nella chiave (decisione B7); France, 22/11/2026
     # 8: riscritto sul repo originale campagne-crm (V5, 23/11/2026)
     # 9: versione 3.0 (lotto 1, 23/11/2026): esercizio riscritto sul CRM aziendale inventato, scelte da 9 a 7, stessi 8 controlli
-    versioni = {8: "3.0", 9: "3.0", 10: "2.1", 11: "2.1"}
+    versioni = {8: "3.0", 9: "3.0", 10: "2.1", 11: "2.1", 12: "2.1"}
     assert es.versione == versioni.get(numero, "2.0") and sum(c.peso for c in es.controlli()) == 100
     bloccanti = {7: {"nessun_segreto"}, 8: {"difetto_corretto", "chiave_fuori"}, 9: {"nessuna_distruttiva"},
                  10: {"radici_minime", "trasporto_sicuro"}, 11: {"nessuna_chiave", "ciclo_con_tetto"}, 12: {"nessun_segreto"}}

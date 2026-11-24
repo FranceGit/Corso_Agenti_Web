@@ -1,11 +1,13 @@
-// Lezione interattiva "Il contatore delle ore" (PO6.2), riscritta con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). Un mese di Codespaces giorno per giorno: il calendario si riempie, da ogni
-// giorno di lavoro una goccia scende dal serbatoio delle ore-core (che si svuota e conta), lo spazio scende ogni giorno
-// nel serbatoio dei GB-mese. Le ore a vuoto (pause lasciate aperte) sono strisce arancioni; il giorno in cui una quota
-// finisce compare lo STOP e i giorni di lavoro dopo diventano «fermo» (senza pagamento) o «paghi» (budget sopra 0).
-// Vista «trasloco»: O1-O5 passano nel codespace, il push porta le modifiche sul repo, il cursore dei giorni di assenza
-// supera la conservazione e il codespace viene cancellato. «Decidi tu»: dopo «Controlla» la scena rifà il mese di ogni
-// situazione prima e dopo la mossa giusta. Quote, conservazione e ipotesi del calendario vengono dallo scenario.
+// Lezione interattiva "Il conto del mese" (PO6.2, approfondimento B di O6; componente contatore_ore), scritta con il kit
+// delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Un mese di Codespace giorno per giorno:
+// il calendario si riempie, da ogni giorno di lavoro un pallino scende dalla barra delle ore-core (che si vuota e conta),
+// lo spazio scende ogni giorno nella barra dei GB-mese. Le ore a vuoto (pause lasciate accese) sono la parte arancione
+// delle celle; il giorno in cui una quota finisce compare lo STOP e i giorni di lavoro dopo diventano «fermo» (nessun
+// modo di pagare) o «paghi» (tetto di spesa sopra zero). Vista «trasloco»: il corso nel Codespace, il push porta le
+// modifiche sul repo, il cursore dei giorni di assenza supera la conservazione e il Codespace si cancella. «Decidi tu»:
+// «Controlla» rifà il mese della prima situazione con la mossa giusta, «Mostra la prossima» le altre, una per pressione.
+// La finestra 4 mostra la legenda della scena e la nota della quota D'ESEMPIO. Quote, conservazione e ipotesi del
+// calendario vengono dallo scenario.
 
 const COMPONENTE = "contatore_ore";
 const VISTE = ["mese", "trasloco", "decidi"];
@@ -36,8 +38,11 @@ const STILE = `
 .lz-${COMPONENTE} .co-caso.co-corrente { border-color: var(--ka-azione); }
 .lz-${COMPONENTE} .co-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .co-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .co-caso.sbagliato, .lz-${COMPONENTE} .co-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .co-caso.sbagliato, .lz-${COMPONENTE} .co-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
 .lz-${COMPONENTE} .co-caso .co-verdetto { margin-top: 4px; }
+.lz-${COMPONENTE} .co-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .co-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .co-voce { margin: 3px 0; }
 `;
 
 // ------------------------------------------------------------------ logica (pura)
@@ -270,7 +275,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "co-scelta" }, h("span", {}, riempi(T.situazione_breve, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(zone), zonaDecidi);
 
   // ------------------------------------------------ scena (finestra ②)
@@ -463,12 +469,19 @@ export function monta(radice, lez, contesto) {
   }
 
   // ------------------------------------------------ finestra ④
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda[vista]). Senza la voce si ferma. */
+  function schedaLegenda(vista) {
+    const righe = sc.legenda[vista];
+    if (!Array.isArray(righe) || !righe.length) throw new Error(`legenda mancante per la vista «${vista}»`);
+    return h("div", { class: "co-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "co-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
       figli.push(h("h3", {}, E.titolo_decidi));
       const v = s.verificato ? verifica(sc, s) : null;
-      if (v) figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
+      if (v && verificati >= v.totali) figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
+      else if (v) figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, riempi(T.rivelate, { n: verificati, totale: v.totali }))));
       else figli.push(h("p", {}, E.consegna_decidi));
       figli.push(h("div", { class: "co-casi" }, ...sc.casi.map((c, i) => {
         const r = v && i < verificati ? v.righe[i] : null;
@@ -477,9 +490,9 @@ export function monta(radice, lez, contesto) {
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
       if (ultimoEsito) figli.push(h("div", { class: `esito-scheda ${RUOLO_CLASSE[ultimoEsito.classe]}`, "aria-live": "polite" }, h("div", {}, ...ultimoEsito.righe.map((r) => h("div", {}, r)))));
-      figli.push(h("p", { class: "co-fonte" }, riempi(E.fonte, { data: P.verificato_il, fonte: P.fonte })));
+      figli.push(h("p", { class: "co-fonte" }, riempi(E.fonte, { quota: P.ore_core, quota_gb: P.gb_mese })));
     }
-    figli.push(h("div", { class: "co-regola" }, E.regola),
+    figli.push(schedaLegenda(s.vista === "decidi" ? (casoCorrente >= 0 ? sc.casi[casoCorrente].vista : "mese") : s.vista), h("div", { class: "co-regola" }, E.regola),
       h("div", { class: "co-esercizio" }, h("b", {}, `${E.esercizio_titolo}: ${riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })}`), h("ul", {}, ...E.esercizio_punti.map((p) => h("li", {}, p)))));
     destra.replaceChildren(...figli);
   }
@@ -489,6 +502,7 @@ export function monta(radice, lez, contesto) {
     for (const c of sc.comandi) if (bottoni[c.id]) bottoni[c.id].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(s[c.campo]))));
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || verificati === 0 ? E.controlla : verificati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
 
   // ------------------------------------------------ animazioni
@@ -586,30 +600,35 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione rifatta e la sua spiegazione, ogni
+   * pressione dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a
+   * tempo fra una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta,
+   * si ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
-    verificati = 0;
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      casoCorrente = i;
-      const base = { ...sc.riferimento, vista: c.vista };
-      disegnaFermo();
-      // prima: la situazione cosi' com'e' (disegnata ferma), poi il mese rifatto con la mossa giusta
-      const prima = { ...base, ...c.prima };
-      const dopo = { ...base, ...c.dopo };
-      if (c.vista === "mese") {
-        Object.assign(s, prima); disegnaMeseFinale(); Object.assign(s, { vista: "decidi" });
-        if (!(await R.attendi(D.pausa * 2))) return false;
-        if (!(await animaMese(dopo))) return false;
-      } else {
-        if (!(await animaTrasloco(dopo))) return false;
-      }
-      verificati = i + 1;
-      disegnaDestra();
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
-    casoCorrente = -1;
-    Object.assign(s, { ...sc.riferimento, vista: "decidi", scelte: s.scelte, verificato: true });
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verificati >= sc.casi.length) return true;
+    R.annulla();
+    if (!s.verificato) { s.verificato = true; verificati = 0; }
+    const i = verificati;
+    const c = sc.casi[i];
+    casoCorrente = i;
+    const base = { ...sc.riferimento, vista: c.vista };
+    disegnaFermo();
+    // prima: la situazione cosi' com'e' (disegnata ferma), poi il mese rifatto con la mossa giusta
+    const prima = { ...base, ...c.prima };
+    const dopo = { ...base, ...c.dopo };
+    const scelte = s.scelte;
+    let ok;
+    if (c.vista === "mese") {
+      Object.assign(s, prima); disegnaMeseFinale(); Object.assign(s, { vista: "decidi" });
+      ok = (await R.attendi(D.pausa * 2)) && (await animaMese(dopo));
+    } else ok = await animaTrasloco(dopo);
+    Object.assign(s, { ...sc.riferimento, vista: "decidi", scelte, verificato: true });
+    if (!ok) return false;
+    verificati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -619,6 +638,8 @@ export function monta(radice, lez, contesto) {
     s.scelte = scelte;
     s.verificato = false;
     verificati = 0;
+    casoCorrente = -1;
+    aggiornaComandi();
     disegnaDestra();
   }
   async function cambia(diff) {
@@ -643,7 +664,7 @@ export function monta(radice, lez, contesto) {
     Object.assign(s, nuovo, { scelte: { ...(nuovo.scelte || {}) } });
     ultimoEsito = null;
     casoCorrente = -1;
-    verificati = 0;
+    verificati = s.verificato ? sc.casi.length : 0;
     disegnaFermo();
     if (s.vista !== "decidi") rifai();
   }
@@ -652,6 +673,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, mese: () => mese(sc, s), verifica: () => verifica(sc, s), regia: R, rifai, controlla },
+    _prova: { rivelati: () => verificati, stato: s, mese: () => mese(sc, s), verifica: () => verifica(sc, s), regia: R, rifai, controlla },
   };
 }

@@ -1,12 +1,14 @@
-// Lezione interattiva "Il quadro delle valvole" (PO6.3), scritta con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «valvole»: a sinistra quattro sorgenti di valori (il devcontainer.json,
-// i segreti personali, del repo e dell'organizzazione), ognuna con la sua valvola e la sua tubatura verso il codespace.
-// Le tessere dei valori scorrono nelle tubature fino al terminale, dove «echo» mostra se la variabile c'e'; una chiave
-// scritta nel file scende anche nella storia dei commit (rossa); un segreto aggiunto a codespace acceso aspetta davanti
-// alla parete finche' il codespace non viene fermato e riaperto; un nome non valido chiude la valvola; due CRM_TOKEN
-// (repo e organizzazione) si scontrano e passa quello del repo. Vista «porte»: le porte 8000 e 8025 con la loro
-// visibilita', tre visitatori che provano ad aprirle e il contatore di chi vede i dati dei contatti. «Decidi tu»:
-// dopo «Controlla» la scena ripercorre ogni situazione. Tutti i testi, le regole dei nomi e i dati vengono dallo scenario.
+// Lezione interattiva "Segreti e porte: i casi rari" (PO6.3, approfondimento C di O6; componente quadro_valvole),
+// scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «valvole»: a
+// sinistra le quattro provenienze di un valore (il devcontainer.json, il segreto del Codespace dell'account, i segreti
+// del repo e dell'organizzazione), ognuna con il suo cerchio e la sua linea verso il Codespace. Il valore scorre fino
+// al terminale, dove il controllo del nucleo (segreto.py, accorciato) dice «presente» o «assente», mai il valore; una
+// chiave scritta nel file scende anche nella storia dei commit (rossa); un segreto aggiunto a Codespace acceso aspetta
+// davanti alla parete finche' il Codespace non viene fermato e riaperto; un nome non valido fa diventare rosso il
+// cerchio; con due CRM_TOKEN (repo e organizzazione) passa quello del repo. Vista «porte»: le porte 8000 e 8025 con la
+// loro visibilita', tre persone che provano ad aprirle e il contatore di chi vede i dati dei contatti. «Decidi tu»:
+// «Controlla» ripercorre la prima situazione, «Mostra la prossima» le altre, una per pressione (mai a tempo). La
+// finestra 4 mostra la legenda della scena. Tutti i testi, le regole dei nomi e i dati vengono dallo scenario.
 
 const COMPONENTE = "quadro_valvole";
 const VISTE = ["valvole", "porte", "decidi"];
@@ -41,7 +43,10 @@ const STILE = `
 .lz-${COMPONENTE} .qv-caso.qv-corrente { border-color: var(--ka-azione); }
 .lz-${COMPONENTE} .qv-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .qv-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .qv-caso.sbagliato, .lz-${COMPONENTE} .qv-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .qv-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .qv-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .qv-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .qv-caso.sbagliato, .lz-${COMPONENTE} .qv-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
 .lz-${COMPONENTE} .qv-caso .qv-verdetto { margin-top: 4px; }
 .lz-${COMPONENTE} .qv-esiti { display: grid; gap: 5px; }
 `;
@@ -72,16 +77,18 @@ export function nomeValido(sc, nome) {
  */
 export function flussi(sc, s) {
   const T = sc.testi;
-  const out = [{ id: "libera", fonte: "file", nome: sc.variabile_libera, fine: "entra", righe: [{ testo: `$ echo $${sc.variabile_libera}`, tipo: "cmd" }, { testo: T.riga_backend, tipo: "ok" }] }];
-  const cmd = { testo: `$ echo $${s.dove === "personale" ? s.nome : sc.segreto}`, tipo: "cmd" };
-  if (s.dove === "nessuno") out.push({ id: "segreto", fonte: null, nome: sc.segreto, fine: "vuoto", righe: [cmd, { testo: T.val_vuota, tipo: "avviso" }] });
-  else if (s.dove === "file") out.push({ id: "segreto", fonte: "file", nome: sc.segreto, fine: "file", righe: [cmd, { testo: T.val_file, tipo: "errore" }] });
-  else if (!nomeValido(sc, s.nome)) out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "rifiutato", righe: [cmd, { testo: T.val_rifiutato, tipo: "errore" }] });
-  else if (s.momento === "dopo" && !s.riavviato) out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "attesa", righe: [cmd, { testo: T.val_vuota, tipo: "avviso" }] });
-  else out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "entra", righe: [cmd, { testo: T.val_segreto, tipo: "ok" }] });
+  const out = [{ id: "libera", fonte: "file", nome: sc.variabile_libera, fine: "entra", righe: [{ testo: riempi(T.cmd_echo, { nome: sc.variabile_libera }), tipo: "cmd" }, { testo: T.riga_backend, tipo: "ok" }] }];
+  // il controllo (segreto.py) cerca sempre il nome che il programma usa: un nome rifiutato non crea nessun segreto
+  const cmd = { testo: riempi(T.cmd_controllo, { nome: sc.segreto }), tipo: "cmd" };
+  const val = (k) => riempi(T[k], { nome: sc.segreto });
+  if (s.dove === "nessuno") out.push({ id: "segreto", fonte: null, nome: sc.segreto, fine: "vuoto", righe: [cmd, { testo: val("val_vuota"), tipo: "avviso" }] });
+  else if (s.dove === "file") out.push({ id: "segreto", fonte: "file", nome: sc.segreto, fine: "file", righe: [cmd, { testo: val("val_file"), tipo: "errore" }] });
+  else if (!nomeValido(sc, s.nome)) out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "rifiutato", righe: [cmd, { testo: val("val_rifiutato"), tipo: "errore" }] });
+  else if (s.momento === "dopo" && !s.riavviato) out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "attesa", righe: [cmd, { testo: val("val_vuota"), tipo: "avviso" }] });
+  else out.push({ id: "segreto", fonte: "personale", nome: s.nome, fine: "entra", righe: [cmd, { testo: val("val_segreto"), tipo: "ok" }] });
   if (s.conflitto) {
     out.push({ id: "org", fonte: "org", nome: sc.token_conflitto, fine: "scontro", righe: [] });
-    out.push({ id: "repo", fonte: "repo", nome: sc.token_conflitto, fine: "entra", righe: [{ testo: `$ echo $${sc.token_conflitto}`, tipo: "cmd" }, { testo: T.val_repo, tipo: "ok" }] });
+    out.push({ id: "repo", fonte: "repo", nome: sc.token_conflitto, fine: "entra", righe: [{ testo: riempi(T.cmd_controllo, { nome: sc.token_conflitto }), tipo: "cmd" }, { testo: riempi(T.val_repo, { nome: sc.token_conflitto }), tipo: "ok" }] });
   }
   return out;
 }
@@ -248,7 +255,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "qv-scelta" }, h("span", {}, riempi(T.situazione_breve, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(zone), zonaDecidi);
 
   // ------------------------------------------------ scena (finestra ②)
@@ -392,13 +400,20 @@ export function monta(radice, lez, contesto) {
   }
 
   // ------------------------------------------------ finestra ④
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda[vista]). Senza la voce si ferma. */
+  function schedaLegenda(vista) {
+    const righe = sc.legenda[vista];
+    if (!Array.isArray(righe) || !righe.length) throw new Error(`legenda mancante per la vista «${vista}»`);
+    return h("div", { class: "qv-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "qv-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
       figli.push(h("h3", {}, E.titolo_decidi));
       const v = s.verificato ? verifica(sc, s) : null;
       if (v && verificati === sc.casi.length) figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-      else if (!v) figli.push(h("p", {}, E.consegna_decidi));
+      else if (v) figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, riempi(T.rivelate, { n: verificati, totale: v.totali }))));
+      else figli.push(h("p", {}, E.consegna_decidi));
       figli.push(h("div", { class: "qv-casi" }, ...sc.casi.map((c, i) => {
         const r = v && i < verificati ? v.righe[i] : null;
         return h("div", { class: `qv-caso ${r ? r.esito : ""}${i === casoCorrente && !r ? " qv-corrente" : ""}` }, h("b", {}, riempi(T.situazione_breve, { n: i + 1 })), " ", c.testo, r ? h("div", { class: "qv-verdetto" }, r.testo) : null);
@@ -407,7 +422,7 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h3", {}, E.titolo_destra));
       if (ultimoEsito) figli.push(h("div", { class: `esito-scheda ${CLASSE[ultimoEsito.classe]}`, "aria-live": "polite" }, h("div", { class: "qv-esiti" }, ...ultimoEsito.righe.map((r) => h("div", {}, r)))));
     }
-    figli.push(h("div", { class: "qv-regola" }, E.regola),
+    figli.push(schedaLegenda(vistaScena()), h("div", { class: "qv-regola" }, E.regola),
       h("div", { class: "qv-esercizio" }, h("b", {}, `${E.esercizio_titolo}: ${riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })}`), h("ul", {}, ...E.esercizio_punti.map((p) => h("li", {}, p)))));
     destra.replaceChildren(...figli);
   }
@@ -419,6 +434,7 @@ export function monta(radice, lez, contesto) {
     for (const c of sc.comandi) if (bottoni[c.id]) bottoni[c.id].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(s[c.campo]))));
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || verificati === 0 ? E.controlla : verificati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
 
   // ------------------------------------------------ animazioni
@@ -587,23 +603,28 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione rifatta e la sua spiegazione, ogni
+   * pressione dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a
+   * tempo fra una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta,
+   * si ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
-    verificati = 0;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verificati >= sc.casi.length) return true;
+    R.annulla();
+    if (!s.verificato) { s.verificato = true; verificati = 0; }
+    const i = verificati;
+    const c = sc.casi[i];
+    casoCorrente = i;
     const scelte = s.scelte;
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      casoCorrente = i;
-      Object.assign(s, { ...sc.riferimento, ...c.dopo, vista: "decidi", scelte, verificato: true });
-      disegnaFermo();
-      if (!(await R.attendi(D.pausa))) return false;
-      const ok = c.vista === "valvole" ? await animaValvole(s) : await animaPorte(s);
-      if (!ok) return false;
-      verificati = i + 1;
-      disegnaDestra();
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
-    casoCorrente = -1;
+    Object.assign(s, { ...sc.riferimento, ...c.dopo, vista: "decidi", scelte, verificato: true });
+    disegnaFermo();
+    if (!(await R.attendi(D.pausa))) return false;
+    const ok = c.vista === "valvole" ? await animaValvole(s) : await animaPorte(s);
+    if (!ok) return false;
+    verificati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -613,6 +634,8 @@ export function monta(radice, lez, contesto) {
     s.scelte = scelte;
     s.verificato = false;
     verificati = 0;
+    casoCorrente = -1;
+    aggiornaComandi();
     disegnaDestra();
   }
   async function cambia(diff) {
@@ -639,7 +662,7 @@ export function monta(radice, lez, contesto) {
     Object.assign(s, nuovo, { scelte: { ...(nuovo.scelte || {}) } });
     ultimoEsito = null;
     casoCorrente = -1;
-    verificati = 0;
+    verificati = s.verificato ? sc.casi.length : 0;
     disegnaFermo();
     if (s.vista !== "decidi") esegui();
   }
@@ -648,6 +671,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, flussi: () => flussi(sc, s), verifica: () => verifica(sc, s), regia: R, esegui, controlla, riapri },
+    _prova: { rivelati: () => verificati, stato: s, flussi: () => flussi(sc, s), verifica: () => verifica(sc, s), regia: R, esegui, controlla, riapri },
   };
 }

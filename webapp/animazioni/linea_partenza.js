@@ -1,12 +1,14 @@
-// Lezione interattiva "La linea di partenza" (PO6.4), scritta con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «nastro»: il codespace (un gettone) corre su un nastro che attraversa
-// le cinque fasi del ciclo di vita; in ogni fase i comandi assegnati si accendono, il cronometro conta i secondi
-// (illustrativi), un comando che fallisce spegne tutte le fasi dopo di lui; «Riavvia» fa ripartire solo postStart e
-// postAttach (un CRM avviato alla creazione resta spento); la prebuild chiude le prime due fasi in un capannone di
-// GitHub Actions e i contatori mostrano minuti di Actions, GB-mese e secondi risparmiati. Vista «squadra»: tre persone,
-// tre codespace, tre rami che corrono verso main con le pull request; «tutti su main» fa scontrare le modifiche; Live
-// Share porta Bruno nel codespace di Ada finche' Ada non chiude. «Decidi tu»: dopo «Controlla» la scena ripercorre
-// ogni situazione. Testi, fasi, regole dei comandi e numeri illustrativi vengono dallo scenario.
+// Lezione interattiva "Avvio veloce: fasi e prebuild" (PO6.4, approfondimento D di O6; componente linea_partenza),
+// scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «nastro» (la
+// linea delle fasi): il segnale (il Codespace, un piccolo riquadro) corre sulla linea che attraversa le cinque fasi; in
+// ogni fase i comandi assegnati si accendono, il cronometro conta i secondi (d'esempio), un comando che fallisce spegne
+// tutte le fasi dopo di lui; «Stop codespace e riapri» fa ripartire solo postStart e postAttach (un CRM avviato alla
+// creazione resta spento); con la prebuild le prime due fasi stanno in un riquadro tratteggiato e i contatori mostrano
+// minuti di calcolo, GB-mese e secondi risparmiati. Vista «squadra»: tre persone, tre Codespace, tre rami che vanno
+// verso main con le pull request; «tutti su main» fa scontrare le modifiche; la sessione condivisa porta Bruno nel
+// Codespace di Ada finche' Ada non la chiude. «Decidi tu»: «Controlla» ripercorre la prima situazione, «Mostra la
+// prossima» le altre, una per pressione (mai a tempo). La finestra 4 mostra la legenda della scena. Testi, fasi, regole
+// dei comandi e numeri d'esempio vengono dallo scenario.
 
 const COMPONENTE = "linea_partenza";
 const VISTE = ["nastro", "squadra", "decidi"];
@@ -47,7 +49,10 @@ const STILE = `
 .lz-${COMPONENTE} .lp-caso.lp-corrente { border-color: var(--ka-azione); }
 .lz-${COMPONENTE} .lp-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .lp-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .lp-caso.sbagliato, .lz-${COMPONENTE} .lp-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .lp-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .lp-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .lp-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .lp-caso.sbagliato, .lz-${COMPONENTE} .lp-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
 .lz-${COMPONENTE} .lp-caso .lp-verdetto { margin-top: 4px; }
 `;
 
@@ -249,7 +254,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "lp-scelta" }, h("span", {}, riempi(T.situazione_breve, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(zone), zonaDecidi);
 
   // ------------------------------------------------ scena (finestra ②)
@@ -381,13 +387,20 @@ export function monta(radice, lez, contesto) {
   }
 
   // ------------------------------------------------ finestra ④
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda[vista]). Senza la voce si ferma. */
+  function schedaLegenda(vista) {
+    const righe = sc.legenda[vista];
+    if (!Array.isArray(righe) || !righe.length) throw new Error(`legenda mancante per la vista «${vista}»`);
+    return h("div", { class: "lp-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "lp-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
       figli.push(h("h3", {}, E.titolo_decidi));
       const v = s.verificato ? verifica(sc, s) : null;
       if (v && verificati === sc.casi.length) figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-      else if (!v) figli.push(h("p", {}, E.consegna_decidi));
+      else if (v) figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, riempi(T.rivelate, { n: verificati, totale: v.totali }))));
+      else figli.push(h("p", {}, E.consegna_decidi));
       figli.push(h("div", { class: "lp-casi" }, ...sc.casi.map((c, i) => {
         const r = v && i < verificati ? v.righe[i] : null;
         return h("div", { class: `lp-caso ${r ? r.esito : ""}${i === casoCorrente && !r ? " lp-corrente" : ""}` }, h("b", {}, riempi(T.situazione_breve, { n: i + 1 })), " ", c.testo, r ? h("div", { class: "lp-verdetto" }, r.testo) : null);
@@ -401,7 +414,7 @@ export function monta(radice, lez, contesto) {
       }
       if (s.vista === "nastro") figli.push(h("p", { class: "lp-nota" }, E.illustrativi));
     }
-    figli.push(h("div", { class: "lp-regola" }, E.regola),
+    figli.push(schedaLegenda(vistaScena()), h("div", { class: "lp-regola" }, E.regola),
       h("div", { class: "lp-esercizio" }, h("b", {}, `${E.esercizio_titolo}: ${riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })}`), h("ul", {}, ...E.esercizio_punti.map((p) => h("li", {}, p)))));
     destra.replaceChildren(...figli);
   }
@@ -416,6 +429,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, sel] of Object.entries(selFasi)) sel.value = s[id];
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || verificati === 0 ? E.controlla : verificati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
 
   // ------------------------------------------------ animazioni
@@ -551,27 +565,32 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione rifatta e la sua spiegazione, ogni
+   * pressione dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a
+   * tempo fra una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta,
+   * si ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
-    verificati = 0;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verificati >= sc.casi.length) return true;
+    R.annulla();
+    if (!s.verificato) { s.verificato = true; verificati = 0; }
+    const i = verificati;
+    const c = sc.casi[i];
+    casoCorrente = i;
     const scelte = s.scelte;
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      casoCorrente = i;
-      Object.assign(s, { ...sc.riferimento, ...c.dopo, vista: "decidi", scelte, verificato: true });
-      disegnaFermo();
-      if (!(await R.attendi(D.pausa))) return false;
-      let ok;
-      if (c.vista === "nastro") {
-        ok = await corsa(s, false);
-        if (ok && c.riavvio) ok = (await R.attendi(D.pausa)) && (await corsa(s, true));
-      } else ok = await animaSquadra(s);
-      if (!ok) return false;
-      verificati = i + 1;
-      disegnaDestra();
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
-    casoCorrente = -1;
+    Object.assign(s, { ...sc.riferimento, ...c.dopo, vista: "decidi", scelte, verificato: true });
+    disegnaFermo();
+    if (!(await R.attendi(D.pausa))) return false;
+    let ok;
+    if (c.vista === "nastro") {
+      ok = await corsa(s, false);
+      if (ok && c.riavvio) ok = (await R.attendi(D.pausa)) && (await corsa(s, true));
+    } else ok = await animaSquadra(s);
+    if (!ok) return false;
+    verificati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -581,6 +600,8 @@ export function monta(radice, lez, contesto) {
     s.scelte = scelte;
     s.verificato = false;
     verificati = 0;
+    casoCorrente = -1;
+    aggiornaComandi();
     disegnaDestra();
   }
   async function cambia(diff) {
@@ -606,7 +627,7 @@ export function monta(radice, lez, contesto) {
     Object.assign(s, nuovo, { scelte: { ...(nuovo.scelte || {}) } });
     ultimoEsito = null;
     casoCorrente = -1;
-    verificati = 0;
+    verificati = s.verificato ? sc.casi.length : 0;
     creato = false;
     disegnaFermo();
     if (s.vista !== "decidi") esegui();
@@ -616,6 +637,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, creazione: () => creazione(sc, s), verifica: () => verifica(sc, s), regia: R, crea, riavvia, controlla, esegui },
+    _prova: { rivelati: () => verificati, stato: s, creazione: () => creazione(sc, s), verifica: () => verifica(sc, s), regia: R, crea, riavvia, controlla, esegui },
   };
 }

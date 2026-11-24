@@ -3,45 +3,61 @@
  "pillola": "PO6.3",
  "componente": "quadro_valvole",
  "titolo": {
-  "it": "Il quadro delle valvole",
-  "en": "The valve panel"
+  "it": "Segreti e porte: i casi rari",
+  "en": "Secrets and ports: the rare cases"
  },
  "sottotitolo": {
-  "it": "Tessere che scorrono nelle tubature fino al terminale del codespace, e visitatori che bussano alle porte del CRM: dove va un segreto e chi vede i contatti.",
-  "en": "Tiles flowing through the pipes to the codespace terminal, and visitors knocking at the CRM ports: where a secret goes and who sees the contacts."
+  "it": "Da dove arriva un valore al Codespace e chi vede le sue porte. Ti serve quando il repo non è più solo tuo.",
+  "en": "Where a value reaches the Codespace from, and who sees its ports. You need it when the repo is no longer only yours."
  },
  "segmenti": [
   {
    "id": "tre_posti",
    "titolo": {
-    "it": "Tre posti per un valore",
-    "en": "Three places for a value"
+    "it": "1. Da dove arriva un valore",
+    "en": "1. Where a value comes from"
    },
    "narrazione": [
     {
-     "it": "Un valore arriva nel codespace da tre posti, ognuno con la sua regola [CODESPACES-DOC]:",
-     "en": "A value reaches the codespace from three places, each with its own rule [CODESPACES-DOC]:"
+     "it": "Un valore serve al Codespace: lo scrivi nel file o lo metti in un segreto? Dipende da chi può leggerlo.",
+     "en": "The Codespace needs a value: do you write it in the file or put it in a secret? It depends on who may read it."
     },
     {
-     "it": "• containerEnv e remoteEnv nel devcontainer.json: solo valori non segreti, perché il file sta nel repo;",
-     "en": "• containerEnv and remoteEnv in the devcontainer.json: non-secret values only, because the file lives in the repo;"
+     "it": "Nel file, che sta nel repo e lo legge chiunque, solo valori non segreti:",
+     "en": "In the file, which lives in the repo and anyone reads, only non-secret values:"
     },
     {
-     "it": "• il segreto personale di Codespaces, abilitato per il repo: arriva come variabile d'ambiente;",
-     "en": "• the personal Codespaces secret, enabled for the repo: it arrives as an environment variable;"
+     "it": "• containerEnv → vale per tutto il Codespace;",
+     "en": "• containerEnv → holds for the whole Codespace;"
     },
     {
-     "it": "• la proprietà secrets del file: solo la dichiarazione, mai il valore.",
-     "en": "• the file's secrets property: only the declaration, never the value."
+     "it": "• remoteEnv → vale per il terminale e gli strumenti che usi.",
+     "en": "• remoteEnv → holds for the terminal and the tools you use."
     },
     {
-     "it": "Nell'esercizio 12 «Il laboratorio in cloud» il devcontainer.json di partenza scrive la chiave in containerEnv: scegli tu il posto giusto.",
-     "en": "In exercise 12 «The lab in the cloud» the starting devcontainer.json writes the key into containerEnv: you choose the right place."
+     "it": "I segreti invece li custodisce GitHub: quello del Codespace nel tuo account; quelli del repo o dell'organizzazione li crea chi li gestisce.",
+     "en": "Secrets are kept by GitHub: the Codespace secret in your account; repo or organisation secrets are created by whoever manages them."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 (Prova) metti GROQ_API_KEY nel file, poi tra i segreti personali: che cosa cambia nel terminale e nella storia dei commit della finestra 2 (Guarda)?",
-    "en": "In window 3 (Try) put GROQ_API_KEY in the file, then among the personal secrets: what changes in the terminal and in the commit history of window 2 (Watch)?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «containerEnv nel file» sotto «Dove metti GROQ_API_KEY».",
+      "en": "Choose «containerEnv in the file» under «Where you put GROQ_API_KEY»."
+     },
+     {
+      "it": "Poi scegli «segreto del Codespace».",
+      "en": "Then choose «Codespace secret»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, in quale caso la chiave finisce nella storia dei commit?",
+     "en": "In window 2, in which case does the key end up in the commit history?"
+    }
    },
    "concetti": [
     "CO37"
@@ -66,22 +82,38 @@
   {
    "id": "riavvio",
    "titolo": {
-    "it": "Il segreto arriva alla creazione",
-    "en": "The secret arrives on creation"
+    "it": "2. Il segreto arriva all'accensione",
+    "en": "2. The secret arrives on switch-on"
    },
    "narrazione": [
     {
-     "it": "Un segreto diventa variabile d'ambiente quando il codespace si crea o si riavvia. Aggiunto a codespace acceso, il terminale aperto non lo vede: bisogna fermarlo e riaprirlo.",
-     "en": "A secret becomes an environment variable when the codespace is created or restarted. Added while the codespace runs, the open terminal does not see it: you must stop it and reopen it."
+     "it": "Come nel nucleo: un segreto creato a Codespace acceso non arriva al terminale finché non fermi il Codespace e lo riapri.",
+     "en": "As in the core: a secret created with the Codespace on does not reach the terminal until you stop the Codespace and reopen it."
     },
     {
-     "it": "Anche containerEnv è fisso per la vita del container: per cambiarlo si ricostruisce.",
-     "en": "containerEnv too is fixed for the life of the container: to change it you rebuild."
+     "it": "Nella scena il controllo è quello del nucleo, segreto.py: dice «presente» o «assente», mai il valore.",
+     "en": "In the scene the check is the core's one, segreto.py: it says «presente» or «assente», never the value."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli «aggiunto a codespace acceso» e segui la tessera nella finestra 2; poi premi «Ferma e riapri».",
-    "en": "In window 3 choose «added while running» and follow the tile in window 2; then press «Stop and reopen»."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «a Codespace acceso» sotto «Quando crei il segreto».",
+      "en": "Choose «with the Codespace on» under «When you create the secret»."
+     },
+     {
+      "it": "Poi premi «Stop codespace e riapri».",
+      "en": "Then press «Stop codespace and reopen»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, dove aspetta il valore? Che cosa risponde il controllo dopo la riapertura?",
+     "en": "In window 2, where does the value wait? What does the check answer after reopening?"
+    }
    },
    "concetti": [
     "CO37"
@@ -107,22 +139,38 @@
   {
    "id": "nomi",
    "titolo": {
-    "it": "Nomi e precedenza",
-    "en": "Names and precedence"
+    "it": "3. Nomi validi, e chi vince",
+    "en": "3. Valid names, and who wins"
    },
    "narrazione": [
     {
-     "it": "Il nome di un segreto ha solo lettere, numeri e trattino basso, non comincia con un numero né con GITHUB_; maiuscole e minuscole non contano.",
-     "en": "A secret's name has only letters, numbers and underscores, and starts neither with a number nor with GITHUB_; upper and lower case do not matter."
+     "it": "Il nome di un segreto ha solo lettere, numeri e trattino basso; non comincia con un numero né con GITHUB_.",
+     "en": "A secret's name has only letters, digits and underscores; it does not start with a digit or with GITHUB_."
     },
     {
-     "it": "Se lo stesso nome esiste a più livelli vince il più basso: il segreto del repo su quello dell'organizzazione.",
-     "en": "If the same name exists at several levels the lowest wins: the repo secret over the organisation one."
+     "it": "Lo stesso nome può stare nel repo e nell'organizzazione: vince il segreto del repo.",
+     "en": "The same name can be in the repo and in the organisation: the repo's secret wins."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 prova i nomi GITHUB_GROQ_KEY e 1GROQ_KEY, poi accendi lo scontro fra repo e organizzazione: quale tessera arriva al terminale?",
-    "en": "In window 3 try the names GITHUB_GROQ_KEY and 1GROQ_KEY, then turn on the clash between repo and organisation: which tile reaches the terminal?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «GITHUB_GROQ_KEY», poi «1GROQ_KEY» sotto «Nome del segreto».",
+      "en": "Choose «GITHUB_GROQ_KEY», then «1GROQ_KEY» under «Secret name»."
+     },
+     {
+      "it": "Poi scegli «in tutti e due» sotto «CRM_TOKEN nel repo e nell'organizzazione».",
+      "en": "Then choose «in both» under «CRM_TOKEN in the repo and the organisation»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, quali nomi vengono rifiutati? Quale CRM_TOKEN arriva al terminale?",
+     "en": "In window 2, which names are refused? Which CRM_TOKEN reaches the terminal?"
+    }
    },
    "concetti": [
     "CO37"
@@ -148,34 +196,46 @@
   {
    "id": "porte",
    "titolo": {
-    "it": "Porte: chi vede il CRM",
-    "en": "Ports: who sees the CRM"
+    "it": "4. La terza visibilità: organizzazione",
+    "en": "4. The third visibility: organisation"
    },
    "narrazione": [
     {
-     "it": "Una porta inoltrata ha un indirizzo come nomecodespace-8000.app.github.dev e tre visibilità [CODESPACES-DOC]:",
-     "en": "A forwarded port has an address like codespacename-8000.app.github.dev and three visibilities [CODESPACES-DOC]:"
+     "it": "Nel nucleo le visibilità della porta erano due. Nei piani a pagamento per le aziende c'è una terza:",
+     "en": "In the core a port had two visibilities. In paid plans for companies there is a third:"
     },
     {
-     "it": "• privata, il valore predefinito: solo tu, con l'accesso a GitHub;",
-     "en": "• private, the default: only you, signed in to GitHub;"
+     "it": "• organizzazione → la aprono tutti i membri dell'organizzazione che possiede il repo.",
+     "en": "• organisation → every member of the organisation that owns the repo can open it."
     },
     {
-     "it": "• organizzazione: i membri dell'organizzazione del repo (piani Team o Enterprise);",
-     "en": "• organisation: the members of the repo's organisation (Team or Enterprise plans);"
+     "it": "portsAttributes nel file dà un'etichetta alla porta, non la visibilità: quella si sceglie nella scheda PORTS, accanto al terminale.",
+     "en": "portsAttributes in the file gives the port a label, not its visibility: that is chosen in the PORTS tab, next to the terminal."
     },
     {
-     "it": "• pubblica: chiunque abbia l'indirizzo.",
-     "en": "• public: anyone who has the address."
-    },
-    {
-     "it": "portsAttributes nel file dà etichetta e comportamento (onAutoForward); la visibilità no: si cambia dalla scheda PORTS o con gh codespace ports visibility.",
-     "en": "portsAttributes in the file gives label and behaviour (onAutoForward); visibility does not: you change it from the PORTS tab or with gh codespace ports visibility."
+     "it": "Per chi vuole il dettaglio, dal terminale: gh codespace ports visibility 8000:private.",
+     "en": "For those who want the detail, from the terminal: gh codespace ports visibility 8000:private."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 rendi pubblica la porta 8000, poi passala a organizzazione: segui i tre visitatori e il contatore nella finestra 2.",
-    "en": "In window 3 make port 8000 public, then switch it to organisation: follow the three visitors and the counter in window 2."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «pubblica» sotto «Porta 8000 (CRM)».",
+      "en": "Choose «public» under «Port 8000 (CRM)»."
+     },
+     {
+      "it": "Poi scegli «organizzazione».",
+      "en": "Then choose «organisation»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, chi dei tre arriva ai contatti nei due casi?",
+     "en": "In window 2, which of the three reaches the contacts in each case?"
+    }
    },
    "concetti": [
     "CO38"
@@ -202,18 +262,38 @@
   {
    "id": "decidi_valvole",
    "titolo": {
-    "it": "Decidi tu: dove e con quale visibilità?",
-    "en": "You decide: where and with which visibility?"
+    "it": "5. Decidi tu: dove, e con quale visibilità?",
+    "en": "5. You decide: where, and with which visibility?"
    },
    "narrazione": [
     {
-     "it": "Cinque situazioni: per ognuna scegli dove mettere il valore, quale visibilità dare alla porta o che cosa fare.",
-     "en": "Five situations: for each one choose where to put the value, which visibility to give the port or what to do."
+     "it": "Cinque situazioni: per ognuna scegli dove va il valore, quale visibilità dare alla porta o che cosa fare.",
+     "en": "Five situations: for each choose where the value goes, which visibility the port gets or what to do."
+    },
+    {
+     "it": "In pratica: esercizio 12, approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 12, an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una risposta per ogni situazione e premi «Controlla»: la finestra 2 ripercorre ogni situazione.",
-    "en": "In window 3 choose an answer for each situation and press «Check»: window 2 replays each situation."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni situazione e premi «Controlla».",
+      "en": "Choose an answer for each situation and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4, in quale situazione la scelta più comoda era quella sbagliata? Perché?",
+     "en": "In window 4, in which situation was the easiest choice the wrong one? Why?"
+    }
    },
    "concetti": [
     "CO37",
@@ -237,21 +317,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "I valori non segreti stanno in containerEnv o remoteEnv; i segreti nei segreti di Codespaces, con la sola dichiarazione nel file.",
-     "en": "Non-secret values go in containerEnv or remoteEnv; secrets in the Codespaces secrets, with only the declaration in the file."
+     "it": "Nel file solo valori non segreti, in containerEnv o remoteEnv; le chiavi nei segreti, custoditi da GitHub.",
+     "en": "In the file only non-secret values, in containerEnv or remoteEnv; keys in secrets, kept by GitHub."
     },
     {
-     "it": "Un segreto arriva alla creazione o al riavvio, con un nome valido, e il livello del repo vince su quello dell'organizzazione.",
-     "en": "A secret arrives on creation or restart, with a valid name, and the repo level wins over the organisation one."
+     "it": "Un segreto arriva all'accensione e con un nome valido; fra repo e organizzazione vince il repo.",
+     "en": "A secret arrives on switch-on and with a valid name; between repo and organisation the repo wins."
     },
     {
-     "it": "Le porte nascono private: organizzazione o pubblica solo quando serve, mai con i dati veri dei contatti.",
-     "en": "Ports start private: organisation or public only when needed, never with real contact data."
+     "it": "Le porte nascono private: organizzazione o pubblica solo quando serve, mai con contatti veri.",
+     "en": "Ports start private: organisation or public only when needed, never with real contacts."
     }
    ],
    "concetti": [
@@ -278,8 +358,8 @@
  ],
  "scenario": {
   "piano_gratuito": {
-   "ore_core": 120,
-   "gb_mese": 15,
+   "ore_core": 80,
+   "gb_mese": 12,
    "inattivita_min": 30,
    "conservazione_giorni": 30,
    "macchine": [
@@ -296,18 +376,13 @@
      "molt": 8
     }
    ],
-   "verificato_il": {
-    "it": "20/11/2026",
-    "en": "20 Nov 2026"
-   },
-   "fonte": "CODESPACES-DOC",
-   "_why": "Quota mensile gratuita GitHub Free per account personale: 120 ore di calcolo contate in ore-core (moltiplicatore 2 per 2 core, 4 per 4, 8 per 8), 15 GB-mese di spazio, arresto per inattivita' predefinito 30 minuti, conservazione predefinita 30 giorni. Letti il 20/11/2026 su docs.github.com (billing/concepts/product-billing/github-codespaces; codespaces/troubleshooting/troubleshooting-included-usage). Cambiano: si riverificano e si correggono qui, mai nel JS."
+   "_why": "Valori D'ESEMPIO, non il piano di GitHub (regola del lotto 2: nessun numero di piano come fatto). Come nel nucleo (scenario di o6n2_macchina): 80 ore-core e 12 GB-mese, tondi e diversi da qualunque piano vero; i moltiplicatori per core sono la regola di GitHub (ore x core). inattivita_min e conservazione_giorni sono i valori che GitHub imposta se non li cambi (documentazione ufficiale di GitHub; la sigla della fonte sta solo nel campo interno «fonti» della lezione). Le scene li leggono da qui, mai dal JS; il testo della lezione non li scrive."
   },
   "esercizio": {
    "numero": 12,
    "titolo": {
-    "it": "Officina O6 · Il laboratorio in cloud",
-    "en": "Workshop O6 · The lab in the cloud"
+    "it": "Officina O6",
+    "en": "Workshop O6"
    }
   },
   "regole_nomi": {
@@ -346,12 +421,12 @@
    {
     "id": "personale",
     "titolo": {
-     "it": "segreti personali",
-     "en": "personal secrets"
+     "it": "il tuo segreto",
+     "en": "your secret"
     },
     "sotto": {
-     "it": "dal tuo profilo",
-     "en": "from your profile"
+     "it": "nel tuo account",
+     "en": "in your account"
     },
     "mono": false,
     "ruolo": "identita_3"
@@ -363,8 +438,8 @@
      "en": "repo secrets"
     },
     "sotto": {
-     "it": "livello repo",
-     "en": "repo level"
+     "it": "dal repo",
+     "en": "from the repo"
     },
     "mono": false,
     "ruolo": "identita_1"
@@ -373,11 +448,11 @@
     "id": "org",
     "titolo": {
      "it": "segreti dell'org.",
-     "en": "org secrets"
+     "en": "org. secrets"
     },
     "sotto": {
-     "it": "livello org.",
-     "en": "org level"
+     "it": "dall'organizzazione",
+     "en": "from the organisation"
     },
     "mono": false,
     "ruolo": "identita_2"
@@ -418,7 +493,7 @@
     "id": "collega",
     "nome": {
      "it": "collega dell'org.",
-     "en": "org colleague"
+     "en": "org. colleague"
     },
     "ammesso": [
      "org",
@@ -456,8 +531,8 @@
      {
       "v": "personale",
       "testo": {
-       "it": "segreto personale",
-       "en": "personal secret"
+       "it": "segreto del Codespace",
+       "en": "Codespace secret"
       }
      },
      {
@@ -481,15 +556,15 @@
      {
       "v": "prima",
       "testo": {
-       "it": "prima di creare il codespace",
-       "en": "before creating the codespace"
+       "it": "prima di creare il Codespace",
+       "en": "before creating the Codespace"
       }
      },
      {
       "v": "dopo",
       "testo": {
-       "it": "aggiunto a codespace acceso",
-       "en": "added while running"
+       "it": "a Codespace acceso",
+       "en": "with the Codespace on"
       }
      }
     ]
@@ -499,8 +574,8 @@
     "tipo": "azione",
     "campo": "riavviato",
     "etichetta": {
-     "it": "Ferma e riapri",
-     "en": "Stop and reopen"
+     "it": "Stop codespace e riapri",
+     "en": "Stop codespace and reopen"
     }
    },
    {
@@ -661,8 +736,8 @@
    {
     "id": "segreto",
     "nome": {
-     "it": "segreto personale di Codespaces",
-     "en": "personal Codespaces secret"
+     "it": "segreto del Codespace",
+     "en": "Codespace secret"
     }
    },
    {
@@ -689,14 +764,14 @@
    {
     "id": "riavvia",
     "nome": {
-     "it": "fermare e riaprire il codespace",
-     "en": "stop and reopen the codespace"
+     "it": "Stop codespace e riapri",
+     "en": "Stop codespace and reopen"
     }
    },
    {
     "id": "rinomina",
     "nome": {
-     "it": "rinominare il segreto",
+     "it": "cambiare nome al segreto",
      "en": "rename the secret"
     }
    }
@@ -716,14 +791,14 @@
     },
     "spiega": {
      "it": "Un valore non segreto e uguale per tutti sta bene in containerEnv: viaggia con il repo.",
-     "en": "A non-secret value that is the same for everyone fits containerEnv: it travels with the repo."
+     "en": "A value that is not secret and the same for everyone fits in containerEnv: it travels with the repo."
     }
    },
    {
     "id": "k2",
     "testo": {
-     "it": "Hai creato GROQ_API_KEY a codespace acceso, ma echo $GROQ_API_KEY stampa una riga vuota.",
-     "en": "You created GROQ_API_KEY while the codespace was running, but echo $GROQ_API_KEY prints an empty line."
+     "it": "Hai creato GROQ_API_KEY a Codespace acceso, ma il controllo risponde «GROQ_API_KEY: assente».",
+     "en": "You created GROQ_API_KEY with the Codespace on, but the check answers «GROQ_API_KEY: assente»."
     },
     "migliore": "riavvia",
     "quasi": [
@@ -735,15 +810,15 @@
      "riavviato": true
     },
     "spiega": {
-     "it": "Il segreto arriva alla creazione o al riavvio: fermalo e riaprilo, il nome va già bene.",
-     "en": "The secret arrives on creation or restart: stop it and reopen it, the name is already fine."
+     "it": "Il segreto arriva quando il Codespace si accende: fermalo e riaprilo, il nome va già bene.",
+     "en": "The secret arrives when the Codespace switches on: stop it and reopen it, the name is already fine."
     }
    },
    {
     "id": "k3",
     "testo": {
-     "it": "Il link della porta 8000 è finito in una chat pubblica e chi lo apre vede i cinque contatti.",
-     "en": "The port 8000 link ended up in a public chat and whoever opens it sees the five contacts."
+     "it": "L'indirizzo della porta 8000 è finito in una chat pubblica: chi lo apre vede i contatti del tuo CRM.",
+     "en": "The port 8000 address ended up in a public chat: whoever opens it sees your CRM's contacts."
     },
     "migliore": "privata",
     "quasi": [
@@ -754,15 +829,15 @@
      "vis_8000": "private"
     },
     "spiega": {
-     "it": "Riportala a privata: solo tu, con l'accesso a GitHub. Organizzazione la aprirebbe comunque a tutti i membri.",
-     "en": "Set it back to private: only you, signed in to GitHub. Organisation would still open it to every member."
+     "it": "Riportala a privata: solo tu, dopo l'accesso a GitHub. Organizzazione la aprirebbe comunque a tutti i membri.",
+     "en": "Set it back to private: only you, after signing in to GitHub. Organisation would still open it to every member."
     }
    },
    {
     "id": "k4",
     "testo": {
-     "it": "La tua chiave Groq gratuita, da usare solo nei tuoi codespace dell'Officina.",
-     "en": "Your free Groq key, to be used only in your Workshop codespaces."
+     "it": "La tua chiave Groq gratuita, da usare solo nei tuoi Codespace dell'Officina.",
+     "en": "Your free Groq key, to use only in your Workshop Codespaces."
     },
     "migliore": "segreto",
     "quasi": [],
@@ -771,15 +846,15 @@
      "dove": "personale"
     },
     "spiega": {
-     "it": "Un segreto personale abilitato per il repo: arriva come variabile d'ambiente e non entra mai nel repo.",
-     "en": "A personal secret enabled for the repo: it arrives as an environment variable and never enters the repo."
+     "it": "Un segreto del Codespace, nelle impostazioni del tuo account: arriva come variabile d'ambiente e non entra mai nel repo.",
+     "en": "A Codespace secret, in your account settings: it arrives as an environment variable and never enters the repo."
     }
    },
    {
     "id": "k5",
     "testo": {
-     "it": "Codespaces rifiuta il segreto GITHUB_GROQ_KEY appena provi a salvarlo.",
-     "en": "Codespaces refuses the GITHUB_GROQ_KEY secret as soon as you try to save it."
+     "it": "GitHub rifiuta il segreto GITHUB_GROQ_KEY appena provi a salvarlo.",
+     "en": "GitHub refuses the secret GITHUB_GROQ_KEY as soon as you try to save it."
     },
     "migliore": "rinomina",
     "quasi": [],
@@ -788,8 +863,8 @@
      "nome": "GROQ_API_KEY"
     },
     "spiega": {
-     "it": "Il prefisso GITHUB_ è riservato: chiamalo GROQ_API_KEY.",
-     "en": "The GITHUB_ prefix is reserved: call it GROQ_API_KEY."
+     "it": "Il nome non può cominciare con GITHUB_: chiamalo GROQ_API_KEY.",
+     "en": "The name cannot start with GITHUB_: call it GROQ_API_KEY."
     }
    }
   ],
@@ -803,8 +878,8 @@
     "en": "You decide"
    },
    "codespace": {
-    "it": "codespace",
-    "en": "codespace"
+    "it": "Codespace",
+    "en": "Codespace"
    },
    "stato_acceso": {
     "it": "acceso",
@@ -859,8 +934,8 @@
     "en": "public"
    },
    "descrizione_scena": {
-    "it": "A sinistra le sorgenti dei valori con le loro valvole, a destra il codespace con il terminale; nella seconda vista le porte 8000 e 8025 e tre visitatori che provano ad aprirle.",
-    "en": "On the left the value sources with their valves, on the right the codespace with its terminal; in the second view ports 8000 and 8025 and three visitors who try to open them."
+    "it": "A sinistra le quattro provenienze di un valore, ognuna con il suo nome; a destra il Codespace con il terminale. Nella seconda vista le porte 8000 e 8025 e tre persone che provano ad aprirle.",
+    "en": "On the left the four sources of a value, each with its name; on the right the Codespace with the terminal. In the second view ports 8000 and 8025 and three people trying to open them."
    },
    "titolo_destra": {
     "it": "Che cosa succede",
@@ -879,12 +954,12 @@
     "en": "In window 3 choose an answer for each situation, then press «Check»."
    },
    "regola": {
-    "it": "Il file dice che cosa serve, i segreti di Codespaces danno i valori, la porta resta privata finché non serve altro.",
-    "en": "The file says what is needed, Codespaces secrets give the values, the port stays private until something else is needed."
+    "it": "Il file dice che cosa serve, i segreti danno i valori, la porta resta privata finché non serve altro.",
+    "en": "The file says what is needed, secrets give the values, the port stays private until something else is needed."
    },
    "esercizio_titolo": {
-    "it": "Mettilo in pratica",
-    "en": "Put it into practice"
+    "it": "Per approfondire nel Codespace",
+    "en": "To go deeper in the Codespace"
    },
    "esercizio_punti": [
     {
@@ -892,10 +967,22 @@
      "en": "In the exercise declare GROQ_API_KEY under «secrets» and remove every secret value from containerEnv."
     },
     {
-     "it": "Nel Codespace: crea il segreto in Settings → Codespaces, riapri il codespace e prova echo $GROQ_API_KEY; nella scheda PORTS controlla che 8000 sia privata.",
-     "en": "In the Codespace: create the secret in Settings → Codespaces, reopen the codespace and try echo $GROQ_API_KEY; in the PORTS tab check that 8000 is private."
+     "it": "Nel Codespace vero: crea il segreto, «Stop codespace» e riapri, poi il controllo con segreto.py; nella scheda PORTS la 8000 resta privata.",
+     "en": "In the real Codespace: create the secret, «Stop codespace» and reopen, then the check with segreto.py; in the PORTS tab 8000 stays private."
     }
-   ]
+   ],
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   }
   },
   "testi": {
    "esercizio": {
@@ -907,52 +994,52 @@
     "en": "finto"
    },
    "val_segreto": {
-    "it": "gsk_•••• (dal segreto)",
-    "en": "gsk_•••• (from the secret)"
+    "it": "{nome}: presente",
+    "en": "{nome}: presente"
    },
    "val_file": {
-    "it": "gsk_•••• (scritta nel file!)",
-    "en": "gsk_•••• (in the file!)"
+    "it": "{nome}: presente",
+    "en": "{nome}: presente"
    },
    "val_vuota": {
-    "it": "(riga vuota)",
-    "en": "(empty line)"
+    "it": "{nome}: assente",
+    "en": "{nome}: assente"
    },
    "val_rifiutato": {
-    "it": "(segreto mai creato)",
-    "en": "(secret never created)"
+    "it": "{nome}: assente",
+    "en": "{nome}: assente"
    },
    "val_repo": {
-    "it": "tok_repo•••• (vince il repo)",
-    "en": "tok_repo•••• (repo wins)"
+    "it": "{nome}: presente",
+    "en": "{nome}: presente"
    },
    "esito_segreto": {
-    "it": "GROQ_API_KEY arriva dal segreto personale come variabile d'ambiente: nel repo non c'è.",
-    "en": "GROQ_API_KEY comes from the personal secret as an environment variable: it is not in the repo."
+    "it": "GROQ_API_KEY arriva dal segreto del Codespace come variabile d'ambiente: nel repo non c'è.",
+    "en": "GROQ_API_KEY arrives from the Codespace secret as an environment variable: it is not in the repo."
    },
    "esito_file": {
-    "it": "La chiave scritta in containerEnv funziona, ma ora sta nel repo e nella sua storia: va revocata e spostata nei segreti.",
-    "en": "The key written in containerEnv works, but now it is in the repo and its history: it must be revoked and moved to the secrets."
+    "it": "La chiave scritta in containerEnv funziona, ma ora sta nel repo e nella sua storia: è persa, ne crei una nuova.",
+    "en": "The key written in containerEnv works, but it is now in the repo and its history: it is lost, you create a new one."
    },
    "esito_nessuno": {
-    "it": "Nessuna chiave: l'assistente resta sul backend finto, e il terminale stampa una riga vuota.",
-    "en": "No key: the assistant stays on the fake backend, and the terminal prints an empty line."
+    "it": "Nessuna chiave: l'assistente resta sul backend finto e il controllo risponde «assente».",
+    "en": "No key: the assistant stays on the fake backend and the check answers «assente» (absent)."
    },
    "esito_attesa": {
-    "it": "Il segreto c'è, ma il codespace era già acceso: il terminale non lo vede finché non lo fermi e lo riapri.",
-    "en": "The secret exists, but the codespace was already running: the terminal does not see it until you stop and reopen it."
+    "it": "Il segreto c'è, ma il Codespace era già acceso: il controllo risponde «assente» finché non lo fermi e lo riapri.",
+    "en": "The secret exists, but the Codespace was already on: the check answers «assente» (absent) until you stop it and reopen it."
    },
    "esito_riaperto": {
     "it": "Fermato e riaperto: il segreto arriva come variabile d'ambiente.",
     "en": "Stopped and reopened: the secret arrives as an environment variable."
    },
    "esito_rifiutato": {
-    "it": "Nome rifiutato: {nome} non rispetta le regole (lettere, numeri, trattino basso; niente cifra iniziale, niente GITHUB_).",
-    "en": "Name refused: {nome} breaks the rules (letters, numbers, underscore; no leading digit, no GITHUB_)."
+    "it": "Nome rifiutato: {nome} non rispetta le regole (lettere, numeri, trattino basso; niente numero all'inizio, niente GITHUB_). Il segreto non esiste.",
+    "en": "Name refused: {nome} breaks the rules (letters, digits, underscore; no digit first, no GITHUB_). The secret does not exist."
    },
    "esito_conflitto": {
-    "it": "Due CRM_TOKEN: vince quello del repo, il livello più basso.",
-    "en": "Two CRM_TOKENs: the repo one wins, the lowest level."
+    "it": "Due CRM_TOKEN: vince quello del repo su quello dell'organizzazione.",
+    "en": "Two CRM_TOKENs: the repo's wins over the organisation's."
    },
    "esito_porte": {
     "it": "Porta 8000 {v8000}, porta 8025 {v8025}: {chi}.",
@@ -1009,8 +1096,290 @@
    "ver_tutto_giusto": {
     "it": "Tutte giuste: sai dove va un valore e chi vede una porta.",
     "en": "All right: you know where a value goes and who sees a port."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   },
+   "cmd_controllo": {
+    "it": "$ …segreto.py {nome}",
+    "en": "$ …segreto.py {nome}"
+   },
+   "cmd_echo": {
+    "it": "$ echo ${nome}",
+    "en": "$ echo ${nome}"
    }
+  },
+  "legenda": {
+   "valvole": [
+    {
+     "segno": {
+      "it": "quattro rettangoli a sinistra",
+      "en": "four boxes on the left"
+     },
+     "significa": {
+      "it": "le provenienze di un valore: il file, il tuo account, il repo, l'organizzazione",
+      "en": "the sources of a value: the file, your account, the repo, the organisation"
+     }
+    },
+    {
+     "segno": {
+      "it": "cerchio accanto al rettangolo",
+      "en": "circle next to the box"
+     },
+     "significa": {
+      "it": "diventa rosso se il nome del segreto è rifiutato",
+      "en": "turns red if the secret's name is refused"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo che scorre",
+      "en": "moving box"
+     },
+     "significa": {
+      "it": "il valore che va verso il Codespace",
+      "en": "the value going towards the Codespace"
+     }
+    },
+    {
+     "segno": {
+      "it": "riga con $",
+      "en": "line with $"
+     },
+     "significa": {
+      "it": "il controllo del nucleo, segreto.py, accorciato: risponde presente o assente, mai il valore",
+      "en": "the core's check, segreto.py, shortened: it answers presente or assente, never the value"
+     }
+    },
+    {
+     "segno": {
+      "it": "striscia in basso",
+      "en": "strip at the bottom"
+     },
+     "significa": {
+      "it": "la storia dei commit del repo: rossa se la chiave è nel file",
+      "en": "the repo's commit history: red if the key is in the file"
+     }
+    }
+   ],
+   "porte": [
+    {
+     "segno": {
+      "it": "rettangolo a sinistra",
+      "en": "box on the left"
+     },
+     "significa": {
+      "it": "il tuo Codespace, con il CRM e le porte 8000 e 8025",
+      "en": "your Codespace, with the CRM and ports 8000 and 8025"
+     }
+    },
+    {
+     "segno": {
+      "it": "scritta sotto la porta",
+      "en": "label under the port"
+     },
+     "significa": {
+      "it": "la visibilità: privata, organizzazione o pubblica",
+      "en": "the visibility: private, organisation or public"
+     }
+    },
+    {
+     "segno": {
+      "it": "tre cerchi a destra",
+      "en": "three circles on the right"
+     },
+     "significa": {
+      "it": "tu, un collega dell'organizzazione, uno sconosciuto",
+      "en": "you, an organisation colleague, a stranger"
+     }
+    },
+    {
+     "segno": {
+      "it": "numero in basso",
+      "en": "number at the bottom"
+     },
+     "significa": {
+      "it": "quante persone vedono i dati dei contatti",
+      "en": "how many people see the contact data"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "tre_posti",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un valore serve al Codespace: lo",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "tre_posti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nel file, che sta nel repo",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_posti",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• containerEnv → vale per tutto",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_posti",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• remoteEnv → vale per il",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_posti",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "I segreti invece li custodisce GitHub:",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riavvio",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Come nel nucleo: un segreto creato",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riavvio",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nella scena il controllo è quello",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "nomi",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il nome di un segreto ha",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "nomi",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Lo stesso nome può stare nel",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porte",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nel nucleo le visibilità della porta",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porte",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• organizzazione → la aprono tutti",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porte",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "portsAttributes nel file dà un'etichetta alla",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "porte",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Per chi vuole il dettaglio, dal",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_valvole",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque situazioni: per ognuna scegli dove",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_valvole",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 12, approfondimento facoltativo",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nel file solo valori non segreti,",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un segreto arriva all'accensione e con",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Le porte nascono private: organizzazione o",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }
