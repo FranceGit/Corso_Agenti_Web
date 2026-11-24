@@ -87,8 +87,8 @@
    },
    "fai": [
     {
-     "it": "L'agente manda al CRM un lead con nome e azienda, senza email. Scrivi il codice di risposta del CRM: solo il numero.",
-     "en": "The agent sends the CRM a lead with nome and azienda, without email. Type the CRM's response code: the number only."
+     "it": "L'agente è un programma: manda il lead direttamente al server del CRM, senza passare dalla pagina. Il lead ha nome e azienda, ma non l'email, che è un campo obbligatorio. Scrivi il codice di risposta del CRM: solo il numero.",
+     "en": "The agent is a program: it sends the lead straight to the CRM server, without going through the page. The lead has nome and azienda, but not the email, which is a required field. Type the CRM's response code: just the number."
     }
    ],
    "guarda": {
@@ -109,8 +109,8 @@
      "en": "Right: 400 means wrong data. The CRM saved nothing."
     },
     "esito_no": {
-     "it": "Non è quel codice. I tre codici sono nella scheda «Accettato o respinto: il CRM controlla sempre», passo 1. Scrivi solo il numero.",
-     "en": "Not that code. The three codes are in the lesson «Accepted or rejected: the CRM always checks», step 1. Type the number only."
+     "it": "Non è quel codice. Un campo obbligatorio che manca è un dato sbagliato: il codice dei dati sbagliati è nella scheda «Accettato o respinto: il CRM controlla sempre», passo 1. Scrivi solo il numero.",
+     "en": "Not that code. A missing required field is wrong data: the code for wrong data is in the lesson «Accepted or rejected: the CRM always checks», step 1. Type just the number."
     }
    },
    "errori": [
@@ -135,6 +135,17 @@
       "it": "Scrivi il codice dei dati sbagliati.",
       "en": "Type the code for wrong data."
      }
+    },
+    {
+     "se_compare": "nessun|niente|none|nothing",
+     "spiega": {
+      "it": "La pagina, se lo ferma, non fa arrivare niente al server. Ma l'agente non passa dalla pagina: il server riceve il lead e risponde.",
+      "en": "The page, if it stops it, lets nothing reach the server. But the agent does not go through the page: the server receives the lead and answers."
+     },
+     "fai": {
+      "it": "Scrivi il codice con cui risponde il server.",
+      "en": "Type the code the server answers with."
+     }
     }
    ]
   },
@@ -150,8 +161,8 @@
    },
    "fai": [
     {
-     "it": "Lo stesso lead del passo 2: nome e azienda ci sono. Scrivi il nome del campo obbligatorio che manca, come è scritto nello schema.",
-     "en": "The same lead as step 2: nome and azienda are there. Type the name of the missing required field, as written in the schema."
+     "it": "Lo stesso lead del passo 2: nome e azienda ci sono. Scrivi il nome del campo obbligatorio che manca, come è scritto nello schema: una parola, in minuscolo.",
+     "en": "The same lead as step 2: nome and azienda are there. Type the name of the missing required field, as written in the schema: one word, in lower case."
     }
    ],
    "guarda": {
@@ -213,8 +224,8 @@
    },
    "fai": [
     {
-     "it": "All'utente dell'agente sono stati dati otto permessi: contact:read = leggere i contatti; contact:update = modificare un contatto; contact:delete = cancellare un contatto; company:read = leggere le aziende; company:delete = cancellare un'azienda; timeline:read = leggere lo storico; opportunity:transition = cambiare stato a una trattativa; activity:create = scrivere un'attività. Il compito: leggere i contatti, leggere lo storico, scrivere un'attività. Scrivi solo i permessi che servono al compito, separati da una virgola.",
-     "en": "The agent's user was given eight permissions: contact:read = read the contacts; contact:update = edit a contact; contact:delete = delete a contact; company:read = read the companies; company:delete = delete a company; timeline:read = read the history; opportunity:transition = change a deal's stage; activity:create = write an activity. The task: read the contacts, read the history, write an activity. Type only the permissions the task needs, separated by commas."
+     "it": "All'utente dell'agente sono stati dati otto permessi: contact:read = leggere i contatti; contact:update = modificare un contatto; contact:delete = cancellare un contatto; company:read = leggere le aziende; company:delete = cancellare un'azienda; timeline:read = leggere lo storico; opportunity:transition = cambiare stato a una trattativa; activity:create = scrivere un'attività. Il compito: leggere i contatti, leggere lo storico, scrivere un'attività. Scrivi solo i permessi che servono al compito, con le sigle in inglese (nella forma cosa:azione), separati da una virgola.",
+     "en": "The agent's user was given eight permissions: contact:read = read the contacts; contact:update = edit a contact; contact:delete = delete a contact; company:read = read the companies; company:delete = delete a company; timeline:read = read the history; opportunity:transition = change a deal's state; activity:create = write an activity. The task: read the contacts, read the history, write an activity. Type only the permissions the task needs, with the English codes (in the form thing:action), separated by a comma."
     }
    ],
    "guarda": {
@@ -288,6 +299,17 @@
       "it": "Togli i permessi che cominciano con company:.",
       "en": "Remove the permissions starting with company:."
      }
+    },
+    {
+     "se_compare": "^(?![\\s\\S]*:)[\\s\\S]*(legg|scriv|read|writ)",
+     "spiega": {
+      "it": "Il significato è giusto, ma qui servono le sigle in inglese, come nel CRM.",
+      "en": "The meaning is right, but here the English codes are needed, as in the CRM."
+     },
+     "fai": {
+      "it": "Scrivi le sigle nella forma cosa:azione, separate da una virgola.",
+      "en": "Type the codes in the form thing:action, separated by a comma."
+     }
     }
    ]
   },
@@ -303,8 +325,8 @@
    },
    "fai": [
     {
-     "it": "Nello storico delle azioni le righe del lavoro dell'agente sono a nome di Laura Donati. Che cosa va cambiato? Scrivi una parola: utente oppure permessi.",
-     "en": "In the action history the rows of the agent's work are in Laura Donati's name. What must change? Type one word: user or permissions."
+     "it": "Nello storico delle azioni le righe del lavoro dell'agente sono a nome di Laura Donati. Che cosa va cambiato perché lo storico dica chi ha agito davvero? Scrivi una parola.",
+     "en": "In the action history the lines of the agent's work are under Laura Donati's name. What must be changed so that the history says who really acted? Type one word."
     }
    ],
    "guarda": {
@@ -319,7 +341,7 @@
     "controllo": {
      "tipo": "contiene_tutti",
      "schemi": [
-      "^\\s*(l.)?(utente|user)\\s*$"
+      "^\\s*(l.|un\\s+|il\\s+suo\\s+|the\\s+|an?\\s+|its\\s+)?(utente|user)(\\s+(suo|nuovo|dell.agente|of\\s+its\\s+own|own))?\\s*\\.?\\s*$"
      ]
     },
     "esito_ok": {
@@ -328,7 +350,7 @@
     },
     "esito_no": {
      "it": "Non è quello. Il problema è il nome che compare sulle righe: rileggi la scheda «Un utente tutto suo per l'agente», passo 1. Scrivi una sola parola.",
-     "en": "Not that. The problem is the name on the rows: reread the lesson «A user of its own for the agent», step 1. Type one word only."
+     "en": "Not that. The problem is the name on the lines: read the lesson «A user of its own for the agent», step 1 again. Type just one word."
     }
    },
    "errori": [
@@ -336,11 +358,22 @@
      "se_compare": "permess|permission",
      "spiega": {
       "it": "I permessi decidono che cosa si può fare, non a nome di chi risulta.",
-      "en": "Permissions decide what can be done, not whose name shows up."
+      "en": "Permissions decide what can be done, not under whose name it shows."
      },
      "fai": {
-      "it": "Scrivi l'altra parola.",
-      "en": "Type the other word."
+      "it": "Pensa al nome con cui l'agente entra nel CRM.",
+      "en": "Think of the name the agent logs into the CRM with."
+     }
+    },
+    {
+     "se_compare": "storico|history",
+     "spiega": {
+      "it": "Lo storico non si modifica: dice il nome con cui si è entrati.",
+      "en": "The history cannot be edited: it says the name used to log in."
+     },
+     "fai": {
+      "it": "Pensa a che cosa va cambiato prima che l'agente entri.",
+      "en": "Think of what must change before the agent logs in."
      }
     }
    ]

@@ -1,5 +1,5 @@
 {
- "_why": "Esercizio guidato del NUCLEO di O2, dentro il portale senza Codespace (agente V5-O2-NUCLEO, 23/11/2026; PROGETTO_O2_v01 §1.3.3). Rifà con le parole dello studente i passi essenziali dell'adozione di campagne-crm visti nelle schede PO2.N1-PO2.N7. Il passo 5 (risultato del test) si scrive a memoria, con il rimando alla scheda del test: la scena di PO2.N8 non ha il test. CORREZIONI-STUDENTE (24/11/2026): ogni passo indica la scheda da riaprire (campo 'scheda'), come promette l'introduzione.",
+ "_why": "Esercizio guidato del NUCLEO di O2, dentro il portale senza Codespace (agente V5-O2-NUCLEO, 23/11/2026; PROGETTO_O2_v01 §1.3.3). Rifà con le parole dello studente i passi essenziali dell'adozione di campagne-crm visti nelle schede PO2.N1-PO2.N7. Il passo 5 (risultato del test) si scrive a memoria, con il rimando alla scheda del test: la scena di PO2.N8 non ha il test. CORREZIONI-STUDENTE (24/11/2026): ogni passo indica la scheda da riaprire (campo 'scheda'), come promette l'introduzione. G3 (24/11/2026): il passo 3 chiede la riga del file .env (PO0.8) al posto di .env.example, che nessuna scheda mostra; l'id del passo resta «env_esempio» perché i progressi salvati usano gli id.",
  "versione_schema": 1,
  "id": "o2_adotta_campagne",
  "pillola": "PO2.N8",
@@ -179,8 +179,8 @@
   {
    "id": "env_esempio",
    "scheda": {
-    "pillola": "PO2.N2",
-    "segmento": "settings"
+    "pillola": "PO0.8",
+    "segmento": "env"
    },
    "dove": {
     "it": "Nella casella qui sotto, dentro questa pagina del portale.",
@@ -188,8 +188,8 @@
    },
    "fai": [
     {
-     "it": "Che cos'è .env.example: è un file che sta nel repo e fa da modello del file .env. Ha gli stessi nomi delle variabili, ma dopo il segno = non ha nessun valore: così non contiene segreti. Chi copierà il repo dopo di te ci legge quali variabili deve preparare. Ora scrivi la sua unica riga: il nome della variabile che manca nel messaggio KeyError del passo 2, il segno = e poi nessun valore.",
-     "en": "What .env.example is: a file that lives in the repo and serves as a model of the .env file. It has the same variable names, but nothing after the = sign: so it holds no secrets. Whoever copies the repo after you reads in it which variables to prepare. Now type its only line: the name of the variable missing in the KeyError message of step 2, the = sign and then no value."
+     "it": "Ora prepari la chiave sul tuo computer, nel file .env, che git non spedisce. Scrivi la riga del file: il nome della variabile che manca nel messaggio KeyError del passo 2, il segno = e, al posto della chiave vera, la parola CHIAVE. In questa casella non scrivere mai una chiave vera.",
+     "en": "Now you prepare the key on your computer, in the .env file, which git does not send. Type the file's line: the name of the variable missing in the KeyError message of step 2, the = sign and, instead of the real key, the word CHIAVE. Never type a real key in this box."
     }
    ],
    "guarda": {
@@ -198,45 +198,45 @@
    },
    "consegna": {
     "etichetta": {
-     "it": "La riga di .env.example",
-     "en": "The .env.example line"
+     "it": "La riga del file .env",
+     "en": "The line of the .env file"
     },
     "controllo": {
      "tipo": "contiene_tutti",
      "schemi": [
-      "^\\s*LLM_API_KEY\\s*=\\s*$"
+      "^\\s*LLM_API_KEY\\s*=\\s*\\S"
      ]
     },
     "esito_ok": {
-     "it": "Giusto: il nome senza valore dice che cosa serve senza svelare niente. La chiave vera sta solo nel tuo file .env, che git non spedisce.",
-     "en": "Right: the name with no value says what is needed and reveals nothing. The real key lives only in your .env file, which git does not send."
+     "it": "Giusto: nome, segno = e valore. Il file .env resta sul tuo computer, perché .gitignore lo tiene fuori dal repo; il programma lo legge come variabile d'ambiente.",
+     "en": "Right: name, = sign and value. The .env file stays on your computer, because .gitignore keeps it out of the repo; the program reads it as an environment variable."
     },
     "esito_no": {
-     "it": "Serve il nome esatto della variabile, poi il segno = e poi niente. Il nome è nella riga 4 di settings.py.",
-     "en": "You need the exact variable name, then the = sign and then nothing. The name is in line 4 of settings.py."
+     "it": "Serve il nome esatto della variabile, poi il segno = e poi la parola CHIAVE. Il nome è nel messaggio del passo 2; la forma NOME=valore è nella scheda «Chiavi e segreti», passo 3.",
+     "en": "You need the exact variable name, then the = sign and then the word CHIAVE. The name is in the message of step 2; the NAME=value form is in the lesson «Keys and secrets», step 3."
     }
    },
    "errori": [
     {
-     "se_compare": "LLM_API_KEY\\s*=\\s*\\S",
+     "se_compare": "^\\s*LLM_API_KEY\\s*=\\s*$",
      "spiega": {
-      "it": "Hai scritto qualcosa dopo il segno =. In un file del repo non va mai una chiave, nemmeno finta.",
-      "en": "You typed something after the = sign. A key never goes in a repo file, not even a fake one."
+      "it": "Dopo il segno = manca il valore: senza, il programma si fermerebbe ancora.",
+      "en": "The value after the = sign is missing: without it, the program would still stop."
      },
      "fai": {
-      "it": "Cancella tutto ciò che viene dopo il segno =.",
-      "en": "Delete everything after the = sign."
+      "it": "Scrivi la parola CHIAVE dopo il segno =.",
+      "en": "Type the word CHIAVE after the = sign."
      }
     },
     {
      "se_compare": "GROQ",
      "spiega": {
       "it": "Il programma legge la variabile LLM_API_KEY: il nome deve essere quello, qualunque servizio tu usi.",
-      "en": "The program reads the variable LLM_API_KEY: the name must be that, whichever service you use."
+      "en": "The program reads the variable LLM_API_KEY: the name must be that one, whatever service you use."
      },
      "fai": {
-      "it": "Scrivi LLM_API_KEY seguito dal segno =.",
-      "en": "Type LLM_API_KEY followed by the = sign."
+      "it": "Scrivi LLM_API_KEY, il segno = e la parola CHIAVE.",
+      "en": "Type LLM_API_KEY, the = sign and the word CHIAVE."
      }
     },
     {
@@ -246,8 +246,19 @@
       "en": "The = sign after the name is missing."
      },
      "fai": {
-      "it": "Aggiungi = alla fine.",
-      "en": "Add = at the end."
+      "it": "Aggiungi = e poi la parola CHIAVE.",
+      "en": "Add = and then the word CHIAVE."
+     }
+    },
+    {
+     "se_compare": "LLM_API_KEY[\"']?\\s*:",
+     "spiega": {
+      "it": "Nel file .env fra nome e valore va il segno =, non i due punti del JSON.",
+      "en": "In the .env file the = sign goes between name and value, not the JSON colon."
+     },
+     "fai": {
+      "it": "Metti = al posto dei due punti.",
+      "en": "Put = in place of the colon."
      }
     }
    ]
@@ -443,7 +454,7 @@
     "controllo": {
      "tipo": "contiene_tutti",
      "schemi": [
-      "consenso|permesso|autorizzazione|licenza|consent|permission|licen[cs]e"
+      "consenso|permesso|autorizzazione|autorizza|licenza|accordo|approvazione|via libera|consent|permission|authori[sz]ation|licen[cs]e|agreement|approval|go-ahead"
      ]
     },
     "esito_ok": {

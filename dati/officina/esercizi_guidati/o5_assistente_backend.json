@@ -93,7 +93,7 @@
    "id": "chi_risponde",
    "scheda": {
     "pillola": "PO5.N1",
-    "segmento": "tre"
+    "segmento": "uguale"
    },
    "dove": {
     "it": "Nella casella qui sotto, dentro questa pagina del portale.",
@@ -101,8 +101,8 @@
    },
    "fai": [
     {
-     "it": "Il comando risponde: [finto] Ciao! Sono l'assistente finto dell'Officina… Scrivi il nome del backend che ha risposto.",
-     "en": "The command answers: [finto] Ciao! Sono l'assistente finto dell'Officina… Type the name of the backend that answered."
+     "it": "Sei in treno, senza rete, e non hai nessuna chiave. Vuoi provare l'assistente senza accendere nessun altro programma. Quale backend può rispondere? Scrivi il suo nome.",
+     "en": "You are on a train, with no network, and you have no key. You want to try the assistant without starting any other program. Which backend can answer? Type its name."
     }
    ],
    "guarda": {
@@ -117,39 +117,50 @@
     "controllo": {
      "tipo": "contiene_tutti",
      "schemi": [
-      "^\\s*\\[?finto\\]?\\s*$"
+      "^\\s*(il\\s+|the\\s+)?(backend\\s+)?\\[?(finto|fake)\\]?(\\s+backend)?\\s*\\.?\\s*$"
      ]
     },
     "esito_ok": {
-     "it": "Giusto: la parola fra parentesi quadre davanti alla risposta dice chi ha risposto. Qui il backend finto, quello delle risposte fisse.",
-     "en": "Right: the word in square brackets before the answer says who answered. Here the fake backend («finto»), the one with fixed answers."
+     "it": "Giusto: il backend finto risponde senza rete, senza chiave e senza altri programmi, con risposte fisse. È quello delle prove.",
+     "en": "Right: the fake backend answers with no network, no key and no other program, with fixed answers. It is the one for tests."
     },
     "esito_no": {
-     "it": "Scrivi una sola parola: il nome che vedi fra parentesi quadre davanti alla risposta.",
-     "en": "Type one word only: the name you see in square brackets before the answer."
+     "it": "Scrivi il nome di uno dei tre backend: quello che non chiede niente. Lo trovi nella scheda «Un assistente, tre backend», passo 2.",
+     "en": "Type the name of one of the three backends: the one that asks for nothing. It is in the lesson «One assistant, three backends», step 2."
     }
    },
    "errori": [
     {
-     "se_compare": "groq|ollama",
+     "se_compare": "ollama",
      "spiega": {
-      "it": "Quel backend qui non ha risposto.",
-      "en": "That backend did not answer here."
+      "it": "Ollama lavora sul tuo computer, ma è un programma che deve essere acceso.",
+      "en": "Ollama works on your computer, but it is a program that must be running."
      },
      "fai": {
-      "it": "Guarda la parola fra parentesi quadre davanti alla risposta.",
-      "en": "Look at the word in square brackets before the answer."
+      "it": "Scegli il backend che non chiede nemmeno quello.",
+      "en": "Choose the backend that does not even ask for that."
      }
     },
     {
-     "se_compare": "assistente",
+     "se_compare": "groq",
      "spiega": {
-      "it": "L'assistente è il programma: ti chiedo quale backend ha risposto per lui.",
-      "en": "The assistant is the program: the question is which backend answered for it."
+      "it": "Groq lavora in rete e chiede una chiave: qui non hai né l'una né l'altra.",
+      "en": "Groq works on the network and asks for a key: here you have neither."
      },
      "fai": {
-      "it": "Guarda la parola fra parentesi quadre.",
-      "en": "Look at the word in square brackets."
+      "it": "Scegli un backend che lavora sul tuo computer.",
+      "en": "Choose a backend that works on your computer."
+     }
+    },
+    {
+     "se_compare": "assistente|assistant",
+     "spiega": {
+      "it": "L'assistente è il programma: ti chiedo quale backend risponde per lui.",
+      "en": "The assistant is the program: the question is which backend answers for it."
+     },
+     "fai": {
+      "it": "Scrivi il nome di un backend.",
+      "en": "Type the name of a backend."
      }
     }
    ]
@@ -253,8 +264,8 @@
    },
    "fai": [
     {
-     "it": "Ora l'assistente si ferma: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». Sei in un Codespace: scrivi il nome del posto dove metti la chiave, in una o due parole (la forma è «in un …»).",
-     "en": "Now the assistant stops: the environment variable GROQ_API_KEY is empty or missing. You are in a Codespace: type the name of the place where you put the key, in one or two words (the form is «in a …»)."
+     "it": "Ora l'assistente si ferma: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». Sei in un Codespace: scrivi il nome del posto dove metti la chiave. Basta una parola.",
+     "en": "Now the assistant stops: «backend 'groq' chosen but the environment variable GROQ_API_KEY is empty or missing». You are in a Codespace: type the name of the place where you put the key. One word is enough."
     }
    ],
    "guarda": {
@@ -318,8 +329,8 @@
    },
    "fai": [
     {
-     "it": "Un collega ha scritto la chiave nel file. La riga ora è: \"variabile_chiave\": \"gsk_••••••••\" (i pallini coprono la chiave). Riscrivi la riga come deve essere.",
-     "en": "A colleague wrote the key in the file. The line now reads: \"variabile_chiave\": \"gsk_••••••••\" (the dots hide the key). Rewrite the line as it must be."
+     "it": "Un collega ha scritto la chiave nel file. La riga ora è: \"variabile_chiave\": \"gsk_••••••••\" (le chiavi di Groq cominciano con gsk_; i pallini coprono il resto). Riscrivi la riga come deve essere, con le virgolette e i due punti come nel file.",
+     "en": "A colleague wrote the key in the file. The line now is: \"variabile_chiave\": \"gsk_••••••••\" (Groq keys start with gsk_; the dots hide the rest). Rewrite the line as it should be, with the quotes and the colon as in the file."
     }
    ],
    "guarda": {
@@ -394,8 +405,8 @@
    },
    "fai": [
     {
-     "it": "Groq rifiuta la richiesta: «riprova fra 12 secondi». Che cosa fa un programma fatto bene? Scrivi una parola fra queste tre: aspetta, inventa, riprova.",
-     "en": "Groq refuses the request: try again in 12 seconds. What does a well-made program do? Type one of these three words: aspetta (wait), inventa (make up), riprova (retry)."
+     "it": "Groq rifiuta la richiesta: «riprova fra 12 secondi». Che cosa fa un programma fatto bene, prima di mandare di nuovo la richiesta? Scrivi un verbo.",
+     "en": "Groq refuses the request: «retry in 12 seconds». What does a well-made program do before sending the request again? Type one verb."
     }
    ],
    "guarda": {
@@ -404,13 +415,13 @@
    },
    "consegna": {
     "etichetta": {
-     "it": "Una parola",
-     "en": "One word"
+     "it": "Un verbo",
+     "en": "One verb"
     },
     "controllo": {
      "tipo": "contiene_tutti",
      "schemi": [
-      "^\\s*aspetta\\w*\\s*\\.?\\s*$"
+      "^\\s*(aspett\\w*|attend\\w*|wait\\w*)(\\s+12\\s+secondi|\\s+12\\s+seconds)?\\s*\\.?\\s*$"
      ]
     },
     "esito_ok": {
@@ -418,38 +429,49 @@
      "en": "Right: it waits the stated time, then retries. It is the free plan's usage limit: you respect it, you do not dodge it."
     },
     "esito_no": {
-     "it": "Scrivi una sola delle tre parole: aspetta, inventa, riprova.",
-     "en": "Type just one of the three words: aspetta, inventa, riprova."
+     "it": "Scrivi un solo verbo: che cosa fa il programma nei 12 secondi? Lo trovi nella scheda «I limiti del piano gratuito», passo 3.",
+     "en": "Type just one verb: what does the program do during the 12 seconds? It is in the lesson «The free plan's limits», step 3."
     }
    },
    "errori": [
     {
-     "se_compare": "inventa",
+     "se_compare": "invent",
      "spiega": {
       "it": "Inventare una risposta è un ripiego silenzioso: nessuno saprebbe che è finta.",
-      "en": "Making up an answer is a silent fallback: nobody would know it is fake."
+      "en": "Inventing an answer is a silent fallback: nobody would know it is fake."
      },
      "fai": {
-      "it": "Scegli un'altra parola.",
-      "en": "Choose another word."
+      "it": "Pensa a che cosa chiede il messaggio di Groq.",
+      "en": "Think of what Groq's message asks."
      }
     },
     {
-     "se_compare": "riprova",
+     "se_compare": "riprov|retry|ripet|repeat",
      "spiega": {
       "it": "Riprovare subito consuma altre richieste e il rifiuto continua.",
       "en": "Retrying at once uses up more requests and the refusal goes on."
      },
      "fai": {
-      "it": "Scegli un'altra parola.",
-      "en": "Choose another word."
+      "it": "Che cosa si fa prima di riprovare?",
+      "en": "What do you do before retrying?"
+     }
+    },
+    {
+     "se_compare": "cambi|chang|ollama|finto|fake",
+     "spiega": {
+      "it": "Cambiare backend di nascosto è un ripiego: il messaggio dice già che cosa fare.",
+      "en": "Secretly changing backend is a fallback: the message already says what to do."
+     },
+     "fai": {
+      "it": "Fai ciò che chiede il messaggio.",
+      "en": "Do what the message asks."
      }
     }
    ]
   }
  ],
  "conclusione": {
-  "it": "Hai lanciato l'assistente, letto chi ha risposto, scelto Groq senza toccare il file, messo la chiave al posto giusto, tolto una chiave da un file e rispettato il limite d'uso. Sono i passi che servono ogni volta che un programma usa un modello.",
-  "en": "You ran the assistant, read who answered, chose Groq without touching the file, put the key in the right place, removed a key from a file and respected the usage limit. These are the steps needed every time a program uses a model."
+  "it": "Hai lanciato l'assistente, scelto il backend che lavora senza rete, scelto Groq senza toccare il file, messo la chiave al posto giusto, tolto una chiave da un file e rispettato il limite d'uso. Sono i passi che servono ogni volta che un programma usa un modello.",
+  "en": "You launched the assistant, chose the backend that works without a network, chose Groq without touching the file, put the key in the right place, removed a key from a file and respected the usage limit. These are the steps needed every time a program uses a model."
  }
 }
