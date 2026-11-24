@@ -112,6 +112,62 @@ def test_pillola_che_cita_un_esercizio_guidato_assente(dati_pilota, tmp_path):
         crea_app(config_da(dati), cartella_stato=tmp_path / "s")
 
 
+def _riscrivi_prova(dati: dict, modifica) -> None:
+    """Riscrive l'esercizio guidato di prova nella cartella temporanea (copia di quella vera) di dati_pilota."""
+    from pathlib import Path
+    f = Path(dati["officina"]["cartella_esercizi_guidati"]) / f"{EID}.json"
+    e = json.loads(f.read_text(encoding="utf-8"))
+    modifica(e)
+    f.write_text(json.dumps(e, ensure_ascii=False), encoding="utf-8")
+
+
+def test_rimando_alla_scheda_nella_vista(dati_pilota, tmp_path):
+    """CORREZIONI-STUDENTE: il passo indica la scheda da riaprire; il server dà codice, titolo e passo nella lingua chiesta."""
+    def rimandi(e):
+        e["passi"][0]["scheda"] = {"pillola": "PO0.1", "segmento": "lampadina"}
+        e["passi"][1]["scheda"] = {"pillola": "PO0.1"}
+    _riscrivi_prova(dati_pilota, rimandi)
+    c = client(dati_pilota, tmp_path / "s")
+    v = c.get(f"/api/officina/guidati/{EID}?lingua=it").json()
+    assert v["passi"][0]["scheda"] == {"pillola": "PO0.1", "codice": "O0 · 1", "titolo": "Le quattro finestre della lezione",
+                                       "passo": "2. Agisci in una, guardi in due"}
+    assert v["passi"][1]["scheda"]["passo"] is None and v["passi"][2]["scheda"] is None
+    en = c.get(f"/api/officina/guidati/{EID}?lingua=en").json()
+    assert en["passi"][0]["scheda"]["titolo"] == "The four windows of the lesson"
+
+
+@pytest.mark.parametrize("scheda, errore", [
+    ({"pillola": "PO9.9"}, "scheda PO9.9 inesistente"),
+    ({"pillola": "PO0.1", "segmento": "nessuno"}, "non ha il passo 'nessuno'"),
+])
+def test_rimando_a_una_scheda_sbagliata_ferma_l_avvio(dati_pilota, tmp_path, scheda, errore):
+    _riscrivi_prova(dati_pilota, lambda e: e["passi"][0].update(scheda=scheda))
+    with pytest.raises(ErroreConfigurazione, match=errore):
+        crea_app(config_da(dati_pilota), cartella_stato=tmp_path / "s")
+
+
+def test_rimando_obbligatorio_dove_la_config_lo_chiede(dati_pilota, tmp_path):
+    dati = copy.deepcopy(dati_pilota)
+    dati["officina"]["esercizi_guidati_con_rimando_scheda"] = [EID]
+    with pytest.raises(ErroreConfigurazione, match=r"i passi \['apri', 'versione', 'vuoto'\] non la indicano"):
+        crea_app(config_da(dati), cartella_stato=tmp_path / "s")
+    dati["officina"]["esercizi_guidati_con_rimando_scheda"] = ["non_esiste"]
+    with pytest.raises(ErroreConfigurazione, match="'non_esiste' assente"):
+        crea_app(config_da(dati), cartella_stato=tmp_path / "s1")
+    _riscrivi_prova(dati, lambda e: [p.update(scheda={"pillola": "PO0.1"}) for p in e["passi"]])
+    dati["officina"]["esercizi_guidati_con_rimando_scheda"] = [EID]
+    assert client(dati, tmp_path / "s2").get(f"/api/officina/guidati/{EID}?lingua=it").status_code == 200
+
+
+def test_gli_esercizi_veri_con_la_promessa_hanno_il_rimando(dati_config):
+    """Chi promette «la scheda indicata nel passo» deve stare nell'elenco della config (e quindi indicarla in ogni passo)."""
+    from corso.config import RADICE_PROGETTO
+    cartella = RADICE_PROGETTO / dati_config["officina"]["cartella_esercizi_guidati"]
+    promettono = sorted(f.stem for f in cartella.glob("*.json")
+                        if "indicata nel passo" in json.loads(f.read_text(encoding="utf-8"))["introduzione"]["it"])
+    assert promettono and set(promettono) <= set(dati_config["officina"]["esercizi_guidati_con_rimando_scheda"])
+
+
 def test_la_cartella_vera_degli_esercizi_guidati_esiste(dati_config):
     from corso.config import RADICE_PROGETTO
     assert (RADICE_PROGETTO / dati_config["officina"]["cartella_esercizi_guidati"]).is_dir()

@@ -30,7 +30,7 @@ function ambiente(S, api) {
   const dom = new JSDOM("<!doctype html><body><main id='m'></main></body>");
   const testi = Object.fromEntries(Object.entries(interfaccia).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, v.it]));
   const nomi = ["h", "t", "regoleGlossario", "paragrafiConGlossario", "mostraDefinizione", "chiudiDefinizione",
-    "montaGuidato", "disegnaGuidato", "verificaPassoGuidato"];
+    "montaGuidato", "disegnaGuidato", "rimandoScheda", "verificaPassoGuidato"];
   const errori = [];
   const corpo = `${nomi.map(sorgente).join("\n")}\nreturn { ${nomi.join(", ")} };`;
   const f = new Function("S", "document", "Node", "console", "api", "conLingua", "icona", "errore", corpo);
@@ -83,8 +83,10 @@ const GUIDATO = {
   id: "g1", pillola: "PO0.2", titolo: "Il primo comando", introduzione: "Un comando alla volta.", conclusione: "Fatto.",
   completato: false, prossimo_passo: "versione",
   passi: [
-    { id: "apri", numero: 1, dove: "Nel browser.", fai: ["Apri."], comando: null, guarda: "La pagina.", consegna: null, superato: true },
-    { id: "versione", numero: 2, dove: "Nel terminale.", fai: ["Scrivi."], comando: "docker --version", guarda: "Docker version.", consegna: { etichetta: "Incolla" }, superato: false },
+    { id: "apri", numero: 1, dove: "Nel browser.", fai: ["Apri."], comando: null, guarda: "La pagina.", consegna: null, superato: true,
+      scheda: { pillola: "PO0.1", codice: "O0 · 1", titolo: "Le quattro finestre", passo: "2. Agisci in una" } },
+    { id: "versione", numero: 2, dove: "Nel terminale.", fai: ["Scrivi."], comando: "docker --version", guarda: "Docker version.", consegna: { etichetta: "Incolla" }, superato: false,
+      scheda: { pillola: "PO0.1", codice: "O0 · 1", titolo: "Le quattro finestre", passo: null } },
     { id: "vuoto", numero: 3, dove: "Nel terminale.", fai: ["Scrivi."], comando: "curl x", guarda: "[]", consegna: { etichetta: "Incolla" }, superato: false },
   ],
 };
@@ -100,6 +102,11 @@ await prova("esercizio guidato: passi numerati, solo il prossimo aperto, errore 
   const passi = area.querySelectorAll(".guidato-passo");
   assert.equal(passi.length, 3);
   assert.equal(area.querySelectorAll(".guidato-comando")[0].textContent, "docker --version");
+  // CORREZIONI-STUDENTE: il rimando alla scheda da riaprire, con il passo se c'e'; nessuna riga se il passo non ne ha
+  const rim = [...passi].map((p) => p.querySelector(".guidato-scheda"));
+  assert.equal(rim[0].textContent, `${interfaccia.guidato_scheda.it} la scheda O0 · 1 «Le quattro finestre», passo «2. Agisci in una».`);
+  assert.equal(rim[1].textContent, `${interfaccia.guidato_scheda.it} la scheda O0 · 1 «Le quattro finestre».`);
+  assert.equal(rim[2], null);
   assert.ok(passi[0].classList.contains("superato") && passi[2].classList.contains("chiuso"));
   assert.equal(passi[2].querySelector("button").disabled, true);
   const campo = passi[1].querySelector("textarea");

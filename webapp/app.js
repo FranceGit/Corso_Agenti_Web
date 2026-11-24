@@ -1779,6 +1779,7 @@ function disegnaGuidato(area, c, g) {
       onclick: () => verificaPassoGuidato(area, c, g, p, campo, esito) },
       p.consegna ? t("guidato_verifica") : t("guidato_fatto"));
     return h("li", { class: `guidato-passo ${p.superato ? "superato" : ""} ${aperto ? "" : "chiuso"}`, "data-passo": p.id },
+      rimandoScheda(p.scheda),
       h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_dove")), " ", p.dove),
       h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_fai")), h("ol", {}, p.fai.map((x) => h("li", {}, x)))),
       p.comando ? h("pre", { class: "guidato-comando" }, h("code", {}, p.comando)) : null,
@@ -1791,6 +1792,13 @@ function disegnaGuidato(area, c, g) {
     h("h2", {}, g.titolo), h("p", {}, g.introduzione),
     h("ol", { class: "guidato-passi" }, passi),
     g.completato ? h("div", { class: "guidato-conclusione", role: "status" }, icona("spunta"), g.conclusione) : null));
+}
+
+/** Il rimando alla scheda da riaprire (CORREZIONI-STUDENTE): codice visibile, titolo e, se c'e', il passo della scheda. */
+function rimandoScheda(r) {
+  if (!r) return null;
+  const testo = r.passo ? t("guidato_scheda_passo", r) : t("guidato_scheda_sola", r);
+  return h("div", { class: "guidato-riga guidato-scheda" }, h("b", {}, t("guidato_scheda")), " ", testo);
 }
 
 async function verificaPassoGuidato(area, c, g, p, campo, esito) {

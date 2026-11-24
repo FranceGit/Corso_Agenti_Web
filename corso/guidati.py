@@ -60,8 +60,16 @@ class ErroreNoto(Base):
         return self
 
 
+class RimandoScheda(Base):
+    """La scheda da riaprire se lo studente non ricorda (CORREZIONI-STUDENTE, 24/11/2026): la pillola e, se serve,
+    il segmento della sua lezione. Il server la traduce in titolo, codice visibile e titolo del passo."""
+    pillola: str = Field(min_length=1)
+    segmento: Optional[str] = Field(default=None, min_length=1)
+
+
 class Passo(Base):
     id: str = Field(pattern=r"^[a-z0-9_]+$")
+    scheda: Optional[RimandoScheda] = None
     dove: Testo
     fai: list[Testo] = Field(min_length=1)
     comando: Optional[str] = Field(default=None, min_length=1)
@@ -96,6 +104,7 @@ class EserciziGuidati:
         self.motore = motore
         rel = cfg.prendi("officina", "cartella_esercizi_guidati", tipo=str)
         self.caratteri_massimi = cfg.prendi("officina", "esercizi_guidati_caratteri_massimi", tipo=int)
+        self.con_rimando = cfg.prendi("officina", "esercizi_guidati_con_rimando_scheda", tipo=list)
         cartella = RADICE_PROGETTO / rel
         if not cartella.is_dir():
             raise ErroreConfigurazione(f"officina.cartella_esercizi_guidati: cartella {rel} assente")
@@ -114,6 +123,38 @@ class EserciziGuidati:
             if p.esercizio_guidato is not None and p.esercizio_guidato not in self.esercizi:
                 raise ErroreConfigurazione(
                     f"pillola {p.id}: esercizio_guidato {p.esercizio_guidato!r} assente da {rel}")
+        for eid in self.con_rimando:
+            if eid not in self.esercizi:
+                raise ErroreConfigurazione(f"officina.esercizi_guidati_con_rimando_scheda: esercizio guidato {eid!r} assente da {rel}")
+            senza = [p.id for p in self.esercizi[eid].passi if p.scheda is None]
+            if senza:
+                raise ErroreConfigurazione(
+                    f"esercizio guidato {eid}: l'introduzione promette la scheda da riaprire, ma i passi {senza} non la indicano")
+        for e in self.esercizi.values():
+            for p in e.passi:
+                if p.scheda is not None:
+                    self._verifica_rimando(e.id, p.id, p.scheda, pillole)
+
+    def _verifica_rimando(self, eid: str, pid: str, r: RimandoScheda, pillole: dict) -> None:
+        if r.pillola not in pillole:
+            raise ErroreConfigurazione(f"esercizio guidato {eid}, passo {pid}: scheda {r.pillola} inesistente")
+        if r.segmento is None:
+            return
+        lez = self.cat.lezioni.get(r.pillola)
+        if lez is None or r.segmento not in {s.id for s in lez.segmenti}:
+            raise ErroreConfigurazione(
+                f"esercizio guidato {eid}, passo {pid}: la scheda {r.pillola} non ha il passo {r.segmento!r}")
+
+    def _rimando(self, r: RimandoScheda | None, lingua: str) -> dict | None:
+        """Il rimando come lo vede lo studente: codice visibile, titolo della scheda e titolo del passo."""
+        if r is None:
+            return None
+        vista = {"pillola": r.pillola, "codice": self.cat.codice(r.pillola, lingua),
+                 "titolo": risolvi(self.cat.pillola(r.pillola).titolo.model_dump(), lingua), "passo": None}
+        if r.segmento is not None:
+            seg = next(s for s in self.cat.lezioni[r.pillola].segmenti if s.id == r.segmento)
+            vista["passo"] = risolvi(seg.titolo.model_dump(), lingua)
+        return vista
 
     def _aggiungi(self, f: Path) -> None:
         try:
@@ -141,7 +182,7 @@ class EserciziGuidati:
         passi = [{"id": p.id, "numero": i, "dove": p.dove.model_dump(), "fai": [x.model_dump() for x in p.fai],
                   "comando": p.comando, "guarda": p.guarda.model_dump(),
                   "consegna": {"etichetta": p.consegna.etichetta.model_dump()} if p.consegna else None,
-                  "superato": p.id in superati}
+                  "superato": p.id in superati, "scheda": self._rimando(p.scheda, lingua)}
                  for i, p in enumerate(e.passi, start=1)]
         dati = {"id": e.id, "pillola": e.pillola, "titolo": e.titolo.model_dump(),
                 "introduzione": e.introduzione.model_dump(), "conclusione": e.conclusione.model_dump(),
