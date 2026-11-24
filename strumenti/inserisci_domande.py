@@ -16,6 +16,12 @@ Prima di scrivere si costruisce il corso con le domande inserite e si carica il 
 copia: si scrive SOLO se ogni domanda del lotto e' erogabile (distrattori classificati, regola delle bande,
 concetto principale, aiuto valido, striscia, testi IT/EN completi). Altrimenti si stampa, per ogni domanda,
 il motivo, e il corso non cambia. Con --verifica si controlla soltanto.
+
+OFFICINA, forma delle opzioni (RITOCCHI-BIBBIA 24/11/2026, regola R34 della Bibbia, C5 Q1: «opzioni lunghe uguali»):
+per le domande delle pillole nelle fasce di config officina.domande_lunghezza_opzioni.fasce (il nucleo, anche degli
+anelli futuri), in ogni livello ogni opzione deve stare entro la tolleranza (frazione) dalla media delle lunghezze
+delle opzioni del livello, in caratteri, in ogni lingua elencata. Un livello fuori misura ferma l'inserimento come una
+domanda non erogabile (riga «OPZIONI FUORI MISURA»): chi e' sveglio indovinerebbe la risposta dalla forma.
 """
 from __future__ import annotations
 
@@ -103,6 +109,36 @@ def catalogo_su(corso: dict, dati_config: dict) -> Catalogo:
     return Catalogo(Config(dati, "config con corso temporaneo"))
 
 
+def opzioni_fuori_misura(corso: dict, domande: list[dict], dati_config: dict) -> dict[str, list[str]]:
+    """{id domanda: [motivi]} per i livelli con un'opzione fuori dalla tolleranza di lunghezza (vedi docstring del
+    modulo). Solo per le domande delle pillole nelle fasce della regola; le altre non si guardano. Regola letta dalla
+    config con accesso stretto: una chiave mancante e' un errore che la nomina, mai un valore di ripiego."""
+    cfg = Config(dati_config, "config")
+    toll = cfg.prendi("officina", "domande_lunghezza_opzioni", "tolleranza", tipo=(int, float))
+    lingue = cfg.prendi("officina", "domande_lunghezza_opzioni", "lingue", tipo=list)
+    fasce = cfg.prendi("officina", "domande_lunghezza_opzioni", "fasce", tipo=list)
+    if not 0 < toll < 1:
+        raise ErroreInserimento(f"officina.domande_lunghezza_opzioni.tolleranza: {toll} fuori da (0, 1)")
+    fascia_di = {p["id"]: p.get("fascia") for m in corso["moduli"] for p in m["pillole"]}
+    esiti: dict[str, list[str]] = {}
+    for d in domande:
+        if fascia_di.get(d["pillola"]) not in fasce:
+            continue
+        motivi = []
+        for livello in ("livello1", "livello2"):
+            opzioni = d[livello]["opzioni"]
+            for lingua in lingue:
+                lunghezze = {o["id"]: len(o["testo"][lingua]) for o in opzioni}
+                media = sum(lunghezze.values()) / len(lunghezze)
+                fuori = [f"{oid} {n}" for oid, n in lunghezze.items() if abs(n - media) > toll * media]
+                if fuori:
+                    motivi.append(f"{livello} [{lingua}] media {media:.0f} caratteri, ammesso "
+                                  f"{media * (1 - toll):.0f}-{media * (1 + toll):.0f}: fuori {', '.join(fuori)}")
+        if motivi:
+            esiti[d["id"]] = motivi
+    return esiti
+
+
 def verifica(corso: dict, domande: list[dict], dati_config: dict) -> tuple[dict, dict[str, list[str]]]:
     """(corso con le domande, motivi di non erogabilita' per ciascuna domanda del lotto)."""
     nuovo = inserisci(corso, domande)
@@ -128,7 +164,12 @@ def main(argv: list[str]) -> int:
     for did, m in errori.items():
         print(f"NON EROGABILE {did}: " + "; ".join(m))
     print(f"domande nei lotti: {len(domande)}, erogabili: {len(domande) - len(errori)}")
-    if errori:
+    forma = opzioni_fuori_misura(corso, domande, dati_config) if livello == 2 else {}
+    for did, m in forma.items():
+        print(f"OPZIONI FUORI MISURA {did}: " + "; ".join(m))
+    if livello == 2:
+        print(f"forma delle opzioni: {len(forma)} domande fuori misura")
+    if errori or forma:
         print("corso NON modificato")
         return 1
     if solo_verifica:
