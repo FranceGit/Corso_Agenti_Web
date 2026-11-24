@@ -170,7 +170,9 @@ def test_override_officina_di_default(dati_config):
                                   {"modulo": "O4", "pillole": ["PO4.1", "PO4.2", "PO4.3", "PO4.4"]},
                                   {"modulo": "O5", "pillole": ["PO5.1", "PO5.2", "PO5.3", "PO5.4"]},
                                   # LOTTO 2 (RIPRESA O6): lo stesso per O6
-                                  {"modulo": "O6", "pillole": ["PO6.1", "PO6.2", "PO6.3", "PO6.4"]}]}}
+                                  {"modulo": "O6", "pillole": ["PO6.1", "PO6.2", "PO6.3", "PO6.4"]},
+                                  # LOTTO 2 (RIPRESA O7): lo stesso per O7
+                                  {"modulo": "O7", "pillole": ["PO7.1", "PO7.2", "PO7.3", "PO7.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
     assert cfg.prendi("percorso", "moduli_aperti_dopo_tutti") == [] and cfg.prendi("percorso", "deroga_alpha_sblocco") is False
@@ -308,10 +310,11 @@ def test_o10_si_apre_solo_dopo_o1_o9(dati_config, tmp_path, orologio):
     st = m.stato(EMAIL)
     tutte = moduli_tranne(m, "O10")
     # LOTTO 2 (RIPRESA O6): PO6.4 e' un approfondimento e non chiude il modulo; la pillola mancante e' di O7 (non riscritto)
-    st.storico_superati = sorted(p for p in tutte if p != "PO7.4")
+    # LOTTO 2 (RIPRESA O7): anche PO7.4 e' un approfondimento; la pillola mancante e' di O8 (non riscritto)
+    st.storico_superati = sorted(p for p in tutte if p != "PO8.4")
     m.archivio.salva(st)
     s = spicchi(m.vista_percorso(EMAIL, "it"))["PO10.1"]
-    assert not s["sbloccato"] and s["si_apre_dopo"]["pillole"] == [] and [x["id"] for x in s["si_apre_dopo"]["moduli"]] == ["O7"]
+    assert not s["sbloccato"] and s["si_apre_dopo"]["pillole"] == [] and [x["id"] for x in s["si_apre_dopo"]["moduli"]] == ["O8"]
     st = m.stato(EMAIL)
     st.storico_superati = sorted(tutte)
     m.archivio.salva(st)

@@ -1,0 +1,673 @@
+{
+ "id": "L_o7n5_controllo",
+ "pillola": "PO7.N5",
+ "componente": "banco_rilascio",
+ "titolo": {
+  "it": "Il controllo prima del rilascio",
+  "en": "The check before the release"
+ },
+ "sottotitolo": {
+  "it": "I casi di prova partono da soli a ogni modifica; se non passano, il rilascio non parte.",
+  "en": "The test cases start by themselves at every change; if they fail, the release does not start."
+ },
+ "segmenti": [
+  {
+   "id": "solo",
+   "titolo": {
+    "it": "1. Un controllo che parte da solo",
+    "en": "1. A check that starts by itself"
+   },
+   "narrazione": [
+    {
+     "it": "Casi di prova rossi, eppure la ricetta nuova è arrivata ai lead: che cosa mancava? Finora i casi li avviavi tu, a mano.",
+     "en": "Test cases red, yet the new recipe reached the leads: what was missing? So far you started the cases by hand."
+    },
+    {
+     "it": "Il controllo prima del rilascio è un controllo che parte da solo a ogni modifica mandata al repo: avvia i casi di prova e, se non passano, il rilascio non parte.",
+     "en": "The check before the release starts by itself at every change sent to the repo: it starts the test cases and, if they fail, the release does not start."
+    },
+    {
+     "it": "In breve: «il controllo».",
+     "en": "In short: «the check»."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli quale mandare: «Manda una modifica buona» oppure «Manda una modifica col difetto».",
+      "en": "Choose which to send: «Send a good change» or «Send a change with the defect»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: di che colore è «Casi di prova»? Che cosa dice «Rilascio ai lead»?",
+     "en": "In window 2: what colour is «Test cases»? What does «Release to the leads» say?"
+    }
+   },
+   "concetti": [
+    "CO174"
+   ],
+   "stato_animazione": {
+    "passo": "solo",
+    "formato": "controllo",
+    "comandi": [
+     "manda_buona",
+     "manda_difetto"
+    ],
+    "v": {
+     "scollegato": false,
+     "solo_ricetta": false,
+     "ultima": null
+    }
+   }
+  },
+  {
+   "id": "blocca",
+   "titolo": {
+    "it": "2. Un controllo che non blocca",
+    "en": "2. A check that does not block"
+   },
+   "narrazione": [
+    {
+     "it": "Errore voluto: scolleghi il controllo dal rilascio.",
+     "en": "Deliberate mistake: disconnect the check from the release."
+    },
+    {
+     "it": "Un controllo che non blocca è solo un avviso.",
+     "en": "A check that does not block is only a notice."
+    },
+    {
+     "it": "Al ristorante la regola è: nessun piatto esce senza assaggio.",
+     "en": "At a restaurant the rule is: no dish goes out without tasting."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Scollega il controllo».",
+      "en": "Press «Disconnect the check»."
+     },
+     {
+      "it": "Premi «Manda una modifica col difetto».",
+      "en": "Press «Send a change with the defect»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale versione risponde ai lead, adesso?",
+     "en": "In window 2: which version answers the leads now?"
+    }
+   },
+   "concetti": [
+    "CO174"
+   ],
+   "stato_animazione": {
+    "passo": "blocca",
+    "formato": "controllo",
+    "comandi": [
+     "scollega",
+     "manda_difetto"
+    ],
+    "v": {
+     "scollegato": false,
+     "solo_ricetta": false,
+     "ultima": null
+    }
+   }
+  },
+  {
+   "id": "istruzioni",
+   "titolo": {
+    "it": "3. Anche le istruzioni contano",
+    "en": "3. The instructions count too"
+   },
+   "narrazione": [
+    {
+     "it": "• Il controllo deve partire quando cambia la ricetta.",
+     "en": "• The check must start when the recipe changes."
+    },
+    {
+     "it": "• Anche quando cambia solo il testo delle istruzioni: anche quello cambia l'agente.",
+     "en": "• Also when only the text of the instructions changes: that changes the agent too."
+    },
+    {
+     "it": "Su GitHub questo controllo è un file: lo vedi nell'approfondimento.",
+     "en": "On GitHub this check is a file: see the deep dive."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Guarda solo ricetta.json», poi «Cambia solo il testo delle istruzioni».",
+      "en": "Press «Watch ricetta.json only», then «Change only the text of the instructions»."
+     },
+     {
+      "it": "Premi «Guarda tutti e tre i file», poi di nuovo «Cambia solo il testo delle istruzioni».",
+      "en": "Press «Watch all three files», then «Change only the text of the instructions» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: in quale dei due casi vengono avviati i casi di prova?",
+     "en": "In window 2: when do the test cases get started?"
+    }
+   },
+   "concetti": [
+    "CO174"
+   ],
+   "stato_animazione": {
+    "passo": "istruzioni",
+    "formato": "controllo",
+    "comandi": [
+     "solo_ricetta",
+     "manda_testo"
+    ],
+    "v": {
+     "scollegato": false,
+     "solo_ricetta": false,
+     "ultima": null
+    }
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Il controllo prima del rilascio parte da solo a ogni modifica.",
+     "en": "The check before the release starts by itself at every change."
+    },
+    {
+     "it": "Se i casi non passano, il rilascio non parte: mancava un controllo che blocca.",
+     "en": "If the cases fail, the release does not start: a blocking check was missing."
+    },
+    {
+     "it": "Parte anche quando cambiano solo le istruzioni.",
+     "en": "It also starts when only the instructions change."
+    }
+   ],
+   "concetti": [
+    "CO174"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "controllo",
+    "comandi": [
+     "manda_buona",
+     "manda_difetto",
+     "scollega",
+     "manda_testo",
+     "solo_ricetta"
+    ],
+    "v": {
+     "scollegato": false,
+     "solo_ricetta": false,
+     "ultima": null
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è successo",
+    "en": "What happened"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Adesso",
+    "en": "Now"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "non_ancora": {
+    "it": "–",
+    "en": "–"
+   },
+   "si": {
+    "it": "sì",
+    "en": "yes"
+   },
+   "no": {
+    "it": "no",
+    "en": "no"
+   },
+   "k_di_n": {
+    "it": "{k} di {n}",
+    "en": "{k} of {n}"
+   },
+   "k_su_n": {
+    "it": "{k} su {n}",
+    "en": "{k} of {n}"
+   },
+   "titolo_scena_controllo": {
+    "it": "Dalla modifica al rilascio",
+    "en": "From the change to the release"
+   },
+   "descrizione_scena": {
+    "it": "Tre riquadri in fila, da sinistra a destra: la modifica mandata al repo, i casi di prova, il rilascio ai lead; sotto, che cosa fa partire il controllo e quale ricetta lavora con i lead.",
+    "en": "Three boxes in a row, left to right: the change sent to the repo, the test cases, the release to the leads; below, what makes the check start and which recipe works with the leads."
+   },
+   "attesa_modifica": {
+    "it": "nessuna modifica, per ora",
+    "en": "no change so far"
+   },
+   "attesa_casi": {
+    "it": "in attesa",
+    "en": "waiting"
+   },
+   "attesa_rilascio": {
+    "it": "in attesa",
+    "en": "waiting"
+   },
+   "casi_non_avviati": {
+    "it": "non avviati: il controllo non è partito",
+    "en": "not started: the check did not start"
+   },
+   "casi_verdi": {
+    "it": "verdi: {giusti} giusti su {n}, passano",
+    "en": "green: {giusti} right of {n}, they pass"
+   },
+   "casi_rossi": {
+    "it": "rossi: {giusti} giusti su {n}, non passano",
+    "en": "red: {giusti} right of {n}, they fail"
+   },
+   "rilascio_partito_lungo": {
+    "it": "partito: la ricetta nuova è ai lead",
+    "en": "started: the new recipe is with the leads"
+   },
+   "rilascio_saltato_lungo": {
+    "it": "saltato: ai lead resta la ricetta in uso",
+    "en": "skipped: the leads keep the recipe in use"
+   },
+   "rilascio_lo_stesso_lungo": {
+    "it": "partito lo stesso: il difetto è ai lead",
+    "en": "started anyway: the defect is with the leads"
+   },
+   "rilascio_senza_casi_lungo": {
+    "it": "partito senza casi di prova: il difetto è ai lead",
+    "en": "started with no test cases: the defect is with the leads"
+   },
+   "rilascio_partito": {
+    "it": "partito",
+    "en": "started"
+   },
+   "rilascio_saltato": {
+    "it": "saltato",
+    "en": "skipped"
+   },
+   "rilascio_lo_stesso": {
+    "it": "partito lo stesso",
+    "en": "started anyway"
+   },
+   "rilascio_senza_casi": {
+    "it": "partito senza casi",
+    "en": "started with no cases"
+   },
+   "verdi": {
+    "it": "verdi",
+    "en": "green"
+   },
+   "rossi": {
+    "it": "rossi",
+    "en": "red"
+   },
+   "non_avviati": {
+    "it": "non avviati",
+    "en": "not started"
+   },
+   "fascia_collegato": {
+    "it": "Collegato al rilascio: il rilascio parte solo se i casi passano",
+    "en": "Connected to the release: it starts only if the cases pass"
+   },
+   "fascia_scollegato": {
+    "it": "Scollegato dal rilascio (errore voluto): il rilascio parte comunque",
+    "en": "Disconnected from the release (deliberate mistake): it starts anyway"
+   },
+   "sorvegliati_titolo": {
+    "it": "Il controllo parte se cambia:",
+    "en": "The check starts if this changes:"
+   },
+   "lead_titolo": {
+    "it": "Ai lead risponde",
+    "en": "Answering the leads"
+   },
+   "lead_ricetta": {
+    "it": "la ricetta {versione}",
+    "en": "recipe {versione}"
+   },
+   "lead_con_difetto": {
+    "it": "con il difetto: un «no» letto come «sì»",
+    "en": "with the defect: a «no» read as a «yes»"
+   },
+   "lead_senza_difetto": {
+    "it": "senza difetti noti",
+    "en": "with no known defects"
+   },
+   "legenda_controllo": {
+    "it": "Come leggere i colori: verde = fatto e a posto; rosso = qualcosa non va; grigio = non ancora fatto, oppure saltato. Le frecce dicono l'ordine: prima la modifica, poi i casi di prova, poi il rilascio.",
+    "en": "How to read the colours: green = done and fine; red = something is wrong; grey = not done yet, or skipped. The arrows give the order: first the change, then the test cases, then the release."
+   },
+   "rie_collegato": {
+    "it": "Controllo prima del rilascio: collegato",
+    "en": "Check before the release: connected"
+   },
+   "rie_casi": {
+    "it": "Casi di prova",
+    "en": "Test cases"
+   },
+   "rie_rilascio": {
+    "it": "Rilascio",
+    "en": "Release"
+   },
+   "rie_ai_lead": {
+    "it": "Versione della ricetta ai lead",
+    "en": "Recipe version with the leads"
+   }
+  },
+  "testi": {
+   "giusto": {
+    "it": "Giusto.",
+    "en": "Right."
+   },
+   "sbagliato": {
+    "it": "Non è così.",
+    "en": "Not quite."
+   },
+   "esito_partito": {
+    "it": "Modifica arrivata al repo ({modifica}). Il controllo è partito da solo e ha avviato i casi di prova: {giusti} giusti su {n}, passano. Solo allora è partito il rilascio: con i lead ora lavora la ricetta {versione}.",
+    "en": "Change arrived in the repo ({modifica}). The check started by itself and started the test cases: {giusti} right out of {n}, they pass. Only then did the release start: recipe {versione} now works with the leads."
+   },
+   "esito_saltato": {
+    "it": "Modifica arrivata al repo ({modifica}). Il controllo è partito da solo: {giusti} giusti su {n}, non passano. Il rilascio è stato saltato: con i lead resta la ricetta {versione}. Nessuno ha dovuto ricordarsi di controllare.",
+    "en": "Change arrived in the repo ({modifica}). The check started by itself: {giusti} right out of {n}, they fail. The release was skipped: recipe {versione} stays with the leads. Nobody had to remember to check."
+   },
+   "esito_lo_stesso": {
+    "it": "I casi di prova sono rossi ({giusti} giusti su {n}), ma il controllo è scollegato dal rilascio: il rilascio è partito lo stesso e la ricetta {versione}, con il difetto, lavora con i lead. Un controllo che non blocca è solo un avviso: serve qualcuno che lo legga in tempo.",
+    "en": "The test cases are red ({giusti} right out of {n}), but the check is disconnected from the release: the release started anyway and recipe {versione}, with the defect, works with the leads. A check that does not block is only a notice: someone has to read it in time."
+   },
+   "esito_senza_casi": {
+    "it": "Hai detto al controllo di guardare solo ricetta.json. La modifica ha toccato solo il testo delle istruzioni: il controllo non è partito, i casi di prova non sono stati avviati e il rilascio è andato avanti. Ma anche le istruzioni cambiano l'agente: il difetto è arrivato ai lead.",
+    "en": "You told the check to watch ricetta.json only. The change touched only the text of the instructions: the check did not start, the test cases were not started and the release went ahead. But the instructions change the agent too: the defect reached the leads."
+   },
+   "esito_scollega_si": {
+    "it": "Errore voluto: ora il rilascio non aspetta più i casi di prova. Manda una modifica col difetto.",
+    "en": "Deliberate mistake: the release no longer waits for the test cases. Send a change with the defect."
+   },
+   "esito_scollega_no": {
+    "it": "Controllo ricollegato: il rilascio aspetta di nuovo i casi di prova.",
+    "en": "Check reconnected: the release waits for the test cases again."
+   },
+   "esito_solo_ricetta_si": {
+    "it": "Errore voluto: ora il controllo parte solo se cambia ricetta.json. Cambia solo il testo delle istruzioni.",
+    "en": "Deliberate mistake: the check now starts only if ricetta.json changes. Change only the text of the instructions."
+   },
+   "esito_solo_ricetta_no": {
+    "it": "Il controllo guarda di nuovo tutti e tre i file.",
+    "en": "The check watches all three files again."
+   }
+  },
+  "comandi": {
+   "manda_buona": {
+    "etichetta": {
+     "it": "Manda una modifica buona",
+     "en": "Send a good change"
+    }
+   },
+   "manda_difetto": {
+    "etichetta": {
+     "it": "Manda una modifica col difetto",
+     "en": "Send a change with the defect"
+    }
+   },
+   "scollega": {
+    "etichetta": {
+     "it": "Scollega il controllo",
+     "en": "Disconnect the check"
+    },
+    "etichetta_alt": {
+     "it": "Ricollega il controllo",
+     "en": "Reconnect the check"
+    }
+   },
+   "manda_testo": {
+    "etichetta": {
+     "it": "Cambia solo il testo delle istruzioni",
+     "en": "Change only the text of the instructions"
+    }
+   },
+   "solo_ricetta": {
+    "etichetta": {
+     "it": "Guarda solo ricetta.json",
+     "en": "Watch ricetta.json only"
+    },
+    "etichetta_alt": {
+     "it": "Guarda tutti e tre i file",
+     "en": "Watch all three files"
+    }
+   }
+  },
+  "controllo": {
+   "riquadri": {
+    "modifica": {
+     "it": "Modifica mandata al repo (push)",
+     "en": "Change sent to the repo (push)"
+    },
+    "casi": {
+     "it": "Casi di prova",
+     "en": "Test cases"
+    },
+    "rilascio": {
+     "it": "Rilascio ai lead",
+     "en": "Release to the leads"
+    }
+   },
+   "modifiche": [
+    {
+     "id": "buona",
+     "tocca": "ricetta",
+     "difetto": false,
+     "giusti": 10,
+     "descrizione": {
+      "it": "ricetta nuova, senza difetti",
+      "en": "new recipe, no defects"
+     }
+    },
+    {
+     "id": "difetto",
+     "tocca": "ricetta",
+     "difetto": true,
+     "giusti": 8,
+     "descrizione": {
+      "it": "ricetta nuova, con un difetto",
+      "en": "new recipe, with a defect"
+     }
+    },
+    {
+     "id": "testo",
+     "tocca": "istruzioni",
+     "difetto": true,
+     "giusti": 8,
+     "descrizione": {
+      "it": "solo una frase delle istruzioni, sbagliata",
+      "en": "only one sentence of the instructions, a wrong one"
+     }
+    }
+   ],
+   "sorvegliati": [
+    {
+     "id": "ricetta",
+     "etichetta": {
+      "it": "ricetta.json",
+      "en": "ricetta.json"
+     }
+    },
+    {
+     "id": "istruzioni",
+     "etichetta": {
+      "it": "il testo delle istruzioni",
+      "en": "the text of the instructions"
+     }
+    },
+    {
+     "id": "casi",
+     "etichetta": {
+      "it": "il file dei casi di prova",
+      "en": "the test cases file"
+     }
+    }
+   ],
+   "sempre_sorvegliato": "ricetta",
+   "n_casi": 10,
+   "in_uso": "1.3.0",
+   "nuova": "1.3.1"
+  },
+  "note": {
+   "ricetta": null,
+   "nome": null,
+   "prove": null,
+   "passa": null,
+   "controllo": {
+    "it": "Nota: «push» è il comando che manda le modifiche al repo su GitHub. I conteggi sono esempi.",
+    "en": "Note: «push» is the command that sends changes to the repo on GitHub. The counts are examples."
+   },
+   "canarino": null,
+   "indietro": null,
+   "casi": null
+  },
+  "tempi": {
+   "_why": "Pause fra una rivelazione e la successiva (segnalazione B5 di France: animazioni troppo veloci). pausa_rivelazione_ms: fra due cose da leggere (un riquadro e il successivo, la riga del file e il numero). pausa_breve_ms: fra una casella e la successiva quando i casi di prova si riempiono uno alla volta (dieci caselle in fila: abbastanza lenta da vederle arrivare, abbastanza breve da non annoiare).",
+   "pausa_rivelazione_ms": 900,
+   "pausa_breve_ms": 350
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "solo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Casi di prova rossi, eppure la",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "solo",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il controllo prima del rilascio è",
+   "fonti": [
+    "AGENTOPS-SURVEY",
+    "GHA-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "solo",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "In breve: «il controllo».",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "blocca",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Errore voluto: scolleghi il controllo dal",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "blocca",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un controllo che non blocca è",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "blocca",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Al ristorante la regola è: nessun",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "istruzioni",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "• Il controllo deve partire quando",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "istruzioni",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Anche quando cambia solo il",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "istruzioni",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Su GitHub questo controllo è un",
+   "fonti": [
+    "GHA-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il controllo prima del rilascio parte",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se i casi non passano, il",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Parte anche quando cambiano solo le",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
+}

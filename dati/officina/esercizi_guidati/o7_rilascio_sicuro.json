@@ -1,0 +1,464 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O7, dentro il portale senza Codespace (agente LOTTO2-O7-NUCLEO, 23/11/2026; PROGETTO_O7_v01 §4.1). Rifà con le parole dello studente i passi essenziali visti nelle schede PO7.N2-PO7.N7: nome esatto, numero di versione nuovo, comando dei casi di prova, lettura di «passa / non passa», quota bassa, ritorno indietro. Dove un passo chiede che una parola NON compaia (il nome generico, il numero 1.3.0) lo schema usa una condizione «non seguito da» dentro l'espressione, perché il formato ha solo «contiene_tutti» e il controllo viene prima degli errori noti. Il limite «da 1 a 10» del passo «quota» è lo stesso dell'esercizio 13 (quota_canarino_max = 10 in esercizi/config/officina.json): lo strumento d'autore si ferma se quel valore cambia. RIPRESA (24/11/2026): campo 'scheda' in ogni passo; nel file del rilascio i campi si chiamano ricetta_in_uso, ricetta_nuova e quota_nuova (studente giro 1, punto 1: una cosa, un nome); i passi «nome» e «comando» non dettano più la risposta; nessun indizio scrive la risposta del passo.",
+ "versione_schema": 1,
+ "id": "o7_rilascio_sicuro",
+ "pillola": "PO7.N8",
+ "titolo": {
+  "it": "Un rilascio sicuro, nel portale",
+  "en": "A safe release, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale (questo sito del corso). Nelle schede premevi pulsanti: qui non ce ne sono, scrivi tu. Ogni passo ha una casella bianca in cui scrivi una riga di file, un numero, un comando o una parola, nella forma che il passo ti dice; poi premi «Verifica». Se la risposta è giusta la casella diventa verde; se non lo è ancora, sotto compare un indizio per riprovare. Puoi riprovare quante volte vuoi: non si perde niente. Se non ricordi una cosa, riapri la scheda indicata nel passo: la trovi nella barra a sinistra.",
+  "en": "Six steps, about 10 minutes, all inside the portal (this course website). In the lessons you pressed buttons: here there are none, you type. Each step has a white box where you type a file line, a number, a command or a word, in the form the step tells you; then you press «Check». If the answer is right the box turns green; if it is not yet, a hint appears below so you can try again. You can try again as many times as you like: nothing is lost. If you do not remember something, reopen the lesson shown in the step: you find it in the bar on the left."
+ },
+ "passi": [
+  {
+   "id": "nome",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Nella ricetta c'è la riga \"modello\": \"qwen2.5:latest\". Oggi «latest» punta al modello della stessa famiglia con la taglia 3b.",
+     "en": "The recipe holds the line \"modello\": \"qwen2.5:latest\". Today «latest» points to the model of the same family with size 3b."
+    },
+    {
+     "it": "Riscrivi la riga intera con il nome esatto di quel modello: \"modello\", i due punti e il nome fra virgolette.",
+     "en": "Rewrite the whole line with that model's exact name: \"modello\", the colon and the name in quotes."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga corretta",
+     "en": "The fixed line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\\"modello\\\"\\s*:\\s*\\\"qwen2\\.5:3b\\\""
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: «qwen2.5:3b» è un nome esatto, indica sempre lo stesso modello. Nessuno potrà cambiare il modello senza cambiare la ricetta.",
+     "en": "Right: «qwen2.5:3b» is an exact name, it always means the same model. Nobody can change the model without changing the recipe."
+    },
+    "esito_no": {
+     "it": "Scrivi la riga intera, con le virgolette: prima \"modello\", poi i due punti, poi il nome esatto fra virgolette. Lo trovi nella scheda «Il nome esatto del modello», passo 2.",
+     "en": "Type the whole line, with the quotes: first \"modello\", then the colon, then the exact name in quotes. It is in the lesson «The model's exact name», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "latest",
+     "spiega": {
+      "it": "C'è ancora «latest»: è un nome generico, il fornitore può spostarlo su un altro modello quando vuole.",
+      "en": "«latest» is still there: it is a generic name, the provider can move it onto another model whenever it likes."
+     },
+     "fai": {
+      "it": "Sostituisci «latest» con la parte che rende esatto il nome.",
+      "en": "Replace «latest» with the part that makes the name exact."
+     }
+    },
+    {
+     "se_compare": "^\\s*\\\"?qwen2\\.5:3b\\\"?\\s*$",
+     "spiega": {
+      "it": "Il nome è giusto, ma manca il resto della riga.",
+      "en": "The name is right, but the rest of the line is missing."
+     },
+     "fai": {
+      "it": "Scrivi anche \"modello\" e i due punti davanti.",
+      "en": "Type \"modello\" and the colon in front as well."
+     }
+    },
+    {
+     "se_compare": "modello\\s*:\\s*qwen2\\.5:3b|\\\"modello\\\"\\s*:\\s*qwen",
+     "spiega": {
+      "it": "Mancano le virgolette: in un file JSON i nomi e i testi stanno fra virgolette.",
+      "en": "The quotes are missing: in a JSON file names and texts go in quotes."
+     },
+     "fai": {
+      "it": "Metti le virgolette attorno a modello e attorno al nome.",
+      "en": "Put quotes around modello and around the name."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N2",
+    "segmento": "esatto"
+   }
+  },
+  {
+   "id": "versione",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "La ricetta è la 1.3.0. Hai appena cambiato una frase delle istruzioni: un ritocco piccolo.",
+     "en": "The recipe is 1.3.0. You just changed one sentence of the instructions: a small touch-up."
+    },
+    {
+     "it": "Scrivi solo il numero di versione della ricetta modificata: tre numeri separati da punti.",
+     "en": "Type only the version number of the changed recipe: three numbers separated by dots."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il numero di versione",
+     "en": "The version number"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "(?<![\\d.])\\d+\\.\\d+\\.\\d+(?![\\d.])",
+      "^(?![\\s\\S]*(?<![\\d.])1\\.3\\.0(?![\\d.]))"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: ricetta diversa, numero diverso. Per un ritocco sale l'ultima cifra: 1.3.1. Il controllo accetta qualunque numero diverso da 1.3.0.",
+     "en": "Right: different recipe, different number. For a touch-up the last digit goes up: 1.3.1. The check accepts any number other than 1.3.0."
+    },
+    "esito_no": {
+     "it": "Scrivi tre numeri separati da punti, come 2.0.5. Quale cifra sale per un ritocco? Lo trovi nella scheda «La ricetta dell'agente», passo 2.",
+     "en": "Type three numbers separated by dots, like 2.0.5. Which digit goes up for a touch-up? It is in the lesson «The agent's recipe», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "(?<![\\d.])1\\.3\\.0(?![\\d.])",
+     "spiega": {
+      "it": "1.3.0 è il numero della ricetta prima della modifica. Ricetta diversa, numero diverso.",
+      "en": "1.3.0 is the recipe's number before the change. Different recipe, different number."
+     },
+     "fai": {
+      "it": "Fai salire una delle tre cifre: per un ritocco, quale?",
+      "en": "Raise one of the three digits: for a touch-up, which one?"
+     }
+    },
+    {
+     "se_compare": "^\\s*\\\"?\\d+(\\.\\d+)?\\\"?\\s*$",
+     "spiega": {
+      "it": "Servono tre numeri separati da punti.",
+      "en": "Three numbers separated by dots are needed."
+     },
+     "fai": {
+      "it": "Aggiungi i numeri che mancano.",
+      "en": "Add the missing numbers."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N1",
+    "segmento": "numero"
+   }
+  },
+  {
+   "id": "comando",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che avvia i casi di prova sulla ricetta officina/o7/ricetta.json. Il programma dei casi di prova è strumenti/valuta.py.",
+     "en": "Type the command that starts the test cases on the recipe officina/o7/ricetta.json. The test-case program is strumenti/valuta.py."
+    },
+    {
+     "it": "Forma: tre pezzi separati da uno spazio. Il primo è il programma che esegue gli altri programmi, come nel comando della scheda «Passa o non passa».",
+     "en": "Form: three pieces separated by a space. The first is the program that runs other programs, as in the command of the lesson «Pass or fail»."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*python3?\\s+\\S*valuta\\.py\\s+\\S*ricetta\\.json\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: «python» esegue, «strumenti/valuta.py» è il programma dei casi di prova, e in fondo c'è la ricetta da provare.",
+     "en": "Right: «python» runs things, «strumenti/valuta.py» is the test cases program, and at the end comes the recipe to try."
+    },
+    "esito_no": {
+     "it": "Tre pezzi separati da uno spazio: chi esegue, poi il programma, poi la ricetta. Il comando intero è nella scheda «Passa o non passa», passo 1, finestra 4.",
+     "en": "Three pieces separated by a space: what runs it, then the program, then the recipe. The whole command is in the lesson «Pass or fail», step 1, window 4."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*python3?\\s+\\S*valuta\\.py\\s*$",
+     "spiega": {
+      "it": "Manca la ricetta: il comando deve sapere quale ricetta provare.",
+      "en": "The recipe is missing: the command must know which recipe to try."
+     },
+     "fai": {
+      "it": "Aggiungi in fondo officina/o7/ricetta.json.",
+      "en": "Add officina/o7/ricetta.json at the end."
+     }
+    },
+    {
+     "se_compare": "^\\s*\\S*valuta\\.py",
+     "spiega": {
+      "it": "Manca il primo pezzo: valuta.py è un programma, e serve chi lo esegue.",
+      "en": "The first piece is missing: valuta.py is a program, and something must run it."
+     },
+     "fai": {
+      "it": "Scrivi davanti il programma che esegue gli altri programmi.",
+      "en": "Put in front the program that runs other programs."
+     }
+    },
+    {
+     "se_compare": "^\\s*python3?\\s+\\S*ricetta\\.json",
+     "spiega": {
+      "it": "Così chiedi a python di eseguire la ricetta, che non è un programma.",
+      "en": "That asks python to run the recipe, which is not a program."
+     },
+     "fai": {
+      "it": "Metti strumenti/valuta.py fra python e la ricetta.",
+      "en": "Put strumenti/valuta.py between python and the recipe."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N4",
+    "segmento": "prima"
+   }
+  },
+  {
+   "id": "verdetto",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Il comando risponde: «8 giusti su 10 · ricetta in uso: 9 su 10 · peggiorato: C07 · codice di esito 1». Il criterio chiede almeno 9 giusti e mai peggio della ricetta in uso. Scrivi: passa oppure non passa.",
+     "en": "The command answers: «8 right of 10 · recipe in use: 9 of 10 · got worse: C07 · exit code 1». The criterion asks for at least 9 right and never worse than the recipe in use. Type: passa (pass) or non passa (fail)."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Passa o non passa",
+     "en": "passa or non passa"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*non\\s+passa\\s*\\.?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: 8 è meno di 9, un caso è peggiorato, e il codice di esito è 1. La ricetta nuova non si rilascia: prima si corregge.",
+     "en": "Right: 8 is less than 9, one case got worse, and the exit code is 1. The new recipe is not released: first it gets fixed."
+    },
+    "esito_no": {
+     "it": "Scrivi solo: passa oppure non passa.",
+     "en": "Type only: passa or non passa."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*passa\\s*\\.?\\s*$",
+     "spiega": {
+      "it": "Guarda il codice di esito: 0 vuol dire passa, qui è 1. E i giusti sono 8, meno dei 9 richiesti.",
+      "en": "Look at the exit code: 0 means pass, here it is 1. And the right cases are 8, fewer than the 9 required."
+     },
+     "fai": {
+      "it": "Scrivi l'altra risposta.",
+      "en": "Type the other answer."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N4",
+    "segmento": "strade"
+   }
+  },
+  {
+   "id": "quota",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Nel file del rilascio c'è la riga \"quota_nuova\": 50, cioè quanti lead su 100 ricevono la ricetta nuova.",
+     "en": "The release file holds the line \"quota_nuova\": 50, that is how many leads in 100 get the new recipe."
+    },
+    {
+     "it": "Riscrivi la riga intera per cominciare da pochi lead: una quota da 1 a 10, senza virgolette attorno al numero.",
+     "en": "Rewrite the whole line to start with a few leads: a share from 1 to 10, with no quotes around the number."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga corretta",
+     "en": "The fixed line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\\"quota_nuova\\\"\\s*:\\s*(10|[1-9])\\s*,?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: con una quota bassa, se la ricetta nuova ha un difetto lo vedono pochi lead. È il canarino.",
+     "en": "Right: with a low share, if the new recipe has a defect only a few leads see it. That is the canary."
+    },
+    "esito_no": {
+     "it": "Scrivi la riga intera: \"quota_nuova\", i due punti e un numero da 1 a 10, senza virgolette attorno al numero.",
+     "en": "Type the whole line: \"quota_nuova\", the colon and a number from 1 to 10, with no quotes around the number."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "\\\"quota_nuova\\\"\\s*:\\s*0\\s*,?\\s*$",
+     "spiega": {
+      "it": "Con 0 nessun lead prova la ricetta nuova: il canarino non parte.",
+      "en": "With 0 no lead tries the new recipe: the canary does not start."
+     },
+     "fai": {
+      "it": "Scrivi un numero da 1 a 10.",
+      "en": "Type a number from 1 to 10."
+     }
+    },
+    {
+     "se_compare": "\\\"quota_nuova\\\"\\s*:\\s*\\d{2,3}\\s*,?\\s*$",
+     "spiega": {
+      "it": "È una quota alta: se la ricetta nuova ha un difetto, lo vedono in tanti prima che qualcuno se ne accorga.",
+      "en": "That is a high share: if the new recipe has a defect, many see it before anyone notices."
+     },
+     "fai": {
+      "it": "Scrivi un numero da 1 a 10.",
+      "en": "Type a number from 1 to 10."
+     }
+    },
+    {
+     "se_compare": "^\\s*\\d+\\s*$",
+     "spiega": {
+      "it": "Il numero da solo non basta: serve la riga del file.",
+      "en": "The number alone is not enough: the file line is needed."
+     },
+     "fai": {
+      "it": "Scrivi \"quota_nuova\", i due punti e il numero.",
+      "en": "Type \"quota_nuova\", the colon and the number."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N6",
+    "segmento": "pochi"
+   }
+  },
+  {
+   "id": "indietro",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Il canarino è partito, ma qualcuno ha dimenticato di scrivere i criteri di arresto: il costo medio sale e niente ferma il rilascio da solo.",
+     "en": "The canary started, but someone forgot to write the stop criteria: the average cost climbs and nothing stops the release by itself."
+    },
+    {
+     "it": "Fallo tu, a mano: scrivi la riga intera del file del rilascio che riporta tutti i lead sulla ricetta in uso.",
+     "en": "Do it yourself, by hand: type the whole release file line that brings all leads back to the recipe in use."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga del ritorno indietro",
+     "en": "The rollback line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\\"quota_nuova\\\"\\s*:\\s*0\\s*,?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: il ritorno indietro è una riga. Con la quota a 0 tutti i lead ricevono la ricetta in uso, e la ricetta nuova resta nel file per essere corretta.",
+     "en": "Right: the rollback is one line. With the share at 0 all leads get the recipe in use, and the new recipe stays in the file to be fixed."
+    },
+    "esito_no": {
+     "it": "È la riga della quota, con il numero che toglie la ricetta nuova a tutti i lead. La trovi nella scheda «Tornare indietro con una riga», passo 1.",
+     "en": "It is the share line, with the number that takes the new recipe away from all leads. It is in the lesson «Going back with one line», step 1."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "ricetta_in_uso",
+     "spiega": {
+      "it": "Così tocchi la riga «ricetta_in_uso»: se ci scrivi la ricetta nuova, cancelli il posto dove tornare.",
+      "en": "That touches the «ricetta_in_uso» line: if you write the new recipe there, you delete the place to go back to."
+     },
+     "fai": {
+      "it": "Lascia stare «ricetta_in_uso»: cambia la quota.",
+      "en": "Leave «ricetta_in_uso» alone: change the share."
+     }
+    },
+    {
+     "se_compare": "\\\"quota_nuova\\\"\\s*:\\s*[1-9]",
+     "spiega": {
+      "it": "Con una quota sopra 0 qualche lead riceve ancora la ricetta nuova.",
+      "en": "With a share above 0 some leads still get the new recipe."
+     },
+     "fai": {
+      "it": "Scrivi la quota che la toglie a tutti.",
+      "en": "Type the share that takes it from everyone."
+     }
+    },
+    {
+     "se_compare": "ricetta_nuova\\\"\\s*:\\s*\\\"",
+     "spiega": {
+      "it": "Quella è la riga che dice qual è la ricetta nuova: non va cancellata, va tolta ai lead.",
+      "en": "That is the line saying which recipe is the new one: it is not deleted, it is taken away from the leads."
+     },
+     "fai": {
+      "it": "Usa la riga della quota.",
+      "en": "Use the share line."
+     }
+    }
+   ],
+   "scheda": {
+    "pillola": "PO7.N7",
+    "segmento": "riga"
+   }
+  }
+ ],
+ "conclusione": {
+  "it": "Hai scritto il nome esatto del modello, dato un numero nuovo alla ricetta, avviato i casi di prova, letto «non passa», scelto una quota bassa e fatto il ritorno indietro. Sono i passi di un rilascio sicuro. Nel laboratorio, se vuoi, li rifai su file veri: è l'approfondimento di questo anello.",
+  "en": "You wrote the model's exact name, gave the recipe a new number, started the test cases, read «non passa» (fail), chose a low share and did the rollback. These are the steps of a safe release. In the lab, if you wish, you redo them on real files: that is this ring's deep dive."
+ }
+}
