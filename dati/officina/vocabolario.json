@@ -214,6 +214,46 @@
    "scheda": "PO5.4",
    "termine": "conferma_umana",
    "_why": "PO5.4 usa «conferma» (termine che il vocabolario assegna a O9) e la definisce nel testo alla prima riga in cui serve: «La conferma è il sì di una persona prima dell'azione». Previsto dal progetto di O5 (§6.5.1). Stesso significato del termine di O9."
+  },
+  {
+   "scheda": "PO5.N4",
+   "termine": "segreto_codespace",
+   "_why": "Il nucleo di O5 scrive «segreto del Codespace» (dove mettere la chiave di Groq) ma O5 non richiede O6 (decisione del lotto 2: nessuna dipendenza obbligata). Lì l'espressione è usata nel senso comune di «segreto» (PO0.8) custodito per il Codespace; la definizione completa arriva in PO6.N5."
+  },
+  {
+   "scheda": "PO5.N5",
+   "termine": "segreto_codespace",
+   "_why": "Come PO5.N4."
+  },
+  {
+   "scheda": "PO5.N8",
+   "termine": "segreto_codespace",
+   "_why": "Come PO5.N4: la prova guidata di O5 ripete «segreto del Codespace»."
+  },
+  {
+   "scheda": "PO5.2",
+   "termine": "segreto_codespace",
+   "_why": "Approfondimento di O5 riscritto nel lotto 1: usa «segreto del Codespace» nello stesso senso; O6 viene dopo e non è suo prerequisito."
+  },
+  {
+   "scheda": "PO5.3",
+   "termine": "segreto_codespace",
+   "_why": "Come PO5.2."
+  },
+  {
+   "scheda": "PO2.2",
+   "termine": "quota_gratuita",
+   "_why": "L'approfondimento PO2.2 scrive già «quota gratuita» nel senso comune (provato nella copia integrata: senza questa voce errore_6). Da rileggere quando si rivede PO2.2: lì conviene «piano gratuito», come nel resto di O2."
+  },
+  {
+   "scheda": "PO4.2",
+   "termine": "cloud",
+   "_why": "L'approfondimento PO4.2 usa già la parola «cloud» (provato nella copia integrata: senza questa voce errore_6). Parola comune usata prima della sua definizione: da rileggere quando si rivede PO4.2."
+  },
+  {
+   "scheda": "PO5.N2",
+   "termine": "segreto_codespace",
+   "_why": "RIPRESA O6 (24/11/2026): PO5.N2 (ritoccata nella base 7d21e2d) scrive «segreto del Codespace» nel senso comune di PO0.8, come PO5.N4; O5 non richiede O6 (decisione del lotto 2), la definizione completa arriva in PO6.N5."
   }
  ],
  "vietate_nucleo": [
@@ -2216,16 +2256,18 @@
     "devcontainer"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O6-N1",
+   "scheda_introduzione": "PO6.N1",
    "definizione": {
-    "it": "Il file del repo che descrive il computer del Codespace: che cosa installare e quali porte aprire.",
-    "en": null
+    "it": "Il file devcontainer.json del repo: dice a GitHub come preparare il Codespace: quali programmi far trovare, quale comando eseguire alla creazione, quali porte aprire.",
+    "en": "The repo's devcontainer.json file: it tells GitHub how to set up the Codespace: which programs to have ready, which command to run at creation, which ports to open."
    },
    "paragone": "La lista dell'arredamento dell'ufficio in affitto.",
    "sinonimi_vietati": [],
    "nome_inglese": null,
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "devcontainer"
+   ]
   },
   {
    "id": "ore_core",
@@ -2235,16 +2277,19 @@
     "ore-core"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O6-N2",
+   "scheda_introduzione": "PO6.N2",
    "definizione": {
-    "it": "L'unità con cui GitHub conta il tempo del Codespace: ore di accensione per numero di processori.",
-    "en": null
+    "it": "L'unità con cui GitHub conta il tempo del Codespace: le ore di accensione moltiplicate per i core della macchina. Un core è il pezzo del computer che fa i calcoli: più core, più calcoli insieme.",
+    "en": "The unit GitHub uses to count the Codespace's time: the hours switched on multiplied by the machine's cores. A core is the part of the computer that does the calculations: more cores, more calculations at once."
    },
    "paragone": null,
    "sinonimi_vietati": [],
-   "nome_inglese": null,
+   "nome_inglese": "core-hours",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "\\bcores?\\b",
+    "core-hours?"
+   ]
   },
   {
    "id": "arresto_inattivita",
@@ -2253,16 +2298,18 @@
     "inattivit"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O6-N2",
+   "scheda_introduzione": "PO6.N3",
    "definizione": {
-    "it": "Lo spegnimento automatico del Codespace dopo un tempo senza uso.",
-    "en": null
+    "it": "Lo spegnimento automatico del Codespace dopo un tempo senza uso (30 minuti, se non lo cambi).",
+    "en": "The automatic shutdown of the Codespace after a time without use (30 minutes, unless you change it)."
    },
    "paragone": null,
    "sinonimi_vietati": [],
-   "nome_inglese": null,
+   "nome_inglese": "idle shutdown",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "idle shutdown"
+   ]
   },
   {
    "id": "ramo",
@@ -2273,16 +2320,19 @@
     "\\bmain\\b"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O6-N5",
+   "scheda_introduzione": "PO6.N7",
    "definizione": {
-    "it": "Una linea di lavoro separata nel repo, per provare modifiche senza toccare la versione principale (main).",
-    "en": null
+    "it": "Una linea di lavoro separata nel repo. Le modifiche restano lì finché non si uniscono a main, la linea principale.",
+    "en": "A separate line of work in the repo. Changes stay there until they are merged into main, the main line."
    },
    "paragone": "Come una copia di lavoro del contratto, prima di firmarlo.",
    "sinonimi_vietati": [],
    "nome_inglese": "branch",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "\\bbranch(es)?\\b",
+    "\\bmain\\b"
+   ]
   },
   {
    "id": "pull_request",
@@ -2292,10 +2342,10 @@
     "\\bpr\\b"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O6-N5",
+   "scheda_introduzione": "PO6.N7",
    "definizione": {
-    "it": "La richiesta, su GitHub, di unire un ramo alla versione principale, dopo che un collega l'ha letto.",
-    "en": null
+    "it": "La richiesta, su GitHub, di unire un ramo a main, dopo che un collega l'ha letta.",
+    "en": "The request, on GitHub, to merge a branch into main, after a colleague has read it."
    },
    "paragone": "Come mandare la bozza al responsabile per l'approvazione.",
    "sinonimi_vietati": [
@@ -2303,7 +2353,9 @@
    ],
    "nome_inglese": "pull request",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "pull requests?"
+   ]
   },
   {
    "id": "prebuild",
@@ -2312,7 +2364,7 @@
     "prebuild"
    ],
    "livello": "bonus",
-   "scheda_introduzione": "O6-B4",
+   "scheda_introduzione": "PO6.4",
    "definizione": {
     "it": "Un Codespace preparato in anticipo per aprirsi più in fretta.",
     "en": null
@@ -3550,6 +3602,174 @@
    ],
    "nome_inglese": "usage limit",
    "note": "Le forme sono SOLO al singolare, apposta: PO2.N2 e la definizione di «groq» dicono già «un piano gratuito con limiti d'uso» (plurale, senza spiegare il termine), e con il plurale fra le forme quella scheda risulterebbe usare un termine prima della sua introduzione. Sinonimo «muro» (usato dalla vecchia PO5.2) NON messo fra i vietati perché è una parola comune: lo toglie la riscrittura dell'approfondimento."
+  },
+  {
+   "id": "cloud",
+   "termine": "cloud",
+   "forme_regex": [
+    "\\bcloud\\b"
+   ],
+   "forme_regex_en": [
+    "\\bcloud\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N1",
+   "definizione": {
+    "it": "Computer di un'altra azienda che usi via internet e paghi a consumo.",
+    "en": "Another company's computers that you use over the internet and pay for by use."
+   },
+   "paragone": "L'ufficio arredato in affitto a ore di PO0.7: non è tuo, lo usi e paghi il tempo.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "cloud",
+   "note": "PO0.7 dice «un computer su internet»: stessa idea, ora con il nome. ATTENZIONE: «laboratorio in cloud» e «ambiente cloud» sono sinonimi vietati di «codespace»: nei testi delle schede non si usano (il titolo del modulo O6 li contiene: vedi istruzione 12)."
+  },
+  {
+   "id": "tipo_macchina",
+   "termine": "tipo di macchina",
+   "forme_regex": [
+    "tipo di macchina",
+    "macchin[ae] da \\d+ core"
+   ],
+   "forme_regex_en": [
+    "machine types?",
+    "\\d+-core machines?"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N2",
+   "definizione": {
+    "it": "Quanti core ha il computer del Codespace, che scegli quando lo crei: 2, 4 o 8.",
+    "en": "How many cores the Codespace's computer has, which you choose when you create it: 2, 4 or 8."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "machine type",
+   "note": "La parola «macchina» da sola non è una forma: è una parola comune. Il sinonimo «taglia» proposto dal progetto NON è fra i vietati: provato, l'approfondimento PO1.3 usa «taglia» in un altro senso e diventerebbe rosso."
+  },
+  {
+   "id": "quota_gratuita",
+   "termine": "quota gratuita",
+   "forme_regex": [
+    "quota gratuita"
+   ],
+   "forme_regex_en": [
+    "free quota"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N2",
+   "definizione": {
+    "it": "Le ore-core e lo spazio che GitHub regala ogni mese; a inizio mese ricomincia da capo.",
+    "en": "The core-hours and the space GitHub gives away every month; at the start of the month it starts again from scratch."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [
+    "piano free",
+    "free tier"
+   ],
+   "nome_inglese": "free quota",
+   "note": "«quota» per il Codespace, «limite d'uso» per i modelli (O5): sono due cose diverse. La parola «quota» da sola non è una forma."
+  },
+  {
+   "id": "periodo_conservazione",
+   "termine": "periodo di conservazione",
+   "forme_regex": [
+    "periodo di conservazione"
+   ],
+   "forme_regex_en": [
+    "retention period"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N4",
+   "definizione": {
+    "it": "I giorni dopo i quali GitHub cancella un Codespace fermo che nessuno riapre (30, se non lo cambi).",
+    "en": "The days after which GitHub deletes a stopped Codespace nobody reopens (30, unless you change it)."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "retention period",
+   "note": "La forma è l'espressione intera: «conservazione» da sola serve a O9 (conservazione dei log)."
+  },
+  {
+   "id": "segreto_codespace",
+   "termine": "segreto del Codespace",
+   "forme_regex": [
+    "segret[oi] del codespace"
+   ],
+   "forme_regex_en": [
+    "codespace secrets?"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N5",
+   "definizione": {
+    "it": "Un segreto custodito nelle impostazioni del tuo account GitHub; arriva al Codespace come variabile d'ambiente ogni volta che si accende.",
+    "en": "A secret kept in the settings of your GitHub account; it reaches the Codespace as an environment variable every time it switches on."
+   },
+   "paragone": "La cassetta in portineria: la chiave te la consegnano quando entri.",
+   "sinonimi_vietati": [
+    "segreto personale"
+   ],
+   "nome_inglese": "Codespace secret",
+   "note": "PO5.N4, PO5.N5 e PO5.N8 (nucleo di O5) e gli approfondimenti PO5.2 e PO5.3 scrivono già «segreto del Codespace» senza che O6 sia fra i loro prerequisiti: servono le cinque eccezioni dichiarate qui sotto. Il sinonimo «segreto di Codespaces» proposto dal progetto NON è fra i vietati: lo usa l'approfondimento PO5.2 già riscritto nel lotto 1 (da allineare lì, poi si può vietare)."
+  },
+  {
+   "id": "porta_inoltrata",
+   "termine": "porta inoltrata",
+   "forme_regex": [
+    "port[ae] inoltrat[ae]"
+   ],
+   "forme_regex_en": [
+    "forwarded ports?"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N6",
+   "definizione": {
+    "it": "Una porta del Codespace a cui GitHub dà un indirizzo che comincia con https, così la apri dal tuo browser.",
+    "en": "A Codespace port that GitHub gives an address starting with https, so you open it from your browser."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "forwarded port",
+   "note": "Diversa da «porta pubblicata» (PO1.N7: dal container al computer): la scheda lo dice in una riga."
+  },
+  {
+   "id": "visibilita_porta",
+   "termine": "visibilità della porta",
+   "forme_regex": [
+    "visibilit[àa] della porta"
+   ],
+   "forme_regex_en": [
+    "port.s visibility",
+    "port visibility"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N6",
+   "definizione": {
+    "it": "Chi può aprire l'indirizzo di una porta inoltrata: privata (solo tu) o pubblica (chiunque abbia l'indirizzo).",
+    "en": "Who may open a forwarded port's address: private (only you) or public (anyone who has the address)."
+   },
+   "paragone": "Il citofono dell'ufficio: risponde solo a te, o a chiunque suoni.",
+   "sinonimi_vietati": [],
+   "nome_inglese": "port visibility",
+   "note": "La forma è l'espressione intera: provato, «visibilità» da sola fa scattare l'approfondimento PO2.4, che la usa per altro. «pubblica» (visibilità) non è «pubblicata» (porta di Docker, PO1.N7). Il sinonimo «porta aperta» proposto dal progetto NON è fra i vietati: la scena di PO6.N1 dice «Porte 8000 e 8025 aperte» nel senso comune."
+  },
+  {
+   "id": "git_switch",
+   "termine": "git switch",
+   "forme_regex": [
+    "git switch"
+   ],
+   "forme_regex_en": [
+    "git switch"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO6.N7",
+   "definizione": {
+    "it": "Comando che crea un ramo nuovo e ti ci sposta: git switch -c nome-del-ramo.",
+    "en": "Command that creates a new branch and moves you onto it: git switch -c branch-name."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": null,
+   "note": "Stessa forma degli altri comandi git del vocabolario."
   }
  ]
 }

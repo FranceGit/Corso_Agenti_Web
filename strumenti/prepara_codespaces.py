@@ -6,7 +6,7 @@ Uso (dalla radice del progetto):
 
 Fonti (uniche fonti di verita', la cartella generata NON si modifica a mano):
   - strumenti/codespaces/          devcontainer, README, requirements, .gitignore, pytest, strumenti (pacchetto, ricetta,
-                                   valuta, canarino), test del repo studente
+                                   valuta, canarino, codespaces/segreto.py di O6), test del repo studente
   - esercizi/assistente/           l'assistente libero (O5), diventa assistente/ in radice
   - esercizi/officina/materiale/   materiale e file di partenza delle unita' O1-O10, diventa officina/o1..o10
   - esercizi/officina/agentops.py, simulatore_recinto.py   codice del corso che il portale usa per correggere e lo
@@ -84,6 +84,10 @@ STRUMENTI_KIT = {
     "strumenti/canarino.py": "canarino.py",
     "tests/test_assistente.py": "test_assistente_kit.py",
     "tests/test_strumenti_officina.py": "test_strumenti_officina_kit.py",
+    # O6 (LOTTO2, «La chiave nel segreto del Codespace»): il comando che dice «presente/assente» senza mai il valore;
+    # la scheda PO6.N5 lo mostra come «python strumenti/codespaces/segreto.py NOME»
+    "strumenti/codespaces/segreto.py": "segreto.py",
+    "tests/test_segreto.py": "test_segreto_kit.py",
 }
 
 

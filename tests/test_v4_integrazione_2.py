@@ -212,14 +212,15 @@ def test_officina_studente_nuovo_una_sola_consigliata_o1(dati_config, tmp_path, 
     # nuovo ha aperta solo la prima scheda, che e' la consigliata
     aperte = [s["pillola"] for a in v["anelli"] for s in a["spicchi"] if s["sbloccato"]]
     assert aperte == [prima] and c["pillola"] == consigliata_attesa(v, ordine_corso(m))
-    # piu' pillole aperte (col nucleo di O0 e O1 superato: PO2.N1, PO4.N1, PO6.1 e gli approfondimenti di O1) ma una
+    # piu' pillole aperte (col nucleo di O0 e O1 superato: PO2.N1, PO4.N1 e gli approfondimenti di O1) ma una
+    # (LOTTO 2, RIPRESA O6: PO6.1 non e' piu' fra le aperte: ora e' un approfondimento dopo PO6.N8, e PO6.N1 chiede PO2.N8)
     # sola consigliata, la prima in ordine O0 -> O10
     st = m.stato(EMAIL)
     st.storico_superati = sorted([f"PO0.{k}" for k in range(1, 9)] + [f"PO1.N{k}" for k in range(1, 9)])
     m.archivio.salva(st)
     v = m.vista_percorso(EMAIL, "it")
     aperte = [s["pillola"] for a in v["anelli"] for s in a["spicchi"] if s["sbloccato"]]
-    assert {"PO2.N1", "PO4.N1", "PO6.1"} <= set(aperte) and "PO3.N1" not in aperte
+    assert {"PO2.N1", "PO4.N1"} <= set(aperte) and "PO3.N1" not in aperte and "PO6.N1" not in aperte
     # lo storico apre le pillole ma non le segna superate in questo giro: la consigliata resta la prima in ordine
     assert len(aperte) > 3 and v["consigliata"]["pillola"] == consigliata_attesa(v, ordine_corso(m)) == prima
 

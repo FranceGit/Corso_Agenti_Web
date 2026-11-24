@@ -33,6 +33,7 @@ Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gra
     ASSISTENTE_BACKEND=groq python -m assistente "ciao"     # Groq gratuito (serve il segreto)
     python -m assistente --qualifica "Marco Ruggeri"        # O5: uscita strutturata validata (le storte si fermano)
     python -m assistente --ciclo "Scrivi a Marco Ruggeri"   # O5: ciclo degli strumenti con tetto e conferma
+    python strumenti/codespaces/segreto.py GROQ_API_KEY     # O6: la chiave è arrivata? «presente» o «assente», mai il valore
     python strumenti/pacchetto.py o2            # pacchetto di consegna da importare nel portale
     python strumenti/ricetta.py impronta        # O7: impronta della ricetta (officina/o7/ricetta.json)
     python strumenti/valuta.py                  # O7: valutazione con il backend finto, esce con 0 o 1
