@@ -153,3 +153,57 @@ def test_pubblica_officina_blocchi_if_sintatticamente_sicuri():
 
 def test_gitattributes_crlf_per_i_cmd():
     assert "*.cmd text eol=crlf" in (RADICE_PROGETTO / ".gitattributes").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- O7-APPROFONDIMENTI: versioni delle actions dalla config
+def _versioni_13():
+    cfg = json.loads((RADICE_PROGETTO / "esercizi" / "config" / "officina.json").read_text(encoding="utf-8"))
+    return cfg["parametri_esercizi"]["13"]["versioni_actions_verificate"]
+
+
+def test_workflow_o7_porta_le_versioni_della_config():
+    versioni = _versioni_13()
+    for f in (RADICE_PROGETTO / "esercizi" / "officina" / "materiale" / "o7" / "valuta_agente.iniziale.yml",
+              MODELLO / "officina" / "o7" / "valuta_agente.yml", MODELLO / "officina" / "o7" / "valuta_agente.iniziale.yml"):
+        testo = f.read_text(encoding="utf-8")
+        usate = dict(re.findall(r"uses:\s*(actions/[\w.-]+)@(\S+)", testo))
+        assert usate and usate == {k: v for k, v in versioni.items() if k in usate}, f
+        assert "<<" not in testo, f
+
+
+def test_modello_del_workflow_senza_versioni_scritte_a_mano():
+    m = _prepara()
+    for modello, _ in m.MODELLI_MATERIALE.values():
+        testo = (m.KIT / modello).read_text(encoding="utf-8")
+        assert m.SEGNAPOSTO.search(testo) and not m.USES_SCRITTO_A_MANO.search(testo), modello
+
+
+def test_riempi_modello_si_ferma_senza_ripieghi():
+    m = _prepara()
+    assert m.riempi_modello("- uses: actions/checkout@<<versione actions/checkout>>\n", {"actions/checkout": "v9"}, "x") == "- uses: actions/checkout@v9\n"
+    with pytest.raises(ValueError, match="scritta a mano"):
+        m.riempi_modello("- uses: actions/checkout@v4\n", {"actions/checkout": "v9"}, "x")
+    with pytest.raises(ValueError, match="nessuna versione"):
+        m.riempi_modello("- uses: actions/checkout@<<versione actions/checkout>>\n", {}, "x")
+    with pytest.raises(ValueError, match="non riconosciuto"):
+        m.riempi_modello("valore: <<altro segnaposto>>\n", {}, "x")
+
+
+def test_materiale_generato_segue_la_config(tmp_path):
+    m = _prepara()
+    cfg = json.loads((RADICE_PROGETTO / "esercizi" / "config" / "officina.json").read_text(encoding="utf-8"))
+    cfg["parametri_esercizi"]["13"]["versioni_actions_verificate"] = {"actions/checkout": "v99.0.0", "actions/setup-python": "v98.0.0"}
+    finta = tmp_path / "officina.json"
+    finta.write_text(json.dumps(cfg), encoding="utf-8")
+    testo = m.materiale_generato(finta)["o7/valuta_agente.iniziale.yml"].decode("utf-8")
+    assert "actions/checkout@v99.0.0" in testo and "actions/setup-python@v98.0.0" in testo
+    assert m.differenze_materiale() == []
+
+
+def test_differenze_materiale_vede_un_file_cambiato_a_mano(tmp_path, monkeypatch):
+    m = _prepara()
+    (tmp_path / "o7").mkdir()
+    monkeypatch.setattr(m, "MATERIALE", tmp_path)
+    assert m.differenze_materiale() == ["materiale da rigenerare: o7/valuta_agente.iniziale.yml"]
+    (tmp_path / "o7" / "valuta_agente.iniziale.yml").write_text("uses: actions/checkout@v4\n", encoding="utf-8")
+    assert m.differenze_materiale() == ["materiale da rigenerare: o7/valuta_agente.iniziale.yml"]

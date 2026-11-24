@@ -9,6 +9,9 @@ Fonti (uniche fonti di verita', la cartella generata NON si modifica a mano):
                                    valuta, canarino, codespaces/segreto.py di O6), test del repo studente
   - esercizi/assistente/           l'assistente libero (O5), diventa assistente/ in radice
   - esercizi/officina/materiale/   materiale e file di partenza delle unita' O1-O10, diventa officina/o1..o10
+  - strumenti/codespaces/modelli/    modelli dei file di materiale che portano valori della config: oggi il workflow
+                                   dell'esercizio 13 (versioni delle actions da parametri_esercizi.13 di
+                                   esercizi/config/officina.json). Il file in materiale/ e' GENERATO da qui: non a mano
   - esercizi/officina/agentops.py, simulatore_recinto.py   codice del corso che il portale usa per correggere e lo
                                    studente per provare (O7-O8, O9-O10). Il banco dell'esercizio 8 NON va nel Codespace
                                    (V5): lo studente prova con officina/o2/test_risposte.py, che non ne ha bisogno
@@ -17,6 +20,8 @@ Un test (esercizi/tests/test_officina_kit.py) verifica che la cartella sia allin
 """
 from __future__ import annotations
 
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -27,6 +32,43 @@ MATERIALE = RADICE / "esercizi" / "officina" / "materiale"
 # outbox: cartella che campagne-crm (O2) crea quando gira; una prova fatta per sbaglio dentro l'originale non deve
 # finire nel Codespace
 SALTA = {"__pycache__", ".pytest_cache", "outbox"}
+CONFIG_ESERCIZI = RADICE / "esercizi" / "config" / "officina.json"
+
+# O7-APPROFONDIMENTI (24/11/2026): file di materiale generati da un modello + config, cosi' un valore verificato in rete
+# (versione di una action) sta in un posto solo. Segnaposto «<<versione NOME>>»; NOME e' una chiave di
+# parametri_esercizi.<esercizio>.versioni_actions_verificate. Nessun ripiego: un nome senza versione ferma tutto.
+MODELLI_MATERIALE = {
+    "o7/valuta_agente.iniziale.yml": ("modelli/valuta_agente.iniziale.yml", "13"),
+}
+SEGNAPOSTO = re.compile(r"<<versione ([\w./-]+)>>")
+USES_SCRITTO_A_MANO = re.compile(r"uses:\s*actions/[\w.-]+@(?!<<versione )")
+
+
+def riempi_modello(testo: str, versioni: dict[str, str], nome: str) -> str:
+    """Sostituisce i segnaposto con le versioni della config. Si ferma se un'action ha la versione scritta a mano nel
+    modello, se un segnaposto non ha versione o se ne resta uno."""
+    if USES_SCRITTO_A_MANO.search(testo):
+        raise ValueError(f"{nome}: versione di un'action scritta a mano nel modello (usa <<versione NOME>>)")
+
+    def una(m: re.Match) -> str:
+        if m.group(1) not in versioni:
+            raise ValueError(f"{nome}: nessuna versione in config per «{m.group(1)}»")
+        return versioni[m.group(1)]
+
+    out = SEGNAPOSTO.sub(una, testo)
+    if "<<" in out:
+        raise ValueError(f"{nome}: segnaposto non riconosciuto")
+    return out
+
+
+def materiale_generato(config: Path = CONFIG_ESERCIZI) -> dict[str, bytes]:
+    """percorso in materiale/ -> contenuto generato dal modello e dalla config."""
+    parametri = json.loads(config.read_text(encoding="utf-8"))["parametri_esercizi"]
+    out: dict[str, bytes] = {}
+    for dest, (modello, esercizio) in MODELLI_MATERIALE.items():
+        versioni = parametri[esercizio]["versioni_actions_verificate"]
+        out[dest] = riempi_modello((KIT / modello).read_text(encoding="utf-8"), versioni, modello).encode("utf-8")
+    return out
 
 INIZIO_OFFICINA = '"""Esercizi dell\'Officina (O1-O10): materiale, file di partenza e codice del corso condiviso con il portale."""\n'
 # copie di lavoro: il file di partenza difettoso, col nome che lo studente modifica (e che pacchetto.py raccoglie)
@@ -98,9 +140,11 @@ def _file_di(cartella: Path) -> list[Path]:
 def piano() -> dict[str, bytes]:
     """percorso relativo nella destinazione -> contenuto."""
     out: dict[str, bytes] = {}
+    generati = materiale_generato()
 
     def da(f: Path) -> bytes:
-        return f.read_bytes()
+        rel = f.relative_to(MATERIALE).as_posix() if f.is_relative_to(MATERIALE) else None
+        return generati[rel] if rel in generati else f.read_bytes()
 
     out[".devcontainer/devcontainer.json"] = da(KIT / "devcontainer.json")
     out["README.md"] = da(KIT / "README.md")
@@ -122,6 +166,12 @@ def piano() -> dict[str, bytes]:
     return out
 
 
+def differenze_materiale() -> list[str]:
+    """I file di materiale generati devono essere uguali a modello + config."""
+    return [f"materiale da rigenerare: {p}" for p, b in materiale_generato().items()
+            if not (MATERIALE / p).is_file() or (MATERIALE / p).read_bytes().replace(b"\r\n", b"\n") != b]
+
+
 def differenze(atteso: dict[str, bytes]) -> list[str]:
     presenti = {f.relative_to(DESTINAZIONE).as_posix() for f in _file_di(DESTINAZIONE)} if DESTINAZIONE.is_dir() else set()
     diff = [f"manca {p}" for p in sorted(set(atteso) - presenti)]
@@ -132,6 +182,8 @@ def differenze(atteso: dict[str, bytes]) -> list[str]:
 
 
 def scrivi(atteso: dict[str, bytes]) -> None:
+    for p, contenuto in materiale_generato().items():
+        (MATERIALE / p).write_bytes(contenuto)
     if DESTINAZIONE.is_dir():
         for f in _file_di(DESTINAZIONE):
             if f.relative_to(DESTINAZIONE).as_posix() not in atteso:
@@ -148,7 +200,7 @@ def scrivi(atteso: dict[str, bytes]) -> None:
 def main(argv: list[str]) -> int:
     atteso = piano()
     if "--verifica" in argv:
-        diff = differenze(atteso)
+        diff = differenze_materiale() + differenze(atteso)
         for d in diff:
             print(d)
         print("codespaces_modello allineato alle fonti" if not diff else f"{len(diff)} differenze: rigenera con python strumenti/prepara_codespaces.py")

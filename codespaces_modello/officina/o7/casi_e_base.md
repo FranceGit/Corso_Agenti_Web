@@ -1,15 +1,17 @@
-# Casi di valutazione e linea di base
+# Casi di prova, linea di base e tolleranza
 
-- `valutazione/casi.jsonl`: un caso per riga, nel formato `{"id", "lead": {"id", "email", "messaggio"}, "atteso": {"etichetta", "max_chiamate_strumenti"}}`.
+- `valutazione/casi.jsonl`: un caso di prova per riga, nel formato `{"id", "lead": {"id", "email", "messaggio"}, "atteso": {"etichetta", "max_chiamate_strumenti"}}`.
   Lead, email e messaggi sono inventati (dominio `.local`).
-- `valutazione/linea_base.json`: come andava la ricetta in produzione (1.3.0) sugli stessi casi.
+- `valutazione/linea_base.json`: la linea di base, cioè come andava la ricetta in uso (1.3.0) sugli stessi casi.
 
-`python strumenti/valuta.py officina/o7/ricetta.json` esegue ogni caso con l'**agente finto** (regole fisse, nessuna rete, nessuna chiave),
-confronta con la linea di base ed esce con codice **0** (si può rilasciare) o **1** (il cancello resta chiuso).
+`python strumenti/valuta.py officina/o7/ricetta.json` avvia ogni caso con il **backend finto** (regole fisse, nessuna rete,
+nessuna chiave), confronta con la linea di base e risponde con il codice di esito **0** (PASSA), **1** (NON PASSA) o **2**
+(ERRORE: nessun caso da provare; zero casi non è mai un «tutto a posto»).
 
-Regole della linea di base:
-- `accuratezza_minima`: sotto questa quota di casi giusti la valutazione fallisce sempre;
-- `accuratezza` e `tolleranza`: la candidata non può fare peggio della base oltre la tolleranza;
-- `giri_massimi`: tetto di sicurezza del ciclo dell'agente finto (oltre si ferma con un errore).
+Il criterio di passaggio sta nella linea di base:
+- `accuratezza_minima`: il minimo, la parte di casi giusti sotto la quale non si passa mai;
+- `accuratezza` e `tolleranza`: la ricetta nuova non può fare peggio della linea di base oltre la tolleranza;
+- `giri_massimi`: tetto di sicurezza dell'agente finto (oltre si ferma con un errore).
 
-Numeri illustrativi, scelti per il corso.
+La scheda O7 · Approfondimento B mostra un esempio semplificato: lì il programma conta anche gli strumenti vietati, che
+qui non ci sono. Numeri d'esempio, scelti per il corso.

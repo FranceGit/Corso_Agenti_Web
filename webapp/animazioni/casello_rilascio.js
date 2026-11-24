@@ -1,10 +1,13 @@
-// Lezione interattiva "Il casello prima della produzione" (PO7.3), con il kit delle animazioni (contesto.kit, carta
-// di stile docs/CARTA_STILE_ANIMAZIONI.md). Una strada va dai commit alla produzione: il cartello del filtro «paths»
-// decide se il workflow parte, il casello «valuta» fa girare la valutazione con il backend finto, il casello
-// «rilascia» passa solo se il cavo «needs: valuta» e' collegato e la valutazione e' verde. Ogni commit e'
-// un'automobile con la targa di cio' che cambia. «continue-on-error» rende la sbarra di cartone; senza «needs» il
-// rilascio prende la corsia di sorpasso; un job bloccato consuma il credito finche' il timeout non lo taglia.
-// Le righe del workflow sotto la strada cambiano con i comandi. Testi e numeri dallo scenario.
+// Lezione interattiva "Il controllo scritto in GitHub Actions" (PO7.3, approfondimento C di O7; componente
+// casello_rilascio), con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Una
+// fascia porta la modifica mandata al repo verso i lead: il riquadro del filtro «paths» decide se il controllo parte,
+// il job «valuta» avvia i casi di prova con il backend finto, il job «rilascia» parte solo se la linea «needs: valuta»
+// c'e' e i casi passano. Ogni modifica e' un rettangolo con il nome di cio' che cambia. Con «continue-on-error» la linea
+// che ferma la modifica e' tratteggiata e cede; senza «needs» il rilascio passa sopra, senza aspettare; un job bloccato
+// consuma i minuti del mese finche' timeout-minutes (la croce) non lo ferma. Le righe del file sotto la fascia cambiano
+// con i comandi. «Decidi tu»: una situazione per pressione. La finestra 4 mostra sempre la legenda; nel passo dei
+// minuti anche la nota del credito D'ESEMPIO. Testi e numeri dallo scenario (versioni e tempo massimo dalla config
+// dell'esercizio 13, scritti dal generatore della lezione).
 
 const COMPONENTE = "casello_rilascio";
 const PASSI = ["paths", "continua", "needs", "minuti", "decidi"];
@@ -23,7 +26,11 @@ const STILE = `
 .lz-${COMPONENTE} .cr-diario .vuoto { color: var(--ka-tenue); }
 .lz-${COMPONENTE} .cr-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; margin: 5px 0; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .cr-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .cr-caso.sbagliato, .lz-${COMPONENTE} .cr-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .cr-caso.sbagliato, .lz-${COMPONENTE} .cr-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .cr-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .cr-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .cr-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .cr-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .cr-esercizio { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 `;
 
@@ -238,6 +245,9 @@ export function monta(radice, lez, contesto) {
   let ultimo = null;
   let credito = sc.minuti.credito_stima;
   let primo = null;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' mostrate, una per ogni comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non rimette a posto lo stato
+  let salvaDecidi = null; // stato dello studente mentre il «Decidi tu» mostra una situazione (torna com'era alla fine)
 
   // ------------------------------------------------ ③ comandi: solo quelli del passo corrente
   const comandi = h("aside", { class: "pannello" });
@@ -267,7 +277,8 @@ export function monta(radice, lez, contesto) {
     tendine[w.id] = sel;
     gruppi.decidi.append(h("label", { class: "cr-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1, testo: w.testo })), sel));
   });
-  gruppi.decidi.append(btn(E.controlla, () => controlla(), true));
+  const btnControlla = btn(E.controlla, () => controlla(), true);
+  gruppi.decidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), h("p", { class: "cr-nota" }, E.cmd_apri), ...Object.values(gruppi));
 
   // ------------------------------------------------ ② scena
@@ -397,19 +408,27 @@ export function monta(radice, lez, contesto) {
     const si = new Set(FUOCO[s.passo]);
     for (const [k, el] of Object.entries(blocchi)) el.style.setProperty("opacity", si.has(k) ? "1" : String(kit.SCENA.sbiadito));
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "cr-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "cr-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_destra)];
     if (s.passo === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        v.righe.forEach((r) => figli.push(h("div", { class: `cr-caso ${r.esito}` }, r.testo)));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        v.righe.slice(0, rivelati).forEach((r) => figli.push(h("div", { class: `cr-caso ${r.esito}` }, r.testo)));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : E[`attesa_${s.passo}`])));
       figli.push(h("h4", {}, E.diario), h("div", { class: "cr-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.breve)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "cr-esercizio" }, E.esercizio));
+    if (s.passo === "minuti") figli.push(h("p", { class: "cr-nota-esempio" }, riempi(T.nota_minuti, { credito: sc.minuti.credito_stima })));
+    figli.push(schedaLegenda(), h("div", { class: "cr-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -418,6 +437,7 @@ export function monta(radice, lez, contesto) {
     premi(segPaths.g, s.paths); premi(segRepo.g, s.repo);
     inContinua.inp.checked = s.continua; inNeeds.inp.checked = s.needs; inTimeout.inp.checked = s.timeout;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.workflow.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -561,33 +581,46 @@ export function monta(radice, lez, contesto) {
     if (chiave === "paths") await R.pulsa(V.gCartello, { scala: 1.06 });
     if (chiave === "repo") scriviMinuti(credito);
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione e la sua spiegazione, ogni pressione
+   * dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo fra
+   * una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si
+   * ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.passo !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.workflow.length) return true;
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
+    const mio = ++giroDecidi;
+    const w = sc.workflow[i];
+    // il viaggio della modifica con il file di questa situazione; poi lo stato dello studente torna com'era
+    if (salvaDecidi === null) salvaDecidi = { paths: s.paths, continua: s.continua, needs: s.needs, timeout: s.timeout };
+    Object.assign(s, w.stato);
     disegnaFermo();
-    const v = verifica(sc, s);
-    disegnaDestra();
-    destra.querySelectorAll(".cr-caso").forEach((x) => x.style.setProperty("opacity", "0.3"));
-    const salva = { paths: s.paths, continua: s.continua, needs: s.needs, timeout: s.timeout };
-    for (let i = 0; i < sc.workflow.length; i++) {
-      const w = sc.workflow[i];
-      Object.assign(s, w.stato);
-      disegnaFermo();
-      scriviBanda(riempi(T.caso, { n: i + 1, testo: w.testo }), "neutro");
-      if (!(await R.attendi(D.pausa))) return;
-      if (!(await manda(sc.auto_decidi, { silenzioso: true }))) return;
-      const casella = destra.querySelectorAll(".cr-caso")[i];
-      if (casella) { casella.style.setProperty("opacity", "1"); if (casella.scrollIntoView) casella.scrollIntoView({ block: "nearest" }); }
-      if (!(await R.attendi(D.pausa))) return;
-    }
-    Object.assign(s, salva);
+    scriviBanda(riempi(T.caso, { n: i + 1, testo: w.testo }), "neutro");
+    const ok = (await R.attendi(D.pausa)) && (await manda(sc.auto_decidi, { silenzioso: true }));
+    if (mio !== giroDecidi) return false;
+    Object.assign(s, salvaDecidi);
+    salvaDecidi = null;
     scriviYaml(null);
-    scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    if (!ok) return false;
+    rivelati = i + 1;
+    aggiornaComandi();
+    disegnaDestra();
+    const v = verifica(sc, s);
+    if (rivelati >= v.totali) scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    return true;
   }
   function scegli(id, valore) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
+    if (salvaDecidi) { Object.assign(s, salvaDecidi); salvaDecidi = null; }
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    giroDecidi += 1;
+    aggiornaComandi();
     disegnaDestra();
   }
   // primo piano: la parte del workflow che riguarda il blocco cliccato («on» dal cartello, «jobs» dai caselli)
@@ -624,6 +657,9 @@ export function monta(radice, lez, contesto) {
       if (!sc.falle.includes(v)) throw new Error(`stato_animazione: falla sconosciuta «${v}»`);
     }
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.workflow.length : 0;
+    giroDecidi += 1;
+    salvaDecidi = null;
     diario = [];
     ultimo = null;
     credito = sc.minuti.credito_stima;
@@ -639,6 +675,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, manda, cambia, controlla, corsa: (id) => corsa(sc, s, id) },
+    _prova: { rivelati: () => rivelati, stato: s, regia: R, manda, cambia, controlla, corsa: (id) => corsa(sc, s, id) },
   };
 }

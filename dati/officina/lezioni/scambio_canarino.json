@@ -3,33 +3,53 @@
  "pillola": "PO7.4",
  "componente": "scambio_canarino",
  "titolo": {
-  "it": "Il canarino nello scambio dei lead",
-  "en": "The canary at the lead junction"
+  "it": "Canarino: stesso lead, stessa ricetta; i gradini",
+  "en": "Canary: same lead, same recipe; the steps"
  },
  "sottotitolo": {
-  "it": "La nuova ricetta entra in produzione su una piccola quota di lead, con criteri di arresto scritti prima e un ritorno indietro che costa una riga di configurazione.",
-  "en": "The new recipe enters production on a small share of leads, with stop criteria written beforehand and a rollback that costs one line of configuration."
+  "it": "Chi decide quale ricetta risponde a un lead, quando si sale di gradino e quando si torna indietro. Ti serve per l'esercizio 13.",
+  "en": "Who decides which recipe answers a lead, when you go up a step and when you go back. You need it for exercise 13."
  },
  "segmenti": [
   {
    "id": "quota",
    "titolo": {
-    "it": "Due ricette insieme, quota bassa",
-    "en": "Two recipes together, low share"
+    "it": "1. Ripasso: pochi lead, una quota",
+    "en": "1. Recap: a few leads, a share"
    },
    "narrazione": [
     {
-     "it": "Il rilascio canarino mette in produzione insieme due ricette, la stabile 1.3.0 e la candidata 1.4.0 [CANARY-SATO]. Il file rilascio.json dice quale quota di richieste va alla candidata.",
-     "en": "A canary release puts two recipes into production together, the stable 1.3.0 and the candidate 1.4.0 [CANARY-SATO]. The rilascio.json file says which share of requests goes to the candidate."
+     "it": "La ricetta nuova va a pochi lead: chi li sceglie, e quando si sale o si torna indietro?",
+     "en": "The new recipe goes to a few leads: who picks them, and when do you go up or go back?"
     },
     {
-     "it": "Si parte bassi, per esempio 5%: se la candidata ha un difetto, lo vede una piccola parte dei lead e la stabile serve tutti gli altri. Percentuali e contatori della lezione sono illustrativi.",
-     "en": "You start low, for example 5%: if the candidate has a defect, a small part of the leads sees it and the stable one serves all the others. The lesson's percentages and counters are illustrative."
+     "it": "Ripasso dalle schede O7 · 6 e O7 · 7: il canarino dà la ricetta nuova a una piccola parte dei lead; i criteri di arresto lo fermano; il ritorno indietro è una riga.",
+     "en": "Recap from cards O7 · 6 and O7 · 7: the canary gives the new recipe to a small part of the leads; the stop criteria stop it; rollback is one line."
+    },
+    {
+     "it": "Nel file dell'esercizio i campi hanno nomi tecnici: «stabile» è la ricetta in uso, 1.3.0; «candidata» la ricetta nuova, 1.4.0; «quota_candidata» la quota.",
+     "en": "In the exercise file the fields have technical names: «stabile» is the recipe in use, 1.3.0; «candidata» the new recipe, 1.4.0; «quota_candidata» the share."
     }
    ],
-   "prova": {
-    "it": "In 3 scegli una quota e fai passare i lead: in 2 conta i vagoni sul binario della candidata. Poi prova una quota più alta.",
-    "en": "In 3 pick a share and let the leads through: in 2 count the wagons on the candidate's track. Then try a higher share."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli tu una quota bassa oppure una alta.",
+      "en": "Choose a low share or a high one yourself."
+     },
+     {
+      "it": "Premi il pulsante che fa arrivare i lead.",
+      "en": "Press the button that lets the leads arrive."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quanti lead vanno sulla ricetta nuova? Se avesse un difetto, quanti lo vedrebbero?",
+     "en": "In window 2: how many leads go to the new recipe? If it had a defect, how many would see it?"
+    }
    },
    "concetti": [
     "CO46"
@@ -48,22 +68,42 @@
   {
    "id": "assegnazione",
    "titolo": {
-    "it": "Assegnazione stabile per lead",
-    "en": "Sticky assignment per lead"
+    "it": "2. Stesso lead, stessa ricetta",
+    "en": "2. Same lead, same recipe"
    },
    "narrazione": [
     {
-     "it": "Chi decide il binario? Con l'assegnazione per lead l'impronta dell'id del lead sceglie la versione, e la sceglie sempre uguale.",
-     "en": "Who decides the track? With per-lead assignment the hash of the lead id picks the version, and it always picks the same one."
+     "it": "Elena Vitale scrive tre volte. Chi decide quale ricetta le risponde?",
+     "en": "Elena Vitale writes three times. Who decides which recipe answers her?"
     },
     {
-     "it": "Nel CRM conta: lo stesso cliente non deve ricevere la prima email dalla 1.3 e il sollecito dalla 1.4, con tono o campi diversi. L'assegnazione casuale per richiesta lo farebbe rimbalzare fra i binari.",
-     "en": "In a CRM it matters: the same customer must not get the first email from 1.3 and the reminder from 1.4, with a different tone or fields. Random assignment per request would bounce them between tracks."
+     "it": "Con l'assegnazione per lead, una regola fissa sul codice del lead sceglie la ricetta: stesso lead, stessa ricetta, ogni volta.",
+     "en": "With per-lead assignment, a fixed rule on the lead's code picks the recipe: same lead, same recipe, every time."
+    },
+    {
+     "it": "Con quella casuale ogni richiesta tira a sorte: Elena può ricevere l'email da una ricetta e il sollecito dall'altra, con un tono diverso.",
+     "en": "With random assignment each request draws lots: Elena may get the email from one recipe and the reminder from the other, in a different tone."
     }
    ],
-   "prova": {
-    "it": "In 3 scegli un'assegnazione e segui Elena Vitale per tre richieste: in 2, su quale binario passa ogni volta? Poi cambia assegnazione e ripeti.",
-    "en": "In 3 pick an assignment and follow Elena Vitale for three requests: in 2, which track does she take each time? Then switch assignment and repeat."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli tu l'assegnazione: «per lead» oppure «casuale».",
+      "en": "Choose the assignment yourself: «per lead» or «random»."
+     },
+     {
+      "it": "Premi il pulsante che segue Elena Vitale.",
+      "en": "Press the button that follows Elena Vitale."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: Elena trova ogni volta la ricetta di prima? Con quale assegnazione?",
+     "en": "In window 2: does Elena always get the same recipe? With which assignment?"
+    }
    },
    "concetti": [
     "CO46"
@@ -82,34 +122,50 @@
   {
    "id": "arresto",
    "titolo": {
-    "it": "Criteri di arresto scritti prima",
-    "en": "Stop criteria written beforehand"
+    "it": "3. Criteri scritti prima, anche sul costo",
+    "en": "3. Criteria written first, cost included"
    },
    "narrazione": [
     {
-     "it": "I criteri di arresto si scrivono in rilascio.json prima di partire, non quando qualcosa va storto. La candidata si confronta con la stabile su:",
-     "en": "Stop criteria are written in rilascio.json before starting, not when something goes wrong. The candidate is compared with the stable one on:"
+     "it": "Qui i criteri di arresto della ricetta nuova sono tre:",
+     "en": "Here the new recipe's stop criteria are three:"
     },
     {
-     "it": "• tasso di errori;",
-     "en": "• error rate;"
+     "it": "• errori;",
+     "en": "• errors;"
     },
     {
-     "it": "• costo medio per richiesta;",
-     "en": "• average cost per request;"
+     "it": "• costo medio, confrontato con la ricetta in uso;",
+     "en": "• average cost, compared with the recipe in use;"
     },
     {
      "it": "• passi medi.",
      "en": "• average steps."
     },
     {
-     "it": "Se un criterio supera il suo limite, il rilascio si ferma da solo: è il rilevamento di un'anomalia, non un'opinione [AGENTOPS-SURVEY].",
-     "en": "If a criterion exceeds its limit, the release stops by itself: it is the detection of an anomaly, not an opinion [AGENTOPS-SURVEY]."
+     "it": "Si scrivono nel file prima di partire. Se uno supera il suo limite, il rilascio si ferma da solo.",
+     "en": "They are written in the file before starting. If one goes over its limit, the release stops by itself."
     }
    ],
-   "prova": {
-    "it": "In 3 avvia il canarino con i criteri scritti, poi senza: in 2 guarda i contatori della candidata e il canarino.",
-    "en": "In 3 start the canary with the criteria written, then without: in 2 watch the candidate's counters and the canary."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni «Criteri di arresto scritti» e premi «Avvia il canarino».",
+      "en": "Turn off «Stop criteria written» and press «Start the canary»."
+     },
+     {
+      "it": "Riaccendili e premi di nuovo.",
+      "en": "Turn them back on and press again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: chi blocca il rilascio, le due volte?",
+     "en": "In window 2: who halts the release, the two times?"
+    }
    },
    "concetti": [
     "CO47"
@@ -128,22 +184,38 @@
   {
    "id": "indietro",
    "titolo": {
-    "it": "Ritorno indietro: una riga",
-    "en": "Rollback: one line"
+    "it": "4. Un posto dove tornare",
+    "en": "4. A place to go back to"
    },
    "narrazione": [
     {
-     "it": "Il ritorno indietro è una riga di configurazione, non un nuovo sviluppo: quota a 0 e tutte le richieste tornano alla stabile.",
-     "en": "Rollback is one line of configuration, not new development: share to 0 and all requests go back to the stable one."
+     "it": "Il ritorno indietro porta quota_candidata a 0. Funziona solo se «stabile» è ancora la ricetta di prima.",
+     "en": "Rollback sets quota_candidata to 0. It works only if «stabile» is still the previous recipe."
     },
     {
-     "it": "Funziona solo se la versione precedente resta disponibile finché il rilascio non è concluso: se in rilascio.json la stabile è uguale alla candidata, non c'è un posto dove tornare.",
-     "en": "It works only if the previous version stays available until the release is complete: if in rilascio.json the stable one equals the candidate, there is nowhere to go back to."
+     "it": "Errore voluto: qualcuno scrive anche in «stabile» la ricetta nuova.",
+     "en": "Deliberate mistake: someone writes the new recipe in «stabile» too."
     }
    ],
-   "prova": {
-    "it": "In 3 premi «Ritorno indietro» con la stabile 1.3.0, poi con la stabile uguale alla candidata: in 2 guarda la riga di rilascio.json e i contatori.",
-    "en": "In 3 press «Roll back» with stable 1.3.0, then with the stable equal to the candidate: in 2 watch the rilascio.json line and the counters."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Sotto «Campo stabile nel file» scegli il valore uguale alla nuova, poi premi «Ritorno indietro».",
+      "en": "Under «stabile field in the file» choose the value same as the new one, then press «Rollback»."
+     },
+     {
+      "it": "Poi rimetti la ricetta di prima e premi di nuovo.",
+      "en": "Then put the previous recipe back and press again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: su quale ricetta tornano i lead, le due volte?",
+     "en": "In window 2: which recipe do the leads go back to, the two times?"
+    }
    },
    "concetti": [
     "CO47"
@@ -162,22 +234,42 @@
   {
    "id": "decidi_gradini",
    "titolo": {
-    "it": "Decidi tu: salire o tornare?",
-    "en": "You decide: go up or go back?"
+    "it": "5. Decidi tu: salire, restare o tornare?",
+    "en": "5. You decide: go up, stay or roll back?"
    },
    "narrazione": [
     {
-     "it": "Si sale per gradini (5, 25, 50, 100%, illustrativi) solo se a ogni gradino i criteri restano verdi su abbastanza richieste. Per ognuno dei quattro cruscotti decidi se salire, restare o tornare indietro.",
-     "en": "You go up in steps (5, 25, 50, 100%, illustrative) only if at each step the criteria stay green over enough requests. For each of the four dashboards decide whether to go up, stay or roll back."
+     "it": "Si sale per gradini, per esempio 5, 25, 50, 100 lead su 100, solo se i criteri restano verdi su abbastanza richieste.",
+     "en": "You go up in steps, for example 5, 25, 50, 100 leads out of 100, only if the criteria stay green over enough requests."
     },
     {
-     "it": "In pratica: esercizio 13 «Officina O7 · Rilasciare senza regressioni», file rilascio.json: quota iniziale bassa, assegnazione per lead, criteri di arresto, stabile diversa dalla candidata. Nel Codespace «python strumenti/canarino.py» rigioca il registro di richieste illustrativo.",
-     "en": "In practice: exercise 13 «Workshop O7 · Releasing without regressions», file rilascio.json: low initial share, per-lead assignment, stop criteria, a stable version different from the candidate. In the Codespace «python strumenti/canarino.py» replays the illustrative request log."
+     "it": "Quattro cruscotti: per ognuno decidi se salire, restare o tornare indietro.",
+     "en": "Four dashboards: for each, decide whether to go up, stay or roll back."
+    },
+    {
+     "it": "Esercizio 13, facoltativo, nel Codespace: file officina/o7/rilascio.json; «python strumenti/canarino.py» lo prova su richieste d'esempio.",
+     "en": "Exercise 13, optional, in the Codespace: file officina/o7/rilascio.json; «python strumenti/canarino.py» tries it on example requests."
     }
    ],
-   "prova": {
-    "it": "In 3 scegli una decisione per ogni cruscotto e premi «Controlla»; in 2 guarda la leva dello scambio, in 4 leggi il perché.",
-    "en": "In 3 pick a decision for each dashboard and press «Check»; in 2 watch the junction lever, in 4 read why."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una decisione per ogni cruscotto e premi «Controlla».",
+      "en": "Choose a decision for each dashboard and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: quale cruscotto hai giudicato male? Il perché ti convince?",
+     "en": "In window 4: which dashboard did you judge wrongly? Does the reason convince you?"
+    }
    },
    "concetti": [
     "CO46",
@@ -202,16 +294,16 @@
    },
    "narrazione": [
     {
-     "it": "Il canarino manda alla candidata una quota bassa di richieste e assegna ogni lead sempre alla stessa versione.",
-     "en": "The canary sends a low share of requests to the candidate and always assigns each lead to the same version."
+     "it": "La quota dice quanti lead; una regola fissa sul codice del lead dice quali, sempre gli stessi.",
+     "en": "The share says how many leads; a fixed rule on the lead's code says which, always the same ones."
     },
     {
-     "it": "I criteri di arresto su errori, costo e passi si scrivono prima e fermano il rilascio da soli quando un limite viene superato.",
-     "en": "Stop criteria on errors, cost and steps are written beforehand and stop the release by themselves when a limit is exceeded."
+     "it": "Si sale di gradino solo con criteri verdi su abbastanza richieste; se un limite è superato, si torna indietro.",
+     "en": "You go up a step only with green criteria over enough requests; if a limit is broken, you roll back."
     },
     {
-     "it": "Il ritorno indietro è una riga di rilascio.json, possibile solo se la ricetta precedente resta disponibile; si sale di gradino solo con criteri verdi su abbastanza richieste.",
-     "en": "Rollback is one line of rilascio.json, possible only if the previous recipe stays available; you go up a step only with green criteria over enough requests."
+     "it": "Il ritorno indietro funziona solo se la ricetta in uso è ancora scritta nel file.",
+     "en": "Rollback works only if the recipe in use is still written in the file."
     }
    ],
    "concetti": [
@@ -343,10 +435,7 @@
     "costo": 6.4,
     "passi": 6.2
    },
-   "_nota": {
-    "it": "Valori illustrativi; il costo è in euro ogni 1000 richieste.",
-    "en": "Illustrative values; cost is in euros per 1000 requests."
-   }
+   "_nota": "Valori D'ESEMPIO (illustrativi), dichiarati tali nella finestra 4: il costo e' in euro ogni 1000 richieste."
   },
   "criteri": {
    "tasso_errori_max": 5,
@@ -364,8 +453,8 @@
     "passi": 3.2,
     "giusta": "salire",
     "spiega": {
-     "it": "criteri verdi su 400 richieste: si passa al 25%.",
-     "en": "green criteria over 400 requests: move to 25%."
+     "it": "criteri verdi su 400 richieste: si passa a 25.",
+     "en": "criteria green over 400 requests: you move to 25."
     }
    },
    {
@@ -377,8 +466,8 @@
     "passi": 3.4,
     "giusta": "tornare",
     "spiega": {
-     "it": "il costo medio supera 1,3 volte quello della stabile.",
-     "en": "the average cost exceeds 1.3 times the stable one."
+     "it": "il costo medio supera 1,3 volte quello della ricetta in uso.",
+     "en": "the average cost is over 1.3 times that of the recipe in use."
     }
    },
    {
@@ -403,31 +492,31 @@
     "passi": 3.5,
     "giusta": "tornare",
     "spiega": {
-     "it": "il tasso di errori supera il limite del 5%.",
-     "en": "the error rate exceeds the 5% limit."
+     "it": "gli errori superano il limite del 5%.",
+     "en": "errors exceed the 5% limit."
     }
    }
   ],
   "etichette": {
    "titolo_scena": {
-    "it": "rilascio canarino: stabile e candidata insieme",
-    "en": "canary release: stable and candidate together"
+    "it": "rilascio canarino: due ricette insieme",
+    "en": "canary release: two recipes together"
    },
    "descrizione_scena": {
-    "it": "I lead arrivano come vagoncini a uno scambio che manda una quota sul binario della candidata; contatori di errori, costo e passi con il limite, il canarino, la riga di rilascio.json.",
-    "en": "Leads arrive as wagons at a junction that sends a share onto the candidate's track; counters of errors, cost and steps with the limit, the canary, the rilascio.json line."
+    "it": "Le richieste dei lead arrivano da sinistra e si dividono: in alto la ricetta in uso, in basso la ricetta nuova, secondo la quota; accanto i contatori con il limite, il canarino e due righe di rilascio.json.",
+    "en": "The leads' requests arrive from the left and split: at the top the recipe in use, at the bottom the new recipe, according to the share; beside them the counters with their limit, the canary and two lines of rilascio.json."
    },
    "sorgente": {
     "it": "lead dal CRM",
-    "en": "leads from CRM"
+    "en": "leads from the CRM"
    },
    "nome_stabile": {
-    "it": "stabile {versione}",
-    "en": "stable {versione}"
+    "it": "ricetta in uso {versione}",
+    "en": "recipe in use {versione}"
    },
    "nome_candidata": {
-    "it": "candidata {versione}",
-    "en": "candidate {versione}"
+    "it": "ricetta nuova {versione}",
+    "en": "new recipe {versione}"
    },
    "quota": {
     "it": "quota",
@@ -447,11 +536,11 @@
    },
    "metrica_costo": {
     "it": "costo medio",
-    "en": "avg cost"
+    "en": "average cost"
    },
    "metrica_passi": {
     "it": "passi medi",
-    "en": "avg steps"
+    "en": "average steps"
    },
    "formato_errori": {
     "it": "{v}%",
@@ -478,12 +567,12 @@
     "en": "Elena"
    },
    "binario_stabile": {
-    "it": "stabile",
-    "en": "stable"
+    "it": "ricetta in uso",
+    "en": "recipe in use"
    },
    "binario_candidata": {
-    "it": "candidata",
-    "en": "candidate"
+    "it": "ricetta nuova",
+    "en": "new recipe"
    },
    "file_rilascio": {
     "it": "rilascio.json",
@@ -502,16 +591,16 @@
     "en": "Commands for this step"
    },
    "cmd_apri": {
-    "it": "Clicca la riga di rilascio.json nella finestra 2 per leggere il file intero.",
-    "en": "Click the rilascio.json line in window 2 to read the whole file."
+    "it": "Clicca le righe di rilascio.json nella finestra 2 per leggere il file intero.",
+    "en": "Click the rilascio.json lines in window 2 to read the whole file."
    },
    "cmd_quota": {
-    "it": "Quota della candidata",
-    "en": "Candidate share"
+    "it": "Quota della ricetta nuova",
+    "en": "Share of the new recipe"
    },
    "cmd_flusso": {
-    "it": "Fai passare {n} lead",
-    "en": "Let {n} leads through"
+    "it": "Fai arrivare {n} lead",
+    "en": "Let {n} leads arrive"
    },
    "cmd_assegnazione": {
     "it": "Assegnazione",
@@ -538,20 +627,20 @@
     "en": "Start the canary"
    },
    "cmd_stabile": {
-    "it": "Stabile in rilascio.json",
-    "en": "Stable in rilascio.json"
+    "it": "Campo stabile nel file",
+    "en": "stabile field in the file"
    },
    "stabile_uguale": {
-    "it": "{versione} (= candidata)",
-    "en": "{versione} (= candidate)"
+    "it": "{versione}, uguale alla nuova",
+    "en": "{versione}, same as the new one"
    },
    "cmd_indietro": {
     "it": "Ritorno indietro",
-    "en": "Roll back"
+    "en": "Rollback"
    },
    "scegli": {
     "it": "— scegli —",
-    "en": "— pick —"
+    "en": "— choose —"
    },
    "controlla": {
     "it": "Controlla",
@@ -571,59 +660,75 @@
    },
    "titolo_destra": {
     "it": "Esito",
-    "en": "Outcome"
+    "en": "Result"
    },
    "diario": {
     "it": "Ultimi esiti",
-    "en": "Latest outcomes"
+    "en": "Latest results"
    },
    "diario_vuoto": {
     "it": "Ancora nessun esito.",
-    "en": "No outcome yet."
+    "en": "No result yet."
    },
    "consegna_decidi": {
-    "it": "Scegli in 3 una decisione per ogni cruscotto e premi «Controlla».",
-    "en": "Pick a decision in 3 for each dashboard and press «Check»."
+    "it": "Scegli nella finestra 3 una decisione per ogni cruscotto, poi premi «Controlla».",
+    "en": "In window 3 choose a decision for each dashboard, then press «Check»."
    },
    "attesa_quota": {
-    "it": "Scegli una quota e fai passare i lead in 3.",
-    "en": "Pick a share and let the leads through in 3."
+    "it": "Scegli una quota e fai arrivare i lead dalla finestra 3.",
+    "en": "Choose a share and let the leads arrive from window 3."
    },
    "attesa_assegnazione": {
-    "it": "Scegli un'assegnazione e segui Elena in 3.",
-    "en": "Pick an assignment and follow Elena in 3."
+    "it": "Scegli un'assegnazione e segui Elena dalla finestra 3.",
+    "en": "Choose an assignment and follow Elena from window 3."
    },
    "attesa_arresto": {
-    "it": "Avvia il canarino in 3.",
-    "en": "Start the canary in 3."
+    "it": "Avvia il canarino dalla finestra 3.",
+    "en": "Start the canary from window 3."
    },
    "attesa_indietro": {
-    "it": "La candidata gira a vuoto: premi «Ritorno indietro» in 3.",
-    "en": "The candidate is looping: press «Roll back» in 3."
+    "it": "La ricetta nuova fa troppi passi: premi «Ritorno indietro» nella finestra 3.",
+    "en": "The new recipe takes too many steps: press «Rollback» in window 3."
    },
    "esercizio": {
-    "it": "In pratica: esercizio 13 «Officina O7 · Rilasciare senza regressioni», file rilascio.json; nel Codespace «python strumenti/canarino.py».",
-    "en": "In practice: exercise 13 «Workshop O7 · Releasing without regressions», file rilascio.json; in the Codespace «python strumenti/canarino.py»."
+    "it": "Esercizio 13, facoltativo, nel Codespace: file officina/o7/rilascio.json; «python strumenti/canarino.py» lo prova.",
+    "en": "Exercise 13, optional, in the Codespace: file officina/o7/rilascio.json; «python strumenti/canarino.py» tries it."
    },
    "banda_quota": {
-    "it": "Quanti lead prendono il binario della candidata?",
-    "en": "How many leads take the candidate's track?"
+    "it": "Quanti lead vanno sulla ricetta nuova?",
+    "en": "How many leads go to the new recipe?"
    },
    "banda_assegnazione": {
-    "it": "Elena Vitale scrive tre volte: dove va ogni richiesta?",
-    "en": "Elena Vitale writes three times: where does each request go?"
+    "it": "Elena Vitale scrive tre volte: quale ricetta le risponde?",
+    "en": "Elena Vitale writes three times: which recipe answers her?"
    },
    "banda_arresto": {
-    "it": "Il canarino canta finché i contatori restano sotto la linea.",
-    "en": "The canary sings while the counters stay below the line."
+    "it": "Il canarino resta verde finché i contatori restano sotto il limite.",
+    "en": "The canary stays green while the counters stay under the limit."
    },
    "banda_indietro": {
-    "it": "La candidata ha superato un criterio: lo scambio è fermo.",
-    "en": "The candidate exceeded a criterion: the junction is stopped."
+    "it": "La ricetta nuova ha superato un criterio: il rilascio è fermo.",
+    "en": "The new recipe broke a criterion: the release is stopped."
    },
    "banda_decidi": {
     "it": "Quattro cruscotti di gradino da giudicare.",
     "en": "Four step dashboards to judge."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   },
+   "formato_quota": {
+    "it": "{v}",
+    "en": "{v}"
    }
   },
   "testi": {
@@ -636,56 +741,56 @@
     "en": "{n} requests"
    },
    "breve_flusso_basso": {
-    "it": "Quota {quota}%: {richieste} su {totali} alla candidata, il resto alla stabile.",
-    "en": "{quota}% share: {richieste} out of {totali} to the candidate, the rest to the stable one."
+    "it": "Quota {quota}: {richieste} su {totali} alla ricetta nuova, le altre alla ricetta in uso.",
+    "en": "Share {quota}: {richieste} of {totali} to the new recipe, the others to the recipe in use."
    },
    "esito_flusso_basso": {
-    "it": "Quota al {quota}%: alla candidata {richieste} su {totali}. Se ha un difetto, lo vede una piccola parte dei lead: è il punto di partenza giusto.",
-    "en": "{quota}% share: {richieste} out of {totali} to the candidate. If it has a defect, a small part of the leads sees it: it is the right starting point."
+    "it": "Quota {quota} su 100: alla ricetta nuova {richieste} su {totali}. Se ha un difetto, lo vede una piccola parte dei lead: è il punto di partenza giusto.",
+    "en": "Share {quota} out of 100: to the new recipe {richieste} of {totali}. If it has a defect, a small part of the leads sees it: it is the right starting point."
    },
    "breve_flusso_alto": {
-    "it": "Quota {quota}%: {richieste} su {totali} alla candidata, un difetto colpirebbe molti lead.",
-    "en": "{quota}% share: {richieste} out of {totali} to the candidate, a defect would hit many leads."
+    "it": "Quota {quota}: {richieste} su {totali} alla ricetta nuova, un difetto colpirebbe molti lead.",
+    "en": "Share {quota}: {richieste} of {totali} to the new recipe, a defect would hit many leads."
    },
    "esito_flusso_alto": {
-    "it": "Quota al {quota}%: alla candidata {richieste} su {totali}. È un gradino da raggiungere dopo che i criteri sono rimasti verdi, non il punto di partenza.",
-    "en": "{quota}% share: {richieste} out of {totali} to the candidate. It is a step to reach after the criteria stayed green, not the starting point."
+    "it": "Quota {quota} su 100: alla ricetta nuova {richieste} su {totali}. È un gradino da raggiungere dopo che i criteri sono rimasti verdi, non il punto di partenza.",
+    "en": "Share {quota} out of 100: to the new recipe {richieste} of {totali}. It is a step to reach after the criteria have stayed green, not the starting point."
    },
    "breve_flusso_tutti": {
-    "it": "Quota 100%: tutti i lead sulla candidata, il canarino è finito.",
-    "en": "100% share: all leads on the candidate, the canary is over."
+    "it": "Quota 100: tutti i lead sulla ricetta nuova, il canarino è finito.",
+    "en": "Share 100: all leads on the new recipe, the canary is over."
    },
    "esito_flusso_tutti": {
-    "it": "Al 100% tutte le {totali} richieste vanno alla candidata: è l'ultimo gradino, quando il rilascio è concluso.",
-    "en": "At 100% all {totali} requests go to the candidate: it is the last step, when the release is complete."
+    "it": "A 100 tutte le {totali} richieste vanno alla ricetta nuova: è l'ultimo gradino, quando il rilascio è concluso.",
+    "en": "At 100 all {totali} requests go to the new recipe: it is the last step, when the release is complete."
    },
    "breve_flusso_zero": {
-    "it": "Quota 0%: tutti i lead sulla stabile.",
-    "en": "0% share: all leads on the stable one."
+    "it": "Quota 0: tutti i lead sulla ricetta in uso.",
+    "en": "Share 0: all leads on the recipe in use."
    },
    "esito_flusso_zero": {
-    "it": "Con la quota a 0 nessuna delle {totali} richieste va alla candidata.",
-    "en": "With the share at 0 none of the {totali} requests goes to the candidate."
+    "it": "Con la quota a 0 nessuna delle {totali} richieste va alla ricetta nuova.",
+    "en": "With the share at 0 none of the {totali} requests goes to the new recipe."
    },
    "breve_segui_coerente": {
-    "it": "{nome} passa sempre dallo stesso binario: {binari}.",
-    "en": "{nome} always takes the same track: {binari}."
+    "it": "{nome} trova sempre la stessa ricetta: {binari}.",
+    "en": "{nome} always gets the same recipe: {binari}."
    },
    "esito_segui_coerente": {
-    "it": "L'impronta dell'id decide il binario e decide sempre uguale ({binari}): email e sollecito arrivano dalla stessa ricetta.",
-    "en": "The hash of the id decides the track and always decides the same ({binari}): email and reminder come from the same recipe."
+    "it": "Una regola fissa sul codice del lead sceglie la ricetta, ogni volta la stessa ({binari}): email e sollecito arrivano dalla stessa ricetta.",
+    "en": "A fixed rule on the lead's code picks the recipe, the same every time ({binari}): email and reminder come from the same recipe."
    },
    "breve_segui_incoerente": {
-    "it": "Esperienza incoerente: {nome} rimbalza fra i binari ({binari}).",
-    "en": "Inconsistent experience: {nome} bounces between tracks ({binari})."
+    "it": "Risposte incoerenti: {nome} passa da una ricetta all'altra ({binari}).",
+    "en": "Inconsistent answers: {nome} jumps from one recipe to the other ({binari})."
    },
    "esito_segui_incoerente": {
-    "it": "Con l'assegnazione casuale ogni richiesta tira a sorte ({binari}): Elena può ricevere l'email dalla 1.3 e il sollecito dalla 1.4, con tono e campi diversi.",
-    "en": "With random assignment every request is drawn by lot ({binari}): Elena may get the email from 1.3 and the reminder from 1.4, with a different tone and fields."
+    "it": "Con l'assegnazione casuale ogni richiesta tira a sorte ({binari}): Elena può ricevere l'email dalla 1.3.0 e il sollecito dalla 1.4.0, con un tono diverso.",
+    "en": "With random assignment each request draws lots ({binari}): Elena may get the email from 1.3.0 and the reminder from 1.4.0, in a different tone."
    },
    "superato": {
     "it": "{criterio} {valore} oltre {limite}",
-    "en": "{criterio} {valore} beyond {limite}"
+    "en": "{criterio} {valore} over {limite}"
    },
    "separatore_elenco": {
     "it": "; ",
@@ -696,36 +801,36 @@
     "en": "Red canary, release stopped: {elenco}."
    },
    "esito_fermato": {
-    "it": "A metà del giro la candidata comincia a girare a vuoto ({elenco}). Il criterio scritto prima scatta e lo scambio si ferma: la stabile continua a servire i lead.",
-    "en": "Halfway through the candidate starts looping ({elenco}). The criterion written beforehand fires and the junction stops: the stable one keeps serving the leads."
+    "it": "A metà la ricetta nuova comincia a fare passi inutili ({elenco}). Il criterio scritto prima scatta e il rilascio si ferma: la ricetta in uso continua a rispondere ai lead.",
+    "en": "Halfway the new recipe starts taking useless steps ({elenco}). The criterion written beforehand triggers and the release stops: the recipe in use keeps answering the leads."
    },
    "breve_senza_criteri": {
     "it": "Canarino rosso, ma nessun criterio scritto: il rilascio continua.",
     "en": "Red canary, but no criterion written: the release goes on."
    },
    "esito_senza_criteri": {
-    "it": "La candidata gira a vuoto ({elenco}), ma rilascio.json non ha criteri di arresto: nessuno ferma lo scambio e i lead continuano ad arrivare sul binario sbagliato.",
-    "en": "The candidate is looping ({elenco}), but rilascio.json has no stop criteria: nobody stops the junction and leads keep arriving on the wrong track."
+    "it": "La ricetta nuova fa passi inutili ({elenco}), ma rilascio.json non ha criteri di arresto: nessuno la ferma e i lead continuano ad arrivarle.",
+    "en": "The new recipe takes useless steps ({elenco}), but rilascio.json has no stop criteria: nobody stops it and leads keep reaching it."
    },
    "breve_indietro_ok": {
-    "it": "Ritorno indietro: quota a 0, tutti i lead sulla stabile {stabile}.",
-    "en": "Rollback: share to 0, all leads on stable {stabile}."
+    "it": "Ritorno indietro: quota a 0, tutti i lead sulla ricetta in uso {stabile}.",
+    "en": "Rollback: share at 0, all leads on the recipe in use {stabile}."
    },
    "esito_indietro_ok": {
-    "it": "Una riga di rilascio.json cambia (quota_candidata: 0) e tutte le richieste tornano alla {stabile}, che è rimasta disponibile. Ora c'è tempo per la diagnosi.",
-    "en": "One line of rilascio.json changes (quota_candidata: 0) and all requests go back to {stabile}, which stayed available. Now there is time for the diagnosis."
+    "it": "Una riga di rilascio.json cambia (quota_candidata: 0) e tutte le richieste tornano alla {stabile}, ancora scritta nel file. Ora c'è tempo per cercare il difetto.",
+    "en": "One line of rilascio.json changes (quota_candidata: 0) and all requests go back to {stabile}, still written in the file. Now there is time to look for the defect."
    },
    "breve_indietro_impossibile": {
-    "it": "Nessun posto dove tornare: la stabile è la stessa {candidata}.",
-    "en": "Nowhere to go back to: the stable one is the same {candidata}."
+    "it": "Nessun posto dove tornare: «stabile» è la stessa {candidata}.",
+    "en": "Nowhere to go back to: «stabile» is the same {candidata}."
    },
    "esito_indietro_impossibile": {
-    "it": "La quota va a 0, ma in rilascio.json la stabile è {candidata}, cioè la candidata stessa: i lead tornano sulla ricetta che gira a vuoto. Serve la {stabile} ancora disponibile.",
-    "en": "The share goes to 0, but in rilascio.json the stable one is {candidata}, that is the candidate itself: leads go back to the recipe that is looping. You need {stabile} still available."
+    "it": "La quota va a 0, ma in rilascio.json il campo stabile dice {candidata}, cioè la ricetta nuova: i lead tornano sulla ricetta che fa passi inutili. Serve la {stabile} ancora scritta nel file.",
+    "en": "The share goes to 0, but in rilascio.json the stabile field says {candidata}, the new recipe: the leads go back to the recipe taking useless steps. You need {stabile} still written in the file."
    },
    "banda_quota": {
-    "it": "Leva dello scambio al {quota}%.",
-    "en": "Junction lever at {quota}%."
+    "it": "Quota della ricetta nuova: {quota} lead su 100.",
+    "en": "Share of the new recipe: {quota} leads out of 100."
    },
    "banda_passaggio": {
     "it": "Richiesta {n} di {totale}: {nome}.",
@@ -736,12 +841,12 @@
     "en": "Rewriting rilascio.json: quota_candidata from {quota} to 0."
    },
    "cruscotto": {
-    "it": "Gradino {gradino}%, {richieste} richieste: errori {errori}, costo {costo}, passi {passi}.",
-    "en": "Step {gradino}%, {richieste} requests: errors {errori}, cost {costo}, steps {passi}."
+    "it": "Gradino {gradino}, {richieste} richieste: errori {errori}, costo {costo}, passi {passi}.",
+    "en": "Step {gradino}, {richieste} requests: errors {errori}, cost {costo}, steps {passi}."
    },
    "ver_vuoto": {
-    "it": "{n}. Nessuna scelta: {giusta}, perché {spiega}",
-    "en": "{n}. No choice: {giusta}, because {spiega}"
+    "it": "{n}. Senza risposta: {giusta}, perché {spiega}",
+    "en": "{n}. No answer: {giusta}, because {spiega}"
    },
    "ver_giusto": {
     "it": "{n}. Giusto: {giusta}, perché {spiega}",
@@ -770,8 +875,264 @@
    "caso": {
     "it": "{n}. {testo}",
     "en": "{n}. {testo}"
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   },
+   "nota_valori": {
+    "it": "Nota: errori, costi e numeri di richieste sono valori d'esempio, non dati veri.",
+    "en": "Note: errors, costs and request counts are example values, not real data."
    }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "pallini da sinistra",
+      "en": "dots from the left"
+     },
+     "significa": {
+      "it": "le richieste dei lead che arrivano dal CRM",
+      "en": "the leads' requests arriving from the CRM"
+     }
+    },
+    {
+     "segno": {
+      "it": "linea in alto e linea in basso",
+      "en": "top line and bottom line"
+     },
+     "significa": {
+      "it": "la ricetta in uso (in alto) e la ricetta nuova (in basso)",
+      "en": "the recipe in use (top) and the new recipe (bottom)"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo «quota» con la lancetta",
+      "en": "«share» box with the pointer"
+     },
+     "significa": {
+      "it": "quanti lead su 100 vanno sulla ricetta nuova",
+      "en": "how many leads out of 100 go to the new recipe"
+     }
+    },
+    {
+     "segno": {
+      "it": "contatori con la tacca rossa",
+      "en": "counters with the red mark"
+     },
+     "significa": {
+      "it": "errori, costo medio e passi medi; la tacca è il limite del criterio di arresto",
+      "en": "errors, average cost and average steps; the mark is the stop criterion's limit"
+     }
+    },
+    {
+     "segno": {
+      "it": "uccellino",
+      "en": "small bird"
+     },
+     "significa": {
+      "it": "il canarino: verde finché i criteri reggono, rosso quando uno è superato",
+      "en": "the canary: green while the criteria hold, red when one is broken"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo scuro",
+      "en": "dark box"
+     },
+     "significa": {
+      "it": "due righe di rilascio.json: clicca per leggere il file intero",
+      "en": "two lines of rilascio.json: click to read the whole file"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "quota",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La ricetta nuova va a pochi",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "quota",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ripasso dalle schede O7 · 6",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "quota",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Nel file dell'esercizio i campi hanno",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "assegnazione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Elena Vitale scrive tre volte. Chi",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "assegnazione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con l'assegnazione per lead, una regola",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "assegnazione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Con quella casuale ogni richiesta tira",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "arresto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Qui i criteri di arresto della",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "arresto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• errori;",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "arresto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• costo medio, confrontato con la",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "arresto",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• passi medi.",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "arresto",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Si scrivono nel file prima di",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "indietro",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il ritorno indietro porta quota_candidata a",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "indietro",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Errore voluto: qualcuno scrive anche in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_gradini",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Si sale per gradini, per esempio",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_gradini",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Quattro cruscotti: per ognuno decidi se",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_gradini",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Esercizio 13, facoltativo, nel Codespace: file",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La quota dice quanti lead; una",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Si sale di gradino solo con",
+   "fonti": [
+    "CANARY-SATO"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il ritorno indietro funziona solo se",
+   "fonti": [
+    "AGENTOPS-SURVEY"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

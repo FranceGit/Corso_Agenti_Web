@@ -1,10 +1,12 @@
-// Prove della lezione PO7.1 "Il ricettario che si firma da solo" (logica pura, entrambe le lingue).
+// Prove della lezione PO7.1 "L'impronta e le tre cifre" (approfondimento A di O7; logica pura, entrambe le lingue).
 import { createHash } from "node:crypto";
 import { sha256, formaCanonica, ricettaCon, impronta, breveImpronta, sali, valoriBarattoli, esito, verifica, FORMATI, tracciati, geometriaEtichette, riquadroEtichetta, limiti, riquadroVaso, riquadroCifra, riquadroChipFuori, riquadroTarghetta } from "../../webapp/animazioni/ricettario_firmato.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "ricettario_firmato: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("ricettario_firmato.json"), lingua);
+  // il «Prova tu» e' in tre parti (dove, fai, guarda): le prove di prima lo leggono come un testo solo
+  for (const x of L.segmenti) if (x.prova_tu) x.prova = [x.prova_tu.dove, ...x.prova_tu.fai, x.prova_tu.guarda].join(" ");
   const sc = L.scenario;
   const base = { ...L.segmenti[0].stato_animazione };
   const st = (d) => ({ ...base, ...d });
@@ -76,7 +78,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.ok(narr("alias").includes(sc.ricetta.modello) && narr("alias").includes(sc.modello_alias));
     assert.ok(narr("decidi_cifra").includes(sc.ricetta.versione));
     assert.ok(narr("decidi_cifra").includes("13"), "la lezione cita l'esercizio 13");
-    assert.ok(/O7/.test(narr("decidi_cifra")), "titolo dell'esercizio");
+    assert.ok(/facoltativ|optional/i.test(narr("decidi_cifra")), "l'esercizio 13 e' un approfondimento facoltativo");
     assert.ok(sc.etichette.esercizio.includes("13"));
   });
 
@@ -166,5 +168,56 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       for (let k = 0; k <= 40; k++) { const p = tr.punto(k / 40); assert.ok(p.x >= 0 && p.x <= VB.w && p.y >= 0 && p.y <= VB.h, "fuori scena"); }
     }
     for (const b of sc.barattoli) assert.ok(kit.PALETTE[b.colore], b.colore);
+  });  prova(`[${lingua}] ricettario_firmato: regole degli approfondimenti (Prova tu in tre parti con «Guarda» a domanda, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, rivelazioni a comando, legenda, esercizio 13 facoltativo, limite di parole)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    let parole = 0;
+    const conta = (x) => { parole += x.split(/\s+/).filter(Boolean).length; };
+    for (const seg of leggi("ricettario_firmato.json").segmenti) assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+    for (const seg of L.segmenti) {
+      seg.narrazione.forEach(conta);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      assert.ok(p.guarda.includes("?"), `${seg.id}: il «Guarda» non è una domanda`);
+      assert.ok(/(finestra|window) [1-4]/i.test(p.guarda), `${seg.id}: il «Guarda» nomina la finestra`);
+      [p.dove, p.guarda, ...p.fai].forEach(conta);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    assert.ok(L.segmenti.some((x) => x.narrazione.some((n) => n.startsWith("• "))), "almeno un elenco puntato nella lezione");
+    assert.ok(parole <= 500, `${parole} parole: il limite degli approfondimenti è 500 per lingua`);
+    // passo 1 dal gancio: la prima frase e' una domanda sul caso, non una definizione
+    assert.ok(L.segmenti[0].narrazione[0].includes("?"), "il passo 1 apre con la domanda del gancio");
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/barattol/i, /sigill/i, /\bcasell[oi]\b/i, /strad[ae]/i, /automobil/i, /\btarga/i, /sbarr/i, /cartone/i, /\bcavo\b/i, /forbic/i, /binari/i, /vagon/i, /\bleva\b/i, /scambio/i, /\bnastr[oi]\b/i, /gettone/i, /uscita/i, /set di valutazione/i, /Semantic/, /DeepEval/, /\bCI\b/, /Interested/, /Needs Follow/, /smistator/i, /classificator/i, /in locale/i, /\balias/i, /verificat[ae] il/i, /\b2\.?000\b/, /anomal/i, /produzion/i, /\bram[oi]\b/i, /\bmain\b/, /pull request/i, /\bscript\b/i, /\bsoglia/i, /\bgir[aoi]\b/i] : [/\bjars?\b/i, /\bseal/i, /\btoll\b/i, /\broads?\b/i, /\bcars?\b/i, /\bplates?\b/i, /barrier/i, /cardboard/i, /\bcables?\b/i, /scissor/i, /\btracks?\b/i, /wagon/i, /\blevers?\b/i, /\bbelt\b/i, /\btokens?\b/i, /evaluation set/i, /Semantic/, /DeepEval/, /\bCI\b/, /Interested/, /Needs Follow/, /\blocally\b/i, /\balias/i, /checked on/i, /\b2,?000\b/, /anomal/i, /production/i, /\bbranch/i, /\bmain\b/, /pull request/i, /\bscript\b/i, /threshold/i];
+    for (const t of testi.filter((x) => !/^[a-z0-9_.:-]+$/.test(x)).map((x) => x.replace(/\{\w+\}/g, "").replace(/«[^»]*»/g, ""))) { // gli identificativi interni e i nomi fra «» non sono parole del testo
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      assert.ok(!/^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$/.test(t), `sigla di fonte fra i dati dello scenario: «${t}»`);
+      for (const rx of tolte) assert.ok(!rx.test(t), `parola tolta ${rx} in «${t}»`);
+    }
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // legenda: una sola per la scena, con almeno tre righe complete
+    assert.ok(Array.isArray(sc.legenda.scena) && sc.legenda.scena.length >= 3, "legenda della scena");
+    for (const r of sc.legenda.scena) assert.ok(r.segno && r.significa, "legenda: riga incompleta");
+    // l'esercizio 13 e' un approfondimento facoltativo: la lezione e la finestra 4 lo dicono
+    const pen = L.segmenti.at(-2).narrazione.join(" ");
+    assert.ok(/facoltativ|optional/i.test(pen) && pen.includes("13"), "il passo del Decidi tu cita l'esercizio 13 facoltativo");
+    assert.ok(/facoltativ|optional/i.test(sc.etichette.esercizio) && sc.etichette.esercizio.includes("13"));
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("ricettario_firmato.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
   });
+
 }

@@ -20,6 +20,8 @@ def ricetta_o7(**modifiche) -> str:
     return json.dumps(r, ensure_ascii=False, indent=2)
 
 
+# O7-APPROFONDIMENTI: le versioni delle actions vengono dalla config (stessa fonte del workflow iniziale dell'esercizio 13)
+_VERSIONI_O7 = json.loads((RADICE_PROGETTO / "esercizi" / "config" / "officina.json").read_text(encoding="utf-8"))["parametri_esercizi"]["13"]["versioni_actions_verificate"]
 WORKFLOW_O7 = """name: valuta-agente
 
 on:
@@ -35,8 +37,8 @@ jobs:
     env:
       ASSISTENTE_BACKEND: finto
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@__CHECKOUT__
+      - uses: actions/setup-python@__SETUP__
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -49,10 +51,10 @@ jobs:
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@__CHECKOUT__
       - name: Rilascio della ricetta
         run: echo "rilascio della ricetta officina/o7/ricetta.json"
-"""
+""".replace("__CHECKOUT__", _VERSIONI_O7["actions/checkout"]).replace("__SETUP__", _VERSIONI_O7["actions/setup-python"])
 RILASCIO_O7 = json.dumps({"agente": "smistatore_risposte", "stabile": "1.3.0", "candidata": "1.4.0", "quota_candidata": 5,
                           "assegnazione": "per_lead", "assegnazioni_possibili": ["casuale", "per_lead"], "gradini": [5, 25, 50, 100],
                           "criteri_arresto": {"tasso_errori_max": 0.02, "costo_medio_max_rapporto": 1.5, "passi_medi_max": 6}}, indent=2)

@@ -1,4 +1,5 @@
-"""Valutazione dell'agente con il backend FINTO (O7, O8, O10): esce con 0 (si puo' rilasciare) o 1 (cancello chiuso).
+"""Casi di prova dell'agente con il backend FINTO (O7, O8, O10): codice di esito 0 (PASSA), 1 (NON PASSA) o 2 (ERRORE:
+nessun caso da provare, come nella scheda PO7.N4 del nucleo di O7: zero casi non e' mai un «tutto a posto»).
 
 Uso, dalla radice del repo:
     python strumenti/valuta.py [officina/o7/ricetta.json]
@@ -10,6 +11,7 @@ e' officina/o7/valutazione/linea_base.json.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -20,6 +22,8 @@ from officina.agentops import leggi_jsonl, valuta  # noqa: E402
 
 RICETTA = "officina/o7/ricetta.json"
 BASE = "officina/o7/valutazione/linea_base.json"
+# codici di esito: le stesse parole e gli stessi numeri delle schede di O7 (PO7.N4, approfondimento PO7.2)
+PASSA, NON_PASSA, ERRORE = 0, 1, 2
 
 
 def opzione(argv: list[str], nome: str) -> str | None:
@@ -46,13 +50,18 @@ def main(argv: list[str]) -> int:
     casi, errori = leggi_jsonl(casi_p.read_text(encoding="utf-8"))
     if errori:
         print("\n".join(f"{casi_p.name}: {e}" for e in errori))
-        return 1
+        return NON_PASSA
+    if not casi:
+        print(f"ERRORE: nessun caso di prova in {casi_p.name}: non posso dire che va bene (codice di esito {ERRORE})")
+        return ERRORE
     r = valuta(casi, istr_p.read_text(encoding="utf-8"), json.loads(base_p.read_text(encoding="utf-8")))
     for d in r["dettagli"]:
         print(f"{'OK ' if d['superato'] else 'NO '} {d['id']}  {'; '.join(d['motivi'])}")
-    print(f"\naccuratezza {r['accuratezza']:.2f} (soglia {r['soglia']:.2f}) su {r['casi']} casi: "
-          + ("VERDE, si puo' rilasciare" if r["ok"] else "ROSSA, il cancello resta chiuso"))
-    return 0 if r["ok"] else 1
+    minimi = math.ceil(r["soglia"] * r["casi"] - 1e-9)
+    esito = PASSA if r["ok"] else NON_PASSA
+    print(f"\n{r['giusti']} giusti su {r['casi']}; il criterio ne chiede almeno {minimi} (linea di base e tolleranza): "
+          + ("PASSA" if r["ok"] else "NON PASSA") + f", codice di esito {esito}")
+    return esito
 
 
 if __name__ == "__main__":

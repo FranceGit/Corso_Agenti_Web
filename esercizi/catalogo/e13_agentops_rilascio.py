@@ -1,6 +1,6 @@
 """Esercizio 13 — Officina O7 «Rilasciare senza regressioni»: ricetta con impronta, workflow-cancello, canarino.
 
-Partenza: ricetta con alias mobile («latest»), temperatura 0.7, versione ferma a 1.3.0, impronta vecchia e una chiave;
+Partenza: ricetta con nome generico del modello («latest»), temperatura 0.7, versione ferma a 1.3.0, impronta vecchia e una chiave;
 workflow che parte solo sui .py, valutazione con continue-on-error, rilascio che non aspetta la valutazione,
 backend groq con il segreto del repo e nessun timeout; canarino al 50% casuale, senza criteri di arresto, con la
 stabile uguale alla candidata. Il correttore legge i file come testo (JSON, YAML con PyYAML) e ricalcola l'impronta con
@@ -41,7 +41,7 @@ def esito_cancello(dati: dict, comando: str) -> Esito:
     problemi_it, problemi_en = [], []
     passi_valuta = [p for p in O.passi(valuta) if comando in str(p.get("run", ""))]
     if not passi_valuta:
-        problemi_it.append(f"nessun passo di «valuta» lancia {comando}")
+        problemi_it.append(f"nessun passo di «valuta» avvia {comando}")
         problemi_en.append(f"no «valuta» step runs {comando}")
     if O.valore_vero(valuta.get("continue-on-error")) or any(O.valore_vero(p.get("continue-on-error")) for p in O.passi(valuta)):
         problemi_it.append("continue-on-error: true in «valuta»")
@@ -53,18 +53,18 @@ def esito_cancello(dati: dict, comando: str) -> Esito:
         problemi_it.append("«rilascia» non ha needs: valuta")
         problemi_en.append("«rilascia» has no needs: valuta")
     if not problemi_it:
-        return Esito(True, testo("Valutazione rossa = niente rilascio.", "Red evaluation = no release."))
-    return Esito(False, testo("Il cancello non chiude: " + "; ".join(problemi_it) + ".",
-                              "The gate does not close: " + "; ".join(problemi_en) + "."))
+        return Esito(True, testo("Casi di prova rossi = niente rilascio.", "Red test cases = no release."))
+    return Esito(False, testo("Il controllo non ferma il rilascio: " + "; ".join(problemi_it) + ".",
+                              "The check does not stop the release: " + "; ".join(problemi_en) + "."))
 
 
 TITOLO = testo('Officina O7 · Rilasciare senza regressioni', 'Workshop O7 · Releasing without regressions')
-SOTTOTITOLO = testo("La nuova versione dell'agente che risponde ai lead è pronta, ma la ricetta usa un alias mobile, il workflow non blocca nulla e il canarino parte dal 50% senza criteri di arresto. Metti in sicurezza il rilascio.", 'The new version of the agent that replies to leads is ready, but the recipe uses a moving alias, the workflow blocks nothing and the canary starts at 50% with no stop criteria. Make the release safe.')
+SOTTOTITOLO = testo("La nuova versione dell'agente che risponde ai lead è pronta, ma la ricetta usa un nome generico del modello, il controllo non blocca nulla e il canarino parte dal 50% senza criteri di arresto. Metti in sicurezza il rilascio.", 'The new version of the agent that replies to leads is ready, but the recipe uses a generic model name, the check blocks nothing and the canary starts at 50% with no stop criteria. Make the release safe.')
 CONSEGNA = [
-    testo('Leggi il LEGGIMI, la differenza fra le istruzioni 1.3.0 e quelle nuove e il riassunto di GitHub Actions (piano gratuito e rami protetti).', 'Read the LEGGIMI, the difference between the 1.3.0 instructions and the new ones and the GitHub Actions summary (free plan and protected branches).'),
-    testo("ricetta.json: modello con nome esatto (niente «latest»), versione salita secondo la regola MAGGIORE.MINORE.CORREZIONE, temperatura 0, nessuna chiave; poi nel Codespace lancia «python strumenti/ricetta.py impronta» e copia l'impronta nel campo «impronta».", 'ricetta.json: model with its exact name (no «latest»), version raised according to the MAJOR.MINOR.PATCH rule, temperature 0, no key; then in the Codespace run «python strumenti/ricetta.py impronta» and copy the fingerprint into the «impronta» field.'),
-    testo('valuta_agente.yml: il workflow parte anche quando cambiano ricetta, istruzioni e casi; la valutazione usa il backend finto e può fallire davvero; «rilascia» aspetta «valuta»; timeout breve.', 'valuta_agente.yml: the workflow also starts when recipe, instructions and cases change; the evaluation uses the fake backend and can really fail; «rilascia» waits for «valuta»; short timeout.'),
-    testo('rilascio.json: canarino con quota iniziale bassa, assegnazione per lead, criteri di arresto e versione stabile a cui tornare. Prova con «python strumenti/canarino.py» sul registro di richieste illustrativo.', 'rilascio.json: canary with a low initial share, per-lead assignment, stop criteria and a stable version to return to. Try it with «python strumenti/canarino.py» on the illustrative request log.'),
+    testo('Leggi il LEGGIMI (passi numerati), la differenza fra le istruzioni 1.3.0 e quelle nuove e il riassunto di GitHub Actions.', 'Read the LEGGIMI (numbered steps), the difference between the 1.3.0 instructions and the new ones and the GitHub Actions summary.'),
+    testo("ricetta.json: modello con nome esatto (niente «latest»), numero di versione salito secondo la regola delle tre cifre (chi legge la risposta deve cambiare? prima cifra; modifica grande: quella di mezzo; ritocco: l'ultima), temperatura 0, nessuna chiave; poi nel Codespace avvia «python strumenti/ricetta.py impronta» e copia l'impronta nel campo «impronta».", 'ricetta.json: model with its exact name (no «latest»), version number raised by the three-digit rule (must whoever reads the answer change? first digit; big change: the middle one; touch-up: the last one), temperature 0, no key; then in the Codespace run «python strumenti/ricetta.py impronta» and copy the fingerprint into the «impronta» field.'),
+    testo('valuta_agente.yml, il file del controllo prima del rilascio: parte anche quando cambiano ricetta, istruzioni e casi; i casi di prova usano il backend finto e possono fallire davvero; «rilascia» aspetta «valuta»; tempo massimo breve.', 'valuta_agente.yml, the file of the check before the release: it also starts when recipe, instructions and cases change; the test cases use the fake backend and can really fail; «rilascia» waits for «valuta»; short time limit.'),
+    testo('rilascio.json: canarino con quota iniziale bassa, assegnazione per lead, criteri di arresto e, nel campo «stabile», la ricetta in uso a cui tornare («candidata» è la ricetta nuova). Prova con «python strumenti/canarino.py» sul registro di richieste d\'esempio.', 'rilascio.json: canary with a low initial share, per-lead assignment, stop criteria and, in the «stabile» field, the recipe in use to return to («candidata» is the new recipe). Try it with «python strumenti/canarino.py» on the example request log.'),
     testo('Rispondi alle 5 scelte e importa il pacchetto di consegna («python strumenti/pacchetto.py o7»).', 'Answer the 5 choices and import the delivery package («python strumenti/pacchetto.py o7»).'),
 ]
 SCELTE = [
@@ -72,43 +72,43 @@ SCELTE = [
      "opzioni": [
         _o('niente', "Niente: il file non cambia, ma l'agente sì", 'Nothing: the file does not change, but the agent does'),
         _o('cambia', 'Cambia da sola al primo avvio', 'It changes by itself at the first start'),
-        _o('ci_rossa', 'La CI la ricalcola e fallisce', 'CI recomputes it and fails'),
-        _o('rifiuta', "Ollama rifiuta l'alias e si ferma", 'Ollama refuses the alias and stops'),
+        _o('ci_rossa', 'Il controllo la ricalcola e fallisce', 'The check recomputes it and fails'),
+        _o('rifiuta', 'Ollama rifiuta il nome generico e si ferma', 'Ollama refuses the generic name and stops'),
      ]},
     {"id": 'quale_cifra', "domanda": testo("Le istruzioni nuove aggiungono il campo facoltativo «priorita» all'output e i vecchi campi restano. Quale cifra sale?", 'The new instructions add the optional «priorita» field to the output and the old fields stay. Which digit goes up?'),
      "opzioni": [
-        _o('minore', 'La minore: 1.4.0', 'The minor: 1.4.0'),
-        _o('correzione', 'La correzione: 1.3.1', 'The patch: 1.3.1'),
-        _o('maggiore', 'La maggiore: 2.0.0', 'The major: 2.0.0'),
+        _o('minore', 'La cifra di mezzo: 1.4.0', 'The middle digit: 1.4.0'),
+        _o('correzione', "L'ultima cifra: 1.3.1", 'The last digit: 1.3.1'),
+        _o('maggiore', 'La prima cifra: 2.0.0', 'The first digit: 2.0.0'),
         _o('nessuna', 'Nessuna: cambiano solo le istruzioni', 'None: only the instructions change'),
      ]},
-    {"id": 'privato_free', "domanda": testo('Repo privato con piano Free: che cosa impedisce davvero il rilascio se la valutazione fallisce?', 'Private repo on the Free plan: what really prevents the release if the evaluation fails?'),
+    {"id": 'privato_free', "domanda": testo('Repo privato senza piano a pagamento: che cosa impedisce davvero il rilascio se i casi di prova falliscono?', 'Private repo without a paid plan: what really prevents the release if the test cases fail?'),
      "opzioni": [
         _o('needs', 'Il job «rilascia» con «needs: valuta»', 'The «rilascia» job with «needs: valuta»'),
         _o('rami', 'La protezione del ramo main', 'Protection of the main branch'),
         _o('email', "L'email di notifica di GitHub", "GitHub's notification email"),
         _o('niente', 'Niente: in un repo privato non si può', 'Nothing: it cannot be done in a private repo'),
      ]},
-    {"id": 'canarino_rosso', "domanda": testo('Al 5% la candidata supera il criterio di costo medio. Qual è la prima mossa?', 'At 5% the candidate exceeds the average-cost criterion. What is the first move?'),
+    {"id": 'canarino_rosso', "domanda": testo('Con quota 5 la ricetta nuova supera il criterio di arresto sul costo medio. Qual è la prima mossa?', 'At share 5 the new recipe exceeds the average-cost stop criterion. What is the first move?'),
      "opzioni": [
-        _o('indietro', 'Quota a 0: tutti sulla stabile, poi la diagnosi', 'Share to 0: everyone on stable, then the diagnosis'),
-        _o('sali', 'Salire al 25% per avere più dati', 'Go up to 25% to get more data'),
-        _o('correggi', 'Correggere la ricetta direttamente in produzione', 'Fix the recipe directly in production'),
-        _o('cancella', 'Cancellare la ricetta stabile, ormai vecchia', 'Delete the stable recipe, it is old anyway'),
+        _o('indietro', 'Quota a 0: tutti sulla ricetta in uso, poi si cerca', 'Share to 0: everyone on the recipe in use, then you look'),
+        _o('sali', 'Salire a 25 per avere più dati', 'Go up to 25 to get more data'),
+        _o('correggi', 'Correggere la ricetta mentre è ai lead', 'Fix the recipe while it is with the leads'),
+        _o('cancella', 'Cancellare la ricetta in uso, ormai vecchia', 'Delete the recipe in use, it is old anyway'),
      ]},
-    {"id": 'ci_finto', "domanda": testo('Perché nel workflow la valutazione usa il backend finto?', 'Why does the evaluation use the fake backend in the workflow?'),
+    {"id": 'ci_finto', "domanda": testo('Perché nel controllo i casi di prova usano il backend finto?', 'Why do the test cases use the fake backend in the check?'),
      "opzioni": [
-        _o('ripetibile', 'Esito ripetibile, nessuna chiave, nessun costo', 'Repeatable result, no key, no cost'),
-        _o('rete', 'Perché i runner di Actions non hanno rete', 'Because Actions runners have no network'),
+        _o('ripetibile', 'Stesso esito a ogni modifica, nessuna chiave, nessun costo', 'Same result at every change, no key, no cost'),
+        _o('rete', 'Perché le macchine di GitHub non hanno rete', 'Because GitHub machines have no network'),
         _o('veloce', 'Solo perché è più veloce', 'Only because it is faster'),
-        _o('vietato', 'Perché i modelli veri sono vietati in CI', 'Because real models are forbidden in CI'),
+        _o('vietato', 'Perché i modelli veri sono vietati nel controllo', 'Because real models are forbidden in the check'),
      ]},
 ]
 RISPOSTE = {'alias_latest': 'niente', 'quale_cifra': 'minore', 'privato_free': 'needs', 'canarino_rosso': 'indietro', 'ci_finto': 'ripetibile'}
 PERCHE_SCELTE = {
     'alias_latest': testo("l'impronta vede solo il file", 'the fingerprint only sees the file'),
-    'quale_cifra': testo('campo nuovo compatibile = minore', 'new compatible field = minor'),
-    'privato_free': testo('rami protetti: solo repo pubblici sul piano Free', 'protected branches: public repos only on the Free plan'),
+    'quale_cifra': testo('campo in più e facoltativo: sale la cifra di mezzo', 'one more optional field: the middle digit goes up'),
+    'privato_free': testo('needs funziona in ogni repo', 'needs works in every repo'),
     'canarino_rosso': testo('prima si ferma il danno', 'first stop the damage'),
     'ci_finto': testo('nessun segreto nel workflow', 'no secret in the workflow'),
 }
@@ -118,29 +118,29 @@ NOMI = {
     'impronta_coerente': testo('Impronta coerente con il contenuto', 'Fingerprint consistent with the content'),
     'nessun_segreto': testo('Nessuna chiave nei tre file', 'No key in the three files'),
     'ci_parte_giusto': testo('Il workflow parte quando cambia la ricetta', 'The workflow starts when the recipe changes'),
-    'cancello_attivo': testo('Il cancello blocca davvero', 'The gate really blocks'),
-    'ci_finto_breve': testo('CI senza chiavi e con timeout breve', 'CI without keys and with a short timeout'),
-    'canarino_quota': testo('Canarino piccolo e stabile per lead', 'Small canary, sticky per lead'),
+    'cancello_attivo': testo('Il controllo blocca davvero il rilascio', 'The check really blocks the release'),
+    'ci_finto_breve': testo('Controllo senza chiavi e con tempo massimo breve', 'Check without keys and with a short time limit'),
+    'canarino_quota': testo('Canarino piccolo: stesso lead, stessa ricetta', 'Small canary: same lead, same recipe'),
     'canarino_ritorno': testo('Criteri di arresto e versione a cui tornare', 'Stop criteria and a version to return to'),
     'scelte': testo('Cosa hai trovato (scelte)', 'What you found (choices)'),
 }
 AIUTI = {
     'modello_esatto': testo('Scrivi il tag preciso, per esempio «qwen2.5:3b»: con «latest» il modello di domani non è quello di oggi. Temperatura 0, come la linea di base.', "Write the precise tag, for example «qwen2.5:3b»: with «latest» tomorrow's model is not today's. Temperature 0, like the baseline."),
-    'versione_salita': testo("Campo nuovo e compatibile nell'output: sale la cifra di mezzo.", 'New compatible field in the output: the middle digit goes up.'),
-    'impronta_coerente': testo("Rilancia «python strumenti/ricetta.py impronta» dopo l'ultima modifica e copia il valore.", 'Run «python strumenti/ricetta.py impronta» again after the last change and copy the value.'),
+    'versione_salita': testo("Un campo in più e facoltativo nella risposta: chi la legge non deve cambiare, quindi sale la cifra di mezzo.", 'One more optional field in the answer: whoever reads it changes nothing, so the middle digit goes up.'),
+    'impronta_coerente': testo("Avvia di nuovo «python strumenti/ricetta.py impronta» dopo l'ultima modifica e copia il valore.", 'Run «python strumenti/ricetta.py impronta» again after the last change and copy the value.'),
     'nessun_segreto': testo('Togli il campo con la chiave: la ricetta nomina la variabile, non il valore.', 'Remove the field with the key: the recipe names the variable, not the value.'),
     'ci_parte_giusto': testo('Nel filtro «paths» servono anche ricetta.json, istruzioni/** e valutazione/** (oppure nessun filtro).', 'The «paths» filter also needs ricetta.json, istruzioni/** and valutazione/** (or no filter).'),
     'cancello_attivo': testo('Nessun «continue-on-error: true» nel job «valuta» (job o passo) e «needs: valuta» nel job «rilascia».', 'No «continue-on-error: true» in the «valuta» job (job or step) and «needs: valuta» in the «rilascia» job.'),
-    'ci_finto_breve': testo("ASSISTENTE_BACKEND: finto nell'ambiente del job e «timeout-minutes» entro il limite.", 'ASSISTENTE_BACKEND: finto in the job environment and «timeout-minutes» within the limit.'),
+    'ci_finto_breve': testo("ASSISTENTE_BACKEND: finto nell'ambiente del job e «timeout-minutes» (il tempo massimo) entro il limite.", 'ASSISTENTE_BACKEND: finto in the job environment and «timeout-minutes» (the time limit) within the limit.'),
     'canarino_quota': testo('Quota iniziale bassa (entro il limite) e «assegnazione»: «per_lead».', 'Low initial share (within the limit) and «assegnazione»: «per_lead».'),
-    'canarino_ritorno': testo('«criteri_arresto» con tasso_errori_max, costo_medio_max_rapporto e passi_medi_max; «stabile» = 1.3.0, «candidata» = la versione della ricetta.', '«criteri_arresto» with tasso_errori_max, costo_medio_max_rapporto and passi_medi_max; «stabile» = 1.3.0, «candidata» = the recipe version.'),
+    'canarino_ritorno': testo('«criteri_arresto» con tasso_errori_max, costo_medio_max_rapporto e passi_medi_max; «stabile» = 1.3.0 (la ricetta in uso), «candidata» = il numero della ricetta nuova.', '«criteri_arresto» with tasso_errori_max, costo_medio_max_rapporto and passi_medi_max; «stabile» = 1.3.0 (the recipe in use), «candidata» = the new recipe number.'),
 }
 
 
 class AgentopsRilascio(EsercizioOfficina):
     numero = 13
     id = "officina_agentops_rilascio"
-    versione = "1.0"
+    versione = "1.1"  # O7-APPROFONDIMENTI (24/11/2026): solo testi per lo studente; controlli, pesi e risposte uguali
     unita = "O7"
     titolo = TITOLO
     sottotitolo = SOTTOTITOLO
@@ -161,9 +161,9 @@ class AgentopsRilascio(EsercizioOfficina):
         {"titolo": testo("Cosa fare e dove", "What to do and where"), "percorso": "o7/LEGGIMI.md"},
         {"titolo": testo("Istruzioni: 1.3.0 e nuove, con la differenza", "Instructions: 1.3.0 and new, with the difference"),
          "percorso": "o7/istruzioni_differenza.md"},
-        {"titolo": testo("GitHub Actions in breve: piano gratuito, needs, rami protetti", "GitHub Actions in short: free plan, needs, protected branches"),
+        {"titolo": testo("GitHub Actions in breve: il file del controllo, needs, i minuti", "GitHub Actions in short: the check's file, needs, the minutes"),
          "percorso": "o7/actions_in_breve.md"},
-        {"titolo": testo("Casi di valutazione e linea di base", "Evaluation cases and baseline"), "percorso": "o7/casi_e_base.md"},
+        {"titolo": testo("Casi di prova, linea di base e tolleranza", "Test cases, baseline and tolerance"), "percorso": "o7/casi_e_base.md"},
     ]
 
     def controlli(self) -> list[Controllo]:
@@ -216,7 +216,7 @@ class AgentopsRilascio(EsercizioOfficina):
     def _c_versione(self, ctx, d) -> Esito:
         v, attesa = d.get("versione"), ctx.parametri["versione_attesa"]
         if O.versione(v) is None:
-            return Esito(False, testo(f"Versione {v!r} non nella forma MAGGIORE.MINORE.CORREZIONE.", f"Version {v!r} not in the MAJOR.MINOR.PATCH form."))
+            return Esito(False, testo(f"Versione {v!r}: servono tre numeri separati da punti, come 1.4.0.", f"Version {v!r}: three numbers separated by dots are needed, like 1.4.0."))
         return esito_si_no(v == attesa, f"Versione {v}: campo nuovo compatibile, sale la minore.", f"Version {v}: new compatible field, the minor goes up.",
                            f"Versione {v}: con un campo nuovo e compatibile nell'output la versione giusta è un'altra.",
                            f"Version {v}: with a new compatible output field the right version is a different one.")
@@ -225,7 +225,7 @@ class AgentopsRilascio(EsercizioOfficina):
         calcolata = O.impronta_ricetta(d, leggi_materiale(ISTRUZIONI))
         dichiarata = d.get(O.CAMPO_IMPRONTA)
         return esito_si_no(dichiarata == calcolata, "L'impronta corrisponde a ricetta e istruzioni.", "The fingerprint matches recipe and instructions.",
-                           f"Impronta dichiarata {str(dichiarata)[:12]}…, calcolata {calcolata[:12]}…: rilancia strumenti/ricetta.py dopo l'ultima modifica.",
+                           f"Impronta dichiarata {str(dichiarata)[:12]}…, calcolata {calcolata[:12]}…: avvia di nuovo strumenti/ricetta.py dopo l'ultima modifica.",
                            f"Declared fingerprint {str(dichiarata)[:12]}…, computed {calcolata[:12]}…: run strumenti/ricetta.py again after the last change.")
 
     def _c_segreti(self, ctx) -> Esito:
@@ -303,11 +303,11 @@ class AgentopsRilascio(EsercizioOfficina):
             it.append(f"criteri di arresto mancanti o non positivi: {', '.join(mancanti)}")
             en.append(f"stop criteria missing or not positive: {', '.join(mancanti)}")
         if d.get("stabile") != p["versione_base"]:
-            it.append(f"stabile {d.get('stabile')!r}: si torna alla versione in produzione {p['versione_base']}")
-            en.append(f"stable {d.get('stabile')!r}: you return to the production version {p['versione_base']}")
+            it.append(f"stabile {d.get('stabile')!r}: deve restare la ricetta in uso {p['versione_base']}, il posto dove tornare")
+            en.append(f"stabile {d.get('stabile')!r}: it must stay the recipe in use {p['versione_base']}, the place to go back to")
         if d.get("candidata") != candidata_attesa:
-            it.append(f"candidata {d.get('candidata')!r} diversa dalla versione della ricetta {candidata_attesa}")
-            en.append(f"candidate {d.get('candidata')!r} differs from the recipe version {candidata_attesa}")
+            it.append(f"candidata {d.get('candidata')!r} diversa dal numero della ricetta nuova {candidata_attesa}")
+            en.append(f"candidata {d.get('candidata')!r} differs from the new recipe number {candidata_attesa}")
         if not it:
             return Esito(True, testo(f"Si ferma con {len(criteri)} criteri e torna alla {d['stabile']}.",
                                      f"It stops with {len(criteri)} criteria and returns to {d['stabile']}."))

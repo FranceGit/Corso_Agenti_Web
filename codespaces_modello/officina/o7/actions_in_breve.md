@@ -1,25 +1,32 @@
-# GitHub Actions in breve: piano gratuito, needs, rami protetti
+# GitHub Actions in breve: il file del controllo, needs, i minuti
 
-Riassunto scritto per il corso [gha_doc], verificato il 20/11/2026: i piani cambiano, ricontrolla prima di contarci.
+GitHub Actions è il servizio di GitHub che esegue controlli automatici a ogni modifica del repo. Il file che descrive un
+controllo si chiama workflow. Riassunto scritto per il corso: piani e prezzi cambiano, controlla sulla documentazione di
+GitHub prima di contarci.
 
-## Un workflow in quattro righe
+## Il file in quattro righe
 - Sta in `.github/workflows/<nome>.yml` nella **radice** del repo; si legge come YAML.
 - `on:` dice quando parte: `push`, `pull_request`… Con `paths:` parte solo se cambia uno dei percorsi elencati (schemi con `*` e `**`).
   Attenzione: con `paths: ["**.py"]` una modifica a un file `.json` o `.md` **non** fa partire niente.
-- `jobs:` sono i lavori; senza indicazioni girano **in parallelo**. `needs: valuta` fa aspettare un lavoro e lo **salta** se `valuta` fallisce.
-- Un passo con `continue-on-error: true` può fallire senza far fallire il lavoro: su una valutazione significa «il cancello non chiude mai».
-  Lo stesso effetto ha `comando || true`.
+- `jobs:` sono i job, gruppi di passi eseguiti insieme su una macchina di GitHub; senza indicazioni partono **insieme**.
+  `needs: valuta` fa aspettare un job e lo **salta** se `valuta` fallisce.
+- Un passo con `continue-on-error: true` («vai avanti anche se fallisce») può fallire senza far fallire il job: sui casi di
+  prova vuol dire che il controllo non ferma mai il rilascio. Lo stesso effetto ha `comando || true`.
 
-## Tempo e costi
-- Ogni lavoro ha `timeout-minutes`: se manca vale **360 minuti**. Un lavoro bloccato consuma il credito del mese.
-- Repo pubblici: minuti dei runner standard gratuiti. Repo privati sul piano Free: un credito mensile in dollari (circa 12 USD al mese
-  al momento della verifica, un ordine di grandezza di circa 2000 minuti Linux: stima derivata, non un numero ufficiale in minuti).
+## Le versioni delle actions
+- `uses: actions/checkout@…` e `uses: actions/setup-python@…` hanno una versione esatta, come il nome esatto del modello:
+  indicano sempre la stessa cosa finché non la cambi tu.
+
+## Tempo e minuti
+- Ogni job può avere `timeout-minutes`, il tempo massimo: se manca, GitHub ferma un job bloccato solo dopo ore, e intanto
+  consuma i minuti del mese.
+- Repo pubblici: le macchine standard di GitHub non costano. Repo privati: il piano gratuito dà un credito di minuti al mese.
 
 ## Segreti
-- `${{ secrets.NOME }}` legge un segreto del repo. Una valutazione che usa il backend `finto` **non ne ha bisogno**: niente chiavi, niente costi,
-  esito ripetibile.
+- `${{ secrets.NOME }}` legge un segreto del repo. I casi di prova con il backend `finto` **non ne hanno bisogno**: niente
+  chiavi, niente costi, lo stesso esito a ogni modifica.
 
-## Rami protetti
-- La protezione del ramo `main` (per esempio «serve un controllo verde prima di unire») sul piano Free è disponibile **solo per i repo pubblici**.
-- In un repo privato sul piano Free, quindi, a impedire il rilascio dopo una valutazione rossa resta il workflow stesso: il lavoro `rilascia`
+## Per chi vuole il dettaglio: vietare l'unione
+- GitHub può vietare di unire una modifica se un controllo fallisce. Senza un piano a pagamento lo fa solo nei repo
+  pubblici. In un repo privato, quindi, a impedire il rilascio dopo dei casi rossi resta il file stesso: il job `rilascia`
   con `needs: valuta`.

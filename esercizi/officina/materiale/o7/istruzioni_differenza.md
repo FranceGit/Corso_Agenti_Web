@@ -1,6 +1,6 @@
-# Istruzioni dello smistatore: 1.3.0 e nuove, con la differenza
+# Istruzioni dell'agente delle risposte: 1.3.0 e nuove, con la differenza
 
-La ricetta in produzione è la **1.3.0**. Le istruzioni nuove stanno in `istruzioni/risposte_lead.md`.
+La ricetta in uso (quella che lavora oggi con i lead) è la **1.3.0**. Le istruzioni nuove stanno in `istruzioni/risposte_lead.md`.
 
 ## Differenza (righe tolte con «-», righe aggiunte con «+»)
 
@@ -29,3 +29,5 @@ La ricetta in produzione è la **1.3.0**. Le istruzioni nuove stanno in `istruzi
 «Aggiunto il campo facoltativo `priorita` all'output; i campi di prima restano uguali; numerazione dei passi rivista.»
 
 Leggi bene tutte le righe: il riassunto di una modifica non sostituisce la differenza.
+
+Nota: nel testo del file l'agente si chiama ancora «smistatore delle risposte» e le etichette sono quelle in inglese del CRM di prima («Interested», «Not Interested», «Needs Follow-up»): il file è condiviso con gli anelli O8 e O10. Nelle schede è l'agente delle risposte, con le etichette interested, not interested e call back.

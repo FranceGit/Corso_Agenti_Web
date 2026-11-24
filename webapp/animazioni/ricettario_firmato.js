@@ -1,10 +1,11 @@
-// Lezione interattiva "Il ricettario che si firma da solo" (PO7.1), con il kit delle animazioni (contesto.kit,
-// carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Al centro la ricetta dell'agente che risponde ai lead: cinque
-// barattoli (istruzioni, modello, parametri, strumenti, set di valutazione), il sigillo dell'impronta SHA-256 e il
-// numero di versione. Una chiave o i dati dei clienti spinti nella ricetta rimbalzano; l'alias mobile cambia il
-// modello di notte senza che il file cambi; una modifica spezza il sigillo e fa scorrere l'impronta come un
-// contatore; la cifra giusta della versione sale; la richiesta di un lead esce con versione e impronta.
-// L'impronta e' calcolata davvero (SHA-256 della forma canonica). Tutti i testi visibili vengono dallo scenario.
+// Lezione interattiva "L'impronta e le tre cifre" (PO7.1, approfondimento A di O7; componente ricettario_firmato), con il
+// kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Al centro ricetta.json dell'agente
+// delle risposte: una riga per parte (istruzioni, modello, regolazioni, strumenti, casi di prova), il cerchio
+// dell'impronta e le tre caselle del numero di versione. Una chiave o i dati dei clienti spinti nella ricetta tornano
+// indietro; il nome generico cambia il modello di notte senza che il file cambi; una modifica apre l'impronta e ne fa
+// scorrere i caratteri; si illumina la cifra che sale; la risposta al lead esce con numero e impronta. L'impronta e'
+// calcolata davvero (SHA-256 della forma canonica). «Decidi tu»: una spiegazione per pressione, mai a tempo. La
+// finestra 4 mostra sempre la legenda della scena. Tutti i testi visibili vengono dallo scenario.
 
 const COMPONENTE = "ricettario_firmato";
 const PASSI = ["ricetta", "alias", "impronta", "versione", "decidi"];
@@ -24,7 +25,11 @@ const STILE = `
 .lz-${COMPONENTE} .rf-diario .vuoto { color: var(--ka-tenue); }
 .lz-${COMPONENTE} .rf-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; margin: 5px 0; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .rf-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .rf-caso.sbagliato, .lz-${COMPONENTE} .rf-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .rf-caso.sbagliato, .lz-${COMPONENTE} .rf-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .rf-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .rf-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .rf-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .rf-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .rf-esercizio { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 `;
 
@@ -282,6 +287,9 @@ export function monta(radice, lez, contesto) {
   let ultimo = null;
   let mostrata = { hex: impronta(sc, sc.ricetta), versione: sc.ricetta.versione };
   let primo = null;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' mostrate, una per ogni comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non rimette a posto lo stato
+  let salvaDecidi = null; // stato dello studente mentre il «Decidi tu» mostra una situazione (torna com'era alla fine)
 
   // ------------------------------------------------ ③ comandi: solo quelli del passo corrente
   const comandi = h("aside", { class: "pannello" });
@@ -302,7 +310,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     gDecidi.append(h("label", { class: "rf-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1, testo: c.testo })), sel));
   });
-  gDecidi.append(btn(E.controlla, () => controlla(), true));
+  const btnControlla = btn(E.controlla, () => controlla(), true);
+  gDecidi.append(btnControlla);
   const gruppi = { ricetta: gRicetta, alias: gAlias, impronta: gImpronta, versione: gVersione, decidi: gDecidi };
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(gruppi));
 
@@ -450,19 +459,26 @@ export function monta(radice, lez, contesto) {
     const sì = new Set(FUOCO[passo]);
     for (const [k, el] of Object.entries(blocchi)) el.style.setProperty("opacity", sì.has(k) ? "1" : String(kit.SCENA.sbiadito));
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "rf-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "rf-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_destra)];
     if (s.passo === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        v.righe.forEach((r) => figli.push(h("div", { class: `rf-caso ${r.esito}` }, r.testo)));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        v.righe.slice(0, rivelati).forEach((r) => figli.push(h("div", { class: `rf-caso ${r.esito}` }, r.testo)));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : E[`attesa_${s.passo}`])));
       figli.push(h("h4", {}, E.diario), h("div", { class: "rf-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.breve)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "rf-esercizio" }, E.esercizio));
+    figli.push(schedaLegenda(), h("div", { class: "rf-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -470,6 +486,7 @@ export function monta(radice, lez, contesto) {
     segModello.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.modello)));
     for (const [id, bs] of Object.entries(btnModifiche)) bs.forEach((b) => b.setAttribute("aria-pressed", String(s.modifica === id)));
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -582,7 +599,7 @@ export function monta(radice, lez, contesto) {
     const nuova = sali(daVersione, cifra);
     const vecchie = daVersione.split(".").map(Number), nuove = nuova.split(".").map(Number);
     const c = V.cifre[i];
-    await R.trasforma(c.fondo, { fill: C("azione", "chiaro"), stroke: C("azione") }, { durata: D.media });
+    if (!(await R.trasforma(c.fondo, { fill: C("azione", "chiaro"), stroke: C("azione") }, { durata: D.media }))) return false;
     const ok = await R.contatore(c.n, vecchie[i], nuove[i], { durata: D.lunga });
     if (!ok) return false;
     R.pulsa(c.n, { scala: 1.25 });
@@ -604,8 +621,8 @@ export function monta(radice, lez, contesto) {
     if (campo) {
       const v = V.vasi[campo];
       if (!(await R.anima(v.coperchio, [{ translate: "0px 0px" }, { translate: "0px -6px" }], { durata: D.media }))) return;
-      await R.pulsa(v.valore, { scala: 1.15 });
-      await R.anima(v.coperchio, [{ translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.rimbalzo });
+      if (!(await R.pulsa(v.valore, { scala: 1.15 }))) return;
+      if (!(await R.anima(v.coperchio, [{ translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.rimbalzo }))) return;
     }
     const nuova = impronta(sc, r);
     if (!(await rotolaImpronta(prima, nuova))) return;
@@ -614,6 +631,7 @@ export function monta(radice, lez, contesto) {
       if (!(await saleCifra(sc.ricetta.versione, modifica(sc, id).cifra))) return;
       mostrata.versione = sali(sc.ricetta.versione, modifica(sc, id).cifra);
     }
+    if (s.modifica !== id) return; // lo stato e' cambiato mentre la modifica era in corso: nessun esito su uno stato diverso
     annota(id ? esito(sc, s, "modifica") : esito(sc, s, "partenza"));
   }
   async function segui() {
@@ -630,29 +648,41 @@ export function monta(radice, lez, contesto) {
     if (!(await R.camera(cam, null, F.vb))) return;
     annota(esito(sc, s, "segui"));
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione e la sua spiegazione, ogni pressione
+   * dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo fra
+   * una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si
+   * ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.passo !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
+    const mio = ++giroDecidi;
     disegnaFermo();
-    const v = verifica(sc, s);
+    const c = sc.casi[i];
+    scriviVersione(sc.ricetta.versione);
+    scriviBanda(riempi(T.caso, { n: i + 1, testo: c.testo }), "neutro");
+    if (!(await R.attendi(D.pausa))) return false;
+    if (!(await saleCifra(sc.ricetta.versione, c.cifra))) return false;
+    if (mio !== giroDecidi) return false;
+    rivelati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
-    destra.querySelectorAll(".rf-caso").forEach((x) => x.style.setProperty("opacity", "0.3"));
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      scriviVersione(sc.ricetta.versione);
-      scriviBanda(riempi(T.caso, { n: i + 1, testo: c.testo }), "neutro");
-      if (!(await R.attendi(D.pausa))) return;
-      if (!(await saleCifra(sc.ricetta.versione, c.cifra))) return;
-      const casella = destra.querySelectorAll(".rf-caso")[i];
-      if (casella) { casella.style.setProperty("opacity", "1"); if (casella.scrollIntoView) casella.scrollIntoView({ block: "nearest" }); }
-      if (!(await R.attendi(D.pausa))) return;
-    }
-    scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    const v = verifica(sc, s);
+    if (rivelati >= v.totali) scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    return true;
   }
   function scegli(id, valore) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
+    if (salvaDecidi) { Object.assign(s, salvaDecidi); salvaDecidi = null; }
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    giroDecidi += 1;
+    aggiornaComandi();
     disegnaDestra();
   }
   // primo piano di un barattolo: il suo contenuto completo
@@ -699,6 +729,9 @@ export function monta(radice, lez, contesto) {
       if (!CIFRE.includes(v)) throw new Error(`stato_animazione: cifra sconosciuta «${v}»`);
     }
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
+    salvaDecidi = null;
     diario = [];
     ultimo = null;
     disegnaFermo();
@@ -716,6 +749,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, spingiFuori, notte, applicaModifica, segui, controlla, verifica: () => verifica(sc, s), mostrata: () => ({ ...mostrata }) },
+    _prova: { rivelati: () => rivelati, stato: s, regia: R, spingiFuori, notte, applicaModifica, segui, controlla, verifica: () => verifica(sc, s), mostrata: () => ({ ...mostrata }) },
   };
 }

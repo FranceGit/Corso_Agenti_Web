@@ -34,7 +34,12 @@ def test_valutazione_verde_sui_casi_di_o7_e_rossa_con_il_caso_dell_incidente(tmp
     f = tmp_path / "casi.jsonl"
     f.write_text(casi + json.dumps(caso) + "\n", encoding="utf-8")
     assert valuta.main(["valuta.py", "--casi", str(f), "--istruzioni", "officina/o7/istruzioni/risposte_lead.md"]) == 1
-    assert "ROSSA" in capsys.readouterr().out
+    assert "NON PASSA" in capsys.readouterr().out
+    # zero casi: errore con il suo codice (2), mai un «tutto a posto» (come la scheda PO7.N4)
+    vuoto = tmp_path / "vuoto.jsonl"
+    vuoto.write_text("\n", encoding="utf-8")
+    assert valuta.main(["valuta.py", "--casi", str(vuoto), "--istruzioni", "officina/o7/istruzioni/risposte_lead.md"]) == 2
+    assert "ERRORE: nessun caso di prova" in capsys.readouterr().out
 
 
 def test_canarino_di_partenza_senza_criteri(capsys):

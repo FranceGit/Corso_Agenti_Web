@@ -1,9 +1,11 @@
-// Lezione interattiva "La bilancia dei casi" (PO7.2), con il kit delle animazioni (contesto.kit, carta di stile
-// docs/CARTA_STILE_ANIMAZIONI.md). Un nastro porta i casi di valutazione/casi.jsonl come gettoni dentro due ricette
-// affiancate, la stabile 1.3.0 e la candidata 1.4.0; ogni caso esce verde o rosso nella sua colonna e i contatori
-// (esattezza, passi medi, strumenti vietati) contano. Sotto, la barra dell'esattezza con la linea di base, la fascia
-// di tolleranza e la soglia minima; il semaforo dice il codice d'uscita (0 passa, 1 regressione). Il caso avversario,
-// il modello vero ripetuto 5 volte e il file vuoto mostrano gli altri casi. Testi e numeri dallo scenario.
+// Lezione interattiva "Quanto peggio è troppo: base e tolleranza" (PO7.2, approfondimento B di O7; componente
+// bilancia_casi), con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). In alto la
+// fila dei casi di prova di valutazione/casi.jsonl; ogni caso entra nelle due ricette affiancate (ricetta in uso e
+// ricetta nuova) ed esce giusto o sbagliato nella sua colonna; i contatori (giusti, passi medi, strumenti vietati)
+// contano. Sotto, la barra dei casi giusti con la linea di base, la fascia di tolleranza e il minimo; la spia dice il
+// codice di esito (dallo scenario: passa, non passa, errore con zero casi). Il caso con uno strumento vietato, il
+// modello vero avviato piu' volte e il file vuoto mostrano gli altri casi. «Decidi tu»: una spiegazione per pressione.
+// La finestra 4 mostra sempre la legenda e la nota dell'esempio semplificato. Testi e numeri dallo scenario.
 
 const COMPONENTE = "bilancia_casi";
 const PASSI = ["casi", "soglie", "ripetibile", "uscita", "decidi"];
@@ -21,7 +23,11 @@ const STILE = `
 .lz-${COMPONENTE} .bc-elenco div.vuoto { background: none; color: var(--ka-tenue); }
 .lz-${COMPONENTE} .bc-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; margin: 5px 0; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .bc-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .bc-caso.sbagliato, .lz-${COMPONENTE} .bc-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .bc-caso.sbagliato, .lz-${COMPONENTE} .bc-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .bc-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .bc-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .bc-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .bc-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .bc-esercizio { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 `;
 
@@ -67,7 +73,7 @@ export function peggiorati(sc, s) {
     return (a.giusto && !b.giusto) || (b.vietato && !a.vietato);
   }).map((c) => c.id);
 }
-/** Il verdetto dello script: codice d'uscita 0/1 e il motivo (il primo che scatta, in ordine di gravita'). */
+/** Il verdetto del programma: codice di esito (sc.codici: passa, non passa, errore) e il motivo (il primo che scatta, in ordine di gravita'). */
 export function verdetto(sc, s) {
   const T = sc.testi;
   const base = misura(sc, s, "stabile"), cand = misura(sc, s, "candidata");
@@ -78,9 +84,9 @@ export function verdetto(sc, s) {
   else if (base.esattezza - cand.esattezza > s.tolleranza) tipo = "regressione";
   else if (cand.passi_medi > sc.soglie.passi_medi_max) tipo = "passi";
   else tipo = "passa";
-  const codice = tipo === "passa" ? 0 : 1;
+  const codice = tipo === "passa" ? sc.codici.passa : tipo === "errore_vuoto" ? sc.codici.errore : sc.codici.non_passa;
   const valori = { base: base.esattezza ?? 0, cand: cand.esattezza ?? 0, tolleranza: s.tolleranza, soglia: s.soglia, vietati: cand.vietati, passi: String(cand.passi_medi ?? 0).replace(".", sc.etichette.separatore_decimale), max: sc.soglie.passi_medi_max, n: cand.n, codice };
-  return { tipo, codice, base, cand, classe: codice === 0 ? "ok" : "male", breve: riempi(T[`breve_${tipo}`], valori), testo: riempi(T[`esito_${tipo}`], valori), peggiorati: peggiorati(sc, s) };
+  return { tipo, codice, base, cand, classe: codice === sc.codici.passa ? "ok" : "male", breve: riempi(T[`breve_${tipo}`], valori), testo: riempi(T[`esito_${tipo}`], valori), peggiorati: peggiorati(sc, s) };
 }
 /** Le ripetizioni del caso scelto: con il backend finto sempre uguali, con il modello vero quelle dello scenario. */
 export function ripetizioni(sc, s) {
@@ -197,6 +203,9 @@ export function monta(radice, lez, contesto) {
   const s = { passo: "casi", tolleranza: sc.soglie.tolleranza_opzioni[0], soglia: sc.soglie.soglia_opzioni[0], backend: "finto", avversario: false, file: "pieno", scelte: {}, verificato: false };
   let ultimo = null;
   let primo = null;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' mostrate, una per ogni comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non rimette a posto lo stato
+  let salvaDecidi = null; // stato dello studente mentre il «Decidi tu» mostra una situazione (torna com'era alla fine)
   let valutato = false;
 
   // ------------------------------------------------ ③ comandi: solo quelli del passo corrente
@@ -226,7 +235,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     gruppi.decidi.append(h("label", { class: "bc-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1, testo: c.testo })), sel));
   });
-  gruppi.decidi.append(btn(E.controlla, () => controlla(), true));
+  const btnControlla = btn(E.controlla, () => controlla(), true);
+  gruppi.decidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), ...Object.values(gruppi));
 
   // ------------------------------------------------ ② scena
@@ -351,10 +361,10 @@ export function monta(radice, lez, contesto) {
   function posizionaMarcatore(v) { R.posiziona(V.marcatore, { x: v === null ? F.barra.x : xBarra(v), y: F.barra.y - 1 }); V.marcatore.style.setProperty("opacity", v === null ? "0" : "1"); }
   function scriviSemaforo(v) {
     if (!v) { V.lampada.style.setProperty("fill", C("neutro")); V.codice.textContent = E.semaforo_attesa; V.codiceSotto.textContent = " "; return; }
-    V.lampada.style.setProperty("fill", C(v.codice === 0 ? "ok" : "errore"));
-    V.codice.textContent = riempi(E.uscita, { codice: v.codice });
+    V.lampada.style.setProperty("fill", C(v.codice === sc.codici.passa ? "ok" : "errore"));
+    V.codice.textContent = riempi(E.codice_esito, { codice: v.codice });
     V.codiceSotto.textContent = E[`sotto_${v.tipo}`];
-    V.codiceSotto.style.setProperty("fill", C(v.codice === 0 ? "ok" : "errore", "testo"));
+    V.codiceSotto.style.setProperty("fill", C(v.codice === sc.codici.passa ? "ok" : "errore", "testo"));
   }
   function scriviBanda(testo, classe) {
     V.bandaTesto.replaceChildren();
@@ -386,13 +396,20 @@ export function monta(radice, lez, contesto) {
     const casi = casiAttivi(sc, s);
     v.peggiorati.forEach((id) => { const i = casi.findIndex((c) => c.id === id); const t = V.tessere.candidata[i]; t.f.style.setProperty("stroke-width", "3.5"); t.f.style.setProperty("stroke", C("errore", "testo")); if (anima) R.pulsa(t.g, { scala: 1.18 }); });
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "bc-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "bc-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_destra)];
     if (s.passo === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        v.righe.forEach((r) => figli.push(h("div", { class: `bc-caso ${r.esito}` }, r.testo)));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        v.righe.slice(0, rivelati).forEach((r) => figli.push(h("div", { class: `bc-caso ${r.esito}` }, r.testo)));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : E[`attesa_${s.passo}`])));
@@ -400,7 +417,8 @@ export function monta(radice, lez, contesto) {
         figli.push(h("h4", {}, E.peggiorati), h("div", { class: "bc-elenco" }, ...(ultimo.righePeggiorati.length ? ultimo.righePeggiorati.map((r) => h("div", {}, r)) : [h("div", { class: "vuoto" }, E.nessun_peggiorato)])));
       }
     }
-    figli.push(h("div", { class: "bc-esercizio" }, E.esercizio));
+    figli.push(h("p", { class: "bc-nota-esempio" }, T.nota_semplificata));
+    figli.push(schedaLegenda(), h("div", { class: "bc-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -410,6 +428,7 @@ export function monta(radice, lez, contesto) {
     inAvversario.inp.checked = s.avversario;
     inVuoto.inp.checked = s.file === "vuoto";
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.configurazioni.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -484,7 +503,7 @@ export function monta(radice, lez, contesto) {
       scriviBarra(v, false);
       segnaPeggiorati(v, true);
     }
-    await R.trasforma(V.lampada, { fill: C(v.codice === 0 ? "ok" : "errore") }, { durata: D.media });
+    await R.trasforma(V.lampada, { fill: C(v.codice === sc.codici.passa ? "ok" : "errore") }, { durata: D.media });
     scriviSemaforo(v);
     await R.pulsa(V.lampada, { scala: 1.3 });
     annota(v);
@@ -498,7 +517,7 @@ export function monta(radice, lez, contesto) {
     const v = verdetto(sc, s);
     scriviBarra(v, true);
     posizionaMarcatore(v.cand.esattezza);
-    await R.trasforma(V.lampada, { fill: C(v.codice === 0 ? "ok" : "errore") }, { durata: D.media });
+    await R.trasforma(V.lampada, { fill: C(v.codice === sc.codici.passa ? "ok" : "errore") }, { durata: D.media });
     scriviSemaforo(v);
     R.pulsa(V.lampada, { scala: 1.25 });
     annota(v);
@@ -525,40 +544,53 @@ export function monta(radice, lez, contesto) {
     }
     annota(esitoRipetizioni(sc, s));
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra la prima situazione e la sua spiegazione, ogni pressione
+   * dopo («Mostra la prossima») la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo fra
+   * una situazione e l'altra. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si
+   * ripete alla pressione dopo.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.passo !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.configurazioni.length) return true;
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
+    const mio = ++giroDecidi;
     disegnaFermo();
-    const v = verifica(sc, s);
-    disegnaDestra();
-    destra.querySelectorAll(".bc-caso").forEach((x) => x.style.setProperty("opacity", "0.3"));
+    const c = sc.configurazioni[i];
+    scriviBanda(riempi(T.caso, { n: i + 1, testo: c.testo }), "neutro");
+    // la barra con la tolleranza e il minimo di questa situazione; lo stato dello studente torna subito com'era
     const salva = { tolleranza: s.tolleranza, soglia: s.soglia };
-    for (let i = 0; i < sc.configurazioni.length; i++) {
-      const c = sc.configurazioni[i];
-      scriviBanda(riempi(T.caso, { n: i + 1, testo: c.testo }), "neutro");
-      Object.assign(s, { tolleranza: c.tolleranza, soglia: c.soglia });
-      const vv = verdetto(sc, s);
-      scriviBarra(vv, true);
-      posizionaMarcatore(vv.cand.esattezza);
-      // il semaforo mostra che cosa risponderebbe lo script con questa configurazione
-      for (const cod of c.codici) {
-        if (!(await R.trasforma(V.lampada, { fill: C(cod === 0 ? "ok" : "errore") }, { durata: D.media }))) return;
-        V.codice.textContent = riempi(E.uscita, { codice: cod });
-        V.codiceSotto.textContent = E[`sotto_${cod === 0 ? "passa" : "regressione"}`];
-        V.codiceSotto.style.setProperty("fill", C(cod === 0 ? "ok" : "errore", "testo"));
-        if (!(await R.pulsa(V.lampada, { scala: 1.25 }))) return;
-      }
-      const casella = destra.querySelectorAll(".bc-caso")[i];
-      if (casella) { casella.style.setProperty("opacity", "1"); if (casella.scrollIntoView) casella.scrollIntoView({ block: "nearest" }); }
-      if (!(await R.attendi(D.pausa))) return;
-    }
+    Object.assign(s, { tolleranza: c.tolleranza, soglia: c.soglia });
+    const vv = verdetto(sc, s);
+    scriviBarra(vv, true);
+    posizionaMarcatore(vv.cand.esattezza);
     Object.assign(s, salva);
-    scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    // la spia mostra che cosa risponderebbe il programma con questo modo di provare (piu' risposte se decide a caso)
+    for (const cod of c.codici) {
+      if (!(await R.trasforma(V.lampada, { fill: C(cod === sc.codici.passa ? "ok" : "errore") }, { durata: D.media }))) return false;
+      V.codice.textContent = riempi(E.codice_esito, { codice: cod });
+      V.codiceSotto.textContent = E[`sotto_${cod === sc.codici.passa ? "passa" : "regressione"}`];
+      V.codiceSotto.style.setProperty("fill", C(cod === sc.codici.passa ? "ok" : "errore", "testo"));
+      if (!(await R.pulsa(V.lampada, { scala: 1.25 }))) return false;
+    }
+    if (mio !== giroDecidi) return false;
+    rivelati = i + 1;
+    aggiornaComandi();
+    disegnaDestra();
+    const v = verifica(sc, s);
+    if (rivelati >= v.totali) scriviBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+    return true;
   }
   function scegli(id, valore) {
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
+    if (salvaDecidi) { Object.assign(s, salvaDecidi); salvaDecidi = null; }
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    giroDecidi += 1;
+    aggiornaComandi();
     disegnaDestra();
   }
   function apriCaso(c, i) {
@@ -599,6 +631,9 @@ export function monta(radice, lez, contesto) {
       if (!RISPOSTE.includes(v)) throw new Error(`stato_animazione: risposta sconosciuta «${v}»`);
     }
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.configurazioni.length : 0;
+    giroDecidi += 1;
+    salvaDecidi = null;
     ultimo = null;
     valutato = false;
     disegnaFermo();
@@ -617,6 +652,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, valuta, ripeti, controlla, cambiaSoglie, verdetto: () => verdetto(sc, s) },
+    _prova: { rivelati: () => rivelati, stato: s, regia: R, valuta, ripeti, controlla, cambiaSoglie, verdetto: () => verdetto(sc, s) },
   };
 }
