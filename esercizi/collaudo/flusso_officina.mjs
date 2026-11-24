@@ -323,14 +323,16 @@ vai("#consigliata-apri");
 await aspetta(() => S_pid() === consigliataAttesa.p.id, `(i) «Apri ${consigliataAttesa.p.id}» apre la pillola consigliata`, 10000);
 // pillola chiusa nella barra: motivo in chiaro; in alpha resta cliccabile (deroga del collaudo) e la striscia alpha lo dichiara
 const vocePillolaChiusa = vocePillola("PO10.1");
+// LOTTO 1 (V5): il prerequisito atteso nel motivo viene dai dati (il primo di PO10.1 non ancora superato), non e' piu' scritto qui
+const PREREQ_MANCANTE_PO10_1 = CORSO_L2.moduli.flatMap((m) => m.pillole).find((p) => p.id === "PO10.1").prerequisiti.find((id) => !superatePrima.has(id));
 controlla(vocePillolaChiusa && vocePillolaChiusa.classList.contains("chiusa") && !vocePillolaChiusa.disabled
-  && vocePillolaChiusa.querySelector(".motivo-pillola")?.textContent.includes(CODICE_DI("PO3.2")) && !vocePillolaChiusa.querySelector(".motivo-pillola").textContent.includes("PO3.2"),
-  `(h) barra: PO10.1 chiusa, «Si apre dopo … ${CODICE_DI("PO3.2")} …» (codice visibile), cliccabile in alpha`);
+  && vocePillolaChiusa.querySelector(".motivo-pillola")?.textContent.includes(CODICE_DI(PREREQ_MANCANTE_PO10_1)) && !vocePillolaChiusa.querySelector(".motivo-pillola").textContent.includes(PREREQ_MANCANTE_PO10_1),
+  `(h) barra: PO10.1 chiusa, «Si apre dopo … ${CODICE_DI(PREREQ_MANCANTE_PO10_1)} …» (codice visibile), cliccabile in alpha`);
 apriVoce("PO10.1");
 await aspetta(() => S_pid() === "PO10.1" && $("#alpha-chiusa")?.textContent === testo("pillola_chiusa", "it")
   && $("#alpha-chiusa").getAttribute("title").startsWith(testo("aperta_collaudo", "it")), "(h) PO10.1 aperta per il collaudo: la striscia alpha dice «chiusa» (deroga e motivo nel title)", 10000);
 // esito di un errore: tipo d'errore si', numero del danno e risposta giusta no; la barra della salute cala
-const primaAperta = CORSO_L2.moduli.flatMap((m) => m.pillole).find((p) => p.prerequisiti.length === 0 && !superatePrima.has(p.id)).id;
+const primaAperta = CORSO_L2.moduli.flatMap((m) => m.pillole).find((p) => apertaDa(p, superatePrima) && !superatePrima.has(p.id)).id; // LOTTO 1: dal V5 nessuna pillola e' aperta senza prerequisiti oltre al primo anello: si prende la prima aperta dopo la chiusura del primo anello
 apriVoce(primaAperta);
 await aspetta(() => S_pid() === primaAperta && $$("#principale .pillola-testa .azioni .btn-primario").some((b) => b.textContent.includes(testo("vai_verifica", "it"))), `(h) ${primaAperta}: «Vai alla verifica»`, 10000);
 $$("#principale .pillola-testa .azioni .btn-primario").find((b) => b.textContent.includes(testo("vai_verifica", "it"))).click();

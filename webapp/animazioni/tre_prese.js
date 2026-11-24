@@ -1,10 +1,11 @@
-// Lezione interattiva "Tre prese, tre strumenti" (PO4.1), riscritta con il kit delle animazioni (contesto.kit,
+// Lezione interattiva "I tre server da vicino" (PO4.1, approfondimento A di O4), scritta con il kit delle animazioni (contesto.kit,
 // carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Un client MCP con tre prese: filesystem, fetch, memory.
 // La richiesta del CRM parte dal fumetto del client, scorre fino alla presa giusta, lungo il cavo fino al server e
 // allo strumento che risponde; la risposta torna indietro. Una presa vuota o uno strumento tolto da --read-only
 // fanno rimbalzare la richiesta, con la nota del perche'. Le spine si staccano e si riattaccano, il contatore degli
 // strumenti conta, la configurazione «mcpServers» si scrive riga per riga in sincronia. Clic su un server: primo
-// piano con tutti i suoi strumenti. "Decidi tu": dopo «Controlla» la scena ripercorre ogni richiesta.
+// piano con tutti i suoi strumenti. "Decidi tu": «Controlla» rivela la prima spiegazione, «Mostra la prossima» le altre,
+// una per pressione (mai a tempo).
 // Tutti i testi visibili e i dati (comandi, pacchetti, strumenti) vengono dallo scenario.
 
 const COMPONENTE = "tre_prese";
@@ -393,6 +394,7 @@ export function monta(radice, lez, contesto) {
   let righeMostrate = [];
   let contatoreMostrato = null;
   let primoPiano = null;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
   let ultimoEsito = null;
   let nomeFormato = "alto";
   let V = null;
@@ -406,7 +408,7 @@ export function monta(radice, lez, contesto) {
     return { nodo: h("label", { class: "interruttore" }, h("span", {}, testo), inp), inp };
   };
   const prese = {};
-  for (const srv of sc.server) prese[srv.id] = interruttore(riempi(T.collega, { nome: srv.nome }), (v) => cambia({ collegati: { ...s.collegati, [srv.id]: v } }, true));
+  for (const srv of sc.server) prese[srv.id] = interruttore(srv.collega, (v) => cambia({ collegati: { ...s.collegati, [srv.id]: v } }, true));
   const inLettura = interruttore(E.sola_lettura, (v) => cambia({ sola_lettura: v }, true));
   const inMemoria = interruttore(E.memoria_file, (v) => cambia({ memoria_file: v }, true));
   const segRichiesta = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.richiesta },
@@ -422,7 +424,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "tp-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), h("h4", {}, E.vista), segVista, zonaBanco, zonaDecidi);
 
   // ------------------------------------------------ scena (finestra ③): SVG del formato scelto + pannello del codice
@@ -642,7 +645,9 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)), h("p", {}, E.vedi_sotto));
+        const tutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!tutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" },
+          h("div", {}, tutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))), h("p", {}, E.vedi_sotto));
       } else figli.push(h("p", {}, E.consegna_decidi));
     } else {
       const e = ultimoEsito;
@@ -656,11 +661,11 @@ export function monta(radice, lez, contesto) {
     figli.push(h("div", { class: "tp-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
-  function disegnaCasi(opz = {}) {
-    const v = s.verificato && opz.verdetti !== false ? verifica(sc, s) : null;
+  function disegnaCasi() {
+    const v = s.verificato ? verifica(sc, s) : null;
     elencoCasi.replaceChildren(...sc.casi.map((c, i) => {
       const scelta = s.scelte[c.id];
-      const r = v ? v.righe[i] : null;
+      const r = v && i < rivelati ? v.righe[i] : null;
       return h("div", { class: `tp-caso ${r ? r.esito : ""}`, "data-caso": c.id },
         h("b", {}, riempi(T.caso, { n: i + 1 })), " ", c.testo,
         h("div", { class: "tp-scelta-fatta" }, scelta ? sc.risposte_gioco.find((x) => x.id === scelta).nome : E.scegli),
@@ -677,6 +682,7 @@ export function monta(radice, lez, contesto) {
     zonaBanco.classList.toggle("nascosto", s.vista !== "banco");
     zonaDecidi.classList.toggle("nascosto", s.vista !== "decidi");
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
   /** Toglie le note della scena e rimette i conteggi che una nota di rifiuto aveva nascosto. */
   function togliNote() {
@@ -697,7 +703,7 @@ export function monta(radice, lez, contesto) {
     else scriviFumetto(riempi(E.caso_corrente, { n: 1, totale: sc.casi.length }));
     contatoreMostrato = strumentiVisti(sc, s);
     scriviContatore(contatoreMostrato);
-    disegnaCasi({ verdetti: false });
+    disegnaCasi();
     aggiornaComandi();
     disegnaDestra();
   }
@@ -787,27 +793,33 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando: «Controlla» rivela la spiegazione della richiesta 1, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     disegnaFermo();
-    disegnaDestra();
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      const carta = elencoCasi.children[i];
-      [...elencoCasi.children].forEach((x) => x.classList.toggle("tp-corrente", x === carta));
-      elencoCasi.scrollTop = carta.offsetTop - elencoCasi.offsetTop - 4;
-      const giusta = sc.risposte_gioco.find((x) => x.id === c.migliore);
-      const ok = await viaggio({ server: giusta.server, strumento: giusta.strumento, vista: "decidi" }, riempi(E.caso_corrente, { n: i + 1, totale: sc.casi.length }));
-      if (!ok) return false;
-      finisciViaggio();
-      carta.classList.remove("tp-corrente");
-      carta.classList.add(v.righe[i].esito);
-      const verdetto = h("div", { class: "tp-verdetto" }, v.righe[i].testo);
-      carta.append(verdetto);
-      if (!(await R.anima(verdetto, [{ opacity: 0, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
-    }
+    const c = sc.casi[i];
+    const carta = elencoCasi.children[i];
+    [...elencoCasi.children].forEach((x) => x.classList.toggle("tp-corrente", x === carta));
+    elencoCasi.scrollTop = carta.offsetTop - elencoCasi.offsetTop - 4;
+    const giusta = sc.risposte_gioco.find((x) => x.id === c.migliore);
+    const ok = await viaggio({ server: giusta.server, strumento: giusta.strumento, vista: "decidi" }, riempi(E.caso_corrente, { n: i + 1, totale: sc.casi.length }));
+    if (!ok) return false;
+    finisciViaggio();
+    rivelati = i + 1;
+    disegnaCasi();
+    aggiornaComandi();
+    disegnaDestra();
+    const verdetto = elencoCasi.children[i].querySelector(".tp-verdetto");
+    if (verdetto && !(await R.anima(verdetto, [{ opacity: 0.2, translate: "0px 6px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
     return true;
   }
 
@@ -850,6 +862,7 @@ export function monta(radice, lez, contesto) {
     const prima = { collegati: { ...s.collegati }, sola_lettura: s.sola_lettura, memoria_file: s.memoria_file };
     Object.assign(s, diff);
     s.verificato = false;
+    rivelati = 0;
     if (s.vista !== "banco") { disegnaFermo(); return; }
     if (!righeMostrate.length) disegnaConfig();
     pannelloBanco.classList.remove("nascosto");
@@ -872,7 +885,9 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
-    disegnaCasi({ verdetti: false });
+    rivelati = 0;
+    disegnaCasi();
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -892,6 +907,7 @@ export function monta(radice, lez, contesto) {
     }
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
     diario = [];
     ultimoEsito = null;
     righeMostrate = [];
@@ -927,6 +943,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); if (osservatore) osservatore.disconnect(); },
-    _prova: { stato: s, instrada: () => instrada(sc, s, s.richiesta), configurazione: () => configurazione(sc, s), verifica: () => verifica(sc, s), regia: R, manda, controlla, formato: () => nomeFormato },
+    _prova: { stato: s, instrada: () => instrada(sc, s, s.richiesta), configurazione: () => configurazione(sc, s), verifica: () => verifica(sc, s), regia: R, manda, controlla, rivelati: () => rivelati, formato: () => nomeFormato },
   };
 }

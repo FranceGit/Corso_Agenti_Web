@@ -19,13 +19,26 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(Object.keys(s).sort().join(), chiavi, seg.id);
       for (const g of s.comandi) assert.ok(GRUPPI.includes(g), `${seg.id}: gruppo ${g}`);
       if (seg.id === "riassunto") continue;
-      assert.ok(seg.prova && s.comandi.length > 0, seg.id);
-      assert.match(seg.prova, lingua === "it" ? /finestra \d|la \d/ : /window \d/, `${seg.id}: finestre per numero`);
-      assert.ok(!/\b40[13]\b|si blocca|freezes|non arriva|never arrives|passa ancora: la|insufficient_scope/i.test(seg.prova), `${seg.id}: il «Prova tu» anticipa l'esito`);
+      assert.ok(seg.prova_tu && s.comandi.length > 0, seg.id);
+      const pt = [seg.prova_tu.dove, ...seg.prova_tu.fai, seg.prova_tu.guarda].join(" ");
+      assert.match(pt, lingua === "it" ? /finestra \d/i : /window \d/i, `${seg.id}: finestre per numero`);
+      assert.ok(!/\b40[13]\b|si blocca|freezes|non arriva|never arrives|passa ancora: la|insufficient_scope/i.test(pt), `${seg.id}: il «Prova tu» anticipa l'esito`);
+      assert.ok(s.nota === null || (typeof sc.note[s.nota] === "string" && sc.note[s.nota].length > 20), `${seg.id}: nota sconosciuta`);
     }
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
     const tutto = L.segmenti.map((x) => x.narrazione.join(" ")).join(" ");
-    assert.ok(tutto.includes(sc.versione_protocollo) && tutto.includes(lingua === "it" ? "esercizio 10" : "exercise 10"));
+    assert.ok(tutto.includes(lingua === "it" ? "esercizio 10" : "exercise 10"));
+    // i nomi tecnici (intestazioni, canali, Origin, OAuth, DNS rebinding) stanno nelle note «per chi vuole», non nel testo guida
+    assert.ok(!/stdin|stdout|stderr|JSON-RPC|Mcp-Method|\bOrigin\b|OAuth|DNS|SSE|endpoint|insufficient_scope/.test(tutto), "nomi tecnici nel testo guida");
+    for (const x of sc.intestazioni) assert.ok(sc.note.intestazioni.includes(x.nome), `intestazione ${x.nome} assente dalla nota`);
+    for (const x of ["stdin", "stdout", "stderr"]) assert.ok(sc.note.canali.includes(x));
+    assert.ok(sc.note.provenienza.includes("Origin") && sc.note.provenienza.includes("DNS rebinding") && sc.note.token.includes("OAuth 2.1"));
+    assert.deepEqual(L.segmenti.filter((x) => x.stato_animazione.nota).map((x) => [x.id, x.stato_animazione.nota]), [["stdio", "canali"], ["http", "intestazioni"], ["locale", "provenienza"], ["token", "token"]]);
+    // il token d'accesso, l'ambito e il paragone dello sportello sono spiegati nella riga in cui compaiono
+    const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
+    assert.match(narr("token"), lingua === "it" ? /Un token d'accesso è una chiave temporanea/ : /An access token is a temporary key/);
+    assert.match(narr("ambiti"), lingua === "it" ? /^Un ambito è un'azione che un token consente/ : /^A scope is an action a token allows/);
+    assert.match(narr("locale"), lingua === "it" ? /sportello in cortile.*sulla strada/ : /courtyard counter.*faces the street/);
     // la lezione non presenta come attuali le sessioni o il flusso GET: li nomina solo per dire che non ci sono piu'
     assert.ok(!/Mcp-Session-Id|initialize/.test(JSON.stringify(L.segmenti)), "flusso superato nei passi");
   });
@@ -121,7 +134,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     const testi = [...Object.values(sc.testi).filter((t) => !/\{(n|giuste|totali|spiega|migliore)\}/.test(t)), sc.linee_stdio.richiesta, sc.linee_stdio.risposta, sc.linee_stdio.stampa, sc.linee_stdio.log,
       ...Object.keys(sc.etichette).filter((k) => k.startsWith("attesa_")).map((k) => sc.etichette[k])];
     for (const t of testi) {
-      const r = kit.riempi(t.replace(/\{lav\}|\{att\}/g, "3 su 3"), { versione: sc.versione_protocollo });
+      const r = kit.riempi(t.replace(/\{lav\}|\{att\}/g, "3 su 3"), { revisione: sc.versione_protocollo });
       assert.ok(kit.larghezzaStimata(r, 14, { grassetto: true, mono: /^\{|debug/.test(r) }) <= Li.pannello.max, `pannello: «${r}»`);
     }
     for (const v of sc.visite) assert.ok(kit.larghezzaStimata(`${v.nome}: ${sc.codici.ascolto} · ${sc.cancelli[0].nome}`, 14) <= Li.pannello.max);
@@ -134,4 +147,38 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     raccogli(sc.etichette);
     for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t) || /\{(n|totale|a|b)\}/.test(t), `segnaposto in «${t}»`); }
   });
+  prova(`[${lingua}] due_strade: regole degli approfondimenti (Prova tu in tre parti, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, rivelazioni a comando)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    for (const seg of L.segmenti) {
+      assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/\bagent[ei]\b/i, /\bperl[ae]\b/i, /\btubo\b/i, /sottoprocess/i, /\bostile\b/i, /\bLAN\b/, /\bPC\b/, /\bversion[ei]\b/i, /credenzial/i, /\bdebug\b/i, /\bprint\b/i, /secondo giro|\bgiro\b/i] : [/\bagents?\b/i, /\bbeads?\b/i, /\bpipe\b/i, /subprocess/i, /hostile/i, /\bLAN\b/, /\bPC\b/, /\bdebug\b/i, /\bprint\b/i];
+    for (const t of testi.filter((x) => !/^[a-z0-9_]+$/.test(x))) { // gli identificativi interni (id, ruoli di colore) non sono testo visibile
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      for (const rx of tolte) assert.ok(!rx.test(t), `parola tolta ${rx} in «${t}»`);
+    }
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("due_strade.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
+  });
+
 }

@@ -1,0 +1,641 @@
+{
+ "id": "L_o3n7_avvisi",
+ "pillola": "PO3.N7",
+ "componente": "banco_crm",
+ "titolo": {
+  "it": "Il CRM avvisa l'agente, a volte due volte",
+  "en": "The CRM notifies the agent, sometimes twice"
+ },
+ "sottotitolo": {
+  "it": "Un avviso arriva, la risposta si perde, l'avviso torna. Come non mandare due email.",
+  "en": "A notice arrives, the answer gets lost, the notice comes back. How not to send two emails."
+ },
+ "segmenti": [
+  {
+   "id": "evento",
+   "titolo": {
+    "it": "1. L'evento e il webhook",
+    "en": "1. The event and the webhook"
+   },
+   "narrazione": [
+    {
+     "it": "Quando nel CRM qualcosa cambia, il CRM manda un evento: un avviso che dice che cosa è successo.",
+     "en": "When something changes in the CRM, the CRM sends an event: a notice that says what happened."
+    },
+    {
+     "it": "Lo manda al webhook: l'indirizzo dell'agente che riceve gli eventi. L'agente risponde «ricevuto».",
+     "en": "It sends it to the webhook: the agent's address that receives events. The agent answers «received»."
+    },
+    {
+     "it": "Ogni evento porta un id dell'evento: un codice unico.",
+     "en": "Every event carries an event id: a unique code."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Sposta Elena Vitale a qualificato».",
+      "en": "Press «Move Elena Vitale to qualified»."
+     },
+     {
+      "it": "Premi tre volte «Spiega la riga dopo».",
+      "en": "Press «Explain the next line» three times."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 le tre righe dell'evento e, in basso, quante email partono.",
+     "en": "In window 2 the three lines of the event and, at the bottom, how many emails go out."
+    }
+   },
+   "concetti": [
+    "CO136"
+   ],
+   "stato_animazione": {
+    "passo": "evento",
+    "formato": "avvisi",
+    "comandi": [
+     "sposta",
+     "riga_dopo"
+    ],
+    "v": {
+     "riga": -1,
+     "perdi": false,
+     "ricorda": false,
+     "fatto": false
+    }
+   }
+  },
+  {
+   "id": "persa",
+   "titolo": {
+    "it": "2. La risposta si perde",
+    "en": "2. The answer gets lost"
+   },
+   "narrazione": [
+    {
+     "it": "La rete non è perfetta: a volte il «ricevuto» dell'agente non arriva.",
+     "en": "The network is not perfect: sometimes the agent's «received» does not arrive."
+    },
+    {
+     "it": "Il CRM allora non sa se l'evento è arrivato e lo manda di nuovo: meglio due volte che nessuna.",
+     "en": "The CRM then does not know whether the event arrived and sends it again: better twice than never."
+    },
+    {
+     "it": "Ma l'agente lo prende per un evento nuovo.",
+     "en": "But the agent takes it for a new event."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Perdi la risposta dell'agente».",
+      "en": "Press «Lose the agent's answer»."
+     },
+     {
+      "it": "Premi «Sposta Elena Vitale a qualificato».",
+      "en": "Press «Move Elena Vitale to qualified»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, in basso: quante email riceve Elena Vitale?",
+     "en": "In window 2, at the bottom: how many emails does Elena Vitale get?"
+    }
+   },
+   "concetti": [
+    "CO136"
+   ],
+   "stato_animazione": {
+    "passo": "persa",
+    "formato": "avvisi",
+    "comandi": [
+     "perdi",
+     "sposta"
+    ],
+    "v": {
+     "riga": -1,
+     "perdi": false,
+     "ricorda": false,
+     "fatto": false
+    }
+   }
+  },
+  {
+   "id": "doppione",
+   "titolo": {
+    "it": "3. Riconoscere il doppione",
+    "en": "3. Recognising the duplicate"
+   },
+   "narrazione": [
+    {
+     "it": "Due avvisi con lo stesso id dell'evento sono lo stesso evento.",
+     "en": "Two notices with the same event id are the same event."
+    },
+    {
+     "it": "• L'agente tiene l'elenco degli id già visti.",
+     "en": "• The agent keeps the list of ids already seen."
+    },
+    {
+     "it": "• Se l'id c'è già, risponde «ricevuto» e non rifà il lavoro.",
+     "en": "• If the id is already there, it answers «received» and does not redo the work."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Ricorda gli id già visti».",
+      "en": "Press «Remember the ids already seen»."
+     },
+     {
+      "it": "Premi «Sposta Elena Vitale a qualificato».",
+      "en": "Press «Move Elena Vitale to qualified»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il numero delle email e la riga in cui l'agente riconosce l'id.",
+     "en": "In window 2 the number of emails and the row where the agent recognises the id."
+    }
+   },
+   "concetti": [
+    "CO136"
+   ],
+   "stato_animazione": {
+    "passo": "doppione",
+    "formato": "avvisi",
+    "comandi": [
+     "ricorda",
+     "sposta"
+    ],
+    "v": {
+     "riga": -1,
+     "perdi": true,
+     "ricorda": false,
+     "fatto": false
+    }
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Quando qualcosa cambia, il CRM manda un evento al webhook dell'agente.",
+     "en": "When something changes, the CRM sends an event to the agent's webhook."
+    },
+    {
+     "it": "Lo stesso evento può arrivare due volte, se la risposta dell'agente si perde.",
+     "en": "The same event can arrive twice, if the agent's answer gets lost."
+    },
+    {
+     "it": "L'id dell'evento fa riconoscere il doppione: il lavoro non si rifà.",
+     "en": "The event id lets you recognise the duplicate: the work is not redone."
+    }
+   ],
+   "concetti": [
+    "CO136"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "avvisi",
+    "comandi": [
+     "sposta",
+     "riga_dopo",
+     "perdi",
+     "ricorda"
+    ],
+    "v": {
+     "riga": -1,
+     "perdi": false,
+     "ricorda": false,
+     "fatto": false
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è successo",
+    "en": "What happened"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Adesso",
+    "en": "Now"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "non_ancora": {
+    "it": "–",
+    "en": "–"
+   },
+   "k_di_n": {
+    "it": "{k} di {n}",
+    "en": "{k} of {n}"
+   },
+   "titolo_scena_avvisi": {
+    "it": "Il CRM avvisa l'agente",
+    "en": "The CRM notifies the agent"
+   },
+   "descrizione_scena": {
+    "it": "A sinistra il CRM, a destra l'agente con il suo webhook, in mezzo l'evento; sotto, che cosa succede passo per passo e quante email partono.",
+    "en": "On the left the CRM, on the right the agent with its webhook, in the middle the event; below, what happens step by step and how many emails go out."
+   },
+   "crm_titolo": {
+    "it": "CRM aziendale",
+    "en": "Company CRM"
+   },
+   "stato_contatto": {
+    "it": "stato: {stato}",
+    "en": "stage: {stato}"
+   },
+   "filo_regolare": {
+    "it": "le risposte dell'agente arrivano",
+    "en": "the agent's answers arrive"
+   },
+   "filo_perde": {
+    "it": "la risposta dell'agente si perde",
+    "en": "the agent's answer gets lost"
+   },
+   "agente_titolo": {
+    "it": "Agente",
+    "en": "Agent"
+   },
+   "webhook_etichetta": {
+    "it": "il suo webhook:",
+    "en": "its webhook:"
+   },
+   "memoria_no": {
+    "it": "non ricorda gli id",
+    "en": "does not remember ids"
+   },
+   "memoria_si": {
+    "it": "ricorda gli id: nessuno, per ora",
+    "en": "remembers ids: none so far"
+   },
+   "memoria_si_visti": {
+    "it": "id già visti: {id}",
+    "en": "ids already seen: {id}"
+   },
+   "evento_nessuno": {
+    "it": "Nessun evento, per ora.",
+    "en": "No event yet."
+   },
+   "evento_titolo": {
+    "it": "L'evento",
+    "en": "The event"
+   },
+   "racconto_titolo": {
+    "it": "Che cosa succede, in ordine",
+    "en": "What happens, in order"
+   },
+   "racconto_vuoto": {
+    "it": "Ancora niente: nel CRM non è cambiato nulla.",
+    "en": "Nothing yet: nothing changed in the CRM."
+   },
+   "tl_consegna": {
+    "it": "{k}. Il CRM manda l'evento {id} al webhook dell'agente",
+    "en": "{k}. The CRM sends event {id} to the agent's webhook"
+   },
+   "tl_email": {
+    "it": "{k}. L'agente manda a {nome} l'email numero {n}",
+    "en": "{k}. The agent sends {nome} email number {n}"
+   },
+   "tl_risposta_arrivata": {
+    "it": "{k}. L'agente risponde «ricevuto» e la risposta arriva al CRM",
+    "en": "{k}. The agent answers «received» and the answer reaches the CRM"
+   },
+   "tl_risposta_persa": {
+    "it": "{k}. L'agente risponde «ricevuto», ma la risposta si perde per strada",
+    "en": "{k}. The agent answers «received», but the answer gets lost on the way"
+   },
+   "tl_consegna_bis": {
+    "it": "{k}. Il CRM, senza risposta, manda di nuovo lo stesso evento {id}",
+    "en": "{k}. The CRM, with no answer, sends the same event {id} again"
+   },
+   "tl_scartato": {
+    "it": "{k}. L'agente riconosce l'id {id}: già visto, niente seconda email",
+    "en": "{k}. The agent recognises id {id}: already seen, no second email"
+   },
+   "contatore": {
+    "it": "Email mandate a {nome}",
+    "en": "Emails sent to {nome}"
+   },
+   "rie_consegne": {
+    "it": "Volte che l'evento è arrivato",
+    "en": "Times the event arrived"
+   },
+   "rie_email": {
+    "it": "Email mandate",
+    "en": "Emails sent"
+   },
+   "rie_scartati": {
+    "it": "Doppioni riconosciuti",
+    "en": "Duplicates recognised"
+   }
+  },
+  "testi": {
+   "giusto": {
+    "it": "Giusto.",
+    "en": "Right."
+   },
+   "sbagliato": {
+    "it": "Non è così.",
+    "en": "Not quite."
+   },
+   "esito_una": {
+    "it": "Il lead di {nome} è passato a «qualificato». Il CRM ha mandato l'evento {id} al webhook, l'agente ha mandato 1 email e ha risposto «ricevuto». Il CRM sa che l'avviso è arrivato.",
+    "en": "{nome}'s lead moved to «qualified». The CRM sent event {id} to the webhook, the agent sent 1 email and answered «received». The CRM knows the notice arrived."
+   },
+   "esito_doppio": {
+    "it": "Il «ricevuto» si è perso: il CRM non sa se l'evento è arrivato e lo ha mandato di nuovo. È arrivato {consegne} volte e l'agente lo ha preso per nuovo: {nome} ha ricevuto {email} email uguali.",
+    "en": "The «received» got lost: the CRM does not know whether the event arrived and sent it again. It arrived {consegne} times and the agent took it for a new one: {nome} got {email} identical emails."
+   },
+   "esito_doppio_riconosciuto": {
+    "it": "L'evento è arrivato {consegne} volte, ma l'agente ha riconosciuto l'id {id}: ha risposto «ricevuto» senza rifare il lavoro. {nome} ha ricevuto {email} email sola.",
+    "en": "The event arrived {consegne} times, but the agent recognised id {id}: it answered «received» without redoing the work. {nome} got {email} email only."
+   },
+   "esito_perdi": {
+    "it": "D'ora in poi la prima risposta «ricevuto» dell'agente si perde per strada. Ora premi «{sposta}».",
+    "en": "From now on the agent's first «received» answer gets lost on the way. Now press «{sposta}»."
+   },
+   "esito_perdi_gia": {
+    "it": "È già così: la prima risposta dell'agente si perde.",
+    "en": "It is already so: the agent's first answer gets lost."
+   },
+   "esito_ricorda": {
+    "it": "D'ora in poi l'agente tiene l'elenco degli id già visti. Ora premi «{sposta}».",
+    "en": "From now on the agent keeps the list of ids already seen. Now press «{sposta}»."
+   },
+   "esito_ricorda_gia": {
+    "it": "L'agente ricorda già gli id.",
+    "en": "The agent already remembers the ids."
+   },
+   "esito_prima_sposta": {
+    "it": "Non c'è ancora nessun evento: prima premi «{sposta}».",
+    "en": "There is no event yet: first press «{sposta}»."
+   },
+   "esito_riga": {
+    "it": "Riga {k} di {n}: {riga} {spiega}",
+    "en": "Line {k} of {n}: {riga} {spiega}"
+   },
+   "esito_riga_fine": {
+    "it": "Hai letto tutte le {n} righe dell'evento.",
+    "en": "You have read all {n} lines of the event."
+   }
+  },
+  "comandi": {
+   "sposta": {
+    "etichetta": {
+     "it": "Sposta Elena Vitale a qualificato",
+     "en": "Move Elena Vitale to qualified"
+    }
+   },
+   "riga_dopo": {
+    "etichetta": {
+     "it": "Spiega la riga dopo",
+     "en": "Explain the next line"
+    }
+   },
+   "perdi": {
+    "etichetta": {
+     "it": "Perdi la risposta dell'agente",
+     "en": "Lose the agent's answer"
+    }
+   },
+   "ricorda": {
+    "etichetta": {
+     "it": "Ricorda gli id già visti",
+     "en": "Remember the ids already seen"
+    }
+   }
+  },
+  "avvisi": {
+   "contatto": {
+    "it": "Elena Vitale",
+    "en": "Elena Vitale"
+   },
+   "webhook": {
+    "it": "/avvisi-crm",
+    "en": "/avvisi-crm"
+   },
+   "stati": {
+    "prima": {
+     "it": "nuovo",
+     "en": "new"
+    },
+    "dopo": {
+     "it": "qualificato",
+     "en": "qualified"
+    }
+   },
+   "evento": {
+    "id": "evt_0412",
+    "righe": [
+     {
+      "id": "id",
+      "testo": {
+       "it": "\"id\": \"evt_0412\"",
+       "en": "\"id\": \"evt_0412\""
+      },
+      "sotto": {
+       "it": "il codice unico di questo evento",
+       "en": "this event's unique code"
+      },
+      "spiega": {
+       "it": "è l'id dell'evento: un codice unico. Due avvisi con lo stesso id sono lo stesso evento.",
+       "en": "is the event id: a unique code. Two notices with the same id are the same event."
+      }
+     },
+     {
+      "id": "tipo",
+      "testo": {
+       "it": "\"type\": \"lead.qualified\"",
+       "en": "\"type\": \"lead.qualified\""
+      },
+      "sotto": {
+       "it": "che cosa è successo",
+       "en": "what happened"
+      },
+      "spiega": {
+       "it": "dice che cosa è successo: «lead.qualified» vuol dire «un lead è passato a qualificato».",
+       "en": "says what happened: a lead moved to qualified."
+      }
+     },
+     {
+      "id": "dati",
+      "testo": {
+       "it": "\"lead\": \"Elena Vitale\"",
+       "en": "\"lead\": \"Elena Vitale\""
+      },
+      "sotto": {
+       "it": "a chi è successo",
+       "en": "who it happened to"
+      },
+      "spiega": {
+       "it": "dice a chi è successo: al lead di Elena Vitale.",
+       "en": "says who it happened to: Elena Vitale's lead."
+      }
+     }
+    ]
+   }
+  },
+  "note": {
+   "mappa": null,
+   "documento": null,
+   "schema": null,
+   "ingressi": null,
+   "permessi": null,
+   "avvisi": {
+    "it": "L'evento è scritto in inglese: sotto ogni riga trovi che cosa dice. L'indirizzo del webhook è un esempio.",
+    "en": "Under each line of the event you find what it says. The webhook address is an example."
+   }
+  },
+  "tempi": {
+   "_why": "Pausa fra una rivelazione e la successiva quando la scena mostra più cose in fila (le righe dello storico, i passi di un avviso): abbastanza lenta da leggere una riga alla volta (segnalazione B5 di France: animazioni troppo veloci). Stesso valore del nucleo di O2.",
+   "pausa_rivelazione_ms": 900
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "evento",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quando nel CRM qualcosa cambia, il",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "evento",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Lo manda al webhook: l'indirizzo dell'agente",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "evento",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ogni evento porta un id dell'evento:",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "persa",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La rete non è perfetta: a",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "persa",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il CRM allora non sa se",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "persa",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ma l'agente lo prende per un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "doppione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Due avvisi con lo stesso id",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "doppione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• L'agente tiene l'elenco degli id",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "doppione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• Se l'id c'è già, risponde",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quando qualcosa cambia, il CRM manda",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Lo stesso evento può arrivare due",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "L'id dell'evento fa riconoscere il doppione:",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

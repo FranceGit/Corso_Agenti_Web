@@ -1,0 +1,405 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O3, dentro il portale senza Codespace (agente LOTTO1-O3-NUCLEO, 23/11/2026; PROGETTO_O3_v01 §4.1). Rifà con le parole dello studente i passi essenziali delle schede PO3.N2-PO3.N7: capitolo del documento, codice di risposta, campo mancante, permessi del compito, utente, id dell'evento. Le risposte attese sono i valori di esercizi/config/crm_aziendale.json (strumento d'autore scrivi_guidato.py).",
+ "versione_schema": 1,
+ "id": "o3_agente_nel_crm",
+ "pillola": "PO3.N8",
+ "titolo": {
+  "it": "Fai entrare l'agente nel CRM, nel portale",
+  "en": "Let the agent into the CRM, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale (questo sito del corso). Ogni passo ha una casella bianca: scrivi la risposta e premi il pulsante «Verifica». Il controllo automatico colora la casella: verde giusto, rosso sbagliato con la spiegazione di che cosa fare. Puoi riprovare quante volte vuoi. Se non ricordi una cosa, riapri la scheda indicata nel passo.",
+  "en": "Six steps, about 10 minutes, all inside the portal (this course website). Each step has a white box: type your answer and press the «Check» button. The automatic check colours the box: green right, red wrong with an explanation of what to do. You may try as many times as you like. If you do not remember something, reopen the lesson named in the step."
+ },
+ "passi": [
+  {
+   "id": "capitolo",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Devi sapere chi può cancellare un contatto nel CRM aziendale. Il documento di progetto ha quattro capitoli: 1 Che cosa fa, 2 Le parti e le entità, 3 Chi può fare che cosa, 4 Gli avvisi. Scrivi il numero del capitolo in cui cerchi.",
+     "en": "You need to know who can delete a contact in the company CRM. The project document has four chapters: 1 What it does, 2 The parts and the entities, 3 Who can do what, 4 The notices. Type the number of the chapter where you look."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il numero del capitolo",
+     "en": "The chapter number"
+    },
+    "controllo": {
+     "tipo": "uguale",
+     "valore": "3"
+    },
+    "esito_ok": {
+     "it": "Giusto: le azioni concesse a persone e programmi stanno nel capitolo 3, «Chi può fare che cosa».",
+     "en": "Right: the actions granted to people and programs are in chapter 3, «Who can do what»."
+    },
+    "esito_no": {
+     "it": "Non è quel capitolo: cerca il titolo che parla di chi può fare un'azione. Lo trovi nella scheda «Il documento di progetto: dove cercare una regola», passo 1. Scrivi solo il numero.",
+     "en": "Not that chapter: look for the title about who can do an action. It is in the lesson «The project document: where to look for a rule», step 1. Type the number only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*2\\s*$",
+     "spiega": {
+      "it": "Il capitolo 2 dice quali dati conserva il CRM, non chi può toccarli.",
+      "en": "Chapter 2 says which data the CRM keeps, not who may touch them."
+     },
+     "fai": {
+      "it": "Scrivi il numero del capitolo sulle azioni concesse.",
+      "en": "Type the number of the chapter about the actions granted."
+     }
+    },
+    {
+     "se_compare": "tre|three",
+     "spiega": {
+      "it": "Il capitolo è giusto, ma va scritto in cifre.",
+      "en": "The chapter is right, but type it as a digit."
+     },
+     "fai": {
+      "it": "Scrivi 3.",
+      "en": "Type 3."
+     }
+    }
+   ]
+  },
+  {
+   "id": "codice",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "L'agente manda al CRM un lead con nome e azienda, senza email. Scrivi il codice di risposta del CRM: solo il numero.",
+     "en": "The agent sends the CRM a lead with nome and azienda, without email. Type the CRM's response code: the number only."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il codice di risposta",
+     "en": "The response code"
+    },
+    "controllo": {
+     "tipo": "uguale",
+     "valore": "400"
+    },
+    "esito_ok": {
+     "it": "Giusto: 400 vuol dire dati sbagliati. Il CRM non ha salvato niente.",
+     "en": "Right: 400 means wrong data. The CRM saved nothing."
+    },
+    "esito_no": {
+     "it": "Non è quel codice. I tre codici sono nella scheda «Accettato o respinto: il CRM controlla sempre», passo 1. Scrivi solo il numero.",
+     "en": "Not that code. The three codes are in the lesson «Accepted or rejected: the CRM always checks», step 1. Type the number only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*201\\s*$",
+     "spiega": {
+      "it": "201 vuol dire creato: qui manca un campo obbligatorio, quindi il lead non viene salvato.",
+      "en": "201 means created: here a required field is missing, so the lead is not saved."
+     },
+     "fai": {
+      "it": "Scrivi il codice dei dati sbagliati.",
+      "en": "Type the code for wrong data."
+     }
+    },
+    {
+     "se_compare": "^\\s*403\\s*$",
+     "spiega": {
+      "it": "403 riguarda i permessi, non i dati: qui l'agente poteva mandare il lead, ma il lead è incompleto.",
+      "en": "403 is about permissions, not data: here the agent was allowed to send the lead, but the lead is incomplete."
+     },
+     "fai": {
+      "it": "Scrivi il codice dei dati sbagliati.",
+      "en": "Type the code for wrong data."
+     }
+    }
+   ]
+  },
+  {
+   "id": "campo",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Sempre quel lead: nome e azienda ci sono. Scrivi il nome del campo obbligatorio che manca, come è scritto nello schema.",
+     "en": "The same lead: nome and azienda are there. Type the name of the missing required field, as written in the schema."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il nome del campo",
+     "en": "The field name"
+    },
+    "controllo": {
+     "tipo": "uguale",
+     "valore": "email"
+    },
+    "esito_ok": {
+     "it": "Giusto: lo schema vuole nome, email e azienda. Il messaggio del CRM lo dice: must have required property 'email'.",
+     "en": "Right: the schema wants nome, email and azienda. The CRM's message says so: must have required property 'email'."
+    },
+    "esito_no": {
+     "it": "Non è quel campo. I campi obbligatori sono tre: li trovi nella scheda «Lo schema: le regole di un dato», passo 2. Scrivi solo il nome, in minuscolo.",
+     "en": "Not that field. The required fields are three: find them in the lesson «The schema: the rules of a piece of data», step 2. Type the name only, in lower case."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "e-mail|e mail|posta",
+     "spiega": {
+      "it": "Il campo è quello, ma va scritto esattamente come nello schema.",
+      "en": "That is the field, but type it exactly as in the schema."
+     },
+     "fai": {
+      "it": "Scrivi email, tutto minuscolo e tutto attaccato.",
+      "en": "Type email, all lower case, one word."
+     }
+    },
+    {
+     "se_compare": "nome|azienda",
+     "spiega": {
+      "it": "Quel campo nel lead c'è già.",
+      "en": "That field is already in the lead."
+     },
+     "fai": {
+      "it": "Scrivi il terzo campo obbligatorio.",
+      "en": "Type the third required field."
+     }
+    }
+   ]
+  },
+  {
+   "id": "permessi",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "All'utente dell'agente sono stati dati otto permessi: contact:read = leggere i contatti; contact:update = modificare un contatto; contact:delete = cancellare un contatto; company:read = leggere le aziende; company:delete = cancellare un'azienda; timeline:read = leggere lo storico; opportunity:transition = cambiare stato a una trattativa; activity:create = scrivere un'attività. Il compito: leggere i contatti, leggere lo storico, scrivere un'attività. Scrivi solo i permessi che servono al compito, separati da una virgola.",
+     "en": "The agent's user was given eight permissions: contact:read = read the contacts; contact:update = edit a contact; contact:delete = delete a contact; company:read = read the companies; company:delete = delete a company; timeline:read = read the history; opportunity:transition = change a deal's stage; activity:create = write an activity. The task: read the contacts, read the history, write an activity. Type only the permissions the task needs, separated by commas."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "I permessi che restano",
+     "en": "The permissions that stay"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "contact:read",
+      "timeline:read",
+      "activity:create",
+      "^(?![\\s\\S]*(contact:update|contact:delete|company:read|company:delete|opportunity:transition))"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: tre permessi, quelli che il compito usa. Tutto il resto è negato: se l'agente sbaglia, il CRM risponde 403.",
+     "en": "Right: three permissions, the ones the task uses. Everything else is denied: if the agent gets it wrong, the CRM answers 403."
+    },
+    "esito_no": {
+     "it": "Non ancora: servono tutti e tre i permessi del compito e nessun altro. Rileggi il compito e la scheda «Pochi permessi: solo quelli del compito», passo 3.",
+     "en": "Not yet: you need all three permissions of the task and no other. Reread the task and the lesson «Few permissions: only those of the task», step 3."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": ":delete",
+     "spiega": {
+      "it": "Cancellare non serve al compito: se l'agente sbaglia, il dato cancellato non torna.",
+      "en": "Deleting is not needed by the task: if the agent gets it wrong, deleted data does not come back."
+     },
+     "fai": {
+      "it": "Togli ogni permesso che finisce con :delete.",
+      "en": "Remove every permission ending in :delete."
+     }
+    },
+    {
+     "se_compare": ":transition",
+     "spiega": {
+      "it": "Il compito non cambia stato a nessuna trattativa.",
+      "en": "The task does not change any deal's stage."
+     },
+     "fai": {
+      "it": "Togli opportunity:transition.",
+      "en": "Remove opportunity:transition."
+     }
+    },
+    {
+     "se_compare": ":update",
+     "spiega": {
+      "it": "Il compito legge i contatti, non li modifica.",
+      "en": "The task reads the contacts, it does not edit them."
+     },
+     "fai": {
+      "it": "Togli contact:update.",
+      "en": "Remove contact:update."
+     }
+    },
+    {
+     "se_compare": "company:",
+     "spiega": {
+      "it": "Il compito non tocca le aziende.",
+      "en": "The task does not touch the companies."
+     },
+     "fai": {
+      "it": "Togli i permessi che cominciano con company:.",
+      "en": "Remove the permissions starting with company:."
+     }
+    }
+   ]
+  },
+  {
+   "id": "utente",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Nello storico delle azioni le righe del lavoro dell'agente sono a nome di Laura Donati. Che cosa va cambiato? Scrivi una parola: utente oppure permessi.",
+     "en": "In the action history the rows of the agent's work are in Laura Donati's name. What must change? Type one word: user or permissions."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Una parola",
+     "en": "One word"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*(l.)?(utente|user)\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: l'agente è entrato con l'utente di una collega. Gli serve un utente suo: così lo storico dice chi ha agito davvero.",
+     "en": "Right: the agent logged in with a colleague's user. It needs a user of its own: then the history says who really acted."
+    },
+    "esito_no": {
+     "it": "Non è quello. Il problema è il nome che compare sulle righe: rileggi la scheda «Un utente tutto suo per l'agente», passo 1. Scrivi una sola parola.",
+     "en": "Not that. The problem is the name on the rows: reread the lesson «A user of its own for the agent», step 1. Type one word only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "permess|permission",
+     "spiega": {
+      "it": "I permessi decidono che cosa si può fare, non a nome di chi risulta.",
+      "en": "Permissions decide what can be done, not whose name shows up."
+     },
+     "fai": {
+      "it": "Scrivi l'altra parola.",
+      "en": "Type the other word."
+     }
+    }
+   ]
+  },
+  {
+   "id": "id",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Lo stesso evento arriva due volte al webhook dell'agente. L'evento ha tre righe: \"id\": \"evt_0412\", \"type\": \"lead.qualified\", \"lead\": \"Elena Vitale\". Quale riga guarda l'agente per accorgersi del doppione? Scrivi il nome del campo.",
+     "en": "The same event arrives twice at the agent's webhook. The event has three lines: \"id\": \"evt_0412\", \"type\": \"lead.qualified\", \"lead\": \"Elena Vitale\". Which line does the agent look at to spot the duplicate? Type the field name."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il nome del campo",
+     "en": "The field name"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*\"?id\"?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: due avvisi con lo stesso id sono lo stesso evento. L'agente ricorda gli id già visti e non rifà il lavoro.",
+     "en": "Right: two notices with the same id are the same event. The agent remembers the ids already seen and does not redo the work."
+    },
+    "esito_no": {
+     "it": "Non è quella riga. Serve il codice unico dell'evento: rileggi la scheda «Il CRM avvisa l'agente, a volte due volte», passo 3. Scrivi solo il nome del campo.",
+     "en": "Not that line. You need the event's unique code: reread the lesson «The CRM notifies the agent, sometimes twice», step 3. Type the field name only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "type",
+     "spiega": {
+      "it": "Il tipo dice che cosa è successo: due eventi diversi possono avere lo stesso tipo.",
+      "en": "The type says what happened: two different events can have the same type."
+     },
+     "fai": {
+      "it": "Scrivi il campo con il codice unico.",
+      "en": "Type the field with the unique code."
+     }
+    },
+    {
+     "se_compare": "lead|elena",
+     "spiega": {
+      "it": "Elena Vitale può essere in tanti eventi diversi: il suo nome non distingue un doppione.",
+      "en": "Elena Vitale can be in many different events: her name does not tell a duplicate apart."
+     },
+     "fai": {
+      "it": "Scrivi il campo con il codice unico.",
+      "en": "Type the field with the unique code."
+     }
+    },
+    {
+     "se_compare": "evt_0412",
+     "spiega": {
+      "it": "Quello è il valore: qui serve il nome del campo.",
+      "en": "That is the value: here the field name is needed."
+     },
+     "fai": {
+      "it": "Scrivi le due lettere prima dei due punti.",
+      "en": "Type the two letters before the colon."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai fatto entrare l'agente nel CRM aziendale senza fare danni: sai dove sta scritta una regola, che cosa risponde il CRM a un dato sbagliato, con quale utente e con quali permessi entra l'agente, e come riconosce un avviso doppio.",
+  "en": "You let the agent into the company CRM without doing damage: you know where a rule is written, what the CRM answers to wrong data, which user and which permissions the agent logs in with, and how it spots a duplicate notice."
+ }
+}

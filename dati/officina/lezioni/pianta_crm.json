@@ -3,45 +3,65 @@
  "pillola": "PO3.1",
  "componente": "pianta_crm",
  "titolo": {
-  "it": "Il CRM in pianta",
-  "en": "The CRM floor plan"
+  "it": "Tre piani per una regola: principio, decisione, regola puntuale",
+  "en": "Three levels for a rule: principle, decision, precise rule"
  },
  "sottotitolo": {
-  "it": "La pianta di nebula-insurance-crm: dove stanno entità, confini e decisioni, e dove si cerca una regola prima di aprire il codice.",
-  "en": "The floor plan of nebula-insurance-crm: where entities, boundaries and decisions live, and where to look for a rule before opening the code."
+  "it": "Dove sta scritta una regola del CRM aziendale: nel documento di progetto, in una decisione scritta o nella tabella dei permessi. E perché il codice si apre per ultimo.",
+  "en": "Where a rule of the company CRM is written: in the project document, in a written decision or in the permission table. And why the code is opened last."
  },
  "segmenti": [
   {
-   "id": "pianta",
+   "id": "documento",
    "titolo": {
-    "it": "Prima la pianta, poi i muri",
-    "en": "First the plan, then the walls"
+    "it": "Il documento e ciò che gli sta accanto",
+    "en": "The document and what sits next to it"
    },
    "narrazione": [
     {
-     "it": "In nebula-insurance-crm tutto parte da planning-mds/BLUEPRINT.md, 980 righe che si dichiarano «unica fonte di verità»: un requisito che non è scritto lì non si implementa [NEBULA-CRM].",
-     "en": "In nebula-insurance-crm everything starts from planning-mds/BLUEPRINT.md, 980 lines that declare themselves the «single source of truth»: a requirement that is not written there is not implemented [NEBULA-CRM]."
+     "it": "Il documento di progetto del CRM aziendale ha anche un nome inglese: blueprint. In molti progetti lo trovi scritto così.",
+     "en": "The project document of the company CRM also has an English name: blueprint. In many projects you find it called that."
     },
     {
-     "it": "Il documento procede in tre fasi:",
-     "en": "The document proceeds in three phases:"
+     "it": "Accanto al documento ci sono tre posti con più dettaglio:",
+     "en": "Next to it, three places with more detail:"
     },
     {
-     "it": "1. fase A, il prodotto: che cosa si costruisce, per chi e perché;",
-     "en": "1. phase A, the product: what is built, for whom and why;"
+     "it": "• le decisioni scritte: una pagina per ogni scelta importante;",
+     "en": "• the written decisions: one page per important choice;"
     },
     {
-     "it": "2. fase B, l'architettura: come si divide il sistema e con quali regole;",
-     "en": "2. phase B, the architecture: how the system is split and with which rules;"
+     "it": "• la tabella dei permessi: utente per utente, che cosa può fare;",
+     "en": "• the permission table: user by user, what each one can do;"
     },
     {
-     "it": "3. fase C, l'implementazione: il codice, a fette verticali, con i test.",
-     "en": "3. phase C, the implementation: the code, in vertical slices, with tests."
+     "it": "• gli schemi: uno per ogni dato che entra nel CRM.",
+     "en": "• the schemas: one per piece of data entering the CRM."
+    },
+    {
+     "it": "Il codice si apre per ultimo.",
+     "en": "The code is opened last."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 2 clicca le stanze una per una: chi entra e dove? Leggi nella finestra 4 che cosa contiene ciascuna.",
-    "en": "In window 2 click the rooms one by one: who walks in, and where? Read in window 4 what each one contains."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Capitolo 3 · Chi può fare che cosa».",
+      "en": "Press «Chapter 3 · Who can do what»."
+     },
+     {
+      "it": "Premi «Tabella dei permessi».",
+      "en": "Press «Permission table»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il cerchio con il punto di domanda si sposta nel posto scelto; nella finestra 4 leggi che cosa contiene.",
+     "en": "In window 2 the circle with the question mark moves there; window 4 says what the place contains."
+    }
    },
    "concetti": [
     "CO08"
@@ -51,7 +71,7 @@
     "domanda": "",
     "ipotesi": "",
     "percorso": false,
-    "modulo_aperto": "dashboard",
+    "modulo_aperto": "cruscotto",
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -60,119 +80,121 @@
    }
   },
   {
-   "id": "moduli",
+   "id": "tre_piani",
    "titolo": {
-    "it": "Entità e moduli",
-    "en": "Entities and modules"
+    "it": "Una regola sta su tre piani",
+    "en": "A rule sits on three levels"
    },
    "narrazione": [
     {
-     "it": "La sezione 1.3 elenca 12 entità di base, da Account a UserPreference. La 4.1 fissa la forma: un monolite modulare, cioè un solo eseguibile diviso in moduli con confini netti.",
-     "en": "Section 1.3 lists 12 baseline entities, from Account to UserPreference. Section 4.1 sets the shape: a modular monolith, that is a single deployable split into modules with clean boundaries."
+     "it": "Dove sta scritto che l'agente non può cancellare un contatto? La risposta sta su tre piani, dal più generale al più preciso:",
+     "en": "Where is it written that the agent cannot delete a contact? On three levels, from the most general to the most precise:"
     },
     {
-     "it": "Ogni modulo possiede le sue entità e le offre agli altri con API interne. Dashboard non possiede niente: legge da altri cinque moduli e aggrega.",
-     "en": "Every module owns its entities and offers them to the others through internal APIs. Dashboard owns nothing: it reads from five other modules and aggregates."
+     "it": "1. il principio, nel capitolo 3: ciò che non è concesso è negato;",
+     "en": "1. the principle, in chapter 3: what is not granted is denied;"
+    },
+    {
+     "it": "2. la decisione scritta: ogni programma entra con un utente suo, con i soli permessi del suo compito;",
+     "en": "2. the written decision: every program gets its own user, with only its task's permissions;"
+    },
+    {
+     "it": "3. la regola puntuale, nella tabella dei permessi: a agente-qualificazione sono concessi contact:read, timeline:read e activity:create. contact:delete non c'è.",
+     "en": "3. the precise rule, in the permission table: agente-qualificazione is granted contact:read, timeline:read and activity:create. contact:delete is not there."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 2 clicca Dashboard e poi TimelineAudit: guarda quali entità escono da ciascuno e verso chi corrono i dati.",
-    "en": "In window 2 click Dashboard and then TimelineAudit: watch which entities come out of each one and towards whom the data runs."
-   },
-   "concetti": [
-    "CO08"
-   ],
-   "stato_animazione": {
-    "vista": "moduli",
-    "domanda": "",
-    "ipotesi": "",
-    "percorso": false,
-    "modulo_aperto": "broker",
-    "scelte": {},
-    "verificato": false,
-    "comandi": [
-     "moduli"
-    ]
-   }
-  },
-  {
-   "id": "confini",
-   "titolo": {
-    "it": "Dove sta una regola di sicurezza",
-    "en": "Where a security rule lives"
-   },
-   "narrazione": [
-    {
-     "it": "Domanda concreta: dove sta scritto che un broker esterno non vede i contatti di un altro broker? La risposta sta su tre livelli:",
-     "en": "A concrete question: where is it written that an external broker cannot see another broker's contacts? The answer sits on three levels:"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
     },
-    {
-     "it": "• il BLUEPRINT (§4.4) fissa il principio: autorizzazione solo lato server;",
-     "en": "• the BLUEPRINT (§4.4) sets the principle: authorisation on the server side only;"
-    },
-    {
-     "it": "• l'ADR-007 decide il meccanismo: lo scope viene dal claim broker_tenant_id, e senza una corrispondenza unica si nega;",
-     "en": "• ADR-007 decides the mechanism: the scope comes from the broker_tenant_id claim, and without a single match access is denied;"
-    },
-    {
-     "it": "• la matrice di autorizzazione (§2.10) scrive la regola puntuale, ruolo per ruolo.",
-     "en": "• the authorisation matrix (§2.10) writes the precise rule, role by role."
+    "fai": [
+     {
+      "it": "Premi il posto dove cercheresti per primo.",
+      "en": "Press the place where you would look first."
+     },
+     {
+      "it": "Premi «Mostra il percorso».",
+      "en": "Press «Show the route»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 i numeri 1, 2 e 3 compaiono sui tre posti, uno alla volta; nella finestra 4 che cosa dice ciascuno.",
+     "en": "In window 2 the numbers 1, 2 and 3 appear on three places, one at a time; window 4 says what each one states."
     }
-   ],
-   "prova": {
-    "it": "Nella finestra 3 scegli la domanda sul broker, clicca nella finestra 2 la stanza dove pensi sia la regola, poi premi «Mostra il percorso».",
-    "en": "In window 3 choose the broker question, click in window 2 the room where you think the rule is, then press «Show the path»."
    },
    "concetti": [
     "CO08"
    ],
    "stato_animazione": {
     "vista": "pianta",
-    "domanda": "broker",
+    "domanda": "cancellare",
     "ipotesi": "",
     "percorso": false,
-    "modulo_aperto": "identita",
+    "modulo_aperto": "cruscotto",
     "scelte": {},
     "verificato": false,
     "comandi": [
      "domanda",
+     "stanze",
      "percorso"
     ]
    }
   },
   {
-   "id": "decisioni",
+   "id": "decisione",
    "titolo": {
-    "it": "Il perché sta negli ADR",
-    "en": "The why lives in the ADRs"
+    "it": "La decisione scritta, o ADR",
+    "en": "The written decision, or ADR"
    },
    "narrazione": [
     {
-     "it": "Il BLUEPRINT registra l'esito delle scelte; il perché sta in architecture/decisions/, 39 file ADR con contesto, opzioni considerate e decisione.",
-     "en": "The BLUEPRINT records the outcome of the choices; the why lives in architecture/decisions/, 39 ADR files with context, options considered and decision."
+     "it": "Il documento di progetto dice che cosa si è scelto. Il perché sta in una decisione scritta, in inglese ADR (Architecture Decision Record): una pagina con il problema, la scelta, le sue conseguenze e, di solito, le alternative scartate.",
+     "en": "The project document says what was chosen. The why is in a written decision, or ADR (Architecture Decision Record): one page with the problem, the choice, its consequences and, usually, the discarded alternatives."
     },
     {
-     "it": "Esempio: la §2 dice solo che authentik sostituisce Keycloak. L'ADR-006 spiega perché proprio allora: nessun utente in produzione da migrare, e un UserId interno che rende il CRM indipendente dal fornitore d'identità. La decisione superata resta, e l'ADR nuovo dichiara quale sostituisce.",
-     "en": "Example: §2 only says that authentik replaces Keycloak. ADR-006 explains why right then: no production users to migrate, and an internal UserId that makes the CRM independent of the identity provider. The superseded decision stays, and the new ADR states which one it replaces."
+     "it": "Esempio, la decisione 4. Problema: con quale utente entra un programma? Scartato l'utente di una persona: nello storico delle azioni risulterebbe lei. Scelta: un utente separato per ogni programma.",
+     "en": "Example, decision 4. Problem: which user does a program log in as? Discarded: a person's user, because the action history would show her. Choice: a separate user for every program."
+    },
+    {
+     "it": "Una decisione superata non si cancella: resta, segnata come superata, e la nuova dice quale sostituisce.",
+     "en": "A superseded decision is not deleted: it stays, marked as superseded, and the new one says which it replaces."
     }
    ],
-   "prova": {
-    "it": "Scegli «Perché l'accesso usa authentik?», clicca prima la stanza §2 e poi le decisioni: confronta i due esiti nella finestra 4.",
-    "en": "Choose «Why does sign-in use authentik?», click room §2 first and then the decisions: compare the two outcomes in window 4."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Capitolo 3 · Chi può fare che cosa».",
+      "en": "Press «Chapter 3 · Who can do what»."
+     },
+     {
+      "it": "Premi «Decisioni scritte (ADR)».",
+      "en": "Press «Written decisions (ADR)»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 confronta i due esiti: quale posto dice solo che cosa si è scelto, e quale dice anche perché.",
+     "en": "In window 4 compare the two outcomes: which place only says what was chosen, and which says why?"
+    }
    },
    "concetti": [
     "CO08"
    ],
    "stato_animazione": {
     "vista": "pianta",
-    "domanda": "authentik",
+    "domanda": "utente",
     "ipotesi": "",
     "percorso": false,
-    "modulo_aperto": "identita",
+    "modulo_aperto": "cruscotto",
     "scelte": {},
     "verificato": false,
     "comandi": [
      "domanda",
+     "stanze",
      "percorso"
     ]
    }
@@ -185,17 +207,53 @@
    },
    "narrazione": [
     {
-     "it": "Otto frasi sul progetto. Per ognuna decidi se è blueprint (che cosa e perché), architettura (come si divide), decisione registrata (una scelta fra alternative) o codice (come si fa, riga per riga).",
-     "en": "Eight sentences about the project. For each one decide whether it is blueprint (what and why), architecture (how it is split), recorded decision (a choice among alternatives) or code (how it is done, line by line)."
+     "it": "Otto frasi sul CRM aziendale. Per ognuna decidi che cos'è:",
+     "en": "Eight sentences about the company CRM. For each one decide what it is:"
     },
     {
-     "it": "Gli estratti che leggerai nell'esercizio 9 «Dentro un CRM enterprise» sono nel Codespace, nella cartella officina/o3/.",
-     "en": "The excerpts you will read in exercise 9 «Inside an enterprise CRM» are in the Codespace, in the officina/o3/ folder."
+     "it": "• principio: vale per tutti;",
+     "en": "• principle: it holds for everyone;"
+    },
+    {
+     "it": "• decisione: una scelta fra alternative, con il suo perché;",
+     "en": "• decision: a choice among alternatives, with its why;"
+    },
+    {
+     "it": "• regola puntuale: dice chi o che cosa, caso per caso;",
+     "en": "• precise rule: it says who or what, case by case;"
+    },
+    {
+     "it": "• codice: come si fa, riga per riga.",
+     "en": "• code: how it is done, line by line."
+    },
+    {
+     "it": "In pratica: esercizio 9 «Dentro un CRM enterprise», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 9 «Inside an enterprise CRM», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una categoria per ogni frase e premi «Controlla»: nella finestra 2 ogni frase vola nel suo cassetto.",
-    "en": "In window 3 choose a category for each sentence and press «Check»: in window 2 each sentence flies into its drawer."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Per ogni frase premi una delle quattro categorie.",
+      "en": "For each sentence press one of the four categories."
+     },
+     {
+      "it": "Premi «Controlla»: compare la spiegazione della prima frase.",
+      "en": "Press «Check»: the first explanation appears."
+     },
+     {
+      "it": "Leggila, poi premi «Mostra la prossima». Ripeti fino all'ottava.",
+      "en": "Read it, then press «Show the next one». Repeat up to the eighth."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il contatore «giuste» in alto a destra; nella finestra 4 le spiegazioni, una per volta.",
+     "en": "In window 2 the «right» counter, top right; in window 4 the explanations, one at a time."
+    }
    },
    "concetti": [
     "CO08"
@@ -205,7 +263,7 @@
     "domanda": "",
     "ipotesi": "",
     "percorso": false,
-    "modulo_aperto": "dashboard",
+    "modulo_aperto": "cruscotto",
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -222,16 +280,16 @@
    },
    "narrazione": [
     {
-     "it": "Il blueprint dice che cosa si costruisce e perché, prima del codice: ciò che non vi è scritto non si implementa.",
-     "en": "The blueprint says what is built and why, before the code: what is not written in it is not implemented."
+     "it": "Il documento di progetto, in inglese blueprint, fissa i principi; accanto stanno le decisioni scritte, la tabella dei permessi e gli schemi.",
+     "en": "The project document, or blueprint, sets the principles; next to it are the written decisions, the permission table and the schemas."
     },
     {
-     "it": "L'architettura divide il sistema in moduli con entità proprie e confini netti; le decisioni, con le alternative scartate, stanno negli ADR.",
-     "en": "The architecture splits the system into modules with their own entities and clean boundaries; the decisions, with the discarded alternatives, live in the ADRs."
+     "it": "Una decisione scritta (ADR) registra una scelta con il suo perché; quella superata resta, e la nuova dice quale sostituisce.",
+     "en": "A written decision (ADR) records a choice with its why; the superseded one stays, and the new one says which it replaces."
     },
     {
-     "it": "Per trovare una regola si scende di livello: principio nel blueprint, meccanismo nell'ADR, regola puntuale nella matrice, e solo alla fine il codice.",
-     "en": "To find a rule you go down a level at a time: principle in the blueprint, mechanism in the ADR, precise rule in the matrix, and only at the end the code."
+     "it": "Per trovare una regola si scende di piano: principio, decisione, regola puntuale, e solo alla fine il codice.",
+     "en": "To find a rule you go down level by level: principle, decision, precise rule, and only then the code."
     }
    ],
    "concetti": [
@@ -239,14 +297,15 @@
    ],
    "stato_animazione": {
     "vista": "pianta",
-    "domanda": "broker",
-    "ipotesi": "sicurezza",
+    "domanda": "cancellare",
+    "ipotesi": "",
     "percorso": true,
-    "modulo_aperto": "identita",
+    "modulo_aperto": "cruscotto",
     "scelte": {},
     "verificato": false,
     "comandi": [
      "domanda",
+     "stanze",
      "percorso"
     ]
    }
@@ -255,368 +314,311 @@
  "scenario": {
   "stanze": [
    {
-    "id": "bp_contesto",
+    "id": "c1",
     "ala": "blueprint",
-    "file": "BLUEPRINT.md §1",
-    "nome": {
-     "it": "§1 Contesto del prodotto",
-     "en": "§1 Product context"
+    "file": {
+     "it": "Documento di progetto, capitolo 1",
+     "en": "Project document, chapter 1"
     },
-    "contiene": {
-     "it": "Che cosa si costruisce e per chi: un CRM per assicurazioni danni commerciali, 5 gruppi di utenti interni, 12 entità di base, i flussi di submission e di rinnovo.",
-     "en": "What is built and for whom: a CRM for commercial P&C insurance, 5 groups of internal users, 12 baseline entities, the submission and renewal workflows."
+    "nome": {
+     "it": "Capitolo 1 · Che cosa fa",
+     "en": "Chapter 1 · What it does"
     },
     "breve": {
-     "it": "§1 Contesto",
-     "en": "§1 Context"
+     "it": "1 Che cosa fa",
+     "en": "1 What it does"
+    },
+    "contiene": {
+     "it": "A che cosa serve il CRM aziendale e a chi: la rete di vendita segue contatti, trattative e cose da fare.",
+     "en": "What the company CRM is for, and for whom: the sales network follows contacts, deals and things to do."
     }
    },
    {
-    "id": "bp_piattaforma",
+    "id": "c2",
     "ala": "blueprint",
-    "file": "BLUEPRINT.md §2",
-    "nome": {
-     "it": "§2 Tecnologia e piattaforma",
-     "en": "§2 Technology and platform"
+    "file": {
+     "it": "Documento di progetto, capitolo 2",
+     "en": "Project document, chapter 2"
     },
-    "contiene": {
-     "it": "Le scelte di base, «bloccate» salvo cambi espliciti: React, .NET 10, PostgreSQL, authentik, Casbin ABAC lato server, Temporal. Vincoli: Clean Architecture e tabelle di audit in sola aggiunta.",
-     "en": "The baseline choices, «locked» unless explicitly changed: React, .NET 10, PostgreSQL, authentik, server-side Casbin ABAC, Temporal. Constraints: Clean Architecture and append-only audit tables."
+    "nome": {
+     "it": "Capitolo 2 · Le parti e le entità",
+     "en": "Chapter 2 · The parts and the entities"
     },
     "breve": {
-     "it": "§2 Piattaforma",
-     "en": "§2 Platform"
+     "it": "2 Le parti e le entità",
+     "en": "2 The parts and the entities"
+    },
+    "contiene": {
+     "it": "Come è diviso il CRM (cinque parti) e quali entità conserva ogni parte. Dice anche che ogni dato in arrivo ha il suo schema.",
+     "en": "How the CRM is divided (five parts) and which entities each part keeps. It also says every incoming piece of data has its schema."
     }
    },
    {
-    "id": "bp_moduli",
+    "id": "c3",
     "ala": "blueprint",
-    "file": "BLUEPRINT.md §4.1–4.3",
-    "nome": {
-     "it": "§4.1–4.3 Moduli, dati e flussi",
-     "en": "§4.1–4.3 Modules, data and workflows"
+    "file": {
+     "it": "Documento di progetto, capitolo 3",
+     "en": "Project document, chapter 3"
     },
-    "contiene": {
-     "it": "La forma (monolite modulare), quale modulo possiede quale entità, i campi delle tabelle, le transizioni ammesse e gli errori: 409 invalid_transition, correzioni solo con transizioni di compensazione.",
-     "en": "The shape (modular monolith), which module owns which entity, the table fields, the allowed transitions and the errors: 409 invalid_transition, corrections only through compensating transitions."
+    "nome": {
+     "it": "Capitolo 3 · Chi può fare che cosa",
+     "en": "Chapter 3 · Who can do what"
     },
     "breve": {
-     "it": "§4.1–4.3 Moduli e flussi",
-     "en": "§4.1–4.3 Modules, flows"
+     "it": "3 Chi può fare che cosa",
+     "en": "3 Who can do what"
+    },
+    "contiene": {
+     "it": "I principi sui permessi: ciò che non è concesso è negato; ogni persona e ogni programma entra con un utente suo.",
+     "en": "The principles about permissions: what is not granted is denied; every person and every program logs in with a user of its own."
     }
    },
    {
-    "id": "bp_autorizzazione",
+    "id": "c4",
     "ala": "blueprint",
-    "file": "BLUEPRINT.md §4.4",
-    "nome": {
-     "it": "§4.4 Autorizzazione (ABAC)",
-     "en": "§4.4 Authorisation (ABAC)"
+    "file": {
+     "it": "Documento di progetto, capitolo 4",
+     "en": "Project document, chapter 4"
     },
-    "contiene": {
-     "it": "Attributi del soggetto e della risorsa, azioni come contact:create, la politica di base. Il controllo si fa solo lato server, con Casbin e guardie applicative.",
-     "en": "Subject and resource attributes, actions such as contact:create, the baseline policy. Enforcement is server-side only, with Casbin and application guards."
+    "nome": {
+     "it": "Capitolo 4 · Gli avvisi",
+     "en": "Chapter 4 · The notices"
     },
     "breve": {
-     "it": "§4.4 Autorizzazione",
-     "en": "§4.4 Authorisation"
+     "it": "4 Gli avvisi",
+     "en": "4 The notices"
+    },
+    "contiene": {
+     "it": "Quali eventi manda il CRM quando qualcosa cambia, e a quale indirizzo.",
+     "en": "Which events the CRM sends when something changes, and to which address."
     }
    },
    {
-    "id": "bp_api",
-    "ala": "blueprint",
-    "file": "BLUEPRINT.md §4.5",
-    "nome": {
-     "it": "§4.5 Contratti API",
-     "en": "§4.5 API contracts"
-    },
-    "contiene": {
-     "it": "Gli endpoint (GET e POST /contacts, le transizioni…) e il contratto d'errore ProblemDetails, uguale per tutti i servizi. Il dettaglio sta in api/nebula-api.yaml.",
-     "en": "The endpoints (GET and POST /contacts, the transitions…) and the ProblemDetails error contract, the same for every service. The detail lives in api/nebula-api.yaml."
-    },
-    "breve": {
-     "it": "§4.5 Contratti API",
-     "en": "§4.5 API contracts"
-    }
-   },
-   {
-    "id": "adr",
+    "id": "decisioni",
     "ala": "cartelle",
-    "file": "architecture/decisions/",
-    "nome": {
-     "it": "Decisioni registrate (ADR)",
-     "en": "Recorded decisions (ADR)"
+    "file": {
+     "it": "Cartella decisioni/",
+     "en": "decisioni/ folder"
     },
-    "contiene": {
-     "it": "39 file: per ogni scelta il contesto, le opzioni considerate e la decisione. Per esempio ADR-001 (JSON Schema condiviso), ADR-006 (authentik), ADR-007 (scope dei broker).",
-     "en": "39 files: for every choice the context, the options considered and the decision. For example ADR-001 (shared JSON Schema), ADR-006 (authentik), ADR-007 (broker scope)."
+    "nome": {
+     "it": "Decisioni scritte (ADR)",
+     "en": "Written decisions (ADR)"
     },
     "breve": {
-     "it": "Decisioni · ADR",
-     "en": "Decisions · ADR"
+     "it": "Decisioni scritte",
+     "en": "Written decisions"
     },
     "riga2": {
-     "it": "39 file",
-     "en": "39 files"
+     "it": "una pagina per scelta",
+     "en": "one page per choice"
+    },
+    "contiene": {
+     "it": "Una pagina per ogni scelta importante: il problema, la scelta, le conseguenze e le alternative scartate. Esempio: la decisione 4, «ogni programma entra con un utente suo».",
+     "en": "One page for every important choice: the problem, the choice, the consequences and the discarded alternatives. Example: decision 4, «every program logs in with a user of its own»."
     }
    },
    {
-    "id": "sicurezza",
+    "id": "tabella",
     "ala": "cartelle",
-    "file": "security/authorization-matrix.md",
-    "nome": {
-     "it": "Matrice di autorizzazione",
-     "en": "Authorisation matrix"
+    "file": {
+     "it": "Tabella dei permessi",
+     "en": "Permission table"
     },
-    "contiene": {
-     "it": "Ruolo per ruolo, azione per azione: ALLOW o DENY con il vincolo e la fonte. La sezione 2.10 riguarda il BrokerUser esterno.",
-     "en": "Role by role, action by action: ALLOW or DENY with the constraint and the source. Section 2.10 is about the external BrokerUser."
+    "nome": {
+     "it": "Tabella dei permessi",
+     "en": "Permission table"
     },
     "breve": {
-     "it": "Matrice autorizz.",
-     "en": "Authz matrix"
+     "it": "Tabella dei permessi",
+     "en": "Permission table"
     },
     "riga2": {
-     "it": "ruolo per ruolo",
-     "en": "role by role"
+     "it": "utente per utente",
+     "en": "user by user"
+    },
+    "contiene": {
+     "it": "Utente per utente, i permessi concessi. La riga dell'agente: agente-qualificazione → contact:read, timeline:read, activity:create.",
+     "en": "User by user, the permissions granted. The agent's row: agente-qualificazione → contact:read, timeline:read, activity:create."
     }
    },
    {
     "id": "schemi",
     "ala": "cartelle",
-    "file": "schemas/*.schema.json",
-    "nome": {
-     "it": "Schemi JSON condivisi",
-     "en": "Shared JSON schemas"
+    "file": {
+     "it": "Cartella schemi/",
+     "en": "schemi/ folder"
     },
-    "contiene": {
-     "it": "182 schemi: il contratto di ogni richiesta e di ogni risposta, letto sia dal frontend sia dal backend.",
-     "en": "182 schemas: the contract of every request and every response, read by both the frontend and the backend."
+    "nome": {
+     "it": "Schemi",
+     "en": "Schemas"
     },
     "breve": {
-     "it": "Schemi JSON",
-     "en": "JSON schemas"
+     "it": "Schemi",
+     "en": "Schemas"
     },
     "riga2": {
-     "it": "182 schemi",
-     "en": "182 schemas"
+     "it": "uno per ogni dato",
+     "en": "one per piece of data"
+    },
+    "contiene": {
+     "it": "Lo schema di ogni dato che entra nel CRM. Quello del lead: nome, email e azienda obbligatori, nessun altro campo ammesso.",
+     "en": "The schema of every piece of data entering the CRM. The lead's: nome, email and azienda required, no other field allowed."
     }
    },
    {
     "id": "codice",
     "ala": "codice",
-    "file": "engine/ · experience/ · neuron/",
+    "file": {
+     "it": "Il programma del CRM",
+     "en": "The CRM program"
+    },
     "nome": {
      "it": "Codice",
      "en": "Code"
-    },
-    "contiene": {
-     "it": "Backend C# .NET, frontend React, livello AI in Python: qui si costruisce davvero. Negli estratti del corso non c'è: si studia la pianta, non il cantiere.",
-     "en": "C# .NET backend, React frontend, Python AI layer: this is where things are actually built. It is not in the course excerpts: you study the plan, not the building site."
     },
     "breve": {
      "it": "Codice",
      "en": "Code"
     },
     "riga2": {
-     "it": "non negli estratti",
-     "en": "not in the excerpts"
+     "it": "si apre per ultimo",
+     "en": "opened last"
+    },
+    "contiene": {
+     "it": "Il programma del CRM: qui le regole diventano righe di codice. Si apre per ultimo: prima si legge che cosa il programma deve fare.",
+     "en": "The CRM program: here the rules become lines of code. It is opened last: first you read what the program must do."
     }
    }
   ],
   "domande": [
    {
-    "id": "broker",
-    "risposta": "sicurezza",
+    "id": "cancellare",
+    "risposta": "tabella",
     "vicine": [
-     "adr",
-     "bp_autorizzazione"
+     "decisioni",
+     "c3"
     ],
     "testo": {
-     "it": "Dove sta la regola che vieta a un broker di vedere i contatti di un altro broker?",
-     "en": "Where is the rule that forbids a broker from seeing another broker's contacts?"
+     "it": "Dove sta scritto che l'agente non può cancellare un contatto?",
+     "en": "Where is it written that the agent cannot delete a contact?"
     },
     "dove": {
-     "it": "security/authorization-matrix.md, §2.10: «no cross-broker visibility»",
-     "en": "security/authorization-matrix.md, §2.10: «no cross-broker visibility»"
+     "it": "Tabella dei permessi, riga di agente-qualificazione: contact:delete non c'è.",
+     "en": "Permission table, row of agente-qualificazione: contact:delete is not there."
     },
     "tappe": [
      {
-      "stanza": "bp_autorizzazione",
+      "stanza": "c3",
       "nota": {
-       "it": "il principio: autorizzazione solo lato server, risorse InternalOnly negate agli esterni.",
-       "en": "the principle: server-side authorisation only, InternalOnly resources denied to external users."
+       "it": "il principio: ciò che non è concesso è negato.",
+       "en": "the principle: what is not granted is denied."
       }
      },
      {
-      "stanza": "adr",
+      "stanza": "decisioni",
       "nota": {
-       "it": "ADR-007, il meccanismo: scope dal claim broker_tenant_id; claim assente o ambiguo, accesso negato.",
-       "en": "ADR-007, the mechanism: scope from the broker_tenant_id claim; missing or ambiguous claim, access denied."
+       "it": "la decisione 4: ogni programma ha un utente suo, con i soli permessi del suo compito.",
+       "en": "decision 4: every program has a user of its own, with only its task's permissions."
       }
      },
      {
-      "stanza": "sicurezza",
+      "stanza": "tabella",
       "nota": {
-       "it": "§2.10, la regola puntuale: il BrokerUser legge solo i broker legati alla sua identità e i loro contatti.",
-       "en": "§2.10, the precise rule: the BrokerUser reads only the brokers tied to its identity and their contacts."
+       "it": "la regola puntuale: a agente-qualificazione sono concessi tre permessi, e contact:delete non è fra quelli.",
+       "en": "the precise rule: agente-qualificazione is granted three permissions, and contact:delete is not among them."
       }
      }
     ]
    },
    {
-    "id": "authentik",
-    "risposta": "adr",
+    "id": "utente",
+    "risposta": "decisioni",
     "vicine": [
-     "bp_piattaforma"
+     "c3"
     ],
     "testo": {
-     "it": "Perché l'accesso usa authentik e non Keycloak?",
-     "en": "Why does sign-in use authentik and not Keycloak?"
+     "it": "Perché l'agente non usa l'utente di una persona?",
+     "en": "Why does the agent not use a person's user?"
     },
     "dove": {
-     "it": "architecture/decisions/ADR-006-authentik-idp-migration.md",
-     "en": "architecture/decisions/ADR-006-authentik-idp-migration.md"
+     "it": "Decisioni scritte, decisione 4.",
+     "en": "Written decisions, decision 4."
     },
     "tappe": [
      {
-      "stanza": "bp_piattaforma",
+      "stanza": "c3",
       "nota": {
-       "it": "registra solo l'esito: authentik sostituisce Keycloak, «per ADR-006».",
-       "en": "records only the outcome: authentik replaces Keycloak, «per ADR-006»."
+       "it": "dice solo che cosa si è scelto: ogni programma entra con un utente suo.",
+       "en": "only says what was chosen: every program logs in with a user of its own."
       }
      },
      {
-      "stanza": "adr",
+      "stanza": "decisioni",
       "nota": {
-       "it": "ADR-006: nessun utente da migrare, un UserId interno indipendente dal fornitore; scartati Auth0 e Okta.",
-       "en": "ADR-006: no users to migrate, an internal UserId independent of the provider; Auth0 and Okta discarded."
+       "it": "dice anche perché: con l'utente di una persona, nello storico delle azioni risulterebbe lei.",
+       "en": "also says why: with a person's user, the action history would show her."
       }
      }
     ]
    },
    {
-    "id": "entita",
-    "risposta": "bp_contesto",
-    "vicine": [
-     "bp_moduli",
-     "schemi"
-    ],
-    "testo": {
-     "it": "Quali sono le entità principali del CRM?",
-     "en": "What are the main entities of the CRM?"
-    },
-    "dove": {
-     "it": "BLUEPRINT.md §1.3 «Core entities»",
-     "en": "BLUEPRINT.md §1.3 «Core entities»"
-    },
-    "tappe": [
-     {
-      "stanza": "bp_moduli",
-      "nota": {
-       "it": "§4.1 dice quale modulo possiede ciascuna e §4.2 ne elenca i campi, ma l'elenco di base sta prima.",
-       "en": "§4.1 says which module owns each one and §4.2 lists their fields, but the baseline list comes earlier."
-      }
-     },
-     {
-      "stanza": "bp_contesto",
-      "nota": {
-       "it": "§1.3: 12 entità di base, da Account a UserPreference.",
-       "en": "§1.3: 12 baseline entities, from Account to UserPreference."
-      }
-     }
-    ]
-   },
-   {
-    "id": "correzione",
-    "risposta": "bp_moduli",
-    "vicine": [
-     "bp_piattaforma"
-    ],
-    "testo": {
-     "it": "Una transizione di stato sbagliata si può cancellare?",
-     "en": "Can a wrong state transition be deleted?"
-    },
-    "dove": {
-     "it": "BLUEPRINT.md §4.3: «corrections happen via compensating transitions»",
-     "en": "BLUEPRINT.md §4.3: «corrections happen via compensating transitions»"
-    },
-    "tappe": [
-     {
-      "stanza": "bp_piattaforma",
-      "nota": {
-       "it": "il vincolo: audit, timeline e transizioni in sola aggiunta.",
-       "en": "the constraint: audit, timeline and transitions append-only."
-      }
-     },
-     {
-      "stanza": "bp_moduli",
-      "nota": {
-       "it": "§4.3: no, si corregge con una transizione di compensazione.",
-       "en": "§4.3: no, you correct it with a compensating transition."
-      }
-     }
-    ]
-   },
-   {
-    "id": "validazione",
+    "id": "lead",
     "risposta": "schemi",
     "vicine": [
-     "adr",
-     "bp_api"
+     "c2"
     ],
     "testo": {
-     "it": "Chi decide se una richiesta «crea contatto» è ben formata?",
-     "en": "Who decides whether a «create contact» request is well formed?"
+     "it": "Quali campi deve avere un lead per essere accettato?",
+     "en": "Which fields must a lead have to be accepted?"
     },
     "dove": {
-     "it": "schemas/contact-create-request.schema.json (scelta motivata in ADR-001)",
-     "en": "schemas/contact-create-request.schema.json (choice explained in ADR-001)"
+     "it": "Schemi, schema del lead.",
+     "en": "Schemas, the lead schema."
     },
     "tappe": [
      {
-      "stanza": "adr",
+      "stanza": "c2",
       "nota": {
-       "it": "ADR-001: un solo JSON Schema per frontend (AJV) e backend (NJsonSchema).",
-       "en": "ADR-001: one JSON Schema for the frontend (AJV) and the backend (NJsonSchema)."
+       "it": "dice che ogni dato in arrivo ha il suo schema, non quali campi.",
+       "en": "says every incoming piece of data has its schema, not which fields."
       }
      },
      {
       "stanza": "schemi",
       "nota": {
-       "it": "contact-create-request: 4 campi obbligatori, nessun campo in più.",
-       "en": "contact-create-request: 4 required fields, no extra field."
+       "it": "lo schema del lead: nome, email e azienda obbligatori, nessun altro campo.",
+       "en": "the lead schema: nome, email and azienda required, no other field."
       }
      }
     ]
    },
    {
-    "id": "codice",
+    "id": "programma",
     "risposta": "codice",
     "vicine": [
-     "bp_api"
+     "c2"
     ],
     "testo": {
-     "it": "Dove sta il codice che salva un nuovo contatto?",
-     "en": "Where is the code that saves a new contact?"
+     "it": "Dove sta il pezzo di programma che salva un nuovo contatto?",
+     "en": "Where is the piece of program that saves a new contact?"
     },
     "dove": {
-     "it": "engine/, il backend .NET (non negli estratti del corso)",
-     "en": "engine/, the .NET backend (not in the course excerpts)"
+     "it": "Codice: il programma del CRM.",
+     "en": "Code: the CRM program."
     },
     "tappe": [
      {
-      "stanza": "bp_api",
+      "stanza": "c2",
       "nota": {
-       "it": "§4.5 dice che esiste POST /contacts: il cosa, non il come.",
-       "en": "§4.5 says that POST /contacts exists: the what, not the how."
+       "it": "dice che i contatti si conservano nella parte «Contatti e aziende»: il che cosa, non il come.",
+       "en": "says contacts are kept in the «Contacts and companies» part: the what, not the how."
       }
      },
      {
       "stanza": "codice",
       "nota": {
-       "it": "il come sta in engine/: il blueprint non contiene codice.",
-       "en": "the how lives in engine/: the blueprint contains no code."
+       "it": "il come sta nel codice: il documento di progetto non contiene righe di programma.",
+       "en": "the how is in the code: the project document contains no program lines."
       }
      }
     ]
@@ -624,144 +626,132 @@
   ],
   "moduli": [
    {
-    "id": "broker",
-    "nome": "BrokerRelationship",
+    "id": "contatti",
+    "nome": {
+     "it": "Contatti e aziende",
+     "en": "Contacts and companies"
+    },
     "entita": [
-     "Broker",
-     "Contact",
-     "MGA",
-     "Program"
+     {
+      "it": "Contatto",
+      "en": "Contact"
+     },
+     {
+      "it": "Azienda",
+      "en": "Company"
+     }
     ],
     "legge": [],
     "nota": {
-     "it": "Possiede broker e contatti: CRUD, gerarchie, ricerca dei broker.",
-     "en": "Owns brokers and contacts: CRUD, hierarchies, broker search."
+     "it": "Compito: chi sono i clienti.",
+     "en": "Job: who the customers are."
     }
    },
    {
-    "id": "submission",
-    "nome": "Submission",
+    "id": "vendite",
+    "nome": {
+     "it": "Vendite",
+     "en": "Sales"
+    },
     "entita": [
-     "Submission"
+     {
+      "it": "Opportunità",
+      "en": "Opportunity"
+     }
     ],
     "legge": [],
     "nota": {
-     "it": "Possiede la submission e il suo flusso; controlla i requisiti prima di ogni cambio di stato.",
-     "en": "Owns the submission and its workflow; checks the prerequisites before every state change."
+     "it": "Compito: le trattative in corso.",
+     "en": "Job: the deals in progress."
     }
    },
    {
-    "id": "renewal",
-    "nome": "Renewal",
+    "id": "attivita",
+    "nome": {
+     "it": "Attività",
+     "en": "Activities"
+    },
     "entita": [
-     "Renewal"
+     {
+      "it": "Attività",
+      "en": "Activity"
+     }
     ],
     "legge": [],
     "nota": {
-     "it": "Possiede il rinnovo, il suo flusso e il contatto con il broker.",
-     "en": "Owns the renewal, its workflow and the outreach."
+     "it": "Compito: le cose da fare.",
+     "en": "Job: the things to do."
     }
    },
    {
-    "id": "account",
-    "nome": "Account",
+    "id": "storico",
+    "nome": {
+     "it": "Storico",
+     "en": "History"
+    },
     "entita": [
-     "Account"
+     {
+      "it": "Voce dello storico",
+      "en": "History entry"
+     }
     ],
     "legge": [],
     "nota": {
-     "it": "Possiede il profilo del conto e dà il contesto a submission e rinnovi.",
-     "en": "Owns the account profile and gives context to submissions and renewals."
+     "it": "Compito: chi ha fatto che cosa.",
+     "en": "Job: who did what."
     }
    },
    {
-    "id": "timeline",
-    "nome": "TimelineAudit",
-    "entita": [
-     "ActivityTimelineEvent",
-     "WorkflowTransition"
-    ],
-    "legge": [],
-    "nota": {
-     "it": "Possiede eventi e transizioni, scritti solo in aggiunta: nessuno li modifica né li cancella.",
-     "en": "Owns events and transitions, written append-only: nobody modifies or deletes them."
-    }
-   },
-   {
-    "id": "dashboard",
-    "nome": "Dashboard",
+    "id": "cruscotto",
+    "nome": {
+     "it": "Cruscotto",
+     "en": "Dashboard"
+    },
     "entita": [],
     "legge": [
-     "broker",
-     "submission",
-     "renewal",
-     "task",
-     "timeline"
+     "contatti",
+     "vendite",
+     "attivita",
+     "storico"
     ],
     "nota": {
-     "it": "Nessuna entità propria: legge da cinque moduli e aggrega KPI, pipeline e promemoria.",
-     "en": "No entity of its own: reads from five modules and aggregates KPIs, pipeline and nudges."
+     "it": "Compito: i numeri della rete di vendita, presi dalle altre parti.",
+     "en": "Job: the sales network's figures, taken from the other parts."
     }
-   },
-   {
-    "id": "task",
-    "nome": "TaskManagement",
-    "entita": [
-     "Task"
-    ],
-    "legge": [],
-    "nota": {
-     "it": "Possiede i compiti; ogni modifica genera un evento di timeline.",
-     "en": "Owns the tasks; every change generates a timeline event."
-    }
-   },
-   {
-    "id": "identita",
-    "nome": "IdentityAuthorization",
-    "entita": [],
-    "legge": [],
-    "nota": {
-     "it": "Valida i token di authentik, traduce (iss, sub) in un UserId interno e applica le politiche Casbin ABAC.",
-     "en": "Validates authentik tokens, maps (iss, sub) to an internal UserId and enforces Casbin ABAC policies."
-    },
-    "righe_nome": [
-     "Identity",
-     "Authorization"
-    ]
    }
   ],
   "categorie": [
    {
-    "id": "blueprint",
+    "id": "principio",
     "nome": {
-     "it": "Blueprint",
-     "en": "Blueprint"
+     "it": "Principio",
+     "en": "Principle"
     },
     "spiega": {
-     "it": "che cosa si costruisce, per chi e perché",
-     "en": "what is built, for whom and why"
-    }
-   },
-   {
-    "id": "architettura",
-    "nome": {
-     "it": "Architettura",
-     "en": "Architecture"
-    },
-    "spiega": {
-     "it": "come si divide il sistema: componenti e confini",
-     "en": "how the system is split: components and boundaries"
+     "it": "vale per tutti; sta nel documento di progetto",
+     "en": "holds for everyone; it is in the project document"
     }
    },
    {
     "id": "decisione",
     "nome": {
-     "it": "Decisione (ADR)",
-     "en": "Decision (ADR)"
+     "it": "Decisione",
+     "en": "Decision"
     },
     "spiega": {
      "it": "una scelta fra alternative, con il suo perché",
      "en": "a choice among alternatives, with its why"
+    }
+   },
+   {
+    "id": "regola",
+    "nome": {
+     "it": "Regola puntuale",
+     "en": "Precise rule"
+    },
+    "spiega": {
+     "it": "dice chi o che cosa, caso per caso",
+     "en": "says who or what, case by case"
     }
    },
    {
@@ -782,40 +772,38 @@
     "migliore": "decisione",
     "quasi": [],
     "testo": {
-     "it": "Si passa da Keycloak ad authentik adesso, perché non ci sono utenti da migrare; scartati Auth0 e Okta per costo e dipendenza.",
-     "en": "We switch from Keycloak to authentik now, because there are no users to migrate; Auth0 and Okta discarded for cost and dependence."
+     "it": "Scegliamo un utente separato per ogni programma. Scartato l'utente di una persona: nello storico delle azioni risulterebbe lei.",
+     "en": "We choose a separate user for every program. Discarded: a person's user, because the action history would show her."
     },
     "spiega": {
-     "it": "Una scelta con le alternative scartate e il perché: è l'ADR-006.",
-     "en": "A choice with the discarded alternatives and the why: it is ADR-006."
+     "it": "C'è una scelta, un'alternativa scartata e il perché: è una decisione scritta.",
+     "en": "There is a choice, a discarded alternative and the why: it is a written decision."
     }
    },
    {
     "id": "f1",
-    "migliore": "blueprint",
+    "migliore": "principio",
     "quasi": [],
     "testo": {
-     "it": "Nebula gestisce i rapporti con broker e MGA, conti, submission e rinnovi per le assicurazioni danni commerciali.",
-     "en": "Nebula manages broker and MGA relationships, accounts, submissions and renewals for commercial P&C insurance."
+     "it": "Nel CRM aziendale ciò che non è concesso è negato.",
+     "en": "In the company CRM what is not granted is denied."
     },
     "spiega": {
-     "it": "È il «che cosa si costruisce» della §1.1: dominio e scopo del prodotto.",
-     "en": "It is the «what we are building» of §1.1: domain and purpose of the product."
+     "it": "Vale per tutti e non nomina nessun utente: è un principio del documento di progetto.",
+     "en": "It holds for everyone and names no user: it is a principle of the project document."
     }
    },
    {
     "id": "f6",
-    "migliore": "architettura",
-    "quasi": [
-     "blueprint"
-    ],
+    "migliore": "regola",
+    "quasi": [],
     "testo": {
-     "it": "Il modulo TimelineAudit possiede eventi e transizioni, scritti solo in aggiunta.",
-     "en": "The TimelineAudit module owns events and transitions, written append-only."
+     "it": "agente-qualificazione: contact:read, timeline:read, activity:create.",
+     "en": "agente-qualificazione: contact:read, timeline:read, activity:create."
     },
     "spiega": {
-     "it": "Chi possiede che cosa: è un confine fra moduli della §4.1.",
-     "en": "Who owns what: it is a module boundary from §4.1."
+     "it": "Nomina un utente e i suoi permessi, uno per uno: è una regola puntuale, sta nella tabella dei permessi.",
+     "en": "It names one user and its permissions, one by one: it is a precise rule, in the permission table."
     }
    },
    {
@@ -823,40 +811,40 @@
     "migliore": "codice",
     "quasi": [],
     "testo": {
-     "it": "Il componente React che mostra l'errore «formato email non valido» sotto il campo.",
-     "en": "The React component that shows the «invalid email format» error under the field."
+     "it": "La riga del programma che risponde 403 quando a un utente manca il permesso.",
+     "en": "The program line that answers 403 when a user lacks the permission."
     },
     "spiega": {
-     "it": "Un componente concreto dell'interfaccia: è codice in experience/.",
-     "en": "A concrete interface component: it is code in experience/."
+     "it": "È il come, riga per riga: sta nel codice.",
+     "en": "It is the how, line by line: it is in the code."
     }
    },
    {
     "id": "f5",
-    "migliore": "blueprint",
+    "migliore": "principio",
     "quasi": [],
     "testo": {
-     "it": "Gli utenti principali sono Distribution & Marketing; gli underwriter aggiornano i flussi e collaborano.",
-     "en": "The primary users are Distribution & Marketing; underwriters update workflows and collaborate."
+     "it": "Ogni dato che entra nel CRM viene controllato contro il suo schema.",
+     "en": "Every piece of data entering the CRM is checked against its schema."
     },
     "spiega": {
-     "it": "Per chi si costruisce: sono gli utenti della §1.2.",
-     "en": "Who it is built for: these are the users of §1.2."
+     "it": "Vale per ogni dato, senza dire quale né con quali campi: è un principio.",
+     "en": "It holds for every piece of data, without saying which or with which fields: it is a principle."
     }
    },
    {
     "id": "f7",
     "migliore": "decisione",
     "quasi": [
-     "architettura"
+     "principio"
     ],
     "testo": {
-     "it": "Un solo JSON Schema per frontend e backend: scartata la validazione scritta due volte, che col tempo diverge.",
-     "en": "One JSON Schema for frontend and backend: validation written twice is discarded, because it drifts over time."
+     "it": "Il CRM avvisa l'agente al suo webhook. Scartato il controllo ogni minuto: scopre i cambiamenti in ritardo.",
+     "en": "The CRM notifies the agent at its webhook. Discarded: checking every minute, because it discovers changes late."
     },
     "spiega": {
-     "it": "Opzioni messe a confronto e una scelta motivata: è l'ADR-001. Ha effetti sull'architettura, ma la frase registra la decisione.",
-     "en": "Options compared and a reasoned choice: it is ADR-001. It affects the architecture, but the sentence records the decision."
+     "it": "Due strade a confronto e una scelta motivata: è una decisione scritta.",
+     "en": "Two ways compared and a reasoned choice: it is a written decision."
     }
    },
    {
@@ -864,46 +852,44 @@
     "migliore": "codice",
     "quasi": [],
     "testo": {
-     "it": "Una classe C# in engine/ che riceve POST /contacts, valida il corpo e salva con EF Core.",
-     "en": "A C# class in engine/ that receives POST /contacts, validates the body and saves with EF Core."
+     "it": "Il pezzo di programma che riceve un lead, lo controlla e lo salva.",
+     "en": "The piece of program that receives a lead, checks it and saves it."
     },
     "spiega": {
-     "it": "È il come, riga per riga: sta nel codice, non nei documenti di progetto.",
-     "en": "It is the how, line by line: it lives in the code, not in the planning documents."
+     "it": "Un pezzo di programma preciso: sta nel codice, non nei documenti.",
+     "en": "A precise piece of program: it is in the code, not in the documents."
     }
    },
    {
     "id": "f2",
-    "migliore": "architettura",
-    "quasi": [
-     "blueprint"
-    ],
+    "migliore": "regola",
+    "quasi": [],
     "testo": {
-     "it": "Un solo eseguibile, diviso in moduli con confini netti che si parlano con API interne.",
-     "en": "A single deployable, split into modules with clean boundaries that talk through internal APIs."
+     "it": "Lo schema del lead: obbligatori nome, email e azienda; nessun altro campo.",
+     "en": "The lead schema: nome, email and azienda required; no other field."
     },
     "spiega": {
-     "it": "Descrive come si divide il sistema. Sta nel BLUEPRINT, ma nella fase B: è architettura.",
-     "en": "It describes how the system is split. It is in the BLUEPRINT, but in phase B: it is architecture."
+     "it": "Dice i campi di un dato preciso, uno per uno: è una regola puntuale, sta negli schemi.",
+     "en": "It gives the fields of one precise piece of data, one by one: it is a precise rule, in the schemas."
     }
    }
   ],
   "etichette": {
    "titolo_comandi": {
     "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "en": "Commands of this step"
    },
    "vista": {
     "it": "Vista",
     "en": "View"
    },
    "vista_pianta": {
-    "it": "Pianta",
-    "en": "Plan"
+    "it": "Documenti",
+    "en": "Documents"
    },
    "vista_moduli": {
-    "it": "Moduli",
-    "en": "Modules"
+    "it": "Parti del CRM",
+    "en": "CRM parts"
    },
    "vista_classifica": {
     "it": "Decidi tu",
@@ -914,108 +900,96 @@
     "en": "Question"
    },
    "nessuna_domanda": {
-    "it": "— esplora liberamente —",
-    "en": "— explore freely —"
+    "it": "— nessuna domanda —",
+    "en": "— no question —"
    },
    "mostra_percorso": {
     "it": "Mostra il percorso",
-    "en": "Show the path"
+    "en": "Show the route"
+   },
+   "stanze": {
+    "it": "Dove guardi",
+    "en": "Where you look"
    },
    "nota_pianta": {
-    "it": "Clicca una stanza nella finestra 2 per entrarci o per rispondere alla domanda.",
-    "en": "Click a room in window 2 to walk in or to answer the question."
+    "it": "Premi un posto per aprirlo o per rispondere alla domanda scelta.",
+    "en": "Press a place to open it or to answer the chosen question."
+   },
+   "moduli": {
+    "it": "Le parti del CRM",
+    "en": "The CRM parts"
    },
    "nota_moduli": {
-    "it": "Clicca un modulo nella finestra 2: escono le sue entità e si accendono le sue letture.",
-    "en": "Click a module in window 2: its entities come out and its reads light up."
-   },
-   "scegli": {
-    "it": "— scegli —",
-    "en": "— choose —"
+    "it": "Premi una parte: sotto compaiono le sue entità.",
+    "en": "Press a part: its entities appear below."
    },
    "controlla": {
     "it": "Controlla",
     "en": "Check"
    },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni finite",
+    "en": "All explanations shown"
+   },
    "descrizione_scena": {
-    "it": "Pianta del repo nebula-insurance-crm: le stanze del BLUEPRINT, le cartelle di decisioni, sicurezza e schemi, e il codice.",
-    "en": "Floor plan of the nebula-insurance-crm repo: the BLUEPRINT rooms, the decisions, security and schema folders, and the code."
+    "it": "A sinistra i quattro capitoli del documento di progetto; al centro decisioni scritte, tabella dei permessi e schemi; a destra il codice. Un cerchio con il punto di domanda si sposta nel posto scelto.",
+    "en": "On the left the four chapters of the project document; in the middle written decisions, permission table and schemas; on the right the code. A circle with a question mark moves to the chosen place."
    },
    "titolo_pianta": {
-    "it": "NEBULA-INSURANCE-CRM IN PIANTA",
-    "en": "NEBULA-INSURANCE-CRM FLOOR PLAN"
+    "it": "DOVE STA SCRITTA UNA REGOLA DEL CRM AZIENDALE",
+    "en": "WHERE A RULE OF THE COMPANY CRM IS WRITTEN"
    },
    "titolo_moduli": {
-    "it": "UN SOLO DEPLOYABLE: OTTO DEI SUOI MODULI",
-    "en": "ONE DEPLOYABLE: EIGHT OF ITS MODULES"
+    "it": "LE CINQUE PARTI DEL CRM AZIENDALE",
+    "en": "THE FIVE PARTS OF THE COMPANY CRM"
    },
    "titolo_classifica": {
     "it": "CHE COS'È QUESTA FRASE?",
     "en": "WHAT IS THIS SENTENCE?"
    },
    "ala_blueprint": {
-    "it": "BLUEPRINT.md",
-    "en": "BLUEPRINT.md"
+    "it": "Documento di progetto",
+    "en": "Project document"
    },
    "ala_cartelle": {
-    "it": "planning-mds/",
-    "en": "planning-mds/"
+    "it": "Accanto al documento",
+    "en": "Next to the document"
    },
    "ala_codice": {
-    "it": "il cantiere",
-    "en": "building site"
-   },
-   "monolite": {
-    "it": "monolite modulare (BLUEPRINT §4.1)",
-    "en": "modular monolith (BLUEPRINT §4.1)"
+    "it": "Il programma",
+    "en": "The program"
    },
    "possiede": {
-    "it": "possiede",
-    "en": "owns"
+    "it": "entità",
+    "en": "entities"
    },
    "nessuna_entita": {
-    "it": "nessuna entità",
-    "en": "no entity"
+    "it": "nessuna entità sua",
+    "en": "no entity of its own"
    },
    "titolo_destra": {
     "it": "Che cosa c'è qui",
     "en": "What is here"
-   },
-   "titolo_esiti": {
-    "it": "Esito",
-    "en": "Outcome"
    },
    "titolo_categorie": {
     "it": "Le quattro categorie",
     "en": "The four categories"
    },
    "regola": {
-    "it": "Prima la pianta: il cosa nel blueprint, il perché negli ADR, la regola puntuale nella sua matrice, il come nel codice.",
-    "en": "Plan first: the what in the blueprint, the why in the ADRs, the precise rule in its matrix, the how in the code."
+    "it": "Dal più generale al più preciso: principio, decisione scritta, regola puntuale. Il codice si apre per ultimo.",
+    "en": "From the most general to the most precise: principle, written decision, precise rule. The code is opened last."
    },
    "altri_comandi": {
     "it": "Altri comandi",
-    "en": "Other controls"
-   },
-   "stanze": {
-    "it": "Stanze",
-    "en": "Rooms"
-   },
-   "moduli": {
-    "it": "Moduli",
-    "en": "Modules"
+    "en": "Other commands"
    },
    "frasi": {
     "it": "Le otto frasi",
     "en": "The eight sentences"
-   },
-   "ingresso": {
-    "it": "ingresso",
-    "en": "entrance"
-   },
-   "cassetti": {
-    "it": "I quattro cassetti",
-    "en": "The four drawers"
    },
    "giuste": {
     "it": "giuste: {n}/{tot}",
@@ -1025,17 +999,17 @@
     "it": "da scegliere",
     "en": "to choose"
    },
-   "legge_da": {
-    "it": "legge da",
-    "en": "reads from"
-   },
    "glossario": {
     "it": "Parole del passo",
     "en": "Words of this step"
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio 9 «Dentro un CRM enterprise»: leggi gli estratti (nel Codespace in officina/o3/) e rispondi alle 7 scelte; ogni risposta è scritta in una stanza di questa pianta.",
-    "en": "You practise it in exercise 9 «Inside an enterprise CRM»: read the excerpts (in the Codespace in officina/o3/) and answer the 7 choices; every answer is written in a room of this plan."
+    "it": "Per approfondire nel Codespace: esercizio 9, Officina O3 · Dentro un CRM enterprise.",
+    "en": "To go deeper in the Codespace: exercise 9, Workshop O3 · Inside an enterprise CRM."
+   },
+   "finzione": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
    },
    "diario": {
     "it": "Ultime prove",
@@ -1048,60 +1022,56 @@
   },
   "testi": {
    "apri_stanza": {
-    "it": "Apri la stanza {nome}",
-    "en": "Open the room {nome}"
+    "it": "Apri {nome}",
+    "en": "Open {nome}"
    },
    "apri_modulo": {
-    "it": "Apri il modulo {nome}",
-    "en": "Open the module {nome}"
+    "it": "Apri la parte {nome}",
+    "en": "Open the part {nome}"
    },
    "nessuna": {
-    "it": "Scegli una domanda e clicca la stanza dove pensi che sia la risposta, oppure apri le stanze per esplorare.",
-    "en": "Choose a question and click the room where you think the answer is, or open the rooms to explore."
-   },
-   "libera": {
-    "it": "Stanza aperta: {stanza}. Scegli una domanda per metterti alla prova.",
-    "en": "Room opened: {stanza}. Choose a question to test yourself."
+    "it": "Scegli una domanda e premi il posto dove pensi che sia la risposta, oppure apri i posti uno alla volta.",
+    "en": "Choose a question and press the place where you think the answer is, or open the places one at a time."
    },
    "in_attesa": {
-    "it": "Clicca la stanza dove pensi che sia la risposta.",
-    "en": "Click the room where you think the answer is."
+    "it": "Premi il posto dove pensi che sia la risposta.",
+    "en": "Press the place where you think the answer is."
    },
    "ipotesi_giusta": {
-    "it": "Giusto: la risposta sta in «{stanza}».",
-    "en": "Right: the answer is in «{stanza}»."
+    "it": "Giusto: la risposta sta in «{posto}».",
+    "en": "Right: the answer is in «{posto}»."
    },
    "ipotesi_vicina": {
-    "it": "Vicino: «{stanza}» ne parla, ma la risposta precisa sta altrove. Premi «Mostra il percorso».",
-    "en": "Close: «{stanza}» touches on it, but the precise answer is elsewhere. Press «Show the path»."
+    "it": "Vicino: «{posto}» ne parla, ma la risposta precisa sta altrove. Premi «Mostra il percorso».",
+    "en": "Close: «{posto}» talks about it, but the precise answer is elsewhere. Press «Show the route»."
    },
    "ipotesi_libera": {
-    "it": "Hai aperto «{stanza}». Scegli prima una domanda dal menu: così saprai se la risposta sta qui.",
-    "en": "You opened «{stanza}». Pick a question from the menu first: then you will know whether the answer is here."
+    "it": "Hai aperto «{posto}». Scegli una domanda: così saprai se la risposta sta qui.",
+    "en": "You opened «{posto}». Choose a question: then you will know whether the answer is here."
    },
    "ipotesi_lontana": {
-    "it": "No: in «{stanza}» la risposta non c'è. Riprova o premi «Mostra il percorso».",
-    "en": "No: the answer is not in «{stanza}». Try again or press «Show the path»."
+    "it": "No: in «{posto}» la risposta non c'è. Riprova o premi «Mostra il percorso».",
+    "en": "No: the answer is not in «{posto}». Try again or press «Show the route»."
    },
    "tappa": {
-    "it": "{n}. {stanza}: {nota}",
-    "en": "{n}. {stanza}: {nota}"
+    "it": "{n}. {posto}: {nota}",
+    "en": "{n}. {posto}: {nota}"
    },
    "dove": {
     "it": "Risposta: {dove}",
     "en": "Answer: {dove}"
    },
    "modulo_aperto": {
-    "it": "{nome} possiede: {entita}.",
-    "en": "{nome} owns: {entita}."
+    "it": "{nome} conserva: {entita}.",
+    "en": "{nome} keeps: {entita}."
    },
    "modulo_vuoto": {
-    "it": "{nome} non possiede entità.",
-    "en": "{nome} owns no entity."
+    "it": "{nome} non conserva entità sue.",
+    "en": "{nome} keeps no entity of its own."
    },
    "modulo_legge": {
-    "it": "Legge da: {moduli}.",
-    "en": "Reads from: {moduli}."
+    "it": "Legge da: {parti}.",
+    "en": "Reads from: {parti}."
    },
    "frase": {
     "it": "Frase {n}",
@@ -1111,13 +1081,13 @@
     "it": "Categoria della frase {n}",
     "en": "Category of sentence {n}"
    },
-   "non_verificato": {
-    "it": "Scegli le categorie e premi «Controlla».",
-    "en": "Choose the categories and press «Check»."
-   },
    "scelte_fatte": {
-    "it": "Hai classificato {n} frasi su {tot}.",
-    "en": "You have classified {n} sentences out of {tot}."
+    "it": "Hai dato una categoria a {n} frasi su {tot}.",
+    "en": "You gave a category to {n} sentences out of {tot}."
+   },
+   "scelte_fatte_1": {
+    "it": "Hai dato una categoria a 1 frase su {tot}.",
+    "en": "You gave a category to 1 sentence out of {tot}."
    },
    "ver_giusto": {
     "it": "{n}. Giusto ({migliore}): {spiega}",
@@ -1139,17 +1109,17 @@
     "it": "{giuste} frasi giuste su {totali}.",
     "en": "{giuste} sentences right out of {totali}."
    },
-   "ver_tutto_giusto": {
-    "it": "Tutte giuste: sai dove cercare il cosa, il come e il perché.",
-    "en": "All right: you know where to look for the what, the how and the why."
-   },
-   "scelte_fatte_1": {
-    "it": "Hai classificato 1 frase su {tot}.",
-    "en": "You have classified 1 sentence out of {tot}."
-   },
    "ver_punteggio_1": {
     "it": "1 frase giusta su {totali}.",
     "en": "1 sentence right out of {totali}."
+   },
+   "ver_tutto_giusto": {
+    "it": "Tutte giuste: sai distinguere principio, decisione, regola puntuale e codice.",
+    "en": "All right: you can tell principle, decision, precise rule and code apart."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    },
    "breve_giusta": {
     "it": "giusto",
@@ -1164,72 +1134,267 @@
     "en": "far"
    },
    "breve_libera": {
-    "it": "aperta",
+    "it": "aperto",
     "en": "opened"
    }
   },
   "glossario": [
    {
     "termine": "blueprint",
-    "it": "documento che dice che cosa si costruisce e perché, prima del codice.",
-    "en": "document that says what is built and why, before the code.",
+    "it": "il nome inglese del documento di progetto.",
+    "en": "the English name of the project document.",
     "passi": [
-     "pianta",
-     "decisioni"
+     "documento",
+     "riassunto"
     ]
    },
    {
-    "termine": "monolite modulare",
-    "it": "un solo eseguibile diviso in moduli con confini netti.",
-    "en": "a single deployable split into modules with clean boundaries.",
+    "termine": {
+     "it": "principio",
+     "en": "principle"
+    },
+    "it": "una regola generale che vale per tutti.",
+    "en": "a general rule that holds for everyone.",
     "passi": [
-     "moduli"
+     "tre_piani",
+     "classifica"
     ]
    },
    {
     "termine": "ADR",
-    "it": "Architecture Decision Record: una decisione con contesto, opzioni e scelta.",
-    "en": "Architecture Decision Record: a decision with context, options and choice.",
+    "it": "Architecture Decision Record, decisione scritta: problema, scelta, conseguenze e, di solito, alternative scartate.",
+    "en": "Architecture Decision Record, written decision: problem, choice, consequences and, usually, discarded alternatives.",
     "passi": [
-     "decisioni",
-     "confini",
+     "decisione",
      "classifica"
     ]
    },
    {
-    "termine": "ABAC",
-    "it": "autorizzazione ad attributi: il permesso si decide su attributi di soggetto, risorsa e azione.",
-    "en": "attribute-based access control: the permission is decided on attributes of subject, resource and action.",
+    "termine": {
+     "it": "regola puntuale",
+     "en": "precise rule"
+    },
+    "it": "una regola che nomina chi o che cosa, caso per caso.",
+    "en": "a rule that names who or what, case by case.",
     "passi": [
-     "confini"
-    ]
-   },
-   {
-    "termine": "claim",
-    "it": "informazione firmata dentro il token d'accesso, per esempio broker_tenant_id.",
-    "en": "signed piece of information inside the access token, for example broker_tenant_id.",
-    "passi": [
-     "confini"
-    ]
-   },
-   {
-    "termine": "MGA",
-    "it": "Managing General Agent: intermediario che sottoscrive per conto di un assicuratore.",
-    "en": "Managing General Agent: intermediary that underwrites on behalf of an insurer.",
-    "passi": [
-     "moduli"
-    ]
-   },
-   {
-    "termine": "submission",
-    "it": "richiesta di copertura che un broker presenta all'assicuratore.",
-    "en": "coverage request a broker submits to the insurer.",
-    "passi": [
-     "moduli",
+     "tre_piani",
      "classifica"
     ]
    }
-  ]
+  ],
+  "esercizio": {
+   "numero": 9,
+   "titolo": {
+    "it": "Officina O3 · Dentro un CRM enterprise",
+    "en": "Workshop O3 · Inside an enterprise CRM"
+   }
+  },
+  "tempi": {
+   "_why": "Pausa fra un posto e il successivo in «Mostra il percorso»: lenta, per leggere la riga comparsa prima che arrivi la successiva (segnalazione B5).",
+   "pausa_tappa_ms": 2600
+  },
+  "_nota": "CRM aziendale inventato per il corso (esercizi/config/crm_aziendale.json): capitoli, permessi, utenti e parti vengono da lì. La decisione 4 è l'unico esempio di decisione scritta."
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il documento di progetto del CRM",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Accanto al documento ci sono tre",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• le decisioni scritte: una pagina",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• la tabella dei permessi: utente",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• gli schemi: uno per ogni",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "documento",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "Il codice si apre per ultimo.",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "tre_piani",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Dove sta scritto che l'agente non",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_piani",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "1. il principio, nel capitolo 3:",
+   "fonti": [
+    "OWASP-AUTHZ",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_piani",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "2. la decisione scritta: ogni programma",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_piani",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "3. la regola puntuale, nella tabella",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decisione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il documento di progetto dice che",
+   "fonti": [
+    "ADR-NYGARD"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decisione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Esempio, la decisione 4. Problema: con",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decisione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Una decisione superata non si cancella:",
+   "fonti": [
+    "ADR-NYGARD"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Otto frasi sul CRM aziendale. Per",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• principio: vale per tutti;",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• decisione: una scelta fra alternative,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• regola puntuale: dice chi o",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• codice: come si fa, riga",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "classifica",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "In pratica: esercizio 9 «Dentro un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il documento di progetto, in inglese",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Una decisione scritta (ADR) registra una",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per trovare una regola si scende",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

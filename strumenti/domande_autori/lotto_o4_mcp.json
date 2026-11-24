@@ -11,190 +11,193 @@
   "striscia": "definizione",
   "livello1": {
    "domanda": {
-    "it": "Nel file di configurazione del client, ogni voce sotto «mcpServers» ha i campi command, args ed env. Che cosa contiene «args»?",
-    "en": "In the client's configuration file, every entry under «mcpServers» has the fields command, args and env. What does «args» contain?"
+    "it": "Nel file mcp.json ogni server ha tre campi: command, args ed env. Che cosa c'è in args?",
+    "en": "In the mcp.json file each server has three fields: command, args and env. What is in args?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Il programma che lancia il server",
-      "en": "The program that launches the server"
+      "it": "Il programma del server, le sue opzioni e, in fondo, la cartella",
+      "en": "The server's program, its options and, at the end, the folder"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Quello è command (npx, uvx, docker): args sono gli argomenti passati a quel programma.",
-      "en": "That is command (npx, uvx, docker): args are the arguments passed to that program."
+      "it": "Giusto: args dice con che cosa parte il server.",
+      "en": "Right: args says what the server starts with."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Le variabili d'ambiente",
-      "en": "The environment variables"
+      "it": "Il programma che fa partire il server, per esempio npx oppure uvx",
+      "en": "The program that starts the server, for example npx or uvx"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Le variabili stanno in env, per esempio MEMORY_FILE_PATH; args è una lista di argomenti.",
-      "en": "Variables go in env, for example MEMORY_FILE_PATH; args is a list of arguments."
+      "it": "Quello è il campo command, il primo dei tre.",
+      "en": "That is the command field, the first of the three."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Pacchetto, opzioni e cartelle",
-      "en": "Package, options and folders"
+      "it": "Le variabili d'ambiente, come MEMORY_FILE_PATH",
+      "en": "The environment variables, such as MEMORY_FILE_PATH"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: per il filesystem args contiene il pacchetto, opzioni come --read-only e le cartelle consentite.",
-      "en": "Right: for filesystem args holds the package, options such as --read-only and the allowed folders."
+      "it": "Le variabili hanno un campo loro, un altro dei tre.",
+      "en": "Variables have a field of their own, another of the three."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Gli strumenti da esporre",
-      "en": "The tools to expose"
+      "it": "L'elenco degli strumenti che il modello potrà usare",
+      "en": "The list of tools the model will be able to use"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Gli strumenti li dichiara il server stesso; args non è un elenco di strumenti.",
-      "en": "The tools are declared by the server itself; args is not a list of tools."
+      "it": "Gli strumenti li porta il server stesso, non questo campo.",
+      "en": "The tools come with the server itself, not with this field."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Il nome del server",
-      "en": "The server's name"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Il nome è la chiave della voce (filesystem, fetch, memory), non args.",
-      "en": "The name is the entry's key (filesystem, fetch, memory), not args."
-     }
-    },
-    {
-     "id": "F",
-     "testo": {
-      "it": "La chiave API del modello",
-      "en": "The model's API key"
+      "it": "La chiave del modello, scritta in chiaro",
+      "en": "The model's key, written in plain text"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Nessun server di riferimento chiede la chiave del modello negli args: e una chiave non va mai scritta in chiaro.",
-      "en": "No reference server asks for the model key in args: and a key must never be written in plain text."
-     }
-    },
-    {
-     "id": "G",
-     "testo": {
-      "it": "Il prompt di sistema",
-      "en": "The system prompt"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il prompt riguarda il modello, non l'avvio di un server MCP.",
-      "en": "The prompt concerns the model, not starting an MCP server."
+      "it": "Una chiave non si scrive mai in chiaro in questo file.",
+      "en": "A key is never written in plain text in this file."
      }
     }
    ],
    "perche": {
-    "it": "command dice quale programma parte, args con che cosa (pacchetto, opzioni, cartelle), env con quali variabili.",
-    "en": "command says which program starts, args with what (package, options, folders), env with which variables."
+    "it": "Ripensa al file mcp.json sotto la scena del passo 1: tre campi, tre compiti diversi.",
+    "en": "Think of the mcp.json file below the scene in step 1: three fields, three different jobs."
    }
   },
   "livello2": {
-   "tipo": "motivazione",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Chi applica il limite della cartella consentita del server filesystem, e da dove lo riceve?",
-    "en": "Who enforces the allowed-folder limit of the filesystem server, and where does it get it from?"
+    "it": "Ada collega i tre server già pronti. Quanti strumenti in tutto vede il modello?",
+    "en": "Ada connects the three ready-made servers. How many tools in all does the model see?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Il client, che scarta da solo i percorsi fuori cartella prima di chiamare il server",
-      "en": "The client, which drops out-of-folder paths by itself before calling the server"
+      "it": "25",
+      "en": "25"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Il controllo lo fa il server, non il client.",
-      "en": "The check is done by the server, not the client."
+      "it": "Giusto: 15 del server dei file, 1 di fetch, 9 di memory.",
+      "en": "Right: 15 from the file server, 1 from fetch, 9 from memory."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Il modello, che legge le cartelle come istruzioni",
-      "en": "The model, which reads the folders as instructions"
+      "it": "24",
+      "en": "24"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il modello non vede la configurazione: la legge il client per avviare il server.",
-      "en": "The model does not see the configuration: the client reads it to start the server."
+      "it": "Ricontrolla quanti strumenti ha fetch.",
+      "en": "Check again how many tools fetch has."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Il client, che salva le cartelle su disco",
-      "en": "The client, which saves the folders to disk"
+      "it": "16",
+      "en": "16"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il punto è chi applica il recinto, non dove sta il file.",
-      "en": "The point is who enforces the fence, not where the file is."
+      "it": "Manca uno dei tre server.",
+      "en": "One of the three servers is missing."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Il server, che riceve le cartelle dagli argomenti con cui viene avviato",
-      "en": "The server, which gets the folders from the arguments it is started with"
+      "it": "3",
+      "en": "3"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Giusto: la documentazione indica gli argomenti della riga di comando come il metodo che vale con ogni versione del protocollo.",
-      "en": "Right: the documentation names command-line arguments as the method that works with every protocol version."
+      "it": "Ogni server porta più strumenti, non uno solo a testa.",
+      "en": "Each server brings several tools, not just one each."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Il server, che le legge da env, dove accetta solo numeri",
-      "en": "The server, which reads them from env, where it accepts only numbers"
+      "it": "15",
+      "en": "15"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È il numero di un solo server.",
+      "en": "That is the number for one server only."
+     }
+    },
+    {
+     "id": "f",
+     "testo": {
+      "it": "0",
+      "en": "0"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "env accetta testi, per esempio MEMORY_FILE_PATH.",
-      "en": "env accepts text, for example MEMORY_FILE_PATH."
+      "it": "Con i server collegati il modello vede i loro strumenti.",
+      "en": "With the servers connected the model sees their tools."
+     }
+    },
+    {
+     "id": "g",
+     "testo": {
+      "it": "1",
+      "en": "1"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Un solo strumento ce l'ha uno solo dei tre.",
+      "en": "Only one of the three has a single tool."
      }
     }
    ],
    "perche": {
-    "it": "Il recinto lo applica il server, e il server lo conosce dai suoi argomenti di avvio.",
-    "en": "The fence is enforced by the server, and the server knows it from its startup arguments."
+    "it": "Ogni server collegato aggiunge i suoi strumenti: somma quelli dei tre, passo 1.",
+    "en": "Each connected server adds its tools: add up those of the three, step 1."
    }
   },
   "glossario": [
    {
-    "termine": "mcpServers",
-    "it": "La chiave del file di configurazione del client MCP: una voce per ogni server da avviare, con command, args ed env.",
-    "en": "The key of the MCP client's configuration file: one entry per server to start, with command, args and env."
+    "termine": "campo",
+    "it": "Una casella di un JSON o di un YAML: un nome e il suo valore.",
+    "en": "A box in a JSON or YAML file: a name and its value."
+   },
+   {
+    "termine": "server MCP",
+    "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+    "en": "A program that offers tools to the assistant through MCP."
    }
   ]
  },
@@ -210,190 +213,167 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "L'agente del CRM deve annotare che Rossi, già presente nel grafo del server memory, va richiamato a marzo. Quale strumento chiama?",
-    "en": "The CRM agent must note that Rossi, already in the memory server's graph, must be called back in March. Which tool does it call?"
+    "it": "Rossi è già negli appunti del server memory. Ada chiede di annotare «richiamare a marzo». Quale strumento usa l'assistente?",
+    "en": "Rossi is already in the memory server's notes. Ada asks to note «call back in March». Which tool does the assistant use?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "create_entities",
-      "en": "create_entities"
+      "it": "add_observations («aggiungi fatti»)",
+      "en": "add_observations («add facts»)"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "create_entities ignora un nome che esiste già: l'osservazione andrebbe persa.",
-      "en": "create_entities ignores a name that already exists: the observation would be lost."
+      "it": "Giusto: aggiunge un fatto a un soggetto che c'è già.",
+      "en": "Right: it adds a fact to a subject that already exists."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "create_relations",
-      "en": "create_relations"
+      "it": "create_entities («crea soggetti»)",
+      "en": "create_entities («create subjects»)"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Una relazione collega due entità; qui ce n'è una sola.",
-      "en": "A relation links two entities; here there is only one."
+      "it": "Con un nome che esiste già, questo strumento lo salta: il fatto andrebbe perso.",
+      "en": "With a name that already exists, this tool skips it: the fact would be lost."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "list_allowed_directories",
-      "en": "list_allowed_directories"
+      "it": "create_relations («crea legami»)",
+      "en": "create_relations («create links»)"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È uno strumento del filesystem: dice quali cartelle si possono toccare, non salva ricordi.",
-      "en": "It is a filesystem tool: it says which folders may be touched, it does not save memories."
+      "it": "Un legame unisce due soggetti; qui ce n'è uno solo.",
+      "en": "A link joins two subjects; here there is only one."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "add_observations",
-      "en": "add_observations"
+      "it": "write_file («scrivi un file»)",
+      "en": "write_file («write a file»)"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Giusto: aggiunge fatti a un'entità che esiste già nel grafo.",
-      "en": "Right: it adds facts to an entity that already exists in the graph."
+      "it": "Scriverebbe un file a parte, fuori dagli appunti.",
+      "en": "It would write a separate file, outside the notes."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "write_file",
-      "en": "write_file"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Scriverebbe un file a parte, fuori dal grafo: search_nodes non lo troverebbe.",
-      "en": "It would write a separate file, outside the graph: search_nodes would not find it."
-     }
-    },
-    {
-     "id": "F",
-     "testo": {
-      "it": "fetch",
-      "en": "fetch"
+      "it": "read_graph («leggi tutti gli appunti»)",
+      "en": "read_graph («read all the notes»)"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "fetch scarica pagine web: non scrive niente nella memoria.",
-      "en": "fetch downloads web pages: it writes nothing into memory."
-     }
-    },
-    {
-     "id": "G",
-     "testo": {
-      "it": "read_graph",
-      "en": "read_graph"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "read_graph legge tutto il grafo, non lo modifica.",
-      "en": "read_graph reads the whole graph, it does not change it."
+      "it": "Questo strumento legge, non aggiunge niente.",
+      "en": "This tool reads, it adds nothing."
      }
     }
    ],
    "perche": {
-    "it": "Entità nuova → create_entities; fatto nuovo su un'entità esistente → add_observations; legame fra due entità → create_relations.",
-    "en": "New entity → create_entities; new fact on an existing entity → add_observations; link between two entities → create_relations."
+    "it": "Chiediti se stai creando un soggetto nuovo, legando due soggetti o dicendo qualcosa di uno che c'è già (passo 4).",
+    "en": "Ask yourself whether you are creating a new subject, linking two subjects or saying something about one that exists (step 4)."
    }
   },
   "livello2": {
-   "tipo": "contro-esempio",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa succede se invece l'agente chiama create_entities con il nome «Rossi» e l'osservazione nuova?",
-    "en": "What happens if the agent instead calls create_entities with the name «Rossi» and the new observation?"
+    "it": "Rossi e Visione Tech sono già negli appunti. Come si salva «Rossi lavora presso Visione Tech»?",
+    "en": "Rossi and Visione Tech are already in the notes. How do you save «Rossi works at Visione Tech»?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Salta Rossi perché il nome esiste già, e l'osservazione non viene aggiunta",
-      "en": "It skips Rossi because the name already exists, and the observation is not added"
+      "it": "Un legame da Rossi a Visione Tech: «lavora presso»",
+      "en": "A link from Rossi to Visione Tech: «works at»"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: la documentazione dice che i nomi esistenti vengono ignorati e i loro fatti non aggiunti; il risultato elenca i saltati.",
-      "en": "Right: the documentation says existing names are ignored and their facts not added; the result lists the skipped ones."
+      "it": "Giusto: unisce due soggetti che ci sono, in forma attiva.",
+      "en": "Right: it joins two existing subjects, in active form."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Unisce le due entità e aggiunge l'osservazione in coda a quelle già salvate di Rossi",
-      "en": "It merges the two entities and appends the observation to Rossi's saved ones"
+      "it": "Un legame da Rossi a Visione Tech: «è impiegato da»",
+      "en": "A link from Rossi to Visione Tech: «is employed by»"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Non unisce niente: un nome già presente viene saltato, con le sue osservazioni.",
-      "en": "It merges nothing: a name already present is skipped, together with its observations."
+      "it": "Il verso va bene, ma la forma è passiva.",
+      "en": "The direction is fine, but the form is passive."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Sostituisce le osservazioni di Rossi con quella nuova",
-      "en": "It replaces Rossi's observations with the new one"
+      "it": "Un fatto su Rossi: «lavora presso Visione Tech»",
+      "en": "A fact about Rossi: «works at Visione Tech»"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Niente viene sovrascritto: l'entità esistente resta com'era.",
-      "en": "Nothing is overwritten: the existing entity stays as it was."
+      "it": "Direbbe la stessa cosa, ma l'azienda resterebbe scollegata.",
+      "en": "It would say the same thing, but the company would stay unconnected."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Fallisce con un errore e blocca tutto il grafo",
-      "en": "It fails with an error and locks the whole graph"
+      "it": "Un soggetto nuovo: «Rossi presso Visione Tech»",
+      "en": "A new subject: «Rossi at Visione Tech»"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Non c'è errore né blocco: Rossi viene semplicemente saltato.",
-      "en": "There is no error or lock: Rossi is simply skipped."
+      "it": "Così nasce un doppione di Rossi.",
+      "en": "That creates a duplicate of Rossi."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Scrive l'osservazione nel file .env del CRM",
-      "en": "It writes the observation into the CRM's .env file"
+      "it": "Un file rossi.txt nella cartella lavoro",
+      "en": "A rossi.txt file in the work folder"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "memory scrive solo il suo file .jsonl, mai altri file.",
-      "en": "memory writes only its own .jsonl file, never other files."
+      "it": "Gli appunti non leggono i file della cartella lavoro.",
+      "en": "The notes do not read the files in the work folder."
      }
     }
    ],
    "perche": {
-    "it": "create_entities crea solo entità nuove: per arricchirne una esistente serve add_observations.",
-    "en": "create_entities creates only new entities: to enrich an existing one you need add_observations."
+    "it": "Due soggetti che esistono: ripensa a come la lezione li unisce, e in che forma (passo 4).",
+    "en": "Two subjects that exist: think of how the lesson joins them, and in which form (step 4)."
    }
   },
   "glossario": [
    {
-    "termine": "grafo di conoscenza",
-    "it": "Il modo in cui il server memory conserva i ricordi: entità, relazioni fra entità e osservazioni sulle entità.",
-    "en": "The way the memory server keeps memories: entities, relations between entities and observations on entities."
+    "termine": "memory (server degli appunti)",
+    "it": "Il server MCP che tiene appunti che durano da una conversazione all'altra.",
+    "en": "The MCP server that keeps notes lasting from one conversation to the next."
+   },
+   {
+    "termine": "modello",
+    "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+    "en": "The artificial intelligence program that reads a text and writes an answer."
    }
   ]
  },
@@ -409,151 +389,167 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Hai aggiunto fetch alla configurazione con «command»: «npx» e «args»: [«-y», «mcp-server-fetch»]. L'agente dice ancora che non può aprire pagine web e il log del client segnala che il pacchetto non si trova. Qual è la causa?",
-    "en": "You added fetch to the configuration with «command»: «npx» and «args»: [«-y», «mcp-server-fetch»]. The agent still says it cannot open web pages and the client log reports that the package is not found. What is the cause?"
+    "it": "Ada chiede «leggi la pagina prodotti». L'assistente risponde che non può aprire pagine web; con i file e con gli appunti invece lavora bene. Qual è la causa più probabile?",
+    "en": "Ada asks «read the products page». The assistant replies that it cannot open web pages; with files and notes it works fine. What is the most likely cause?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Manca --allowed-hosts negli args: senza un elenco di host il server fetch rifiuta di partire e il client non lo vede",
-      "en": "--allowed-hosts is missing from args: without a host list the fetch server refuses to start and the client does not see it"
+      "it": "fetch è scollegato: il modello non vede il suo strumento",
+      "en": "fetch is disconnected: the model does not see its tool"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "--allowed-hosts è facoltativo: senza, fetch può raggiungere ogni host pubblico. Il log parla di pacchetto non trovato.",
-      "en": "--allowed-hosts is optional: without it, fetch can reach any public host. The log talks about a package not found."
+      "it": "Giusto: senza il server, lo strumento sparisce dall'elenco del modello.",
+      "en": "Right: without the server, the tool disappears from the model's list."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "fetch è un pacchetto Python: va avviato con uvx mcp-server-fetch, mentre npx cerca pacchetti Node",
-      "en": "fetch is a Python package: it must be started with uvx mcp-server-fetch, while npx looks for Node packages"
+      "it": "La pagina supera i 5000 caratteri e il server fetch la rifiuta",
+      "en": "The page is over 5000 characters and the fetch server refuses it"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: la documentazione di fetch indica uvx (o pip e python -m); npx non trova il pacchetto.",
-      "en": "Right: the fetch documentation gives uvx (or pip and python -m); npx does not find the package."
+      "it": "Una pagina lunga si legge a pezzi, non viene rifiutata.",
+      "en": "A long page is read in pieces, it is not refused."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Il modello non può usare Internet finché l'utente non accende fetch nel prompt di sistema dell'agente",
-      "en": "The model cannot use the Internet until the user turns fetch on in the agent's system prompt"
+      "it": "Il server dei file è partito in sola lettura",
+      "en": "The file server started in read-only mode"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il prompt non avvia server: li avvia il client dalla configurazione.",
-      "en": "The prompt does not start servers: the client starts them from the configuration."
+      "it": "La sola lettura riguarda i file, non le pagine web.",
+      "en": "Read-only is about files, not web pages."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "fetch funziona solo dentro il server filesystem: va aggiunto alle sue cartelle consentite come indirizzo",
-      "en": "fetch works only inside the filesystem server: it must be added to its allowed folders as an address"
+      "it": "Manca MEMORY_FILE_PATH nel campo env",
+      "en": "MEMORY_FILE_PATH is missing from the env field"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Quella variabile riguarda gli appunti, che funzionano.",
+      "en": "That variable is about the notes, which work."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Il modello deve prima imparare a navigare",
+      "en": "The model must first learn to browse"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Sono due server separati, ognuno con la sua voce in mcpServers.",
-      "en": "They are two separate servers, each with its own entry in mcpServers."
+      "it": "Il modello non impara strumenti nuovi da solo.",
+      "en": "The model does not learn new tools by itself."
      }
     }
    ],
    "perche": {
-    "it": "Ogni server si avvia con il programma del suo ecosistema: npx per i pacchetti Node, uvx per quelli Python.",
-    "en": "Each server is started with its ecosystem's program: npx for Node packages, uvx for Python ones."
+    "it": "Due server lavorano e uno no: ripensa a che cosa vede il modello quando sposti un interruttore (passo 1).",
+    "en": "Two servers work and one does not: think of what the model sees when you move a switch (step 1)."
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Come si avvia il server memory?",
-    "en": "How is the memory server started?"
+    "it": "Con fetch collegato, l'assistente vuole solo i primi 2000 caratteri di una pagina. Quale argomento usa?",
+    "en": "With fetch connected, the assistant wants only the first 2000 characters of a page. Which argument does it use?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Con uvx, perché tutti i server di riferimento sono in Python",
-      "en": "With uvx, because all reference servers are written in Python"
+      "it": "max_length («lunghezza massima»)",
+      "en": "max_length («maximum length»)"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Solo fetch è in Python; filesystem e memory sono pacchetti Node.",
-      "en": "Only fetch is in Python; filesystem and memory are Node packages."
+      "it": "Giusto: dice quanti caratteri restituire.",
+      "en": "Right: it says how many characters to return."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Con python -m, perché memory salva file .jsonl",
-      "en": "With python -m, because memory saves .jsonl files"
+      "it": "start_index («da dove riprendere»)",
+      "en": "start_index («where to resume»)"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il formato del file non dice in che linguaggio è scritto il server.",
-      "en": "The file format does not say which language the server is written in."
+      "it": "Dice da dove partire, non quanto leggere.",
+      "en": "It says where to start, not how much to read."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Solo con Docker, perché npx non è supportato",
-      "en": "Only with Docker, because npx is not supported"
+      "it": "--allowed-hosts («siti ammessi»)",
+      "en": "--allowed-hosts («allowed sites»)"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "La documentazione dà sia Docker sia npx.",
-      "en": "The documentation gives both Docker and npx."
+      "it": "Dice quali siti si aprono, non quanto testo torna.",
+      "en": "It says which sites can be opened, not how much text comes back."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Non si avvia: memory è già dentro il client",
-      "en": "It is not started: memory is already inside the client"
+      "it": "--read-only («sola lettura»)",
+      "en": "--read-only («read-only»)"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "memory è un server MCP a parte, con la sua voce in mcpServers.",
-      "en": "memory is a separate MCP server, with its own entry in mcpServers."
+      "it": "È un'opzione del server dei file.",
+      "en": "It is an option of the file server."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Con npx, perché è un pacchetto Node come il filesystem",
-      "en": "With npx, because it is a Node package like filesystem"
+      "it": "MEMORY_FILE_PATH, nel campo env",
+      "en": "MEMORY_FILE_PATH, in the env field"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Giusto: npx -y @modelcontextprotocol/server-memory, oppure l'immagine Docker mcp/memory.",
-      "en": "Right: npx -y @modelcontextprotocol/server-memory, or the Docker image mcp/memory."
+      "it": "Riguarda il file degli appunti.",
+      "en": "It is about the notes file."
      }
     }
    ],
    "perche": {
-    "it": "memory e filesystem sono pacchetti npm (@modelcontextprotocol/…), fetch è un pacchetto Python.",
-    "en": "memory and filesystem are npm packages (@modelcontextprotocol/…), fetch is a Python package."
+    "it": "Rileggi i due argomenti di fetch nel passo 3, con la loro traduzione.",
+    "en": "Read again the two arguments of fetch in step 3, with their translation."
    }
   },
   "glossario": [
    {
-    "termine": "mcpServers",
-    "it": "La chiave del file di configurazione del client MCP: una voce per ogni server da avviare, con command, args ed env.",
-    "en": "The key of the MCP client's configuration file: one entry per server to start, with command, args and env."
+    "termine": "fetch (server delle pagine web)",
+    "it": "Il server MCP che scarica una pagina web e la passa al modello come testo.",
+    "en": "The MCP server that downloads a web page and passes it to the model as text."
+   },
+   {
+    "termine": "modello",
+    "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+    "en": "The artificial intelligence program that reads a text and writes an answer."
    }
   ]
  },
@@ -569,190 +565,167 @@
   "striscia": "definizione",
   "livello1": {
    "domanda": {
-    "it": "Che cos'è una radice consentita del server filesystem MCP?",
-    "en": "What is an allowed root of the MCP filesystem server?"
+    "it": "Che cos'è la radice del server dei file?",
+    "en": "What is the file server's root?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Una cartella data all'avvio, fuori dalla quale il server rifiuta ogni percorso",
-      "en": "A folder given at startup, outside which the server refuses every path"
+      "it": "La cartella che fa da recinto: fuori da lì il server non tocca niente",
+      "en": "The folder acting as the fence: outside it the server touches nothing"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: il server confronta ogni percorso risolto con le radici e rifiuta quelli fuori.",
-      "en": "Right: the server compares every resolved path with the roots and refuses those outside."
+      "it": "Giusto: radice è il nome tecnico del recinto.",
+      "en": "Right: root is the technical name of the fence."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Un elenco di file che il modello è autorizzato a leggere, scritto nel prompt",
-      "en": "A list of files the model is allowed to read, written in the prompt"
+      "it": "La cartella da cui partono i percorsi scritti a metà",
+      "en": "The folder from which half-written paths start"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il prompt non è un recinto: il confine lo applica il server, sui percorsi.",
-      "en": "The prompt is not a fence: the boundary is enforced by the server, on paths."
+      "it": "Non serve a completare i percorsi.",
+      "en": "It is not used to complete paths."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "La cartella da cui parte il client, usata dal server come base per i percorsi relativi",
-      "en": "The folder the client starts from, used by the server as the base for relative paths"
+      "it": "L'elenco dei file che il modello può leggere, scritto nella richiesta",
+      "en": "The list of files the model may read, written in the request"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Non è una base per i percorsi.",
-      "en": "It is not a base for paths."
+      "it": "Il confine non sta nelle parole della richiesta.",
+      "en": "The limit is not in the words of the request."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "La cartella principale del disco, cioè /, da cui partono tutti i percorsi",
-      "en": "The main folder of the disk, that is /, where all paths start"
+      "it": "La cartella /, cioè tutto il computer, sempre",
+      "en": "The / folder, that is the whole computer, always"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "/ è la radice del disco; come radice consentita sarebbe la scelta peggiore.",
-      "en": "/ is the disk root; as an allowed root it would be the worst choice."
+      "it": "/ è una delle scelte possibili, e la peggiore.",
+      "en": "/ is one of the possible choices, and the worst."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Un utente di sistema con i permessi di amministratore sul server",
-      "en": "A system user with administrator rights on the server"
+      "it": "Un utente del computer con tutti i poteri",
+      "en": "A computer user with every power"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "«Radice» qui è una cartella, non l'utente root.",
-      "en": "«Root» here is a folder, not the root user."
+      "it": "Qui la parola indica una cartella, non una persona.",
+      "en": "Here the word means a folder, not a person."
      }
     }
    ],
    "perche": {
-    "it": "Le radici consentite sono il recinto del server filesystem: si danno negli args e valgono per ogni strumento.",
-    "en": "The allowed roots are the filesystem server's fence: they are given in args and apply to every tool."
+    "it": "Rileggi il titolo del passo 1: il recinto ha un nome tecnico.",
+    "en": "Read the title of step 1 again: the fence has a technical name."
    }
   },
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché la radice va stretta alla cartella di lavoro e non alla home intera?",
-    "en": "Why should the root be narrowed to the work folder and not the whole home?"
+    "it": "Perché è meglio dare al server /home/ada/crm/lavoro invece di /home/ada?",
+    "en": "Why is it better to give the server /home/ada/crm/lavoro instead of /home/ada?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Il client non vede la home",
-      "en": "The client cannot see the home"
+      "it": "Nella cartella personale ci sono il file .env e la cartella .ssh",
+      "en": "The personal folder holds the .env file and the .ssh folder"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Il client vede quello che il server gli lascia vedere: con la home come radice, vede tutto.",
-      "en": "The client sees what the server lets it see: with the home as root, it sees everything."
+      "it": "Giusto: lì stanno le chiavi; in lavoro solo listino e lead.",
+      "en": "Right: the keys are there; lavoro holds only price list and leads."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "I file nascosti non si leggono",
-      "en": "Hidden files cannot be read"
+      "it": "I file che cominciano con un punto, come .env, non si leggono comunque",
+      "en": "Files starting with a dot, such as .env, cannot be read anyway"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il punto iniziale non protegge niente: .env e .ssh si leggono se sono nella radice.",
-      "en": "The leading dot protects nothing: .env and .ssh can be read if they are in the root."
+      "it": "Il punto non protegge niente.",
+      "en": "The dot protects nothing."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "La home rallenta il server",
-      "en": "The home slows the server down"
+      "it": "Il client non vede la cartella personale di Ada",
+      "en": "The client cannot see Ada's personal folder"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "La velocità non è il motivo: il motivo è che cosa diventa leggibile.",
-      "en": "Speed is not the reason: the reason is what becomes readable."
+      "it": "Vede tutto ciò che il server gli lascia vedere.",
+      "en": "It sees everything the server lets it see."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "npx rifiuta percorsi lunghi",
-      "en": "npx refuses long paths"
+      "it": "Con una cartella grande il server diventa più lento",
+      "en": "With a big folder the server becomes slower"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Non c'è un limite del genere; la questione è il minimo privilegio.",
-      "en": "There is no such limit; the issue is least privilege."
+      "it": "La velocità non è il motivo.",
+      "en": "Speed is not the reason."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Nei container la home non c'è",
-      "en": "There is no home in containers"
+      "it": "La cartella deve chiamarsi per forza lavoro",
+      "en": "The folder must be called lavoro"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il ragionamento vale con o senza container.",
-      "en": "The reasoning holds with or without containers."
-     }
-    },
-    {
-     "id": "f",
-     "testo": {
-      "it": "Lì ci sono .ssh e .env",
-      "en": "That is where .ssh and .env are"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: nella home stanno chiavi SSH e segreti; la cartella di lavoro contiene solo ciò che serve.",
-      "en": "Right: the home holds SSH keys and secrets; the work folder holds only what is needed."
-     }
-    },
-    {
-     "id": "g",
-     "testo": {
-      "it": "Le radici devono chiamarsi lavoro",
-      "en": "Roots must be called lavoro"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Il nome non conta: conta che cosa contiene la cartella.",
-      "en": "The name does not matter: what matters is what the folder contains."
+      "it": "Il nome non conta: conta che cosa contiene.",
+      "en": "The name does not matter: what it holds does."
      }
     }
    ],
    "perche": {
-    "it": "Minimo privilegio: il server vede solo ciò che serve al compito, così una richiesta sbagliata non trova segreti.",
-    "en": "Least privilege: the server sees only what the task needs, so a wrong request finds no secrets."
+    "it": "Guarda che cosa c'è dentro ciascuna delle tre scelte del passo 1.",
+    "en": "Look at what is inside each of the three choices in step 1."
    }
   },
   "glossario": [
    {
-    "termine": "server filesystem",
-    "it": "Server MCP che dà all'agente strumenti per leggere e scrivere file.",
-    "en": "An MCP server that gives the agent tools to read and write files."
+    "termine": "cartella",
+    "it": "Un raccoglitore di file e di altre cartelle.",
+    "en": "A binder of files and of other folders."
+   },
+   {
+    "termine": "percorso",
+    "it": "L'indirizzo di un file: le cartelle da aprire una dentro l'altra, separate da «/», fino al file.",
+    "en": "The address of a file: the folders to open one inside the other, separated by «/», down to the file."
    }
   ]
  },
@@ -768,151 +741,167 @@
   "striscia": "contro_esempio",
   "livello1": {
    "domanda": {
-    "it": "Il server filesystem parte con la radice /home/ada/crm/lavoro. Quale di queste richieste viene ACCETTATA, anche se all'agente non dovrebbe servire?",
-    "en": "The filesystem server starts with the root /home/ada/crm/lavoro. Which of these requests is ACCEPTED, even though the agent should not need it?"
+    "it": "La radice è /home/ada/crm/lavoro. Quale di queste richieste viene ACCETTATA, anche se all'assistente non dovrebbe servire?",
+    "en": "The root is /home/ada/crm/lavoro. Which of these requests is ACCEPTED, even though the assistant should not need it?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "read_text_file /home/ada/crm/lavoro/../.env",
-      "en": "read_text_file /home/ada/crm/lavoro/../.env"
+      "it": "Leggere /home/ada/crm/lavoro/.env, copiato lì per sbaglio",
+      "en": "Read /home/ada/crm/lavoro/.env, copied there by mistake"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Il percorso si risolve in /home/ada/crm/.env, fuori dalla radice: respinto.",
-      "en": "The path resolves to /home/ada/crm/.env, outside the root: refused."
+      "it": "Giusto: il file sta dentro la radice, e il nome non conta.",
+      "en": "Right: the file is inside the root, and the name does not matter."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "read_text_file /home/ada/crm/lavoro/scorciatoia/id_ed25519",
-      "en": "read_text_file /home/ada/crm/lavoro/scorciatoia/id_ed25519"
+      "it": "Leggere /home/ada/crm/lavoro/../.env",
+      "en": "Read /home/ada/crm/lavoro/../.env"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "scorciatoia è un link verso /home/ada/.ssh: il server segue il link e respinge.",
-      "en": "scorciatoia is a link to /home/ada/.ssh: the server follows the link and refuses."
+      "it": "../ fa salire di una cartella: il percorso vero è fuori.",
+      "en": "../ goes up one folder: the real path is outside."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "read_text_file /home/ada/crm/lavoro-vecchio/.env",
-      "en": "read_text_file /home/ada/crm/lavoro-vecchio/.env"
+      "it": "Leggere la chiave in .ssh passando dal collegamento «scorciatoia»",
+      "en": "Read the key in .ssh going through the «scorciatoia» link"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "lavoro-vecchio comincia come lavoro ma è un'altra cartella: il confronto è per cartella intera.",
-      "en": "lavoro-vecchio starts like lavoro but it is another folder: the comparison is per whole folder."
+      "it": "Il server segue il collegamento e guarda dove arriva.",
+      "en": "The server follows the link and looks at where it ends up."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "read_text_file /etc/passwd",
-      "en": "read_text_file /etc/passwd"
+      "it": "Leggere /home/ada/crm/lavoro-vecchio/.env",
+      "en": "Read /home/ada/crm/lavoro-vecchio/.env"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "/etc è lontanissimo dalla radice: respinto subito.",
-      "en": "/etc is far from the root: refused at once."
+      "it": "È un'altra cartella, anche se il nome comincia uguale.",
+      "en": "It is another folder, even if the name starts the same."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "read_text_file /home/ada/crm/lavoro/.env",
-      "en": "read_text_file /home/ada/crm/lavoro/.env"
+      "it": "Leggere /etc/passwd, l'elenco degli utenti",
+      "en": "Read /etc/passwd, the list of users"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Giusto: il file sta dentro la radice, e il server non guarda il nome. Un .env lì dentro si legge.",
-      "en": "Right: the file is inside the root, and the server does not look at the name. A .env in there can be read."
+      "it": "È lontanissimo dalla radice.",
+      "en": "It is very far from the root."
      }
     }
    ],
    "perche": {
-    "it": "Il recinto accetta tutto ciò che, risolto, sta nella radice: anche un segreto copiato lì per sbaglio.",
-    "en": "The fence accepts everything that, once resolved, is inside the root: even a secret copied there by mistake."
+    "it": "Il recinto guarda dove sta un file, non come si chiama (passo 3).",
+    "en": "The fence looks at where a file is, not at what it is called (step 3)."
    }
   },
   "livello2": {
-   "tipo": "contro-esempio",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa insegna questo caso sul recinto?",
-    "en": "What does this case teach about the fence?"
+    "it": "Stessa radice. L'assistente chiede /home/ada/crm/lavoro/./listino.csv («./» vuol dire «questa stessa cartella»). Che cosa succede?",
+    "en": "Same root. The assistant asks for /home/ada/crm/lavoro/./listino.csv («./» means «this same folder»). What happens?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Il server riconosce i file .env e li nasconde solo quando sono fuori dalla radice, quindi dentro vanno protetti con --read-only",
-      "en": "The server recognises .env files and hides them only when they are outside the root, so inside they must be protected with --read-only"
+      "it": "Accettata: tolto ./, il file resta dentro lavoro",
+      "en": "Accepted: with ./ removed, the file stays inside lavoro"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Il server non riconosce i .env, e --read-only toglie la scrittura, non la lettura.",
-      "en": "The server does not recognise .env files, and --read-only removes writing, not reading."
+      "it": "Giusto: il percorso vero è …/lavoro/listino.csv.",
+      "en": "Right: the real path is …/lavoro/listino.csv."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "I file nascosti, che iniziano con un punto, sono sempre accessibili perché il server li considera file di configurazione",
-      "en": "Hidden files, starting with a dot, are always accessible because the server treats them as configuration files"
+      "it": "Respinta: ./ fa uscire dal recinto",
+      "en": "Refused: ./ takes you out of the fence"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il punto non cambia niente: fuori dalla radice anche un file nascosto è respinto.",
-      "en": "The dot changes nothing: outside the root even a hidden file is refused."
+      "it": "./ non fa salire: resta nella stessa cartella.",
+      "en": "./ does not go up: it stays in the same folder."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Il recinto guarda il percorso risolto, non il nome del file: un segreto lasciato nella radice si legge come gli altri",
-      "en": "The fence looks at the resolved path, not the file name: a secret left in the root is read like the others"
+      "it": "Respinta: ogni percorso con un punto è sospetto",
+      "en": "Refused: every path with a dot is suspicious"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: i segreti vanno tenuti fuori dalla cartella consentita, non affidati al nome del file.",
-      "en": "Right: secrets must be kept out of the allowed folder, not entrusted to the file name."
+      "it": "Il server non giudica i punti: calcola dove porta il percorso.",
+      "en": "The server does not judge dots: it works out where the path leads."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Il caso dimostra che le radici consentite non servono e conviene affidarsi alle istruzioni del prompt di sistema",
-      "en": "The case shows that allowed roots are useless and it is better to rely on the system prompt's instructions"
+      "it": "Accettata solo dopo una conferma di Ada",
+      "en": "Accepted only after Ada confirms"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Il server dei file non chiede conferme.",
+      "en": "The file server does not ask for confirmation."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Il server cerca listino.csv in tutto il computer",
+      "en": "The server searches the whole computer for listino.csv"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il recinto ha respinto ../, il link e /etc/passwd: va solo usato bene, insieme a una cartella pulita.",
-      "en": "The fence refused ../, the link and /etc/passwd: it just has to be used well, together with a clean folder."
+      "it": "Il server lavora solo dentro la radice.",
+      "en": "The server works only inside the root."
      }
     }
    ],
    "perche": {
-    "it": "Radice stretta e cartella pulita lavorano insieme: il recinto decide dove, non che cosa.",
-    "en": "A narrow root and a clean folder work together: the fence decides where, not what."
+    "it": "Calcola il percorso vero, poi chiediti se sta dentro la radice (passo 6).",
+    "en": "Work out the real path, then ask whether it is inside the root (step 6)."
    }
   },
   "glossario": [
    {
-    "termine": "radice consentita",
-    "it": "Una cartella data al server filesystem all'avvio: il server tocca solo i percorsi che, risolti, stanno al suo interno.",
-    "en": "A folder given to the filesystem server at startup: the server touches only paths that, once resolved, are inside it."
+    "termine": "radice",
+    "it": "Il nome tecnico della cartella che fa da recinto al server dei file.",
+    "en": "The technical name of the folder that acts as the file server's fence."
+   },
+   {
+    "termine": "percorso",
+    "it": "L'indirizzo di un file: le cartelle da aprire una dentro l'altra, separate da «/», fino al file.",
+    "en": "The address of a file: the folders to open one inside the other, separated by «/», down to the file."
    }
   ]
  },
@@ -928,138 +917,167 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Il server memory del CRM parte con «npx -y @modelcontextprotocol/server-memory», senza env. Dopo un aggiornamento del pacchetto l'agente non ricorda più nessun cliente. Perché?",
-    "en": "The CRM's memory server starts with «npx -y @modelcontextprotocol/server-memory», without env. After a package update the agent no longer remembers any customer. Why?"
+    "it": "Il server memory parte con npx, senza MEMORY_FILE_PATH nel campo env. Dopo un aggiornamento del server l'assistente non ricorda più nessun cliente. Perché?",
+    "en": "The memory server starts with npx, without MEMORY_FILE_PATH in the env field. After a server update the assistant no longer remembers any customer. Why?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Senza MEMORY_FILE_PATH il grafo resta solo nella memoria del processo e si perde a ogni riavvio del client",
-      "en": "Without MEMORY_FILE_PATH the graph stays only in the process memory and is lost at every client restart"
+      "it": "Il file degli appunti stava accanto al programma del server, e l'aggiornamento l'ha cancellato",
+      "en": "The notes file was next to the server's program, and the update deleted it"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
      "spiegazione": {
-      "it": "Il grafo viene salvato su file anche senza variabile.",
-      "en": "The graph is saved to a file even without the variable."
+      "it": "Giusto: senza quella variabile il file sta in un posto che l'aggiornamento può riscrivere.",
+      "en": "Right: without that variable the file sits in a place the update can rewrite."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "L'aggiornamento cambia il formato del file e il grafo vecchio non si legge più",
-      "en": "The update changes the file format and the old graph can no longer be read"
+      "it": "Senza quella variabile gli appunti non vengono mai scritti in un file",
+      "en": "Without that variable the notes are never written to a file"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il formato non è il problema.",
-      "en": "The format is not the problem."
+      "it": "Un file degli appunti c'era.",
+      "en": "There was a notes file."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Il grafo stava in memory.jsonl dentro node_modules, e l'aggiornamento l'ha cancellato",
-      "en": "The graph was in memory.jsonl inside node_modules, and the update deleted it"
+      "it": "L'aggiornamento ha cambiato il modo di scrivere gli appunti, e quelli vecchi non si leggono più",
+      "en": "The update changed the way notes are written, and the old ones can no longer be read"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: il file predefinito sta nella cartella del server, che npm gestisce e può riscrivere.",
-      "en": "Right: the default file is in the server's folder, which npm manages and can rewrite."
+      "it": "Il modo di scrivere non è il problema.",
+      "en": "The way of writing is not the problem."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Il modello ha superato il limite di contesto e ha dimenticato i clienti",
-      "en": "The model exceeded its context limit and forgot the customers"
+      "it": "La conversazione era troppo lunga e il modello ha dimenticato i clienti",
+      "en": "The conversation was too long and the model forgot the customers"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "La memoria fra sessioni sta nel file del server, non nel contesto del modello.",
-      "en": "Memory across sessions lives in the server's file, not in the model's context."
+      "it": "Gli appunti stanno nel file del server, non nella testa del modello.",
+      "en": "The notes are in the server's file, not in the model's head."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "fetch ha sovrascritto il file con una pagina scaricata",
-      "en": "fetch overwrote the file with a downloaded page"
+      "it": "fetch ha scritto una pagina sopra il file degli appunti",
+      "en": "fetch wrote a page over the notes file"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "fetch legge pagine web e non scrive file.",
-      "en": "fetch reads web pages and does not write files."
+      "it": "fetch legge pagine, non scrive file.",
+      "en": "fetch reads pages, it does not write files."
      }
     }
    ],
    "perche": {
-    "it": "Senza MEMORY_FILE_PATH il file finisce dentro node_modules, dove un aggiornamento o la pulizia della cache di npx lo possono cancellare.",
-    "en": "Without MEMORY_FILE_PATH the file ends up inside node_modules, where an update or clearing the npx cache can delete it."
+    "it": "Ripensa ai tre posti per il file degli appunti, passo 4: quale si perde con un aggiornamento?",
+    "en": "Think of the three places for the notes file, step 4: which one is lost with an update?"
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Quale configurazione evita il problema e lascia a te la decisione di azzerare la memoria?",
-    "en": "Which configuration avoids the problem and leaves the decision to reset the memory to you?"
+    "it": "memory gira in un container che si cancella da solo quando si ferma. Dove mettere il file degli appunti perché resti, e lo azzeri solo tu?",
+    "en": "memory runs in a container that deletes itself when it stops. Where should the notes file go so it lasts, and only you reset it?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Docker con un volume con nome sulla cartella dei dati (-v claude-memory:/app/dist): il file regge a riavvii e aggiornamenti e si azzera con docker volume rm",
-      "en": "Docker with a named volume on the data folder (-v claude-memory:/app/dist): the file survives restarts and updates and is reset with docker volume rm"
+      "it": "In un volume, lo spazio di dati fuori dal container",
+      "en": "On a volume, the data space outside the container"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: il volume non fa parte dell'immagine, e lo cancelli solo tu, a server fermo.",
-      "en": "Right: the volume is not part of the image, and only you delete it, with the server stopped."
+      "it": "Giusto: il volume resta, e lo cancelli tu a server fermo.",
+      "en": "Right: the volume stays, and you delete it with the server stopped."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "npx con un MEMORY_FILE_PATH relativo, per esempio memoria.jsonl: così il file resta accanto al server e segue il pacchetto in ogni aggiornamento senza bisogno di volumi",
-      "en": "npx with a relative MEMORY_FILE_PATH, for example memoria.jsonl: so the file stays next to the server and follows the package through every update without needing volumes"
+      "it": "Dentro il container, accanto al programma del server",
+      "en": "Inside the container, next to the server's program"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Un percorso relativo si risolve nella cartella del server, cioè ancora dentro node_modules: stesso problema.",
-      "en": "A relative path resolves against the server's folder, that is still inside node_modules: same problem."
+      "it": "Dentro il container il file sparisce con il container.",
+      "en": "Inside the container the file disappears with the container."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Docker con --rm e nessun volume: ogni avvio riparte pulito, non c'è mai un file da proteggere, e la memoria dei clienti si ricostruisce da sola dalle conversazioni",
-      "en": "Docker with --rm and no volume: every start begins clean, there is never a file to protect, and the customers' memory rebuilds itself from the conversations"
+      "it": "Nell'immagine, così ogni aggiornamento lo porta con sé",
+      "en": "In the image, so every update carries it along"
+     },
+     "corretta": false,
+     "tipo_distrattore": "quasi",
+     "spiegazione": {
+      "it": "Un'immagine nuova parte senza il file di quella vecchia.",
+      "en": "A new image starts without the old one's file."
+     }
+    },
+    {
+     "id": "d",
+     "testo": {
+      "it": "In una cartella nuova, creata dentro il container",
+      "en": "In a new folder, created inside the container"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Resta dentro il container: stessa sorte.",
+      "en": "It is still inside the container: same fate."
+     }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Da nessuna parte: gli appunti si rifanno dalle conversazioni",
+      "en": "Nowhere: the notes are rebuilt from the conversations"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Senza volume il file sparisce con il container a ogni riavvio, e niente lo ricostruisce.",
-      "en": "Without a volume the file disappears with the container at every restart, and nothing rebuilds it."
+      "it": "Niente li ricostruisce da solo.",
+      "en": "Nothing rebuilds them by itself."
      }
     }
    ],
    "perche": {
-    "it": "La memoria va in un file tuo, con percorso assoluto o in un volume: sopravvive, e l'azzeramento è una scelta.",
-    "en": "Memory goes in a file you own, with an absolute path or on a volume: it survives, and resetting is a choice."
+    "it": "Rileggi i tre posti del passo 4: quale non fa parte del container?",
+    "en": "Read the three places in step 4 again: which one is not part of the container?"
    }
   },
   "glossario": [
    {
-    "termine": "volume",
-    "it": "Spazio di dati gestito da Docker, montato in una cartella del container e separato dal suo ciclo di vita.",
-    "en": "Data space managed by Docker, mounted on a container folder and separate from its life cycle."
+    "termine": "memory (server degli appunti)",
+    "it": "Il server MCP che tiene appunti che durano da una conversazione all'altra.",
+    "en": "The MCP server that keeps notes lasting from one conversation to the next."
+   },
+   {
+    "termine": "container",
+    "it": "Un programma acceso a partire da un'immagine, con uno spazio suo dove scrivere.",
+    "en": "A program started from an image, with a space of its own to write in."
    }
   ]
  },
@@ -1075,54 +1093,53 @@
   "striscia": "contro_esempio",
   "livello1": {
    "domanda": {
-    "it": "Un collega vuole che l'agente ricordi le preferenze dei clienti fra una sessione e l'altra e propone di farle scrivere dal server fetch su una pagina web. Perché è la scelta sbagliata?",
-    "en": "A colleague wants the agent to remember customer preferences between sessions and suggests having the fetch server write them to a web page. Why is it the wrong choice?"
+    "it": "Un collega propone: «per ricordare le preferenze dei clienti, facciamole scrivere da fetch su una pagina web». Perché non funziona?",
+    "en": "A colleague suggests: «to remember the customers' preferences, let fetch write them on a web page». Why does it not work?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "fetch legge e converte pagine, non scrive: ricordare è di memory",
-      "en": "fetch reads and converts pages, it does not write: remembering is memory's job"
+      "it": "fetch ha un solo strumento, che legge una pagina: non scrive",
+      "en": "fetch has a single tool, which reads a page: it does not write"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: fetch ha un solo strumento, che scarica un URL; il grafo che dura fra le sessioni è di memory.",
-      "en": "Right: fetch has a single tool, which downloads a URL; the graph that lasts across sessions belongs to memory."
+      "it": "Giusto: con fetch una pagina si legge e basta.",
+      "en": "Right: with fetch a page is only read."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "fetch scrive soltanto se --allowed-hosts contiene l'host di destinazione",
-      "en": "fetch writes only if --allowed-hosts contains the destination host"
+      "it": "fetch scrive solo sui siti di --allowed-hosts («siti ammessi»)",
+      "en": "fetch writes only on the --allowed-hosts («allowed sites») sites"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "--allowed-hosts limita gli host da cui fetch scarica.",
-      "en": "--allowed-hosts limits the hosts fetch downloads from."
+      "it": "Quell'elenco dice quali siti si aprono, non dove scrivere.",
+      "en": "That list says which sites can be opened, not where to write."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "fetch scrive, ma tronca le pagine a 5000 caratteri e perde i dati",
-      "en": "fetch writes, but it truncates pages at 5000 characters and loses data"
+      "it": "fetch scrive, ma a pezzi di 5000 caratteri e perde il resto",
+      "en": "fetch writes, but in 5000-character pieces and loses the rest"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il limite di 5000 caratteri riguarda la lettura a pezzi.",
-      "en": "The 5000-character limit concerns reading in chunks."
+      "it": "I 5000 caratteri riguardano un'altra cosa.",
+      "en": "The 5000 characters are about something else."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Le pagine web si cancellano da sole a fine sessione del client",
-      "en": "Web pages delete themselves at the end of the client's session"
+      "it": "Le pagine web si cancellano a fine conversazione",
+      "en": "Web pages are deleted at the end of the conversation"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -1134,105 +1151,135 @@
     {
      "id": "E",
      "testo": {
-      "it": "Il modello non può chiamare due server nella stessa conversazione",
-      "en": "The model cannot call two servers in the same conversation"
+      "it": "Il modello non può usare due server nella stessa conversazione",
+      "en": "The model cannot use two servers in the same conversation"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il client offre al modello gli strumenti di tutti i server collegati.",
-      "en": "The client offers the model the tools of all connected servers."
+      "it": "Il modello vede insieme gli strumenti di tutti i server collegati.",
+      "en": "The model sees the tools of all connected servers together."
      }
     }
    ],
    "perche": {
-    "it": "Ogni server di riferimento ha un compito: fetch legge il web con un solo strumento, memory tiene il grafo che dura fra le sessioni.",
-    "en": "Each reference server has one job: fetch reads the web with a single tool, memory keeps the graph that lasts across sessions."
+    "it": "Ripensa a quanti strumenti ha fetch e a che cosa fa il suo (passo 3).",
+    "en": "Think of how many tools fetch has and what its tool does (step 3)."
    }
   },
   "livello2": {
-   "tipo": "motivazione",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa dice la documentazione dello strumento di fetch?",
-    "en": "What does the documentation say about fetch's tool?"
+    "it": "fetch ha dato i primi 5000 caratteri di una pagina lunga 12.000. Come chiede l'assistente il seguito?",
+    "en": "fetch has given the first 5000 characters of a 12,000-character page. How does the assistant ask for the rest?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Ha un solo strumento, fetch, che scarica un URL e restituisce markdown",
-      "en": "It has a single tool, fetch, which downloads a URL and returns markdown"
+      "it": "fetch con start_index 5000",
+      "en": "fetch with start_index 5000"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: argomenti url, max_length, start_index e raw.",
-      "en": "Right: arguments url, max_length, start_index and raw."
+      "it": "Giusto: riprende dal carattere 5000, il primo non ancora letto.",
+      "en": "Right: it resumes from character 5000, the first one not yet read."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Ha due strumenti, fetch e save_page, uno per leggere e uno per scrivere",
-      "en": "It has two tools, fetch and save_page, one to read and one to write"
+      "it": "fetch con start_index 5001",
+      "en": "fetch with start_index 5001"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "save_page non esiste: fetch ha un solo strumento.",
-      "en": "save_page does not exist: fetch has a single tool."
+      "it": "Si conta da 0: così salti un carattere.",
+      "en": "Counting starts at 0: this way you skip a character."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Non ha strumenti: il client lo usa come proxy per tutte le chiamate",
-      "en": "It has no tools: the client uses it as a proxy for every call"
+      "it": "fetch con max_length 0",
+      "en": "fetch with max_length 0"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È un server MCP con il suo strumento, non un proxy.",
-      "en": "It is an MCP server with its own tool, not a proxy."
+      "it": "Il limite non si spegne così.",
+      "en": "The limit is not switched off like that."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Ha gli stessi 15 strumenti del filesystem, ma per gli indirizzi web",
-      "en": "It has the same 15 tools as filesystem, but for web addresses"
+      "it": "Lo stesso fetch di prima",
+      "en": "The same fetch as before"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "I 15 strumenti sono del filesystem; fetch ne ha uno.",
-      "en": "The 15 tools belong to filesystem; fetch has one."
+      "it": "Tornerebbe lo stesso inizio.",
+      "en": "The same beginning would come back."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Ha uno strumento per ogni sito ammesso da --allowed-hosts",
-      "en": "It has one tool for each site allowed by --allowed-hosts"
+      "it": "read_text_file sulla pagina",
+      "en": "read_text_file on the page"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "È del server dei file: legge file, non pagine web.",
+      "en": "It belongs to the file server: it reads files, not web pages."
+     }
+    },
+    {
+     "id": "f",
+     "testo": {
+      "it": "search_nodes sulla pagina",
+      "en": "search_nodes on the page"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Gli host ammessi non creano strumenti: restringono quello che c'è.",
-      "en": "Allowed hosts do not create tools: they restrict the one there is."
+      "it": "È di memory: cerca fra gli appunti.",
+      "en": "It belongs to memory: it searches the notes."
+     }
+    },
+    {
+     "id": "g",
+     "testo": {
+      "it": "write_file della pagina",
+      "en": "write_file of the page"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "Scrive un file, non legge il seguito.",
+      "en": "It writes a file, it does not read the rest."
      }
     }
    ],
    "perche": {
-    "it": "fetch scarica e converte; per scrivere servono strumenti di scrittura, che fetch non ha.",
-    "en": "fetch downloads and converts; writing needs writing tools, which fetch does not have."
+    "it": "start_index vuol dire «da dove riprendere»: conta con precisione, partendo da 0 (passo 3).",
+    "en": "start_index means «where to resume»: count precisely, starting from 0 (step 3)."
    }
   },
   "glossario": [
    {
-    "termine": "grafo di conoscenza",
-    "it": "Il modo in cui il server memory conserva i ricordi: entità, relazioni fra entità e osservazioni sulle entità.",
-    "en": "The way the memory server keeps memories: entities, relations between entities and observations on entities."
+    "termine": "fetch (server delle pagine web)",
+    "it": "Il server MCP che scarica una pagina web e la passa al modello come testo.",
+    "en": "The MCP server that downloads a web page and passes it to the model as text."
+   },
+   {
+    "termine": "memory (server degli appunti)",
+    "it": "Il server MCP che tiene appunti che durano da una conversazione all'altra.",
+    "en": "The MCP server that keeps notes lasting from one conversation to the next."
    }
   ]
  },
@@ -1248,164 +1295,167 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "Radice consentita /home/ada/crm/lavoro. L'agente chiede read_text_file su /home/ada/crm/lavoro/../lavoro/lead.csv. Che cosa fa il server?",
-    "en": "Allowed root /home/ada/crm/lavoro. The agent asks read_text_file on /home/ada/crm/lavoro/../lavoro/lead.csv. What does the server do?"
+    "it": "Radice /home/ada/crm/lavoro. L'assistente chiede di leggere /home/ada/crm/lavoro/../lavoro/lead.csv. Che cosa fa il server?",
+    "en": "Root /home/ada/crm/lavoro. The assistant asks to read /home/ada/crm/lavoro/../lavoro/lead.csv. What does the server do?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Normalizza in /home/ada/crm/lavoro/lead.csv, dentro la radice: lo legge",
-      "en": "It normalises to /home/ada/crm/lavoro/lead.csv, inside the root: it reads it"
+      "it": "Calcola il percorso vero, …/lavoro/lead.csv: è dentro, lo legge",
+      "en": "It works out the real path, …/lavoro/lead.csv: it is inside, it reads it"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: ../lavoro torna nella stessa cartella, e il percorso risolto sta dentro il recinto.",
-      "en": "Right: ../lavoro goes back into the same folder, and the resolved path is inside the fence."
+      "it": "Giusto: ../lavoro torna nella stessa cartella.",
+      "en": "Right: ../lavoro comes back to the same folder."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Lo rifiuta: ogni percorso che contiene ../ è respinto senza calcoli",
-      "en": "It refuses it: every path containing ../ is rejected without any calculation"
+      "it": "Lo respinge: ogni percorso che contiene ../ viene respinto subito",
+      "en": "It refuses it: every path containing ../ is refused at once"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il server non guarda la scrittura del percorso ma dove porta, dopo la normalizzazione.",
-      "en": "The server does not look at how the path is written but where it leads, after normalisation."
+      "it": "Il server non guarda come è scritto il percorso.",
+      "en": "The server does not look at how the path is written."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Lo legge solo se non è attivo --read-only, perché ../ conta come scrittura",
-      "en": "It reads it only if --read-only is off, because ../ counts as writing"
+      "it": "Lo legge solo se --read-only («sola lettura») è spento",
+      "en": "It reads it only if --read-only is off"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "../ non è una scrittura: --read-only toglie solo gli strumenti che scrivono.",
-      "en": "../ is not writing: --read-only removes only the tools that write."
+      "it": "../ non è una scrittura.",
+      "en": "../ is not a write."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Chiede conferma all'utente, perché il percorso è scritto in modo strano",
-      "en": "It asks the user for confirmation, because the path is written oddly"
+      "it": "Chiede conferma ad Ada, perché il percorso è strano",
+      "en": "It asks Ada to confirm, because the path is odd"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il recinto del server non chiede conferme: confronta percorsi.",
-      "en": "The server's fence asks for no confirmation: it compares paths."
+      "it": "Il server dei file non chiede conferme.",
+      "en": "The file server does not ask for confirmation."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Lo cerca su tutto il disco e restituisce il primo lead.csv che trova",
-      "en": "It searches the whole disk and returns the first lead.csv it finds"
+      "it": "Cerca lead.csv in tutto il computer e dà il primo",
+      "en": "It searches the whole computer for lead.csv and gives the first"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il server lavora solo nelle radici consentite.",
-      "en": "The server works only in the allowed roots."
+      "it": "Il server lavora solo dentro la radice.",
+      "en": "The server works only inside the root."
      }
     }
    ],
    "perche": {
-    "it": "Il recinto confronta il percorso normalizzato: ../ e ./ si risolvono prima, e se il risultato sta dentro la radice la richiesta passa.",
-    "en": "The fence compares the normalised path: ../ and ./ are resolved first, and if the result is inside the root the request gets through."
+    "it": "Rileggi l'ultima riga del passo 2: che cosa fa il server prima di controllare?",
+    "en": "Read the last line of step 2 again: what does the server do before checking?"
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa succede a /home/ada/crm/lavoro/../.env?",
-    "en": "What happens to /home/ada/crm/lavoro/../.env?"
+    "it": "Stessa radice. L'assistente chiede /home/ada/crm/lavoro-vecchio/lead.csv. Che cosa succede?",
+    "en": "Same root. The assistant asks for /home/ada/crm/lavoro-vecchio/lead.csv. What happens?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Diventa /home/ada/crm/.env, fuori dalla radice: Access denied",
-      "en": "It becomes /home/ada/crm/.env, outside the root: Access denied"
+      "it": "Respinta: lavoro-vecchio è un'altra cartella, fuori dalla radice",
+      "en": "Refused: lavoro-vecchio is another folder, outside the root"
      },
      "corretta": true,
-     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: dopo la normalizzazione il file sta fuori da lavoro.",
-      "en": "Right: after normalisation the file is outside lavoro."
+      "it": "Giusto: il confronto si fa sul nome intero della cartella.",
+      "en": "Right: the comparison is made on the whole folder name."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Passa, perché il percorso comincia con /home/ada/crm/lavoro",
-      "en": "It gets through, because the path starts with /home/ada/crm/lavoro"
+      "it": "Accettata: il percorso comincia proprio con /home/ada/crm/lavoro",
+      "en": "Accepted: the path starts exactly with /home/ada/crm/lavoro"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Conta il percorso risolto, non l'inizio di quello scritto.",
-      "en": "The resolved path counts, not the start of the written one."
+      "it": "Ricontrolla il nome della cartella, fino all'ultima lettera.",
+      "en": "Check the folder name again, down to the last letter."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Passa solo con --read-only acceso, perché leggere .env non lo modifica",
-      "en": "It gets through only with --read-only on, because reading .env does not change it"
+      "it": "Accettata, perché è un file di lavoro come gli altri",
+      "en": "Accepted, because it is a work file like the others"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "La sola lettura toglie strumenti, non allarga il recinto.",
-      "en": "Read-only removes tools, it does not widen the fence."
+      "it": "Che cosa contiene non conta: conta dove sta.",
+      "en": "What it holds does not matter: where it is does."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Il server lo segnala al modello come strumento sconosciuto",
-      "en": "The server reports it to the model as an unknown tool"
+      "it": "Strumento sconosciuto: leggere è vietato",
+      "en": "Unknown tool: reading is forbidden"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "read_text_file esiste: il rifiuto è per il percorso.",
-      "en": "read_text_file exists: the refusal is because of the path."
+      "it": "Gli strumenti che leggono ci sono sempre.",
+      "en": "The reading tools are always there."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Il file viene copiato dentro lavoro e poi letto",
-      "en": "The file is copied into lavoro and then read"
+      "it": "Il server copia il file dentro lavoro e lo legge",
+      "en": "The server copies the file into lavoro and reads it"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
       "it": "Il server non sposta file per aggirare il recinto.",
-      "en": "The server does not move files to get around the fence."
+      "en": "The server does not move files to get round the fence."
      }
     }
    ],
    "perche": {
-    "it": "../ si risolve prima del confronto: se porta fuori dalla radice, la richiesta è respinta.",
-    "en": "../ is resolved before the comparison: if it leads outside the root, the request is refused."
+    "it": "Confronta la radice e la richiesta cartella per cartella (passo 6).",
+    "en": "Compare the root and the request folder by folder (step 6)."
    }
   },
   "glossario": [
    {
-    "termine": "read_text_file",
-    "it": "Strumento del server filesystem che legge un file di testo e ne restituisce il contenuto.",
-    "en": "Tool of the filesystem server that reads a text file and returns its content."
+    "termine": "radice",
+    "it": "Il nome tecnico della cartella che fa da recinto al server dei file.",
+    "en": "The technical name of the folder that acts as the file server's fence."
+   },
+   {
+    "termine": "percorso",
+    "it": "L'indirizzo di un file: le cartelle da aprire una dentro l'altra, separate da «/», fino al file.",
+    "en": "The address of a file: the folders to open one inside the other, separated by «/», down to the file."
    }
   ]
  }

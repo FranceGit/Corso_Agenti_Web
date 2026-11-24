@@ -87,7 +87,9 @@ export const FORMATI = {
   unico: {
     vb: { w: 600, h: 440 },
     scheda: { x: 8, y: 32, w: 200, h: 248, campo0: 60, passo: 44, campo_h: 38 },
-    email: { x: 252, w: 340, y0: 58, passo: 23, h: 20, testa: 50 },
+    // uscita: di quanto scivola a destra una frase che esce (ed entra, al contrario). V5 LOTTO 1: era 30 e la portava 22 unita' fuori dalla scena
+    // (252 + 340 + 30 > 600): layout_chrome la coglieva a meta' uscita in P3.4 (EN, risoluzioni diverse a ogni corsa). Ora sta nel margine.
+    email: { x: 252, w: 340, y0: 58, passo: 23, h: 20, testa: 50, uscita: 8 },
     bozza: { x: 8, y: 318, w: 92, h: 36 },
     prova: { x: 430, y: 296, w: 162, h: 32 },
     lucchetto: { x: 242, y: 352, w: 166, h: 32 },
@@ -288,7 +290,7 @@ export function monta(radice, lez, contesto) {
     for (const f of sc.frasi) {
       const v = V.strisce[f.id];
       if (!vis.has(f.id)) {
-        if (v.visibile && animato) attese.push(R.anima(v.g, [{ opacity: 0, translate: "30px 0px" }], { durata: D.media, curva: kit.CURVE.esce }).then(() => { v.g.setAttribute("opacity", "0"); v.g.style.removeProperty("opacity"); v.g.style.removeProperty("translate"); }));
+        if (v.visibile && animato) attese.push(R.anima(v.g, [{ opacity: 0, translate: `${F.email.uscita}px 0px` }], { durata: D.media, curva: kit.CURVE.esce }).then(() => { v.g.setAttribute("opacity", "0"); v.g.style.removeProperty("opacity"); v.g.style.removeProperty("translate"); }));
         else v.g.setAttribute("opacity", "0");
         v.visibile = false;
       }
@@ -310,7 +312,7 @@ export function monta(radice, lez, contesto) {
         R.posiziona(v.g, { x: F.email.x, y });
         for (const [k2, x] of Object.entries(colori)) v.fondo.style.setProperty(k2, x);
         v.segno.style.setProperty("fill", C(ruolo));
-        if (animato) attese.push(R.anima(v.g, [{ opacity: 0, translate: "30px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.entra }));
+        if (animato) attese.push(R.anima(v.g, [{ opacity: 0, translate: `${F.email.uscita}px 0px` }, { opacity: 1, translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.entra }));
       }
       v.y = y;
       if (evidenzia && evidenzia.has(f.id)) attese.push(R.pulsa(v.g, { scala: 1.04 }));
@@ -540,7 +542,7 @@ export function monta(radice, lez, contesto) {
     (async () => {
       const frasi = componi(sc, s.regole);
       V.fili.style.setProperty("opacity", "0");
-      for (const f of frasi) if (!(await R.anima(V.strisce[f.id].g, [{ opacity: 0, translate: "20px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.riga * 3 }))) { V.fili.style.removeProperty("opacity"); return; }
+      for (const f of frasi) if (!(await R.anima(V.strisce[f.id].g, [{ opacity: 0, translate: `${F.email.uscita}px 0px` }, { opacity: 1, translate: "0px 0px" }], { durata: D.riga * 3 }))) { V.fili.style.removeProperty("opacity"); return; }
       await R.anima(V.fili, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media });
     })();
   }

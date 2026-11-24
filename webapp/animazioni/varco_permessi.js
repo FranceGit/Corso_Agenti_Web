@@ -1,11 +1,12 @@
-// Lezione interattiva "Il varco dei permessi" (PO3.3), scritta con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «varco»: la richiesta dell'agente ha tre tasche di attributi (soggetto,
-// risorsa, azione) e viaggia fino al varco lato server, dove le regole del BLUEPRINT §4.4 di Nebula si accendono una
-// alla volta; il varco si apre o si chiude e la richiesta arriva al CRM o rimbalza. Con il controllo «solo nel
-// frontend» il pulsante nascosto ferma l'interfaccia ma la chiamata diretta passa. Vista «corridoi»: tre ingressi per
-// l'agente (utenza di una persona, admin, identità propria); il compito fa viaggiare tre azioni (contatti, timeline, attività), le concesse e
-// mai usate diventano arancioni e un contatore le conta; il registro di audit in fondo firma ogni azione.
-// Tutti i testi visibili e i dati (azioni, regole, soggetti, ingressi) vengono dallo scenario.
+// Lezione interattiva PO3.3 «Permessi che dipendono dalle caratteristiche (ABAC)» (approfondimento C di O3), scritta con
+// il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il CRM è quello aziendale
+// inventato per il corso. Vista «varco» (a schermo «Il posto di controllo»): la richiesta porta tre etichette (chi
+// chiede, che cosa tocca, che azione) e arriva al posto di controllo sul server, dove tre regole si provano una alla
+// volta: verde rispettata, rossa nega, grigia non provata. Con il controllo «solo nella pagina» il pulsante nascosto
+// ferma la pagina, ma la richiesta mandata direttamente dal programma passa. Vista «corridoi» (a schermo «I tre
+// utenti»): richiamo del nucleo; l'agente entra con l'utente di una persona, con quello che può tutto o con uno suo;
+// il compito usa tre permessi, quelli concessi e mai usati diventano arancioni e un contatore li conta; lo storico
+// delle azioni in basso porta il nome dell'utente usato. Testi e dati (permessi, regole, utenti) dallo scenario.
 
 const COMPONENTE = "varco_permessi";
 const VISTE = ["varco", "corridoi"];
@@ -14,6 +15,11 @@ const PX = { titolo: 14, nome: 15, testo: 14, numero: 26 };
 const RIGHE_REGISTRO = 3;
 
 /** Geometria della scena (unità di viewBox): una sola composizione 640x400, testo >= 13 px da 560 px di larghezza. */
+// Righe del nome dell'utente dentro il riquadro dell'agente: a capo fra le parole e dopo un trattino (pura, provata).
+export function righeFirma(kit, nome, larghezza = GEO.agente.w - 20) {
+  return kit.aCapoPx(nome.replace(/-/g, "- "), PX.testo, larghezza).map((r) => r.replace(/- /g, "-"));
+}
+
 export const GEO = {
   vb: { w: 640, h: 400 },
   titolo: { x: 12, y: 22 },
@@ -90,12 +96,12 @@ export function azioniIngresso(sc, s) {
  */
 export function valuta(sc, s) {
   const sog = trova(sc.soggetti, s.soggetto, "soggetto");
-  const brokerRisorsa = sc.risorsa.broker[s.broker_risorsa];
-  if (!brokerRisorsa) throw new Error(`broker della risorsa sconosciuto: ${s.broker_risorsa}`);
+  const zonaRisorsa = sc.risorsa.zona[s.zona_risorsa];
+  if (!zonaRisorsa) throw new Error(`zona della risorsa sconosciuta: ${s.zona_risorsa}`);
   const prove = {
     concessa: azioniSoggetto(sc, s).includes(s.azione),
-    internal_only: !(s.internal_only && !sog.interno),
-    perimetro_broker: !(sog.broker && sog.broker !== brokerRisorsa),
+    solo_interno: !(s.solo_interno && !sog.interno),
+    zona_esterno: !(sog.zona && sog.zona !== zonaRisorsa),
   };
   let decisiva = null;
   const regole = sc.regole.map((r) => {
@@ -109,13 +115,13 @@ export function valuta(sc, s) {
   if (s.controllo === "server") tipo = regoleOk ? "consentita" : "negata";
   else if (regoleOk) tipo = "consentita";
   else tipo = s.canale === "interfaccia" ? "nascosta" : "scavalcata";
-  const valori = { soggetto: sog.firma, azione: s.azione, broker_risorsa: brokerRisorsa, broker_soggetto: sog.broker || "" };
+  const valori = { soggetto: sog.a_nome, azione: s.azione, zona_risorsa: zonaRisorsa, zona_soggetto: sog.zona || "" };
   const T = sc.testi;
   const testo = tipo === "negata" ? riempi(trova(sc.regole, decisiva, "regola").nega, valori) : riempi(T[tipo], valori);
   const classe = tipo === "consentita" ? "ok" : tipo === "nascosta" ? "avviso" : "male";
   const nota = tipo === "negata" ? riempi(T.nota_negata, { n: sc.regole.findIndex((r) => r.id === decisiva) + 1 }) : T[`nota_${tipo}`];
-  // la richiesta lascia una riga di audit solo se arriva al server (dove c'e' il registro)
-  const audit = tipo === "nascosta" ? null : { firma: sog.firma, azione: s.azione, esito: T[`breve_${tipo}`] };
+  // la richiesta lascia una riga nello storico solo se arriva al server (dove lo storico sta)
+  const audit = tipo === "nascosta" ? null : { a_nome: sog.a_nome, azione: s.azione, esito: T[`breve_${tipo}`] };
   return { regole, decisiva, regoleOk, tipo, classe, testo, nota, breve: T[`breve_${tipo}`], audit, arriva: tipo === "consentita" || tipo === "scavalcata", controllaServer: s.controllo === "server" };
 }
 /** Il compito dell'agente nella vista «corridoi»: passi eseguiti, primo passo bloccato, azioni usate e mai usate. */
@@ -139,9 +145,9 @@ export function eseguiCompito(sc, s) {
   else if (!maiUsate.length) testo = T.compito_minimo;
   else testo = riempi(maiUsate.length === 1 ? T.compito_ok_mai_1 : T.compito_ok, { ingresso: nomeIng, usate: usate.length, concesse: concesse.length, mai: maiUsate.length });
   const prestata = ing.id !== "propria";
-  const firma = riempi(prestata ? T.firma_prestata : T.firma_propria, { firma: ing.firma });
+  const a_nome = riempi(prestata ? T.nome_prestato : T.nome_proprio, { a_nome: ing.a_nome });
   const classe = bloccato ? "male" : maiUsate.length || prestata ? "avviso" : "ok";
-  return { passi, bloccato, concesse, usate, maiUsate, testo, firmaTesto: firma, firma: ing.firma, prestata, classe };
+  return { passi, bloccato, concesse, usate, maiUsate, testo, firmaTesto: a_nome, a_nome: ing.a_nome, prestata, classe };
 }
 
 // ------------------------------------------------------------------ geometria (pura, per il disegno e le prove)
@@ -194,8 +200,8 @@ export function etichetteScena(sc, kit, vista, s) {
     out.push({ id: "richiesta", x: g.scheda.x + 10, y: g.scheda.intestazione_y, testo: E.richiesta, px: PX.nome, grassetto: true, riquadro: rs });
     const sog = trova(sc.soggetti, s.soggetto, "soggetto");
     const tasche = [
-      [E.tasca_soggetto, sog.firma, sog.riga2],
-      [E.tasca_risorsa, sc.risorsa.nome, riempi(E.riga_risorsa, { broker: sc.risorsa.broker[s.broker_risorsa] })],
+      [E.tasca_soggetto, sog.a_nome, sog.riga2],
+      [E.tasca_risorsa, sc.risorsa.nome, riempi(E.riga_risorsa, { zona: sc.risorsa.zona[s.zona_risorsa] })],
       [E.tasca_azione, s.azione, E.riga_azione],
     ];
     tasche.forEach(([titolo, r1, r2], i) => {
@@ -205,7 +211,7 @@ export function etichetteScena(sc, kit, vista, s) {
       out.push({ id: `tasca_${i}_1`, x: g.tasca.x + 10, y: y + 40, testo: r1, px: PX.testo, grassetto: i !== 2, mono: i === 2, riquadro: rq });
       out.push({ id: `tasca_${i}_2`, x: g.tasca.x + 10, y: y + 60, testo: r2, px: PX.testo, riquadro: rq });
     });
-    out.push({ id: "lucchetto", x: g.tasca.x + g.tasca.w - 13, y: g.tasca.y[1] + 20, anchor: "end", testo: E.lucchetto, px: PX.testo, riquadro: box(g.tasca.x + 90, g.tasca.y[1], g.tasca.w - 90, 28) });
+    out.push({ id: "lucchetto", x: g.tasca.x + g.tasca.w - 13, y: g.tasca.y[1] + 40, anchor: "end", testo: E.lucchetto, px: PX.testo, riquadro: box(g.tasca.x + 90, g.tasca.y[1] + 22, g.tasca.w - 90, 26) });
     sc.regole.forEach((r, i) => {
       const rq = box(g.lampade.x, g.lampade.y[i], g.lampade.w, g.lampade.h);
       kit.aCapoPx(r.testo, PX.testo, g.lampade.w - 44).forEach((riga, k) => out.push({ id: `lampada_${i}_${k}`, x: g.lampade.x + 34, y: g.lampade.y[i] + 20 + k * 18, testo: riga, px: PX.testo, riquadro: rq, righe: kit.aCapoPx(r.testo, PX.testo, g.lampade.w - 44).length }));
@@ -254,7 +260,7 @@ export function monta(radice, lez, contesto) {
   const s_ = R.svg, h = R.html, tx = R.testo;
   const g = GEO;
 
-  const s = { vista: "varco", soggetto: "agente", azione: sc.azioni_varco[0], internal_only: false, broker_risorsa: "stesso", controllo: "server", canale: "interfaccia", ingresso: "propria", profilo: [], comandi: [], segmento: "" };
+  const s = { vista: "varco", soggetto: "agente", azione: sc.azioni_varco[0], solo_interno: false, zona_risorsa: "stesso", controllo: "server", canale: "interfaccia", ingresso: "propria", profilo: [], comandi: [], segmento: "" };
   let diario = [];
   let registro = [];
   let contaRighe = 0;
@@ -272,8 +278,8 @@ export function monta(radice, lez, contesto) {
   gruppo("vista", E.vista, seg(VISTE.map((v) => [v, E[`vista_${v}`]]), "vista", E.vista));
   gruppo("soggetto", E.soggetto, seg(sc.soggetti.map((x) => [x.id, x.nome]), "soggetto", E.soggetto, true));
   gruppo("azione", E.azione, seg(sc.azioni_varco.map((a) => [a, a]), "azione", E.azione, true));
-  const inInternal = h("input", { type: "checkbox", "aria-label": E.internal_only, onchange: (e) => cambia({ internal_only: e.target.checked }) });
-  gruppo("risorsa", E.risorsa, h("label", { class: "interruttore" }, h("span", {}, E.internal_only), inInternal), seg([["stesso", E.broker_stesso], ["altro", E.broker_altro]], "broker_risorsa", E.risorsa));
+  const inInterno = h("input", { type: "checkbox", "aria-label": E.solo_interno, onchange: (e) => cambia({ solo_interno: e.target.checked }) });
+  gruppo("risorsa", E.risorsa, h("label", { class: "interruttore" }, h("span", {}, E.solo_interno), inInterno), seg([["stesso", E.zona_stessa], ["altro", E.zona_altra]], "zona_risorsa", E.risorsa));
   gruppo("controllo", E.controllo, seg([["server", E.controllo_server], ["frontend", E.controllo_frontend]], "controllo", E.controllo));
   gruppo("canale", E.canale, seg([["interfaccia", E.canale_interfaccia], ["diretta", E.canale_diretta]], "canale", E.canale));
   gruppo("manda", null, h("button", { class: "btn btn-primario vp-bottone", onclick: () => manda(true) }, E.manda));
@@ -320,8 +326,8 @@ export function monta(radice, lez, contesto) {
   const lucchetto = s_("g", { opacity: 0 });
   const testoLucchetto = E.lucchetto;
   const wL = kit.larghezzaStimata(testoLucchetto, PX.testo) + 14;
-  lucchetto.append(s_("rect", { x: g.tasca.x + g.tasca.w - 6 - wL, y: g.tasca.y[1] + 5, width: wL, height: 20, rx: 6, fill: C("errore", "testo") }),
-    tx({ x: g.tasca.x + g.tasca.w - 13, y: g.tasca.y[1] + 20, "text-anchor": "end", "font-size": PX.testo, "font-weight": 500, fill: C("carta") }, testoLucchetto));
+  lucchetto.append(s_("rect", { x: g.tasca.x + g.tasca.w - 6 - wL, y: g.tasca.y[1] + 25, width: wL, height: 20, rx: 6, fill: C("errore", "testo") }),
+    tx({ x: g.tasca.x + g.tasca.w - 13, y: g.tasca.y[1] + 40, "text-anchor": "end", "font-size": PX.testo, "font-weight": 500, fill: C("carta") }, testoLucchetto));
   gV.append(lucchetto);
   // corsie verso il varco: interfaccia (con il pulsante) e chiamata diretta (con lo script)
   const corsia = {};
@@ -373,7 +379,9 @@ export function monta(radice, lez, contesto) {
     s_("circle", { cx: g.agente.x + g.agente.w / 2 + 9, cy: g.agente.y + 56, r: 4, fill: C("carta") }),
     tx({ x: g.agente.x + 10, y: g.agente.y + 110, "font-size": PX.testo, "font-weight": 800, fill: C("agente", "testo") }, E.agente),
     tx({ x: g.agente.x + 10, y: g.agente.y + 128, "font-size": PX.testo, "font-weight": 800, fill: C("agente", "testo") }, E.agente_2));
-  const firmaAgente = tx({ x: g.agente.x + 10, y: g.agente.y + 160, "font-size": PX.testo, fill: C("tenue") }, " ");
+  // LOTTO 1: il nome dell'utente usato (es. «agente-qualificazione») e' piu' largo del riquadro dell'agente: va a capo
+  // dopo il trattino, cosi' non esce sopra i permessi (difetto visto nelle foto di Chrome, non dalla prova di layout)
+  const firmaAgente = s_("g", {});
   gC.append(firmaAgente);
   const corsie = sc.ingressi.map((ing, i) => {
     const gk = s_("g", {});
@@ -407,7 +415,7 @@ export function monta(radice, lez, contesto) {
     chip[a] = { g: gk, fondo, segno, simbolo, t };
   }
 
-  // --- registro di audit (in entrambe le viste)
+  // --- storico delle azioni (in entrambe le viste)
   const gR = s_("g", {});
   cam.append(gR);
   gR.append(s_("rect", { x: g.registro.x, y: g.registro.y, width: g.registro.w, height: g.registro.h, rx: 12, fill: C("carta"), stroke: C("linea"), "stroke-width": 1.5 }),
@@ -429,9 +437,9 @@ export function monta(radice, lez, contesto) {
   // ------------------------------------------------ disegno dello stato (senza movimento)
   function disegnaTasche() {
     const sog = trova(sc.soggetti, s.soggetto, "soggetto");
-    const val = [[sog.firma, sog.riga2], [sc.risorsa.nome, riempi(E.riga_risorsa, { broker: sc.risorsa.broker[s.broker_risorsa] })], [s.azione, E.riga_azione]];
+    const val = [[sog.a_nome, sog.riga2], [sc.risorsa.nome, riempi(E.riga_risorsa, { zona: sc.risorsa.zona[s.zona_risorsa] })], [s.azione, E.riga_azione]];
     tasche.forEach((t, i) => { t.r1.textContent = val[i][0]; t.r2.textContent = val[i][1]; });
-    lucchetto.setAttribute("opacity", s.internal_only ? "1" : "0");
+    lucchetto.setAttribute("opacity", s.solo_interno ? "1" : "0");
   }
   function disegnaLampade(stati) {
     lampade.forEach((l, i) => {
@@ -471,7 +479,7 @@ export function monta(radice, lez, contesto) {
       c.binario.style.setProperty("stroke", k === i ? C("azione") : C("linea"));
       c.g.style.setProperty("opacity", k === i ? "1" : String(kit.SCENA.sbiadito));
     });
-    firmaAgente.textContent = trova(sc.ingressi, s.ingresso, "ingresso").firma;
+    firmaAgente.replaceChildren(tx({ x: g.agente.x + 10, y: g.agente.y + 160, "font-size": PX.testo, fill: C("tenue") }, righeFirma(kit, trova(sc.ingressi, s.ingresso, "ingresso").a_nome)));
     const concesse = azioniIngresso(sc, s);
     for (const a of sc.azioni) disegnaChip(a, concesse.includes(a) ? "concessa" : "no");
     contatoreMai.textContent = " ";
@@ -491,10 +499,10 @@ export function monta(radice, lez, contesto) {
     righeR.replaceChildren(...(visibili.length ? visibili.map((r, k) => tx({ x: g.registro.x + 10, y: g.registro.righe_y[k], "font-size": PX.testo, "font-weight": r.ultima ? 700 : 500, fill: C(r.ruolo, "testo") }, r.testo))
       : [tx({ x: g.registro.x + 10, y: g.registro.righe_y[0], "font-size": PX.testo, fill: C("tenue") }, E.registro_vuoto)]));
   }
-  async function aggiungiRiga(firma, azione, esito, ruolo) {
+  async function aggiungiRiga(a_nome, azione, esito, ruolo) {
     contaRighe += 1;
     registro.forEach((r) => { r.ultima = false; });
-    registro.push({ testo: riempi(T.riga_audit, { n: contaRighe, firma, azione, esito }), ruolo, ultima: true });
+    registro.push({ testo: riempi(T.riga_audit, { n: contaRighe, a_nome, azione, esito }), ruolo, ultima: true });
     registro = registro.slice(-RIGHE_REGISTRO);
     disegnaRegistro();
     const nuova = righeR.lastChild;
@@ -521,10 +529,11 @@ export function monta(radice, lez, contesto) {
     figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : E.descrizione_scena)));
     if (ultimo && ultimo.extra) figli.push(h("p", {}, ultimo.extra));
     if (s.vista === "corridoi") figli.push(h("p", { class: "vp-legenda" }, E.legenda), h("p", {}, trova(sc.ingressi, s.ingresso, "ingresso").spiega));
+    else figli.push(h("p", { class: "vp-legenda" }, E.legenda_regole));
     figli.push(h("h4", {}, E.diario), h("div", { class: "vp-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     const voci = sc.glossario.filter((v) => v.passi.includes(s.segmento));
     if (voci.length) figli.push(h("h4", {}, E.glossario), h("ul", { class: "vp-glossario" }, ...voci.map((v) => h("li", {}, h("b", {}, v.termine), " — ", v[contesto.lingua]))));
-    figli.push(h("div", { class: "vp-esercizio" }, E.esercizio), h("div", { class: "vp-regola" }, E.regola));
+    figli.push(h("div", { class: "vp-esercizio" }, E.esercizio), h("div", { class: "vp-regola" }, E.regola), h("p", { class: "vp-legenda" }, E.finzione));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -539,9 +548,9 @@ export function monta(radice, lez, contesto) {
     const ordine = s.comandi.filter((id) => gruppi[id] && gruppi[id].parentNode === zonaPasso).map((id) => gruppi[id]);
     if (ordine.some((n, i) => zonaPasso.children[i] !== n)) for (const n of ordine) zonaPasso.append(n);
     const premi = (id, valore) => gruppi[id].querySelectorAll("button[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === valore)));
-    premi("vista", s.vista); premi("soggetto", s.soggetto); premi("azione", s.azione); premi("risorsa", s.broker_risorsa);
+    premi("vista", s.vista); premi("soggetto", s.soggetto); premi("azione", s.azione); premi("risorsa", s.zona_risorsa);
     premi("controllo", s.controllo); premi("canale", s.canale); premi("ingresso", s.ingresso);
-    inInternal.checked = s.internal_only;
+    inInterno.checked = s.solo_interno;
     const modificabile = s.ingresso === "propria";
     const concesse = azioniIngresso(sc, s);
     for (const [a, c] of Object.entries(caselle)) { c.checked = concesse.includes(a); c.disabled = !modificabile; }
@@ -556,7 +565,7 @@ export function monta(radice, lez, contesto) {
     for (const t of tasche) {
       if (!(await R.anima(t.valori, [{ opacity: 0, translate: "-10px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media }))) return false;
     }
-    if (s.internal_only) await R.pulsa(lucchetto, { scala: 1.15 });
+    if (s.solo_interno) await R.pulsa(lucchetto, { scala: 1.15 });
     return true;
   }
   async function manda(annota) {
@@ -595,7 +604,7 @@ export function monta(radice, lez, contesto) {
         stati[i] = "prova"; disegnaLampade(stati);
         if (!(await R.pulsa(lampade[i].luce, { scala: 1.3 }))) return false;
         stati[i] = r.esito; disegnaLampade(stati);
-        if (!(await R.attendi(D.breve))) return false;
+        if (!(await R.attendi(sc.tempi.pausa_regola_ms))) return false;
       }
       disegnaLampade(stati);
       if (!v.regoleOk) {
@@ -606,7 +615,7 @@ export function monta(radice, lez, contesto) {
         nota(g.nota.x, g.nota.y, v.nota, "errore");
         await R.scuoti(gettone);
         if (!(await R.viaggia(gettone, c.tr, { da: 1, a: 0, durata: D.viaggio }))) return false;
-        if (v.audit) await aggiungiRiga(v.audit.firma, v.audit.azione, v.audit.esito, "errore");
+        if (v.audit) await aggiungiRiga(v.audit.a_nome, v.audit.azione, v.audit.esito, "errore");
         return chiudi(v, annota);
       }
       await Promise.all([portaSu, portaGiu].map((p) => R.anima(p, [{ transform: "scaleY(1)" }, { transform: "scaleY(0.12)" }], { durata: D.media })));
@@ -622,12 +631,12 @@ export function monta(radice, lez, contesto) {
     crmFondo.style.setProperty("fill", C(ruoloEsito, "chiaro"));
     await R.pulsa(crm, { scala: 1.05 });
     nota(g.nota.x, g.nota.y, v.nota, ruoloEsito);
-    if (v.audit) await aggiungiRiga(v.audit.firma, v.audit.azione, v.audit.esito, ruoloEsito);
+    if (v.audit) await aggiungiRiga(v.audit.a_nome, v.audit.azione, v.audit.esito, ruoloEsito);
     return chiudi(v, annota);
   }
   function chiudi(v, annota) {
     ultimo = { classe: v.classe, testo: v.testo };
-    if (annota) diario = [{ classe: v.classe, testo: `${trova(sc.soggetti, s.soggetto, "soggetto").firma} · ${s.azione} → ${v.breve}` }, ...diario].slice(0, 4);
+    if (annota) diario = [{ classe: v.classe, testo: `${trova(sc.soggetti, s.soggetto, "soggetto").a_nome} · ${s.azione} → ${v.breve}` }, ...diario].slice(0, 4);
     disegnaDestra();
     return true;
   }
@@ -651,7 +660,7 @@ export function monta(radice, lez, contesto) {
         if (!ok) return false;
         R.scuoti(chip[p.azione].g);
         R.nota(note, { x: g.agente.x + 6, y: g.agente.y + 236, testo: T.breve_negata, ruolo: "errore", max: g.agente.w - 12, grassetto: true, maxRighe: 2 });
-        await aggiungiRiga(e.firma, p.azione, T.breve_negata, "errore");
+        await aggiungiRiga(e.a_nome, p.azione, T.breve_negata, "errore");
         break;
       }
       const ok = await R.viaggia(gettone, trTot);
@@ -661,7 +670,7 @@ export function monta(radice, lez, contesto) {
       conteggi[p.azione] = (conteggi[p.azione] || 0) + 1;
       disegnaChip(p.azione, "usata");
       R.pulsa(chip[p.azione].g, { scala: 1.06 });
-      if (!(await aggiungiRiga(e.firma, `${p.azione} ${p.oggetto}`, T.breve_consentita, e.prestata ? "avviso" : "ok"))) return false;
+      if (!(await aggiungiRiga(e.a_nome, `${p.azione} ${p.oggetto}`, T.breve_consentita, e.prestata ? "avviso" : "ok"))) return false;
       gettone.setAttribute("opacity", "0");
     }
     gettone.setAttribute("opacity", "0");
@@ -703,7 +712,7 @@ export function monta(radice, lez, contesto) {
     trova(sc.soggetti, nuovo.soggetto, "soggetto");
     trova(sc.ingressi, nuovo.ingresso, "ingresso");
     if (!sc.azioni.includes(nuovo.azione)) throw new Error(`stato_animazione: azione sconosciuta «${nuovo.azione}»`);
-    if (!(nuovo.broker_risorsa in sc.risorsa.broker)) throw new Error(`stato_animazione: broker_risorsa «${nuovo.broker_risorsa}»`);
+    if (!(nuovo.zona_risorsa in sc.risorsa.zona)) throw new Error(`stato_animazione: zona_risorsa «${nuovo.zona_risorsa}»`);
     if (!["server", "frontend"].includes(nuovo.controllo) || !["interfaccia", "diretta"].includes(nuovo.canale)) throw new Error("stato_animazione: controllo o canale non validi");
     if (!Array.isArray(nuovo.profilo) || nuovo.profilo.some((a) => !sc.azioni.includes(a))) throw new Error("stato_animazione: profilo non valido");
     if (!Array.isArray(nuovo.comandi) || nuovo.comandi.some((c) => !(c in GRUPPI))) throw new Error("stato_animazione: comandi non validi");

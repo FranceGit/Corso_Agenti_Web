@@ -11,169 +11,169 @@
   "striscia": "definizione",
   "livello1": {
    "domanda": {
-    "it": "Che cosa vuol dire «uscita strutturata validata contro uno schema» per la qualifica di un lead?",
-    "en": "What does «structured output validated against a schema» mean for a lead's qualification?"
+    "it": "Per il giudizio su un cliente, che cosa vuol dire chiedere al modello un output in JSON controllato con uno schema?",
+    "en": "For the assessment of a customer, what does it mean to ask the model for a JSON output checked against a schema?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Il modello risponde in JSON e il codice controlla campi, tipi e limiti",
-      "en": "The model answers in JSON and the code checks fields, types and limits"
+      "it": "Il modello risponde in JSON e, se il JSON si legge, il CRM lo usa subito così com'è",
+      "en": "The model answers in JSON and, if the JSON can be read, the CRM uses it straight away as it is"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: forma richiesta al modello e controllo dal nostro lato.",
-      "en": "Right: shape requested from the model and checked on our side."
+      "it": "Rileggi il passo 1: che cosa dice lo schema, oltre alla forma JSON?",
+      "en": "Read step 1 again: what does the schema say, besides the JSON form?"
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Il modello risponde in JSON e, se è JSON valido, il CRM lo può usare così com'è",
-      "en": "The model answers in JSON and, if it is valid JSON, the CRM can use it as it is"
+      "it": "Il modello sceglie da solo i campi più utili per ogni cliente e li manda al CRM",
+      "en": "The model picks by itself the most useful fields for each customer and sends them to the CRM"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "JSON valido non vuol dire forma giusta: «alto» al posto di un numero è JSON valido.",
-      "en": "Valid JSON does not mean the right shape: «alto» instead of a number is valid JSON."
+      "it": "È il contrario: i campi li fissa lo schema.",
+      "en": "It is the opposite: the schema fixes the fields."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Il modello sceglie da solo i campi più utili per ogni lead e li manda al CRM",
-      "en": "The model chooses by itself the most useful fields for each lead and sends them to the CRM"
+      "it": "Il CRM riscrive la risposta del modello in una tabella prima di salvarla",
+      "en": "The CRM rewrites the model's answer into a table before saving it"
      },
      "corretta": false,
-     "tipo_distrattore": "quasi",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "È il contrario.",
-      "en": "It is the opposite."
+      "it": "Nessuna riscrittura: la risposta si accetta o si rifiuta.",
+      "en": "No rewriting: the answer is accepted or refused."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Il CRM riformula la risposta del modello in una tabella prima di salvarla",
-      "en": "The CRM reformats the model's answer into a table before saving it"
+      "it": "Il modello risponde in JSON e l'assistente controlla campi, tipi e valori ammessi",
+      "en": "The model answers in JSON and the assistant checks fields, types and allowed values"
      },
-     "corretta": false,
-     "tipo_distrattore": "errata",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Nessuna riformulazione.",
-      "en": "No rewording."
+      "it": "Giusto: la forma si chiede al modello e si controlla dal nostro lato.",
+      "en": "Right: the shape is asked of the model and checked on our side."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Il lead compila un modulo con gli stessi campi della qualifica",
-      "en": "The lead fills in a form with the same fields as the qualification"
+      "it": "Il cliente compila un modulo con gli stessi campi del giudizio",
+      "en": "The customer fills in a form with the same fields as the assessment"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il modulo riguarda il lead; lo schema riguarda la risposta del modello.",
-      "en": "The form concerns the lead; the schema concerns the model's answer."
+      "it": "Lo schema riguarda la risposta del modello, non il cliente.",
+      "en": "The schema concerns the model's answer, not the customer."
      }
     }
    ],
    "perche": {
-    "it": "Lo schema è il contratto della risposta: categoria da un elenco chiuso, punteggio intero da 0 a 100, motivo; il validatore lo fa rispettare prima del CRM.",
-    "en": "The schema is the contract of the answer: category from a closed list, integer score from 0 to 100, reason; the validator enforces it before the CRM."
+    "it": "Rileggi il passo 1: lo schema scrive in un file le regole dell'output, e l'assistente le fa rispettare prima del CRM.",
+    "en": "Read step 1 again: the schema writes the output's rules in a file, and the assistant enforces them before the CRM."
    }
   },
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché non basta che la risposta sia JSON valido?",
-    "en": "Why is it not enough for the answer to be valid JSON?"
+    "it": "Per Pietro Gatti il modello risponde {\"categoria\": \"caldo\", \"punteggio\": \"alto\", \"motivo\": \"demo chiesta\"}. È un JSON che si legge. Va bene?",
+    "en": "For Pietro Gatti the model answers {\"categoria\": \"caldo\", \"punteggio\": \"alto\", \"motivo\": \"demo chiesta\"}. It is a JSON that can be read. Is it fine?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Il JSON valido può avere campi mancanti o tipi sbagliati",
-      "en": "Valid JSON can have missing fields or wrong types"
+      "it": "Sì: tutti e tre i campi ci sono",
+      "en": "Yes: all three fields are there"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: la sintassi è solo il primo controllo, poi viene la forma.",
-      "en": "Right: syntax is only the first check, then comes the shape."
+      "it": "Esserci non basta: conta anche il tipo.",
+      "en": "Being there is not enough: the type counts too."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Perché il JSON valido è più lento da leggere per il CRM",
-      "en": "Because valid JSON is slower for the CRM to read"
+      "it": "No: il punteggio deve essere un numero intero",
+      "en": "No: the score must be a whole number"
      },
-     "corretta": false,
-     "tipo_distrattore": "errata",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "La velocità non c'entra.",
-      "en": "Speed has nothing to do with it."
+      "it": "Giusto: un JSON che si legge può avere comunque un campo del tipo sbagliato.",
+      "en": "Right: a JSON that can be read can still have a field of the wrong type."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Perché il modello aggiunge sempre un campo in più",
-      "en": "Because the model always adds an extra field"
+      "it": "No: «demo chiesta» è un motivo troppo lungo per il CRM",
+      "en": "No: «demo chiesta» is too long a reason for the CRM"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Può succedere, non sempre: e non è l'unico difetto possibile.",
-      "en": "It can happen, not always: and it is not the only possible defect."
+      "it": "Lo schema chiede un testo breve, e questo lo è.",
+      "en": "The schema asks for a short text, and this is one."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché un parser JSON accetta anche testo libero",
-      "en": "Because a JSON parser also accepts free text"
+      "it": "No: «caldo» non è fra le categorie",
+      "en": "No: «caldo» is not among the categories"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Un parser JSON rifiuta il testo libero: il problema è dopo il parsing.",
-      "en": "A JSON parser rejects free text: the problem comes after parsing."
+      "it": "Rileggi l'elenco delle categorie nel passo 1.",
+      "en": "Read the list of categories in step 1 again."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché solo lo schema dice al CRM in che ordine mettere i lead",
-      "en": "Because only the schema tells the CRM in which order to put the leads"
+      "it": "Sì: il CRM sistema da solo il punteggio",
+      "en": "Yes: the CRM fixes the score by itself"
      },
      "corretta": false,
-     "tipo_distrattore": "quasi",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "L'ordinamento usa il punteggio; lo schema garantisce che il punteggio sia un intero valido.",
-      "en": "Sorting uses the score; the schema guarantees the score is a valid integer."
+      "it": "Il CRM non corregge niente: riceve quello che passa.",
+      "en": "The CRM corrects nothing: it receives whatever gets through."
      }
     }
    ],
    "perche": {
-    "it": "La sintassi JSON garantisce che si possa leggere, non che i campi abbiano la forma che il CRM si aspetta: per questo serve lo schema.",
-    "en": "JSON syntax guarantees it can be read, not that the fields have the shape the CRM expects: that is why the schema is needed."
+    "it": "Che un JSON si legga dice solo che è scritto bene; lo schema controlla anche che ogni campo abbia il tipo e i valori giusti.",
+    "en": "That a JSON can be read only says it is well written; the schema also checks that each field has the right type and values."
    }
   },
   "glossario": [
    {
-    "termine": "JSON Schema",
-    "it": "Formato che descrive i campi ammessi di un oggetto JSON, i loro tipi e quali sono obbligatori.",
-    "en": "Format that describes the allowed fields of a JSON object, their types and which ones are required."
+    "termine": "JSON",
+    "it": "Un modo di scrivere dati in un file di testo: coppie «campo: valore» fra parentesi graffe, che un programma legge senza errori.",
+    "en": "A way to write data in a text file: «field: value» pairs between curly brackets, that a program reads without errors."
    },
    {
-    "termine": "additionalProperties",
-    "it": "Parola di JSON Schema: se vale false, un campo non elencato in properties rende l'oggetto non valido.",
-    "en": "JSON Schema keyword: when false, a field not listed in properties makes the object invalid."
+    "termine": "CRM",
+    "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+    "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
    }
   ]
  },
@@ -189,21 +189,21 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "Con Groq e openai/gpt-oss-20b vuoi la modalità rigorosa delle uscite strutturate. Che cosa deve avere lo schema?",
-    "en": "With Groq and openai/gpt-oss-20b you want strict structured outputs. What must the schema have?"
+    "it": "Con Groq vuoi la modalità rigorosa, strict. Che cosa deve avere lo schema?",
+    "en": "With Groq you want the strict mode. What must the schema have?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
       "it": "Una descrizione in italiano per ogni campo",
-      "en": "An Italian description for every field"
+      "en": "A description in Italian for each field"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Le descrizioni aiutano il modello, non sono richieste dalla modalità rigorosa.",
-      "en": "Descriptions help the model, strict mode does not require them."
+      "it": "Le descrizioni aiutano il modello, ma la modalità rigorosa non le chiede.",
+      "en": "Descriptions help the model, but the strict mode does not ask for them."
      }
     },
     {
@@ -215,67 +215,67 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Quasi, ma i facoltativi non si tolgono dallo schema.",
-      "en": "Almost, but optional fields are not removed from the schema."
+      "it": "Rileggi il messaggio di Groq nella finestra 4 del passo 2.",
+      "en": "Read Groq's message in window 4 of step 2 again."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Tutti i campi in required e additionalProperties false",
-      "en": "Every field in required and additionalProperties false"
+      "it": "Tutti i campi obbligatori e nessun campo in più",
+      "en": "All fields required and no extra field"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: è ciò che la documentazione chiede per strict: true.",
-      "en": "Right: it is what the documentation asks for strict: true."
+      "it": "Giusto: in modalità rigorosa Groq vuole uno schema completo (required e additionalProperties: false).",
+      "en": "Right: in strict mode Groq wants a complete schema (required and additionalProperties: false)."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Il campo format con lo schema, come in Ollama",
-      "en": "The format field with the schema, as in Ollama"
+      "it": "Il campo format, come con Ollama",
+      "en": "The format field, as with Ollama"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "format è il campo di Ollama; con Groq lo schema va in response_format di tipo json_schema.",
-      "en": "format is Ollama's field; with Groq the schema goes in a json_schema response_format."
+      "it": "format è il campo di Ollama: Groq ne ha un altro.",
+      "en": "format is Ollama's field: Groq has another one."
      }
     },
     {
      "id": "E",
      "testo": {
       "it": "Il nome del modello scritto dentro lo schema",
-      "en": "The model name written inside the schema"
+      "en": "The model's name written inside the schema"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il modello si sceglie nella richiesta, non nello schema.",
-      "en": "The model is chosen in the request, not in the schema."
+      "it": "Il modello si sceglie nella configurazione, non nello schema.",
+      "en": "The model is chosen in the configuration, not in the schema."
      }
     }
    ],
    "perche": {
-    "it": "La modalità rigorosa vale solo su alcuni modelli e vuole uno schema chiuso: tutti i campi obbligatori e nessun campo in più.",
-    "en": "Strict mode works only on some models and wants a closed schema: every field required and no extra field."
+    "it": "Rileggi il passo 2 e il messaggio di Groq nella finestra 4: che cosa vuole la modalità rigorosa dallo schema?",
+    "en": "Read step 2 and Groq's message in window 4 again: what does the strict mode want from the schema?"
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Stesso schema, ma con Ollama: dove lo passi?",
-    "en": "Same schema, but with Ollama: where do you pass it?"
+    "it": "Stesso schema, ma con Ollama: dove lo mandi?",
+    "en": "Same schema, but with Ollama: where do you send it?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Nel campo format della richiesta a Ollama",
-      "en": "In the format field of the request to Ollama"
+      "it": "Nel campo format della richiesta",
+      "en": "In the request's format field"
      },
      "corretta": true,
      "tipo_distrattore": null,
@@ -287,27 +287,27 @@
     {
      "id": "b",
      "testo": {
-      "it": "In response_format con strict: true, come Groq",
-      "en": "In response_format with strict: true, like Groq"
+      "it": "In response_format con strict, come Groq",
+      "en": "In response_format with strict, as with Groq"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È la forma di Groq; Ollama usa il campo format.",
-      "en": "That is Groq's form; Ollama uses the format field."
+      "it": "È il campo di Groq.",
+      "en": "It is Groq's field."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Nelle istruzioni di sistema, come testo",
-      "en": "In the system instructions, as text"
+      "it": "Nelle istruzioni, come testo",
+      "en": "In the instructions, as text"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Aiuta, ma non è il vincolo: il campo format lo è.",
-      "en": "It helps, but it is not the constraint: the format field is."
+      "it": "Aiuta, ma è solo un invito: rileggi il passo 2.",
+      "en": "It helps, but it is only an invitation: read step 2 again."
      }
     },
     {
@@ -319,34 +319,39 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Lo schema viaggia con la richiesta, non nell'ambiente.",
-      "en": "The schema travels with the request, not in the environment."
+      "it": "Lo schema viaggia con la domanda, non nell'ambiente.",
+      "en": "The schema travels with the question, not in the environment."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Non si può: Ollama non ha uscite strutturate",
-      "en": "You cannot: Ollama has no structured outputs"
+      "it": "Da nessuna parte: Ollama non lo accetta",
+      "en": "Nowhere: Ollama does not accept it"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Ollama le ha, con il campo format.",
-      "en": "Ollama has them, with the format field."
+      "it": "Ollama ha il suo campo per lo schema.",
+      "en": "Ollama has its own field for the schema."
      }
     }
    ],
    "perche": {
-    "it": "Ogni motore ha il suo modo di ricevere lo schema: format in Ollama, response_format di tipo json_schema in Groq; la validazione nostra resta uguale per entrambi.",
-    "en": "Each engine has its own way to receive the schema: format in Ollama, a json_schema response_format in Groq; our validation stays the same for both."
+    "it": "Ogni backend ha il suo campo per ricevere lo schema: format in Ollama, response_format in Groq; la validazione dal nostro lato resta uguale per tutti.",
+    "en": "Each backend has its own field to receive the schema: format in Ollama, response_format in Groq; validation on our side stays the same for all."
    }
   },
   "glossario": [
    {
-    "termine": "JSON Schema",
-    "it": "Formato che descrive i campi ammessi di un oggetto JSON, i loro tipi e quali sono obbligatori.",
-    "en": "Format that describes the allowed fields of a JSON object, their types and which ones are required."
+    "termine": "Ollama",
+    "it": "Programma che fa lavorare un modello sul tuo computer: non serve la rete e non serve una chiave.",
+    "en": "A program that runs a model on your computer: no network and no key needed."
+   },
+   {
+    "termine": "modalità rigorosa",
+    "it": "Il modo in cui Groq garantisce che la risposta rispetti lo schema; vale solo per alcuni modelli.",
+    "en": "The way Groq guarantees that the answer respects the schema; only on some models."
    }
   ]
  },
@@ -362,41 +367,41 @@
   "striscia": "contro_esempio",
   "livello1": {
    "domanda": {
-    "it": "Un collega propone: «Con la modalità rigorosa di Groq la risposta rispetta sempre lo schema: togliamo il validatore Pydantic». Perché è un errore?",
-    "en": "A colleague proposes: «With Groq's strict mode the answer always respects the schema: let's remove the Pydantic validator». Why is it a mistake?"
+    "it": "Un collega propone: «Con la modalità rigorosa di Groq la risposta rispetta sempre lo schema: togliamo la validazione dal nostro lato». Perché è un errore?",
+    "en": "A colleague proposes: «With Groq's strict mode the answer always respects the schema: let's remove validation on our side». Why is it a mistake?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Perché la garanzia vale solo con quel motore e quello schema: cambiando backend, modello o schema il controllo sparisce",
-      "en": "Because the guarantee holds only with that engine and schema: changing backend, model or schema removes the check"
+      "it": "Perché la modalità rigorosa di Groq funziona soltanto se anche la validazione dal nostro lato resta accesa",
+      "en": "Because Groq's strict mode only works if validation on our side stays on as well"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Giusto: il backend finto e Ollama non hanno quella garanzia, e uno schema incompleto passa anche al motore.",
-      "en": "Right: the fake backend and Ollama do not have that guarantee, and an incomplete schema passes the engine too."
+      "it": "Groq non sa niente della nostra validazione: sono due controlli separati.",
+      "en": "Groq knows nothing about our validation: they are two separate checks."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Perché la modalità rigorosa di Groq funziona davvero soltanto se il validatore Pydantic resta acceso anche dal nostro lato",
-      "en": "Because Groq's strict mode really works only if the Pydantic validator also stays on, on our side"
+      "it": "La garanzia vale solo con quel backend, quel modello e uno schema completo: se cambia uno dei tre, il controllo sparisce",
+      "en": "The guarantee only holds with that backend, that model and a complete schema: if one of the three changes, the check disappears"
      },
-     "corretta": false,
-     "tipo_distrattore": "errata",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Il motore non sa nulla del nostro validatore: sono due controlli indipendenti.",
-      "en": "The engine knows nothing about our validator: they are two independent checks."
+      "it": "Giusto: il backend finto e Ollama non danno quella garanzia, e la modalità rigorosa vale solo per alcuni modelli.",
+      "en": "Right: the fake backend and Ollama give no such guarantee, and the strict mode only works on some models."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Perché la modalità rigorosa rende le risposte più lente e serve un controllo dei tempi",
-      "en": "Because strict mode makes answers slower and a timing check is needed"
+      "it": "Perché la modalità rigorosa rende le risposte più lente e allora serve un nostro controllo dei tempi",
+      "en": "Because the strict mode makes answers slower and so we need our own timing check"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -408,8 +413,8 @@
     {
      "id": "D",
      "testo": {
-      "it": "Perché la modalità rigorosa garantisce la forma ma non controlla mai i tipi dei campi",
-      "en": "Because strict mode guarantees the shape but never checks the field types"
+      "it": "Perché la modalità rigorosa garantisce la forma della risposta ma non controlla mai il tipo dei singoli campi che il modello scrive",
+      "en": "Because the strict mode guarantees the answer's shape but never checks the type of the single fields the model writes"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -420,48 +425,35 @@
     }
    ],
    "perche": {
-    "it": "Il vincolo del motore aiuta ma dipende dal motore, dal modello e dallo schema passato: il controllo dal nostro lato resta l'unico che vale per tutti i backend.",
-    "en": "The engine's constraint helps but depends on the engine, the model and the schema passed: our own check remains the only one valid for every backend."
+    "it": "Rileggi il passo 3: l'aiuto del backend dipende dal backend, dal modello e dallo schema mandato.",
+    "en": "Read step 3 again: the backend's help depends on the backend, the model and the schema sent."
    }
   },
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quale situazione mostra subito il problema senza validatore?",
-    "en": "Which situation shows the problem at once without a validator?"
+    "it": "Quale situazione mostra subito il danno senza validazione?",
+    "en": "Which situation shows the damage without validation right away?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Si passa al finto, che dà risposte storte",
-      "en": "You switch to the fake one, which gives crooked answers"
+      "it": "Si aggiunge un cliente nuovo al CRM",
+      "en": "A new customer is added to the CRM"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Giusto: le risposte storte arrivano dritte al CRM.",
-      "en": "Right: the crooked answers go straight to the CRM."
+      "it": "Un cliente in più non cambia la forma delle risposte.",
+      "en": "One more customer does not change the shape of the answers."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Si alza la temperatura del modello da 0 a 0,2",
-      "en": "You raise the model temperature from 0 to 0.2"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Con il vincolo rigoroso la forma resta; non è il caso che mostra il problema.",
-      "en": "With the strict constraint the shape stays; it is not the case that shows the problem."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Si aggiunge una categoria «tiepido» all'elenco",
-      "en": "You add a category «tiepido» to the list"
+      "it": "Si aggiunge una quarta categoria all'elenco",
+      "en": "A fourth category is added to the list"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
@@ -471,23 +463,23 @@
      }
     },
     {
-     "id": "d",
+     "id": "c",
      "testo": {
-      "it": "Si chiede la qualifica di un lead senza storico",
-      "en": "You ask for the qualification of a lead with no history"
+      "it": "Si chiede il giudizio su un cliente nuovo, senza nessuna storia",
+      "en": "You ask for an assessment of a new customer, with no history at all"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il contenuto cambia, ma con il vincolo la forma resta: il problema nasce quando il vincolo manca.",
-      "en": "The content changes, but with the constraint the shape stays: the problem arises when the constraint is missing."
+      "it": "Cambia il contenuto, non la forma: con la garanzia attiva la forma resta.",
+      "en": "The content changes, not the shape: with the guarantee on, the shape stays."
      }
     },
     {
-     "id": "e",
+     "id": "d",
      "testo": {
-      "it": "Si sposta GROQ_API_KEY in un segreto di Codespaces",
-      "en": "You move GROQ_API_KEY into a Codespaces secret"
+      "it": "Si sposta GROQ_API_KEY in un segreto del Codespace",
+      "en": "GROQ_API_KEY is moved to a Codespace secret"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -495,18 +487,36 @@
       "it": "Riguarda la chiave, non la forma delle risposte.",
       "en": "It concerns the key, not the shape of the answers."
      }
+    },
+    {
+     "id": "e",
+     "testo": {
+      "it": "Si passa al backend finto, che dà anche risposte sbagliate",
+      "en": "You switch to the fake backend, which also gives wrong answers"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: le risposte sbagliate arrivano dritte al CRM.",
+      "en": "Right: the wrong answers go straight into the CRM."
+     }
     }
    ],
    "perche": {
-    "it": "Il controllo si misura quando il vincolo del motore manca: il backend finto, Ollama senza format, Groq al meglio o uno schema incompleto.",
-    "en": "The check proves itself when the engine's constraint is missing: the fake backend, Ollama without format, best-effort Groq or an incomplete schema."
+    "it": "Il danno si vede quando la garanzia del backend manca: il backend finto, Ollama, Groq senza modalità rigorosa o uno schema incompleto.",
+    "en": "The damage shows when the backend's guarantee is missing: the fake backend, Ollama, Groq without strict mode or an incomplete schema."
    }
   },
   "glossario": [
    {
-    "termine": "Pydantic",
-    "it": "Libreria Python che valida i dati contro un modello di tipi e limiti e produce errori che nominano il campo.",
-    "en": "Python library that validates data against a model of types and limits and produces errors naming the field."
+    "termine": "CRM",
+    "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+    "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+   },
+   {
+    "termine": "schema",
+    "it": "Il file che dice quali campi deve avere un JSON, di che tipo, e quali sono obbligatori.",
+    "en": "The file that says which fields a JSON must have, of what type, and which are required."
    }
   ]
  },
@@ -522,15 +532,15 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Il validatore rifiuta la risposta: «'punteggio': atteso un intero, ricevuto \"alto\"». Che cosa deve fare l'assistente?",
-    "en": "The validator rejects the answer: «'punteggio': integer expected, got \"alto\"». What must the assistant do?"
+    "it": "Sul giudizio di Noemi Galbiati l'assistente rifiuta la risposta: «'punteggio': atteso un intero, ricevuto \"alto\"». Che cosa deve fare?",
+    "en": "On the assessment of Noemi Galbiati the assistant refuses the answer: «'punteggio': atteso un intero, ricevuto \"alto\"». What must it do?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Convertire «alto» in 80 e salvare il lead",
-      "en": "Convert «alto» into 80 and save the lead"
+      "it": "Convertire «alto» in 80 e salvare il cliente",
+      "en": "Convert «alto» to 80 and save the customer"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
@@ -542,44 +552,31 @@
     {
      "id": "B",
      "testo": {
-      "it": "Salvare il lead senza punteggio e proseguire",
-      "en": "Save the lead without a score and carry on"
+      "it": "Salvare il cliente senza punteggio e proseguire",
+      "en": "Save the customer without a score and carry on"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il punteggio è obbligatorio: senza, il lead finisce fuori ordine.",
-      "en": "The score is required: without it, the lead ends up out of order."
+      "it": "Il punteggio è obbligatorio: senza, il cliente finisce fuori ordine.",
+      "en": "The score is required: without it, the customer ends up out of order."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Ripetere la richiesta finché il modello non risponde bene",
-      "en": "Repeat the request until the model answers well"
+      "it": "Ripetere la domanda al modello finché non risponde nel modo giusto",
+      "en": "Repeat the question to the model until it answers the right way"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Ripetere senza limite consuma il piano gratuito e può non finire mai.",
-      "en": "Repeating without a limit uses up the free plan and may never end."
+      "it": "Rileggi il passo 4: quante volte si richiede al modello?",
+      "en": "Read step 4 again: how many times is the model asked again?"
      }
     },
     {
      "id": "D",
-     "testo": {
-      "it": "Errore sul campo e al massimo un nuovo tentativo",
-      "en": "Error on the field and at most one new attempt"
-     },
-     "corretta": true,
-     "tipo_distrattore": null,
-     "spiegazione": {
-      "it": "Giusto: un tentativo dichiarato, poi lo stop con il messaggio.",
-      "en": "Right: one declared attempt, then the stop with the message."
-     }
-    },
-    {
-     "id": "E",
      "testo": {
       "it": "Passare al backend finto, che risponde sempre bene",
       "en": "Switch to the fake backend, which always answers well"
@@ -587,104 +584,117 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il finto restituisce anche risposte storte, e passarci in silenzio è un ripiego.",
-      "en": "The fake one also returns crooked answers, and switching silently is a fallback."
+      "it": "Il finto dà anche risposte sbagliate, e passarci senza dirlo è un ripiego.",
+      "en": "The fake one also gives wrong answers, and switching to it without saying so is a fallback."
+     }
+    },
+    {
+     "id": "E",
+     "testo": {
+      "it": "Errore che nomina il campo e al massimo un nuovo tentativo",
+      "en": "An error naming the field and at most one new attempt"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: un tentativo dichiarato, poi lo stop con il messaggio.",
+      "en": "Right: one declared attempt, then the stop with the message."
      }
     }
    ],
    "perche": {
-    "it": "Una risposta storta diventa un errore che nomina il campo: al massimo un nuovo tentativo dichiarato, poi ci si ferma, mai un valore inventato.",
-    "en": "A crooked answer becomes an error naming the field: at most one declared retry, then it stops, never an invented value."
+    "it": "Rileggi il passo 4: una risposta rifiutata, quanti nuovi tentativi, e poi?",
+    "en": "Read step 4 again: a refused answer, how many new attempts, and then?"
    }
   },
   "livello2": {
    "tipo": "diagnosi",
    "domanda": {
-    "it": "Il nuovo tentativo dà di nuovo «alto» con il backend finto. Perché?",
-    "en": "The new attempt gives «alto» again with the fake backend. Why?"
+    "it": "Perché la validazione si prova bene con il backend finto?",
+    "en": "Why is validation well tested with the fake backend?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché il finto è deterministico",
-      "en": "Because the fake one is deterministic"
+      "it": "Dà sempre le stesse risposte, giuste e sbagliate, senza rete",
+      "en": "It always gives the same answers, right and wrong, with no network"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: per questo il validatore si prova con il finto, senza rete e con esiti uguali.",
-      "en": "Right: that is why the validator is tested with the fake one, offline and with identical results."
+      "it": "Giusto: ogni prova dà lo stesso esito, senza chiave e senza rete.",
+      "en": "Right: every trial gives the same outcome, with no key and no network."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Perché il validatore ha memorizzato la prima risposta",
-      "en": "Because the validator stored the first answer"
+      "it": "Perché ricorda la prima risposta e la corregge da solo",
+      "en": "Because it remembers the first answer and corrects it by itself"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il validatore non memorizza: controlla ogni risposta.",
-      "en": "The validator stores nothing: it checks every answer."
+      "it": "Il finto non corregge niente.",
+      "en": "The fake one corrects nothing."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Perché il finto ignora lo schema solo al primo tentativo",
-      "en": "Because the fake one ignores the schema only on the first attempt"
+      "it": "Perché rispetta sempre lo schema, qualunque domanda gli si faccia",
+      "en": "Because it always respects the schema, whatever it is asked"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il finto non legge lo schema mai: restituisce sempre le sue risposte fisse.",
-      "en": "The fake one never reads the schema: it always returns its fixed answers."
+      "it": "Il finto dà apposta anche risposte sbagliate.",
+      "en": "The fake one gives wrong answers on purpose too."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché Groq è spento e il finto risponde al suo posto",
-      "en": "Because Groq is off and the fake one answers in its place"
+      "it": "Perché usa il modello di Groq senza bisogno di chiave",
+      "en": "Because it uses Groq's model without needing a key"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il backend si sceglie nella configurazione, non cambia da solo.",
-      "en": "The backend is chosen in the configuration, it does not change by itself."
+      "it": "Il finto non usa nessun modello.",
+      "en": "The fake one uses no model."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché manca il segreto GROQ_API_KEY",
-      "en": "Because the GROQ_API_KEY secret is missing"
+      "it": "Perché consuma meno token di Ollama a ogni prova",
+      "en": "Because it uses fewer tokens than Ollama at each trial"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il finto non usa chiavi.",
-      "en": "The fake one uses no keys."
+      "it": "Il finto non conta token: non chiama nessun modello.",
+      "en": "The fake one counts no tokens: it calls no model."
      }
     }
    ],
    "perche": {
-    "it": "Il backend finto restituisce risposte fisse, valide e storte: rende ripetibili i test del validatore, quindi ripetere con lui dà sempre lo stesso esito.",
-    "en": "The fake backend returns fixed answers, valid and crooked: it makes the validator tests repeatable, so retrying with it always gives the same result."
+    "it": "Il backend finto dà risposte fisse, giuste e sbagliate: la validazione si prova senza rete e con esiti sempre uguali.",
+    "en": "The fake backend gives fixed answers, right and wrong: validation is tested with no network and with outcomes always the same."
    }
   },
   "glossario": [
    {
-    "termine": "ripiego silenzioso",
-    "it": "Un guasto nascosto dietro un valore che sembra normale, senza avvisare nessuno.",
-    "en": "A failure hidden behind a value that looks normal, without warning anyone."
+    "termine": "CRM",
+    "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+    "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
    },
    {
-    "termine": "errore che parla",
-    "it": "Un errore che dice che cosa manca e come rimediare (per esempio «GROQ_API_KEY mancante»), invece di una risposta vuota.",
-    "en": "An error that says what is missing and how to fix it (for example «GROQ_API_KEY missing»), instead of an empty answer."
+    "termine": "schema",
+    "it": "Il file che dice quali campi deve avere un JSON, di che tipo, e quali sono obbligatori.",
+    "en": "The file that says which fields a JSON must have, of what type, and which are required."
    }
   ]
  }

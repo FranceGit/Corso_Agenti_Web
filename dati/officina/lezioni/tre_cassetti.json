@@ -3,41 +3,57 @@
  "pillola": "PO4.3",
  "componente": "tre_cassetti",
  "titolo": {
-  "it": "Il banco del server",
-  "en": "The server workbench"
+  "it": "Il tuo server per il CRM: strumenti, risorse, prompt",
+  "en": "Your own server for the CRM: tools, resources, prompts"
  },
  "sottotitolo": {
-  "it": "Scrivi il tuo server MCP per il CRM: metti i pezzi nei tre cassetti giusti, apri le schede degli strumenti e segui una richiesta attraverso il cancello dello schema.",
-  "en": "Write your own MCP server for the CRM: put the pieces in the right three drawers, open the tool cards and follow a request through the schema gate."
+  "it": "Un server MCP scritto da te: i tre tipi di cose che può offrire, la descrizione di uno strumento, il controllo degli argomenti e due errori molto diversi.",
+  "en": "An MCP server written by you: the three kinds of things it can offer, a tool's description, the check on the arguments and two very different errors."
  },
  "segmenti": [
   {
    "id": "primitive",
    "titolo": {
-    "it": "Tre cassetti, tre padroni",
-    "en": "Three drawers, three owners"
+    "it": "1. Un server tuo: tre tipi di offerta",
+    "en": "1. A server of your own: three kinds of offer"
    },
    "narrazione": [
     {
-     "it": "Ora il server lo scrivi tu: offre tre primitive, ognuna con un padrone diverso [MCP-SPEC-2026]:",
-     "en": "Now you write the server: it offers three primitives, each with a different owner [MCP-SPEC-2026]:"
+     "it": "I server pronti non conoscono il tuo CRM: ne scrivi uno tuo. Offre tre tipi di cose: nella scena, tre cassetti con sopra chi decide.",
+     "en": "Ready-made servers do not know your CRM: you write your own. It offers three kinds of things: in the scene, three drawers showing who decides."
     },
     {
-     "it": "• strumenti: li sceglie il modello, quando servono (cerca_contatto, invia_email);",
-     "en": "• tools: the model chooses them, when needed (cerca_contatto, invia_email);"
+     "it": "• strumenti: azioni che sceglie il modello (cerca_contatto, invia_email);",
+     "en": "• tools: actions the model chooses (cerca_contatto, invia_email);"
     },
     {
-     "it": "• risorse: le allega il client come contesto (il listino, la scheda di un contatto);",
-     "en": "• resources: the client attaches them as context (the price list, a contact's record);"
+     "it": "• risorse: contenuti da leggere, che il client allega alla conversazione (il listino);",
+     "en": "• resources: content to read, attached by the client to the conversation (the price list);"
     },
     {
-     "it": "• prompt: li sceglie l'utente dal menu, come comandi (prepara_followup).",
-     "en": "• prompts: the user picks them from the menu, as commands (prepara_followup)."
+     "it": "• prompt: comandi pronti che l'utente sceglie da un menu (prepara_followup).",
+     "en": "• prompts: ready-made commands the user picks from a menu (prepara_followup)."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli pezzo e cassetto e premi «Metti nel cassetto», anche in un cassetto che ti sembra sbagliato: nella finestra 2 guarda dove finisce il pezzo e i contatori.",
-    "en": "In window 3 choose piece and drawer and press «Put in the drawer», also into a drawer that looks wrong: in window 2 watch where the piece ends up and the counters."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli un pezzo e un cassetto, poi premi «Metti nel cassetto».",
+      "en": "Choose a piece and a drawer, then press «Put in the drawer»."
+     },
+     {
+      "it": "Prova anche un cassetto sbagliato.",
+      "en": "Try a wrong drawer too."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda dove finisce il pezzo; nella finestra 4 leggi il perché.",
+     "en": "In window 2 see where the piece lands; in window 4 read why."
+    }
    },
    "concetti": [
     "CO30"
@@ -54,28 +70,57 @@
     "variante": "giusta",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "scheda",
    "titolo": {
-    "it": "La scheda di uno strumento",
-    "en": "A tool's card"
+    "it": "2. La descrizione di uno strumento",
+    "en": "2. A tool's description"
    },
    "narrazione": [
     {
-     "it": "Uno strumento si descrive con nome, descrizione e inputSchema, lo schema JSON degli argomenti: required elenca i campi obbligatori, additionalProperties false vieta quelli in più.",
-     "en": "A tool is described by a name, a description and an inputSchema, the JSON schema of its arguments: required lists the mandatory fields, additionalProperties false forbids extra ones."
+     "it": "Il modello non vede il codice di uno strumento: legge la sua descrizione, scritta da te. Le righe che contano:",
+     "en": "The model does not see a tool's code: it reads its description, which you write. Key lines:"
     },
     {
-     "it": "Con outputSchema il server promette la forma della risposta: la mette in structuredContent e, per i client più vecchi, anche in un blocco di testo [MCP-SPEC-2026].",
-     "en": "With outputSchema the server promises the shape of the answer: it puts it in structuredContent and, for older clients, also in a text block [MCP-SPEC-2026]."
+     "it": "• inputSchema: quali argomenti vuole lo strumento;",
+     "en": "• inputSchema: which arguments the tool wants;"
+    },
+    {
+     "it": "• required: quali sono obbligatori;",
+     "en": "• required: which ones are mandatory;"
+    },
+    {
+     "it": "• additionalProperties false: nessun argomento in più.",
+     "en": "• additionalProperties false: no extra arguments."
+    },
+    {
+     "it": "outputSchema, se c'è, dice che forma avrà la risposta.",
+     "en": "outputSchema, if present, says what shape the answer will have."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 apri la scheda di cerca_contatto e poi di invia_email: nella finestra 2, che cosa ha la prima che la seconda non ha?",
-    "en": "In window 3 open the card of cerca_contatto and then of invia_email: in window 2, what does the first have that the second lacks?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi il pulsante cerca_contatto.",
+      "en": "Press the cerca_contatto button."
+     },
+     {
+      "it": "Chiudi e premi il pulsante invia_email.",
+      "en": "Close it and press the invia_email button."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda le righe accese: che cosa ha in più la prima descrizione?",
+     "en": "In window 2 look at the highlighted lines: what extra does the first description have?"
+    }
    },
    "concetti": [
     "CO31"
@@ -98,24 +143,45 @@
     "variante": "giusta",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "cancello",
    "titolo": {
-    "it": "Il cancello dell'inputSchema",
-    "en": "The inputSchema gate"
+    "it": "3. Il controllo degli argomenti",
+    "en": "3. The check on the arguments"
    },
    "narrazione": [
     {
-     "it": "Il server valida ogni ingresso contro l'inputSchema prima di toccare il CRM. Un argomento storto non è un guasto: torna al modello come risultato con isError true e un messaggio chiaro, e il modello corregge al giro dopo.",
-     "en": "The server validates every input against the inputSchema before touching the CRM. A crooked argument is not a fault: it returns to the model as a result with isError true and a clear message, and the model fixes it next round."
+     "it": "Prima di toccare il CRM il server controlla gli argomenti con inputSchema: nella scena è la sbarra all'ingresso.",
+     "en": "Before touching the CRM the server checks the arguments against inputSchema: the bar at the entrance, in the scene."
+    },
+    {
+     "it": "Un argomento sbagliato non è un guasto: il server risponde con un messaggio chiaro, il modello corregge e riprova. Nella scena questo secondo tentativo è il «giro 2».",
+     "en": "A wrong argument is not a fault: the server answers with a clear message, the model fixes it and retries. In the scene this second attempt is «round 2»."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 rompi la richiesta in uno dei tre modi e premi «Manda»: nella finestra 2 guarda dove si chiude il cancello e che cosa cambia al secondo giro.",
-    "en": "In window 3 break the request in one of the three ways and press «Send»: in window 2 watch where the gate closes and what changes on the second round."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Manca l'email»: la richiesta parte da sola.",
+      "en": "Choose «Email missing»: the request starts by itself."
+     },
+     {
+      "it": "Scegli «Argomento in più: cancella_tutto».",
+      "en": "Choose «Extra argument: cancella_tutto»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda dove si ferma la richiesta al giro 1 e che cosa cambia al giro 2.",
+     "en": "In window 2 see where round 1 stops and what changes in round 2."
+    }
    },
    "concetti": [
     "CO31"
@@ -137,32 +203,49 @@
     "variante": "manca_campo",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "due_errori",
    "titolo": {
-    "it": "Due errori diversi",
-    "en": "Two different errors"
+    "it": "4. Due errori diversi",
+    "en": "4. Two different errors"
    },
    "narrazione": [
     {
-     "it": "Gli errori sono di due tipi:",
-     "en": "Errors come in two kinds:"
+     "it": "Non tutti gli errori sono uguali:",
+     "en": "Not all errors are alike:"
     },
     {
-     "it": "• di esecuzione (contatto inesistente, data nel formato sbagliato): isError true e un messaggio su cui il modello può ritentare;",
-     "en": "• execution errors (contact not found, date in the wrong format): isError true and a message the model can retry on;"
+     "it": "• errore che l'assistente può correggere: lo strumento esiste, ma qualcosa non va (contatto inesistente). Il messaggio torna al modello, che riprova;",
+     "en": "• an error the assistant can fix: the tool exists, but something is wrong (no such contact). The message returns to the model, which retries;"
     },
     {
-     "it": "• di protocollo (strumento sconosciuto, richiesta malformata): un errore JSON-RPC, da cui il modello difficilmente si riprende.",
-     "en": "• protocol errors (unknown tool, malformed request): a JSON-RPC error, from which the model rarely recovers."
+     "it": "• errore di collegamento: lo strumento chiesto non esiste. Non c'è niente da correggere: nessun giro 2.",
+     "en": "• a connection error: the tool asked for does not exist. There is nothing to fix: no round 2."
     }
    ],
-   "prova": {
-    "it": "Manda «Contatto inesistente» e poi «Nome inventato»: nella finestra 2 confronta dove si ferma la richiesta e se parte un secondo giro.",
-    "en": "Send «Contact not found» and then «Invented name»: in window 2 compare where the request stops and whether a second round starts."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Contatto inesistente».",
+      "en": "Choose «No such contact»."
+     },
+     {
+      "it": "Scegli «Nome inventato: trova_persona».",
+      "en": "Choose «Made-up name: trova_persona»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda se parte il giro 2; nella finestra 4, «Per chi vuole» dà i nomi tecnici.",
+     "en": "In window 2 see whether round 2 starts; in window 4, «For the curious» gives the technical names."
+    }
    },
    "concetti": [
     "CO31"
@@ -182,28 +265,45 @@
     "variante": "inesistente",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "errori"
    }
   },
   {
    "id": "annotazioni",
    "titolo": {
-    "it": "Etichette, non recinti; niente sessioni",
-    "en": "Labels, not fences; no sessions"
+    "it": "5. Le annotazioni: etichette, non limiti",
+    "en": "5. Annotations: labels, not limits"
    },
    "narrazione": [
     {
-     "it": "Le annotazioni come readOnlyHint descrivono lo strumento, ma il client non le considera affidabili se non si fida del server: il recinto vero è il codice del server.",
-     "en": "Annotations such as readOnlyHint describe the tool, but a client trusts them only if it trusts the server: the real fence is the server's code."
+     "it": "Un'annotazione è un'etichetta che il server mette su uno strumento. readOnlyHint, «suggerimento: sola lettura», dichiara che lo strumento non modifica niente.",
+     "en": "An annotation is a label the server puts on a tool. readOnlyHint declares that the tool changes nothing."
     },
     {
-     "it": "Nella revisione 2026-07-28 non ci sono sessioni: ogni richiesta porta versione e capacità nel _meta, e uno stato fra due chiamate passa solo come identificativo esplicito.",
-     "en": "In revision 2026-07-28 there are no sessions: every request carries version and capabilities in _meta, and state between two calls travels only as an explicit identifier."
+     "it": "Ma è solo una dichiarazione di chi ha scritto il server, e può essere falsa. Il limite vero è ciò che il codice fa.",
+     "en": "But it is only a declaration by whoever wrote the server, and it can be false. The real limit is what the code does."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi readOnlyHint su invia_email e manda la mail: nella finestra 2 guarda l'etichetta dello strumento e dove arriva la busta.",
-    "en": "In window 3 turn on readOnlyHint on invia_email and send the email: in window 2 watch the tool's label and where the envelope lands."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «readOnlyHint su invia_email».",
+      "en": "Turn on «readOnlyHint on invia_email»."
+     },
+     {
+      "it": "Premi «Manda la mail».",
+      "en": "Press «Send the email»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda l'etichetta dello strumento e dove arriva la mail.",
+     "en": "In window 2 look at the tool's label and where the email ends up."
+    }
    },
    "concetti": [
     "CO31",
@@ -221,28 +321,45 @@
     "variante": "mail",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "sessioni"
    }
   },
   {
    "id": "decidi_cassetti",
    "titolo": {
-    "it": "Decidi tu: strumento, risorsa o prompt?",
-    "en": "You decide: tool, resource or prompt?"
+    "it": "6. Decidi tu: strumento, risorsa o prompt?",
+    "en": "6. You decide: tool, resource or prompt?"
    },
    "narrazione": [
     {
-     "it": "Cinque bisogni del CRM: per ognuno scegli strumento, risorsa o prompt pensando a chi lo decide.",
-     "en": "Five CRM needs: for each one choose tool, resource or prompt by thinking about who decides it."
+     "it": "Cinque bisogni del CRM. Per ognuno chiediti chi decide: il modello, il client o l'utente?",
+     "en": "Five CRM needs. For each ask yourself who decides: the model, the client or the user?"
     },
     {
-     "it": "Lo metti in pratica nell'esercizio 10 «MCP in pratica», nella parte sul server del CRM: strumenti minimi, schemi chiusi e annotazioni oneste.",
-     "en": "You practise it in exercise 10 «MCP in practice», in the part on the CRM server: minimal tools, closed schemas and honest annotations."
+     "it": "In pratica: esercizio 10 «MCP in pratica», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 10 «MCP in practice», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una risposta per bisogno e premi «Controlla»: la 2 porta ogni pezzo al suo cassetto, la 4 dice il perché.",
-    "en": "In window 3 choose an answer per need and press «Check»: 2 carries each piece to its drawer, 4 gives the reason."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni bisogno.",
+      "en": "Choose an answer for each need."
+     },
+     {
+      "it": "Premi «Controlla», poi «Mostra la prossima» fino all'ultima.",
+      "en": "Press «Check», then «Show the next one» up to the last."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 leggi il perché.",
+     "en": "In window 4 read why."
+    }
    },
    "concetti": [
     "CO30"
@@ -259,27 +376,28 @@
     "variante": "giusta",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Un server MCP offre strumenti scelti dal modello, risorse allegate dal client e prompt lanciati dall'utente.",
-     "en": "An MCP server offers tools chosen by the model, resources attached by the client and prompts launched by the user."
+     "it": "Un server MCP offre strumenti scelti dal modello, risorse allegate dal client e prompt scelti dall'utente.",
+     "en": "An MCP server offers tools chosen by the model, resources attached by the client and prompts picked by the user."
     },
     {
-     "it": "Il server valida sempre l'inputSchema chiuso di ogni strumento: gli argomenti sbagliati tornano con isError, uno strumento sconosciuto è un errore di protocollo.",
-     "en": "The server always validates each tool's closed inputSchema: wrong arguments come back with isError, an unknown tool is a protocol error."
+     "it": "Il server controlla sempre gli argomenti: un errore che l'assistente può correggere torna al modello; uno strumento che non esiste no.",
+     "en": "The server always checks the arguments: an error the assistant can fix returns to the model; a missing tool does not."
     },
     {
-     "it": "Le annotazioni sono indizi, non recinti, e nella revisione 2026-07-28 nessuno stato vive nella connessione: passa come identificativo esplicito.",
-     "en": "Annotations are hints, not fences, and in revision 2026-07-28 no state lives in the connection: it travels as an explicit identifier."
+     "it": "Le annotazioni sono etichette: il limite vero è il codice del server.",
+     "en": "Annotations are labels: the real limit is the server's code."
     }
    ],
    "concetti": [
@@ -302,7 +420,8 @@
     "variante": "giusta",
     "annotazione": false,
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   }
  ],
@@ -353,8 +472,8 @@
      "en": "User"
     },
     "verbo": {
-     "it": "lancia",
-     "en": "launches"
+     "it": "sceglie",
+     "en": "picks"
     },
     "colore": "identita_3"
    }
@@ -365,8 +484,8 @@
     "nome": "cerca_contatto",
     "cassetto": "strumenti",
     "perche": {
-     "it": "cerca_contatto lo chiama il modello quando gli serve un contatto: è uno strumento.",
-     "en": "cerca_contatto is called by the model when it needs a contact: it is a tool."
+     "it": "cerca_contatto lo sceglie il modello quando gli serve un contatto: è uno strumento.",
+     "en": "The model chooses cerca_contatto when it needs a contact: it is a tool."
     },
     "scheda": [
      {
@@ -426,8 +545,8 @@
     "nome": "invia_email",
     "cassetto": "strumenti",
     "perche": {
-     "it": "invia_email la decide il modello dentro il compito: è uno strumento, e chiede conferma prima di scrivere a un cliente.",
-     "en": "invia_email is decided by the model within the task: it is a tool, and it asks for confirmation before writing to a customer."
+     "it": "invia_email la decide il modello mentre lavora: è uno strumento. Prima di scrivere a un cliente serve una conferma umana.",
+     "en": "The model decides on invia_email while working: it is a tool. Before writing to a customer you need human confirmation."
     },
     "scheda": [
      {
@@ -476,8 +595,8 @@
     "nome": "crm://listino",
     "cassetto": "risorse",
     "perche": {
-     "it": "Il listino si legge come contesto e lo allega il client: è una risorsa.",
-     "en": "The price list is read as context and attached by the client: it is a resource."
+     "it": "Il listino è un contenuto da leggere, e lo allega il client: è una risorsa.",
+     "en": "The price list is content to read, and the client attaches it: it is a resource."
     },
     "scheda": [
      {
@@ -503,8 +622,8 @@
     "nome": "crm://contatti/42",
     "cassetto": "risorse",
     "perche": {
-     "it": "La scheda del contatto aperto la allega l'app alla conversazione: è una risorsa, da un modello di indirizzo crm://contatti/{id}.",
-     "en": "The open contact's record is attached by the app to the conversation: it is a resource, from the address template crm://contatti/{id}."
+     "it": "I dati del contatto aperto li allega il client alla conversazione: è una risorsa. L'indirizzo crm://contatti/{id} vale per ogni contatto: cambia solo il numero.",
+     "en": "The client attaches the open contact's data to the conversation: it is a resource. The address crm://contatti/{id} works for every contact: only the number changes."
     },
     "scheda": [
      {
@@ -530,8 +649,8 @@
     "nome": "prepara_followup",
     "cassetto": "prompt",
     "perche": {
-     "it": "«Prepara follow-up» lo sceglie il venditore dal menu: è un prompt, un comando dell'utente.",
-     "en": "«Prepare follow-up» is picked by the salesperson from the menu: it is a prompt, a user command."
+     "it": "«Prepara follow-up» lo sceglie il venditore dal menu: è un prompt, un comando pronto dell'utente.",
+     "en": "The salesperson picks «Prepare follow-up» from the menu: it is a prompt, a ready-made command of the user."
     },
     "scheda": [
      {
@@ -615,8 +734,8 @@
    {
     "id": "campo_in_piu",
     "nome": {
-     "it": "Campo in più: cancella_tutto",
-     "en": "Extra field: cancella_tutto"
+     "it": "Argomento in più: cancella_tutto",
+     "en": "Extra argument: cancella_tutto"
     },
     "strumento": "cerca_contatto",
     "argomenti": {
@@ -645,7 +764,7 @@
     "id": "inesistente",
     "nome": {
      "it": "Contatto inesistente",
-     "en": "Contact not found"
+     "en": "No such contact"
     },
     "strumento": "cerca_contatto",
     "argomenti": {
@@ -659,7 +778,7 @@
     "id": "nome_inventato",
     "nome": {
      "it": "Nome inventato: trova_persona",
-     "en": "Invented name: trova_persona"
+     "en": "Made-up name: trova_persona"
     },
     "strumento": "trova_persona",
     "argomenti": {
@@ -689,28 +808,28 @@
   },
   "messaggi": {
    "manca": {
-    "it": "{campo}: campo obbligatorio mancante",
-    "en": "{campo}: required field missing"
+    "it": "{campo}: argomento obbligatorio mancante",
+    "en": "{campo}: mandatory argument missing"
    },
    "piu": {
-    "it": "{campo}: campo non ammesso",
-    "en": "{campo}: field not allowed"
+    "it": "{campo}: argomento non ammesso",
+    "en": "{campo}: argument not allowed"
    },
    "tipo": {
-    "it": "{campo}: atteso {atteso}",
-    "en": "{campo}: expected {atteso}"
+    "it": "{campo}: deve essere {atteso}",
+    "en": "{campo}: must be {atteso}"
    },
    "inesistente": {
-    "it": "Nessun contatto con email {valore}: controlla il dominio",
-    "en": "No contact with email {valore}: check the domain"
+    "it": "Nessun contatto con email {valore}: controlla la parte dopo la @",
+    "en": "No contact with email {valore}: check the part after the @"
    }
   },
   "casi": [
    {
     "id": "k1",
     "testo": {
-     "it": "L'app allega alla conversazione la scheda del contatto che il venditore ha aperto.",
-     "en": "The app attaches to the conversation the record of the contact the salesperson has open."
+     "it": "Il client allega alla conversazione i dati del contatto che il venditore ha aperto.",
+     "en": "The client attaches to the conversation the data of the contact the salesperson has opened."
     },
     "pezzo": "crm://contatti/42",
     "migliore": "risorse",
@@ -718,29 +837,29 @@
      "strumenti"
     ],
     "spiega": {
-     "it": "Lo decide l'app, non il modello: è contesto allegato dal client, quindi una risorsa.",
-     "en": "The app decides it, not the model: it is context attached by the client, so a resource."
+     "it": "Lo decide il client, non il modello: è un contenuto allegato alla conversazione, quindi una risorsa.",
+     "en": "The client decides, not the model: it is content attached to the conversation, so a resource."
     }
    },
    {
     "id": "k2",
     "testo": {
-     "it": "Quando decide che un lead è pronto, l'agente ne aggiorna lo stato nel CRM.",
-     "en": "When it decides a lead is ready, the agent updates its status in the CRM."
+     "it": "Quando decide che un lead è pronto, l'assistente ne aggiorna lo stato nel CRM.",
+     "en": "When it decides a lead is ready, the assistant updates its status in the CRM."
     },
     "pezzo": "aggiorna_stato",
     "migliore": "strumenti",
     "quasi": [],
     "spiega": {
-     "it": "Un'azione che il modello sceglie durante il compito è uno strumento; e poiché scrive, va con conferma.",
-     "en": "An action the model chooses during the task is a tool; and since it writes, it goes with confirmation."
+     "it": "Un'azione che il modello sceglie mentre lavora è uno strumento; e poiché modifica, va con una conferma umana.",
+     "en": "An action the model chooses while working is a tool; and since it changes things, it goes with human confirmation."
     }
    },
    {
     "id": "k3",
     "testo": {
      "it": "Il modello cerca da solo i lead caldi della settimana, quando gli servono.",
-     "en": "The model looks up this week's hot leads on its own, when it needs them."
+     "en": "The model looks up the week's hot leads by itself, when it needs them."
     },
     "pezzo": "cerca_lead",
     "migliore": "strumenti",
@@ -749,7 +868,7 @@
     ],
     "spiega": {
      "it": "Sono dati, ma è il modello a decidere quando chiederli e con quali criteri: strumento. Una risorsa la allegherebbe il client.",
-     "en": "It is data, but the model decides when to ask for it and with which criteria: tool. A resource would be attached by the client."
+     "en": "They are data, but the model decides when to ask for them and by which criteria: a tool. A resource would be attached by the client."
     }
    },
    {
@@ -762,15 +881,15 @@
     "migliore": "prompt",
     "quasi": [],
     "spiega": {
-     "it": "Un comando scelto dall'utente, con un argomento, è un prompt.",
-     "en": "A command picked by the user, with an argument, is a prompt."
+     "it": "Un comando pronto scelto dall'utente, con un argomento, è un prompt.",
+     "en": "A ready-made command picked by the user, with an argument, is a prompt."
     }
    },
    {
     "id": "k5",
     "testo": {
-     "it": "Il listino prezzi aggiornato, da leggere come contesto.",
-     "en": "The updated price list, to be read as context."
+     "it": "Il listino prezzi aggiornato, da leggere prima di rispondere.",
+     "en": "The up-to-date price list, to read before answering."
     },
     "pezzo": "crm://listino",
     "migliore": "risorse",
@@ -778,8 +897,8 @@
      "strumenti"
     ],
     "spiega": {
-     "it": "Contenuto da leggere, con un indirizzo crm://: risorsa.",
-     "en": "Content to read, with a crm:// address: resource."
+     "it": "Un contenuto da leggere, con un suo indirizzo (crm://listino): risorsa.",
+     "en": "Content to read, with its own address (crm://listino): a resource."
     }
    }
   ],
@@ -805,11 +924,11 @@
     "en": "Put everything back in the tray"
    },
    "schede": {
-    "it": "Apri la scheda",
-    "en": "Open the card"
+    "it": "Apri la descrizione",
+    "en": "Open the description"
    },
    "variante": {
-    "it": "Che richiesta mandare",
+    "it": "Quale richiesta mandare",
     "en": "Which request to send"
    },
    "manda": {
@@ -837,12 +956,12 @@
     "en": "— choose —"
    },
    "titolo_scheda": {
-    "it": "Scheda di {nome}",
-    "en": "Card of {nome}"
+    "it": "Descrizione di {nome}",
+    "en": "Description of {nome}"
    },
    "chiudi": {
-    "it": "Clic per chiudere",
-    "en": "Click to close"
+    "it": "Premi per chiudere",
+    "en": "Press to close"
    },
    "modello": {
     "it": "Modello",
@@ -853,8 +972,8 @@
     "en": "Client"
    },
    "gestore": {
-    "it": "gestore",
-    "en": "handler"
+    "it": "codice",
+    "en": "code"
    },
    "crm": {
     "it": "CRM",
@@ -877,16 +996,16 @@
     "en": "round {n}"
    },
    "chiamata": {
-    "it": "tools/call → {nome}",
-    "en": "tools/call → {nome}"
+    "it": "chiama lo strumento → {nome}",
+    "en": "call the tool → {nome}"
    },
    "attesa_richiesta": {
     "it": "La richiesta aspetta: mandala dalla finestra 3.",
     "en": "The request is waiting: send it from window 3."
    },
    "testo_copia": {
-    "it": "content: lo stesso JSON come testo",
-    "en": "content: the same JSON as text"
+    "it": "la stessa risposta, anche come testo",
+    "en": "the same answer, as text too"
    },
    "invio_ok": {
     "it": "mail inviata a {a}",
@@ -901,28 +1020,40 @@
     "en": "Latest attempts"
    },
    "attesa_banco": {
-    "it": "Il vassoio è pieno: metti i pezzi nei cassetti dalla finestra 3.",
-    "en": "The tray is full: put the pieces in the drawers from window 3."
+    "it": "I pezzi del CRM aspettano nel vassoio in alto: mettili nei cassetti dalla finestra 3.",
+    "en": "The CRM pieces wait in the tray at the top: put them in the drawers from window 3."
    },
    "attesa_schede": {
-    "it": "Apri una scheda dalla finestra 3.",
-    "en": "Open a card from window 3."
+    "it": "Apri una descrizione dalla finestra 3.",
+    "en": "Open a description from window 3."
    },
    "consegna_decidi": {
     "it": "Per ogni bisogno scegli nella finestra 3 strumento, risorsa o prompt, poi premi «Controlla».",
     "en": "For each need choose tool, resource or prompt in window 3, then press «Check»."
    },
    "regola": {
-    "it": "Strumenti per le azioni del modello, risorse per il contesto, prompt per i comandi dell'utente; schemi chiusi validati dal server; annotazioni solo come indizi.",
-    "en": "Tools for the model's actions, resources for context, prompts for user commands; closed schemas validated by the server; annotations only as hints."
+    "it": "Strumenti per le azioni del modello, risorse per i contenuti da leggere, prompt per i comandi dell'utente; argomenti sempre controllati dal server; annotazioni solo come etichette.",
+    "en": "Tools for the model's actions, resources for content to read, prompts for the user's commands; arguments always checked by the server; annotations only as labels."
    },
    "descrizione_scena": {
-    "it": "Un server MCP del CRM con tre cassetti (strumenti, risorse, prompt) e i loro padroni; una richiesta tools/call attraversa il cancello dell'inputSchema, il gestore e il controllo dell'outputSchema.",
-    "en": "A CRM MCP server with three drawers (tools, resources, prompts) and their owners; a tools/call request crosses the inputSchema gate, the handler and the outputSchema check."
+    "it": "Un server MCP del CRM con tre cassetti (strumenti, risorse, prompt) e chi decide per ciascuno; una richiesta attraversa il controllo degli argomenti, il codice dello strumento e il controllo della risposta.",
+    "en": "A CRM MCP server with three drawers (tools, resources, prompts) and who decides for each; a request goes through the check on the arguments, the tool's code and the check on the answer."
    },
    "caso_corrente": {
     "it": "Bisogno {n} di {totale}",
     "en": "Need {n} of {totale}"
+   },
+   "nota_titolo": {
+    "it": "Per chi vuole",
+    "en": "For the curious"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
    }
   },
   "testi": {
@@ -943,60 +1074,60 @@
     "en": "wrong drawer: it goes back"
    },
    "esito_ok": {
-    "it": "Passata: gli argomenti rispettano l'inputSchema, il gestore trova il contatto e la risposta rispetta l'outputSchema; arriva in structuredContent con la copia in testo.",
-    "en": "Through: the arguments match the inputSchema, the handler finds the contact and the answer matches the outputSchema; it arrives in structuredContent with the text copy."
+    "it": "Passata: gli argomenti rispettano inputSchema, il codice dello strumento trova il contatto e la risposta ha la forma promessa da outputSchema.",
+    "en": "Through: the arguments respect inputSchema, the tool's code finds the contact and the answer has the shape outputSchema promised."
    },
    "esito_corretto": {
-    "it": "Primo giro respinto ({messaggio}): il risultato con isError torna al modello, che corregge gli argomenti; il secondo giro passa.",
-    "en": "First round refused ({messaggio}): the result with isError goes back to the model, which corrects the arguments; the second round gets through."
+    "it": "Giro 1 respinto ({messaggio}): l'errore torna al modello, che corregge gli argomenti. Il giro 2, cioè il secondo tentativo, passa.",
+    "en": "Round 1 refused ({messaggio}): the error goes back to the model, which fixes the arguments. Round 2, the second attempt, goes through."
    },
    "esito_protocollo": {
-    "it": "Errore di protocollo: il server non ha {nome} e risponde con un errore JSON-RPC ({codice}). Non è un risultato con isError: niente secondo giro utile.",
-    "en": "Protocol error: the server has no {nome} and answers with a JSON-RPC error ({codice}). It is not a result with isError: no useful second round."
+    "it": "Errore di collegamento: il server non ha uno strumento {nome}. Risponde «Unknown tool», cioè «strumento sconosciuto» (codice {codice}). Non c'è niente da correggere: nessun giro 2.",
+    "en": "Connection error: the server has no tool called {nome}. It answers «Unknown tool» (code {codice}). There is nothing to fix: no round 2."
    },
    "esito_mail_etichetta": {
-    "it": "La mail è partita anche con readOnlyHint true: l'annotazione cambia l'etichetta, non quello che il codice fa. Il client non deve fidarsene.",
+    "it": "La mail è partita anche con readOnlyHint true: l'annotazione cambia l'etichetta, non ciò che il codice fa. Il client non deve fidarsi.",
     "en": "The email went out even with readOnlyHint true: the annotation changes the label, not what the code does. The client must not trust it."
    },
    "esito_mail_onesta": {
-    "it": "readOnlyHint false: l'etichetta è onesta, la mail parte. La conferma prima di scrivere a un cliente resta un compito del client.",
-    "en": "readOnlyHint false: the label is honest, the email goes out. Confirmation before writing to a customer remains the client's job."
+    "it": "readOnlyHint false: l'etichetta dice il vero, la mail parte. Chiedere una conferma umana prima di scrivere a un cliente resta compito del client.",
+    "en": "readOnlyHint false: the label tells the truth, the email goes out. Asking for human confirmation before writing to a customer is still the client's job."
    },
    "breve_ok": {
-    "it": "passata al primo giro",
-    "en": "through on the first round"
+    "it": "passata al giro 1",
+    "en": "through in round 1"
    },
    "breve_corretto": {
-    "it": "isError, poi corretta al secondo giro",
-    "en": "isError, then corrected on the second round"
+    "it": "errore, poi corretta al giro 2",
+    "en": "error, then fixed in round 2"
    },
    "breve_protocollo": {
-    "it": "errore di protocollo: nessun secondo giro",
-    "en": "protocol error: no second round"
+    "it": "errore di collegamento: nessun giro 2",
+    "en": "connection error: no round 2"
    },
    "breve_mail_etichetta": {
     "it": "etichetta «sola lettura», ma la mail parte",
     "en": "«read-only» label, but the email goes out"
    },
    "breve_mail_onesta": {
-    "it": "etichetta onesta, la mail parte",
-    "en": "honest label, the email goes out"
+    "it": "etichetta vera, la mail parte",
+    "en": "true label, the email goes out"
    },
    "ferma_ingresso": {
-    "it": "cancello chiuso",
-    "en": "gate closed"
+    "it": "argomenti respinti",
+    "en": "arguments refused"
    },
    "ferma_gestore": {
-    "it": "isError dal gestore",
-    "en": "isError from the handler"
+    "it": "errore dallo strumento",
+    "en": "error from the tool"
    },
    "ferma_porta": {
     "it": "strumento sconosciuto",
     "en": "unknown tool"
    },
    "atteso_string": {
-    "it": "una stringa",
-    "en": "a string"
+    "it": "un testo",
+    "en": "a text"
    },
    "ver_giusto": {
     "it": "{n}. Giusto. {spiega}",
@@ -1015,8 +1146,8 @@
     "en": "{n}. No answer: the best is «{migliore}». {spiega}"
    },
    "ver_tutto_giusto": {
-    "it": "Tutte giuste: sai già in quale cassetto va ogni pezzo.",
-    "en": "All right: you already know which drawer each piece goes in."
+    "it": "Tutte giuste: sai chi decide che cosa.",
+    "en": "All right: you know who decides what."
    },
    "ver_punteggio": {
     "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna.",
@@ -1033,8 +1164,229 @@
    "scegli_per": {
     "it": "Risposta per il bisogno {n}",
     "en": "Answer for need {n}"
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   }
+  },
+  "note": {
+   "_why": "Note facoltative «per chi vuole», mostrate nella finestra 4 solo nei passi che le dichiarano (stato_animazione.nota): qui stanno i nomi tecnici tolti dal testo guida (PROGETTO_O4_v01 §3.3).",
+   "errori": {
+    "it": "Nomi tecnici. L'errore che l'assistente può correggere è una risposta normale con il campo isError a true. L'errore di collegamento si chiama errore di protocollo: ha un codice numerico (qui -32602) e il messaggio «Unknown tool», cioè «strumento sconosciuto».",
+    "en": "Technical names. The error the assistant can fix is a normal answer with the isError field set to true. The connection error is called a protocol error: it has a numeric code (here -32602) and the message «Unknown tool»."
+   },
+   "sessioni": {
+    "it": "MCP cambia: le regole escono in revisioni con una data. Nella revisione 2026-07-28 il server non ricorda niente fra una richiesta e l'altra: ogni richiesta porta con sé tutto ciò che serve.",
+    "en": "MCP changes: its rules come out in dated revisions. In revision 2026-07-28 the server remembers nothing between one request and the next: every request carries all it needs."
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "primitive",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "I server pronti non conoscono il",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "primitive",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• strumenti: azioni che sceglie il",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "primitive",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• risorse: contenuti da leggere, che",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "primitive",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• prompt: comandi pronti che l'utente",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "scheda",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il modello non vede il codice",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "scheda",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• inputSchema: quali argomenti vuole lo",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "scheda",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• required: quali sono obbligatori;",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "scheda",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• additionalProperties false: nessun argomento in",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "scheda",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "outputSchema, se c'è, dice che forma",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "cancello",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Prima di toccare il CRM il",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "cancello",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un argomento sbagliato non è un",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "due_errori",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Non tutti gli errori sono uguali:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "due_errori",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• errore che l'assistente può correggere:",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "due_errori",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• errore di collegamento: lo strumento",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "annotazioni",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un'annotazione è un'etichetta che il server",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "annotazioni",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ma è solo una dichiarazione di",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_cassetti",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque bisogni del CRM. Per ognuno",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_cassetti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 10 «MCP in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un server MCP offre strumenti scelti",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il server controlla sempre gli argomenti:",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Le annotazioni sono etichette: il limite",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

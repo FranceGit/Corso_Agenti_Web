@@ -1,16 +1,16 @@
-// Lezione interattiva "Il contratto fra le parti" (PO3.2), riscritta con il kit delle animazioni (contesto.kit, carta
-// di stile docs/CARTA_STILE_ANIMAZIONI.md). Vista «contratto»: la richiesta POST /contacts si compone campo per campo
-// nella scheda a sinistra e parte come busta lungo il binario: modulo web (AJV), API .NET (NJsonSchema o la copia a
-// mano delle regole), database con la timeline. Ogni parte applica il vero contact-create-request.schema.json: dove la
-// richiesta si ferma, la busta rimbalza e i campi colpevoli si accendono di rosso, con il perché nella banda; quando
-// passa, nasce la risorsa Contact (id del server, campi mascherati se il broker è inattivo) e la timeline cresce. Con la
-// chiamata diretta la busta salta il modulo; con la copia a mano passa ciò che lo schema vieta (due verità). Vista
-// «squadra»: sette compiti affidati ai ruoli di nebula-agents, tutte le frecce insieme verso le zone dei due repo,
-// verdi dentro il perimetro di agent-map.yaml, rosse fuori; il contatore conta su 7. Testi e dati dallo scenario.
+// Lezione interattiva PO3.2 «Richiesta e dato salvato; chi scrive che cosa nel progetto» (approfondimento B di O3),
+// scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il CRM è quello
+// aziendale inventato per il corso. Vista «contratto» (a schermo «Il lead»): il lead si compone campo per campo a
+// sinistra e parte verso la pagina del CRM, il server e i dati salvati. Pagina e server lo controllano con lo schema
+// della richiesta (il server anche con una copia riscritta a mano, comando secondario): dove il lead si ferma torna
+// indietro e i campi sbagliati diventano rossi, con il perché in basso; quando passa compare il dato salvato (id deciso
+// dal server, campi oscurati se chi legge non può vederli) e lo storico cresce di una voce. Vista «squadra»: sette
+// compiti da affidare ai ruoli degli agenti che hanno scritto il progetto; frecce verdi dentro il confine del ruolo,
+// rosse tratteggiate fuori; il contatore conta i compiti nel confine giusto. Testi e dati dallo scenario.
 
 const COMPONENTE = "contratto_parti";
 const VISTE = ["contratto", "squadra"];
-const GRUPPI = { vista: "tutte", campi: "contratto", canale: "contratto", copia: "contratto", inattivo: "contratto", invia: "contratto", compiti: "squadra" };
+const GRUPPI = { vista: "tutte", campi: "contratto", canale: "contratto", copia: "contratto", riservato: "contratto", invia: "contratto", compiti: "squadra" };
 const PX = { titolo: 14, nome: 15, testo: 14 };
 
 /** Geometria (unità di viewBox): una composizione 640x400, testo >= 13 px dalla colonna più stretta misurata (611 px). */
@@ -133,7 +133,7 @@ export function viaggio(sc, s) {
   if (salvata) {
     const idClient = "id" in dati;
     risorsa = { id: idClient ? dati.id : sc.id_server, ...dati };
-    if (s.broker_inattivo) { risorsa.email = null; risorsa.phone = null; note.push(T.nota_mascherati); }
+    if (s.riservato) { for (const k of sc.oscurati) risorsa[k] = null; note.push(T.nota_oscurati); }
     note.push(idClient ? T.nota_id_client : T.nota_id_server);
     const errRisorsa = valida(sc.schema_risorsa, risorsa, T);
     if (errRisorsa.length) note.push(riempi(T.nota_risorsa_rotta, { errori: errRisorsa.map((e) => e.testo).join("; ") }));
@@ -153,11 +153,11 @@ export function esitoCompito(sc, compitoId, ruoloId, n) {
   const zona = trova(sc.zone, c.zona, "zona");
   const nomeRuolo = (id) => trova(sc.ruoli, id, "ruolo").nome;
   if (ruoloId === sc.sposta.id) {
-    if (c.zona === "agents") return { esito: "ok", tipo: "sposta", testo: riempi(T.esito_sposta, { n }), breve: T.breve_ok };
+    if (zona.repo === "framework") return { esito: "ok", tipo: "sposta", testo: riempi(T.esito_sposta, { n }), breve: T.breve_ok };
     return { esito: "fuori", tipo: "sposta_no", testo: riempi(T.esito_sposta_no, { n, proprietario: nomeRuolo(c.proprietario) }), breve: T.breve_fuori, proprietario: c.proprietario };
   }
   const ruolo = trova(sc.ruoli, ruoloId, "ruolo");
-  if (c.zona === "agents") return { esito: "posto", tipo: "posto", testo: riempi(T.esito_posto, { n }), breve: T.breve_posto };
+  if (zona.repo === "framework") return { esito: "posto", tipo: "posto", testo: riempi(T.esito_posto, { n }), breve: T.breve_posto };
   if (ruolo.scrive.includes(c.zona)) return { esito: "ok", tipo: "ok", testo: riempi(T.esito_ok, { n, ruolo: ruolo.nome, zona: zona.nome }), breve: T.breve_ok };
   const nota = (c.note && c.note[ruoloId]) || "";
   return { esito: "fuori", tipo: "fuori", testo: riempi(T.esito_fuori, { n, ruolo: ruolo.nome, zona: zona.nome, proprietario: c.proprietario ? nomeRuolo(c.proprietario) : "—", nota }).trim(), breve: T.breve_fuori, proprietario: c.proprietario };
@@ -203,7 +203,7 @@ export function riquadroZona(sc, id) {
 export function freccia(sc, ruoloId, zonaId, k) {
   const z = riquadroZona(sc, zonaId);
   if (ruoloId === sc.sposta.id) {
-    // «sposta»: la freccia parte dalla zona del compito e va verso il repo prodotto (planning-mds/)
+    // «sposta»: la freccia parte dalla cartella del compito e va verso il progetto del CRM
     const a = { x: z.x + z.w, y: z.y + z.h / 2 };
     const b = { x: z.x + z.w + 40, y: GEO.repo.y + GEO.repo.h };
     return [{ cubica: [a, { x: a.x + 30, y: a.y }, { x: b.x, y: b.y + 20 }, b] }];
@@ -226,7 +226,7 @@ export function etichetteScena(sc, kit, vista) {
     const campi = [...sc.campi_richiesta.map((c) => ({ nome: c.campo, varianti: c.varianti.map((v) => v.breve) })), { nome: E.campo_extra, varianti: sc.extra.map((e) => e.breve) }];
     campi.forEach((c, i) => {
       const y = g.scheda.righe_y0 + i * g.scheda.passo;
-      out.push({ id: `campo_${i}`, x: g.scheda.x + 26, y: y + 14, testo: c.nome, px: PX.testo, grassetto: true, mono: i < 5, riquadro: rs });
+      out.push({ id: `campo_${i}`, x: g.scheda.x + 26, y: y + 14, testo: c.nome, px: PX.testo, grassetto: true, mono: i < sc.campi_richiesta.length, riquadro: rs });
       for (const v of c.varianti) out.push({ id: `valore_${i}_${v}`, x: g.scheda.x + 26, y: y + 32, testo: v, px: PX.testo, riquadro: rs, alternativa: `valore_${i}` });
     });
     for (const [id, nome, strumenti] of [["modulo", E.parte_modulo, [E.strumento_modulo]], ["api", E.parte_api, [E.strumento_api, E.strumento_api_copia]], ["database", E.parte_database, [E.strumento_database]]]) {
@@ -244,7 +244,7 @@ export function etichetteScena(sc, kit, vista) {
     out.push({ id: "repo", x: g.repo.x + 12, y: g.repo.y + 20, testo: E.repo_prodotto, px: PX.testo, grassetto: true, riquadro: box(g.repo) });
     out.push({ id: "framework", x: g.framework.x + g.framework.w - 12, y: g.framework.y + 31, anchor: "end", testo: E.repo_framework, px: PX.testo, grassetto: true, riquadro: { ...box(g.framework), x0: g.framework.x + g.framework.zona_w + 24 } });
     for (const z of sc.zone) { const q = riquadroZona(sc, z.id); out.push({ id: `zona_${z.id}`, x: q.x + 10, y: q.y + q.h / 2 + 5, testo: z.breve, px: PX.testo, mono: true, riquadro: box(q) }); }
-    out.push({ id: "contatore", x: g.vb.w - 12, y: g.titolo.y, anchor: "end", testo: riempi(E.perimetro_n, { n: 7, tot: 7 }), px: PX.testo, grassetto: true, riquadro: { x0: 400, x1: g.vb.w, y0: 0, y1: 30 } });
+    out.push({ id: "contatore", x: g.vb.w - 12, y: g.titolo.y, anchor: "end", testo: riempi(E.perimetro_n, { n: sc.compiti.length, tot: sc.compiti.length }), px: PX.testo, grassetto: true, riquadro: { x0: 400, x1: g.vb.w, y0: 0, y1: 30 } });
   }
   return out;
 }
@@ -270,7 +270,7 @@ export function monta(radice, lez, contesto) {
   const s_ = R.svg, h = R.html, tx = R.testo;
   const g = GEO;
 
-  const s = { vista: "contratto", richiesta: {}, canale: "modulo", copia_a_mano: false, broker_inattivo: false, assegnazioni: {}, compito_aperto: sc.compiti[0].id, comandi: [], segmento: "" };
+  const s = { vista: "contratto", richiesta: {}, canale: "modulo", copia_a_mano: false, riservato: false, assegnazioni: {}, compito_aperto: sc.compiti[0].id, comandi: [], segmento: "" };
   let diario = [];
   let ultimo = null;
   let righeTimeline = 0;
@@ -293,8 +293,8 @@ export function monta(radice, lez, contesto) {
   gruppo("canale", E.canale, h("div", { class: "segmentato", role: "group", "aria-label": E.canale }, h("button", { "data-v": "modulo", onclick: () => cambia({ canale: "modulo" }) }, E.canale_modulo), h("button", { "data-v": "diretta", onclick: () => cambia({ canale: "diretta" }) }, E.canale_diretta)));
   const inCopia = h("input", { type: "checkbox", "aria-label": E.copia_a_mano, onchange: (e) => cambia({ copia_a_mano: e.target.checked }) });
   gruppo("copia", null, h("label", { class: "interruttore" }, h("span", {}, E.copia_a_mano), inCopia));
-  const inInattivo = h("input", { type: "checkbox", "aria-label": E.broker_inattivo, onchange: (e) => cambia({ broker_inattivo: e.target.checked }) });
-  gruppo("inattivo", null, h("label", { class: "interruttore" }, h("span", {}, E.broker_inattivo), inInattivo));
+  const inRiservato = h("input", { type: "checkbox", "aria-label": E.riservato, onchange: (e) => cambia({ riservato: e.target.checked }) });
+  gruppo("riservato", null, h("label", { class: "interruttore" }, h("span", {}, E.riservato), inRiservato));
   gruppo("invia", null, h("button", { class: "btn btn-primario cp-bottone", onclick: () => invia(true) }, E.invia));
   const tendineCompiti = {};
   const zonaCompiti = h("div", {});
@@ -323,16 +323,17 @@ export function monta(radice, lez, contesto) {
   cam.append(gC);
   gC.append(s_("rect", { x: g.scheda.x, y: g.scheda.y, width: g.scheda.w, height: g.scheda.h, rx: 14, fill: C("carta"), stroke: C("azione"), "stroke-width": 2.5 }),
     tx({ class: "ka-mono", x: g.scheda.x + 10, y: g.scheda.intestazione_y, "font-size": PX.nome, "font-weight": 800, fill: C("azione", "testo") }, E.richiesta_scena));
+  const nCampi = sc.campi_richiesta.length;
   const righe = [...CAMPI(sc), "extra"].map((campo, i) => {
     const y = g.scheda.righe_y0 + i * g.scheda.passo;
     const gR = s_("g", {});
     const fondo = s_("rect", { x: g.scheda.x + 6, y: y - 2, width: g.scheda.w - 12, height: g.scheda.passo - 4, rx: 7, fill: C("fondo") });
     const pallino = s_("circle", { cx: g.scheda.x + 16, cy: y + 10, r: 5, fill: C("neutro") });
-    const nome = tx({ class: i < 5 ? "ka-mono" : null, x: g.scheda.x + 26, y: y + 14, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, i < 5 ? campo : E.campo_extra);
+    const nome = tx({ class: i < nCampi ? "ka-mono" : null, x: g.scheda.x + 26, y: y + 14, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, i < nCampi ? campo : E.campo_extra);
     const val = tx({ x: g.scheda.x + 26, y: y + 32, "font-size": PX.testo, fill: C("tenue") }, " ");
     gR.append(fondo, pallino, nome, val);
     gC.append(gR);
-    return { campo: i < 5 ? campo : null, g: gR, fondo, pallino, val };
+    return { campo: i < nCampi ? campo : null, g: gR, fondo, pallino, val };
   });
   const binario = {};
   for (const canale of ["modulo", "diretta"]) {
@@ -421,12 +422,13 @@ export function monta(radice, lez, contesto) {
     const rotta = v.tipo === "fuori_contratto";
     const ruolo = rotta ? "errore" : "ok";
     const idTxt = riempi("id" in v.dati ? T.id_dal_client : T.id_dal_server, { id: String(v.risorsa.id).slice(0, 8) });
-    const linee = [idTxt, `email: ${v.risorsa.email === null ? T.mascherato : "✓"}`, `phone: ${v.risorsa.phone === null ? T.mascherato : "✓"}`];
+    const linee = [idTxt, ...sc.righe_dato.map((k) => `${k}: ${v.risorsa[k] === null ? T.oscurato : "✓"}`)];
+    const rigaExtra = 1 + sc.righe_dato.length; // la riga del campo non previsto, se c'è
     const extra = Object.keys(v.dati).filter((k) => !(k in sc.schema_richiesta.properties));
     if (extra.length) linee.push(riempi(T.campo_fuori_salvato, { campi: extra.join(", ") }));
     gRisorsa.append(s_("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 }),
       tx({ x: r.x + 10, y: r.y + 20, "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, E.risposta_201));
-    linee.forEach((l, k) => gRisorsa.append(tx({ x: r.x + 10, y: r.y + 42 + k * 19, "font-size": PX.testo, "font-weight": k === 3 || (k === 0 && "id" in v.dati) ? 800 : 500, fill: k === 3 || (k === 0 && "id" in v.dati) ? C("errore", "testo") : C("inchiostro") }, l)));
+    linee.forEach((l, k) => gRisorsa.append(tx({ x: r.x + 10, y: r.y + 42 + k * 19, "font-size": PX.testo, "font-weight": k === rigaExtra || (k === 0 && "id" in v.dati) ? 800 : 500, fill: k === rigaExtra || (k === 0 && "id" in v.dati) ? C("errore", "testo") : C("inchiostro") }, l)));
     const d = g.db_extra;
     righeTimeline += 1;
     gDb.append(s_("rect", { x: d.x, y: d.y, width: d.w, height: d.h, rx: 12, fill: C("identita_3", "chiaro"), stroke: C("identita_3"), "stroke-width": 2 }),
@@ -483,12 +485,12 @@ export function monta(radice, lez, contesto) {
     } else {
       const pt = punteggio(sc, s.assegnazioni);
       figli.push(h("p", {}, pt.testo), h("ul", { class: "cp-elenco" }, ...sc.compiti.map((c, i) => h("li", {}, s.assegnazioni[c.id] ? esitoCompito(sc, c.id, s.assegnazioni[c.id], i + 1).testo : riempi(T.da_assegnare, { n: i + 1, compito: c.testo })))));
-      figli.push(h("p", { class: "cp-nota" }, E.nota_root));
+      figli.push(h("p", { class: "cp-nota" }, E.legenda_squadra), h("p", { class: "cp-nota" }, E.nota_root));
     }
     figli.push(h("h4", {}, E.diario), h("div", { class: "cp-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     const voci = sc.glossario.filter((v) => v.passi.includes(s.segmento));
     if (voci.length) figli.push(h("h4", {}, E.glossario), h("ul", { class: "cp-glossario" }, ...voci.map((v) => h("li", {}, h("b", {}, v.termine), " — ", v[contesto.lingua]))));
-    figli.push(h("div", { class: "cp-esercizio" }, E.esercizio), h("div", { class: "cp-regola" }, s.vista === "contratto" ? E.regola_contratto : E.regola_squadra));
+    figli.push(h("div", { class: "cp-esercizio" }, E.esercizio), h("div", { class: "cp-regola" }, s.vista === "contratto" ? E.regola_contratto : E.regola_squadra), h("p", { class: "cp-nota" }, E.finzione));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -506,7 +508,7 @@ export function monta(radice, lez, contesto) {
     for (const [c, sel] of Object.entries(tendine)) sel.value = s.richiesta[c];
     selExtra.value = s.richiesta.extra;
     inCopia.checked = s.copia_a_mano;
-    inInattivo.checked = s.broker_inattivo;
+    inRiservato.checked = s.riservato;
     for (const [c, sel] of Object.entries(tendineCompiti)) sel.value = s.assegnazioni[c] || "";
   }
   const annota = (classe, testo) => { diario = [{ classe, testo }, ...diario].slice(0, 4); };

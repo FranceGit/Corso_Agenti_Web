@@ -1,4 +1,4 @@
-// Prove della lezione PO5.4 "Il giro dello strumento" (giro, tetto, conferma, cache, ritmo, geometria; entrambe le lingue).
+// Prove della lezione PO5.4 "L'assistente usa gli strumenti: giri, tetto, conferma" (approfondimento D di O5) (giro, tetto, conferma, cache, ritmo, geometria; entrambe le lingue).
 import { pianoGiro, pianoDieci, argomentiCome, tokenChiamata, verifica, plurale, limiti, geometria, riquadroEtichetta, puntoPista, arco, VB, GEO } from "../../webapp/animazioni/pista_strumenti.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
@@ -14,7 +14,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     const chiavi = Object.keys(base).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
-      if (seg.id !== "riassunto") { assert.ok(seg.prova); assert.ok(/finestra 3|window 3/.test(seg.prova), seg.id); }
+      if (seg.id !== "riassunto") { assert.ok(seg.prova_tu); assert.ok(/finestra 3|window 3/i.test(seg.prova_tu.dove), seg.id); }
     }
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
     const c = (id) => L.segmenti.find((x) => x.id === id).stato_animazione.comandi;
@@ -23,14 +23,22 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.deepEqual(c("decidi_manopole"), ["decidi"]);
   });
 
-  prova(`[${lingua}] pista_strumenti: modello e limiti dallo scenario, citati uguali nel testo con la data`, () => {
+  prova(`[${lingua}] pista_strumenti: tetti di Groq solo nello scenario (nessun numero dei tetti nel testo); il conto dei dieci clienti torna`, () => {
     const g = sc.groq;
-    const t = narr("bilancio");
-    for (const v of [g.modello, String(g.richieste_al_minuto), String(g.token_al_minuto), g.verificato_il.split("-").reverse().join("/"), String(sc.lead_lotto)]) assert.ok(t.includes(v), `manca ${v}`);
-    assert.ok(/riverificare|checked again/.test(t) && /illustrativ/.test(t));
+    const testo = L.segmenti.map((x) => [x.narrazione, x.prova_tu ? [x.prova_tu.guarda, ...x.prova_tu.fai] : []]).flat(3).join(" ");
+    for (const v of [g.richieste_al_minuto, g.token_al_minuto, g.richieste_al_giorno, g.token_al_giorno]) assert.ok(!new RegExp(`(^|\\D)${v}(\\D|$)`).test(testo), `il testo cita il tetto ${v}`);
+    for (const k of ["{modello}", "{rpm}", "{tpm}", "{rpd}", "{data}"]) assert.ok(sc.testi.limiti.includes(k), `la riga della finestra 4 legge ${k} dallo scenario`);
     assert.equal(sc.modelli.groq, g.modello);
-    assert.ok(t.includes(String(sc.lead_lotto * (sc.giri.length + 1))), "40 chiamate nel testo = 10 lead × 4 giri");
+    // «dieci clienti, quattro giri l'uno, quaranta chiamate»: gli stessi numeri dello scenario
+    assert.equal(sc.lead_lotto, 10);
+    assert.equal(sc.giri.length + 1, 4);
+    assert.ok(/quaranta|forty/.test(narr("bilancio")) && /[Dd]ieci|[Tt]en/.test(narr("bilancio")) && /quattro|four/.test(narr("bilancio")));
     assert.ok(narr("decidi_manopole").includes("11"));
+    // «giro», «conferma» e «cache» sono definiti nel testo; le tre parole tecniche stanno solo nel riquadro «per chi vuole il dettaglio»
+    assert.ok(/Un giro è|A round is/.test(narr("il_giro")));
+    assert.ok(/La conferma è|Confirmation is/.test(narr("tetto_conferma")));
+    assert.ok(/memoria temporanea|temporary memory/.test(narr("bilancio")));
+    for (const nome of ["tool_calls", "json.loads"]) { assert.ok(!testo.includes(nome), `${nome} nel testo`); assert.ok(sc.parole_tecniche.some((r) => r.nome === nome && r.ottieni)); }
   });
 
   prova(`[${lingua}] pista_strumenti: il giro normale finisce con la risposta dopo 4 chiamate; ogni giro rimanda più token`, () => {
@@ -130,6 +138,9 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     const near = (p, b) => p.x >= b.x - 2 && p.x <= b.x + b.w + 2 && p.y >= b.y - 2 && p.y <= b.y + b.h + 2;
     assert.ok(near(puntoPista(-90), GEO.modello) && near(puntoPista(0), GEO.codice) && near(puntoPista(90), GEO.crm));
     assert.ok(GEO.approva.y + GEO.approva.h < GEO.crm.y && GEO.approva.y > GEO.centro.y_num + 26, "«approva?» fra il contatore dei giri e il CRM");
+    // LOTTO 1: la richiesta ferma sul modello (cerchio di raggio 17 nel punto piu' alto della pista) non copre il nome del modello (riga a y + 44, alta 14) e il riquadro del modello non arriva alla scritta «giri»
+    assert.ok(puntoPista(-90).y + 17 <= GEO.modello.y + 44 - 14, "la richiesta copre il nome del modello");
+    assert.ok(GEO.modello.y + GEO.modello.h + 14 <= GEO.centro.y_et, "il riquadro del modello tocca la scritta dei giri");
   });
 
   prova(`[${lingua}] pista_strumenti: nessun segnaposto aperto, nessun testo vuoto`, () => {
@@ -139,4 +150,52 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     raccogli(sc.casi);
     for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t), `segnaposto in «${t}»`); }
   });
+  prova(`[${lingua}] pista_strumenti: regole degli approfondimenti (Prova tu in tre parti, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, rivelazioni a comando, legenda, limite di parole)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    let parole = 0;
+    const conta = (x) => { parole += x.split(/\s+/).filter(Boolean).length; };
+    for (const seg of L.segmenti) {
+      assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+      seg.narrazione.forEach(conta);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      [p.dove, p.guarda, ...p.fai].forEach(conta);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    assert.ok(L.segmenti.some((x) => x.narrazione.some((n) => n.startsWith("• "))), "almeno un elenco puntato nella lezione");
+    assert.ok(parole <= 500, `${parole} parole: il limite degli approfondimenti è 500 per lingua`);
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/patowari/i, /repo adottato/i, /LLMService/, /Field required/, /Campaign processed/, /Needs Follow/, /Not Interested/, /\bMedium\b/, /\bUnknown\b/, /\bmotor[ei]\b/i, /\buscit[ae]\b/i, /\bstamp[oi]\b/i, /contratt/i, /\bperl[ae]\b/i, /\bpuntin[ae]\b/i, /gettone/i, /\bmur[oi]\b/i, /riavvi/i, /raddrizz/i, /\bstort[aeio]\b/i, /\bleads?\b/i, /gir[oi] a vuoto/i, /impront/i, /\bram[oi]\b/i] : [/patowari/i, /adopted repo/i, /LLMService/, /Field required/, /Campaign processed/, /Needs Follow/, /Not Interested/, /\bMedium\b/, /\bUnknown\b/, /\bengines?\b/i, /\bmoulds?\b/i, /\bbeads?\b/i, /\bpins?\b/i, /\bwalls?\b/i, /\brestart/i, /\bleads?\b/i];
+    for (const t of testi.filter((x) => !/^[a-z0-9_]+$/.test(x)).map((x) => x.replace(/\{\w+\}/g, ""))) { // gli identificativi interni (id, ruoli di colore) non sono testo visibile
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      assert.ok(!/^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$/.test(t), `sigla di fonte fra i dati dello scenario: «${t}»`);
+      for (const rx of tolte) assert.ok(!rx.test(t), `parola tolta ${rx} in «${t}»`);
+    }
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // legenda: una voce per ogni vista usata dai passi, e almeno una riga per ogni vista con figure
+    for (const vista of new Set(L.segmenti.map((x) => x.stato_animazione.vista))) {
+      assert.ok(Array.isArray(sc.legenda[vista]) && sc.legenda[vista].length >= 1, `legenda della vista ${vista}`);
+      for (const r of sc.legenda[vista]) assert.ok(r.segno && r.significa, `legenda ${vista}: riga incompleta`);
+    }
+    // l'esercizio 11 è un approfondimento facoltativo: la lezione lo dice
+    assert.ok(/facoltativ|optional/i.test(L.segmenti.at(-2).narrazione.join(" ")) && L.segmenti.at(-2).narrazione.join(" ").includes(String(sc.esercizio.numero)));
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("pista_strumenti.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
+  });
+
 }

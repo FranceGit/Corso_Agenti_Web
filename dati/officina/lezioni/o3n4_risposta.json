@@ -1,0 +1,948 @@
+{
+ "id": "L_o3n4_risposta",
+ "pillola": "PO3.N4",
+ "componente": "banco_crm",
+ "titolo": {
+  "it": "Accettato o respinto: il CRM controlla sempre",
+  "en": "Accepted or rejected: the CRM always checks"
+ },
+ "sottotitolo": {
+  "it": "Il server risponde con un numero. E controlla anche quando la pagina viene saltata.",
+  "en": "The server answers with a number. And it checks even when the page is skipped."
+ },
+ "segmenti": [
+  {
+   "id": "codice",
+   "titolo": {
+    "it": "1. Il codice di risposta",
+    "en": "1. The response code"
+   },
+   "narrazione": [
+    {
+     "it": "Quando l'agente manda un lead, il server del CRM risponde con un codice di risposta: un numero che dice com'è andata.",
+     "en": "When the agent sends a lead, the CRM server answers with a response code: a number that says how it went."
+    },
+    {
+     "it": "• 201: creato, il lead è salvato.",
+     "en": "• 201: created, the lead is saved."
+    },
+    {
+     "it": "• 400: dati sbagliati, niente è salvato.",
+     "en": "• 400: wrong data, nothing is saved."
+    },
+    {
+     "it": "• 403: vietato, a te non è concesso.",
+     "en": "• 403: forbidden, you are not allowed."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda il lead».",
+      "en": "Press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 dove arriva il lead; nella finestra 4 il codice di risposta.",
+     "en": "In window 2 where the lead arrives; in window 4 the response code."
+    }
+   },
+   "concetti": [
+    "CO133"
+   ],
+   "stato_animazione": {
+    "passo": "codice",
+    "formato": "schema",
+    "comandi": [
+     "manda"
+    ],
+    "v": {
+     "vista": "strade",
+     "riga": -1,
+     "modifiche": [],
+     "controllato": false,
+     "strada": "programma",
+     "invio": null,
+     "salvato": false
+    }
+   }
+  },
+  {
+   "id": "respinto",
+   "titolo": {
+    "it": "2. Un campo in più: respinto",
+    "en": "2. An extra field: rejected"
+   },
+   "narrazione": [
+    {
+     "it": "Il controllo di un dato contro il suo schema, prima di salvarlo, si chiama validazione.",
+     "en": "Checking a piece of data against its schema, before saving it, is called validation."
+    },
+    {
+     "it": "Se la validazione fallisce, il server risponde 400 e non salva niente: né il campo in più né gli altri.",
+     "en": "If validation fails, the server answers 400 and saves nothing: neither the extra field nor the others."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Aggiungi il campo note».",
+      "en": "Press «Add the note field»."
+     },
+     {
+      "it": "Premi «Manda il lead».",
+      "en": "Press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quale riga dello schema diventa rossa e dove si ferma il lead.",
+     "en": "In window 2 which line of the schema turns red and where the lead stops."
+    }
+   },
+   "concetti": [
+    "CO133"
+   ],
+   "stato_animazione": {
+    "passo": "respinto",
+    "formato": "schema",
+    "comandi": [
+     "mod_note",
+     "manda"
+    ],
+    "v": {
+     "vista": "strade",
+     "riga": -1,
+     "modifiche": [],
+     "controllato": false,
+     "strada": "programma",
+     "invio": null,
+     "salvato": false
+    }
+   }
+  },
+  {
+   "id": "server",
+   "titolo": {
+    "it": "3. La pagina si può saltare, il server no",
+    "en": "3. The page can be skipped, the server cannot"
+   },
+   "narrazione": [
+    {
+     "it": "Anche la pagina del CRM, quella che usano le persone, controlla il lead prima di spedirlo.",
+     "en": "The CRM page, the one people use, also checks the lead before sending it."
+    },
+    {
+     "it": "Ma un programma manda le richieste direttamente al server, senza passare dalla pagina.",
+     "en": "But a program sends its requests straight to the server, without going through the page."
+    },
+    {
+     "it": "Per questo la validazione che conta è quella del server: la fa sempre.",
+     "en": "That is why the validation that counts is the server's: it always does it."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Aggiungi il campo note».",
+      "en": "Press «Add the note field»."
+     },
+     {
+      "it": "Scegli «Dalla pagina del CRM» e premi «Manda il lead».",
+      "en": "Choose «From the CRM page» and press «Send the lead»."
+     },
+     {
+      "it": "Scegli «Direttamente dal programma» e premi «Manda il lead».",
+      "en": "Choose «Straight from the program» and press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 dove si ferma il lead nei due casi.",
+     "en": "In window 2 where the lead stops in the two cases."
+    }
+   },
+   "concetti": [
+    "CO133"
+   ],
+   "stato_animazione": {
+    "passo": "server",
+    "formato": "schema",
+    "comandi": [
+     "mod_note",
+     "strada",
+     "manda"
+    ],
+    "v": {
+     "vista": "strade",
+     "riga": -1,
+     "modifiche": [],
+     "controllato": false,
+     "strada": null,
+     "invio": null,
+     "salvato": false
+    }
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Il server del CRM risponde con un codice di risposta: 201 creato, 400 dati sbagliati, 403 vietato.",
+     "en": "The CRM server answers with a response code: 201 created, 400 wrong data, 403 forbidden."
+    },
+    {
+     "it": "La validazione controlla il dato contro lo schema prima di salvarlo.",
+     "en": "Validation checks the data against the schema before saving it."
+    },
+    {
+     "it": "La pagina si può saltare: il controllo che conta lo fa sempre il server.",
+     "en": "The page can be skipped: the check that counts is always done by the server."
+    }
+   ],
+   "concetti": [
+    "CO133"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "schema",
+    "comandi": [
+     "mod_note",
+     "strada",
+     "manda",
+     "ripristina"
+    ],
+    "v": {
+     "vista": "strade",
+     "riga": -1,
+     "modifiche": [],
+     "controllato": false,
+     "strada": null,
+     "invio": null,
+     "salvato": false
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è successo",
+    "en": "What happened"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Adesso",
+    "en": "Now"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "non_ancora": {
+    "it": "–",
+    "en": "–"
+   },
+   "k_di_n": {
+    "it": "{k} di {n}",
+    "en": "{k} of {n}"
+   },
+   "titolo_scena_schema": {
+    "it": "Il lead parte verso il CRM",
+    "en": "The lead leaves for the CRM"
+   },
+   "descrizione_scena": {
+    "it": "A sinistra le righe dello schema del lead, a destra il lead di Elena Vitale; sotto, l'esito del controllo oppure la strada del lead verso il CRM.",
+    "en": "On the left the lines of the lead schema, on the right Elena Vitale's lead; below, the result of the check or the lead's way to the CRM."
+   },
+   "schema_titolo": {
+    "it": "Lo schema del lead",
+    "en": "The lead schema"
+   },
+   "lead_titolo": {
+    "it": "Il lead di {nome}",
+    "en": "{nome}'s lead"
+   },
+   "campo_tolto": {
+    "it": "(campo {campo}: tolto)",
+    "en": "({campo} field: removed)"
+   },
+   "riga_k": {
+    "it": "Riga {k} di {n}",
+    "en": "Line {k} of {n}"
+   },
+   "riga_nessuna": {
+    "it": "Qui compare che cosa dice la riga colorata dello schema.",
+    "en": "Here you read what the coloured line of the schema says."
+   },
+   "controllo_titolo": {
+    "it": "Il controllo del lead contro lo schema",
+    "en": "The check of the lead against the schema"
+   },
+   "controllo_vuoto": {
+    "it": "Ancora nessun controllo.",
+    "en": "No check yet."
+   },
+   "riga_colpevole": {
+    "it": "Regola non rispettata: la riga rossa dello schema, {riga}",
+    "en": "Rule broken: the red line of the schema, {riga}"
+   },
+   "risposta_nessuna": {
+    "it": "Qui compare la risposta del CRM.",
+    "en": "Here you read the CRM's answer."
+   },
+   "risposta_mai_partita": {
+    "it": "Nessuna risposta: il lead non è partito.",
+    "en": "No answer: the lead never left."
+   },
+   "motivo_obbligatorio": {
+    "it": "Manca il campo {campo}.",
+    "en": "The {campo} field is missing."
+   },
+   "motivo_formato": {
+    "it": "Il campo {campo} è scritto male.",
+    "en": "The {campo} field is badly written."
+   },
+   "motivo_in_piu": {
+    "it": "Campo in più: {campo}.",
+    "en": "Extra field: {campo}."
+   },
+   "box_agente": {
+    "it": "Il programma dell'agente",
+    "en": "The agent's program"
+   },
+   "box_agente_sotto": {
+    "it": "prepara il lead",
+    "en": "prepares the lead"
+   },
+   "box_pagina": {
+    "it": "La pagina del CRM",
+    "en": "The CRM page"
+   },
+   "pagina_controlla": {
+    "it": "controlla prima di spedire",
+    "en": "checks before sending"
+   },
+   "pagina_saltata": {
+    "it": "non usata: saltata",
+    "en": "not used: skipped"
+   },
+   "pagina_ferma": {
+    "it": "lead fermato qui",
+    "en": "lead stopped here"
+   },
+   "box_server": {
+    "it": "Il server del CRM",
+    "en": "The CRM server"
+   },
+   "box_server_sotto": {
+    "it": "controlla sempre",
+    "en": "always checks"
+   },
+   "server_respinge": {
+    "it": "respinto: non salva",
+    "en": "rejected: not saved"
+   },
+   "server_accetta": {
+    "it": "accettato",
+    "en": "accepted"
+   },
+   "server_non_raggiunto": {
+    "it": "non ha ricevuto niente",
+    "en": "received nothing"
+   },
+   "box_crm": {
+    "it": "Lead salvati",
+    "en": "Saved leads"
+   },
+   "crm_salvato": {
+    "it": "{nome}",
+    "en": "{nome}"
+   },
+   "crm_vuoto": {
+    "it": "nessuno",
+    "en": "none"
+   },
+   "valido": {
+    "it": "valido",
+    "en": "valid"
+   },
+   "respinto": {
+    "it": "respinto",
+    "en": "rejected"
+   },
+   "rie_campi": {
+    "it": "Campi nel lead",
+    "en": "Fields in the lead"
+   },
+   "rie_controllo": {
+    "it": "Ultimo controllo",
+    "en": "Last check"
+   },
+   "rie_strada": {
+    "it": "Il lead parte",
+    "en": "The lead leaves"
+   },
+   "rie_codice": {
+    "it": "Codice di risposta",
+    "en": "Response code"
+   },
+   "rie_salvati": {
+    "it": "Lead salvati nel CRM",
+    "en": "Leads saved in the CRM"
+   }
+  },
+  "testi": {
+   "giusto": {
+    "it": "Giusto.",
+    "en": "Right."
+   },
+   "sbagliato": {
+    "it": "Non è così.",
+    "en": "Not quite."
+   },
+   "esito_riga": {
+    "it": "Riga {k} di {n}: {riga} {spiega}",
+    "en": "Line {k} of {n}: {riga} {spiega}"
+   },
+   "esito_riga_fine": {
+    "it": "Hai letto tutte le {n} righe. Premendo ancora si ricomincia dalla prima.",
+    "en": "You have read all {n} lines. Pressing again starts from the first."
+   },
+   "esito_ripristina": {
+    "it": "Il lead è tornato quello giusto: nome, email e azienda.",
+    "en": "The lead is the right one again: nome, email and azienda."
+   },
+   "esito_ripristina_gia": {
+    "it": "Il lead è già quello giusto.",
+    "en": "The lead is already the right one."
+   },
+   "esito_modifica_gia": {
+    "it": "Questa modifica c'è già: guarda il lead nella finestra 2.",
+    "en": "This change is already there: look at the lead in window 2."
+   },
+   "esito_controllo_valido": {
+    "it": "«{messaggio}» vuol dire «{traduzione}». Ci sono i tre campi obbligatori, l'email ha la forma giusta e non c'è nessun campo in più.",
+    "en": "«{messaggio}»: {traduzione}. The three required fields are there, the email has the right form and there is no extra field."
+   },
+   "esito_controllo_obbligatorio": {
+    "it": "Respinto. «{messaggio}» vuol dire «{traduzione}». La regola sta nella riga rossa dello schema, quella che comincia con \"required\".",
+    "en": "Rejected. «{messaggio}»: {traduzione}. The rule is in the red line of the schema, the one starting with \"required\"."
+   },
+   "esito_controllo_formato": {
+    "it": "Respinto. «{messaggio}» vuol dire «{traduzione}». Il campo c'è, ma è scritto male: la regola sta nella riga rossa, quella del campo email.",
+    "en": "Rejected. «{messaggio}»: {traduzione}. The field is there, but badly written: the rule is in the red line, the one of the email field."
+   },
+   "esito_controllo_in_piu": {
+    "it": "Respinto. «{messaggio}» vuol dire «{traduzione}». La regola sta nell'ultima riga dello schema.",
+    "en": "Rejected. «{messaggio}»: {traduzione}. The rule is in the last line of the schema."
+   },
+   "esito_prima_strada": {
+    "it": "Prima scegli da dove parte il lead.",
+    "en": "First choose where the lead leaves from."
+   },
+   "esito_creato": {
+    "it": "«{codice}» vuol dire creato: il server ha controllato il lead, lo ha trovato in regola e lo ha salvato. Ora {nome} è nel CRM.",
+    "en": "«{codice}»: the server checked the lead, found it in order and saved it. Now {nome} is in the CRM."
+   },
+   "esito_respinto": {
+    "it": "«{codice}» vuol dire richiesta sbagliata. Il server ha controllato il lead: «{messaggio}», cioè «{traduzione}». Non ha salvato niente: né il campo in più né gli altri.",
+    "en": "«{codice}» means the data are wrong. The server checked the lead: «{messaggio}», that is: {traduzione}. It saved nothing: neither the extra field nor the others."
+   },
+   "esito_fermato_pagina": {
+    "it": "La pagina del CRM ha controllato il lead e non lo ha spedito: «{traduzione}». Il server non ha ricevuto niente, quindi non c'è nessun codice di risposta.",
+    "en": "The CRM page checked the lead and did not send it: {traduzione}. The server received nothing, so there is no response code."
+   }
+  },
+  "comandi": {
+   "riga_dopo": {
+    "etichetta": {
+     "it": "Spiega la riga dopo",
+     "en": "Explain the next line"
+    }
+   },
+   "mod_togli_email": {
+    "etichetta": {
+     "it": "Togli l'email",
+     "en": "Remove the email"
+    }
+   },
+   "mod_email_sbagliata": {
+    "etichetta": {
+     "it": "Scrivi male l'email",
+     "en": "Misspell the email"
+    }
+   },
+   "mod_note": {
+    "etichetta": {
+     "it": "Aggiungi il campo note",
+     "en": "Add the note field"
+    }
+   },
+   "controlla": {
+    "etichetta": {
+     "it": "Controlla il lead",
+     "en": "Check the lead"
+    }
+   },
+   "ripristina": {
+    "etichetta": {
+     "it": "Rimetti il lead giusto",
+     "en": "Restore the right lead"
+    }
+   },
+   "strada": {
+    "etichetta": {
+     "it": "Da dove parte il lead",
+     "en": "Where the lead leaves from"
+    }
+   },
+   "manda": {
+    "etichetta": {
+     "it": "Manda il lead",
+     "en": "Send the lead"
+    }
+   }
+  },
+  "schema": {
+   "righe": [
+    {
+     "id": "title",
+     "testo": {
+      "it": "\"title\": \"Lead\"",
+      "en": "\"title\": \"Lead\""
+     },
+     "spiega": {
+      "it": "Il nome di questo schema: descrive un lead.",
+      "en": "The name of this schema: it describes a lead."
+     }
+    },
+    {
+     "id": "type",
+     "testo": {
+      "it": "\"type\": \"object\"",
+      "en": "\"type\": \"object\""
+     },
+     "spiega": {
+      "it": "Il lead è un insieme di campi, scritti fra parentesi graffe («object» vuol dire oggetto).",
+      "en": "The lead is a set of fields, written between curly brackets."
+     }
+    },
+    {
+     "id": "required",
+     "testo": {
+      "it": "\"required\": [\"nome\", \"email\", \"azienda\"]",
+      "en": "\"required\": [\"nome\", \"email\", \"azienda\"]"
+     },
+     "spiega": {
+      "it": "I campi obbligatori («required» vuol dire richiesto): devono esserci tutti e tre, sempre.",
+      "en": "The required fields: all three must be there, always."
+     }
+    },
+    {
+     "id": "properties",
+     "testo": {
+      "it": "\"properties\": {",
+      "en": "\"properties\": {"
+     },
+     "spiega": {
+      "it": "Da qui in giù: l'elenco dei campi, uno per riga, ognuno con le sue regole.",
+      "en": "From here down: the list of fields, one per line, each with its rules."
+     }
+    },
+    {
+     "id": "nome",
+     "testo": {
+      "it": "\"nome\": {\"type\": \"string\"}",
+      "en": "\"nome\": {\"type\": \"string\"}"
+     },
+     "spiega": {
+      "it": "Il campo nome è un testo («string» vuol dire testo).",
+      "en": "The nome field is text («string» means text)."
+     }
+    },
+    {
+     "id": "email",
+     "testo": {
+      "it": "\"email\": {\"type\": \"string\", \"format\": \"email\"}",
+      "en": "\"email\": {\"type\": \"string\", \"format\": \"email\"}"
+     },
+     "spiega": {
+      "it": "Il campo email è un testo («string») e deve avere la forma di un indirizzo email («format»): qualcosa, chiocciola, qualcosa.",
+      "en": "The email field is text («string») and must have the form of an email address («format»): something, at sign, something."
+     }
+    },
+    {
+     "id": "azienda",
+     "testo": {
+      "it": "\"azienda\": {\"type\": \"string\"}",
+      "en": "\"azienda\": {\"type\": \"string\"}"
+     },
+     "spiega": {
+      "it": "Il campo azienda è un testo («string» vuol dire testo).",
+      "en": "The azienda field is text («string» means text)."
+     }
+    },
+    {
+     "id": "additional",
+     "testo": {
+      "it": "\"additionalProperties\": false",
+      "en": "\"additionalProperties\": false"
+     },
+     "spiega": {
+      "it": "Nessun altro campo è ammesso oltre a quelli elencati («false» vuol dire no).",
+      "en": "No other field is allowed besides the listed ones («false» means no)."
+     }
+    }
+   ],
+   "lead": {
+    "nome": {
+     "it": "Elena Vitale",
+     "en": "Elena Vitale"
+    },
+    "riga": {
+     "it": "\"{campo}\": \"{valore}\"",
+     "en": "\"{campo}\": \"{valore}\""
+    },
+    "campi": [
+     {
+      "campo": "nome",
+      "valore": {
+       "it": "Elena Vitale",
+       "en": "Elena Vitale"
+      }
+     },
+     {
+      "campo": "email",
+      "valore": {
+       "it": "elena@nord.example",
+       "en": "elena@nord.example"
+      }
+     },
+     {
+      "campo": "azienda",
+      "valore": {
+       "it": "Nord Impianti",
+       "en": "Nord Impianti"
+      }
+     }
+    ]
+   },
+   "modifiche": {
+    "togli_email": {
+     "tipo": "togli",
+     "campo": "email",
+     "esito": {
+      "it": "Hai tolto il campo email dal lead. Ora premi «Controlla il lead».",
+      "en": "You removed the email field from the lead. Now press «Check the lead»."
+     }
+    },
+    "email_sbagliata": {
+     "tipo": "cambia",
+     "campo": "email",
+     "valore": {
+      "it": "elena-at-nord",
+      "en": "elena-at-nord"
+     },
+     "esito": {
+      "it": "Ora l'email del lead è scritta senza chiocciola. Premi «Controlla il lead».",
+      "en": "Now the lead's email is written without the at sign. Press «Check the lead»."
+     }
+    },
+    "note": {
+     "tipo": "aggiungi",
+     "campo": "note",
+     "valore": {
+      "it": "richiamare",
+      "en": "call back"
+     },
+     "esito": {
+      "it": "Hai aggiunto al lead un campo che lo schema non prevede: note.",
+      "en": "You added to the lead a field the schema does not list: note."
+     }
+    }
+   },
+   "regole": {
+    "obbligatori": [
+     "nome",
+     "email",
+     "azienda"
+    ],
+    "campi_noti": [
+     "nome",
+     "email",
+     "azienda"
+    ],
+    "formati": {
+     "email": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    },
+    "altri_campi_ammessi": false,
+    "riga_di": {
+     "obbligatorio": "required",
+     "formato": "email",
+     "in_piu": "additional"
+    }
+   },
+   "messaggi": {
+    "valido": {
+     "testo": {
+      "it": "valid",
+      "en": "valid"
+     },
+     "traduzione": {
+      "it": "valido: il lead rispetta lo schema",
+      "en": "the lead follows the schema"
+     }
+    },
+    "obbligatorio": {
+     "testo": {
+      "it": "must have required property '{campo}'",
+      "en": "must have required property '{campo}'"
+     },
+     "traduzione": {
+      "it": "deve avere il campo obbligatorio «{campo}»",
+      "en": "the required field «{campo}» is missing"
+     }
+    },
+    "formato": {
+     "testo": {
+      "it": "'{campo}' must match format \"email\"",
+      "en": "'{campo}' must match format \"email\""
+     },
+     "traduzione": {
+      "it": "il campo «{campo}» deve avere la forma di un indirizzo email",
+      "en": "the «{campo}» field does not look like an email address"
+     }
+    },
+    "in_piu": {
+     "testo": {
+      "it": "must NOT have additional properties: '{campo}'",
+      "en": "must NOT have additional properties: '{campo}'"
+     },
+     "traduzione": {
+      "it": "non deve avere campi in più: «{campo}»",
+      "en": "the «{campo}» field is not among the listed ones"
+     }
+    }
+   },
+   "strade": [
+    {
+     "id": "pagina",
+     "controlla_prima": true,
+     "etichetta": {
+      "it": "Dalla pagina del CRM",
+      "en": "From the CRM page"
+     },
+     "esito": {
+      "it": "Il lead partirà dalla pagina del CRM, quella che usano le persone: prima di spedirlo, la pagina lo controlla.",
+      "en": "The lead will leave from the CRM page, the one people use: before sending it, the page checks it."
+     }
+    },
+    {
+     "id": "programma",
+     "controlla_prima": false,
+     "etichetta": {
+      "it": "Direttamente dal programma",
+      "en": "Straight from the program"
+     },
+     "esito": {
+      "it": "Il lead partirà direttamente dal programma dell'agente verso il server: la pagina del CRM non viene usata.",
+      "en": "The lead will go straight from the agent's program to the server: the CRM page is not used."
+     }
+    }
+   ],
+   "codici": {
+    "creato": "201",
+    "respinto": "400",
+    "elenco": {
+     "201": {
+      "testo": {
+       "it": "201 Created",
+       "en": "201 Created"
+      },
+      "traduzione": {
+       "it": "creato: il dato è stato salvato",
+       "en": "the data has been saved"
+      }
+     },
+     "400": {
+      "testo": {
+       "it": "400 Bad Request",
+       "en": "400 Bad Request"
+      },
+      "traduzione": {
+       "it": "richiesta sbagliata: i dati non rispettano le regole, niente è stato salvato",
+       "en": "the data breaks the rules: nothing has been saved"
+      }
+     },
+     "403": {
+      "testo": {
+       "it": "403 Forbidden",
+       "en": "403 Forbidden"
+      },
+      "traduzione": {
+       "it": "vietato: a questo utente non è concesso farlo",
+       "en": "this user is not allowed to do it"
+      }
+     }
+    }
+   }
+  },
+  "note": {
+   "mappa": null,
+   "documento": null,
+   "schema": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
+   },
+   "ingressi": null,
+   "permessi": null,
+   "avvisi": null
+  },
+  "tempi": {
+   "_why": "Pausa fra una rivelazione e la successiva quando la scena mostra più cose in fila (le righe dello storico, i passi di un avviso): abbastanza lenta da leggere una riga alla volta (segnalazione B5 di France: animazioni troppo veloci). Stesso valore del nucleo di O2.",
+   "pausa_rivelazione_ms": 900
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "codice",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quando l'agente manda un lead, il",
+   "fonti": [
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "codice",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• 201: creato, il lead è",
+   "fonti": [
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "codice",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• 400: dati sbagliati, niente è",
+   "fonti": [
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "codice",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• 403: vietato, a te non",
+   "fonti": [
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "respinto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il controllo di un dato contro",
+   "fonti": [
+    "JSON-SCHEMA-2020"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "respinto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se la validazione fallisce, il server",
+   "fonti": [
+    "MDN-WEB",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "server",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Anche la pagina del CRM, quella",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "server",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ma un programma manda le richieste",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "server",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per questo la validazione che conta",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il server del CRM risponde con",
+   "fonti": [
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La validazione controlla il dato contro",
+   "fonti": [
+    "JSON-SCHEMA-2020"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "La pagina si può saltare: il",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
+}

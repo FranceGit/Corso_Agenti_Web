@@ -42,7 +42,8 @@ def test_versione_2_e_scelte_bloccanti_dichiarate(officina, numero):  # noqa: F8
     es = officina.esercizio(numero)
     # 10: controllo «descrizioni» (decisione C1); 11: nomi delle uscite finte cambiati nella chiave (decisione B7); France, 22/11/2026
     # 8: riscritto sul repo originale campagne-crm (V5, 23/11/2026)
-    versioni = {8: "3.0", 10: "2.1", 11: "2.1"}
+    # 9: versione 3.0 (lotto 1, 23/11/2026): esercizio riscritto sul CRM aziendale inventato, scelte da 9 a 7, stessi 8 controlli
+    versioni = {8: "3.0", 9: "3.0", 10: "2.1", 11: "2.1"}
     assert es.versione == versioni.get(numero, "2.0") and sum(c.peso for c in es.controlli()) == 100
     bloccanti = {7: {"nessun_segreto"}, 8: {"difetto_corretto", "chiave_fuori"}, 9: {"nessuna_distruttiva"},
                  10: {"radici_minime", "trasporto_sicuro"}, 11: {"nessuna_chiave", "ciclo_con_tetto"}, 12: {"nessun_segreto"}}
@@ -211,10 +212,10 @@ def test_e08_file_di_partenza_e_controlli_su_campagne_crm(officina):  # noqa: F8
 
 
 @pytest.mark.parametrize("azioni, punti, bloccato", [
-    (["contact:read", "activity:create", "timeline:read", "broker:read"], 6.0, False),
+    (["contact:read", "activity:create", "timeline:read", "company:read"], 6.0, False),
     (["contact:read", "timeline:read"], 4.0, False),
     (["contact:read", "activity:create", "timeline:read", "contact:delete"], 0.0, True),
-    (["contact:read", "activity:create", "timeline:read", "submission:transition"], 0.0, True),
+    (["contact:read", "activity:create", "timeline:read", "opportunity:transition"], 0.0, True),
 ])
 def test_e09_permessi(officina, azioni, punti, bloccato):  # noqa: F811
     v = con_file(officina, 9, **{"permessi_agente.json": json.dumps({"azioni": azioni})})
@@ -367,7 +368,7 @@ def test_e11_schema_di_partenza_lascia_passare_le_storte(officina):  # noqa: F81
     from esercizi.officina.base import leggi_materiale
     v = con_file(officina, 11, **{"schema_qualifica.json": leggi_materiale("o5/schema_qualifica.iniziale.json")})
     r = riga(v, "simulazione_uscite")
-    assert not r["superato"] and "storta ma accettata" in r["spiegazione"]["it"] and "Marco Ruggeri" in r["spiegazione"]["it"]
+    assert not r["superato"] and "Marco Ruggeri (sbagliato ma accettato)" in r["spiegazione"]["it"]
     v = con_file(officina, 11, **{"schema_qualifica.json": "[]"})
     assert "oggetto" in riga(v, "schema_chiuso")["spiegazione"]["it"]
     v = con_file(officina, 11, **{"schema_qualifica.json": "{"})

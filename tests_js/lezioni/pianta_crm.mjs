@@ -1,5 +1,5 @@
-// Prove della lezione PO3.1 "Il CRM in pianta" (logica pura e geometria, entrambe le lingue).
-import { valutaIpotesi, percorso, verifica, plurale, riquadroStanza, cammino, riquadroModulo, riquadroCarta, riquadroCassetto, etichetteScena, riquadroEtichetta, GEO } from "../../webapp/animazioni/pianta_crm.js";
+// Prove della lezione PO3.1 «Tre piani per una regola» (approfondimento A di O3; logica pura e geometria, entrambe le lingue).
+import { valutaIpotesi, percorso, verifica, rivelate, plurale, riquadroStanza, cammino, riquadroModulo, riquadroCarta, riquadroCassetto, etichetteScena, riquadroEtichetta, GEO } from "../../webapp/animazioni/pianta_crm.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "pianta_crm: le prove richiedono il kit nel contesto");
@@ -7,20 +7,43 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   const sc = L.scenario;
   const T = sc.testi;
 
-  prova(`[${lingua}] pianta_crm: passi validi, stesse chiavi, riassunto in 3 frasi, prove con le finestre per numero e senza esito, esercizio 9`, () => {
+  // ---- regole comuni degli approfondimenti riscritti di O3 (lotto 1): niente nomi di terzi, niente sigle, parole vietate,
+  // «Prova tu» in tre parti con i nomi dei pulsanti presi dalla scena, al massimo 500 parole, esercizio 9 facoltativo
+  prova(`[${lingua}] pianta_crm: approfondimento sul CRM aziendale inventato: nessun nome di terzi, nessuna sigla di fonte, parole vietate assenti, Prova tu in tre parti, al massimo 500 parole`, () => {
+    const TERZI = /nebula|broker|submission|authentik|keycloak|ajv|njsonschema|problemdetails|casbin|underwrit|\bmga\b/i;
+    const VIETATE = lingua === "it" ? /\bvarc[oh]|\bstanz[ae]\b|\blivell[oi]\b|amministrator|\bstamp[oi]\b|\blibrerie\b|\buscit[ae]\b|\briquadr[oi]\b|\bmodul[oi]\b|\bperimetr|mascherat|campanell|\btasc[ah]|\blampad|\bcorridoi/i : /\bgate\b|\brooms?\b|\bpockets?\b|\blamps?\b|doorbell|\bperimeter/i;
+    const testi = [];
+    const giro = (o) => { if (typeof o === "string") testi.push(o); else if (Array.isArray(o)) o.forEach(giro); else if (o && typeof o === "object") Object.values(o).forEach(giro); };
+    giro({ titolo: L.titolo, sottotitolo: L.sottotitolo, segmenti: L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu]), etichette: L.scenario.etichette, testi: L.scenario.testi, glossario: L.scenario.glossario });
+    const tutto = testi.join("\n");
+    assert.ok(!TERZI.test(JSON.stringify(L)), `nome di terzi: ${(JSON.stringify(L).match(TERZI) || [])[0]}`);
+    assert.ok(!/\[[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\]/.test(tutto), "sigla di fonte nel testo");
+    for (const x of testi) assert.ok(!VIETATE.test(x), `parola vietata in «${x}»`);
+    const testiScena = [];
+    const giroScena = (o) => { if (typeof o === "string") testiScena.push(o); else if (Array.isArray(o)) o.forEach(giroScena); else if (o && typeof o === "object") Object.values(o).forEach(giroScena); };
+    giroScena(L.scenario);
+    let parole = 0;
     const chiavi = Object.keys(L.segmenti[0].stato_animazione).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
-      if (seg.id === "riassunto") continue;
-      assert.match(seg.prova, lingua === "it" ? /finestra \d|Scegli/ : /window \d|Choose/, seg.id);
-      assert.ok(!/a destra|on the right/.test(seg.prova), `${seg.id}: «a destra» non e' una finestra`);
-      for (const k of ["breve_giusta", "breve_vicina", "breve_lontana"]) assert.ok(!seg.prova.toLowerCase().includes(` ${T[k].toLowerCase()} `), `${seg.id}: la prova anticipa l'esito`);
+      parole += seg.narrazione.join(" ").split(/\s+/).filter(Boolean).length;
+      assert.ok(!("prova" in seg), `${seg.id}: il vecchio campo «prova»`);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && p.guarda && Array.isArray(p.fai) && p.fai.length >= 1, `${seg.id}: Prova tu in tre parti`);
+      assert.match(p.dove, lingua === "it" ? /finestra 3/i : /window 3/i, seg.id);
+      assert.match(p.guarda, lingua === "it" ? /finestra [24]/i : /window [24]/i, `${seg.id}: «guarda» dice in quale finestra`);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(testiScena.some((x) => x === m[1] || x.includes(m[1])), `${seg.id}: «${m[1]}» non è un nome della scena`);
+      parole += [p.dove, p.guarda, ...p.fai].join(" ").split(/\s+/).filter(Boolean).length;
     }
+    assert.ok(parole <= 500, `${parole} parole`);
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
-    assert.ok((JSON.stringify(L.segmenti) + sc.etichette.esercizio).includes(lingua === "it" ? "esercizio 9" : "exercise 9"));
+    assert.ok(JSON.stringify(L.segmenti).includes(lingua === "it" ? "esercizio 9" : "exercise 9") && /facoltativo|optional/.test(JSON.stringify(L.segmenti)), "esercizio 9 citato come approfondimento facoltativo");
+    assert.equal(L.scenario.esercizio.numero, 9);
+    assert.ok(L.scenario.etichette.finzione, "nota «inventato per il corso»");
   });
 
-  prova(`[${lingua}] pianta_crm: ogni clic su una stanza ha un esito con il suo testo (anche senza domanda: il difetto VALUTA-L2 PO3.1-1)`, () => {
+  prova(`[${lingua}] pianta_crm: ogni posto aperto ha un esito con il suo testo (anche senza domanda); il percorso della regola scende di tre piani`, () => {
     for (const st of sc.stanze) {
       const libera = valutaIpotesi(sc, "", st.id);
       assert.equal(libera.esito, "libera");
@@ -34,8 +57,11 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.equal(t.at(-1).stanza, d.risposta, `${d.id}: il percorso finisce nella stanza della risposta`);
       for (const x of t) assert.ok(kit.aCapoPx(x.breve, 14, GEO.banda.w - 44, { grassetto: true }).length <= 2, `tappa troppo lunga per la banda: ${x.breve}`);
     }
-    const broker = percorso(sc, "broker").map((x) => x.stanza);
-    assert.deepEqual(broker, ["bp_autorizzazione", "adr", "sicurezza"], "principio, meccanismo, regola puntuale");
+    assert.deepEqual(percorso(sc, "cancellare").map((x) => x.stanza), ["c3", "decisioni", "tabella"], "principio, decisione scritta, regola puntuale");
+    assert.deepEqual(percorso(sc, "utente").map((x) => x.stanza), ["c3", "decisioni"], "il che cosa nel documento, il perché nella decisione");
+    assert.ok(sc.tempi.pausa_tappa_ms >= 2000, "pausa fra un posto e il successivo abbastanza lenta da leggere");
+    // i pulsanti della finestra 3 portano i nomi dei posti: nessun doppione
+    assert.equal(new Set(sc.stanze.map((x) => x.nome)).size, sc.stanze.length);
   });
 
   prova(`[${lingua}] pianta_crm: «Decidi tu» senza sequenze indovinabili e con i plurali giusti`, () => {
@@ -53,6 +79,22 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.equal(una.giuste, 1);
     assert.equal(una.sintesi, kit.riempi(T.ver_punteggio_1, { totali: sc.frasi.length }));
     assert.equal(plurale(T, "scelte_fatte", 1, { tot: 8 }), kit.riempi(T.scelte_fatte_1, { tot: 8 }));
+  });
+
+  prova(`[${lingua}] pianta_crm: le spiegazioni del «Decidi tu» escono una per comando (mai tutte insieme, mai a tempo)`, () => {
+    const v = verifica(sc, Object.fromEntries(sc.frasi.map((f, i) => [f.id, i % 2 ? f.migliore : "codice"])));
+    assert.equal(rivelate(v, 0).righe.length, 0);
+    for (let n = 1; n <= v.totali; n++) {
+      const r = rivelate(v, n);
+      assert.equal(r.righe.length, n);
+      assert.equal(r.tutte, n === v.totali);
+      assert.equal(r.giuste, v.righe.slice(0, n).filter((x) => x.esito === "giusto").length);
+    }
+    assert.equal(rivelate(v, 99).righe.length, v.totali);
+    for (const k of ["controlla", "prossima", "rivelate_tutte"]) assert.ok(sc.etichette[k], k);
+    assert.ok(T.rivelate.includes("{n}") && T.rivelate.includes(sc.etichette.prossima), "il testo dice quale pulsante premere per la successiva");
+    // la spiegazione di una frase non nomina le categorie sbagliate come giuste: ogni «spiega» sta con la sua frase
+    for (const f of sc.frasi) assert.ok(f.spiega.length > 20 && Array.isArray(f.quasi), f.id);
   });
 
   prova(`[${lingua}] pianta_crm: geometria (stanze, corridoi, moduli, cassetti) dentro la scena e senza sovrapposizioni`, () => {

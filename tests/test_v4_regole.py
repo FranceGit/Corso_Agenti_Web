@@ -16,7 +16,7 @@ from corso.officina import config_officina
 from corso.stato import Archivio, StatoSpicchio
 from strumenti import misura_gaming as mg
 
-PRIMA = ["PO0.1", "PO3.1", "PO4.1"]  # pillole dell'Officina senza prerequisiti (PILOTA: PO0.1 al posto di PO1.1)
+PRIMA = ["PO0.1"]  # pillole dell'Officina senza prerequisiti (PILOTA: PO0.1 al posto di PO1.1; LOTTO 1: O3 e O4 non si aprono piu' da sole)
 # PILOTA: la catena di prova e' PO0.1 -> PO0.2 -> PO0.3 (prima PO1.1 -> PO1.2/PO1.3 -> PO1.4)
 A, B, C = "PO0.1", "PO0.2", "PO0.3"
 
@@ -164,7 +164,11 @@ def test_override_officina_di_default(dati_config):
                                   {"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
                                   {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
                                   # V5: chi aveva superato le 4 lezioni di prima di O2 non rifa' il nucleo nuovo
-                                  {"modulo": "O2", "pillole": ["PO2.1", "PO2.2", "PO2.3", "PO2.4"]}]}}
+                                  {"modulo": "O2", "pillole": ["PO2.1", "PO2.2", "PO2.3", "PO2.4"]},
+                                  # LOTTO 1: lo stesso per O3, O4, O5
+                                  {"modulo": "O3", "pillole": ["PO3.1", "PO3.2", "PO3.3", "PO3.4"]},
+                                  {"modulo": "O4", "pillole": ["PO4.1", "PO4.2", "PO4.3", "PO4.4"]},
+                                  {"modulo": "O5", "pillole": ["PO5.1", "PO5.2", "PO5.3", "PO5.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
     assert cfg.prendi("percorso", "moduli_aperti_dopo_tutti") == [] and cfg.prendi("percorso", "deroga_alpha_sblocco") is False
@@ -216,7 +220,7 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
     assert s["si_apre_dopo"]["pillole"] == [{"id": A, "codice": m.cat.codice(A, "it"), "titolo": m.cat.pillola(A).titolo.it}]  # V5: anche il codice visibile
     assert s["si_apre_dopo"]["moduli"] == []
     finale = spicchi(v)["PO10.1"]["si_apre_dopo"]
-    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.N8", "PO3.2"]  # PILOTA: PO1.2 e' diventata bonus; V5: anche PO2.2
+    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.N8", "PO3.N8"]  # PILOTA: PO1.2 e' diventata bonus; V5: anche PO2.2; LOTTO 1: anche PO3.2
     assert [x["id"] for x in finale["moduli"]] == [f"O{i}" for i in range(0, 10)]
     with pytest.raises(ErroreFlusso, match=f"{B} si apre dopo") as e:
         m.inizia_spicchio(EMAIL, B)
@@ -230,10 +234,13 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
 def test_vista_dei_moduli_con_il_motivo_d_ingresso(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
     mod = {x["id"]: x for x in m.vista_percorso(EMAIL, "en")["moduli"]}
-    assert [k for k, x in mod.items() if x["sbloccato"]] == ["O0", "O3", "O4"]
+    assert [k for k, x in mod.items() if x["sbloccato"]] == ["O0"]  # LOTTO 1: O3 dopo O2, O4 dopo O1
+    assert [p["id"] for p in mod["O3"]["si_apre_dopo"]["pillole"]] == ["PO2.N8"]
+    assert [p["id"] for p in mod["O4"]["si_apre_dopo"]["pillole"]] == ["PO1.N8"]
+    assert [p["id"] for p in mod["O5"]["si_apre_dopo"]["pillole"]] == ["PO2.N8"]  # O5 non chiede O3 (decisione del coordinatore)
     assert [p["id"] for p in mod["O2"]["si_apre_dopo"]["pillole"]] == ["PO1.N8"]
     assert mod["O2"]["si_apre_dopo"]["pillole"][0]["titolo"] == m.cat.pillola("PO1.N8").titolo.en
-    assert [p["id"] for p in mod["O7"]["si_apre_dopo"]["pillole"]] == ["PO5.1", "PO5.2"]
+    assert [p["id"] for p in mod["O7"]["si_apre_dopo"]["pillole"]] == ["PO5.N8"]  # LOTTO 1: prima PO5.1 e PO5.2
     assert len(mod["O10"]["si_apre_dopo"]["moduli"]) == 10 and mod["O10"]["si_apre_dopo"]["moduli"][0]["titolo"]
     assert not mod["O10"]["apribile"]
 
@@ -277,7 +284,8 @@ def test_stato_salvato_vecchio_resta_leggibile_e_non_chiude_nessuno(dati_config,
     assert vecchio.storico_superati == [] and vecchio.storico_aperti == []
     s = spicchi(m.vista_percorso(EMAIL, "it"))
     assert s["PO10.1"]["sbloccato"] and s["PO5.3"]["sbloccato"]  # gia' aperte: non si richiudono
-    assert s["PO5.4"]["si_apre_dopo"]["pillole"] == [{"id": "PO4.3", "codice": "O4 · 3", "titolo": m.cat.pillola("PO4.3").titolo.it}]  # V5: codice visibile
+    # LOTTO 1: PO5.4 non chiede piu' PO4.3 (O5 senza O4): resta il solo nucleo di O5
+    assert s["PO5.4"]["si_apre_dopo"]["pillole"] == [{"id": "PO5.N8", "codice": "O5 · 8", "titolo": m.cat.pillola("PO5.N8").titolo.it}]  # V5: codice visibile
     m.ricomincia(EMAIL)  # il nuovo giro porta nello storico che cosa era aperto o superato
     st = m.stato(EMAIL)
     assert st.storico_aperti == ["PO10.1", "PO5.3"] and st.storico_superati == ["PO5.3"]
@@ -339,10 +347,14 @@ def test_deroga_alpha_apre_tutto_e_lo_dichiara(dati_config, tmp_path, orologio):
 
 def test_prossimo_spicchio_salta_le_chiuse(dati_config, tmp_path, orologio):
     m = beta(dati_config, tmp_path, orologio)
-    e = supera(m, "PO4.1")
+    # LOTTO 1: PO4.N1 si apre col nucleo di O1 (prima PO4.1 era aperta da subito)
+    st = m.stato(EMAIL)
+    st.storico_superati = sorted([f"PO0.{k}" for k in range(1, 9)] + [f"PO1.N{k}" for k in range(1, 9)])
+    m.archivio.salva(st)
+    e = supera(m, "PO4.N1")
     aperte = {pid for pid, s in spicchi(m.vista_percorso(EMAIL, "it")).items() if s["sbloccato"]}
-    prossimo = m.prossimo_spicchio(m.stato(EMAIL), "PO4.1")
-    assert e["spicchio"]["stato"] == "superato" and prossimo in aperte and prossimo != "PO4.1"
+    prossimo = m.prossimo_spicchio(m.stato(EMAIL), "PO4.N1")
+    assert e["spicchio"]["stato"] == "superato" and prossimo in aperte and prossimo != "PO4.N1"
     # dopo l'ultima pillola di O4 vengono le pillole chiuse di O5: si saltano fino alla prima aperta
     ultima_o4 = [pid for a in m.anelli(m.stato(EMAIL)) if a.numero == 4 for pid in a.spicchi][-1]
     dopo = m.prossimo_spicchio(m.stato(EMAIL), ultima_o4)

@@ -1,0 +1,448 @@
+{
+ "_why": "Esercizio guidato BONUS di O4 (PROGETTO_O4_v01 §4.3), agente LOTTO1-O4-APPROFONDIMENTI, 23/11/2026. Facoltativo: accompagna la parte A dell'esercizio 10 nel Codespace (trovare il percorso intero della cartella, sostituire «/», aggiungere fetch e la riga env, controllare il JSON, preparare il testo da consegnare). Non sostituisce l'esercizio 10 e non serve per superare il modulo.",
+ "versione_schema": 1,
+ "id": "o4_mcp_codespace",
+ "pillola": "PO4.2",
+ "titolo": {
+  "it": "Il file mcp.json vero, nel Codespace",
+  "en": "The real mcp.json file, in the Codespace"
+ },
+ "introduzione": {
+  "it": "Facoltativo, circa 15 minuti. Apri il Codespace del corso e aspetta che il terminale mostri il cursore. Fai un passo alla volta: dove serve, incolla qui la riga che hai scritto e il portale la controlla.",
+  "en": "Optional, about 15 minutes. Open the course Codespace and wait until the terminal shows the cursor. Do one step at a time: where needed, paste here the line you wrote and the portal checks it."
+ },
+ "passi": [
+  {
+   "id": "cartella",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Il comando entra nella cartella dei dati dell'esercizio: $CODESPACE_VSCODE_FOLDER è la cartella del repo nel Codespace, già scritta per te.",
+     "en": "The command enters the exercise's data folder: $CODESPACE_VSCODE_FOLDER is the repo folder in the Codespace, already written for you."
+    },
+    {
+     "it": "Scrivi il comando qui sotto e premi Invio.",
+     "en": "Type the command below and press Enter."
+    }
+   ],
+   "comando": "cd \"$CODESPACE_VSCODE_FOLDER/officina/o4/dati\"",
+   "guarda": {
+    "it": "Nessuna risposta; la riga del terminale finisce con officina/o4/dati.",
+    "en": "No answer; the terminal line ends with officina/o4/dati."
+   },
+   "consegna": null,
+   "errori": []
+  },
+  {
+   "id": "percorso",
+   "dove": {
+    "it": "Nel terminale del Codespace, poi nella casella qui sotto.",
+    "en": "In the Codespace terminal, then in the box below."
+   },
+   "fai": [
+    {
+     "it": "pwd stampa il percorso intero della cartella in cui sei: è la radice da dare al server dei file.",
+     "en": "pwd prints the full path of the folder you are in: it is the root to give the file server."
+    },
+    {
+     "it": "Scrivi il comando e premi Invio.",
+     "en": "Type the command and press Enter."
+    },
+    {
+     "it": "Copia la riga di risposta e incollala qui.",
+     "en": "Copy the answer line and paste it here."
+    }
+   ],
+   "comando": "pwd",
+   "guarda": {
+    "it": "Una riga che comincia con / e finisce con officina/o4/dati.",
+    "en": "A line starting with / and ending with officina/o4/dati."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la risposta di pwd",
+     "en": "Paste the answer of pwd here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "(?m)^\\s*/\\S*/officina/o4/dati/?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Questo è il percorso intero della cartella dei dati: tienilo copiato.",
+     "en": "This is the full path of the data folder: keep it copied."
+    },
+    "esito_no": {
+     "it": "Non è il percorso della cartella dei dati: deve cominciare con / e finire con officina/o4/dati.",
+     "en": "This is not the data folder's path: it must start with / and end with officina/o4/dati."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "no such file|non.*trovat",
+     "spiega": {
+      "it": "Il comando del passo 1 non è riuscito: non sei nella cartella dei dati.",
+      "en": "The command of step 1 did not work: you are not in the data folder."
+     },
+     "fai": {
+      "it": "Ripeti il passo 1, poi scrivi di nuovo pwd.",
+      "en": "Repeat step 1, then type pwd again."
+     }
+    },
+    {
+     "se_compare": "(?m)^\\s*/workspaces/[^/\\s]+/?\\s*$",
+     "spiega": {
+      "it": "Questa è la cartella del repo, non quella dei dati: è troppo larga.",
+      "en": "This is the repo folder, not the data one: it is too wide."
+     },
+     "fai": {
+      "it": "Ripeti il passo 1, poi scrivi di nuovo pwd.",
+      "en": "Repeat step 1, then type pwd again."
+     }
+    }
+   ]
+  },
+  {
+   "id": "recinto",
+   "dove": {
+    "it": "Nel Codespace, nel file officina/o4/mcp.json; poi nella casella qui sotto.",
+    "en": "In the Codespace, in the file officina/o4/mcp.json; then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Apri il file dall'elenco a sinistra: officina, poi o4, poi mcp.json.",
+     "en": "Open the file from the list on the left: officina, then o4, then mcp.json."
+    },
+    {
+     "it": "Nella voce filesystem, dentro args, sostituisci \"/\" con il percorso del passo 2, fra virgolette.",
+     "en": "In the filesystem entry, inside args, replace \"/\" with the path from step 2, in quotes."
+    },
+    {
+     "it": "Copia la riga di args e incollala qui.",
+     "en": "Copy the args line and paste it here."
+    }
+   ],
+   "guarda": {
+    "it": "In args resta una sola cartella, che finisce con /officina/o4/dati.",
+    "en": "Only one folder remains in args, ending with /officina/o4/dati."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la riga args del server dei file",
+     "en": "Paste the file server's args line here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "server-filesystem",
+      "\"/[^\"\\s]*/officina/o4/dati/?\"\\s*\\]"
+     ]
+    },
+    "esito_ok": {
+     "it": "Il recinto è stretto: il server dei file vede solo la cartella dei dati.",
+     "en": "The fence is tight: the file server sees only the data folder."
+    },
+    "esito_no": {
+     "it": "Non vedo la riga giusta: deve contenere server-filesystem e, come ultima voce, il percorso intero che finisce con /officina/o4/dati.",
+     "en": "I cannot see the right line: it must contain server-filesystem and, as the last item, the full path ending with /officina/o4/dati."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "\"/\"\\s*\\]",
+     "spiega": {
+      "it": "C'è ancora \"/\": così il server dei file vede tutto il computer.",
+      "en": "\"/\" is still there: that way the file server sees the whole computer."
+     },
+     "fai": {
+      "it": "Sostituisci \"/\" con il percorso del passo 2.",
+      "en": "Replace \"/\" with the path from step 2."
+     }
+    },
+    {
+     "se_compare": "\"/workspaces/[^/\"\\s]+/?\"\\s*\\]",
+     "spiega": {
+      "it": "Ti sei fermato alla cartella del repo: il recinto è troppo largo.",
+      "en": "You stopped at the repo folder: the fence is too wide."
+     },
+     "fai": {
+      "it": "Aggiungi in fondo /officina/o4/dati.",
+      "en": "Add /officina/o4/dati at the end."
+     }
+    },
+    {
+     "se_compare": "\"(\\./)?officina/o4/dati/?\"",
+     "spiega": {
+      "it": "Il percorso non è intero: deve cominciare con /.",
+      "en": "The path is not full: it must start with /."
+     },
+     "fai": {
+      "it": "Incolla il percorso stampato da pwd al passo 2.",
+      "en": "Paste the path printed by pwd in step 2."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fetch",
+   "dove": {
+    "it": "Nel Codespace, nel file officina/o4/mcp.json; poi nella casella qui sotto.",
+    "en": "In the Codespace, in the file officina/o4/mcp.json; then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Dentro mcpServers aggiungi una voce per il server fetch: parte con uvx, non con npx.",
+     "en": "Inside mcpServers add an entry for the fetch server: it starts with uvx, not npx."
+    },
+    {
+     "it": "Scrivi la riga qui sotto fra le altre voci, con una virgola dopo la voce che la precede.",
+     "en": "Type the line below among the other entries, with a comma after the entry before it."
+    },
+    {
+     "it": "Copia la riga che hai scritto e incollala qui.",
+     "en": "Copy the line you typed and paste it here."
+    }
+   ],
+   "comando": "\"fetch\": { \"command\": \"uvx\", \"args\": [\"mcp-server-fetch\"] }",
+   "guarda": {
+    "it": "Tre voci dentro mcpServers: filesystem, fetch, memory.",
+    "en": "Three entries inside mcpServers: filesystem, fetch, memory."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la voce fetch",
+     "en": "Paste the fetch entry here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\"fetch\"\\s*:",
+      "\"uvx\"",
+      "mcp-server-fetch",
+      "^(?![\\s\\S]*(--allow-private-ips|--ignore-robots-txt))"
+     ]
+    },
+    "esito_ok": {
+     "it": "Il server fetch è collegato, con le sue protezioni. Nell'esercizio 10 aggiungerai anche il numero del programma (==numero).",
+     "en": "The fetch server is connected, with its protections. In exercise 10 you will also add the program's number (==number)."
+    },
+    "esito_no": {
+     "it": "Non vedo la voce giusta: servono il nome \"fetch\", il programma \"uvx\" e mcp-server-fetch dentro args.",
+     "en": "I cannot see the right entry: it needs the name \"fetch\", the program \"uvx\" and mcp-server-fetch inside args."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "--allow-private-ips|--ignore-robots-txt",
+     "spiega": {
+      "it": "Queste due opzioni tolgono le protezioni di fetch: il blocco degli indirizzi interni e il rispetto delle regole dei siti.",
+      "en": "These two options remove fetch's protections: the block on internal addresses and respect for the sites' rules."
+     },
+     "fai": {
+      "it": "Cancellale e incolla di nuovo la voce.",
+      "en": "Delete them and paste the entry again."
+     }
+    },
+    {
+     "se_compare": "\"npx\"",
+     "spiega": {
+      "it": "fetch non parte con npx: è scritto in Python e parte con uvx.",
+      "en": "fetch does not start with npx: it is written in Python and starts with uvx."
+     },
+     "fai": {
+      "it": "Scrivi \"uvx\" nel campo command.",
+      "en": "Write \"uvx\" in the command field."
+     }
+    }
+   ]
+  },
+  {
+   "id": "appunti",
+   "dove": {
+    "it": "Nel Codespace, nel file officina/o4/mcp.json; poi nella casella qui sotto.",
+    "en": "In the Codespace, in the file officina/o4/mcp.json; then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Nella voce memory aggiungi il campo env con la variabile MEMORY_FILE_PATH: dice al server memory in quale file salvare gli appunti.",
+     "en": "In the memory entry add the env field with the MEMORY_FILE_PATH variable: it tells the memory server which file to save the notes to."
+    },
+    {
+     "it": "Il percorso è intero: la cartella del repo (il percorso del passo 2 senza /officina/o4/dati), poi /officina/o4/memoria/memoria.jsonl.",
+     "en": "The path is full: the repo folder (the path from step 2 without /officina/o4/dati), then /officina/o4/memoria/memoria.jsonl."
+    },
+    {
+     "it": "Copia la riga di env e incollala qui.",
+     "en": "Copy the env line and paste it here."
+    }
+   ],
+   "guarda": {
+    "it": "Una riga con env, MEMORY_FILE_PATH e un percorso che comincia con / e finisce con .jsonl.",
+    "en": "A line with env, MEMORY_FILE_PATH and a path starting with / and ending with .jsonl."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la riga env del server memory",
+     "en": "Paste the memory server's env line here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\"MEMORY_FILE_PATH\"\\s*:\\s*\"/[^\"\\s]*\\.jsonl\"",
+      "^(?![\\s\\S]*node_modules)"
+     ]
+    },
+    "esito_ok": {
+     "it": "Gli appunti stanno in un file tuo: resta dopo un aggiornamento, e sai dove cancellarlo.",
+     "en": "The notes live in a file of yours: it survives an update, and you know where to delete it."
+    },
+    "esito_no": {
+     "it": "Non vedo la riga giusta: serve \"MEMORY_FILE_PATH\": seguito da un percorso fra virgolette che comincia con / e finisce con .jsonl.",
+     "en": "I cannot see the right line: it needs \"MEMORY_FILE_PATH\": followed by a quoted path starting with / and ending with .jsonl."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "node_modules",
+     "spiega": {
+      "it": "Quella è la cartella gestita da npx, accanto al programma del server: un aggiornamento può cancellarla.",
+      "en": "That is the folder managed by npx, next to the server's program: an update can delete it."
+     },
+     "fai": {
+      "it": "Scrivi un percorso dentro la cartella del repo.",
+      "en": "Write a path inside the repo folder."
+     }
+    },
+    {
+     "se_compare": "MEMORY_FILE_PATH\"\\s*:\\s*\"[^/]",
+     "spiega": {
+      "it": "Il percorso non è intero: deve cominciare con /.",
+      "en": "The path is not full: it must start with /."
+     },
+     "fai": {
+      "it": "Riscrivilo partendo da /workspaces.",
+      "en": "Write it again starting from /workspaces."
+     }
+    },
+    {
+     "se_compare": "MEMORY_FILE_PATH\"\\s*:\\s*\"/[^\"]*(?<!\\.jsonl)\"",
+     "spiega": {
+      "it": "Il nome del file deve finire con .jsonl.",
+      "en": "The file name must end with .jsonl."
+     },
+     "fai": {
+      "it": "Aggiungi /memoria.jsonl in fondo al percorso.",
+      "en": "Add /memoria.jsonl at the end of the path."
+     }
+    }
+   ]
+  },
+  {
+   "id": "valido",
+   "dove": {
+    "it": "Nel terminale del Codespace, poi nella casella qui sotto.",
+    "en": "In the Codespace terminal, then in the box below."
+   },
+   "fai": [
+    {
+     "it": "Il comando controlla che il file sia JSON valido: se lo è, lo ristampa; se no, dice in quale riga è l'errore.",
+     "en": "The command checks that the file is valid JSON: if it is, it prints it again; if not, it says which line has the error."
+    },
+    {
+     "it": "Salva il file, scrivi il comando e premi Invio.",
+     "en": "Save the file, type the command and press Enter."
+    },
+    {
+     "it": "Copia tutta la risposta e incollala qui.",
+     "en": "Copy the whole answer and paste it here."
+    }
+   ],
+   "comando": "python -m json.tool \"$CODESPACE_VSCODE_FOLDER/officina/o4/mcp.json\"",
+   "guarda": {
+    "it": "Il file ristampato, con le tre voci filesystem, fetch e memory.",
+    "en": "The file printed again, with the three entries filesystem, fetch and memory."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Incolla qui la risposta del terminale",
+     "en": "Paste the terminal answer here"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\"mcpServers\"",
+      "\"filesystem\"",
+      "\"fetch\"",
+      "\"memory\"",
+      "MEMORY_FILE_PATH",
+      "/officina/o4/dati"
+     ]
+    },
+    "esito_ok": {
+     "it": "Il file è JSON valido e ha le tre voci, il recinto stretto e il file degli appunti.",
+     "en": "The file is valid JSON and has the three entries, the tight fence and the notes file."
+    },
+    "esito_no": {
+     "it": "Manca qualcosa: nella risposta devono comparire mcpServers, le tre voci, MEMORY_FILE_PATH e la cartella /officina/o4/dati.",
+     "en": "Something is missing: the answer must show mcpServers, the three entries, MEMORY_FILE_PATH and the /officina/o4/dati folder."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "expecting|decode|invalid|delimiter",
+     "spiega": {
+      "it": "Il file non è JSON valido. Il messaggio dice la riga («line») e la colonna: di solito manca una virgola fra due voci, o una virgoletta.",
+      "en": "The file is not valid JSON. The message gives the line and the column: usually a comma between two entries is missing, or a quote."
+     },
+     "fai": {
+      "it": "Correggi quella riga, salva e ripeti il comando.",
+      "en": "Fix that line, save and repeat the command."
+     }
+    },
+    {
+     "se_compare": "no such file",
+     "spiega": {
+      "it": "Il terminale non trova il file: controlla il nome nel comando.",
+      "en": "The terminal cannot find the file: check the name in the command."
+     },
+     "fai": {
+      "it": "Copia di nuovo il comando qui sotto.",
+      "en": "Copy the command below again."
+     }
+    }
+   ]
+  },
+  {
+   "id": "pacchetto",
+   "dove": {
+    "it": "Nel terminale del Codespace.",
+    "en": "In the Codespace terminal."
+   },
+   "fai": [
+    {
+     "it": "Questo comando prepara il testo da consegnare nell'esercizio 10: raccoglie mcp.json e server_crm.json.",
+     "en": "This command prepares the text to hand in for exercise 10: it collects mcp.json and server_crm.json."
+    },
+    {
+     "it": "Scrivi il comando e premi Invio.",
+     "en": "Type the command and press Enter."
+    }
+   ],
+   "comando": "python \"$CODESPACE_VSCODE_FOLDER/strumenti/pacchetto.py\" o4",
+   "guarda": {
+    "it": "Un testo che comincia con una parentesi graffa. Per consegnarlo nell'esercizio 10 completa prima il numero dei programmi e la parte B del LEGGIMI.",
+    "en": "A text starting with a curly brace. To hand it in for exercise 10, first complete the programs' numbers and part B of the LEGGIMI."
+   },
+   "consegna": null,
+   "errori": []
+  }
+ ],
+ "conclusione": {
+  "it": "Hai scritto la parte A dell'esercizio 10: il recinto stretto, fetch con le sue protezioni, gli appunti in un file tuo.",
+  "en": "You have written part A of exercise 10: the tight fence, fetch with its protections, the notes in a file of yours."
+ }
+}

@@ -3,49 +3,49 @@
  "pillola": "PO5.2",
  "componente": "silenzio_costoso",
  "titolo": {
-  "it": "Il silenzio che costa",
-  "en": "The costly silence"
+  "it": "Gli altri guasti e il conto dei limiti",
+  "en": "The other faults and the limits count"
  },
  "sottotitolo": {
-  "it": "Dove vive la chiave, che cosa succede quando qualcosa si rompe, e perché un errore chiaro vale più di una campagna che «riesce».",
-  "en": "Where the key lives, what happens when something breaks, and why a clear error is worth more than a campaign that «succeeds»."
+  "it": "Chiave mancante, modello ritirato, rete assente, tetto del piano gratuito: lo stesso guasto davanti all'assistente e a campagne-crm, e il conto delle chiamate di una campagna.",
+  "en": "Missing key, withdrawn model, no network, free plan cap: the same fault in front of the assistant and of campagne-crm, and the call count of a campaign."
  },
  "segmenti": [
   {
    "id": "dove_chiave",
    "titolo": {
-    "it": "Dove vive la chiave",
-    "en": "Where the key lives"
+    "it": "1. Richiamo: chi vede la chiave",
+    "en": "1. Recap: who sees the key"
    },
    "narrazione": [
     {
-     "it": "GROQ_API_KEY apre il tuo account: chi la legge consuma il tuo piano gratuito a nome tuo. Conta dove la scrivi:",
-     "en": "GROQ_API_KEY opens your account: whoever reads it spends your free plan. Where you write it matters:"
+     "it": "Nel nucleo hai tolto la chiave dal file. Ecco perché, posto per posto.",
+     "en": "You took the key out of the file. Here is why, place by place."
     },
     {
-     "it": "• nel codice o in assistente.json: la vede chiunque legga il repo e resta nella cronologia; il validatore dell'assistente la rifiuta;",
-     "en": "• in the code or assistente.json: every repo reader sees it, the history keeps it; the assistant's validator rejects it;"
+     "it": "La chiave di Groq apre il tuo account: chi la legge consuma il tuo piano gratuito a nome tuo.",
+     "en": "The Groq key opens your account: whoever reads it uses your free plan in your name."
     },
     {
-     "it": "• in un .env committato: stessa sorte, anche se poi lo cancelli;",
-     "en": "• in a committed .env: same fate, even if you delete it later;"
-    },
-    {
-     "it": "• in una variabile d'ambiente: solo il tuo terminale;",
-     "en": "• in an environment variable: only your terminal;"
-    },
-    {
-     "it": "• in un segreto di Codespaces: arriva nel codespace come variabile d'ambiente, solo per i repo scelti.",
-     "en": "• in a Codespaces secret: it reaches the codespace as an environment variable, only for chosen repos."
-    },
-    {
-     "it": "Nel file resta solo il nome: \"variabile_chiave\": \"GROQ_API_KEY\" [ASSISTENTE-OFFICINA].",
-     "en": "Only the name stays in the file: \"variabile_chiave\": \"GROQ_API_KEY\" [ASSISTENTE-OFFICINA]."
+     "it": "Dentro il repo la vede chiunque lo copi, e resta nella storia dei commit anche se la cancelli. Fuori dal repo la vedi solo tu.",
+     "en": "Inside the repo anyone who copies it sees it, and it stays in the commit history even if you delete it. Outside the repo only you see it."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 sposta la chiave nei quattro posti: nella finestra 2 chi compare a guardarla? Che cosa dice il controllo?",
-    "en": "In window 3 move the key to the four places: in window 2 who shows up to look at it? What does the check say?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi uno alla volta i quattro posti sotto «Dove metti la chiave».",
+      "en": "Press, one at a time, the four places under «Where you put the key»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quali figure si accendono sotto «Chi la vede»; nella finestra 4 leggi il perché.",
+     "en": "In window 2 see which figures light up under «Who sees it»; window 4 says why."
+    }
    },
    "concetti": [
     "CO14"
@@ -54,8 +54,8 @@
     "vista": "chiave",
     "dove": "codice",
     "guasto": "nessuno",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -67,22 +67,42 @@
   {
    "id": "chiave_mancante",
    "titolo": {
-    "it": "Chiave mancante: chi parla e chi no",
-    "en": "Missing key: who speaks and who does not"
+    "it": "2. Chiave mancante: uno spiega, l'altro si blocca",
+    "en": "2. Missing key: one explains, the other just stops"
    },
    "narrazione": [
     {
-     "it": "Backend groq, variabile vuota. L'assistente si ferma subito, alla creazione del backend: l'errore nomina GROQ_API_KEY, dice come impostarla in Codespaces e sul PC, o come lavorare con il backend finto.",
-     "en": "Groq backend, empty variable. The assistant stops at once, when creating the backend: the error names GROQ_API_KEY, says how to set it in Codespaces and on the PC, or how to work offline."
+     "it": "Stesso guasto, due programmi: a sinistra l'assistente, a destra campagne-crm.",
+     "en": "Same fault, two programs: assistant on the left, campagne-crm on the right."
     },
     {
-     "it": "Un CRM d'esempio non parte: la sua configurazione pretende GROQ_API_KEY e risponde «Field required». Almeno non tace, ma non dice come rimediare.",
-     "en": "A sample CRM does not start: its configuration demands GROQ_API_KEY and answers «Field required». Not silent, but no remedy either."
+     "it": "Senza chiave l'assistente si ferma con un errore parlante.",
+     "en": "With no key the assistant stops with a telling error."
+    },
+    {
+     "it": "Anche campagne-crm si ferma, ma con una riga sola: KeyError: 'LLM_API_KEY', cioè «manca il valore con questo nome». Non dice che cosa fare.",
+     "en": "campagne-crm stops too, but with one line: KeyError: 'LLM_API_KEY', that is «the value with this name is missing». It does not say what to do."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Rilancia la campagna» e guarda nella finestra 2 dove si ferma ciascuna colonna; poi scegli «Nessun guasto» e rilancia.",
-    "en": "In window 3 press «Run the campaign again» and watch where each column of window 2 stops; then choose «No failure» and rerun."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Rilancia tutti e due».",
+      "en": "Press «Run both again»."
+     },
+     {
+      "it": "Scegli «Nessun guasto» in «Guasto» e premi di nuovo «Rilancia tutti e due».",
+      "en": "Pick «No fault» in «Fault» and press «Run both again» once more."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 confronta le due colonne: la fascia colorata in fondo dice come si è comportato ciascun programma.",
+     "en": "In window 2 compare the two columns: the coloured band at the bottom says how each behaved."
+    }
    },
    "concetti": [
     "CO14",
@@ -92,8 +112,8 @@
     "vista": "guasti",
     "dove": "segreto",
     "guasto": "chiave_mancante",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -106,26 +126,46 @@
   {
    "id": "campagna_falsa",
    "titolo": {
-    "it": "La campagna che «riesce»",
-    "en": "The campaign that «succeeds»"
+    "it": "3. Modello ritirato e rete assente",
+    "en": "3. Withdrawn model and no network"
    },
    "narrazione": [
     {
-     "it": "Ora la chiave c'è ma è scaduta: Groq risponde HTTP 401. Nel CRM d'esempio ogni eccezione finisce in un print e in return \"\".",
-     "en": "Now the key exists but has expired: Groq answers HTTP 401. In the sample CRM every exception ends in a print and return \"\"."
+     "it": "Conosci la chiave scaduta. Altri due guasti finiscono allo stesso modo.",
+     "en": "You know the expired key. Two more faults end alike."
     },
     {
-     "it": "Il silenzio si propaga: ogni lead prende punteggio 50 «Medium», persona «Unknown», e parte un'email vuota. L'API risponde «Campaign completed» per 5 lead: sembra vero, è falso.",
-     "en": "The silence spreads: every lead gets score 50 «Medium», persona «Unknown», and an empty email goes out anyway. The API answers «Campaign completed» for 5 leads: it looks true, it is false."
+     "it": "• Modello ritirato: il servizio toglie il modello dal piano gratuito e risponde 404, cioè «non trovato».",
+     "en": "• Withdrawn model: the service drops the model from the free plan and answers 404, «not found»."
     },
     {
-     "it": "L'assistente invece esce con codice 2 e dice di rigenerare la chiave.",
-     "en": "The assistant exits with code 2 and says to regenerate the key."
+     "it": "• Rete assente: il servizio non si raggiunge.",
+     "en": "• No network: the service cannot be reached."
+    },
+    {
+     "it": "L'assistente si ferma con codice di esito 2 e dice che cosa fare. campagne-crm risponde «Campaign completed», campagna completata, e scrive cinque email vuote.",
+     "en": "The assistant stops with exit code 2 and says what to do. campagne-crm answers «Campaign completed» and writes five empty emails."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 prova anche 429, 404 e rete assente: che cosa cambia a sinistra nella finestra 2, e che cosa a destra?",
-    "en": "In window 3 also try 429, 404 and no network: what changes on the left of window 2, and on the right?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Rilancia tutti e due».",
+      "en": "Press «Run both again»."
+     },
+     {
+      "it": "Scegli «Rete assente» in «Guasto» e rilancia.",
+      "en": "Pick «No network» in «Fault» and run again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 conta le buste tratteggiate, cioè le email vuote; nella finestra 4 leggi il messaggio intero dell'assistente.",
+     "en": "In window 2 count the dashed envelopes, the empty emails; in window 4 read the assistant's whole message."
+    }
    },
    "concetti": [
     "CO15"
@@ -133,9 +173,9 @@
    "stato_animazione": {
     "vista": "guasti",
     "dove": "segreto",
-    "guasto": "chiave_scaduta",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "guasto": "modello",
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -148,22 +188,54 @@
   {
    "id": "limiti",
    "titolo": {
-    "it": "I limiti del piano gratuito",
-    "en": "The free plan limits"
+    "it": "4. Il conto dei limiti di una campagna",
+    "en": "4. The limits count of a campaign"
    },
    "narrazione": [
     {
-     "it": "Per openai/gpt-oss-20b il piano gratuito ammette 30 richieste e 8000 token al minuto (letti il 20/11/2026, da riverificare [GROQ-DOC]). Il CRM d'esempio fa 4 chiamate per lead e aspetta 6 secondi prima di ognuno, «per evitare i limiti».",
-     "en": "For openai/gpt-oss-20b the free plan allows 30 requests and 8000 tokens per minute (read on 20/11/2026, to be checked again [GROQ-DOC]). The sample CRM makes 4 calls per lead and waits 6 seconds before each, «to avoid the limits»."
+     "it": "Qui fai il conto dei token per una campagna intera.",
+     "en": "Here you count the tokens of a whole campaign."
     },
     {
-     "it": "Con 600 token per chiamata, una stima, il limite dei token scatta alla quattordicesima chiamata, sul quarto lead. Da lì Groq risponde 429: il CRM d'esempio lo trasforma in punteggi 50 ed email vuote, l'assistente si ferma e dice fra quanti secondi riprovare.",
-     "en": "With 600 tokens per call, an estimate, the token limit triggers at the fourteenth call, on the fourth lead. Then Groq answers 429: the sample CRM turns it into scores of 50 and empty emails, the assistant stops and says when to retry."
+     "it": "campagne-crm fa due chiamate al modello per ogni contatto: una scrive l'email, una legge la risposta. Cinque contatti, dieci chiamate.",
+     "en": "campagne-crm calls the model twice per contact: one call writes the email, one reads the reply. Five contacts, ten calls."
+    },
+    {
+     "it": "Ogni chiamata consuma token. Se nello stesso minuto il totale tocca il tetto, il servizio rifiuta con 429: «troppe richieste».",
+     "en": "Each call uses tokens. If the total within one minute hits the cap, the service refuses with 429: «too many requests»."
+    },
+    {
+     "it": "L'assistente si ferma e dice quando riprovare; campagne-crm continua, con email vuote.",
+     "en": "Then the assistant stops and says when to retry; campagne-crm goes on, with empty emails."
+    },
+    {
+     "it": "Due rimedi: chiamate più corte, oppure più pausa fra un contatto e l'altro.",
+     "en": "Two remedies: shorter calls, or a longer pause between contacts."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 cambia i token per chiamata o la pausa e rilancia: con quali valori sparisce il muro rosso nella finestra 2?",
-    "en": "In window 3 change the tokens per call or the pause and rerun: with which values does the red wall leave window 2?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Rilancia tutti e due».",
+      "en": "Press «Run both again»."
+     },
+     {
+      "it": "Cambia «Token per chiamata (esempio)» e rilancia.",
+      "en": "Change «Tokens per call (example)» and run again."
+     },
+     {
+      "it": "Cambia «Pausa fra un contatto e l'altro» e rilancia.",
+      "en": "Change «Pause between contacts» and run again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda se la barra «Token negli ultimi 60 secondi» tocca il tetto, e con quali valori non lo tocca più.",
+     "en": "In window 2 see whether the «Tokens in the last 60 seconds» bar hits the cap, and with which values it stops."
+    }
    },
    "concetti": [
     "CO15"
@@ -172,8 +244,8 @@
     "vista": "limiti",
     "dove": "segreto",
     "guasto": "limite",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -187,22 +259,42 @@
   {
    "id": "trova_difetto",
    "titolo": {
-    "it": "Trova il difetto",
-    "en": "Find the defect"
+    "it": "5. Trova il difetto",
+    "en": "5. Find the defect"
    },
    "narrazione": [
     {
-     "it": "Sei frammenti di codice e di abitudini. Per ognuno decidi: va bene, chiave esposta o ripiego silenzioso.",
-     "en": "Six fragments of code and habits. For each decide: fine, exposed key or silent fallback."
+     "it": "Sei casi di due o tre righe. Per ognuno decidi: va bene, chiave esposta o ripiego silenzioso.",
+     "en": "Six cases of two or three lines. For each decide: fine, exposed key or silent fallback."
     },
     {
-     "it": "Nell'esercizio 11 «L'assistente su modelli gratuiti» togli la chiave scritta in assistente.json e rispondi a tre scelte sugli errori parlanti.",
-     "en": "In exercise 11 «The assistant on free models» you remove the key from assistente.json and answer three choices on talking errors."
+     "it": "In pratica: esercizio 11 «L'assistente su modelli gratuiti», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 11 «The assistant on free models», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli per ogni frammento e premi «Controlla»: la finestra 2 timbra ogni frammento, la 4 dice perché.",
-    "en": "In window 3 judge each fragment and press «Check»: window 2 stamps it, window 4 says why."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni caso.",
+      "en": "Choose an answer for each case."
+     },
+     {
+      "it": "Premi «Controlla».",
+      "en": "Press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 compare il giudizio giusto; nella finestra 4 leggi il perché, un caso alla volta.",
+     "en": "In window 2 the right verdict appears; window 4 says why, one case at a time."
+    }
    },
    "concetti": [
     "CO14",
@@ -212,8 +304,8 @@
     "vista": "decidi",
     "dove": "segreto",
     "guasto": "nessuno",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -225,21 +317,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "La chiave vive in una variabile d'ambiente o in un segreto di Codespaces: nel repo resta solo il suo nome, mai il valore.",
-     "en": "The key lives in an environment variable or a Codespaces secret: the repo keeps only its name, never the value."
+     "it": "Chiave mancante, modello ritirato, rete assente, tetto raggiunto: l'assistente si ferma e dice che cosa fare.",
+     "en": "Missing key, withdrawn model, no network, cap reached: the assistant stops and says what to do."
     },
     {
-     "it": "Ogni guasto, dalla chiave mancante o scaduta al limite, al modello e alla rete, diventa un errore che dice cosa manca e come rimediare, mai una risposta vuota.",
-     "en": "Every failure, from a missing or expired key to limit, model and network, becomes an error saying what is missing and how to fix it, never an empty answer."
+     "it": "campagne-crm nasconde quasi tutti questi guasti dietro «Campaign completed» e scrive email vuote.",
+     "en": "campagne-crm hides almost all these faults behind «Campaign completed» and writes empty emails."
     },
     {
-     "it": "Un ripiego silenzioso fa «riuscire» una campagna falsa: punteggi 50, persone «Unknown» ed email vuote inviate a tutti.",
-     "en": "A silent fallback makes a false campaign «succeed»: scores of 50, «Unknown» personas and empty emails to everyone."
+     "it": "Una campagna consuma token a ogni chiamata: il conto si fa prima, e al tetto si aspetta.",
+     "en": "A campaign uses tokens at every call: you do the count first, and at the cap you wait."
     }
    ],
    "concetti": [
@@ -249,9 +341,9 @@
    "stato_animazione": {
     "vista": "guasti",
     "dove": "segreto",
-    "guasto": "chiave_scaduta",
-    "pausa": 6,
-    "token_chiamata": 600,
+    "guasto": "modello",
+    "pausa": 5,
+    "token_chiamata": 900,
     "scelte": {},
     "verificato": false,
     "comandi": [
@@ -270,8 +362,7 @@
    "token_al_minuto": 8000,
    "richieste_al_giorno": 1000,
    "token_al_giorno": 200000,
-   "verificato_il": "2026-11-20",
-   "fonte": "GROQ-DOC"
+   "verificato_il": "2026-11-20"
   },
   "config": {
    "variabile_chiave": "GROQ_API_KEY",
@@ -280,52 +371,72 @@
    "codice_uscita": 2
   },
   "campagna": {
-   "chiamate_per_lead": 4,
+   "_why": "campagne-crm (server.py): per ogni contatto due chiamate al modello, nell'ordine email e poi etichetta della risposta, e 5 secondi di pausa fra un contatto e l'altro; durata di una chiamata d'esempio; la finestra dei limiti e' di 60 secondi.",
+   "chiamate_per_lead": 2,
+   "ordine_chiamate": [
+    "email",
+    "etichetta"
+   ],
    "durata_chiamata_s": 0.5,
    "finestra_s": 60,
-   "pausa_repo_s": 6
+   "pausa_repo_s": 5
   },
   "scelte_pausa": [
-   3,
-   6,
-   12,
-   24
+   2,
+   5,
+   15,
+   30
   ],
   "scelte_token": [
-   300,
    600,
-   900
+   900,
+   1200
   ],
   "lead": [
    {
-    "nome": "Sofia Bianchi",
-    "nome_breve": "Sofia B.",
-    "punteggio": "92 · High"
+    "nome": "Clelia Moretto",
+    "nome_breve": "Clelia M.",
+    "stato": {
+     "it": "smistata",
+     "en": "sorted"
+    }
    },
    {
-    "nome": "Davide Ferraris",
-    "nome_breve": "Davide F.",
-    "punteggio": "92 · High"
+    "nome": "Tullio Lanzi",
+    "nome_breve": "Tullio L.",
+    "stato": {
+     "it": "smistata",
+     "en": "sorted"
+    }
    },
    {
-    "nome": "Chiara Pozzi",
-    "nome_breve": "Chiara P.",
-    "punteggio": "92 · High"
+    "nome": "Ludovica Arnaldi",
+    "nome_breve": "Ludovica A.",
+    "stato": {
+     "it": "smistata",
+     "en": "sorted"
+    }
    },
    {
-    "nome": "Pietro Gatti",
-    "nome_breve": "Pietro G.",
-    "punteggio": "92 · High"
+    "nome": "Ettore Mainardi",
+    "nome_breve": "Ettore M.",
+    "stato": {
+     "it": "smistata",
+     "en": "sorted"
+    }
    },
    {
-    "nome": "Noemi Galbiati",
-    "nome_breve": "Noemi G.",
-    "punteggio": "90 · High"
+    "nome": "Gaia Torricelli",
+    "nome_breve": "Gaia T.",
+    "stato": {
+     "it": "smistata",
+     "en": "sorted"
+    }
    }
   ],
   "ripiego": {
-   "punteggio": "50 · Medium",
-   "persona": "Unknown"
+   "_why": "Con una risposta vuota del modello replies.py di campagne-crm da' lo stato «unknown».",
+   "stato": "unknown"
   },
   "comando": [
    "$ ASSISTENTE_BACKEND=groq \\",
@@ -348,19 +459,19 @@
      "mondo"
     ],
     "controllo": {
-     "it": "Il validatore: 'groq.api_key' contiene una chiave o un valore segreto.",
-     "en": "The validator: 'groq.api_key' contains a key or a secret value."
+     "it": "L'assistente rifiuta il file: 'groq.api_key' contiene una chiave o un valore segreto.",
+     "en": "The assistant rejects the file: 'groq.api_key' holds a key or a secret value."
     },
     "spiega": {
-     "it": "Il validatore dell'assistente rifiuta il file: 'groq.api_key' contiene una chiave o un valore segreto: le chiavi stanno nelle variabili d'ambiente. Controlla i nomi dei campi (KEY, TOKEN, SECRET, PASSWORD, CHIAVE) e le forme tipiche delle chiavi.",
-     "en": "The assistant's validator rejects the file: 'groq.api_key' contains a key or a secret value: keys live in environment variables. It checks field names (KEY, TOKEN, SECRET, PASSWORD, CHIAVE) and the typical shapes of keys."
+     "it": "L'assistente controlla il file prima di partire e lo rifiuta con questo messaggio: «'groq.api_key' contiene una chiave o un valore segreto: le chiavi stanno nelle variabili d'ambiente».",
+     "en": "The assistant checks the file before starting and rejects it with this message: «'groq.api_key' holds a key or a secret value: keys live in environment variables»."
     }
    },
    {
     "id": "env_committato",
     "nome": {
-     "it": ".env committato",
-     "en": "committed .env"
+     "it": ".env salvato nel repo",
+     "en": ".env saved in the repo"
     },
     "nel_repo": true,
     "esito": "male",
@@ -371,12 +482,12 @@
      "cronologia"
     ],
     "controllo": {
-     "it": "Il .gitignore esclude .env: per committarlo bisogna forzare.",
-     "en": "The .gitignore excludes .env: committing it takes force."
+     "it": "Di norma .env resta fuori dal repo: qui qualcuno lo ha aggiunto a forza.",
+     "en": "Normally .env stays out of the repo: here someone forced it in."
     },
     "spiega": {
-     "it": "Il .gitignore del progetto esclude .env. Se è stato committato, la chiave va revocata e rigenerata: cancellare il file non basta, la cronologia la conserva.",
-     "en": "The project's .gitignore excludes .env. If it was committed, the key must be revoked and regenerated: deleting the file is not enough, the history keeps it."
+     "it": "Se .env è finito in un commit, cancellarlo non basta: la storia dei commit lo conserva. La chiave va annullata sul sito di Groq e creata di nuovo.",
+     "en": "If .env ended up in a commit, deleting it is not enough: the commit history keeps it. The key must be cancelled on the Groq site and created again."
     }
    },
    {
@@ -391,19 +502,19 @@
      "tu"
     ],
     "controllo": {
-     "it": "Nessun file la contiene: l'assistente la legge all'avvio.",
-     "en": "No file contains it: the assistant reads it at start-up."
+     "it": "Nessun file la contiene: l'assistente la legge quando parte.",
+     "en": "No file holds it: the assistant reads it when it starts."
     },
     "spiega": {
-     "it": "export GROQ_API_KEY=... nel terminale (set su Windows): vale per quel terminale e per i programmi che lancia, e sparisce quando lo chiudi.",
-     "en": "export GROQ_API_KEY=... in the terminal (set on Windows): it applies to that terminal and the programs it starts, and disappears when you close it."
+     "it": "Scrivi la chiave nel terminale con export GROQ_API_KEY=… (su Windows: set). Vale per quel terminale e sparisce quando lo chiudi.",
+     "en": "You type the key in the terminal with export GROQ_API_KEY=… (on Windows: set). It holds for that terminal and is gone when you close it."
     }
    },
    {
     "id": "segreto",
     "nome": {
-     "it": "segreto di Codespaces",
-     "en": "Codespaces secret"
+     "it": "segreto del Codespace",
+     "en": "Codespace secret"
     },
     "nel_repo": false,
     "esito": "ok",
@@ -412,12 +523,12 @@
      "codespace"
     ],
     "controllo": {
-     "it": "Arriva nel codespace come variabile d'ambiente, solo per i repo scelti.",
-     "en": "It reaches the codespace as an environment variable, only for the chosen repos."
+     "it": "Arriva nel Codespace come variabile d'ambiente, solo per i repo che scegli.",
+     "en": "It reaches the Codespace as an environment variable, only for the repos you choose."
     },
     "spiega": {
-     "it": "Settings → Codespaces → Secrets: il segreto si abilita per i repo scelti e arriva nel codespace alla creazione o al riavvio. Il valore non tocca mai il repo.",
-     "en": "Settings → Codespaces → Secrets: the secret is enabled for the chosen repos and reaches the codespace at creation or restart. The value never touches the repo."
+     "it": "Su GitHub: Settings → Codespaces → Secrets. Il valore non entra mai nel repo; il Codespace lo riceve quando lo crei o lo riapri.",
+     "en": "On GitHub: Settings → Codespaces → Secrets. The value never enters the repo; the Codespace gets it when you create or reopen it."
     }
    }
   ],
@@ -433,8 +544,8 @@
    {
     "id": "codespace",
     "nome": {
-     "it": "il tuo codespace",
-     "en": "your codespace"
+     "it": "il tuo Codespace",
+     "en": "your Codespace"
     },
     "rischio": false
    },
@@ -442,31 +553,31 @@
     "id": "repo",
     "nome": {
      "it": "chi clona il repo",
-     "en": "whoever clones it"
+     "en": "who clones the repo"
     },
     "rischio": true
    },
    {
     "id": "fork",
     "nome": {
-     "it": "ogni fork",
-     "en": "every fork"
+     "it": "chi ne fa una copia",
+     "en": "who copies it"
     },
     "rischio": true
    },
    {
     "id": "cronologia",
     "nome": {
-     "it": "cronologia git",
-     "en": "git history"
+     "it": "la storia dei commit",
+     "en": "the commit history"
     },
     "rischio": true
    },
    {
     "id": "mondo",
     "nome": {
-     "it": "tutti, se pubblico",
-     "en": "all, if public"
+     "it": "tutti, se è pubblico",
+     "en": "everyone, if public"
     },
     "rischio": true
    }
@@ -476,13 +587,13 @@
     "id": "nessuno",
     "nome": {
      "it": "Nessun guasto",
-     "en": "No failure"
+     "en": "No fault"
     },
     "repo": "ok",
     "chiamata": null,
     "spiega": {
-     "it": "Chiave valida, rete presente: entrambi rispondono.",
-     "en": "Valid key, network present: both answer."
+     "it": "Chiave valida, rete presente: tutti e due rispondono.",
+     "en": "Valid key, network on: both answer."
     }
    },
    {
@@ -494,47 +605,47 @@
     "repo": "non_parte",
     "chiamata": null,
     "spiega": {
-     "it": "GROQ_API_KEY non è impostata. L'assistente se ne accorge quando crea il backend groq, prima di qualunque chiamata; il CRM d'esempio quando legge la sua configurazione.",
-     "en": "GROQ_API_KEY is not set. The assistant notices when it creates the groq backend, before any call; the sample CRM when it reads its configuration."
+     "it": "La variabile con la chiave è vuota. L'assistente se ne accorge appena parte, prima di qualunque chiamata. Anche campagne-crm si ferma alla partenza: la sua chiave si chiama LLM_API_KEY, e «KeyError» vuol dire «manca il valore con questo nome».",
+     "en": "The variable with the key is empty. The assistant notices as soon as it starts, before any call. campagne-crm also stops at start-up: its key is called LLM_API_KEY, and «KeyError» means «the value with this name is missing»."
     }
    },
    {
     "id": "chiave_scaduta",
     "nome": {
-     "it": "Chiave scaduta (HTTP 401)",
-     "en": "Expired key (HTTP 401)"
+     "it": "Chiave scaduta (401)",
+     "en": "Expired key (401)"
     },
     "repo": "silenzio",
     "chiamata": 1,
     "spiega": {
-     "it": "La chiave c'è ma Groq la rifiuta. Nel CRM d'esempio l'eccezione finisce nella console e il metodo restituisce una stringa vuota.",
-     "en": "The key is there but Groq rejects it. In the sample CRM the exception ends up in the console and the method returns an empty string."
+     "it": "La chiave c'è ma Groq la rifiuta: 401 vuol dire «chiave rifiutata». campagne-crm scrive l'errore solo nel log e va avanti con un testo vuoto.",
+     "en": "The key is there but Groq refuses it: 401 means «key refused». campagne-crm writes the error only in the log and goes on with an empty text."
     }
    },
    {
     "id": "limite",
     "nome": {
-     "it": "Limite superato (HTTP 429)",
-     "en": "Limit exceeded (HTTP 429)"
+     "it": "Tetto raggiunto (429)",
+     "en": "Cap reached (429)"
     },
     "repo": "silenzio",
-    "chiamata": 14,
+    "chiamata": 9,
     "spiega": {
-     "it": "Troppe richieste o troppi token nel minuto. L'assistente legge l'intestazione retry-after e dice fra quanto riprovare.",
-     "en": "Too many requests or tokens in the minute. The assistant reads the retry-after header and says when to retry."
+     "it": "Troppe richieste o troppi token nello stesso minuto: 429 vuol dire «troppe richieste». Il servizio dice fra quanto riprovare, e l'assistente lo riporta.",
+     "en": "Too many requests or too many tokens within the same minute: 429 means «too many requests». The service says when to retry, and the assistant passes it on."
     }
    },
    {
     "id": "modello",
     "nome": {
-     "it": "Modello sconosciuto (HTTP 404)",
-     "en": "Unknown model (HTTP 404)"
+     "it": "Modello ritirato (404)",
+     "en": "Withdrawn model (404)"
     },
     "repo": "silenzio",
     "chiamata": 1,
     "spiega": {
-     "it": "Il modello non esiste più nel piano gratuito, per esempio llama3-8b-8192.",
-     "en": "The model no longer exists on the free plan, for example llama3-8b-8192."
+     "it": "Il modello scritto nella configurazione non è più nel piano gratuito: 404 vuol dire «non trovato». L'assistente dice dove correggere: il campo del modello in assistente.json.",
+     "en": "The model written in the configuration is no longer in the free plan: 404 means «not found». The assistant says where to fix it: the model field in assistente.json."
     }
    },
    {
@@ -546,8 +657,8 @@
     "repo": "silenzio",
     "chiamata": 1,
     "spiega": {
-     "it": "Il servizio non è raggiungibile. L'assistente propone di lavorare offline con il backend finto o con ollama.",
-     "en": "The service cannot be reached. The assistant suggests working offline with the fake backend or with ollama."
+     "it": "Il servizio non si raggiunge. L'assistente propone un rimedio: lavorare senza rete con il backend finto o con Ollama. I puntini nel messaggio stanno al posto del dettaglio tecnico, che cambia da un computer all'altro.",
+     "en": "The service cannot be reached. The assistant offers a remedy: work offline with the fake backend or with Ollama. The dots in the message stand for the technical detail, which changes from one computer to another."
     }
    }
   ],
@@ -581,8 +692,8 @@
    {
     "id": "api_key_file",
     "testo": {
-     "it": "Chiave nel file, «tanto il repo è privato».",
-     "en": "Key in the file, «the repo is private anyway»."
+     "it": "La chiave scritta nel file, «tanto il repo è privato».",
+     "en": "The key written in the file, «the repo is private anyway»."
     },
     "codice": [
      "\"groq\": {",
@@ -590,89 +701,114 @@
     ],
     "giusta": "chiave_esposta",
     "spiega": {
-     "it": "Privato oggi non vuol dire privato per sempre: collaboratori, fork e cronologia la vedono, e il validatore la rifiuta.",
-     "en": "Private today does not mean private forever: collaborators, forks and history see it, and the validator rejects it."
+     "it": "Privato oggi non vuol dire privato per sempre: chi lavora al repo e la storia dei commit la vedono. E l'assistente rifiuta il file.",
+     "en": "Private today does not mean private forever: whoever works on the repo and the commit history see it. And the assistant rejects the file."
     }
    },
    {
     "id": "segreto_cs",
     "testo": {
-     "it": "Segreto di Codespaces, letto dall'ambiente.",
-     "en": "Codespaces secret, read from the environment."
+     "it": "La chiave in un segreto del Codespace: il programma la legge da lì.",
+     "en": "The key in a Codespace secret: the program reads it from there."
     },
     "codice": [
      "chiave = os.environ[\"GROQ_API_KEY\"]",
-     "# segreto di Codespaces abilitato per il repo"
+     {
+      "it": "# legge la variabile d'ambiente",
+      "en": "# reads the environment variable"
+     }
     ],
     "giusta": "va_bene",
     "spiega": {
-     "it": "Il valore non tocca mai il repo e arriva come variabile d'ambiente.",
-     "en": "The value never touches the repo and arrives as an environment variable."
+     "it": "Il valore non entra mai nel repo: arriva al programma come variabile d'ambiente.",
+     "en": "The value never enters the repo: it reaches the program as an environment variable."
     }
    },
    {
     "id": "errore_401",
     "testo": {
-     "it": "Su HTTP 401 l'assistente esce e spiega.",
-     "en": "On HTTP 401 the assistant exits and explains."
+     "it": "Chiave rifiutata (401): il programma si ferma e spiega.",
+     "en": "Key refused (401): the program stops and explains."
     },
     "codice": [
-     "if stato in (401, 403):",
-     "    raise ErroreAssistente(\"... rigenera la chiave\")"
+     {
+      "it": "se il servizio risponde 401:",
+      "en": "if the service answers 401:"
+     },
+     {
+      "it": "    fermati con il messaggio",
+      "en": "    stop with the message"
+     },
+     {
+      "it": "    «crea una chiave nuova»",
+      "en": "    «create a new key»"
+     }
     ],
     "giusta": "va_bene",
     "spiega": {
-     "it": "Esce con codice 2 e dice di generare una nuova chiave, mai nel repo: è un errore parlante.",
-     "en": "It exits with code 2 and says to generate a new key, never in the repo: it is a talking error."
+     "it": "Si ferma con codice di esito 2 e dice che cosa fare: è un errore parlante.",
+     "en": "It stops with exit code 2 and says what to do: it is a telling error."
     }
    },
    {
     "id": "except_vuoto",
     "testo": {
-     "it": "Errore del modello trasformato in testo vuoto.",
-     "en": "Model error turned into empty text."
+     "it": "Qualunque errore del modello diventa un testo vuoto.",
+     "en": "Any model error becomes an empty text."
     },
     "codice": [
      "except Exception as e:",
-     "    print(e)",
+     "    print(\"model call failed:\", e)",
      "    return \"\""
     ],
     "giusta": "ripiego",
     "spiega": {
-     "it": "È il ripiego silenzioso del CRM d'esempio: la campagna prosegue con punteggi 50 ed email vuote.",
-     "en": "It is the silent fallback of the sample CRM: the campaign goes on with scores of 50 and empty emails."
+     "it": "Sono tre righe vere di campagne-crm: «per qualunque errore, scrivi una riga nel log e restituisci un testo vuoto». La campagna prosegue con email vuote.",
+     "en": "These are three real lines of campagne-crm: «on any error, write a line in the log and return an empty text». The campaign goes on with empty emails."
     }
    },
    {
     "id": "finto_muto",
     "testo": {
-     "it": "Su HTTP 429 passa al finto senza dirlo.",
-     "en": "On HTTP 429 it switches to the fake one without saying so."
+     "it": "Al 429 il programma passa al backend finto senza dirlo.",
+     "en": "At 429 the program switches to the fake backend without saying so."
     },
     "codice": [
-     "if stato == 429:",
-     "    return finto.rispondi(messaggi)"
+     {
+      "it": "se il servizio risponde 429:",
+      "en": "if the service answers 429:"
+     },
+     {
+      "it": "    rispondi con il backend finto",
+      "en": "    answer with the fake backend"
+     }
     ],
     "giusta": "ripiego",
     "spiega": {
-     "it": "Chi legge crede a una risposta vera: il limite va detto, con il tempo d'attesa.",
-     "en": "The reader believes a real answer: the limit must be stated, with the waiting time."
+     "it": "Chi legge crede a una risposta vera. Il tetto raggiunto va detto, con il tempo d'attesa.",
+     "en": "The reader believes it is a real answer. The cap reached must be said, with the waiting time."
     }
    },
    {
     "id": "env_cancellato",
     "testo": {
-     "it": "Il .env committato e poi cancellato.",
-     "en": "The .env committed and then deleted."
+     "it": "Il file .env messo in un commit e poi cancellato.",
+     "en": "The .env file put in a commit and then deleted."
     },
     "codice": [
-     "git add -f .env    # commit 1",
-     "git rm .env        # commit 2"
+     {
+      "it": "git add -f .env    # primo commit",
+      "en": "git add -f .env    # first commit"
+     },
+     {
+      "it": "git rm .env        # secondo commit",
+      "en": "git rm .env        # second commit"
+     }
     ],
     "giusta": "chiave_esposta",
     "spiega": {
-     "it": "La cronologia la conserva: la chiave va revocata e rigenerata, la cancellazione non basta.",
-     "en": "The history keeps it: the key must be revoked and regenerated, deleting is not enough."
+     "it": "La storia dei commit lo conserva: la chiave va annullata e creata di nuovo, cancellare non basta.",
+     "en": "The commit history keeps it: the key must be cancelled and created again, deleting is not enough."
     }
    }
   ],
@@ -683,14 +819,14 @@
     "en": "Workshop O5 · The assistant on free models"
    },
    "cosa": {
-    "it": "Nel Codespace togli da assistente.json la chiave scritta (resta solo \"variabile_chiave\": \"GROQ_API_KEY\"), metti il segreto GROQ_API_KEY e rispondi alle tre scelte sugli errori parlanti.",
-    "en": "In the Codespace you remove the written key from assistente.json (only \"variabile_chiave\": \"GROQ_API_KEY\" stays), add the GROQ_API_KEY secret and answer the three choices about talking errors."
+    "it": "Facoltativo: togli da assistente.json la chiave scritta (resta solo il nome, \"variabile_chiave\": \"GROQ_API_KEY\"), metti la chiave in un segreto e rispondi alle scelte sugli errori parlanti.",
+    "en": "Optional: you remove the written key from assistente.json (only the name stays, \"variabile_chiave\": \"GROQ_API_KEY\"), put the key in a secret and answer the choices about telling errors."
    }
   },
   "etichette": {
    "titolo_comandi": {
-    "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "it": "Comandi",
+    "en": "Commands"
    },
    "dove": {
     "it": "Dove metti la chiave",
@@ -698,19 +834,19 @@
    },
    "guasto": {
     "it": "Guasto",
-    "en": "Failure"
+    "en": "Fault"
    },
    "rilancia": {
-    "it": "Rilancia la campagna",
-    "en": "Run the campaign again"
+    "it": "Rilancia tutti e due",
+    "en": "Run both again"
    },
    "pausa": {
-    "it": "Pausa prima di ogni lead",
-    "en": "Pause before each lead"
+    "it": "Pausa fra un contatto e l'altro",
+    "en": "Pause between contacts"
    },
    "token": {
-    "it": "Token per chiamata (stima)",
-    "en": "Tokens per call (estimate)"
+    "it": "Token per chiamata (esempio)",
+    "en": "Tokens per call (example)"
    },
    "secondi": {
     "it": "{n} s",
@@ -725,20 +861,20 @@
     "en": "Check"
    },
    "descrizione_scena": {
-    "it": "Dove vive la chiave e chi la vede; l'assistente e il CRM d'esempio davanti allo stesso guasto; le chiamate della campagna contro i limiti del minuto",
-    "en": "Where the key lives and who sees it; the assistant and the sample CRM facing the same failure; the campaign calls against the per-minute limits"
+    "it": "Chi vede la chiave secondo il posto in cui sta; l'assistente e campagne-crm davanti allo stesso guasto; le dieci chiamate di una campagna contro il tetto dei token del minuto",
+    "en": "Who sees the key depending on where it is; the assistant and campagne-crm facing the same fault; the ten calls of a campaign against the per-minute token cap"
    },
    "titolo_chiave": {
-    "it": "DOVE VIVE LA CHIAVE, CHI LA VEDE",
-    "en": "WHERE THE KEY LIVES, WHO SEES IT"
+    "it": "CHI VEDE LA CHIAVE, POSTO PER POSTO",
+    "en": "WHO SEES THE KEY, PLACE BY PLACE"
    },
    "titolo_guasti": {
-    "it": "STESSO GUASTO, DUE REAZIONI",
-    "en": "SAME FAILURE, TWO REACTIONS"
+    "it": "STESSO GUASTO, DUE PROGRAMMI",
+    "en": "SAME FAULT, TWO PROGRAMS"
    },
    "titolo_limiti": {
-    "it": "20 CHIAMATE CONTRO IL LIMITE DEL MINUTO",
-    "en": "20 CALLS AGAINST THE PER-MINUTE LIMIT"
+    "it": "10 CHIAMATE CONTRO IL TETTO DEL MINUTO",
+    "en": "10 CALLS AGAINST THE PER-MINUTE CAP"
    },
    "titolo_decidi": {
     "it": "TROVA IL DIFETTO",
@@ -758,12 +894,8 @@
    },
    "chiave": "GROQ_API_KEY",
    "assistente": {
-    "it": "Assistente",
-    "en": "Assistant"
-   },
-   "repo_adottato": {
-    "it": "CRM d'esempio",
-    "en": "Sample CRM"
+    "it": "L'assistente",
+    "en": "The assistant"
    },
    "verdetto_parla": {
     "it": "errore parlante",
@@ -778,28 +910,40 @@
     "en": "real answers"
    },
    "verdetto_non_parte": {
-    "it": "non parte, senza rimedio",
-    "en": "does not start, no remedy"
+    "it": "si blocca e non spiega",
+    "en": "stops, no explanation"
    },
-   "successo": "Campaign completed",
+   "successo": {
+    "it": "Campaign completed",
+    "en": "Campaign completed"
+   },
    "falso": {
     "it": "FALSO",
     "en": "FALSE"
    },
-   "non_parte_1": "pydantic: Settings",
-   "non_parte_2": "GROQ_API_KEY: Field required",
-   "lead_breve": "L{n}",
+   "non_parte_1": {
+    "it": "settings.py, riga 4:",
+    "en": "settings.py, line 4:"
+   },
+   "non_parte_2": {
+    "it": "KeyError: 'LLM_API_KEY'",
+    "en": "KeyError: 'LLM_API_KEY'"
+   },
+   "lead_breve": {
+    "it": "C{n}",
+    "en": "C{n}"
+   },
    "conta_token": {
     "it": "{n} / {max} token",
     "en": "{n} / {max} tokens"
    },
    "token_minuto": {
-    "it": "Token negli ultimi 60 s",
-    "en": "Tokens in the last 60 s"
+    "it": "Token negli ultimi 60 secondi",
+    "en": "Tokens in the last 60 seconds"
    },
    "limite": {
-    "it": "limite {n}",
-    "en": "limit {n}"
+    "it": "tetto {n}",
+    "en": "cap {n}"
    },
    "secondi_asse": {
     "it": "{n} s",
@@ -814,28 +958,44 @@
     "en": "empty answers"
    },
    "frammento": {
-    "it": "Frammento {n}",
-    "en": "Fragment {n}"
+    "it": "Caso {n}",
+    "en": "Case {n}"
    },
    "titolo_esiti": {
     "it": "Che cosa succede",
     "en": "What happens"
    },
    "titolo_esercizio": {
-    "it": "Ora tocca a te",
-    "en": "Now it is your turn"
+    "it": "Per approfondire nel Codespace",
+    "en": "To go deeper in the Codespace"
    },
    "titolo_limiti_groq": {
     "it": "Piano gratuito di Groq",
     "en": "Groq free plan"
    },
    "consegna_decidi": {
-    "it": "Scegli per ogni frammento nella finestra 3, poi premi «Controlla».",
-    "en": "Choose for each fragment in window 3, then press «Check»."
+    "it": "Scegli per ogni caso nella finestra 3, poi premi «Controlla».",
+    "en": "Choose for each case in window 3, then press «Check»."
    },
    "regola": {
     "it": "Un guasto si dice, con il rimedio: mai una risposta vuota al posto di un errore.",
-    "en": "A failure is stated, with its remedy: never an empty answer instead of an error."
+    "en": "A fault is stated, with its remedy: never an empty answer in place of an error."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   },
+   "altro": {
+    "it": "campagne-crm",
+    "en": "campagne-crm"
    }
   },
   "testi": {
@@ -844,8 +1004,8 @@
     "en": "Exercise {n} · {titolo}"
    },
    "limiti": {
-    "it": "{modello}: {rpm} richieste e {tpm} token al minuto, {rpd} richieste al giorno (letti il {data}, da riverificare).",
-    "en": "{modello}: {rpm} requests and {tpm} tokens per minute, {rpd} requests per day (read on {data}, to be checked again)."
+    "it": "Tetti del piano gratuito di Groq per {modello}, letti il {data}: {rpm} richieste e {tpm} token al minuto, {rpd} richieste al giorno. Cambiano: vanno riletti.",
+    "en": "Groq free plan caps for {modello}, read on {data}: {rpm} requests and {tpm} tokens per minute, {rpd} requests per day. They change: read them again."
    },
    "esito_dove": {
     "it": "{nome}: {quanti}.",
@@ -876,72 +1036,72 @@
     "en": "Groq does not know the model '{modello}': check the list of free models and update assistente.json."
    },
    "err_rete": {
-    "it": "Groq non raggiungibile (Temporary failure in name resolution): sei in rete? Per lavorare offline usa il backend finto o ollama.",
-    "en": "Groq unreachable (Temporary failure in name resolution): are you online? To work offline use the fake backend or ollama."
+    "it": "Groq non raggiungibile (…): sei in rete? Per lavorare offline usa il backend finto o ollama.",
+    "en": "Groq unreachable (…): are you online? To work offline use the fake backend or ollama."
    },
    "term_chiave_mancante": {
-    "it": "ERRORE: manca GROQ_API_KEY: impostala come segreto",
-    "en": "ERROR: GROQ_API_KEY missing: set it as a secret"
+    "it": "ERRORE: backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente. …",
+    "en": "ERROR: backend 'groq' chosen but the GROQ_API_KEY environment variable is empty or missing. …"
    },
    "term_chiave_scaduta": {
-    "it": "ERRORE: Groq ha rifiutato la chiave (HTTP 401): generane una nuova",
-    "en": "ERROR: Groq rejected the key (HTTP 401): generate a new one"
+    "it": "ERRORE: Groq ha rifiutato la chiave in GROQ_API_KEY (HTTP 401): è scaduta, … Generane una nuova …",
+    "en": "ERROR: Groq refused the key in GROQ_API_KEY (HTTP 401): it has expired, … Create a new one …"
    },
    "term_limite": {
-    "it": "ERRORE: limite gratuito raggiunto: riprova fra {attesa} s",
-    "en": "ERROR: free limit reached: retry in {attesa} s"
+    "it": "ERRORE: limite del piano gratuito di Groq raggiunto (richieste o token): riprova fra {attesa} secondi. …",
+    "en": "ERROR: Groq free plan limit reached (requests or tokens): retry in {attesa} seconds. …"
    },
    "term_modello": {
-    "it": "ERRORE: modello '{modello}' sconosciuto: aggiorna assistente.json",
-    "en": "ERROR: unknown model '{modello}': update assistente.json"
+    "it": "ERRORE: Groq non conosce il modello '{modello}': controlla l'elenco dei modelli gratuiti …",
+    "en": "ERROR: Groq does not know the model '{modello}': check the list of free models …"
    },
    "term_rete": {
-    "it": "ERRORE: Groq non raggiungibile: lavora col backend finto",
-    "en": "ERROR: Groq unreachable: work with the fake backend"
+    "it": "ERRORE: Groq non raggiungibile (…): sei in rete? Per lavorare offline usa il backend finto o ollama.",
+    "en": "ERROR: Groq unreachable (…): are you online? To work offline use the fake backend or ollama."
    },
    "term_ok": {
     "it": "[groq] Ciao! Come posso aiutarti?",
     "en": "[groq] Hello! How can I help?"
    },
    "term_uscita": {
-    "it": "codice di uscita {n}",
+    "it": "codice di esito {n}",
     "en": "exit code {n}"
    },
    "esito_guasto": {
-    "it": "{guasto}: l'assistente si ferma con codice {n} e dice come rimediare; il CRM d'esempio {repo}.",
-    "en": "{guasto}: the assistant stops with code {n} and says how to fix it; the sample CRM {repo}."
+    "it": "{guasto}: l'assistente si ferma con codice di esito {n} e dice che cosa fare; campagne-crm {repo}.",
+    "en": "{guasto}: the assistant stops with exit code {n} and says what to do; campagne-crm {repo}."
    },
    "esito_nessuno": {
-    "it": "Nessun guasto: entrambi rispondono con valori veri.",
-    "en": "No failure: both answer with real values."
+    "it": "Nessun guasto: tutti e due rispondono con valori veri.",
+    "en": "No fault: both answer with real values."
    },
    "repo_non_parte": {
-    "it": "non parte e dice solo «Field required»",
-    "en": "does not start and only says «Field required»"
+    "it": "non parte e dice solo «KeyError: 'LLM_API_KEY'»",
+    "en": "does not start and only says «KeyError: 'LLM_API_KEY'»"
    },
    "repo_silenzio": {
-    "it": "«riesce» con {vuote} risposte vuote su {totali}",
-    "en": "«succeeds» with {vuote} empty answers out of {totali}"
+    "it": "dichiara «Campaign completed» con {vuote} risposte vuote su {totali}",
+    "en": "declares «Campaign completed» with {vuote} empty answers out of {totali}"
    },
    "repo_silenzio_1": {
-    "it": "«riesce» con 1 risposta vuota su {totali}",
-    "en": "«succeeds» with 1 empty answer out of {totali}"
+    "it": "dichiara «Campaign completed» con 1 risposta vuota su {totali}",
+    "en": "declares «Campaign completed» with 1 empty answer out of {totali}"
    },
    "email_inviate": {
     "it": "{n} email, {vuote} vuote",
     "en": "{n} emails, {vuote} empty"
    },
    "esito_limiti": {
-    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il CRM d'esempio ne svuota {vuote}.",
-    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the sample CRM empties {vuote}."
+    "it": "Il primo rifiuto (429) arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; campagne-crm continua e ne lascia vuote {vuote}.",
+    "en": "The first refusal (429) comes at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; campagne-crm goes on and leaves {vuote} empty."
    },
    "esito_limiti_ok": {
-    "it": "Nessun 429: le {totali} chiamate restano sotto il limite dei token del minuto ({max} al massimo).",
-    "en": "No 429: the {totali} calls stay under the per-minute token limit ({max} at most)."
+    "it": "Nessun rifiuto: le {totali} chiamate restano sotto il tetto dei token (al massimo {max} nello stesso minuto).",
+    "en": "No refusal: the {totali} calls stay under the token cap (at most {max} within the same minute)."
    },
    "esito_limiti_1": {
-    "it": "Il primo 429 arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; il CRM d'esempio ne svuota 1.",
-    "en": "The first 429 arrives at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; the sample CRM empties 1."
+    "it": "Il primo rifiuto (429) arriva alla chiamata {n} di {totali}: l'assistente si ferma e dice di riprovare fra {attesa} secondi; campagne-crm continua e ne lascia vuota 1.",
+    "en": "The first refusal (429) comes at call {n} of {totali}: the assistant stops and says to retry in {attesa} seconds; campagne-crm goes on and leaves 1 empty."
    },
    "nota_429": {
     "it": "429: riprova fra {attesa} s",
@@ -956,20 +1116,20 @@
     "en": "all {n} calls answer"
    },
    "caso_corrente": {
-    "it": "Frammento {n} di {totale}",
-    "en": "Fragment {n} of {totale}"
+    "it": "Caso {n} di {totale}",
+    "en": "Case {n} of {totale}"
    },
    "ver_giusto": {
-    "it": "✓ Frammento {n}: giusto. {spiega}",
-    "en": "✓ Fragment {n}: right. {spiega}"
+    "it": "✓ Caso {n}: giusto. {spiega}",
+    "en": "✓ Case {n}: right. {spiega}"
    },
    "ver_sbagliato": {
-    "it": "✗ Frammento {n}: è «{giusta}». {spiega}",
-    "en": "✗ Fragment {n}: it is «{giusta}». {spiega}"
+    "it": "✗ Caso {n}: è «{giusta}». {spiega}",
+    "en": "✗ Case {n}: it is «{giusta}». {spiega}"
    },
    "ver_vuoto": {
-    "it": "○ Frammento {n}: nessuna risposta. È «{giusta}». {spiega}",
-    "en": "○ Fragment {n}: no answer. It is «{giusta}». {spiega}"
+    "it": "○ Caso {n}: nessuna risposta. È «{giusta}». {spiega}",
+    "en": "○ Case {n}: no answer. It is «{giusta}». {spiega}"
    },
    "ver_punteggio": {
     "it": "{giuste} risposte giuste su {totali}.",
@@ -982,8 +1142,358 @@
    "ver_tutto": {
     "it": "Tutte giuste: riconosci una chiave esposta e un ripiego silenzioso.",
     "en": "All right: you recognise an exposed key and a silent fallback."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "legenda": {
+   "chiave": [
+    {
+     "segno": {
+      "it": "quattro rettangoli in alto",
+      "en": "four boxes at the top"
+     },
+     "significa": {
+      "it": "i posti dove può stare la chiave: bordo rosso dentro il repo, bordo verde fuori",
+      "en": "the places where the key can be: red border inside the repo, green border outside"
+     }
+    },
+    {
+     "segno": {
+      "it": "disegno della chiave",
+      "en": "the key drawing"
+     },
+     "significa": {
+      "it": "il posto in cui la chiave sta adesso",
+      "en": "the place where the key is now"
+     }
+    },
+    {
+     "segno": {
+      "it": "figure in basso",
+      "en": "figures below"
+     },
+     "significa": {
+      "it": "chi può leggere la chiave; quelle rosse sono un rischio",
+      "en": "who can read the key; the red ones are a risk"
+     }
+    }
+   ],
+   "guasti": [
+    {
+     "segno": {
+      "it": "rettangolo scuro a sinistra",
+      "en": "dark box on the left"
+     },
+     "significa": {
+      "it": "il terminale dell'assistente: il comando, il messaggio, il codice di esito",
+      "en": "the assistant's terminal: the command, the message, the exit code"
+     }
+    },
+    {
+     "segno": {
+      "it": "cinque righe a destra",
+      "en": "five rows on the right"
+     },
+     "significa": {
+      "it": "i cinque contatti della campagna di campagne-crm",
+      "en": "the five contacts of the campagne-crm campaign"
+     }
+    },
+    {
+     "segno": {
+      "it": "scritta accanto al nome",
+      "en": "tag next to the name"
+     },
+     "significa": {
+      "it": "che cosa ha capito della risposta del contatto: «smistata» oppure «unknown», cioè non riconosciuta",
+      "en": "what it made of the contact's reply: «sorted» or «unknown», that is not recognised"
+     }
+    },
+    {
+     "segno": {
+      "it": "busta",
+      "en": "envelope"
+     },
+     "significa": {
+      "it": "l'email per il contatto: piena se ha un testo, tratteggiata se è vuota",
+      "en": "the email for the contact: solid if it has a text, dashed if empty"
+     }
+    },
+    {
+     "segno": {
+      "it": "fasce colorate in fondo",
+      "en": "coloured bands at the bottom"
+     },
+     "significa": {
+      "it": "come si è comportato ciascun programma",
+      "en": "how each program behaved"
+     }
+    }
+   ],
+   "limiti": [
+    {
+     "segno": {
+      "it": "barra in alto",
+      "en": "bar at the top"
+     },
+     "significa": {
+      "it": "i token consumati negli ultimi 60 secondi; la tacca rossa è il tetto",
+      "en": "the tokens used in the last 60 seconds; the red notch is the cap"
+     }
+    },
+    {
+     "segno": {
+      "it": "pallini sulla linea del tempo",
+      "en": "dots on the timeline"
+     },
+     "significa": {
+      "it": "le chiamate al modello: verde con risposta, rosso rifiutata",
+      "en": "the calls to the model: green answered, red refused"
+     }
+    },
+    {
+     "segno": {
+      "it": "C1 … C5",
+      "en": "C1 … C5"
+     },
+     "significa": {
+      "it": "i cinque contatti, due chiamate ciascuno",
+      "en": "the five contacts, two calls each"
+     }
+    },
+    {
+     "segno": {
+      "it": "fascia azzurra",
+      "en": "light blue band"
+     },
+     "significa": {
+      "it": "i 60 secondi che contano per il tetto in quel momento",
+      "en": "the 60 seconds that count for the cap at that moment"
+     }
+    }
+   ],
+   "decidi": [
+    {
+     "segno": {
+      "it": "rettangolo scuro",
+      "en": "dark box"
+     },
+     "significa": {
+      "it": "le righe del caso",
+      "en": "the lines of the case"
+     }
+    },
+    {
+     "segno": {
+      "it": "etichetta sotto il rettangolo",
+      "en": "tag under the box"
+     },
+     "significa": {
+      "it": "il giudizio giusto per quel caso",
+      "en": "the right verdict for that case"
+     }
+    },
+    {
+     "segno": {
+      "it": "pallini in basso",
+      "en": "dots at the bottom"
+     },
+     "significa": {
+      "it": "i casi già spiegati: verde se avevi risposto giusto, rosso se no",
+      "en": "the cases already explained: green if you were right, red if not"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "dove_chiave",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nel nucleo hai tolto la chiave",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "dove_chiave",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La chiave di Groq apre il",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "dove_chiave",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Dentro il repo la vede chiunque",
+   "fonti": [
+    "GIT-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave_mancante",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Stesso guasto, due programmi: a sinistra",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "chiave_mancante",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Senza chiave l'assistente si ferma con",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiave_mancante",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Anche campagne-crm si ferma, ma con",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "campagna_falsa",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Conosci la chiave scaduta. Altri due",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "campagna_falsa",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Modello ritirato: il servizio toglie",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "campagna_falsa",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• Rete assente: il servizio non",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "campagna_falsa",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "L'assistente si ferma con codice di",
+   "fonti": [
+    "ASSISTENTE-OFFICINA",
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "limiti",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Qui fai il conto dei token",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "limiti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "campagne-crm fa due chiamate al modello",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "limiti",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ogni chiamata consuma token. Se nello",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "limiti",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "L'assistente si ferma e dice quando",
+   "fonti": [
+    "ASSISTENTE-OFFICINA",
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "limiti",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Due rimedi: chiamate più corte, oppure",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "trova_difetto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Sei casi di due o tre",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "trova_difetto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 11 «L'assistente su",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Chiave mancante, modello ritirato, rete assente,",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "campagne-crm nasconde quasi tutti questi guasti",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Una campagna consuma token a ogni",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

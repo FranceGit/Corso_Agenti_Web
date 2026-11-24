@@ -3,45 +3,53 @@
  "pillola": "PO4.1",
  "componente": "tre_prese",
  "titolo": {
-  "it": "Tre prese, tre strumenti",
-  "en": "Three sockets, three tools"
+  "it": "I tre server da vicino: strumenti e opzioni",
+  "en": "The three servers up close: tools and options"
  },
  "sottotitolo": {
-  "it": "Il client dell'agente CRM ha tre prese: filesystem, fetch e memory. Colleghi i server, guardi la configurazione comporsi e scopri quale strumento risponde a ogni richiesta.",
-  "en": "The CRM agent's client has three sockets: filesystem, fetch and memory. You connect the servers, watch the configuration build up and find out which tool answers each request."
+  "it": "Dentro i tre server già pronti: i nomi veri degli strumenti con la traduzione accanto, le pagine lunghe lette a pezzi, gli appunti fatti di soggetti, legami e fatti.",
+  "en": "Inside the three ready-made servers: the real tool names with a translation beside them, long pages read in chunks, notes made of subjects, links and facts."
  },
  "segmenti": [
   {
    "id": "prese",
    "titolo": {
-    "it": "Tre prese, un file di configurazione",
-    "en": "Three sockets, one configuration file"
+    "it": "1. Richiamo: ogni server porta i suoi strumenti",
+    "en": "1. Recap: each server brings its tools"
    },
    "narrazione": [
     {
-     "it": "Il client MCP, l'app dove gira l'agente del CRM, avvia ogni server come programma a parte, leggendo un file JSON con la chiave «mcpServers»: una voce per server, tre campi.",
-     "en": "The MCP client, the app running the CRM agent, starts each server as a separate program from a JSON file with the key «mcpServers»: one entry per server, three fields."
+     "it": "Nel nucleo Ada ha collegato tre server già pronti. Qui guardi dentro ciascuno.",
+     "en": "Ada has connected three ready-made servers. Here you look inside each."
     },
     {
-     "it": "• command: il programma che lancia il server (npx per filesystem e memory, uvx per fetch);",
-     "en": "• command: the program that launches the server (npx for filesystem and memory, uvx for fetch);"
+     "it": "Ogni server collegato aggiunge i suoi strumenti a quelli che il modello vede: oggi 15 il server dei file, 1 fetch, 9 memory.",
+     "en": "Each connected server adds its tools to those the model sees: today 15 the file server, 1 fetch, 9 memory."
     },
     {
-     "it": "• args: il pacchetto e le sue opzioni;",
-     "en": "• args: the package and its options;"
-    },
-    {
-     "it": "• env: le variabili d'ambiente, per esempio dove salvare la memoria.",
-     "en": "• env: environment variables, for example where to save the memory."
-    },
-    {
-     "it": "Ogni server collegato aggiunge i suoi strumenti a quelli che il modello vede: 15 dal filesystem, 1 da fetch, 9 da memory [MCP-SERVERS].",
-     "en": "Each connected server adds its tools to the ones the model sees: 15 from filesystem, 1 from fetch, 9 from memory [MCP-SERVERS]."
+     "it": "Sotto la scena c'è il file mcp.json: ogni interruttore che sposti cambia le sue righe.",
+     "en": "Below the scene is the mcp.json file: every switch you move changes its lines."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scollega fetch: guarda la spina, le righe del JSON e il contatore degli strumenti.",
-    "en": "In window 3 unplug fetch: watch the plug, the JSON lines and the tool counter."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni l'interruttore «Collega fetch».",
+      "en": "Turn off the «Connect fetch» switch."
+     },
+     {
+      "it": "Riaccendilo.",
+      "en": "Turn it back on."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quanti strumenti vede il modello e quali righe del file spariscono e tornano.",
+     "en": "In window 2 see how many tools the model sees and which lines of the file change."
+    }
    },
    "concetti": [
     "CO11"
@@ -63,26 +71,50 @@
   {
    "id": "filesystem",
    "titolo": {
-    "it": "filesystem: file veri, cartelle contate",
-    "en": "filesystem: real files, counted folders"
+    "it": "2. Il server dei file: nomi inglesi, tradotti",
+    "en": "2. The file server: English names, translated"
    },
    "narrazione": [
     {
-     "it": "Il server filesystem lavora solo nelle cartelle consentite, scritte in fondo agli args. Qui ce n'è una sola: /home/ada/crm/lavoro.",
-     "en": "The filesystem server works only in the allowed folders, written at the end of the args. Here just one: /home/ada/crm/lavoro."
+     "it": "Gli strumenti hanno nomi inglesi. Due del server dei file:",
+     "en": "Tools have English names. Two from the file server:"
     },
     {
-     "it": "Per leggere il listino il modello chiama read_text_file con il percorso del file; per salvare un riepilogo, write_file.",
-     "en": "To read the price list the model calls read_text_file with the file path; to save a summary, write_file."
+     "it": "• read_text_file, «leggi un file di testo»: vuole il percorso del file;",
+     "en": "• read_text_file: reads a text file, and wants the file's path;"
     },
     {
-     "it": "Con --read-only il server registra solo i 9 strumenti che leggono ed elencano: write_file sparisce e chiamarlo dà «strumento sconosciuto».",
-     "en": "With --read-only the server registers only the 9 tools that read and list: write_file disappears and calling it gives «unknown tool»."
+     "it": "• write_file, «scrivi un file»: vuole percorso e contenuto.",
+     "en": "• write_file: writes a file, and wants path and content."
+    },
+    {
+     "it": "Richiamo: il server lavora solo dentro /home/ada/crm/lavoro; con --read-only, cioè sola lettura, restano i 9 strumenti che leggono.",
+     "en": "Recap: the server works only inside /home/ada/crm/lavoro; with --read-only the 9 tools that read remain."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 manda «Salva il riepilogo», poi accendi la sola lettura e rimandala: dove si ferma la richiesta?",
-    "en": "In window 3 send «Save the summary», then turn on read-only and send it again: where does the request stop?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Salva il riepilogo».",
+      "en": "Press «Save the summary»."
+     },
+     {
+      "it": "Accendi «filesystem in sola lettura (--read-only)».",
+      "en": "Turn on «filesystem read-only (--read-only)»."
+     },
+     {
+      "it": "Premi sul server filesystem, nella finestra 2.",
+      "en": "Press the filesystem server, in window 2."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 leggi le due risposte; nella finestra 2, quali nomi sono barrati.",
+     "en": "In window 4 read the two answers; in window 2, which names are struck through."
+    }
    },
    "concetti": [
     "CO11"
@@ -96,7 +128,7 @@
     },
     "sola_lettura": false,
     "memoria_file": true,
-    "richiesta": "listino",
+    "richiesta": "riepilogo",
     "scelte": {},
     "verificato": false
    }
@@ -104,26 +136,42 @@
   {
    "id": "fetch",
    "titolo": {
-    "it": "fetch: una pagina diventa testo",
-    "en": "fetch: a page becomes text"
+    "it": "3. fetch: una pagina lunga si legge a pezzi",
+    "en": "3. fetch: a long page is read in chunks"
    },
    "narrazione": [
     {
-     "it": "fetch ha un solo strumento, anch'esso chiamato fetch: scarica un URL e converte l'HTML in markdown, comodo per il modello.",
-     "en": "fetch has one tool, also called fetch: it downloads a URL and turns the HTML into markdown, handy for the model."
+     "it": "Il server fetch ha un solo strumento, che si chiama anch'esso fetch: scarica una pagina e la passa al modello come testo semplice.",
+     "en": "The fetch server has one tool, also called fetch: it downloads a page and passes it to the model as plain text."
     },
     {
-     "it": "Restituisce al massimo 5000 caratteri per volta (max_length); con start_index il modello legge il pezzo successivo di una pagina lunga.",
-     "en": "It returns at most 5000 characters at a time (max_length); with start_index the model reads the next chunk of a long page."
+     "it": "Una pagina può essere lunghissima. Per questo fetch ne restituisce al massimo 5000 caratteri per volta: è l'argomento max_length, «lunghezza massima».",
+     "en": "A page can be very long. So fetch returns at most 5000 characters at a time: the max_length argument."
     },
     {
-     "it": "Parte con uvx perché è un pacchetto Python; filesystem e memory sono pacchetti Node (npx).",
-     "en": "It starts with uvx because it is a Python package; filesystem and memory are Node packages (npx)."
+     "it": "Per il seguito il modello richiama fetch con start_index, «da dove riprendere».",
+     "en": "For the rest the model calls fetch again with start_index, «where to resume»."
     }
    ],
-   "prova": {
-    "it": "Manda «Scarica la pagina prodotti» e segui la richiesta nella finestra 2; poi scollega fetch e rimandala.",
-    "en": "Send «Download the products page» and follow the request in window 2; then unplug fetch and send it again."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Scarica la pagina prodotti».",
+      "en": "Press «Download the products page»."
+     },
+     {
+      "it": "Spegni «Collega fetch».",
+      "en": "Turn off «Connect fetch»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella riga «Richiesta al server» leggi gli argomenti mandati dal modello; nella finestra 4, che cosa succede senza il server.",
+     "en": "In the «Request to the server» line read the arguments the model sent; in window 4, what happens without the server."
+    }
    },
    "concetti": [
     "CO11"
@@ -145,34 +193,54 @@
   {
    "id": "memory",
    "titolo": {
-    "it": "memory: un grafo che resta",
-    "en": "memory: a graph that stays"
+    "it": "4. memory: soggetti, legami, fatti",
+    "en": "4. memory: subjects, links, facts"
    },
    "narrazione": [
     {
-     "it": "memory conserva fra le sessioni ciò che l'agente deve ricordare, in un grafo di conoscenza:",
-     "en": "memory keeps what the agent must remember across sessions, in a knowledge graph:"
+     "it": "Il server memory non salva frasi sciolte. Ogni appunto ha una forma:",
+     "en": "The memory server does not save loose sentences. Every note has a shape:"
     },
     {
-     "it": "• entità, con nome e tipo (Rossi, persona);",
-     "en": "• entities, with a name and a type (Rossi, person);"
+     "it": "• un soggetto: una persona o un'azienda, con nome e tipo (Rossi, persona);",
+     "en": "• a subject: a person or a company, with a name and a type (Rossi, person);"
     },
     {
-     "it": "• relazioni, sempre in forma attiva (Rossi lavora presso Visione Tech);",
-     "en": "• relations, always in active voice (Rossi works at Visione Tech);"
+     "it": "• un legame fra due soggetti, in forma attiva (Rossi lavora presso Visione Tech);",
+     "en": "• a link between two subjects, in active voice (Rossi works at Visione Tech);"
     },
     {
-     "it": "• osservazioni, un fatto per voce («preferisce la mail»).",
-     "en": "• observations, one fact per entry («prefers email»)."
+     "it": "• un fatto su un soggetto, uno per riga («preferisce la mail»).",
+     "en": "• a fact about a subject, one per line («prefers email»)."
     },
     {
-     "it": "Il grafo vive nel file .jsonl indicato da MEMORY_FILE_PATH in env; senza, finisce dentro node_modules, accanto al codice del server, e un aggiornamento può cancellarlo.",
-     "en": "The graph lives in the .jsonl file named by MEMORY_FILE_PATH in env; without it, it ends up inside node_modules, next to the server code, and an update can delete it."
+     "it": "Richiamo: il file degli appunti è al sicuro solo se MEMORY_FILE_PATH, nel campo env, lo mette in una cartella tua.",
+     "en": "Recap: the notes file is safe only if MEMORY_FILE_PATH puts it in a folder of yours."
     }
    ],
-   "prova": {
-    "it": "Manda «Ricorda che Rossi preferisce la mail», poi spegni MEMORY_FILE_PATH: che cosa cambia nel JSON e nella finestra 4?",
-    "en": "Send «Remember that Rossi prefers email», then turn off MEMORY_FILE_PATH: what changes in the JSON and in window 4?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Ricorda: Rossi preferisce la mail».",
+      "en": "Press «Remember: Rossi prefers email»."
+     },
+     {
+      "it": "Premi «Che cosa sappiamo di Rossi?».",
+      "en": "Press «What do we know about Rossi?»."
+     },
+     {
+      "it": "Spegni «memory con MEMORY_FILE_PATH in env».",
+      "en": "Turn off «memory with MEMORY_FILE_PATH in env»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella riga «Richiesta al server» cerca nome, tipo e fatto; nella finestra 4 leggi l'avviso sul file.",
+     "en": "In the «Request to the server» line find name, type and fact; in window 4 read the warning."
+    }
    },
    "concetti": [
     "CO11"
@@ -194,26 +262,46 @@
   {
    "id": "decidi_prese",
    "titolo": {
-    "it": "Decidi tu: quale presa, quale strumento?",
-    "en": "You decide: which socket, which tool?"
+    "it": "5. Decidi tu: quale server, quale strumento?",
+    "en": "5. You decide: which server, which tool?"
    },
    "narrazione": [
     {
-     "it": "Cinque richieste del CRM: per ognuna scegli server e strumento che rispondono, oppure «nessuno dei tre».",
-     "en": "Five CRM requests: for each choose the server and tool that answer, or «none of the three»."
+     "it": "Cinque richieste di Ada: per ognuna scegli server e strumento che rispondono, oppure «Nessuno dei tre».",
+     "en": "Five requests from Ada: for each choose the server and tool that answer, or «None of the three»."
     },
     {
-     "it": "Leggi bene i nomi: create_entities ignora un'entità che esiste già, e search_files cerca per nome, non dentro i file.",
-     "en": "Watch the names: create_entities ignores an entity that already exists, and search_files searches by name, not inside the files."
+     "it": "Due nomi ingannano. create_entities, «crea soggetti», salta un soggetto che esiste già; search_files, «cerca file», cerca nel nome del file, non dentro il file.",
+     "en": "Two names mislead. create_entities skips a subject that already exists; search_files searches file names, not inside files."
     },
     {
-     "it": "Lo metti in pratica nell'esercizio 10 «MCP in pratica»: un mcp.json con filesystem, fetch e memory, versioni fissate.",
-     "en": "You practise it in exercise 10 «MCP in practice»: an mcp.json with filesystem, fetch and memory, versions pinned."
+     "it": "In pratica: esercizio 10 «MCP in pratica», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 10 «MCP in practice», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 rispondi a ogni richiesta e premi «Controlla»: la finestra 2 le ripercorre una per una.",
-    "en": "In window 3 answer each request and press «Check»: window 2 replays each one."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni richiesta.",
+      "en": "Choose an answer for each request."
+     },
+     {
+      "it": "Premi «Controlla».",
+      "en": "Press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 segui ogni richiesta fino al server giusto; sotto la scena leggi il perché.",
+     "en": "In window 2 follow each request; below the scene read why."
+    }
    },
    "concetti": [
     "CO11"
@@ -235,21 +323,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Un client MCP avvia ogni server da una voce di «mcpServers»: command, args ed env decidono che cosa parte, con quali cartelle e opzioni, e dove finiscono i dati.",
-     "en": "An MCP client starts each server from an entry in «mcpServers»: command, args and env decide what starts, with which folders and options, and where the data ends up."
+     "it": "Gli strumenti dei server hanno nomi inglesi precisi: il modello li sceglie, tu impari a riconoscerli.",
+     "en": "Server tools have precise English names: the model picks them, you learn to recognise them."
     },
     {
-     "it": "filesystem legge e scrive file solo nelle cartelle consentite, fetch trasforma pagine web in markdown, memory tiene un grafo di entità, relazioni e osservazioni in un file .jsonl.",
-     "en": "filesystem reads and writes files only in the allowed folders, fetch turns web pages into markdown, memory keeps a graph of entities, relations and observations in a .jsonl file."
+     "it": "fetch passa le pagine lunghe a pezzi di 5000 caratteri; memory salva soggetti, legami e fatti.",
+     "en": "fetch passes long pages in chunks of 5000 characters; memory saves subjects, links and facts."
     },
     {
-     "it": "Una richiesta trova risposta solo se una presa collegata offre lo strumento giusto: altrimenti serve un altro server, non un giro di parole.",
-     "en": "A request gets an answer only if a connected socket offers the right tool: otherwise you need another server, not a roundabout prompt."
+     "it": "Se nessun server collegato offre lo strumento giusto serve un altro server, non altre parole.",
+     "en": "If no connected server offers the right tool you need another server, not other words."
     }
    ],
    "concetti": [
@@ -288,8 +376,8 @@
     ],
     "colore": "identita_1",
     "ruolo": {
-     "it": "Legge e scrive file, solo nelle cartelle consentite scritte in fondo agli args.",
-     "en": "Reads and writes files, only in the allowed folders written at the end of the args."
+     "it": "Legge e scrive file, solo nella cartella in fondo ad args. read_text_file = leggi un file di testo; write_file = scrivi un file; search_files = cerca file per nome; list_directory = elenca una cartella.",
+     "en": "Reads and writes files, only in the folder ending args. read_text_file reads a text file; write_file writes a file; search_files searches files by name; list_directory lists a folder."
     },
     "vetrina": [
      "read_text_file",
@@ -363,7 +451,11 @@
      "read_text_file",
      "search_files",
      "directory_tree"
-    ]
+    ],
+    "collega": {
+     "it": "Collega filesystem",
+     "en": "Connect filesystem"
+    }
    },
    {
     "id": "fetch",
@@ -374,15 +466,15 @@
     ],
     "colore": "identita_2",
     "ruolo": {
-     "it": "Scarica un URL e lo converte in markdown, al massimo 5000 caratteri per volta.",
-     "en": "Downloads a URL and converts it into markdown, at most 5000 characters at a time."
+     "it": "Scarica una pagina web e la passa al modello come testo semplice, al massimo 5000 caratteri per volta.",
+     "en": "Downloads a web page and passes it to the model as plain text, at most 5000 characters at a time."
     },
     "vetrina": [
      "fetch"
     ],
     "nota": {
-     "it": "Argomenti: url, max_length (5000), start_index, raw. Restituisce markdown.",
-     "en": "Arguments: url, max_length (5000), start_index, raw. Returns markdown."
+     "it": "max_length = lunghezza massima; start_index = da dove riprendere.",
+     "en": "max_length = maximum length; start_index = where to resume."
     },
     "strumenti": [
      {
@@ -392,7 +484,11 @@
     ],
     "vetrina_decidi": [
      "fetch"
-    ]
+    ],
+    "collega": {
+     "it": "Collega fetch",
+     "en": "Connect fetch"
+    }
    },
    {
     "id": "memory",
@@ -404,8 +500,8 @@
     ],
     "colore": "identita_3",
     "ruolo": {
-     "it": "Tiene un grafo di entità, relazioni e osservazioni in un file .jsonl che dura fra le sessioni.",
-     "en": "Keeps a graph of entities, relations and observations in a .jsonl file that lasts across sessions."
+     "it": "Tiene appunti fatti di soggetti, legami e fatti, in un file che dura da una conversazione all'altra. create_entities = crea soggetti; add_observations = aggiungi fatti; search_nodes = cerca fra gli appunti; read_graph = leggi tutti gli appunti.",
+     "en": "Keeps notes made of subjects, links and facts, in a file that lasts from one conversation to the next. create_entities creates subjects; add_observations adds facts; search_nodes searches the notes; read_graph reads all the notes."
     },
     "vetrina": [
      "create_entities",
@@ -455,15 +551,19 @@
      "create_entities",
      "create_relations",
      "add_observations"
-    ]
+    ],
+    "collega": {
+     "it": "Collega memory",
+     "en": "Connect memory"
+    }
    }
   ],
   "richieste": [
    {
     "id": "listino",
     "testo": {
-     "it": "Leggi il listino nella cartella lavoro",
-     "en": "Read the price list in the lavoro folder"
+     "it": "Leggi il listino",
+     "en": "Read the price list"
     },
     "server": "filesystem",
     "strumento": "read_text_file",
@@ -471,15 +571,15 @@
      "path": "/home/ada/crm/lavoro/listino.csv"
     },
     "risposta": {
-     "it": "torna il contenuto di listino.csv come testo UTF-8.",
-     "en": "the content of listino.csv comes back as UTF-8 text."
+     "it": "torna il contenuto di listino.csv come testo.",
+     "en": "the content of listino.csv comes back as text."
     }
    },
    {
     "id": "riepilogo",
     "testo": {
-     "it": "Salva il riepilogo della call nella cartella lavoro",
-     "en": "Save the call summary in the lavoro folder"
+     "it": "Salva il riepilogo",
+     "en": "Save the summary"
     },
     "server": "filesystem",
     "strumento": "write_file",
@@ -488,15 +588,15 @@
      "content": "…"
     },
     "risposta": {
-     "it": "il file riepilogo_call.md è scritto nella cartella consentita.",
-     "en": "the file riepilogo_call.md is written in the allowed folder."
+     "it": "il file riepilogo_call.md è scritto nella cartella lavoro.",
+     "en": "the file riepilogo_call.md is written in the work folder."
     }
    },
    {
     "id": "pagina",
     "testo": {
-     "it": "Scarica la pagina prodotti del sito",
-     "en": "Download the products page of the website"
+     "it": "Scarica la pagina prodotti",
+     "en": "Download the products page"
     },
     "server": "fetch",
     "strumento": "fetch",
@@ -505,15 +605,15 @@
      "max_length": 5000
     },
     "risposta": {
-     "it": "la pagina arriva come markdown, al massimo 5000 caratteri; il resto con start_index.",
-     "en": "the page arrives as markdown, at most 5000 characters; the rest with start_index."
+     "it": "la pagina arriva come testo semplice, al massimo 5000 caratteri; il resto si chiede con start_index.",
+     "en": "the page arrives as plain text, at most 5000 characters; the rest is asked for with start_index."
     }
    },
    {
     "id": "ricorda",
     "testo": {
-     "it": "Ricorda che Rossi preferisce la mail",
-     "en": "Remember that Rossi prefers email"
+     "it": "Ricorda: Rossi preferisce la mail",
+     "en": "Remember: Rossi prefers email"
     },
     "server": "memory",
     "strumento": "create_entities",
@@ -529,8 +629,8 @@
      ]
     },
     "risposta": {
-     "it": "nel grafo nasce l'entità Rossi con un'osservazione.",
-     "en": "the entity Rossi appears in the graph with one observation."
+     "it": "negli appunti nasce il soggetto Rossi, con un fatto.",
+     "en": "the subject Rossi appears in the notes, with one fact."
     }
    },
    {
@@ -545,15 +645,15 @@
      "query": "Rossi"
     },
     "risposta": {
-     "it": "torna l'entità Rossi con le sue osservazioni e relazioni.",
-     "en": "the entity Rossi comes back with its observations and relations."
+     "it": "torna il soggetto Rossi con i suoi fatti e i suoi legami.",
+     "en": "the subject Rossi comes back with its facts and links."
     }
    },
    {
     "id": "mail",
     "testo": {
-     "it": "Manda la mail di follow-up a Rossi",
-     "en": "Send the follow-up email to Rossi"
+     "it": "Manda una mail a Rossi",
+     "en": "Send an email to Rossi"
     },
     "server": null,
     "strumento": null,
@@ -567,43 +667,64 @@
   "risposte_gioco": [
    {
     "id": "fs_read",
-    "nome": "filesystem · read_text_file",
+    "nome": {
+     "it": "filesystem · read_text_file (leggi un file di testo)",
+     "en": "filesystem · read_text_file (read a text file)"
+    },
     "server": "filesystem",
     "strumento": "read_text_file"
    },
    {
     "id": "fs_search",
-    "nome": "filesystem · search_files",
+    "nome": {
+     "it": "filesystem · search_files (cerca file per nome)",
+     "en": "filesystem · search_files (search files by name)"
+    },
     "server": "filesystem",
     "strumento": "search_files"
    },
    {
     "id": "fs_tree",
-    "nome": "filesystem · directory_tree",
+    "nome": {
+     "it": "filesystem · directory_tree (elenca tutte le cartelle)",
+     "en": "filesystem · directory_tree (list all the folders)"
+    },
     "server": "filesystem",
     "strumento": "directory_tree"
    },
    {
     "id": "fetch",
-    "nome": "fetch · fetch",
+    "nome": {
+     "it": "fetch · fetch (scarica una pagina)",
+     "en": "fetch · fetch (download a page)"
+    },
     "server": "fetch",
     "strumento": "fetch"
    },
    {
     "id": "mem_create",
-    "nome": "memory · create_entities",
+    "nome": {
+     "it": "memory · create_entities (crea soggetti)",
+     "en": "memory · create_entities (create subjects)"
+    },
     "server": "memory",
     "strumento": "create_entities"
    },
    {
     "id": "mem_rel",
-    "nome": "memory · create_relations",
+    "nome": {
+     "it": "memory · create_relations (crea legami)",
+     "en": "memory · create_relations (create links)"
+    },
     "server": "memory",
     "strumento": "create_relations"
    },
    {
     "id": "mem_obs",
-    "nome": "memory · add_observations",
+    "nome": {
+     "it": "memory · add_observations (aggiungi fatti)",
+     "en": "memory · add_observations (add facts)"
+    },
     "server": "memory",
     "strumento": "add_observations"
    },
@@ -621,31 +742,31 @@
    {
     "id": "k1",
     "testo": {
-     "it": "«Trova tutti i file .csv dentro la cartella lavoro, anche nelle sottocartelle.»",
-     "en": "«Find all the .csv files inside the lavoro folder, subfolders included.»"
+     "it": "«Trova tutti i file .csv dentro la cartella lavoro, anche nelle cartelle più interne.»",
+     "en": "«Find all the .csv files inside the work folder, in the inner folders too.»"
     },
     "migliore": "fs_search",
     "quasi": [
      "fs_tree"
     ],
     "spiega": {
-     "it": "search_files cerca per nome con un glob (**/*.csv) a ogni profondità. directory_tree elenca tutto l'albero, ma poi il filtro tocca al modello.",
-     "en": "search_files searches by name with a glob (**/*.csv) at any depth. directory_tree lists the whole tree, but then the model must filter it."
+     "it": "search_files cerca per nome del file, in tutte le cartelle interne. directory_tree elenca tutto, ma poi scegliere i .csv tocca al modello.",
+     "en": "search_files searches by file name, in all the inner folders. directory_tree lists everything, but then picking the .csv files is up to the model."
     }
    },
    {
     "id": "k2",
     "testo": {
-     "it": "«Segna che Rossi lavora presso Visione Tech.» Le due entità esistono già.",
-     "en": "«Note that Rossi works at Visione Tech.» Both entities already exist."
+     "it": "«Segna che Rossi lavora presso Visione Tech.» I due soggetti ci sono già.",
+     "en": "«Note that Rossi works at Visione Tech.» Both subjects already exist."
     },
     "migliore": "mem_rel",
     "quasi": [
      "mem_obs"
     ],
     "spiega": {
-     "it": "Un legame fra due entità è una relazione, in forma attiva: from Rossi, to Visione_Tech, relationType lavora_presso. Un'osservazione su Rossi direbbe il fatto, ma non collegherebbe l'azienda.",
-     "en": "A link between two entities is a relation, in active voice: from Rossi, to Visione_Tech, relationType works_at. An observation on Rossi would state the fact, but would not link the company."
+     "it": "Fra due soggetti che esistono serve un legame, in forma attiva: da Rossi, a Visione Tech, «lavora presso». Un fatto su Rossi direbbe la stessa cosa, ma senza collegare l'azienda.",
+     "en": "Between two existing subjects you need a link, in active voice: from Rossi, to Visione Tech, «works at». A fact about Rossi would say the same, but without linking the company."
     }
    },
    {
@@ -657,34 +778,34 @@
     "migliore": "fetch",
     "quasi": [],
     "spiega": {
-     "it": "Si richiama fetch con start_index 5000: il server tronca le risposte e il modello legge la pagina a pezzi.",
-     "en": "You call fetch again with start_index 5000: the server truncates answers and the model reads the page in chunks."
+     "it": "Si richiama fetch con start_index 5000, cioè «riprendi dal carattere 5000»: il modello legge la pagina a pezzi.",
+     "en": "You call fetch again with start_index 5000, that is «resume from character 5000»: the model reads the page in chunks."
     }
    },
    {
     "id": "k4",
     "testo": {
-     "it": "«Aggiungi a Rossi: richiamare a marzo.» Rossi è già nel grafo.",
-     "en": "«Add to Rossi: call back in March.» Rossi is already in the graph."
+     "it": "«Aggiungi a Rossi: richiamare a marzo.» Rossi è già negli appunti.",
+     "en": "«Add to Rossi: call back in March.» Rossi is already in the notes."
     },
     "migliore": "mem_obs",
     "quasi": [],
     "spiega": {
-     "it": "add_observations aggiunge fatti a un'entità che esiste. create_entities ignorerebbe Rossi perché il nome c'è già, e l'osservazione andrebbe persa.",
-     "en": "add_observations adds facts to an existing entity. create_entities would ignore Rossi because the name already exists, and the observation would be lost."
+     "it": "add_observations aggiunge fatti a un soggetto che esiste. create_entities salterebbe Rossi, perché il nome c'è già, e il fatto andrebbe perso.",
+     "en": "add_observations adds facts to a subject that exists. create_entities would skip Rossi, because the name is already there, and the fact would be lost."
     }
    },
    {
     "id": "k5",
     "testo": {
-     "it": "«Prenota una call con Rossi per giovedì alle 10.»",
-     "en": "«Book a call with Rossi for Thursday at 10.»"
+     "it": "«Fissa una telefonata con Rossi per giovedì alle 10.»",
+     "en": "«Book a phone call with Rossi for Thursday at 10.»"
     },
     "migliore": "nessuno",
     "quasi": [],
     "spiega": {
-     "it": "Nessuno dei tre tocca un calendario: serve un altro server. Scrivere l'appuntamento in un file o nel grafo non lo prenota.",
-     "en": "None of the three touches a calendar: you need another server. Writing the appointment in a file or in the graph does not book it."
+     "it": "Nessuno dei tre server tocca un calendario: ne serve un altro. Scrivere l'appuntamento in un file o negli appunti non lo fissa.",
+     "en": "None of the three servers touches a calendar: you need another one. Writing the appointment in a file or in the notes does not book it."
     }
    }
   ],
@@ -698,16 +819,16 @@
     "en": "View"
    },
    "vista_banco": {
-    "it": "Prese e richieste",
-    "en": "Sockets and requests"
+    "it": "Server e richieste",
+    "en": "Servers and requests"
    },
    "vista_decidi": {
     "it": "Decidi tu",
     "en": "You decide"
    },
    "prese": {
-    "it": "Prese del client",
-    "en": "Client sockets"
+    "it": "Server collegati",
+    "en": "Connected servers"
    },
    "opzioni": {
     "it": "Opzioni dei server",
@@ -722,8 +843,8 @@
     "en": "memory with MEMORY_FILE_PATH in env"
    },
    "richiesta": {
-    "it": "Richiesta del CRM",
-    "en": "CRM request"
+    "it": "Richiesta di Ada",
+    "en": "Ada's request"
    },
    "rimanda": {
     "it": "Rimanda la richiesta",
@@ -734,32 +855,32 @@
     "en": "MCP client"
    },
    "client_sotto": {
-    "it": "agente del CRM",
-    "en": "CRM agent"
+    "it": "assistente del CRM",
+    "en": "CRM assistant"
    },
    "richiesta_in_corso": {
     "it": "Richiesta:",
     "en": "Request:"
    },
    "config_titolo": {
-    "it": "Configurazione del client: si compone mentre colleghi",
-    "en": "Client configuration: it builds up as you connect"
+    "it": "Il file mcp.json: cambia mentre colleghi",
+    "en": "The mcp.json file: it changes as you connect"
    },
    "esito_titolo": {
     "it": "Esito della richiesta",
     "en": "Request outcome"
    },
    "chiamata": {
-    "it": "Chiamata",
-    "en": "Call"
+    "it": "Richiesta al server",
+    "en": "Request to the server"
    },
    "titolo_destra": {
     "it": "Che cosa succede",
     "en": "What happens"
    },
    "titolo_server": {
-    "it": "Che cosa offre ogni presa",
-    "en": "What each socket offers"
+    "it": "Che cosa offre ogni server",
+    "en": "What each server offers"
    },
    "diario": {
     "it": "Ultime richieste",
@@ -770,16 +891,16 @@
     "en": "No request sent by you yet."
    },
    "titolo_scena_banco": {
-    "it": "TRE PRESE, TRE STRUMENTI",
-    "en": "THREE SOCKETS, THREE TOOLS"
+    "it": "TRE SERVER DA VICINO",
+    "en": "THREE SERVERS UP CLOSE"
    },
    "titolo_scena_decidi": {
-    "it": "QUALE PRESA RISPONDE?",
-    "en": "WHICH SOCKET ANSWERS?"
+    "it": "QUALE SERVER RISPONDE?",
+    "en": "WHICH SERVER ANSWERS?"
    },
    "descrizione_scena": {
-    "it": "Un client MCP con tre prese collegate ai server filesystem, fetch e memory; una richiesta viaggia verso il server e lo strumento che rispondono.",
-    "en": "An MCP client with three sockets connected to the filesystem, fetch and memory servers; a request travels to the server and tool that answer."
+    "it": "Il client MCP, cioè l'assistente del CRM, collegato ai server filesystem, fetch e memory; una richiesta viaggia verso il server e lo strumento che rispondono.",
+    "en": "The MCP client, that is the CRM assistant, connected to the filesystem, fetch and memory servers; a request travels to the server and tool that answer."
    },
    "titolo_decidi": {
     "it": "Decidi tu",
@@ -794,20 +915,20 @@
     "en": "Check"
    },
    "consegna_decidi": {
-    "it": "Scegli a sinistra una risposta per ogni richiesta, poi premi «Controlla».",
-    "en": "Choose an answer for each request on the left, then press «Check»."
+    "it": "Scegli nella finestra 3 una risposta per ogni richiesta, poi premi «Controlla».",
+    "en": "In window 3 choose an answer for each request, then press «Check»."
    },
    "vedi_sotto": {
-    "it": "Il perché di ogni richiesta è sotto la scena.",
-    "en": "The reason for each request is below the scene."
+    "it": "Il perché di ogni richiesta compare sotto la scena, una spiegazione per volta.",
+    "en": "The reason for each request appears below the scene, one explanation at a time."
    },
    "regola": {
-    "it": "Ogni presa collegata dà al modello nuovi strumenti: collega solo i server che servono, e configurali con cartelle, opzioni e file precisi.",
-    "en": "Every connected socket gives the model new tools: connect only the servers you need, and configure them with precise folders, options and files."
+    "it": "Ogni server collegato dà al modello nuovi strumenti: collega solo quelli che servono, ciascuno con la sua cartella, le sue opzioni e il suo file.",
+    "en": "Every connected server gives the model new tools: connect only the ones you need, each with its folder, its options and its file."
    },
    "suggerimento": {
-    "it": "Clic su un server: tutti i suoi strumenti",
-    "en": "Click a server: all its tools"
+    "it": "Premi su un server: tutti i suoi strumenti",
+    "en": "Press a server: all its tools"
    },
    "tutti_strumenti": {
     "it": "Tutti gli strumenti di {nome}",
@@ -818,12 +939,12 @@
     "en": "reads"
    },
    "scrive": {
-    "it": "scrive",
-    "en": "writes"
+    "it": "modifica",
+    "en": "changes things"
    },
    "chiudi": {
-    "it": "Clic per chiudere",
-    "en": "Click to close"
+    "it": "Premi per chiudere",
+    "en": "Press to close"
    },
    "apri_server": {
     "it": "Tutti gli strumenti del server {nome}",
@@ -832,13 +953,17 @@
    "caso_corrente": {
     "it": "Richiesta {n} di {totale}",
     "en": "Request {n} of {totale}"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
    }
   },
   "testi": {
-   "collega": {
-    "it": "Collega {nome}",
-    "en": "Connect {nome}"
-   },
    "n_strumenti": {
     "it": "{n} strumenti",
     "en": "{n} tools"
@@ -864,20 +989,20 @@
     "en": "{server} → {strumento}: {risposta}"
    },
    "esito_avviso_memoria": {
-    "it": "{server} → {strumento}: {risposta} Ma senza MEMORY_FILE_PATH il grafo finisce in memory.jsonl dentro node_modules: un aggiornamento del pacchetto può cancellarlo.",
-    "en": "{server} → {strumento}: {risposta} But without MEMORY_FILE_PATH the graph ends up in memory.jsonl inside node_modules: a package update can delete it."
+    "it": "{server} → {strumento}: {risposta} Ma senza MEMORY_FILE_PATH il file degli appunti sta accanto al programma del server: un aggiornamento può cancellarlo.",
+    "en": "{server} → {strumento}: {risposta} But without MEMORY_FILE_PATH the notes file sits next to the server's program: an update can delete it."
    },
    "esito_scollegato": {
-    "it": "Nessuna risposta: la presa {server} è scollegata, quindi il client non vede {strumento}. Ricollegala.",
-    "en": "No answer: the {server} socket is unplugged, so the client does not see {strumento}. Plug it back in."
+    "it": "Nessuna risposta: il server {server} è scollegato, quindi il modello non vede {strumento}. Ricollegalo.",
+    "en": "No answer: the {server} server is disconnected, so the model does not see {strumento}. Connect it again."
    },
    "esito_sconosciuto": {
-    "it": "Rifiutata: con --read-only il server non registra {strumento}, e la chiamata fallisce come strumento sconosciuto.",
-    "en": "Refused: with --read-only the server does not register {strumento}, and the call fails as an unknown tool."
+    "it": "Rifiutata: con --read-only il server parte senza {strumento}. La risposta è «Unknown tool», cioè «strumento sconosciuto».",
+    "en": "Refused: with --read-only the server starts without {strumento}. The answer is «Unknown tool»."
    },
    "esito_nessuno": {
-    "it": "Nessuna presa può farlo: filesystem, fetch e memory non inviano email. Serve un altro server, con un'approvazione umana prima di scrivere a un cliente.",
-    "en": "No socket can do it: filesystem, fetch and memory do not send email. You need another server, with human approval before writing to a customer."
+    "it": "Nessun server può farlo: filesystem, fetch e memory non spediscono posta. Serve un altro server, e una conferma umana prima di scrivere a un cliente.",
+    "en": "No server can do it: filesystem, fetch and memory do not send mail. You need another server, and human confirmation before writing to a customer."
    },
    "breve_ok": {
     "it": "risponde {strumento}",
@@ -888,16 +1013,16 @@
     "en": "answers, but the file is at risk"
    },
    "breve_scollegato": {
-    "it": "presa vuota",
-    "en": "empty socket"
+    "it": "server scollegato",
+    "en": "server disconnected"
    },
    "breve_sconosciuto": {
     "it": "strumento sconosciuto",
     "en": "unknown tool"
    },
    "breve_nessuno": {
-    "it": "nessuna presa adatta",
-    "en": "no suitable socket"
+    "it": "nessun server adatto",
+    "en": "no suitable server"
    },
    "caso": {
     "it": "Richiesta {n}",
@@ -924,14 +1049,214 @@
     "en": "{n}. No answer: the best is «{migliore}». {spiega}"
    },
    "ver_tutto_giusto": {
-    "it": "Tutte giuste: sai già quale presa risponde a che cosa.",
-    "en": "All right: you already know which socket answers what."
+    "it": "Tutte giuste: sai già quale server risponde a che cosa.",
+    "en": "All right: you already know which server answers what."
    },
    "ver_punteggio": {
     "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna.",
     "en": "{giuste} out of {totali} right. Read the reason for each."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "prese",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nel nucleo Ada ha collegato tre",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "prese",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ogni server collegato aggiunge i suoi",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "prese",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Sotto la scena c'è il file",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "filesystem",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Gli strumenti hanno nomi inglesi. Due",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "filesystem",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• read_text_file, «leggi un file di",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "filesystem",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• write_file, «scrivi un file»: vuole",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "filesystem",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Richiamo: il server lavora solo dentro",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "fetch",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il server fetch ha un solo",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "fetch",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Una pagina può essere lunghissima. Per",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "fetch",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per il seguito il modello richiama",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "memory",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il server memory non salva frasi",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "memory",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• un soggetto: una persona o",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "memory",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• un legame fra due soggetti,",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "memory",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• un fatto su un soggetto,",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "memory",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Richiamo: il file degli appunti è",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_prese",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque richieste di Ada: per ognuna",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_prese",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Due nomi ingannano. create_entities, «crea soggetti»,",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_prese",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "In pratica: esercizio 10 «MCP in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Gli strumenti dei server hanno nomi",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "fetch passa le pagine lunghe a",
+   "fonti": [
+    "MCP-SERVERS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Se nessun server collegato offre lo",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

@@ -1,10 +1,11 @@
-// Lezione interattiva "Il campanello del CRM" (PO3.4), scritta con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). A sinistra il CRM con la timeline solo in aggiunta, al centro la busta
-// dell'evento (CloudEvents) che si compone campo per campo e viaggia sul cavo, a destra la porta dell'agente.
-// Viste: «nascita» (evento sulla timeline, busta, schema del tipo e sua versione), «confronto» (polling a intervalli
-// contro webhook, con il contatore delle richieste a vuoto e l'orologio del ritardo), «porta» (firma HMAC-SHA256
-// vera, ricalcolata davanti agli occhi; manomissioni; confronto a tempo costante o con ==), «doppia» (conferma persa,
-// ritentativo, chiave di idempotenza). Tutti i testi visibili e i dati vengono dallo scenario.
+// Lezione interattiva PO3.4 «Eventi firmati: busta, firma, chiedere a intervalli» (approfondimento D di O3), scritta con
+// il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il CRM è quello aziendale
+// inventato per il corso. A sinistra il CRM con il lead e lo storico (solo in aggiunta), al centro la busta dell'evento
+// che si compone campo per campo e viaggia sulla linea, a destra l'agente. Viste: «nascita» (a schermo «La busta»:
+// evento nello storico, busta, schema del tipo e suo numero), «confronto» (chiedere a intervalli contro webhook, con
+// le richieste a vuoto e il ritardo), «porta» (a schermo «La firma»: firma HMAC vera, rifatta davanti agli occhi;
+// manomissioni; nota facoltativa sul modo di confrontare), «doppia» (risposta persa, nuovo invio, id già visti).
+// Tutti i testi visibili e i dati vengono dallo scenario.
 
 const COMPONENTE = "campanello_crm";
 const VISTE = ["nascita", "confronto", "porta", "doppia"];
@@ -136,7 +137,7 @@ export function leggiBusta(sc, s) {
   const noto = sc.schemi_agente.includes(e.type);
   const atteso = e.type === sc.busta.type_v1 ? Object.keys(sc.busta.data_v1) : Object.keys(sc.busta.data_v2);
   const conforme = noto && atteso.every((k) => k in e.data) && Object.keys(e.data).every((k) => atteso.includes(k));
-  const campo = Object.keys(e.data).find((k) => k !== "leadId");
+  const campo = Object.keys(e.data).find((k) => k !== sc.busta.campo_fisso);
   return conforme
     ? { ok: true, classe: "ok", testo: riempi(T.forma_ok, { type: e.type, campo }), breve: T.breve_forma_ok, schema: e.type }
     : { ok: false, classe: "male", testo: riempi(T.forma_rotta, { type: e.type }), breve: T.breve_forma_rotta, schema: e.type };
@@ -488,7 +489,7 @@ export function monta(radice, lez, contesto) {
     figli.push(h("h4", {}, E.diario), h("div", { class: "cc-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     const voci = sc.glossario.filter((v) => v.passi.includes(s.segmento));
     if (voci.length) figli.push(h("h4", {}, E.glossario), h("ul", { class: "cc-glossario" }, ...voci.map((v) => h("li", {}, h("b", {}, v.termine), " — ", v[contesto.lingua]))));
-    figli.push(h("div", { class: "cc-esercizio" }, E.esercizio), h("div", { class: "cc-regola" }, E.regola));
+    figli.push(h("div", { class: "cc-esercizio" }, E.esercizio), h("div", { class: "cc-regola" }, E.regola), h("p", { class: "cc-nota" }, E.finzione));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {

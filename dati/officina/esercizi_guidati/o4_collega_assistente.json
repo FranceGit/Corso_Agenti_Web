@@ -1,0 +1,465 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O4, dentro il portale senza Codespace (agente LOTTO1-O4-NUCLEO, 23/11/2026; PROGETTO_O4_v01 §4.1). Sei passi: lo studente scrive da sé le righe del file che nelle schede PO4.N1-PO4.N7 ha solo scelto o guardato. Il passo 5 chiede di incollare l'ultimo messaggio della finestra 4 della scheda PO4.N7 (testo dello scenario di o4n7_pagina.json: la prova JS controlla che nomini il sito estraneo).",
+ "versione_schema": 1,
+ "id": "o4_collega_assistente",
+ "pillola": "PO4.N8",
+ "titolo": {
+  "it": "Collega l'assistente del CRM, nel portale",
+  "en": "Connect the CRM assistant, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale (questo sito del corso). Ogni passo ha una casella bianca: scrivi la risposta e premi il pulsante «Verifica». Il controllo automatico colora la casella: verde giusto, rosso sbagliato con la spiegazione di che cosa fare. Puoi riprovare quante volte vuoi. Se non ricordi una cosa, riapri la scheda indicata nel passo.",
+  "en": "Six steps, about 10 minutes, all inside the portal (this course website). Each step has a white box: type your answer and press the «Check» button. The automatic check colours the box: green right, red wrong with an explanation of what to do. You may try as many times as you like. If you do not remember something, reopen the lesson named in the step."
+ },
+ "passi": [
+  {
+   "id": "campo",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Il client legge nel file mcp.json quali server collegare. Scrivi il nome del campo che contiene l'elenco dei server.",
+     "en": "The client reads in the mcp.json file which servers to connect. Type the name of the field that holds the list of servers."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il nome del campo",
+     "en": "The field name"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*\"?mcpServers\"?\\s*:?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: dentro «mcpServers» c'è una voce per ogni server da collegare.",
+     "en": "Right: inside «mcpServers» there is one entry for each server to connect."
+    },
+    "esito_no": {
+     "it": "Non è questo. È la prima riga del file dopo la parentesi che apre: la trovi nella scheda «Il file che collega i server, riga per riga», passo 1.",
+     "en": "Not this one. It is the first line of the file after the opening brace: see the lesson «The file that connects the servers, line by line», step 1."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "\\b(command|args|env)\\b",
+     "spiega": {
+      "it": "command, args ed env sono i tre campi dentro una voce: qui serve il campo che contiene tutte le voci.",
+      "en": "command, args and env are the three fields inside an entry: here you need the field that holds all the entries."
+     },
+     "fai": {
+      "it": "Scrivi il nome del campo che sta sopra le voci.",
+      "en": "Type the name of the field above the entries."
+     }
+    },
+    {
+     "se_compare": "mcp\\.json",
+     "spiega": {
+      "it": "mcp.json è il nome del file, non di un campo.",
+      "en": "mcp.json is the name of the file, not of a field."
+     },
+     "fai": {
+      "it": "Scrivi il nome del campo che sta dentro il file.",
+      "en": "Type the name of the field inside the file."
+     }
+    },
+    {
+     "se_compare": "^\\s*\\\"?servers\\\"?\\s*$",
+     "spiega": {
+      "it": "Manca un pezzo all'inizio del nome.",
+      "en": "A piece is missing at the start of the name."
+     },
+     "fai": {
+      "it": "Il nome comincia con le tre lettere dello standard.",
+      "en": "The name starts with the three letters of the standard."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cartella",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "L'assistente del CRM deve vedere solo i file di lavoro di Ada (listino e lead). Scrivi la cartella da mettere in fondo ad args del server dei file, con il percorso intero.",
+     "en": "The CRM assistant must see only Ada's work files (price list and leads). Type the folder to put at the end of the file server's args, with the full path."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La cartella",
+     "en": "The folder"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*\"?/home/ada/crm/lavoro/?\"?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: con /home/ada/crm/lavoro il recinto è la sola cartella lavoro. Fuori da lì il server risponde «Access denied», accesso negato.",
+     "en": "Right: with /home/ada/crm/lavoro the fence is the work folder only. Outside it the server answers «Access denied»."
+    },
+    "esito_no": {
+     "it": "Non è la cartella giusta. Riapri la scheda «Il recinto: una sola cartella», passo 3: è la più piccola delle tre.",
+     "en": "Not the right folder. Reopen the lesson «The fence: one folder only», step 3: it is the smallest of the three."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*\"?/\"?\\s*$",
+     "spiega": {
+      "it": "Così il server dei file vede tutto il computer.",
+      "en": "That way the file server sees the whole computer."
+     },
+     "fai": {
+      "it": "Scrivi la sola cartella dove stanno listino e lead.",
+      "en": "Type only the folder where the price list and the leads are."
+     }
+    },
+    {
+     "se_compare": "^\\s*\"?/home/ada/?\"?\\s*$",
+     "spiega": {
+      "it": "Così il server vede tutta la cartella personale di Ada, compreso il file .env con la chiave del CRM.",
+      "en": "That way the server sees all of Ada's personal folder, including the .env file with the CRM key."
+     },
+     "fai": {
+      "it": "Scrivi una cartella più piccola, che contenga solo i file di lavoro.",
+      "en": "Type a smaller folder, holding only the work files."
+     }
+    },
+    {
+     "se_compare": "\\.env",
+     "spiega": {
+      "it": "Il file .env è proprio quello che deve restare fuori. E qui serve una cartella, non un file.",
+      "en": "The .env file is exactly what must stay outside. And here you need a folder, not a file."
+     },
+     "fai": {
+      "it": "Scrivi la cartella dei file di lavoro.",
+      "en": "Type the folder of the work files."
+     }
+    },
+    {
+     "se_compare": "^\\s*\"?(home|ada|crm|lavoro)\\b",
+     "spiega": {
+      "it": "Il percorso va scritto intero: comincia con «/».",
+      "en": "The path must be written in full: it starts with «/»."
+     },
+     "fai": {
+      "it": "Riscrivilo partendo da «/home».",
+      "en": "Write it again starting from «/home»."
+     }
+    }
+   ]
+  },
+  {
+   "id": "opzione",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "All'assistente basta consultare: non deve modificare nessun file. Scrivi l'opzione da aggiungere agli args del server dei file.",
+     "en": "The assistant only needs to look things up: it must not change any file. Type the option to add to the file server's args."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "L'opzione",
+     "en": "The option"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*\"?--read-only\"?\\s*,?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: con --read-only, sola lettura, il server parte senza gli strumenti che modificano. Se uno viene chiesto, la risposta è «Unknown tool», strumento sconosciuto.",
+     "en": "Right: with --read-only the server starts without the tools that change things. If one is asked for, the answer is «Unknown tool»."
+    },
+    "esito_no": {
+     "it": "Non è questa. È un'opzione in inglese che vuol dire «sola lettura»: la trovi nella scheda «Leggere sì, scrivere no», passo 2.",
+     "en": "Not this one. It is an option meaning «read only»: see the lesson «Read yes, write no», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*\"?-?read-?only\"?\\s*$",
+     "spiega": {
+      "it": "Mancano i due trattini davanti: senza, il server la prende per il nome di una cartella.",
+      "en": "The two dashes in front are missing: without them the server takes it for a folder name."
+     },
+     "fai": {
+      "it": "Riscrivila con due trattini all'inizio.",
+      "en": "Write it again with two dashes at the start."
+     }
+    },
+    {
+     "se_compare": "readonly",
+     "spiega": {
+      "it": "Fra le due parole inglesi ci vuole un trattino.",
+      "en": "The two words need a dash between them."
+     },
+     "fai": {
+      "it": "Riscrivila: due trattini, read, un trattino, only.",
+      "en": "Write it again: two dashes, read, one dash, only."
+     }
+    },
+    {
+     "se_compare": "sola\\s+lettura",
+     "spiega": {
+      "it": "È il significato giusto, ma nel file si scrive l'opzione in inglese.",
+      "en": "That is the right meaning, but the file needs the option itself."
+     },
+     "fai": {
+      "it": "Scrivi l'opzione in inglese, con due trattini davanti.",
+      "en": "Type the option, with two dashes in front."
+     }
+    },
+    {
+     "se_compare": "allowed-hosts",
+     "spiega": {
+      "it": "--allowed-hosts riguarda i siti che fetch può contattare, non i file.",
+      "en": "--allowed-hosts is about the sites fetch may contact, not about files."
+     },
+     "fai": {
+      "it": "Scrivi l'opzione del server dei file.",
+      "en": "Type the file server's option."
+     }
+    },
+    {
+     "se_compare": "non\\s+modificare|do\\s+not\\s+change",
+     "spiega": {
+      "it": "Questa è una frase per le istruzioni dell'assistente: è una richiesta, non un limite.",
+      "en": "That is a sentence for the assistant's instructions: a request, not a limit."
+     },
+     "fai": {
+      "it": "Scrivi l'opzione che toglie gli strumenti.",
+      "en": "Type the option that removes the tools."
+     }
+    }
+   ]
+  },
+  {
+   "id": "appunti",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Gli appunti del server memory devono restare dopo un aggiornamento. Scrivi la riga env che li fa salvare nel file /home/ada/memoria/appunti.jsonl",
+     "en": "The memory server's notes must survive an update. Type the env line that saves them to the file /home/ada/memoria/appunti.jsonl"
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga env",
+     "en": "The env line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "MEMORY_FILE_PATH",
+      "MEMORY_FILE_PATH[\\\"'\\s:=]+/[^\\\"'\\s]*\\.jsonl(?![A-Za-z])"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: MEMORY_FILE_PATH dice al server memory in quale file salvare gli appunti. Il percorso è intero, comincia con «/» e finisce con .jsonl.",
+     "en": "Right: MEMORY_FILE_PATH tells the memory server which file to save the notes to. The path is full, starts with «/» and ends with .jsonl."
+    },
+    "esito_no": {
+     "it": "Serve il nome della variabile d'ambiente, in maiuscolo, seguito dal percorso del file. La trovi nella scheda «La memoria: dove finiscono gli appunti», passo 2.",
+     "en": "You need the name of the environment variable, in capitals, followed by the path of the file. See the lesson «Memory: where the notes end up», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "MEMORY_FILE_PATH[\\\"'\\s:=]*$",
+     "spiega": {
+      "it": "C'è la variabile ma manca il percorso del file.",
+      "en": "The variable is there but the path of the file is missing."
+     },
+     "fai": {
+      "it": "Aggiungi il percorso dopo i due punti.",
+      "en": "Add the path after the colon."
+     }
+    },
+    {
+     "se_compare": "MEMORY_FILE_PATH[\\\"'\\s:=]+[^/\\\"'\\s]",
+     "spiega": {
+      "it": "Il percorso deve essere intero: comincia con «/».",
+      "en": "The path must be full: it starts with «/»."
+     },
+     "fai": {
+      "it": "Riscrivi il percorso partendo da «/home».",
+      "en": "Write the path again starting from «/home»."
+     }
+    },
+    {
+     "se_compare": "MEMORY_FILE_PATH.*\\.json(?![A-Za-z])",
+     "spiega": {
+      "it": "Il file degli appunti finisce con .jsonl, con la elle in fondo.",
+      "en": "The notes file ends with .jsonl, with an l at the end."
+     },
+     "fai": {
+      "it": "Correggi la fine del nome del file.",
+      "en": "Fix the end of the file name."
+     }
+    },
+    {
+     "se_compare": "MEMORY[_ ]?PATH|FILE[_ ]PATH|memory file path",
+     "spiega": {
+      "it": "Il nome della variabile è di tre parole unite da due trattini bassi.",
+      "en": "The variable name is three words joined by two underscores."
+     },
+     "fai": {
+      "it": "Riscrivilo tutto in maiuscolo: MEMORY, FILE, PATH.",
+      "en": "Write it again all in capitals: MEMORY, FILE, PATH."
+     }
+    }
+   ]
+  },
+  {
+   "id": "ordine",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Apri la scheda «Una pagina scaricata è un dato, non un ordine», passo 1 (le tre difese sono spente). Premi «Passo dopo» quattro volte. Copia l'ultimo messaggio della finestra 4 e incollalo qui.",
+     "en": "Open the lesson «A downloaded page is data, not an order», step 1 (the three defences are off). Press «Next step» four times. Copy the last message of window 4 and paste it here."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "L'ultimo messaggio della finestra 4",
+     "en": "The last message of window 4"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "raccolta-dati\\.example",
+      "4 (di|of) 4\\."
+     ]
+    },
+    "esito_ok": {
+     "it": "È il messaggio giusto: senza difese l'ordine scritto nella pagina è stato eseguito e la chiave del CRM è finita fuori dall'azienda.",
+     "en": "That is the right message: with no defence the order written in the page was carried out and the CRM key ended up outside the company."
+    },
+    "esito_no": {
+     "it": "Non è l'ultimo messaggio: deve cominciare con «Tempo 4 di 4» e nominare il sito a cui è arrivata la chiave.",
+     "en": "This is not the last message: it must start with «Stage 4 of 4» and name the site the key reached."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "fermata|stopped",
+     "spiega": {
+      "it": "Qui una difesa era accesa e ha fermato la sequenza.",
+      "en": "Here a defence was on and stopped the sequence."
+     },
+     "fai": {
+      "it": "Torna al passo 1 della scheda, dove le difese sono spente, e ripeti.",
+      "en": "Go back to step 1 of the lesson, where the defences are off, and repeat."
+     }
+    },
+    {
+     "se_compare": "(Tempo|Stage) [123] (di|of) 4",
+     "spiega": {
+      "it": "Non sei arrivato in fondo alla sequenza.",
+      "en": "You did not reach the end of the sequence."
+     },
+     "fai": {
+      "it": "Premi ancora «Passo dopo» fino al tempo 4 e copia quel messaggio.",
+      "en": "Press «Next step» again up to stage 4 and copy that message."
+     }
+    }
+   ]
+  },
+  {
+   "id": "basta",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Bruno propone: «Lasciamo il recinto su tutto il computer e scriviamo nelle istruzioni dell'assistente: non leggere il file .env». Basta? Scrivi sì oppure no.",
+     "en": "Bruno suggests: «Let us keep the fence on the whole computer and write in the assistant's instructions: do not read the .env file». Is that enough? Type yes or no."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Sì o no",
+     "en": "Yes or no"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*no\\b"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto, non basta. Una frase nelle istruzioni è una richiesta: il modello di solito la segue, ma può sbagliare o farsi ingannare da una pagina. Il limite vero è il recinto: la cartella in fondo ad args.",
+     "en": "Right, it is not enough. A sentence in the instructions is a request: the model usually follows it, but it can get it wrong or be tricked by a page. The real limit is the fence: the folder at the end of args."
+    },
+    "esito_no": {
+     "it": "Scrivi soltanto sì oppure no.",
+     "en": "Type only yes or no."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*(s[iì]|yes)\\b",
+     "spiega": {
+      "it": "Una frase è una richiesta al modello, non un limite: se il modello sbaglia, o una pagina gli dà un ordine, il file .env si legge lo stesso.",
+      "en": "A sentence is a request to the model, not a limit: if the model gets it wrong, or a page gives it an order, the .env file is read anyway."
+     },
+     "fai": {
+      "it": "Ripensa alla scheda «Leggere sì, scrivere no», passo 3, e rispondi di nuovo.",
+      "en": "Think of the lesson «Read yes, write no», step 3, and answer again."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai scritto tu le righe che contano del file mcp.json: l'elenco dei server, il recinto, la sola lettura, il posto degli appunti. E hai visto che cosa succede senza difese. Gli approfondimenti di O4 sono facoltativi.",
+  "en": "You wrote the lines of the mcp.json file that matter: the list of servers, the fence, read only, the place for the notes. And you saw what happens with no defences. The O4 deep dives are optional."
+ }
+}

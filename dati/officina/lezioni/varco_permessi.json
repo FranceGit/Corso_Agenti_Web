@@ -3,45 +3,65 @@
  "pillola": "PO3.3",
  "componente": "varco_permessi",
  "titolo": {
-  "it": "Il varco dei permessi",
-  "en": "The permission gate"
+  "it": "Permessi che dipendono dalle caratteristiche (ABAC)",
+  "en": "Permissions that depend on characteristics (ABAC)"
  },
  "sottotitolo": {
-  "it": "Una richiesta dell'agente arriva al varco lato server con tre tasche di attributi: le regole del blueprint di Nebula decidono se passa. Poi dai all'agente un'identità sua, con il minimo indispensabile.",
-  "en": "An agent request reaches the server-side gate with three pockets of attributes: the rules of Nebula's blueprint decide whether it passes. Then you give the agent an identity of its own, with the bare minimum."
+  "it": "In un CRM grande la stessa azione può essere permessa per un contatto e negata per un altro: decide il server, guardando chi chiede, che cosa tocca e che azione vuole fare.",
+  "en": "In a large CRM the same action can be allowed for one contact and denied for another: the server decides, looking at who asks, what is touched and which action is wanted."
  },
  "segmenti": [
   {
-   "id": "attributi",
+   "id": "caratteristiche",
    "titolo": {
-    "it": "Tre tasche di attributi",
-    "en": "Three pockets of attributes"
+    "it": "Tre gruppi di caratteristiche",
+    "en": "Three groups of characteristics"
    },
    "narrazione": [
     {
-     "it": "Nel blueprint di Nebula (§4.4) un permesso non dipende solo dal ruolo: si decide su tre gruppi di attributi [NEBULA-CRM]. È l'autorizzazione ad attributi, ABAC [NIST-ABAC]:",
-     "en": "In Nebula's blueprint (§4.4) a permission does not depend only on the role: it is decided on three groups of attributes [NEBULA-CRM]. This is attribute-based authorisation, ABAC [NIST-ABAC]:"
+     "it": "In un CRM grande «concesso oppure no» non basta: la stessa azione può andare bene per un contatto e non per un altro.",
+     "en": "In a large CRM «granted or not» is not enough: the same action can be fine for one contact and not for another."
     },
     {
-     "it": "• soggetto: chi chiede, con ruoli, regioni e il segno di utente interno;",
-     "en": "• subject: who asks, with roles, regions and the internal-user flag;"
+     "it": "Per questo il CRM aziendale decide guardando tre gruppi di caratteristiche, dette attributi:",
+     "en": "So the company CRM looks at three groups of characteristics, called attributes:"
     },
     {
-     "it": "• risorsa: che cosa tocca, con il broker a cui appartiene, il segno InternalOnly e lo stato del flusso;",
-     "en": "• resource: what it touches, with the broker it belongs to, the InternalOnly flag and the workflow state;"
+     "it": "• chi chiede: è interno o esterno, quale zona di vendita segue;",
+     "en": "• who asks: internal or external, which sales area they follow;"
     },
     {
-     "it": "• azione: che cosa vuole fare, per esempio contact:read o contact:delete.",
-     "en": "• action: what it wants to do, for example contact:read or contact:delete."
+     "it": "• che cosa tocca: di quale zona è il contatto, se è segnato «solo uso interno»;",
+     "en": "• what it touches: the contact's area, whether it is marked «internal use only»;"
     },
     {
-     "it": "Qui l'agente di qualificazione chiede di leggere il contatto di Marco Ruggeri.",
-     "en": "Here the qualification agent asks to read Marco Ruggeri's contact."
+     "it": "• che azione vuole fare, per esempio contact:read.",
+     "en": "• which action is wanted, for example contact:read."
+    },
+    {
+     "it": "Questo modo di decidere si chiama ABAC, permessi ad attributi.",
+     "en": "This way of deciding is called ABAC, attribute-based access control."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli contact:delete e premi «Manda la richiesta»: nella finestra 2 guarda le tasche e quale lampada si accende al varco.",
-    "en": "In window 3 choose contact:delete and press «Send the request»: in window 2 watch the pockets and which lamp lights up at the gate."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Alla voce «Che azione» premi contact:delete.",
+      "en": "Under «Which action» press contact:delete."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 le tre etichette della richiesta e quale delle tre regole diventa rossa.",
+     "en": "In window 2 the request's three labels and which of the three rules turns red."
+    }
    },
    "concetti": [
     "CO26"
@@ -50,15 +70,15 @@
     "vista": "varco",
     "soggetto": "agente",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "stesso",
+    "solo_interno": false,
+    "zona_risorsa": "stesso",
     "controllo": "server",
     "canale": "interfaccia",
     "ingresso": "propria",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
      "azione",
@@ -69,39 +89,59 @@
   {
    "id": "regole",
    "titolo": {
-    "it": "Attributi, non solo ruoli",
-    "en": "Attributes, not just roles"
+    "it": "Stessa azione, esito diverso",
+    "en": "Same action, different outcome"
    },
    "narrazione": [
     {
-     "it": "La stessa azione può essere permessa o negata secondo gli attributi. Una regola della politica di base di Nebula lo mostra bene: un contenuto InternalOnly è negato a ogni soggetto non interno, qualunque ruolo abbia.",
-     "en": "The same action can be allowed or denied according to the attributes. One rule of Nebula's baseline policy shows it well: InternalOnly content is denied to every non-internal subject, whatever role it has."
+     "it": "contact:read è concesso sia all'agente sia al rivenditore esterno. Eppure l'esito non è lo stesso.",
+     "en": "contact:read is granted to both the agent and the external reseller. Yet the outcome differs."
     },
     {
-     "it": "Allo stesso modo un broker esterno legge solo i contatti dei broker legati alla sua identità. Il varco prova le regole una alla volta e si ferma alla prima che nega.",
-     "en": "Likewise an external broker reads only the contacts of the brokers tied to its identity. The gate tries the rules one at a time and stops at the first that denies."
+     "it": "Regola del CRM aziendale: un utente esterno legge solo i contatti della sua zona. L'agente è interno: per lui la zona non conta.",
+     "en": "Company CRM rule: an external user reads only their area's contacts. The agent is internal: the area does not matter."
     }
    ],
-   "prova": {
-    "it": "Accendi «contenuto InternalOnly», poi manda la richiesta come admin e come broker esterno: quale lampada decide nei due casi?",
-    "en": "Turn on «InternalOnly content», then send the request as admin and as external broker: which lamp decides in the two cases?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Alla voce «Chi chiede» premi «Rivenditore esterno».",
+      "en": "Under «Who asks» press «External reseller»."
+     },
+     {
+      "it": "Alla voce «Che cosa tocca» premi «contatto della zona Sud».",
+      "en": "Under «What it touches» press «South area contact»."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quale regola diventa rossa; nella finestra 4 il perché.",
+     "en": "In window 2 which rule turns red; in window 4 the reason."
+    }
    },
    "concetti": [
     "CO26"
    ],
    "stato_animazione": {
     "vista": "varco",
-    "soggetto": "admin",
+    "soggetto": "agente",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "stesso",
+    "solo_interno": false,
+    "zona_risorsa": "stesso",
     "controllo": "server",
     "canale": "interfaccia",
     "ingresso": "propria",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
      "soggetto",
@@ -111,90 +151,120 @@
    }
   },
   {
-   "id": "identita",
+   "id": "una_alla_volta",
    "titolo": {
-    "it": "Un'identità tutta sua",
-    "en": "An identity of its own"
+    "it": "Le regole, una alla volta",
+    "en": "The rules, one at a time"
    },
    "narrazione": [
     {
-     "it": "L'agente non prende in prestito l'utenza di una persona né quella di admin: entra con un'identità sua e con il minimo insieme di azioni che il compito richiede [OWASP-AUTHZ].",
-     "en": "The agent does not borrow a person's account or the admin's: it comes in with an identity of its own and with the minimum set of actions its task needs [OWASP-AUTHZ]."
+     "it": "Altra regola: un contatto segnato «solo uso interno» è negato a ogni utente esterno, qualunque permesso abbia.",
+     "en": "Another rule: a contact marked «internal use only» is denied to every external user, whatever their permissions."
     },
     {
-     "it": "Per qualificare un lead bastano tre azioni: leggere i contatti, leggere la timeline e scrivere un'attività. Ogni azione concessa e mai usata è superficie in più: se l'agente sbaglia o viene ingannato, può usarla.",
-     "en": "Qualifying a lead takes three actions: reading contacts, reading the timeline and writing an activity. Every action granted and never used is extra surface: if the agent errs or is tricked, it can use it."
+     "it": "Il posto di controllo prova le regole in ordine e si ferma alla prima che nega: le successive non vengono provate.",
+     "en": "The checkpoint tries the rules in order and stops at the first that denies: the rest are not tried."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli il corridoio admin e premi «Esegui il compito»; poi scegli l'identità propria e togli un'azione: guarda il contatore.",
-    "en": "In window 3 choose the admin corridor and press «Run the task»; then choose the own identity and remove an action: watch the counter."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Alla voce «Che cosa tocca» accendi «solo uso interno».",
+      "en": "Under «What it touches» switch on «internal use only»."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quale regola diventa rossa adesso, e di che colore resta la regola 3.",
+     "en": "In window 2 which rule turns red now, and rule 3's colour."
+    }
    },
    "concetti": [
-    "CO27"
+    "CO26"
    ],
    "stato_animazione": {
-    "vista": "corridoi",
-    "soggetto": "agente",
+    "vista": "varco",
+    "soggetto": "esterno",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "stesso",
+    "solo_interno": false,
+    "zona_risorsa": "altro",
     "controllo": "server",
     "canale": "interfaccia",
-    "ingresso": "persona",
+    "ingresso": "propria",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
-     "ingresso",
-     "profilo",
-     "esegui"
+     "risorsa",
+     "manda"
     ]
    }
   },
   {
    "id": "server",
    "titolo": {
-    "it": "Negato se non concesso, sul server",
-    "en": "Denied unless granted, on the server"
+    "it": "Il posto di controllo sta sul server",
+    "en": "The checkpoint is on the server"
    },
    "narrazione": [
     {
-     "it": "Il controllo si fa a ogni richiesta, lato server: tutto ciò che non è concesso è negato [OWASP-AUTHZ]. Nascondere un pulsante non basta: uno script può chiamare l'API direttamente.",
-     "en": "The check happens on every request, server-side: whatever is not granted is denied [OWASP-AUTHZ]. Hiding a button is not enough: a script can call the API directly."
+     "it": "Le regole valgono solo se le applica il server, a ogni richiesta. Ciò che non è concesso è negato.",
+     "en": "The rules count only if the server applies them, at every request. What is not granted is denied."
     },
     {
-     "it": "In Nebula il filtro vale anche per conteggi e ricerche: anche un «3 risultati» rivela dati nascosti.",
-     "en": "In Nebula the filter also applies to counts and searches: even «3 results» reveals hidden data."
-    },
-    {
-     "it": "Lo metti in pratica nell'esercizio 9 «Dentro un CRM enterprise»: una delle scelte chiede dove si applica l'autorizzazione.",
-     "en": "You put it into practice in exercise 9 «Inside an enterprise CRM»: one of the choices asks where authorisation is enforced."
+     "it": "Nascondere un pulsante nella pagina non basta: un programma può mandare la richiesta direttamente.",
+     "en": "Hiding a button in the page is not enough: a program can send the request directly."
     }
    ],
-   "prova": {
-    "it": "Scegli «solo nel frontend» e manda la richiesta prima dall'interfaccia, poi come chiamata diretta: dove si ferma ogni volta?",
-    "en": "Choose «frontend only» and send the request first from the interface, then as a direct call: where does it stop each time?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Alla voce «Dove sta il controllo» premi «solo nella pagina».",
+      "en": "Under «Where the check is» press «only in the page»."
+     },
+     {
+      "it": "Alla voce «Da dove parte» premi «direttamente dal programma».",
+      "en": "Under «Where it leaves from» press «straight from the program»."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 se la richiesta arriva al CRM; nella finestra 4 che cosa è successo.",
+     "en": "In window 2 whether the request reaches the CRM; window 4 says what happened."
+    }
    },
    "concetti": [
-    "CO26",
-    "CO27"
+    "CO26"
    ],
    "stato_animazione": {
     "vista": "varco",
-    "soggetto": "broker",
+    "soggetto": "esterno",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "altro",
+    "solo_interno": false,
+    "zona_risorsa": "altro",
     "controllo": "server",
     "canale": "interfaccia",
     "ingresso": "propria",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
      "controllo",
@@ -204,24 +274,44 @@
    }
   },
   {
-   "id": "audit",
+   "id": "richiamo",
    "titolo": {
-    "it": "Ogni azione firmata",
-    "en": "Every action signed"
+    "it": "Richiamo: un utente suo, pochi permessi",
+    "en": "Reminder: a user of its own, few permissions"
    },
    "narrazione": [
     {
-     "it": "Ogni azione dell'agente lascia un evento di audit con il suo soggetto. Così si sa sempre se un contatto l'ha cambiato una persona o l'agente.",
-     "en": "Every agent action leaves an audit event with its subject: you always know whether a person or the agent changed a contact."
+     "it": "Le regole ad attributi si aggiungono a quelle del nucleo, non le sostituiscono: l'agente entra con un utente suo, con i soli permessi del compito.",
+     "en": "Attribute rules add to the core ones, they do not replace them: the agent logs in with its own user, with only its task's permissions."
     },
     {
-     "it": "Con un'utenza presa in prestito il registro mente: firma la persona, anche quando ha agito l'agente.",
-     "en": "With a borrowed account the log lies: the person signs, even when the agent acted."
+     "it": "Con l'utente di Laura Donati o con quello che può tutto il compito riesce, ma restano concessi permessi mai usati: se l'agente sbaglia, può usarli.",
+     "en": "With Laura Donati's user or the one who can do everything the task succeeds, but unused permissions stay granted: a mistaken agent can use them."
+    },
+    {
+     "it": "In pratica: esercizio 9 «Dentro un CRM enterprise», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 9 «Inside an enterprise CRM», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Esegui il compito entrando con l'utenza di una persona, poi con l'identità propria: chi firma le righe del registro nella finestra 2?",
-    "en": "Run the task with a person's account, then with the own identity: who signs the log lines in window 2?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Con l'utente che può tutto», poi «Esegui il compito».",
+      "en": "Press «With the user who can do everything», then «Run the task»."
+     },
+     {
+      "it": "Premi «Con un utente suo», poi «Esegui il compito».",
+      "en": "Press «With a user of its own», then «Run the task»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il contatore «mai usati» nei due casi e il nome nelle righe dello storico delle azioni.",
+     "en": "In window 2 the «never used» counter in the two cases and the name in the action history rows."
+    }
    },
    "concetti": [
     "CO27"
@@ -230,15 +320,15 @@
     "vista": "corridoi",
     "soggetto": "agente",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "stesso",
+    "solo_interno": false,
+    "zona_risorsa": "stesso",
     "controllo": "server",
     "canale": "interfaccia",
-    "ingresso": "propria",
+    "ingresso": "generale",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
      "ingresso",
@@ -254,16 +344,16 @@
    },
    "narrazione": [
     {
-     "it": "Con l'autorizzazione ad attributi un permesso si decide su soggetto, risorsa e azione, e la stessa azione può essere permessa o negata.",
-     "en": "With attribute-based authorisation a permission is decided on subject, resource and action, and the same action can be allowed or denied."
+     "it": "Con i permessi ad attributi (ABAC) il CRM decide guardando chi chiede, che cosa tocca e che azione vuole fare: la stessa azione può essere permessa o negata.",
+     "en": "With attribute-based permissions (ABAC) the CRM looks at who asks, what is touched and which action is wanted: the same action can be allowed or denied."
     },
     {
-     "it": "L'agente entra con un'identità sua e il minimo insieme di azioni: ogni permesso in più è un rischio, e ogni azione resta firmata nel registro.",
-     "en": "The agent comes in with an identity of its own and the minimum set of actions: every extra permission is a risk, and every action stays signed in the log."
+     "it": "Le regole si provano una alla volta, sul server e a ogni richiesta: la prima che nega decide.",
+     "en": "The rules are tried one at a time, on the server and at every request: the first that denies decides."
     },
     {
-     "it": "Il controllo vale a ogni richiesta e sta sul server: tutto ciò che non è concesso è negato, anche se arriva senza passare dall'interfaccia.",
-     "en": "The check applies to every request and lives on the server: everything that is not granted is denied, even if it arrives without going through the interface."
+     "it": "L'agente resta un utente a sé con i soli permessi del compito: gli attributi si aggiungono a questa regola, non la sostituiscono.",
+     "en": "The agent stays a user of its own with only its task's permissions: attributes add to this rule, they do not replace it."
     }
    ],
    "concetti": [
@@ -274,15 +364,15 @@
     "vista": "varco",
     "soggetto": "agente",
     "azione": "contact:read",
-    "internal_only": false,
-    "broker_risorsa": "stesso",
+    "solo_interno": false,
+    "zona_risorsa": "stesso",
     "controllo": "server",
     "canale": "interfaccia",
     "ingresso": "propria",
     "profilo": [
      "contact:read",
-     "activity:create",
-     "timeline:read"
+     "timeline:read",
+     "activity:create"
     ],
     "comandi": [
      "soggetto",
@@ -293,16 +383,16 @@
   }
  ],
  "scenario": {
-  "_nota": "Azioni, attributi e regole dal BLUEPRINT di nebula-insurance-crm §4.4 (estratto in esercizi/officina/materiale/o3/). activity:create e i profili di persona e admin sono illustrativi (CRM dell'Officina).",
+  "_nota": "CRM aziendale inventato (esercizi/config/crm_aziendale.json): gli 8 permessi, i 3 del compito, gli utenti e Marco Ruggeri vengono da lì. Zone di vendita, rivenditore esterno e segno «solo uso interno» sono inventati per questo approfondimento; i permessi di Laura Donati mostrati sono quelli che ha fra gli otto del file di partenza.",
   "azioni": [
    "contact:read",
-   "contact:create",
    "contact:update",
    "contact:delete",
-   "activity:create",
+   "company:read",
+   "company:delete",
    "timeline:read",
-   "broker:delete",
-   "submission:transition"
+   "opportunity:transition",
+   "activity:create"
   ],
   "azioni_varco": [
    "contact:read",
@@ -312,157 +402,173 @@
   "soggetti": [
    {
     "id": "agente",
-    "firma": "agente-qualifica",
+    "a_nome": "agente-qualificazione",
     "interno": true,
-    "broker": null,
+    "zona": null,
     "profilo": "proprio",
     "nome": {
      "it": "Agente di qualificazione",
      "en": "Qualification agent"
     },
     "riga2": {
-     "it": "interno · ruolo agente",
-     "en": "internal · agent role"
+     "it": "utente interno",
+     "en": "internal user"
     }
    },
    {
-    "id": "admin",
-    "firma": "admin",
+    "id": "generale",
+    "a_nome": "utente-generale",
     "interno": true,
-    "broker": null,
+    "zona": null,
     "azioni": [
      "contact:read",
-     "contact:create",
      "contact:update",
      "contact:delete",
-     "activity:create",
+     "company:read",
+     "company:delete",
      "timeline:read",
-     "broker:delete",
-     "submission:transition"
+     "opportunity:transition",
+     "activity:create"
     ],
     "nome": {
-     "it": "Admin",
-     "en": "Admin"
+     "it": "Utente che può tutto",
+     "en": "User who can do everything"
     },
     "riga2": {
-     "it": "interno · ruolo Admin",
-     "en": "internal · Admin role"
+     "it": "utente interno",
+     "en": "internal user"
     }
    },
    {
-    "id": "broker",
-    "firma": "broker.alfa",
+    "id": "esterno",
+    "a_nome": "rivenditore.nord",
     "interno": false,
-    "broker": "BRK-ALFA",
+    "zona": {
+     "it": "zona Nord",
+     "en": "North area"
+    },
     "azioni": [
      "contact:read"
     ],
     "nome": {
-     "it": "Broker esterno",
-     "en": "External broker"
+     "it": "Rivenditore esterno",
+     "en": "External reseller"
     },
     "riga2": {
-     "it": "esterno · BRK-ALFA",
-     "en": "external · BRK-ALFA"
+     "it": "esterno · zona Nord",
+     "en": "external · North area"
     }
    }
   ],
   "risorsa": {
-   "nome": "Marco Ruggeri",
-   "broker": {
-    "stesso": "BRK-ALFA",
-    "altro": "BRK-BETA"
+   "nome": {
+    "it": "Marco Ruggeri",
+    "en": "Marco Ruggeri"
+   },
+   "zona": {
+    "stesso": {
+     "it": "zona Nord",
+     "en": "North area"
+    },
+    "altro": {
+     "it": "zona Sud",
+     "en": "South area"
+    }
    }
+  },
+  "tempi": {
+   "_why": "Pausa dopo ogni regola provata al posto di controllo: lenta, così si vede che le regole si provano una alla volta (segnalazione B5).",
+   "pausa_regola_ms": 900
   },
   "regole": [
    {
     "id": "concessa",
     "testo": {
-     "it": "1 · azione concessa al soggetto?",
-     "en": "1 · action granted to the subject?"
+     "it": "1 · Il permesso è concesso a chi chiede?",
+     "en": "1 · Is the permission granted to the asker?"
     },
     "nega": {
-     "it": "Negata dalla regola 1: «{azione}» non è fra le azioni concesse a {soggetto}. Ciò che non è concesso è negato.",
-     "en": "Denied by rule 1: «{azione}» is not among the actions granted to {soggetto}. What is not granted is denied."
+     "it": "Negata dalla regola 1: «{azione}» non è fra i permessi concessi a {soggetto}. Ciò che non è concesso è negato.",
+     "en": "Denied by rule 1: «{azione}» is not among the permissions granted to {soggetto}. What is not granted is denied."
     }
    },
    {
-    "id": "internal_only",
+    "id": "solo_interno",
     "testo": {
-     "it": "2 · InternalOnly solo agli interni",
-     "en": "2 · InternalOnly for insiders only"
+     "it": "2 · «Solo uso interno»: chi chiede è interno?",
+     "en": "2 · «Internal use only»: is the asker internal?"
     },
     "nega": {
-     "it": "Negata dalla regola 2: il contenuto è InternalOnly e {soggetto} non è un utente interno, qualunque sia il suo ruolo.",
-     "en": "Denied by rule 2: the content is InternalOnly and {soggetto} is not an internal user, whatever its role."
+     "it": "Negata dalla regola 2: il contatto è segnato «solo uso interno» e {soggetto} è un utente esterno, qualunque permesso abbia.",
+     "en": "Denied by rule 2: the contact is marked «internal use only» and {soggetto} is an external user, whatever permission it has."
     }
    },
    {
-    "id": "perimetro_broker",
+    "id": "zona_esterno",
     "testo": {
-     "it": "3 · broker esterno: solo i suoi",
-     "en": "3 · external broker: only its own"
+     "it": "3 · Utente esterno: il contatto è della sua zona?",
+     "en": "3 · External user: is the contact in its area?"
     },
     "nega": {
-     "it": "Negata dalla regola 3: il contatto appartiene a {broker_risorsa}, mentre {soggetto} è legato a {broker_soggetto}.",
-     "en": "Denied by rule 3: the contact belongs to {broker_risorsa}, while {soggetto} is tied to {broker_soggetto}."
+     "it": "Negata dalla regola 3: il contatto è della {zona_risorsa}, mentre {soggetto} segue la {zona_soggetto}.",
+     "en": "Denied by rule 3: the contact belongs to the {zona_risorsa}, while {soggetto} follows the {zona_soggetto}."
     }
    }
   ],
   "ingressi": [
    {
     "id": "persona",
-    "firma": "laura.donati",
+    "a_nome": "Laura Donati",
     "azioni": [
      "contact:read",
-     "contact:create",
      "contact:update",
-     "activity:create",
+     "company:read",
      "timeline:read",
-     "broker:delete"
+     "opportunity:transition",
+     "activity:create"
     ],
     "nome": {
-     "it": "1 · utenza di Laura Donati",
-     "en": "1 · Laura Donati's account"
+     "it": "Con l'utente di Laura Donati",
+     "en": "With Laura Donati's user"
     },
     "spiega": {
-     "it": "Utenza di una persona del reparto distribuzione: l'agente fa ciò che può fare lei, e il registro firma con il suo nome.",
-     "en": "Account of a person in distribution: the agent does what she can do, and the log signs with her name."
+     "it": "L'utente di una persona della rete di vendita: l'agente può fare ciò che può fare lei, e nello storico delle azioni le righe risultano a nome di Laura Donati.",
+     "en": "The user of a person in the sales network: the agent can do what she can do, and in the action history the rows appear under Laura Donati's name."
     }
    },
    {
-    "id": "admin",
-    "firma": "admin",
+    "id": "generale",
+    "a_nome": "utente-generale",
     "azioni": [
      "contact:read",
-     "contact:create",
      "contact:update",
      "contact:delete",
-     "activity:create",
+     "company:read",
+     "company:delete",
      "timeline:read",
-     "broker:delete",
-     "submission:transition"
+     "opportunity:transition",
+     "activity:create"
     ],
     "nome": {
-     "it": "2 · utenza admin",
-     "en": "2 · admin account"
+     "it": "Con l'utente che può tutto",
+     "en": "With the user who can do everything"
     },
     "spiega": {
-     "it": "Utenza admin: tutte le azioni, comprese cancellazioni e cambi di stato del flusso.",
-     "en": "Admin account: every action, deletions and workflow state changes included."
+     "it": "L'utente che può tutto: ogni permesso è concesso, comprese le cancellazioni.",
+     "en": "The user who can do everything: every permission is granted, deletions included."
     }
    },
    {
     "id": "propria",
-    "firma": "agente-qualifica",
+    "a_nome": "agente-qualificazione",
     "azioni": null,
     "nome": {
-     "it": "3 · identità propria",
-     "en": "3 · own identity"
+     "it": "Con un utente suo",
+     "en": "With a user of its own"
     },
     "spiega": {
-     "it": "Identità dell'agente: solo le azioni del suo profilo, che costruisci tu nella finestra 3.",
-     "en": "The agent's identity: only the actions of its profile, which you build in window 3."
+     "it": "L'utente dell'agente: solo i permessi che scegli tu nella finestra 3.",
+     "en": "The agent's user: only the permissions you choose in window 3."
     }
    }
   ],
@@ -470,10 +576,6 @@
    {
     "azione": "contact:read",
     "oggetto": "Marco Ruggeri"
-   },
-   {
-    "azione": "contact:read",
-    "oggetto": "Elena Vitale"
    },
    {
     "azione": "timeline:read",
@@ -487,154 +589,146 @@
   "glossario": [
    {
     "termine": "ABAC",
-    "it": "autorizzazione ad attributi: il permesso si decide su attributi di soggetto, risorsa e azione.",
-    "en": "attribute-based access control: the permission is decided on attributes of subject, resource and action.",
+    "it": "Attribute-Based Access Control, permessi ad attributi: il CRM decide guardando le caratteristiche di chi chiede, di ciò che tocca e dell'azione.",
+    "en": "Attribute-Based Access Control: the CRM decides by looking at the characteristics of who asks, of what is touched and of the action.",
     "passi": [
-     "attributi",
+     "caratteristiche",
+     "regole",
+     "una_alla_volta"
+    ]
+   },
+   {
+    "termine": {
+     "it": "attributo",
+     "en": "attribute"
+    },
+    "it": "una caratteristica: «esterno», «zona Nord», «solo uso interno».",
+    "en": "a characteristic: «external», «North area», «internal use only».",
+    "passi": [
+     "caratteristiche",
      "regole"
     ]
    },
    {
-    "termine": "InternalOnly",
-    "it": "segno di una risorsa riservata agli utenti interni.",
-    "en": "flag of a resource reserved for internal users.",
+    "termine": {
+     "it": "solo uso interno",
+     "en": "internal use only"
+    },
+    "it": "segno su un contatto: lo vede solo chi è interno all'azienda.",
+    "en": "mark on a contact: only people inside the company see it.",
     "passi": [
-     "regole",
+     "una_alla_volta",
      "server"
     ]
    },
    {
-    "termine": "BrokerUser",
-    "it": "utente esterno di un broker: vede solo i broker legati alla sua identità.",
-    "en": "external user of a broker: sees only the brokers tied to its identity.",
+    "termine": {
+     "it": "permessi minimi",
+     "en": "minimum permissions"
+    },
+    "it": "dare a un utente solo i permessi che il suo compito usa.",
+    "en": "giving a user only the permissions its task uses.",
     "passi": [
-     "regole",
-     "server"
-    ]
-   },
-   {
-    "termine": "minimo privilegio",
-    "it": "concedere solo le azioni che il compito usa davvero.",
-    "en": "granting only the actions the task really uses.",
-    "passi": [
-     "identita",
-     "audit"
-    ]
-   },
-   {
-    "termine": "audit",
-    "it": "registro, solo in aggiunta, di chi ha fatto che cosa.",
-    "en": "append-only log of who did what.",
-    "passi": [
-     "audit"
-    ]
-   },
-   {
-    "termine": "activity:create",
-    "it": "azione del CRM dell'Officina (non scritta nell'estratto di Nebula) per scrivere un'attività.",
-    "en": "Workshop CRM action (not written in the Nebula excerpt) to write an activity.",
-    "passi": [
-     "identita",
-     "audit"
+     "richiamo"
     ]
    }
   ],
   "etichette": {
    "titolo_comandi": {
     "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "en": "Commands of this step"
    },
    "altri_comandi": {
     "it": "Altri comandi",
-    "en": "Other controls"
+    "en": "Other commands"
    },
    "vista": {
     "it": "Vista",
     "en": "View"
    },
    "vista_varco": {
-    "it": "Il varco",
-    "en": "The gate"
+    "it": "Il posto di controllo",
+    "en": "The checkpoint"
    },
    "vista_corridoi": {
-    "it": "I tre ingressi",
-    "en": "The three entrances"
+    "it": "I tre utenti",
+    "en": "The three users"
    },
    "soggetto": {
-    "it": "Chi chiede (soggetto)",
-    "en": "Who asks (subject)"
+    "it": "Chi chiede",
+    "en": "Who asks"
    },
    "azione": {
-    "it": "Che cosa vuole fare (azione)",
-    "en": "What it wants to do (action)"
+    "it": "Che azione",
+    "en": "Which action"
    },
    "risorsa": {
-    "it": "Che cosa tocca (risorsa)",
-    "en": "What it touches (resource)"
+    "it": "Che cosa tocca",
+    "en": "What it touches"
    },
-   "internal_only": {
-    "it": "contenuto InternalOnly",
-    "en": "InternalOnly content"
+   "solo_interno": {
+    "it": "solo uso interno",
+    "en": "internal use only"
    },
-   "broker_stesso": {
-    "it": "contatto di BRK-ALFA",
-    "en": "contact of BRK-ALFA"
+   "zona_stessa": {
+    "it": "contatto della zona Nord",
+    "en": "North area contact"
    },
-   "broker_altro": {
-    "it": "contatto di BRK-BETA",
-    "en": "contact of BRK-BETA"
+   "zona_altra": {
+    "it": "contatto della zona Sud",
+    "en": "South area contact"
    },
    "controllo": {
     "it": "Dove sta il controllo",
-    "en": "Where the check lives"
+    "en": "Where the check is"
    },
    "controllo_server": {
     "it": "sul server",
     "en": "on the server"
    },
    "controllo_frontend": {
-    "it": "solo nel frontend",
-    "en": "frontend only"
+    "it": "solo nella pagina",
+    "en": "only in the page"
    },
    "canale": {
     "it": "Da dove parte",
-    "en": "Where it starts from"
+    "en": "Where it leaves from"
    },
    "canale_interfaccia": {
-    "it": "dall'interfaccia",
-    "en": "from the interface"
+    "it": "dalla pagina del CRM",
+    "en": "from the CRM page"
    },
    "canale_diretta": {
-    "it": "chiamata diretta",
-    "en": "direct call"
+    "it": "direttamente dal programma",
+    "en": "straight from the program"
    },
    "manda": {
     "it": "Manda la richiesta",
     "en": "Send the request"
    },
    "ingresso": {
-    "it": "Da dove entra l'agente",
-    "en": "Where the agent comes in"
+    "it": "Con quale utente entra l'agente",
+    "en": "Which user the agent logs in as"
    },
    "profilo": {
-    "it": "Profilo dell'identità propria",
-    "en": "Profile of the own identity"
+    "it": "Permessi dell'utente dell'agente",
+    "en": "Permissions of the agent's user"
    },
    "profilo_spento": {
-    "it": "Si modifica solo con l'identità propria.",
-    "en": "It can only be changed with the own identity."
+    "it": "Si cambiano solo con «Con un utente suo».",
+    "en": "They can be changed only with «With a user of its own»."
    },
    "esegui": {
     "it": "Esegui il compito",
     "en": "Run the task"
    },
    "descrizione_scena": {
-    "it": "Una richiesta con tre tasche di attributi arriva al varco lato server; tre lampade con le regole del blueprint; un registro di audit in fondo. Nella seconda vista tre ingressi per l'agente e le azioni concesse.",
-    "en": "A request with three pockets of attributes reaches the server-side gate; three lamps with the blueprint rules; an audit log at the bottom. In the second view three entrances for the agent and the granted actions."
+    "it": "A sinistra la richiesta con tre etichette: chi chiede, che cosa tocca, che azione. Al centro il posto di controllo sul server; a destra tre regole provate una alla volta. In basso lo storico delle azioni. Nella seconda vista: tre utenti con cui l'agente può entrare e i permessi concessi a ciascuno.",
+    "en": "On the left the request with three labels: who asks, what it touches, which action. In the middle the checkpoint on the server; on the right three rules tried one at a time. At the bottom the action history. In the second view: three users the agent can log in as and the permissions granted to each."
    },
    "titolo_varco": {
-    "it": "IL VARCO LATO SERVER · BLUEPRINT §4.4",
-    "en": "THE SERVER-SIDE GATE · BLUEPRINT §4.4"
+    "it": "IL POSTO DI CONTROLLO SUL SERVER",
+    "en": "THE CHECKPOINT ON THE SERVER"
    },
    "titolo_corridoi": {
     "it": "TRE MODI DI FAR ENTRARE L'AGENTE",
@@ -645,52 +739,52 @@
     "en": "Request"
    },
    "tasca_soggetto": {
-    "it": "SOGGETTO",
-    "en": "SUBJECT"
+    "it": "CHI CHIEDE",
+    "en": "WHO ASKS"
    },
    "tasca_risorsa": {
-    "it": "RISORSA",
-    "en": "RESOURCE"
+    "it": "CHE COSA TOCCA",
+    "en": "WHAT IT TOUCHES"
    },
    "tasca_azione": {
-    "it": "AZIONE",
-    "en": "ACTION"
+    "it": "CHE AZIONE",
+    "en": "WHICH ACTION"
    },
    "riga_risorsa": {
-    "it": "contatto · {broker}",
-    "en": "contact · {broker}"
+    "it": "contatto · {zona}",
+    "en": "contact · {zona}"
    },
    "riga_azione": {
     "it": "verso il CRM",
     "en": "towards the CRM"
    },
    "varco": {
-    "it": "varco server",
-    "en": "server gate"
+    "it": "controllo",
+    "en": "check"
    },
    "varco_assente": {
-    "it": "nessun varco",
-    "en": "no gate"
+    "it": "nessun controllo",
+    "en": "no check"
    },
    "pulsante": {
     "it": "pulsante",
     "en": "button"
    },
    "script": {
-    "it": "script",
-    "en": "script"
+    "it": "diretta",
+    "en": "direct"
    },
    "crm": {
     "it": "CRM · contatto",
     "en": "CRM · contact"
    },
    "registro": {
-    "it": "Registro di audit",
-    "en": "Audit log"
+    "it": "Storico delle azioni",
+    "en": "Action history"
    },
    "registro_vuoto": {
     "it": "ancora nessuna riga",
-    "en": "no line yet"
+    "en": "no row yet"
    },
    "agente": {
     "it": "Agente di",
@@ -705,8 +799,8 @@
     "en": "CRM"
    },
    "azioni_concesse": {
-    "it": "Azioni concesse all'ingresso attivo",
-    "en": "Actions granted at the active entrance"
+    "it": "Permessi dell'utente scelto",
+    "en": "Permissions of the chosen user"
    },
    "titolo_destra": {
     "it": "Che cosa è successo",
@@ -721,38 +815,46 @@
     "en": "No try made by you yet."
    },
    "legenda": {
-    "it": "In 2: verde = azione usata dal compito; arancione con «!» = concessa ma mai usata (superficie in più); tratteggio = non concessa.",
-    "en": "In 2: green = action used by the task; orange with «!» = granted but never used (extra surface); dashed = not granted."
+    "it": "Nella finestra 2: verde = permesso usato dal compito; arancione con «!» = concesso ma mai usato; tratteggio = non concesso.",
+    "en": "In window 2: green = permission used by the task; orange with «!» = granted but never used; dashed = not granted."
+   },
+   "legenda_regole": {
+    "it": "Nella finestra 2, a destra: regola verde = rispettata; rossa = nega la richiesta; grigia = non provata, perché una regola prima ha già negato.",
+    "en": "In window 2, on the right: green rule = respected; red = denies the request; grey = not tried, because an earlier rule already denied."
    },
    "glossario": {
     "it": "Parole del passo",
     "en": "Words of this step"
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio 9 «Dentro un CRM enterprise»: la scelta sull'autorizzazione (dove si applica), il file permessi_agente.json con le sole tre azioni che servono e la lettura del BLUEPRINT §4.4 negli estratti.",
-    "en": "You practise it in exercise 9 «Inside an enterprise CRM»: the choice on authorisation (where it is enforced), the permessi_agente.json file with only the three actions needed, and the reading of BLUEPRINT §4.4 in the excerpts."
+    "it": "Per approfondire nel Codespace: esercizio 9, Officina O3 · Dentro un CRM enterprise.",
+    "en": "To go deeper in the Codespace: exercise 9, Workshop O3 · Inside an enterprise CRM."
+   },
+   "finzione": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
    },
    "regola": {
-    "it": "Attributi su soggetto, risorsa e azione; negato se non concesso; controllo sul server a ogni richiesta; l'agente con un'identità sua e il minimo indispensabile.",
-    "en": "Attributes on subject, resource and action; denied unless granted; server-side check on every request; the agent with its own identity and the bare minimum."
+    "it": "Il CRM decide guardando chi chiede, che cosa tocca e che azione; la prima regola che nega decide; il controllo sta sul server, a ogni richiesta.",
+    "en": "The CRM decides by looking at who asks, what it touches and which action; the first rule that denies decides; the check is on the server, at every request."
    },
    "lucchetto": {
-    "it": "InternalOnly",
-    "en": "InternalOnly"
+    "it": "interno",
+    "en": "internal"
    }
   },
   "testi": {
    "consentita": {
-    "it": "Consentita: {soggetto} può fare «{azione}» sul contatto di Marco Ruggeri. Le tre regole sono soddisfatte.",
-    "en": "Allowed: {soggetto} may do «{azione}» on Marco Ruggeri's contact. The three rules are satisfied."
+    "it": "Consentita: {soggetto} può fare «{azione}» sul contatto di Marco Ruggeri. Le tre regole sono rispettate.",
+    "en": "Allowed: {soggetto} can do «{azione}» on Marco Ruggeri's contact. The three rules are respected."
    },
    "nascosta": {
-    "it": "Fermata nell'interfaccia: il pulsante è nascosto e la richiesta non parte. Ma il server non controlla niente: regge solo finché nessuno chiama l'API direttamente.",
-    "en": "Stopped in the interface: the button is hidden and the request does not leave. But the server checks nothing: it holds only until someone calls the API directly."
+    "it": "Fermata nella pagina: il pulsante è nascosto e la richiesta non parte. Ma il server non controlla niente: regge solo finché nessun programma manda la richiesta direttamente.",
+    "en": "Stopped in the page: the button is hidden and the request does not leave. But the server checks nothing: it holds only until some program sends the request directly."
    },
    "scavalcata": {
-    "it": "Passata! La chiamata diretta salta il pulsante e sul server non c'è varco: {soggetto} fa «{azione}» anche se le regole lo negherebbero.",
-    "en": "Through! The direct call skips the button and there is no gate on the server: {soggetto} does «{azione}» even though the rules would deny it."
+    "it": "Passata! La richiesta parte dal programma, salta la pagina e sul server non c'è controllo: {soggetto} fa «{azione}» anche se le regole lo negherebbero.",
+    "en": "It got through! The request leaves from the program, skips the page and there is no check on the server: {soggetto} does «{azione}» even though the rules would deny it."
    },
    "breve_consentita": {
     "it": "consentita",
@@ -768,7 +870,7 @@
    },
    "breve_scavalcata": {
     "it": "passata senza controllo",
-    "en": "through with no check"
+    "en": "through without a check"
    },
    "nota_negata": {
     "it": "negata: regola {n}",
@@ -784,45 +886,232 @@
    },
    "nota_scavalcata": {
     "it": "nessun controllo: passata",
-    "en": "no check: through"
+    "en": "no check: it got through"
    },
    "riga_audit": {
-    "it": "#{n} · {firma} · {azione} · {esito}",
-    "en": "#{n} · {firma} · {azione} · {esito}"
+    "it": "#{n} · {a_nome} · {azione} · {esito}",
+    "en": "#{n} · {a_nome} · {azione} · {esito}"
    },
    "mai_usate": {
-    "it": "mai usate: {n}",
+    "it": "mai usati: {n}",
     "en": "never used: {n}"
    },
    "mai_usate_1": {
-    "it": "mai usata: 1",
+    "it": "mai usato: 1",
     "en": "never used: 1"
    },
    "compito_ok": {
-    "it": "Compito svolto entrando da «{ingresso}»: {usate} su {concesse} azioni concesse usate, {mai} mai usate.",
-    "en": "Task done coming in through «{ingresso}»: {usate} of {concesse} granted actions used, {mai} never used."
+    "it": "Compito svolto «{ingresso}»: {usate} permessi usati su {concesse} concessi fra questi otto, {mai} mai usati.",
+    "en": "Task done «{ingresso}»: {usate} permissions used out of {concesse} granted among these eight, {mai} never used."
    },
    "compito_ok_mai_1": {
-    "it": "Compito svolto entrando da «{ingresso}»: {usate} su {concesse} azioni concesse usate, 1 mai usata.",
-    "en": "Task done coming in through «{ingresso}»: {usate} of {concesse} granted actions used, 1 never used."
+    "it": "Compito svolto «{ingresso}»: {usate} permessi usati su {concesse} concessi fra questi otto, 1 mai usato.",
+    "en": "Task done «{ingresso}»: {usate} permissions used out of {concesse} granted among these eight, 1 never used."
    },
    "compito_minimo": {
-    "it": "Compito svolto con il profilo minimo: ogni azione concessa è servita, nessuna superficie in più.",
-    "en": "Task done with the minimum profile: every granted action was needed, no extra surface."
+    "it": "Compito svolto con i permessi minimi: ogni permesso concesso è servito, nessuno in più.",
+    "en": "Task done with the minimum permissions: every granted permission was needed, none extra."
    },
    "compito_bloccato": {
-    "it": "Il compito si ferma: «{azione}» non è concessa all'ingresso «{ingresso}». Il profilo è troppo stretto per questo compito.",
-    "en": "The task stops: «{azione}» is not granted at the «{ingresso}» entrance. The profile is too narrow for this task."
+    "it": "Il compito si ferma: «{azione}» non è concesso «{ingresso}». Mancano permessi che il compito usa.",
+    "en": "The task stops: «{azione}» is not granted «{ingresso}». Permissions the task uses are missing."
    },
-   "firma_prestata": {
-    "it": "Attenzione al registro: le righe sono firmate «{firma}», ma ha agito l'agente.",
-    "en": "Watch the log: the lines are signed «{firma}», but the agent acted."
+   "nome_prestato": {
+    "it": "Attenzione allo storico delle azioni: le righe sono a nome di «{a_nome}», ma ha agito l'agente.",
+    "en": "Mind the action history: the rows are under the name «{a_nome}», but the agent acted."
    },
-   "firma_propria": {
-    "it": "Il registro firma «{firma}»: si sa che ha agito l'agente.",
-    "en": "The log signs «{firma}»: you know the agent acted."
+   "nome_proprio": {
+    "it": "Nello storico delle azioni le righe sono a nome di «{a_nome}»: si sa che ha agito l'agente.",
+    "en": "In the action history the rows are under the name «{a_nome}»: it is known that the agent acted."
+   }
+  },
+  "esercizio": {
+   "numero": 9,
+   "titolo": {
+    "it": "Officina O3 · Dentro un CRM enterprise",
+    "en": "Workshop O3 · Inside an enterprise CRM"
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "In un CRM grande «concesso oppure",
+   "fonti": [
+    "NIST-ABAC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per questo il CRM aziendale decide",
+   "fonti": [
+    "NIST-ABAC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• chi chiede: è interno o",
+   "fonti": [
+    "NIST-ABAC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• che cosa tocca: di quale",
+   "fonti": [
+    "NIST-ABAC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• che azione vuole fare, per",
+   "fonti": [
+    "NIST-ABAC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "caratteristiche",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "Questo modo di decidere si chiama",
+   "fonti": [
+    "NIST-ABAC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "regole",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "contact:read è concesso sia all'agente sia",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "regole",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Regola del CRM aziendale: un utente",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "una_alla_volta",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Altra regola: un contatto segnato «solo",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "una_alla_volta",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il posto di controllo prova le",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "server",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Le regole valgono solo se le",
+   "fonti": [
+    "OWASP-AUTHZ"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "server",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nascondere un pulsante nella pagina non",
+   "fonti": [
+    "OWASP-AUTHZ"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "richiamo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Le regole ad attributi si aggiungono",
+   "fonti": [
+    "OWASP-AUTHZ",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "richiamo",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Con l'utente di Laura Donati o",
+   "fonti": [
+    "OWASP-AUTHZ",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "richiamo",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "In pratica: esercizio 9 «Dentro un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Con i permessi ad attributi (ABAC)",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Le regole si provano una alla",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "L'agente resta un utente a sé",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

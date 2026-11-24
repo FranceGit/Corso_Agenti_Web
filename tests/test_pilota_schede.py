@@ -150,14 +150,14 @@ def test_esenzione_inutile_o_mancante_e_rilevata(dati_prova):
     cat, _ = _catalogo(dati_prova)
     assert esenzioni_non_valide(cat, regole) == []
     regole["esenti"] += ["PO0.1", "PO99.1"]
-    regole["esenti"].remove("PO3.1")  # V5: O2 e' riscritto, la prima pillola ancora esente e' PO3.1
+    regole["esenti"].remove("PO6.1")  # LOTTO 1: O2-O5 sono riscritti, la prima pillola ancora esente e' PO6.1
     regole["deroghe"] = [{"pillola": "PO0.1", "regola": "parole_massime_nucleo", "valore": 300}]
     errori = esenzioni_non_valide(cat, regole)
     assert any("PO0.1 dichiara gia'" in e for e in errori)
     assert any("PO99.1 non esiste" in e for e in errori)
-    assert any(e.startswith("PO3.1: non dichiara") for e in errori)
-    # V5: nessuna pillola di O0, O1, O2 e' esente (tutte dichiarano le regole del pilota)
-    assert not [p for p in dati_prova["regole_schede"]["esenti"] if p.startswith(("PO0.", "PO1.", "PO2."))]
+    assert any(e.startswith("PO6.1: non dichiara") for e in errori)
+    # V5 + LOTTO 1: nessuna pillola di O0-O5 e' esente (tutte dichiarano le regole del pilota)
+    assert not [p for p in dati_prova["regole_schede"]["esenti"] if p.startswith(("PO0.", "PO1.", "PO2.", "PO3.", "PO4.", "PO5."))]
     assert any(e.startswith("deroga non valida") for e in errori)
 
 

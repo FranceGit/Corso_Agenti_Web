@@ -232,7 +232,7 @@ def test_errore_testo_en_vuoto(dati_config, tmp_path):
     def svuota(c):
         _unita(c, "O3")["pillole"][1]["gancio"]["en"] = "  "
     msg = _rompi(dati_config, tmp_path, modifica_cornice=svuota)
-    assert "unita[O3].pillole[PO3.2].gancio.en" in msg
+    assert "unita[O3].pillole[PO3.N2].gancio.en" in msg  # LOTTO 1: la seconda pillola di O3 e' ora PO3.N2
 
 
 def test_errore_testo_mancante_o_nullo(dati_config, tmp_path):
@@ -349,7 +349,8 @@ def test_presentazione_valori_del_contratto(dati_config):
     assert p["chiusura_unita"] == {"attiva": True}
     # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato;
     # V5: lo stesso per O2 riscritto (esercizio 8 = approfondimento, esercizio guidato in PO2.N8)
-    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1", "O2"], "rimando_guidato": True}
+    # LOTTO 1: lo stesso per O3, O4, O5 (esercizi 9, 10, 11 = approfondimento; esercizio guidato in PO<n>.N8)
+    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1", "O2", "O3", "O4", "O5"], "rimando_guidato": True}
 
 
 @pytest.mark.parametrize("chiave", CHIAVI_PRESENTAZIONE)
@@ -368,8 +369,11 @@ def test_cornice_e_cast_veri_si_caricano(dati_config):
     assert cornice.avvisi == []
     for lingua in ("it", "en"):
         v = cornice.vista(lingua)
-        # V5: O0 (8 schede) + O1 e O2 (8 di nucleo + 4 approfondimenti ciascuno) + O3-O10 (32) = 11 unita', 64 pillole
-        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 64
+        # LOTTO 1: O0 (8 schede) + O1-O5 (8 di nucleo + 4 approfondimenti ciascuno = 60) + O6-O10 (20) = 11 unita', 88 pillole
+        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 88
+        for n in (3, 4, 5):
+            un = next(u for u in v["unita"] if u["id"] == f"O{n}")
+            assert [p["id"] for p in un["pillole"]] == [f"PO{n}.N{k}" for k in range(1, 9)] + [f"PO{n}.{k}" for k in range(1, 5)]
         o2 = next(u for u in v["unita"] if u["id"] == "O2")
         assert [p["id"] for p in o2["pillole"]] == [f"PO2.N{k}" for k in range(1, 9)] + [f"PO2.{k}" for k in range(1, 5)]
     assert sum(1 for p in cornice.cast.personaggi if p.ruolo == "lead_esempio") == 1

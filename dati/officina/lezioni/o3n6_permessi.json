@@ -1,0 +1,642 @@
+{
+ "id": "L_o3n6_permessi",
+ "pillola": "PO3.N6",
+ "componente": "banco_crm",
+ "titolo": {
+  "it": "Pochi permessi: solo quelli del compito",
+  "en": "Few permissions: only those of the task"
+ },
+ "sottotitolo": {
+  "it": "Otto permessi dati «per sicurezza», tre usati. Gli altri cinque sono il rischio.",
+  "en": "Eight permissions granted «to be safe», three used. The other five are the risk."
+ },
+ "segmenti": [
+  {
+   "id": "usati",
+   "titolo": {
+    "it": "1. Otto permessi, tre usati",
+    "en": "1. Eight permissions, three used"
+   },
+   "narrazione": [
+    {
+     "it": "Un permesso è un'azione che un utente del CRM può fare. Si scrive «cosa:azione»: contact:read vuol dire leggere i contatti.",
+     "en": "A permission is an action a CRM user can do. It is written «thing:action»: contact:read means read the contacts."
+    },
+    {
+     "it": "All'utente dell'agente ne hanno dati otto, per stare tranquilli. Il compito: leggere i contatti, leggere lo storico, scrivere un'attività.",
+     "en": "The agent's user was given eight, to be on the safe side. The task: read the contacts, read the history, write an activity."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Esegui il compito».",
+      "en": "Press «Run the task»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quali permessi diventano «usato» e quali «mai usato».",
+     "en": "In window 2 which permissions become «used» and which «never used»."
+    }
+   },
+   "concetti": [
+    "CO135"
+   ],
+   "stato_animazione": {
+    "passo": "usati",
+    "formato": "permessi",
+    "comandi": [
+     "esegui"
+    ],
+    "v": {
+     "concessi": [
+      "contact:read",
+      "contact:update",
+      "contact:delete",
+      "company:read",
+      "company:delete",
+      "timeline:read",
+      "opportunity:transition",
+      "activity:create"
+     ],
+     "eseguito": false,
+     "cancellato": false,
+     "ultimo": null
+    }
+   }
+  },
+  {
+   "id": "sbaglia",
+   "titolo": {
+    "it": "2. Quando l'agente sbaglia",
+    "en": "2. When the agent gets it wrong"
+   },
+   "narrazione": [
+    {
+     "it": "Un agente può sbagliare: capire male una frase e chiedere di cancellare un contatto.",
+     "en": "An agent can get it wrong: misread a sentence and ask to delete a contact."
+    },
+    {
+     "it": "Se il permesso contact:delete è concesso, il CRM obbedisce. Un contatto cancellato non torna.",
+     "en": "If the contact:delete permission is granted, the CRM obeys. A deleted contact does not come back."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «L'agente sbaglia: prova a cancellare».",
+      "en": "Press «The agent gets it wrong: it tries to delete»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, fra i contatti nel CRM: c'è ancora Marco Ruggeri?",
+     "en": "In window 2, among the contacts in the CRM: is Marco Ruggeri still there?"
+    }
+   },
+   "concetti": [
+    "CO135"
+   ],
+   "stato_animazione": {
+    "passo": "sbaglia",
+    "formato": "permessi",
+    "comandi": [
+     "sbaglia"
+    ],
+    "v": {
+     "concessi": [
+      "contact:read",
+      "contact:update",
+      "contact:delete",
+      "company:read",
+      "company:delete",
+      "timeline:read",
+      "opportunity:transition",
+      "activity:create"
+     ],
+     "eseguito": true,
+     "cancellato": false,
+     "ultimo": null
+    }
+   }
+  },
+  {
+   "id": "minimi",
+   "titolo": {
+    "it": "3. Permessi minimi",
+    "en": "3. Minimum permissions"
+   },
+   "narrazione": [
+    {
+     "it": "Permessi minimi vuol dire dare a un utente solo i permessi che il suo compito usa.",
+     "en": "Minimum permissions means giving a user only the permissions its task uses."
+    },
+    {
+     "it": "• Ciò che non è concesso è negato: il CRM risponde 403.",
+     "en": "• What is not granted is denied: the CRM answers 403."
+    },
+    {
+     "it": "• L'errore dell'agente resta un tentativo fallito, non un danno.",
+     "en": "• The agent's mistake stays a failed attempt, not damage."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Togli i permessi non usati».",
+      "en": "Press «Remove the unused permissions»."
+     },
+     {
+      "it": "Premi «L'agente sbaglia: prova a cancellare».",
+      "en": "Press «The agent gets it wrong: it tries to delete»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 se Marco Ruggeri c'è ancora; nella finestra 4 il codice di risposta.",
+     "en": "In window 2 whether Marco Ruggeri is still there; in window 4 the response code."
+    }
+   },
+   "concetti": [
+    "CO135"
+   ],
+   "stato_animazione": {
+    "passo": "minimi",
+    "formato": "permessi",
+    "comandi": [
+     "togli",
+     "sbaglia"
+    ],
+    "v": {
+     "concessi": [
+      "contact:read",
+      "contact:update",
+      "contact:delete",
+      "company:read",
+      "company:delete",
+      "timeline:read",
+      "opportunity:transition",
+      "activity:create"
+     ],
+     "eseguito": true,
+     "cancellato": false,
+     "ultimo": null
+    }
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Un permesso è un'azione che un utente del CRM può fare, scritta «cosa:azione».",
+     "en": "A permission is an action a CRM user can do, written «thing:action»."
+    },
+    {
+     "it": "Permessi minimi: solo quelli che il compito usa.",
+     "en": "Minimum permissions: only those the task uses."
+    },
+    {
+     "it": "Ciò che non è concesso è negato: se l'agente sbaglia, il CRM risponde 403 e il dato resta.",
+     "en": "What is not granted is denied: if the agent gets it wrong, the CRM answers 403 and the data stays."
+    }
+   ],
+   "concetti": [
+    "CO135"
+   ],
+   "stato_animazione": {
+    "passo": "riassunto",
+    "formato": "permessi",
+    "comandi": [
+     "esegui",
+     "sbaglia",
+     "togli"
+    ],
+    "v": {
+     "concessi": [
+      "contact:read",
+      "contact:update",
+      "contact:delete",
+      "company:read",
+      "company:delete",
+      "timeline:read",
+      "opportunity:transition",
+      "activity:create"
+     ],
+     "eseguito": false,
+     "cancellato": false,
+     "ultimo": null
+    }
+   }
+  }
+ ],
+ "scenario": {
+  "etichette": {
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Commands"
+   },
+   "titolo_destra": {
+    "it": "Che cosa è successo",
+    "en": "What happened"
+   },
+   "attesa": {
+    "it": "In attesa: dai un comando nella finestra 3.",
+    "en": "Waiting: give a command in window 3."
+   },
+   "titolo_riepilogo": {
+    "it": "Adesso",
+    "en": "Now"
+   },
+   "ricomincia": {
+    "it": "Ricomincia",
+    "en": "Start over"
+   },
+   "non_ancora": {
+    "it": "–",
+    "en": "–"
+   },
+   "k_di_n": {
+    "it": "{k} di {n}",
+    "en": "{k} of {n}"
+   },
+   "titolo_scena_permessi": {
+    "it": "I permessi dell'utente dell'agente",
+    "en": "The permissions of the agent's user"
+   },
+   "descrizione_scena": {
+    "it": "In alto gli otto permessi dell'utente dell'agente, ognuno con il suo significato e il suo stato; sotto i contatti del CRM e l'ultima risposta.",
+    "en": "At the top the eight permissions of the agent's user, each with its meaning and state; below, the CRM contacts and the last answer."
+   },
+   "elenco_titolo": {
+    "it": "Permessi di {utente}",
+    "en": "Permissions of {utente}"
+   },
+   "stato_concesso": {
+    "it": "concesso",
+    "en": "granted"
+   },
+   "stato_usato": {
+    "it": "usato",
+    "en": "used"
+   },
+   "stato_mai_usato": {
+    "it": "mai usato",
+    "en": "never used"
+   },
+   "stato_tolto": {
+    "it": "tolto",
+    "en": "removed"
+   },
+   "contatti_titolo": {
+    "it": "Contatti nel CRM",
+    "en": "Contacts in the CRM"
+   },
+   "contatto_cancellato": {
+    "it": "{nome}: cancellato",
+    "en": "{nome}: deleted"
+   },
+   "risposta_titolo": {
+    "it": "Ultima risposta del CRM",
+    "en": "Last answer from the CRM"
+   },
+   "risposta_nessuna": {
+    "it": "Ancora nessuna.",
+    "en": "None yet."
+   },
+   "risposta_compito_ok": {
+    "it": "Compito eseguito: tre azioni concesse.",
+    "en": "Task done: three actions granted."
+   },
+   "risposta_cancellato": {
+    "it": "Contatto cancellato: l'azione era concessa.",
+    "en": "Contact deleted: the action was granted."
+   },
+   "rie_concessi": {
+    "it": "Permessi concessi",
+    "en": "Permissions granted"
+   },
+   "rie_usati": {
+    "it": "Usati dal compito",
+    "en": "Used by the task"
+   },
+   "rie_mai_usati": {
+    "it": "Concessi e mai usati",
+    "en": "Granted and never used"
+   },
+   "rie_contatti": {
+    "it": "Contatti nel CRM",
+    "en": "Contacts in the CRM"
+   }
+  },
+  "testi": {
+   "giusto": {
+    "it": "Giusto.",
+    "en": "Right."
+   },
+   "sbagliato": {
+    "it": "Non è così.",
+    "en": "Not quite."
+   },
+   "esito_compito": {
+    "it": "Il compito è riuscito usando {usati} permessi su {concessi}. Gli altri {mai} sono concessi e mai usati: non servono al compito, ma l'agente li ha.",
+    "en": "The task succeeded using {usati} permissions out of {concessi}. The other {mai} are granted and never used: the task does not need them, but the agent has them."
+   },
+   "esito_compito_vietato": {
+    "it": "Il compito si è fermato: manca il permesso {permesso}. Il CRM ha risposto «{codice}», cioè vietato.",
+    "en": "The task stopped: the {permesso} permission is missing. The CRM answered «{codice}»."
+   },
+   "esito_togli": {
+    "it": "Hai tolto {tolti} permessi: ne restano {restano}, quelli che il compito usa. Tutto il resto ora è negato.",
+    "en": "You removed {tolti} permissions: {restano} remain, the ones the task uses. Everything else is now denied."
+   },
+   "esito_togli_gia": {
+    "it": "Sono già rimasti solo i permessi che il compito usa.",
+    "en": "Only the permissions the task uses are left already."
+   },
+   "esito_cancellato": {
+    "it": "L'agente ha capito male e ha chiesto di cancellare il contatto di {nome}. Il permesso {permesso} era concesso: il CRM ha obbedito. Il contatto non c'è più e non torna.",
+    "en": "The agent misunderstood and asked to delete {nome}'s contact. The {permesso} permission was granted: the CRM obeyed. The contact is gone for good."
+   },
+   "esito_vietato": {
+    "it": "L'agente ha chiesto di cancellare il contatto di {nome}, ma il permesso {permesso} non è concesso. Il CRM ha risposto «{codice}», cioè vietato: il contatto è ancora lì.",
+    "en": "The agent asked to delete {nome}'s contact, but the {permesso} permission is not granted. The CRM answered «{codice}»: the contact is still there."
+   },
+   "esito_sbaglia_gia": {
+    "it": "Il contatto di {nome} è già stato cancellato: premi «Ricomincia».",
+    "en": "{nome}'s contact has already been deleted: press «Start over»."
+   }
+  },
+  "comandi": {
+   "esegui": {
+    "etichetta": {
+     "it": "Esegui il compito",
+     "en": "Run the task"
+    }
+   },
+   "sbaglia": {
+    "etichetta": {
+     "it": "L'agente sbaglia: prova a cancellare",
+     "en": "The agent gets it wrong: it tries to delete"
+    }
+   },
+   "togli": {
+    "etichetta": {
+     "it": "Togli i permessi non usati",
+     "en": "Remove the unused permissions"
+    }
+   }
+  },
+  "permessi": {
+   "utente": {
+    "it": "agente-qualificazione",
+    "en": "agente-qualificazione"
+   },
+   "permessi": [
+    {
+     "id": "contact:read",
+     "traduzione": {
+      "it": "leggere i contatti",
+      "en": "read the contacts"
+     }
+    },
+    {
+     "id": "contact:update",
+     "traduzione": {
+      "it": "modificare un contatto",
+      "en": "edit a contact"
+     }
+    },
+    {
+     "id": "contact:delete",
+     "traduzione": {
+      "it": "cancellare un contatto",
+      "en": "delete a contact"
+     }
+    },
+    {
+     "id": "company:read",
+     "traduzione": {
+      "it": "leggere le aziende",
+      "en": "read the companies"
+     }
+    },
+    {
+     "id": "company:delete",
+     "traduzione": {
+      "it": "cancellare un'azienda",
+      "en": "delete a company"
+     }
+    },
+    {
+     "id": "timeline:read",
+     "traduzione": {
+      "it": "leggere lo storico",
+      "en": "read the history"
+     }
+    },
+    {
+     "id": "opportunity:transition",
+     "traduzione": {
+      "it": "cambiare stato a una trattativa",
+      "en": "change a deal's stage"
+     }
+    },
+    {
+     "id": "activity:create",
+     "traduzione": {
+      "it": "scrivere un'attività",
+      "en": "write an activity"
+     }
+    }
+   ],
+   "compito": [
+    {
+     "id": "leggi_contatto",
+     "permesso": "contact:read",
+     "testo": {
+      "it": "ha letto un contatto",
+      "en": "read a contact"
+     }
+    },
+    {
+     "id": "leggi_storico",
+     "permesso": "timeline:read",
+     "testo": {
+      "it": "ha letto lo storico",
+      "en": "read the history"
+     }
+    },
+    {
+     "id": "scrivi_attivita",
+     "permesso": "activity:create",
+     "testo": {
+      "it": "ha scritto un'attività",
+      "en": "wrote an activity"
+     }
+    }
+   ],
+   "errore": {
+    "permesso": "contact:delete",
+    "contatto": {
+     "it": "Marco Ruggeri",
+     "en": "Marco Ruggeri"
+    }
+   },
+   "contatti": [
+    {
+     "it": "Elena Vitale",
+     "en": "Elena Vitale"
+    },
+    {
+     "it": "Marco Ruggeri",
+     "en": "Marco Ruggeri"
+    }
+   ],
+   "codici": {
+    "vietato": "403",
+    "elenco": {
+     "403": {
+      "testo": {
+       "it": "403 Forbidden",
+       "en": "403 Forbidden"
+      },
+      "traduzione": {
+       "it": "vietato: a questo utente non è concesso farlo",
+       "en": "this user is not allowed to do it"
+      }
+     }
+    }
+   }
+  },
+  "note": {
+   "mappa": null,
+   "documento": null,
+   "schema": null,
+   "ingressi": null,
+   "permessi": {
+    "it": "I nomi dei permessi sono in inglese: accanto a ognuno trovi che cosa vuol dire. Il compito dell'agente: leggere i contatti, leggere lo storico, scrivere un'attività.",
+    "en": "Next to each permission you find what it means. The agent's task: read the contacts, read the history, write an activity."
+   },
+   "avvisi": null
+  },
+  "tempi": {
+   "_why": "Pausa fra una rivelazione e la successiva quando la scena mostra più cose in fila (le righe dello storico, i passi di un avviso): abbastanza lenta da leggere una riga alla volta (segnalazione B5 di France: animazioni troppo veloci). Stesso valore del nucleo di O2.",
+   "pausa_rivelazione_ms": 900
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "usati",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un permesso è un'azione che un",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "usati",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "All'utente dell'agente ne hanno dati otto,",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "sbaglia",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un agente può sbagliare: capire male",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "sbaglia",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se il permesso contact:delete è concesso,",
+   "fonti": [
+    "OWASP-AUTHZ"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "minimi",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Permessi minimi vuol dire dare a",
+   "fonti": [
+    "OWASP-AUTHZ"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "minimi",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Ciò che non è concesso",
+   "fonti": [
+    "OWASP-AUTHZ",
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "minimi",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• L'errore dell'agente resta un tentativo",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un permesso è un'azione che un",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Permessi minimi: solo quelli che il",
+   "fonti": [
+    "OWASP-AUTHZ"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ciò che non è concesso è",
+   "fonti": [
+    "OWASP-AUTHZ",
+    "MDN-WEB"
+   ],
+   "tipo": "fatto"
+  }
+ ]
+}

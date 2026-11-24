@@ -47,7 +47,11 @@ def supera(m: Motore, pid: str) -> None:
 def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, orologio):
     m = motore_l2(dati_pilota, tmp_path, orologio)
     assert {pid: m.cat.fascia(pid) for pid in pilota_dati.BONUS_O1} == {pid: "bonus" for pid in pilota_dati.BONUS_O1}
-    assert m.cat.fascia("PO3.1") == "nucleo"  # dal default di config (O3 non e' ancora riscritto: nessuna fascia nei dati)
+    assert m.cat.fascia("PO6.1") == "nucleo"  # dal default di config (O6 non e' ancora riscritto: nessuna fascia nei dati)
+    # LOTTO 1: in O3, O4, O5 la fascia e' scritta nei dati, come in O1 e O2
+    for u in (3, 4, 5):
+        assert m.cat.nucleo(f"O{u}") == [f"PO{u}.N{k}" for k in range(1, 9)]
+        assert [m.cat.fascia(f"PO{u}.{k}") for k in range(1, 5)] == ["bonus"] * 4
     # V5: in O2 la fascia e' scritta nei dati, come in O1
     assert m.cat.nucleo("O2") == [f"PO2.N{k}" for k in range(1, 9)]
     assert [m.cat.fascia(f"PO2.{k}") for k in range(1, 5)] == ["bonus"] * 4
@@ -58,7 +62,7 @@ def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, oro
 def test_senza_fascia_e_senza_default_errore_che_nomina_la_pillola(dati_pilota):
     dati = copy.deepcopy(dati_pilota)
     del dati["percorso"]["fascia_predefinita"]
-    with pytest.raises(ErroreConfigurazione, match=r"pillola PO3\.1 senza 'fascia'.*fascia_predefinita"):
+    with pytest.raises(ErroreConfigurazione, match=r"pillola PO6\.1 senza 'fascia'.*fascia_predefinita"):
         Catalogo(config_officina(config_da(dati)))
 
 
@@ -165,8 +169,8 @@ def test_punti_bonus_separati_mai_sottratti_e_una_volta_per_domanda(dati_pilota,
     pb = m.vista_percorso(EMAIL, "it")["punti_bonus"]
     pulite = len(m.stato(EMAIL).bonus_domande_pulite)
     assert pulite > 0
-    # V5: gli approfondimenti sono 8 (4 di O1 + 4 di O2)
-    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 8, "pillole_bonus_superate": 1}
+    # V5: gli approfondimenti erano 8 (4 di O1 + 4 di O2); LOTTO 1: 20 (4 per ognuna delle unita' O1-O5)
+    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 20, "pillole_bonus_superate": 1}
     m.ricomincia(EMAIL)  # un nuovo giro non toglie punti
     assert m.vista_percorso(EMAIL, "it")["punti_bonus"]["punti"] == pb["punti"]
 
@@ -233,7 +237,7 @@ def test_chi_ha_superato_o1_con_le_4_pillole_di_prima_non_rifa_nulla(dati_config
 def test_chi_aveva_superato_le_4_lezioni_di_prima_di_o2_non_rifa_il_nucleo_nuovo(dati_config, tmp_path, orologio):
     """V5 (23/11/2026): O2 e' riscritto (8 schede di nucleo PO2.N1-PO2.N8; PO2.1-PO2.4 tengono l'id e diventano
     approfondimenti). Chi le aveva superate tutte e quattro trova O2 superato, le schede nuove «per equivalenza» e le
-    unita' che chiedono PO2.N8 (PO5.1, PO7.2, PO10.1) non restano chiuse per colpa di O2. Chi ne aveva superate solo
+    unita' che chiedono PO2.N8 (dal LOTTO 1: PO3.N1, PO5.N1, PO7.2, PO10.1) non restano chiuse per colpa di O2. Chi ne aveva superate solo
     tre no: l'equivalenza chiede tutte le pillole dell'elenco."""
     vecchie = [f"PO2.{k}" for k in range(1, 5)]
     assert {"modulo": "O2", "pillole": vecchie} in dati_config["officina"]["override_config"]["percorso"]["superamento"]["equivalenze_storico"]
@@ -249,12 +253,36 @@ def test_chi_aveva_superato_le_4_lezioni_di_prima_di_o2_non_rifa_il_nucleo_nuovo
         for k in range(1, 9):
             s = spicchi[f"PO2.N{k}"]
             assert s["per_equivalenza"] is atteso and (s["stato"] == "superato") is atteso, (sub, k)
-        assert spicchi["PO5.1"]["sbloccato"] is atteso, sub  # prerequisito: PO2.N8
+        # prerequisito PO2.N8: dal LOTTO 1 lo chiedono le prime schede di nucleo di O3 e O5 (PO5.1 ora chiede PO5.N8)
+        assert spicchi["PO5.N1"]["sbloccato"] is atteso and spicchi["PO3.N1"]["sbloccato"] is atteso, sub
+        assert spicchi["PO5.1"]["sbloccato"] is False, sub
         # le lezioni di prima, ora approfondimenti, restano aperte (gia' superate nello storico: non si richiudono mai)
         assert all(spicchi[p]["sbloccato"] and spicchi[p]["fascia"] == "bonus" for p in superate)
         assert spicchi["PO2.N1"]["sbloccato"]  # in entrambi i casi O2 e' aperta: il nucleo di O1 e' nello storico
         if atteso:
             assert v["consigliata"]["modulo"] != "O2"
+
+
+@pytest.mark.parametrize("unita", [3, 4, 5])
+def test_lotto1_chi_aveva_superato_le_4_lezioni_di_prima_ha_l_anello_superato(dati_config, tmp_path, orologio, unita):
+    """LOTTO 1 (23/11/2026): O3, O4, O5 riscritti come O2. Chi aveva superato tutte e quattro le lezioni di prima trova
+    l'unita' superata e le 8 schede nuove «per equivalenza»; con tre su quattro no."""
+    vecchie = [f"PO{unita}.{k}" for k in range(1, 5)]
+    assert {"modulo": f"O{unita}", "pillole": vecchie} in dati_config["officina"]["override_config"]["percorso"]["superamento"]["equivalenze_storico"]
+    for sub, superate, atteso in (("tutte", vecchie, True), ("tre", vecchie[:3], False)):
+        m = motore_l2(dati_config, tmp_path, orologio, sub=f"eq_o{unita}_{sub}")
+        st = m.stato(EMAIL)
+        st.storico_superati = sorted(list(pilota_dati.NUCLEO_O0_O1) + [f"PO2.N{k}" for k in range(1, 9)] + superate)
+        m.archivio.salva(st)
+        v = m.vista_percorso(EMAIL, "it")
+        moduli = {x["id"]: x for x in v["moduli"]}
+        spicchi = {s["pillola"]: s for a in v["anelli"] for s in a["spicchi"]}
+        assert moduli[f"O{unita}"]["superato"] is atteso, sub
+        for k in range(1, 9):
+            s = spicchi[f"PO{unita}.N{k}"]
+            assert s["per_equivalenza"] is atteso and (s["stato"] == "superato") is atteso, (sub, k)
+        assert all(spicchi[p]["sbloccato"] and spicchi[p]["fascia"] == "bonus" for p in superate)
+        assert spicchi[f"PO{unita}.N1"]["sbloccato"]
 
 
 def test_senza_equivalenza_il_nucleo_nuovo_resta_da_fare(dati_config, dati_pilota, tmp_path, orologio):
@@ -374,8 +402,8 @@ def test_id_di_pillola_con_n_solo_nel_livello_2_e_numero_del_modulo(dati_pilota)
     corso = json.loads(open(dati_pilota["officina"]["file_corso"], encoding="utf-8").read())
     Corso.model_validate(corso)
     sbagliato = copy.deepcopy(corso)
-    sbagliato["moduli"][1]["pillole"][0]["id"] = "PO3.N1"  # sta in O1 (PO2.N1 dal V5 esiste gia': sarebbe un doppione)
+    sbagliato["moduli"][1]["pillole"][0]["id"] = "PO6.N1"  # sta in O1 (PO2.N1-PO5.N1 esistono gia': sarebbero doppioni)
     for d in sbagliato["moduli"][1]["pillole"][0]["domande"]:
-        d["pillola"] = "PO3.N1"
+        d["pillola"] = "PO6.N1"
     with pytest.raises(ValueError, match="sta nel modulo O1 ma il numero non coincide"):
         Corso.model_validate(sbagliato)

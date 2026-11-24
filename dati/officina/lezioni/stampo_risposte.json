@@ -3,45 +3,65 @@
  "pillola": "PO5.3",
  "componente": "stampo_risposte",
  "titolo": {
-  "it": "Lo stampo",
-  "en": "The mould"
+  "it": "Lo schema: chiedere la forma al modello e controllarla noi",
+  "en": "The schema: asking the model for the shape and checking it ourselves"
  },
  "sottotitolo": {
-  "it": "La qualifica del lead ha una forma: il motore aiuta a rispettarla, il validatore decide che cosa entra nel CRM.",
-  "en": "A lead's qualification has a shape: the engine helps respect it, the validator decides what enters the CRM."
+  "it": "Le regole dell'output stanno in un file, lo schema. Il backend può aiutare a rispettarle; la validazione dal nostro lato decide che cosa entra nel CRM.",
+  "en": "The rules of the output live in a file, the schema. The backend can help to respect them; validation on our side decides what enters the CRM."
  },
  "segmenti": [
   {
    "id": "contratto",
    "titolo": {
-    "it": "Lo schema è il contratto",
-    "en": "The schema is the contract"
+    "it": "1. Lo schema: le regole scritte in un file",
+    "en": "1. The schema: the rules written in a file"
    },
    "narrazione": [
     {
-     "it": "Per qualificare il lead Marco Ruggeri l'assistente deve restituire un JSON con una forma precisa, descritta da uno schema [JSON-SCHEMA-2020]:",
-     "en": "To qualify the lead Marco Ruggeri the assistant must return a JSON with a precise shape, described by a schema [JSON-SCHEMA-2020]:"
+     "it": "Le regole del modulo a tre campi del nucleo stanno in un file: lo schema.",
+     "en": "The rules of the three-field form live in a file: the schema."
     },
     {
-     "it": "• categoria: una fra caldo, tiepido e freddo, un elenco chiuso;",
-     "en": "• categoria: one of caldo, tiepido and freddo, a closed list;"
+     "it": "Uno schema è il file che dice quali campi deve avere un JSON, di che tipo, e quali sono obbligatori.",
+     "en": "A schema is the file that says which fields a JSON must have, of what type, and which are required."
     },
     {
-     "it": "• punteggio: un intero da 0 a 100;",
-     "en": "• punteggio: an integer from 0 to 100;"
+     "it": "Qui descrive il giudizio su un cliente, Marco Ruggeri:",
+     "en": "Here it describes a customer assessment, Marco Ruggeri's:"
     },
     {
-     "it": "• motivo: un testo breve, obbligatorio come gli altri due.",
-     "en": "• motivo: a short text, required like the other two."
+     "it": "• categoria: una fra caldo, tiepido e freddo;",
+     "en": "• categoria: one of caldo, tiepido, freddo (hot, warm, cold);"
     },
     {
-     "it": "Il CRM ordina i lead per punteggio e si fida dei campi: una risposta storta cambia chi si chiama oggi.",
-     "en": "The CRM sorts leads by score and trusts the fields: a crooked answer changes who gets called today."
+     "it": "• punteggio: un numero intero da 0 a 100;",
+     "en": "• punteggio, the score: a whole number from 0 to 100;"
+    },
+    {
+     "it": "• motivo: un testo breve. Tutti obbligatori, nessun campo in più.",
+     "en": "• motivo, the reason: a short text. All required, no extra field."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 manda la risposta 1, poi la 3 e la 6: nella finestra 2 quale campo non entra nello stampo?",
-    "en": "In window 3 send answer 1, then 3 and 6: in window 2 which field does not fit the mould?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la risposta».",
+      "en": "Press «Send the answer»."
+     },
+     {
+      "it": "Scegli «3 · punteggio scritto a parole» in «Risposta del modello».",
+      "en": "Pick «3 · score written in words» in «Model answer»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quale campo diventa rosso; nella finestra 4 leggi la traduzione delle parole dello schema.",
+     "en": "In window 2 see which field turns red; window 4 explains the schema's words."
+    }
    },
    "concetti": [
     "CO34"
@@ -69,26 +89,46 @@
   {
    "id": "chiedere_al_motore",
    "titolo": {
-    "it": "Chiedere la forma al motore",
-    "en": "Asking the engine for the shape"
+    "it": "2. Chiedere la forma al modello",
+    "en": "2. Asking the model for the shape"
    },
    "narrazione": [
     {
-     "it": "La forma si può chiedere al motore insieme alla domanda:",
-     "en": "The shape can be requested from the engine together with the question:"
+     "it": "Lo schema si può mandare al modello insieme alla domanda: «rispondimi in questa forma».",
+     "en": "The schema can go to the model with the question: «answer in this shape»."
     },
     {
-     "it": "• Ollama riceve lo schema nel campo format [OLLAMA-DOC];",
-     "en": "• Ollama receives the schema in the format field [OLLAMA-DOC];"
+     "it": "Ogni backend ha il suo campo per riceverlo: Ollama lo chiama format, Groq response_format.",
+     "en": "Each backend has its field for it: Ollama calls it format, Groq response_format."
     },
     {
-     "it": "• Groq lo riceve in response_format di tipo json_schema [GROQ-DOC]. Con strict: true, oggi su pochi modelli fra cui openai/gpt-oss-20b, la risposta rispetta lo schema, ma tutti i campi devono essere obbligatori e additionalProperties false; senza, il modello fa del suo meglio, senza garanzia.",
-     "en": "• Groq receives it in a json_schema response_format [GROQ-DOC]. With strict: true, today on a few models including openai/gpt-oss-20b, the answer respects the schema, but every field must be required and additionalProperties false; without it, the model does its best, with no guarantee."
+     "it": "Groq ha anche una modalità rigorosa, strict: la risposta rispetta lo schema per forza. Vale solo per alcuni modelli e vuole uno schema completo.",
+     "en": "Groq also has a strict mode: the answer must respect the schema. It works only on some models and wants a complete schema."
+    },
+    {
+     "it": "Senza, il modello fa del suo meglio, senza garanzia.",
+     "en": "Without it the model does its best, with no guarantee."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 manda la risposta 4 con ogni motore: chi la raddrizza prima dello stampo? Poi, con Groq rigoroso, spegni «tutti obbligatori» e rimandala.",
-    "en": "In window 3 send answer 4 with each engine: who straightens it before the mould? Then, with strict Groq, switch off «all required» and send it again."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli uno alla volta i quattro valori di «Backend».",
+      "en": "Pick each of the four values of «Backend»."
+     },
+     {
+      "it": "Con «Groq rigoroso» spegni «tutti obbligatori» e premi «Manda la risposta».",
+      "en": "With «Groq strict» turn off «all required», then press «Send the answer»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda con quali backend la categoria arriva già corretta; nella finestra 4 leggi che cosa risponde Groq.",
+     "en": "In window 2 see with which backends the category arrives already fixed; in window 4 read Groq's answer."
+    }
    },
    "concetti": [
     "CO34"
@@ -117,22 +157,46 @@
   {
    "id": "validare_sempre",
    "titolo": {
-    "it": "Validare sempre dal nostro lato",
-    "en": "Always validate on our side"
+    "it": "3. Controllare sempre noi",
+    "en": "3. Always check ourselves"
    },
    "narrazione": [
     {
-     "it": "Il vincolo del motore aiuta, non basta: si cambia modello o backend, lo schema passato è incompleto, il backend finto restituisce anche risposte storte apposta.",
-     "en": "The engine's constraint helps, it is not enough: the model or backend changes, the schema passed is incomplete, the fake backend also returns crooked answers on purpose."
+     "it": "L'aiuto del backend non basta: domani cambi modello, o lo schema mandato è incompleto.",
+     "en": "The backend's help is not enough: tomorrow you change model, or the schema sent is incomplete."
     },
     {
-     "it": "Per questo l'assistente valida sempre dal suo lato, per esempio con un modello Pydantic [PYDANTIC-DOC]: ogni campo, ogni tipo, ogni limite, prima che il dato arrivi al CRM.",
-     "en": "That is why the assistant always validates on its side, for example with a Pydantic model [PYDANTIC-DOC]: every field, every type, every limit, before the data reaches the CRM."
+     "it": "Per questo l'assistente fa sempre la sua validazione, prima che il dato entri nel CRM.",
+     "en": "So the assistant always validates on its own, before the data enters the CRM."
+    },
+    {
+     "it": "Qui puoi spegnere una regola o tutta la validazione, solo per vedere il danno.",
+     "en": "Here you can turn off a rule or all validation, just to see the damage."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 spegni l'elenco chiuso e manda la risposta 4; poi spegni la validazione e manda la 3: che cosa succede alla lista delle chiamate di oggi?",
-    "en": "In window 3 switch off the closed list and send answer 4; then switch off validation and send answer 3: what happens to today's call list?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni «elenco chiuso delle categorie» e premi «Manda la risposta».",
+      "en": "Turn off «closed list of categories» and press «Send the answer»."
+     },
+     {
+      "it": "Spegni «Validazione dal nostro lato».",
+      "en": "Turn off «Validation on our side»."
+     },
+     {
+      "it": "Scegli «3 · punteggio scritto a parole» in «Risposta del modello».",
+      "en": "Pick «3 · score written in words» in «Model answer»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda chi resta in «Chiamate di oggi» e il numero «errate nel CRM».",
+     "en": "In window 2 see who stays in «Today's calls» and the number «wrong in CRM»."
+    }
    },
    "concetti": [
     "CO34"
@@ -162,22 +226,42 @@
   {
    "id": "un_tentativo",
    "titolo": {
-    "it": "Errore parlante, un solo nuovo tentativo",
-    "en": "Talking error, a single new attempt"
+    "it": "4. Un solo nuovo tentativo, poi stop",
+    "en": "4. One new attempt only, then stop"
    },
    "narrazione": [
     {
-     "it": "Una risposta che non passa diventa un errore che dice quale campo e perché. Al massimo un nuovo tentativo, dichiarato; poi ci si ferma. Mai un valore inventato al posto di quello mancante: un punteggio di riempimento è un ripiego silenzioso.",
-     "en": "An answer that does not pass becomes an error that says which field and why. At most one new attempt, declared; then it stops. Never an invented value in place of the missing one: a filler score is a silent fallback."
+     "it": "Una risposta rifiutata diventa un errore parlante che nomina il campo.",
+     "en": "A rejected answer becomes a telling error that names the field."
     },
     {
-     "it": "Il backend finto restituisce sempre le stesse risposte, valide e storte: il validatore si prova senza rete, con esiti sempre uguali [ASSISTENTE-OFFICINA].",
-     "en": "The fake backend always returns the same answers, valid and crooked: the validator is tested offline, with always identical results [ASSISTENTE-OFFICINA]."
+     "it": "L'assistente può chiedere di nuovo al modello, una volta sola e dichiarandolo. Poi si ferma.",
+     "en": "The assistant may ask the model again, once and saying so. Then it stops."
+    },
+    {
+     "it": "Mai un valore inventato al posto di quello sbagliato: sarebbe un ripiego silenzioso.",
+     "en": "Never a made-up value in place of the wrong one: it would be a silent fallback."
+    },
+    {
+     "it": "Il backend finto dà sempre le stesse risposte, giuste e sbagliate: la validazione si prova senza rete.",
+     "en": "The fake backend always gives the same answers, right and wrong: validation can be tried offline."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Segui un rifiuto» e conta i tentativi nella finestra 2: dove si ferma la richiesta, e che cosa dice la finestra 4?",
-    "en": "In window 3 press «Follow a rejection» and count the attempts in window 2: where does the request stop, and what does window 4 say?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Segui un rifiuto».",
+      "en": "Press «Follow a rejection»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 conta i tentativi nella fascia in basso; nella finestra 4 leggi dove si ferma.",
+     "en": "In window 2 count the attempts in the bottom band; in window 4 read where it stops."
+    }
    },
    "concetti": [
     "CO34"
@@ -205,22 +289,42 @@
   {
    "id": "decidi_stampo",
    "titolo": {
-    "it": "Decidi tu: accettare o rifiutare?",
-    "en": "You decide: accept or reject?"
+    "it": "5. Decidi tu: accettare o rifiutare?",
+    "en": "5. You decide: accept or reject?"
    },
    "narrazione": [
     {
-     "it": "Cinque risposte del modello per Marco Ruggeri, con lo stampo completo. Accettale o rifiutale, e indica il campo che non va.",
-     "en": "Five model answers for Marco Ruggeri, with the full mould. Accept or reject them, and point out the field that is wrong."
+     "it": "Cinque risposte su Marco Ruggeri, con lo schema completo. Per ognuna: la accetti, o la rifiuti indicando il campo sbagliato.",
+     "en": "Five answers about Marco Ruggeri, with the complete schema. For each: accept it, or reject it naming the wrong field."
     },
     {
-     "it": "Nell'esercizio 11 «L'assistente su modelli gratuiti», nella versione estesa, sistemi schema_qualifica.json e lo provi con le risposte fisse del backend finto.",
-     "en": "In exercise 11 «The assistant on free models», in its extended version, you fix schema_qualifica.json and test it with the fake backend's fixed answers."
+     "it": "In pratica: esercizio 11 «L'assistente su modelli gratuiti», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 11 «The assistant on free models», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli per ogni risposta e premi «Controlla»: la finestra 2 rimette ogni risposta nello stampo, la 4 dice perché.",
-    "en": "In window 3 choose for each answer and press «Check»: window 2 puts each answer back in the mould, window 4 says why."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni caso.",
+      "en": "Choose an answer for each case."
+     },
+     {
+      "it": "Premi «Controlla».",
+      "en": "Press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il campo sbagliato diventa rosso; nella finestra 4 leggi il perché.",
+     "en": "In window 2 the wrong field turns red; in window 4 read why."
+    }
    },
    "concetti": [
     "CO34"
@@ -247,21 +351,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Lo schema è il contratto della risposta: elenco chiuso, tipo e limiti di ogni campo, tutti obbligatori, nessun campo in più.",
-     "en": "The schema is the contract of the answer: closed list, type and limits of every field, all required, no extra field."
+     "it": "Lo schema è il file con le regole dell'output: campi, tipo, valori ammessi.",
+     "en": "The schema is the file with the rules of the output: fields, type, allowed values."
     },
     {
-     "it": "Ollama con format e Groq con response_format chiedono la forma al motore, e la modalità rigorosa la impone, ma solo su alcuni modelli.",
-     "en": "Ollama with format and Groq with response_format ask the engine for the shape, and strict mode enforces it, but only on some models."
+     "it": "Lo si può mandare al modello; con Groq in modalità rigorosa la forma è garantita, ma solo su alcuni modelli.",
+     "en": "You can send it to the model; Groq's strict mode guarantees the shape, on some models only."
     },
     {
-     "it": "La validazione dal nostro lato resta sempre: una risposta storta diventa un errore che nomina il campo, con al massimo un nuovo tentativo dichiarato.",
-     "en": "Validation on our side always stays: a crooked answer becomes an error naming the field, with at most one declared retry."
+     "it": "La validazione dal nostro lato resta sempre: una risposta sbagliata si rifiuta, con al massimo un nuovo tentativo.",
+     "en": "Validation on our side always stays: a wrong answer is rejected, with at most one new attempt."
     }
    ],
    "concetti": [
@@ -341,7 +445,10 @@
    },
    {
     "id": "ollama",
-    "nome": "ollama",
+    "nome": {
+     "it": "Ollama",
+     "en": "Ollama"
+    },
     "parametro": "format: schema",
     "vincolo": true,
     "rigoroso": false
@@ -349,8 +456,8 @@
    {
     "id": "groq_rigoroso",
     "nome": {
-     "it": "groq rigoroso",
-     "en": "groq strict"
+     "it": "Groq rigoroso",
+     "en": "Groq strict"
     },
     "parametro": "strict: true",
     "vincolo": true,
@@ -359,8 +466,8 @@
    {
     "id": "groq_meglio",
     "nome": {
-     "it": "groq al meglio",
-     "en": "groq best-effort"
+     "it": "Groq normale",
+     "en": "Groq not strict"
     },
     "parametro": "strict: false",
     "vincolo": false,
@@ -371,8 +478,8 @@
    {
     "id": "r1",
     "nome": {
-     "it": "1 · valida, caldo 86",
-     "en": "1 · valid, caldo 86"
+     "it": "1 · giusta, caldo 86",
+     "en": "1 · right, caldo 86"
     },
     "campi": {
      "categoria": "caldo",
@@ -384,8 +491,8 @@
    {
     "id": "r2",
     "nome": {
-     "it": "2 · valida, tiepido 55",
-     "en": "2 · valid, tiepido 55"
+     "it": "2 · giusta, tiepido 55",
+     "en": "2 · right, tiepido 55"
     },
     "campi": {
      "categoria": "tiepido",
@@ -397,8 +504,8 @@
    {
     "id": "r3",
     "nome": {
-     "it": "3 · punteggio «alto»",
-     "en": "3 · score «alto»"
+     "it": "3 · punteggio scritto a parole",
+     "en": "3 · score written in words"
     },
     "campi": {
      "categoria": "caldo",
@@ -414,8 +521,8 @@
    {
     "id": "r4",
     "nome": {
-     "it": "4 · categoria «bollente»",
-     "en": "4 · category «bollente»"
+     "it": "4 · categoria fuori elenco",
+     "en": "4 · category outside the list"
     },
     "campi": {
      "categoria": "bollente",
@@ -431,8 +538,8 @@
    {
     "id": "r5",
     "nome": {
-     "it": "5 · campo in più «azione»",
-     "en": "5 · extra field «azione»"
+     "it": "5 · un campo in più",
+     "en": "5 · one extra field"
     },
     "campi": {
      "categoria": "caldo",
@@ -450,7 +557,7 @@
     "id": "r6",
     "nome": {
      "it": "6 · motivo mancante",
-     "en": "6 · missing reason"
+     "en": "6 · reason missing"
     },
     "campi": {
      "categoria": "caldo",
@@ -492,21 +599,21 @@
     "id": "categoria",
     "nome": {
      "it": "Rifiuta: categoria",
-     "en": "Reject: categoria"
+     "en": "Reject: category"
     }
    },
    {
     "id": "punteggio",
     "nome": {
      "it": "Rifiuta: punteggio",
-     "en": "Reject: punteggio"
+     "en": "Reject: score"
     }
    },
    {
     "id": "motivo",
     "nome": {
      "it": "Rifiuta: motivo",
-     "en": "Reject: motivo"
+     "en": "Reject: reason"
     }
    },
    {
@@ -527,8 +634,8 @@
     },
     "giusta": "punteggio",
     "spiega": {
-     "it": "72.5 non è un intero: il punteggio va rifiutato, non arrotondato in silenzio.",
-     "en": "72.5 is not an integer: the score must be rejected, not silently rounded."
+     "it": "72.5 non è un numero intero: il punteggio si rifiuta, non si arrotonda di nascosto.",
+     "en": "72.5 is not a whole number: the score is rejected, not rounded on the quiet."
     }
    },
    {
@@ -540,8 +647,8 @@
     },
     "giusta": "accetta",
     "spiega": {
-     "it": "0 è dentro i limiti (minimo 0) e freddo è nell'elenco: la risposta è valida.",
-     "en": "0 is within the limits (minimum 0) and freddo is in the list: the answer is valid."
+     "it": "0 è dentro i limiti (il minimo è 0) e freddo è nell'elenco: la risposta è giusta.",
+     "en": "0 is within the limits (the minimum is 0) and freddo is in the list: the answer is right."
     }
    },
    {
@@ -554,8 +661,8 @@
     },
     "giusta": "campo_in_piu",
     "spiega": {
-     "it": "fonte non è nello schema e additionalProperties è false: il campo in più ferma la risposta.",
-     "en": "fonte is not in the schema and additionalProperties is false: the extra field stops the answer."
+     "it": "«fonte» non è fra i campi dello schema, che non ammette campi in più: la risposta si rifiuta.",
+     "en": "«fonte» is not among the schema's fields, and the schema allows no extra field: the answer is rejected."
     }
    },
    {
@@ -568,7 +675,7 @@
     "giusta": "categoria",
     "spiega": {
      "it": "L'elenco chiuso distingue maiuscole e minuscole: «Caldo» non è «caldo».",
-     "en": "The closed list is case-sensitive: «Caldo» is not «caldo»."
+     "en": "The closed list tells capitals from lower case: «Caldo» is not «caldo»."
     }
    },
    {
@@ -579,8 +686,8 @@
     },
     "giusta": "motivo",
     "spiega": {
-     "it": "motivo è obbligatorio e manca: errore che lo nomina, mai un motivo inventato.",
-     "en": "motivo is required and missing: an error naming it, never an invented reason."
+     "it": "«motivo» è obbligatorio e manca: errore che lo nomina, mai un motivo inventato.",
+     "en": "«motivo» is required and missing: an error that names it, never a made-up reason."
     }
    }
   ],
@@ -591,26 +698,26 @@
     "en": "Workshop O5 · The assistant on free models"
    },
    "cosa": {
-    "it": "Versione estesa: sistemi schema_qualifica.json (elenco chiuso, intero 0-100, motivo, tutti obbligatori, nessun campo in più) e lo provi con le risposte fisse del backend finto.",
-    "en": "Extended version: you fix schema_qualifica.json (closed list, integer 0-100, reason, all required, no extra field) and test it with the fake backend's fixed answers."
+    "it": "Facoltativo, parte avanzata: sistemi schema_qualifica.json (elenco chiuso, numero intero da 0 a 100, motivo, tutti obbligatori, nessun campo in più) e lo provi con le risposte fisse del backend finto.",
+    "en": "Optional, advanced part: you fix schema_qualifica.json (closed list, whole number from 0 to 100, reason, all required, no extra field) and try it with the fixed answers of the fake backend."
    }
   },
   "etichette": {
    "titolo_comandi": {
-    "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "it": "Comandi",
+    "en": "Commands"
    },
    "motore": {
-    "it": "Motore",
-    "en": "Engine"
+    "it": "Backend",
+    "en": "Backend"
    },
    "risposta": {
     "it": "Risposta del modello",
     "en": "Model answer"
    },
    "regole": {
-    "it": "Regole dello stampo",
-    "en": "Mould rules"
+    "it": "Regole dello schema",
+    "en": "Schema rules"
    },
    "regola_elenco": {
     "it": "elenco chiuso delle categorie",
@@ -649,20 +756,20 @@
     "en": "Check"
    },
    "descrizione_scena": {
-    "it": "Il motore manda la risposta del modello, i campi cadono nello stampo dello schema e passano o si fermano prima del CRM",
-    "en": "The engine sends the model's answer, the fields drop into the schema mould and pass or stop before the CRM"
+    "it": "A sinistra il backend manda la risposta del modello; al centro i campi entrano uno alla volta nello schema e diventano verdi o rossi; a destra il CRM con le chiamate di oggi",
+    "en": "On the left the backend sends the model answer; in the centre the fields enter the schema one at a time and turn green or red; on the right the CRM with today's calls"
    },
    "titolo_stampo": {
-    "it": "LO STAMPO DELLA QUALIFICA",
-    "en": "THE QUALIFICATION MOULD"
+    "it": "LO SCHEMA DEL GIUDIZIO SU UN CLIENTE",
+    "en": "THE SCHEMA OF A CUSTOMER ASSESSMENT"
    },
    "titolo_decidi": {
     "it": "DECIDI TU: ACCETTARE O RIFIUTARE?",
     "en": "YOU DECIDE: ACCEPT OR REJECT?"
    },
    "stampo": {
-    "it": "schema della qualifica",
-    "en": "qualification schema"
+    "it": "schema del giudizio",
+    "en": "assessment schema"
    },
    "regola_categoria": {
     "it": "caldo · tiepido · freddo",
@@ -713,8 +820,8 @@
     "en": "rejected"
    },
    "storte": {
-    "it": "storte nel CRM",
-    "en": "crooked in CRM"
+    "it": "errate nel CRM",
+    "en": "wrong in CRM"
    },
    "crm": {
     "it": "Chiamate di oggi",
@@ -729,24 +836,40 @@
     "en": "What happens"
    },
    "titolo_schema": {
-    "it": "Lo schema passato al motore e al validatore",
-    "en": "The schema passed to the engine and the validator"
+    "it": "Lo schema mandato al backend e usato dalla validazione",
+    "en": "The schema sent to the backend and used by validation"
    },
    "titolo_esercizio": {
-    "it": "Ora tocca a te",
-    "en": "Now it is your turn"
+    "it": "Per approfondire nel Codespace",
+    "en": "To go deeper in the Codespace"
    },
    "consegna_decidi": {
-    "it": "Scegli per ogni risposta nella finestra 3, poi premi «Controlla».",
-    "en": "Choose for each answer in window 3, then press «Check»."
+    "it": "Scegli per ogni caso nella finestra 3, poi premi «Controlla».",
+    "en": "Choose for each case in window 3, then press «Check»."
    },
    "regola": {
-    "it": "Il motore aiuta a dare la forma; il controllo dal nostro lato decide che cosa entra nel CRM.",
-    "en": "The engine helps give the shape; our own check decides what enters the CRM."
+    "it": "Il backend aiuta a dare la forma; la validazione dal nostro lato decide che cosa entra nel CRM.",
+    "en": "The backend helps to give the shape; validation on our side decides what enters the CRM."
    },
    "caso": {
-    "it": "Risposta {n}",
-    "en": "Answer {n}"
+    "it": "Caso {n}",
+    "en": "Case {n}"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   },
+   "titolo_parole": {
+    "it": "Le parole tecniche, una riga ciascuna",
+    "en": "The technical words, one line each"
    }
   },
   "testi": {
@@ -779,36 +902,36 @@
     "en": "'{campo}': field not allowed by the schema"
    },
    "err_rigoroso": {
-    "it": "Groq rifiuta la richiesta (HTTP 400): in modalità rigorosa tutti i campi devono essere obbligatori e additionalProperties false.",
-    "en": "Groq rejects the request (HTTP 400): in strict mode every field must be required and additionalProperties false."
+    "it": "Groq rifiuta la richiesta (HTTP 400, cioè «richiesta scritta male»): in modalità rigorosa lo schema deve avere tutti i campi obbligatori e nessun campo in più.",
+    "en": "Groq refuses the request (HTTP 400, that is «badly written request»): in strict mode the schema must have all fields required and no extra field."
    },
    "breve_rigoroso": {
-    "it": "HTTP 400: schema non rigoroso",
-    "en": "HTTP 400: schema not strict"
+    "it": "400: schema incompleto per la modalità rigorosa",
+    "en": "400: schema incomplete for strict mode"
    },
    "esito_accettata": {
     "it": "Risposta accettata: {lead} entra nel CRM con {categoria} {punteggio}.",
     "en": "Answer accepted: {lead} enters the CRM with {categoria} {punteggio}."
    },
    "esito_vincolata": {
-    "it": "Il motore ha dato la forma dello stampo: {lead} entra nel CRM con {categoria} {punteggio}.",
-    "en": "The engine gave the mould's shape: {lead} enters the CRM with {categoria} {punteggio}."
+    "it": "Il backend ha dato alla risposta la forma dello schema: {lead} entra nel CRM con {categoria} {punteggio}.",
+    "en": "The backend gave the answer the shape of the schema: {lead} enters the CRM with {categoria} {punteggio}."
    },
    "esito_rifiutata": {
     "it": "Rifiutata con errore parlante: {errore}.",
     "en": "Rejected with a talking error: {errore}."
    },
    "esito_storta": {
-    "it": "Arrivata storta nel CRM: {errore}.",
-    "en": "Arrived crooked in the CRM: {errore}."
+    "it": "Entrata sbagliata nel CRM: {errore}.",
+    "en": "Entered the CRM wrong: {errore}."
    },
    "esito_storta_oggi": {
-    "it": "Arrivata storta nel CRM: {errore}. {lead} esce dalle chiamate di oggi.",
-    "en": "Arrived crooked in the CRM: {errore}. {lead} drops out of today's calls."
+    "it": "Entrata sbagliata nel CRM: {errore}. {lead} esce dalle chiamate di oggi.",
+    "en": "Entered the CRM wrong: {errore}. {lead} drops out of today's calls."
    },
    "esito_400": {
-    "it": "Fermata al motore: {errore}",
-    "en": "Stopped at the engine: {errore}"
+    "it": "Fermata dal backend: {errore}",
+    "en": "Stopped by the backend: {errore}"
    },
    "tentativo": {
     "it": "tentativo {n} di {max}",
@@ -819,20 +942,20 @@
     "en": "Stopped after {max} attempts: {errore}. No invented value."
    },
    "caso_corrente": {
-    "it": "Risposta {n} di {totale}",
-    "en": "Answer {n} of {totale}"
+    "it": "Caso {n} di {totale}",
+    "en": "Case {n} of {totale}"
    },
    "ver_giusto": {
-    "it": "✓ Risposta {n}: giusto. {spiega}",
-    "en": "✓ Answer {n}: right. {spiega}"
+    "it": "✓ Caso {n}: giusto. {spiega}",
+    "en": "✓ Case {n}: right. {spiega}"
    },
    "ver_sbagliato": {
-    "it": "✗ Risposta {n}: era «{giusta}». {spiega}",
-    "en": "✗ Answer {n}: it was «{giusta}». {spiega}"
+    "it": "✗ Caso {n}: era «{giusta}». {spiega}",
+    "en": "✗ Case {n}: it was «{giusta}». {spiega}"
    },
    "ver_vuoto": {
-    "it": "○ Risposta {n}: nessuna scelta. Era «{giusta}». {spiega}",
-    "en": "○ Answer {n}: no choice. It was «{giusta}». {spiega}"
+    "it": "○ Caso {n}: nessuna scelta. Era «{giusta}». {spiega}",
+    "en": "○ Case {n}: no choice. It was «{giusta}». {spiega}"
    },
    "ver_punteggio": {
     "it": "{giuste} risposte giuste su {totali}.",
@@ -843,10 +966,405 @@
     "en": "1 right answer out of {totali}."
    },
    "ver_tutto": {
-    "it": "Tutte giuste: leggi una risposta come la legge il validatore.",
-    "en": "All right: you read an answer the way the validator does."
+    "it": "Tutte giuste: leggi una risposta come la legge la validazione.",
+    "en": "All right: you read an answer the way validation reads it."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "parole_tecniche": [
+   {
+    "nome": "format",
+    "ottieni": {
+     "it": "Ollama: il campo in cui metti lo schema. Ottieni una risposta nella forma chiesta.",
+     "en": "Ollama: the field where you put the schema. You get an answer in the shape you asked for."
+    }
+   },
+   {
+    "nome": "response_format",
+    "ottieni": {
+     "it": "Groq: lo stesso campo, con un altro nome.",
+     "en": "Groq: the same field, under another name."
+    }
+   },
+   {
+    "nome": "strict: true",
+    "ottieni": {
+     "it": "Groq, modalità rigorosa: la forma è garantita, ma solo con alcuni modelli.",
+     "en": "Groq, strict mode: the shape is guaranteed, but only with some models."
+    }
+   },
+   {
+    "nome": "type",
+    "ottieni": {
+     "it": "il tipo del campo: string è un testo, integer un numero intero, object un insieme di campi.",
+     "en": "the type of the field: string is a text, integer a whole number, object a set of fields."
+    }
+   },
+   {
+    "nome": "enum",
+    "ottieni": {
+     "it": "l'elenco chiuso dei valori ammessi.",
+     "en": "the closed list of allowed values."
+    }
+   },
+   {
+    "nome": "minimum, maximum",
+    "ottieni": {
+     "it": "il valore più basso e il più alto ammessi.",
+     "en": "the lowest and the highest allowed value."
+    }
+   },
+   {
+    "nome": "required",
+    "ottieni": {
+     "it": "i campi obbligatori.",
+     "en": "the required fields."
+    }
+   },
+   {
+    "nome": "additionalProperties: false",
+    "ottieni": {
+     "it": "nessun campo in più oltre a quelli elencati.",
+     "en": "no extra field beyond the listed ones."
+    }
+   }
+  ],
+  "legenda": {
+   "stampo": [
+    {
+     "segno": {
+      "it": "rettangolo in alto a sinistra",
+      "en": "box at the top left"
+     },
+     "significa": {
+      "it": "il backend scelto, con il modo in cui riceve lo schema",
+      "en": "the chosen backend, with the way it receives the schema"
+     }
+    },
+    {
+     "segno": {
+      "it": "scheda in alto al centro",
+      "en": "card at the top centre"
+     },
+     "significa": {
+      "it": "la risposta del modello, campo per campo",
+      "en": "the model answer, field by field"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo grande al centro",
+      "en": "large box in the centre"
+     },
+     "significa": {
+      "it": "lo schema: una casella per campo, con la regola scritta; verde se il valore la rispetta, rosso se no",
+      "en": "the schema: one slot per field, with its rule; green if the value respects it, red if not"
+     }
+    },
+    {
+     "segno": {
+      "it": "barra in fondo allo schema",
+      "en": "bar at the bottom of the schema"
+     },
+     "significa": {
+      "it": "la regola «nessun campo in più»: ferma i campi non previsti",
+      "en": "the «no extra field» rule: it stops unexpected fields"
+     }
+    },
+    {
+     "segno": {
+      "it": "tre numeri a sinistra",
+      "en": "three numbers on the left"
+     },
+     "significa": {
+      "it": "quante risposte sono state accettate, rifiutate, o entrate sbagliate nel CRM",
+      "en": "how many answers were accepted, rejected, or entered the CRM wrong"
+     }
+    },
+    {
+     "segno": {
+      "it": "elenco a destra",
+      "en": "list on the right"
+     },
+     "significa": {
+      "it": "il CRM ordinato per punteggio: i primi due si chiamano oggi",
+      "en": "the CRM sorted by score: the first two get a call today"
+     }
+    }
+   ],
+   "decidi": [
+    {
+     "segno": {
+      "it": "rettangolo in alto a sinistra",
+      "en": "box at the top left"
+     },
+     "significa": {
+      "it": "il backend scelto, con il modo in cui riceve lo schema",
+      "en": "the chosen backend, with the way it receives the schema"
+     }
+    },
+    {
+     "segno": {
+      "it": "scheda in alto al centro",
+      "en": "card at the top centre"
+     },
+     "significa": {
+      "it": "la risposta del modello, campo per campo",
+      "en": "the model answer, field by field"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo grande al centro",
+      "en": "large box in the centre"
+     },
+     "significa": {
+      "it": "lo schema: una casella per campo, con la regola scritta; verde se il valore la rispetta, rosso se no",
+      "en": "the schema: one slot per field, with its rule; green if the value respects it, red if not"
+     }
+    },
+    {
+     "segno": {
+      "it": "barra in fondo allo schema",
+      "en": "bar at the bottom of the schema"
+     },
+     "significa": {
+      "it": "la regola «nessun campo in più»: ferma i campi non previsti",
+      "en": "the «no extra field» rule: it stops unexpected fields"
+     }
+    },
+    {
+     "segno": {
+      "it": "tre numeri a sinistra",
+      "en": "three numbers on the left"
+     },
+     "significa": {
+      "it": "quante risposte sono state accettate, rifiutate, o entrate sbagliate nel CRM",
+      "en": "how many answers were accepted, rejected, or entered the CRM wrong"
+     }
+    },
+    {
+     "segno": {
+      "it": "elenco a destra",
+      "en": "list on the right"
+     },
+     "significa": {
+      "it": "il CRM ordinato per punteggio: i primi due si chiamano oggi",
+      "en": "the CRM sorted by score: the first two get a call today"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Le regole del modulo a tre",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Uno schema è il file che",
+   "fonti": [
+    "JSON-SCHEMA-2020"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Qui descrive il giudizio su un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• categoria: una fra caldo, tiepido",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• punteggio: un numero intero da",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contratto",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "• motivo: un testo breve. Tutti",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiedere_al_motore",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Lo schema si può mandare al",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "chiedere_al_motore",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ogni backend ha il suo campo",
+   "fonti": [
+    "OLLAMA-DOC",
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiedere_al_motore",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Groq ha anche una modalità rigorosa,",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "chiedere_al_motore",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Senza, il modello fa del suo",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "validare_sempre",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "L'aiuto del backend non basta: domani",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "validare_sempre",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per questo l'assistente fa sempre la",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "validare_sempre",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Qui puoi spegnere una regola o",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "un_tentativo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Una risposta rifiutata diventa un errore",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "un_tentativo",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "L'assistente può chiedere di nuovo al",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "un_tentativo",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Mai un valore inventato al posto",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "un_tentativo",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Il backend finto dà sempre le",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_stampo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque risposte su Marco Ruggeri, con",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_stampo",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 11 «L'assistente su",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Lo schema è il file con",
+   "fonti": [
+    "JSON-SCHEMA-2020"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Lo si può mandare al modello;",
+   "fonti": [
+    "GROQ-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "La validazione dal nostro lato resta",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

@@ -1,11 +1,11 @@
-// Lezione interattiva "Il CRM in pianta" (PO3.1), riscritta con il kit delle animazioni (contesto.kit, carta di stile
-// docs/CARTA_STILE_ANIMAZIONI.md). Vista «pianta»: la pianta di nebula-insurance-crm si costruisce stanza per stanza
-// (ala del BLUEPRINT, cartelle di planning-mds, cantiere del codice); un visitatore entra dall'ingresso e cammina lungo i
-// corridoi fino alla stanza cliccata, che si accende giusta, vicina o lontana rispetto alla domanda; «Mostra il
-// percorso» lo porta di tappa in tappa (1, 2, 3) e disegna il filo fra le stanze. Vista «moduli»: il monolite modulare,
-// con Dashboard al centro; un clic su un modulo fa uscire le sue entità e scorrere i dati lungo le sue letture.
-// Vista «classifica» («Decidi tu»): otto frasi da mettere in quattro cassetti; dopo «Controlla» ogni frase vola nel
-// cassetto giusto, colorata secondo la risposta, e il contatore delle giuste conta. Testi e dati dallo scenario.
+// Lezione interattiva PO3.1 «Tre piani per una regola» (approfondimento A di O3), scritta con il kit delle animazioni
+// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il CRM è quello aziendale inventato per il corso.
+// Vista «pianta» (a schermo «Documenti»): a sinistra i capitoli del documento di progetto, al centro decisioni scritte,
+// tabella dei permessi e schemi, a destra il codice; un cerchio con il punto di domanda si sposta nel posto scelto
+// (pulsanti nella finestra 3), che si colora giusto, vicino o lontano rispetto alla domanda; «Mostra il percorso»
+// numera i posti 1, 2, 3 con una pausa letta dallo scenario. Vista «moduli» (a schermo «Parti del CRM»): le cinque
+// parti, il Cruscotto al centro. Vista «classifica» («Decidi tu»): otto frasi in quattro categorie; le spiegazioni
+// escono A COMANDO, una per pressione («Controlla», poi «Mostra la prossima»), mai a tempo. Testi e dati dallo scenario.
 
 const COMPONENTE = "pianta_crm";
 const VISTE = ["pianta", "moduli", "classifica"];
@@ -26,7 +26,7 @@ export const GEO = {
   corridoio: { y: 296, x_ab: 244, x_bc: 460 },
   ingresso: { x: 320, y: 304 },
   banda: { x: 12, y: 312, w: 616, h: 84 },
-  moduli: { cx: 320, cy: 176, rx: 230, ry: 118, w: 168, h: 50 },
+  moduli: { cx: 320, cy: 176, rx: 230, ry: 118, w: 184, h: 50, angolo0: -45 }, // quattro parti agli angoli, il Cruscotto al centro
   cassetti: { y: 228, h: 76, w: 146, x0: 16, passo: 154 },
   carte: { y: [50, 102], h: 46, w: 146, x0: 16, passo: 154 },
 };
@@ -78,17 +78,17 @@ const trova = (lista, id, cosa) => { const x = lista.find((v) => v.id === id); i
 export function valutaIpotesi(sc, domandaId, stanzaId) {
   const T = sc.testi;
   const stanza = trova(sc.stanze, stanzaId, "stanza");
-  if (!domandaId) return { esito: "libera", classe: "neutro", testo: riempi(T.ipotesi_libera, { stanza: stanza.nome }), breve: T.breve_libera };
+  if (!domandaId) return { esito: "libera", classe: "neutro", testo: riempi(T.ipotesi_libera, { posto: stanza.nome }), breve: T.breve_libera };
   const d = trova(sc.domande, domandaId, "domanda");
   const esito = stanzaId === d.risposta ? "giusta" : d.vicine.includes(stanzaId) ? "vicina" : "lontana";
-  return { esito, classe: { giusta: "ok", vicina: "avviso", lontana: "male" }[esito], testo: riempi(T[`ipotesi_${esito}`], { stanza: stanza.nome }), breve: T[`breve_${esito}`] };
+  return { esito, classe: { giusta: "ok", vicina: "avviso", lontana: "male" }[esito], testo: riempi(T[`ipotesi_${esito}`], { posto: stanza.nome }), breve: T[`breve_${esito}`] };
 }
 /** Le tappe del percorso di una domanda, con il testo di ciascuna. */
 export function percorso(sc, domandaId) {
   const d = trova(sc.domande, domandaId, "domanda");
   return d.tappe.map((t, i) => {
     const st = trova(sc.stanze, t.stanza, "stanza");
-    return { stanza: t.stanza, n: i + 1, testo: riempi(sc.testi.tappa, { n: i + 1, stanza: st.nome, nota: t.nota }), breve: riempi(sc.testi.tappa, { n: i + 1, stanza: st.breve, nota: t.nota }) };
+    return { stanza: t.stanza, n: i + 1, testo: riempi(sc.testi.tappa, { n: i + 1, posto: st.nome, nota: t.nota }), breve: riempi(sc.testi.tappa, { n: i + 1, posto: st.breve, nota: t.nota }) };
   });
 }
 /** Riscontro del «Decidi tu»: verdetto per frase, giuste, sintesi (con il plurale giusto). */
@@ -103,6 +103,12 @@ export function verifica(sc, scelte) {
   const giuste = righe.filter((r) => r.esito === "giusto").length;
   const sintesi = giuste === righe.length ? T.ver_tutto_giusto : plurale(T, "ver_punteggio", giuste, { giuste, totali: righe.length });
   return { righe, giuste, totali: righe.length, sintesi };
+}
+
+/** «Decidi tu»: dopo n comandi dello studente si vedono le prime n spiegazioni (una per comando, mai a tempo). */
+export function rivelate(v, n) {
+  const righe = v.righe.slice(0, Math.max(0, Math.min(n, v.totali)));
+  return { righe, giuste: righe.filter((r) => r.esito === "giusto").length, tutte: n >= v.totali };
 }
 
 // ------------------------------------------------------------------ geometria (pura)
@@ -141,16 +147,16 @@ export function cammino(sc, da, aId) {
   for (let i = 1; i < punti.length; i++) if (Math.hypot(punti[i].x - punti[i - 1].x, punti[i].y - punti[i - 1].y) > 0.5) segmenti.push({ linea: [punti[i - 1], punti[i]] });
   return segmenti;
 }
-/** Centro e riquadro dell'isola di un modulo: Dashboard al centro, gli altri sull'ellisse. */
+/** Centro e area di una parte del CRM: il Cruscotto al centro, le altre sull'ellisse. */
 export function riquadroModulo(sc, id) {
   const m = GEO.moduli;
-  const altri = sc.moduli.filter((x) => x.id !== "dashboard");
+  const altri = sc.moduli.filter((x) => x.id !== "cruscotto");
   let c;
-  if (id === "dashboard") c = { x: m.cx, y: m.cy };
+  if (id === "cruscotto") c = { x: m.cx, y: m.cy };
   else {
     const k = altri.findIndex((x) => x.id === id);
     if (k < 0) throw new Error(`modulo sconosciuto: ${id}`);
-    const a = (-90 + (360 * k) / altri.length) * Math.PI / 180;
+    const a = (m.angolo0 + (360 * k) / altri.length) * Math.PI / 180;
     c = { x: m.cx + m.rx * Math.cos(a), y: m.cy + m.ry * Math.sin(a) };
   }
   return { cx: c.x, cy: c.y, x: c.x - m.w / 2, y: c.y - m.h / 2, w: m.w, h: m.h };
@@ -208,25 +214,30 @@ export function monta(radice, lez, contesto) {
   const s_ = R.svg, h = R.html, tx = R.testo;
   const g = GEO;
 
-  const s = { vista: "pianta", domanda: "", ipotesi: "", percorso: false, modulo_aperto: "dashboard", scelte: {}, verificato: false, comandi: [], segmento: "" };
+  const s = { vista: "pianta", domanda: "", ipotesi: "", percorso: false, modulo_aperto: "cruscotto", scelte: {}, verificato: false, comandi: [], segmento: "" };
   let dove = "ingresso";
   let diario = [];
   let ultimo = null;
   let costruita = false;
+  let rivelati = 0; // «Decidi tu»: spiegazioni già mostrate (una per ogni comando dello studente)
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
   const gruppi = {};
   const gruppo = (id, titolo, ...figli) => { gruppi[id] = h("div", { class: ["percorso", "controlla"].includes(id) ? "pc-gruppo pc-azione" : "pc-gruppo", "data-gruppo": id }, titolo ? h("h4", {}, titolo) : null, ...figli); return gruppi[id]; };
   gruppo("vista", E.vista, h("div", { class: "segmentato", role: "group", "aria-label": E.vista }, ...VISTE.map((v) => h("button", { "data-v": v, onclick: () => cambia({ vista: v }) }, E[`vista_${v}`]))));
-  gruppo("stanze", E.stanze, h("p", { class: "pc-suggerimento" }, E.nota_pianta));
+  const segStanze = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.stanze },
+    ...sc.stanze.map((st) => h("button", { "data-v": st.id, onclick: () => entra(st.id, true) }, st.nome)));
+  gruppo("stanze", E.stanze, h("p", { class: "pc-suggerimento" }, E.nota_pianta), segStanze);
   const segDomande = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.domanda },
     h("button", { "data-v": "", onclick: () => cambia({ domanda: "", ipotesi: "", percorso: false }) }, E.nessuna_domanda),
     ...sc.domande.map((d) => h("button", { "data-v": d.id, onclick: () => cambia({ domanda: d.id, ipotesi: "", percorso: false }) }, d.testo)));
   gruppo("domanda", E.domanda, segDomande);
   const btnPercorso = h("button", { class: "btn btn-primario pc-bottone", onclick: () => mostraPercorso(true) }, E.mostra_percorso);
   gruppo("percorso", null, btnPercorso);
-  gruppo("moduli", E.moduli, h("p", { class: "pc-suggerimento" }, E.nota_moduli));
+  const segModuli = h("div", { class: "segmentato verticale", role: "group", "aria-label": E.moduli },
+    ...sc.moduli.map((m) => h("button", { "data-v": m.id, onclick: () => apriModulo(m.id, true) }, m.nome)));
+  gruppo("moduli", E.moduli, h("p", { class: "pc-suggerimento" }, E.nota_moduli), segModuli);
   const zonaFrasi = h("div", {});
   const segFrasi = {};
   sc.frasi.forEach((f, i) => {
@@ -236,7 +247,8 @@ export function monta(radice, lez, contesto) {
     zonaFrasi.append(h("div", { class: "pc-frase", "data-frase": f.id }, h("b", {}, riempi(T.frase, { n: i + 1 })), " ", f.testo, seg));
   });
   gruppo("frasi", E.frasi, zonaFrasi);
-  gruppo("controlla", null, h("button", { class: "btn btn-primario pc-bottone", onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario pc-bottone", onclick: () => controlla() }, E.controlla);
+  gruppo("controlla", null, btnControlla);
   const zonaPasso = h("div", {});
   const zonaAltri = h("div", {});
   comandi.append(h("h3", {}, E.titolo_comandi), zonaPasso, h("details", { class: "pc-altri" }, h("summary", {}, E.altri_comandi), zonaAltri));
@@ -298,7 +310,7 @@ export function monta(radice, lez, contesto) {
   for (const m of sc.moduli) {
     const r = riquadroModulo(sc, m.id);
     const gI = s_("g", { "data-modulo": m.id });
-    const ruolo = m.id === "dashboard" ? "agente" : "dato";
+    const ruolo = m.id === "cruscotto" ? "agente" : "dato";
     const fondo = s_("rect", { class: "ka-bordo-fuoco", x: r.x, y: r.y, width: r.w, height: r.h, rx: 12, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 });
     gI.append(fondo);
     const righe = m.righe_nome || [m.nome];
@@ -344,10 +356,13 @@ export function monta(radice, lez, contesto) {
       x.fondo.style.setProperty("stroke-width", evid[id] ? "3.5" : "2");
     }
   }
-  function disegnaCarte(opz = {}) {
+  let gettoni = [];
+  function disegnaCarte() {
     gCarte.replaceChildren();
     for (const c of Object.values(cassetti)) c.n = 0;
-    const v = opz.verdetti ? verifica(sc, s.scelte) : null;
+    const v = s.verificato ? verifica(sc, s.scelte) : null;
+    const visti = v ? Math.min(rivelati, v.totali) : 0;
+    gettoni = [];
     sc.frasi.forEach((f, i) => {
       const r = riquadroCarta(i);
       const scelta = s.scelte[f.id];
@@ -356,8 +371,24 @@ export function monta(radice, lez, contesto) {
         tx({ x: r.x + 10, y: r.y + 19, "font-size": PX.testo, "font-weight": 800, fill: C("inchiostro") }, riempi(T.frase, { n: i + 1 })),
         tx({ x: r.x + 10, y: r.y + 38, "font-size": PX.testo, fill: scelta ? C("agente", "testo") : C("tenue") }, scelta ? trova(sc.categorie, scelta, "categoria").nome : E.scelta_vuota));
       gCarte.append(gC);
-      if (v) gC.dataset.esito = v.righe[i].esito;
+      if (i < visti) {
+        const riga = v.righe[i];
+        const ruolo = { giusto: "ok", quasi: "avviso", sbagliato: "errore", vuoto: "errore" }[riga.esito];
+        const segno = riga.esito === "giusto" ? "✓" : riga.esito === "quasi" ? "≈" : "✗";
+        gC.dataset.esito = riga.esito;
+        gC.querySelector("rect").style.setProperty("stroke", C(ruolo));
+        gC.querySelector("rect").style.setProperty("fill", C(ruolo, "chiaro"));
+        gC.style.setProperty("opacity", "0.35");
+        // un segno «#n ✓/≈/✗» sta nella categoria giusta, colorato secondo la risposta data
+        const cas = cassetti[f.migliore];
+        const dest = { x: cas.r.x + 10 + cas.n * 64, y: cas.r.y + 36 };
+        cas.n += 1;
+        const gettone = s_("g", {}, s_("rect", { x: dest.x, y: dest.y, width: 56, height: 26, rx: 13, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 }),
+          tx({ x: dest.x + 28, y: dest.y + 18, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, `#${i + 1} ${segno}`));
+        gettoni.push({ g: gettone, dest, ruolo, cas });
+      }
     });
+    for (const x of gettoni) gCarte.append(x.g);
   }
   function disegnaFermo() {
     titolo.textContent = E[`titolo_${s.vista}`];
@@ -373,8 +404,9 @@ export function monta(radice, lez, contesto) {
     for (const f of Object.values(frecce)) { f.p.style.setProperty("stroke", C("linea")); f.p.style.setProperty("stroke-width", "3"); }
     for (const x of Object.values(isole)) { x.g.style.setProperty("opacity", "1"); x.fondo.style.setProperty("stroke-width", "2"); }
     gEntita.replaceChildren();
-    contatore.textContent = " ";
     disegnaCarte();
+    const vr = s.verificato && s.vista === "classifica" ? rivelate(verifica(sc, s.scelte), rivelati) : null;
+    contatore.textContent = vr ? riempi(E.giuste, { n: vr.giuste, tot: sc.frasi.length }) : " ";
     aggiornaComandi();
     disegnaDestra();
   }
@@ -387,7 +419,7 @@ export function monta(radice, lez, contesto) {
     figli.push(h("h4", {}, E.diario), h("div", { class: "pc-diario" }, ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     const voci = sc.glossario.filter((v) => v.passi.includes(s.segmento));
     if (voci.length) figli.push(h("h4", {}, E.glossario), h("ul", { class: "pc-glossario" }, ...voci.map((v) => h("li", {}, h("b", {}, v.termine), " — ", v[contesto.lingua]))));
-    figli.push(h("div", { class: "pc-esercizio" }, E.esercizio), h("div", { class: "pc-regola" }, E.regola));
+    figli.push(h("div", { class: "pc-esercizio" }, E.esercizio), h("div", { class: "pc-regola" }, E.regola), h("p", { class: "pc-suggerimento" }, E.finzione));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -402,12 +434,17 @@ export function monta(radice, lez, contesto) {
     if (ordine.some((n, i) => zonaPasso.children[i] !== n)) for (const n of ordine) zonaPasso.append(n);
     gruppi.vista.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.vista)));
     segDomande.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.domanda)));
+    segStanze.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.ipotesi)));
+    segModuli.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(s.vista === "moduli" && b.dataset.v === s.modulo_aperto)));
     btnPercorso.disabled = !s.domanda;
     const v = s.verificato ? verifica(sc, s.scelte) : null;
+    const tutteViste = !!v && rivelati >= v.totali;
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : tutteViste ? E.rivelate_tutte : E.prossima;
+    btnControlla.disabled = tutteViste;
     sc.frasi.forEach((f, i) => {
       segFrasi[f.id].querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.scelte[f.id])));
       const carta = zonaFrasi.children[i];
-      carta.className = `pc-frase${v ? ` ${v.righe[i].esito}` : ""}`;
+      carta.className = `pc-frase${v && i < rivelati ? ` ${v.righe[i].esito}` : ""}`;
     });
   }
   const annota = (classe, testo) => { diario = [{ classe, testo }, ...diario].slice(0, 4); };
@@ -423,6 +460,7 @@ export function monta(radice, lez, contesto) {
       el.style.setProperty("transform-origin", "center");
       if (!(await R.anima(el, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "scale(1)" }], { durata: D.media, curva: kit.CURVE.rimbalzo }))) { for (const x of tutte) { x.style.setProperty("opacity", "1"); x.style.setProperty("transform", "none"); } return false; }
     }
+    for (const x of tutte) x.style.setProperty("transform", "none"); // a riposo: nessuna scala residua (kit.pulsa vuole solo traslazioni)
     costruita = true;
     return true;
   }
@@ -442,6 +480,7 @@ export function monta(radice, lez, contesto) {
     filo.setAttribute("opacity", "0");
     gBadge.replaceChildren();
     s.ipotesi = id;
+    segStanze.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === id)));
     const st = trova(sc.stanze, id, "stanza");
     const v = valutaIpotesi(sc, s.domanda, id);
     if (!(await cammina(id))) return false;
@@ -483,7 +522,7 @@ export function monta(radice, lez, contesto) {
       note.replaceChildren();
       notaBanda(t.breve, t.n === tappe.length ? "ok" : "azione");
       dett.push(t.testo);
-      if (!(await R.attendi(D.pausa * 3))) return false;
+      if (!(await R.attendi(sc.tempi.pausa_tappa_ms))) return false;
     }
     ultimo = { classe: "ok", testo: riempi(T.dove, { dove: d.dove }), dettagli: dett };
     if (conDiario) annota("ok", `${E.mostra_percorso} → ${tappe.length}`);
@@ -494,6 +533,7 @@ export function monta(radice, lez, contesto) {
     if (s.vista !== "moduli") return false;
     R.annulla();
     s.modulo_aperto = id;
+    segModuli.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === id)));
     const m = trova(sc.moduli, id, "modulo");
     for (const f of Object.values(frecce)) { f.p.style.setProperty("stroke", C("linea")); f.p.style.setProperty("stroke-width", "3"); }
     const coinvolti = new Set([id, ...m.legge, ...sc.moduli.filter((x) => x.legge.includes(id)).map((x) => x.id)]);
@@ -526,51 +566,43 @@ export function monta(radice, lez, contesto) {
     });
     await Promise.all(pacchetti.map(({ p, f }) => R.viaggia(p, f.tr, { durata: D.viaggio * 1.2 })));
     for (const { p } of pacchetti) p.remove();
-    const legge = m.legge.length ? riempi(T.modulo_legge, { moduli: m.legge.map((k) => trova(sc.moduli, k, "modulo").nome).join(", ") }) : "";
+    const legge = m.legge.length ? riempi(T.modulo_legge, { parti: m.legge.map((k) => trova(sc.moduli, k, "modulo").nome).join(", ") }) : "";
     const testo = `${m.entita.length ? riempi(T.modulo_aperto, { nome: m.nome, entita: m.entita.join(", ") }) : riempi(T.modulo_vuoto, { nome: m.nome })} ${legge}`.trim();
     ultimo = { classe: "neutro", testo, dettagli: [m.nota] };
     if (conDiario) annota("ok", m.nome);
     disegnaDestra();
     return true;
   }
-  async function controlla() {
+  /**
+   * «Decidi tu»: ogni comando dello studente («Controlla», poi «Mostra la prossima») mostra UNA spiegazione in più;
+   * dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente legge e poi preme.
+   * tutte = true (apertura di un passo già verificato): tutte le spiegazioni, senza animazione.
+   */
+  async function controlla(tutte) {
     R.annulla();
-    s.vista = "classifica";
-    s.verificato = true;
-    disegnaFermo();
     const v = verifica(sc, s.scelte);
-    let giuste = 0;
-    contatore.textContent = riempi(E.giuste, { n: 0, tot: v.totali });
-    for (let i = 0; i < sc.frasi.length; i++) {
-      const f = sc.frasi[i];
-      const riga = v.righe[i];
-      const carta = gCarte.children[i];
+    if (!s.verificato || s.vista !== "classifica") { s.vista = "classifica"; s.verificato = true; rivelati = 0; }
+    if (tutte === true) rivelati = v.totali;
+    const nuovo = tutte !== true && rivelati < v.totali;
+    if (nuovo) rivelati += 1;
+    const vr = rivelate(v, rivelati);
+    const fine = vr.tutte;
+    ultimo = { classe: fine ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro", testo: fine ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }), dettagli: vr.righe.map((x) => x.testo) };
+    disegnaFermo();
+    if (nuovo) {
+      const i = rivelati - 1;
+      const x = gettoni[i];
       const r = riquadroCarta(i);
-      const cas = cassetti[f.migliore];
-      const ruolo = { giusto: "ok", quasi: "avviso", sbagliato: "errore", vuoto: "errore" }[riga.esito];
-      const segno = riga.esito === "giusto" ? "✓" : riga.esito === "quasi" ? "≈" : "✗";
       note.replaceChildren();
-      notaBanda(f.testo, ruolo);
-      // un gettone «#n ✓/≈/✗» parte dalla carta e vola nel cassetto giusto, colorato secondo la risposta
-      carta.querySelector("rect").style.setProperty("stroke", C(ruolo));
-      carta.querySelector("rect").style.setProperty("fill", C(ruolo, "chiaro"));
-      const dest = { x: cas.r.x + 10 + cas.n * 64, y: cas.r.y + 36 };
-      cas.n += 1;
-      const gettone = s_("g", {}, s_("rect", { x: dest.x, y: dest.y, width: 56, height: 26, rx: 13, fill: C(ruolo, "chiaro"), stroke: C(ruolo), "stroke-width": 2 }),
-        tx({ x: dest.x + 28, y: dest.y + 18, "text-anchor": "middle", "font-size": PX.testo, "font-weight": 800, fill: C(ruolo, "testo") }, `#${i + 1} ${segno}`));
-      gCarte.append(gettone);
-      if (!(await R.anima(gettone, [{ translate: `${r.x + 40 - dest.x}px ${r.y + 10 - dest.y}px`, opacity: 0.4 }, { translate: "0px 0px", opacity: 1 }], { durata: D.lunga, curva: kit.CURVE.muove }))) return false;
-      R.anima(carta, [{ opacity: 1 }, { opacity: 0.35 }], { durata: D.breve });
-      if (riga.esito === "giusto") { giuste += 1; await R.contatore(contatore, giuste - 1, giuste, { durata: D.media, formatta: (n) => riempi(E.giuste, { n, tot: v.totali }) }); }
-      else await R.scuoti(cas.g, { ampiezza: 3 });
-      if (!(await R.attendi(D.pausa))) return false;
+      notaBanda(sc.frasi[i].testo, x.ruolo);
+      if (!(await R.anima(x.g, [{ translate: `${r.x + 40 - x.dest.x}px ${r.y + 10 - x.dest.y}px`, opacity: 0.4 }, { translate: "0px 0px", opacity: 1 }], { durata: D.lunga, curva: kit.CURVE.muove }))) return false;
+      if (v.righe[i].esito !== "giusto") await R.scuoti(x.cas.g, { ampiezza: 3 });
     }
-    note.replaceChildren();
-    notaBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
-    ultimo = { classe: v.giuste === v.totali ? "ok" : "avviso", testo: v.sintesi, dettagli: v.righe.map((x) => x.testo) };
-    annota(ultimo.classe, v.sintesi);
-    aggiornaComandi();
-    disegnaDestra();
+    if (fine) {
+      note.replaceChildren();
+      notaBanda(v.sintesi, v.giuste === v.totali ? "ok" : "avviso");
+      if (nuovo) { annota(ultimo.classe, v.sintesi); disegnaDestra(); }
+    }
     return true;
   }
 
@@ -584,6 +616,7 @@ export function monta(radice, lez, contesto) {
   function scegli(id, cat) {
     s.scelte = { ...s.scelte, [id]: cat };
     s.verificato = false;
+    rivelati = 0;
     ultimo = null;
     R.annulla();
     disegnaFermo();
@@ -600,6 +633,7 @@ export function monta(radice, lez, contesto) {
     if (!Array.isArray(nuovo.comandi) || nuovo.comandi.some((c) => !(c in GRUPPI))) throw new Error("stato_animazione: comandi non validi");
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.frasi.length : 0;
     s.segmento = segmentoId || (lez.segmenti.find((x) => JSON.stringify(x.stato_animazione) === JSON.stringify(stato)) || {}).id || "";
     diario = [];
     ultimo = null;
@@ -611,7 +645,7 @@ export function monta(radice, lez, contesto) {
         if (s.percorso && s.domanda) await mostraPercorso(false);
         else if (s.ipotesi) await entra(s.ipotesi, false);
       } else if (s.vista === "moduli") await apriModulo(s.modulo_aperto, false);
-      else if (s.verificato) await controlla();
+      else if (s.verificato) await controlla(true);
     })();
   }
 
@@ -619,6 +653,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, entra, mostraPercorso, apriModulo, controlla, verifica: () => verifica(sc, s.scelte) },
+    _prova: { stato: s, regia: R, entra, mostraPercorso, apriModulo, controlla, scegli, rivelati: () => rivelati, verifica: () => verifica(sc, s.scelte) },
   };
 }

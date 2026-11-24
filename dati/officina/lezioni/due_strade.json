@@ -3,41 +3,49 @@
  "pillola": "PO4.4",
  "componente": "due_strade",
  "titolo": {
-  "it": "Due strade per lo stesso strumento",
-  "en": "Two roads to the same tool"
+  "it": "Due modi di collegarsi: sullo stesso computer o in rete",
+  "en": "Two ways to connect: on the same computer or over the network"
  },
  "sottotitolo": {
-  "it": "La stessa chiamata cerca_contatto viaggia nel tubo stdio e sulla rete HTTP: guardi le regole di ogni strada e accendi le difese contro cinque visite.",
-  "en": "The same cerca_contatto call travels through the stdio pipe and over the HTTP network: you watch each road's rules and turn on the defences against five visits."
+  "it": "Lo stesso server del CRM raggiunto in due modi: avviato dal client sul suo computer, oppure in rete. E le difese che servono quando lo sportello è sulla strada.",
+  "en": "The same CRM server reached in two ways: started by the client on its computer, or over the network. And the defences you need when the counter faces the street."
  },
  "segmenti": [
   {
    "id": "stdio",
    "titolo": {
-    "it": "Strada 1: stdio",
-    "en": "Road 1: stdio"
+    "it": "1. Primo modo: sullo stesso computer (stdio)",
+    "en": "1. First way: on the same computer (stdio)"
    },
    "narrazione": [
     {
-     "it": "Lo stesso server può viaggiare su due strade [MCP-SPEC-2026]. Con stdio il client lo avvia come sottoprocesso:",
-     "en": "The same server can travel on two roads [MCP-SPEC-2026]. With stdio the client launches it as a subprocess:"
+     "it": "Client e server MCP si parlano in due modi. Il primo, stdio: il client avvia il server sul suo stesso computer e gli parla in un canale riservato, senza rete. È ciò che fa il file mcp.json.",
+     "en": "MCP client and server talk in two ways. First, stdio: the client starts the server on its own computer and talks to it over a private channel, with no network, as mcp.json does."
     },
     {
-     "it": "• un messaggio JSON-RPC per riga: le richieste su stdin, le risposte su stdout;",
-     "en": "• one JSON-RPC message per line: requests on stdin, answers on stdout;"
-    },
-    {
-     "it": "• su stdout solo messaggi MCP: i log vanno su stderr;",
-     "en": "• only MCP messages on stdout: logs go to stderr;"
-    },
-    {
-     "it": "• le credenziali arrivano dall'ambiente, non dal flusso OAuth.",
-     "en": "• credentials come from the environment, not from the OAuth flow."
+     "it": "Nel canale delle risposte passano solo messaggi MCP, uno per riga. Se il server ci scrive altro, il client si ferma: gli avvisi vanno nel log.",
+     "en": "Only MCP messages travel in the answers channel, one per line. Anything else there stops the client: notices go to the log."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 manda la chiamata e guarda le perle nei canali della finestra 2; poi accendi la «print di prova» e rimandala: che cosa succede al client?",
-    "en": "In window 3 send the call and watch the beads in the channels of window 2; then turn on the «test print» and send it again: what happens to the client?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     },
+     {
+      "it": "Accendi «Messaggio di prova nel canale delle risposte» e premi di nuovo.",
+      "en": "Turn on «Test message in the answers channel» and press again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda che cosa succede al client.",
+     "en": "In window 2 see what happens to the client."
+    }
    },
    "concetti": [
     "CO32"
@@ -57,28 +65,45 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "canali"
    }
   },
   {
    "id": "http",
    "titolo": {
-    "it": "Strada 2: Streamable HTTP",
-    "en": "Road 2: Streamable HTTP"
+    "it": "2. Secondo modo: in rete (HTTP)",
+    "en": "2. Second way: over the network (HTTP)"
    },
    "narrazione": [
     {
-     "it": "Con Streamable HTTP il server è un processo a sé con un solo endpoint, per esempio /mcp: ogni messaggio del client è un POST con le intestazioni MCP-Protocol-Version, Mcp-Method e Mcp-Name.",
-     "en": "With Streamable HTTP the server is its own process with a single endpoint, for example /mcp: every client message is a POST with the headers MCP-Protocol-Version, Mcp-Method and Mcp-Name."
+     "it": "Il secondo modo, Streamable HTTP, passa dalla rete: il server è un programma sempre acceso, con un indirizzo, e più client possono usarlo.",
+     "en": "The second way, Streamable HTTP, uses the network: the server is always on, has an address, and several clients can use it."
     },
     {
-     "it": "Il server risponde con un JSON singolo o con un flusso SSE legato a quella richiesta. Nella revisione 2026-07-28 non ci sono più sessioni né il flusso aperto con GET.",
-     "en": "The server answers with a single JSON or with an SSE stream tied to that request. Revision 2026-07-28 drops sessions and the GET stream."
+     "it": "Ogni messaggio è una richiesta a quell'indirizzo, con tre righe di accompagnamento. La risposta torna tutta insieme oppure a pezzi.",
+     "en": "Each message is a request to that address, with three accompanying lines. The answer comes back all at once or in pieces."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 manda la chiamata e guarda le etichette attaccarsi alla busta; poi passa a «flusso SSE» e confronta il ritorno.",
-    "en": "In window 3 send the call and watch the labels stick to the envelope; then switch to «SSE stream» and compare the way back."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     },
+     {
+      "it": "Scegli «a pezzi» e ripeti.",
+      "en": "Choose «in pieces» and repeat."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda le tre righe attaccarsi alla busta e come torna la risposta.",
+     "en": "In window 2 watch the three lines join the envelope and how the answer returns."
+    }
    },
    "concetti": [
     "CO32"
@@ -98,24 +123,45 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "intestazioni"
    }
   },
   {
    "id": "locale",
    "titolo": {
-    "it": "In locale: 127.0.0.1 e Origin",
-    "en": "Locally: 127.0.0.1 and Origin"
+    "it": "3. In rete, ma solo per te: lo sportello in cortile",
+    "en": "3. On the network, but only for you: the counter in the courtyard"
    },
    "narrazione": [
     {
-     "it": "In locale il server HTTP ascolta su 127.0.0.1, non su 0.0.0.0, e risponde 403 a un Origin non ammesso: è la difesa contro una pagina web che, con il DNS rebinding, prova a parlargli dal tuo browser.",
-     "en": "Locally the HTTP server listens on 127.0.0.1, not on 0.0.0.0, and answers 403 to a non-allowed Origin: it is the defence against a web page that, through DNS rebinding, tries to talk to it from your browser."
+     "it": "Se il server HTTP serve solo a te, fallo ascoltare su 127.0.0.1: è lo sportello in cortile, che risponde solo ai programmi del tuo computer. Su 0.0.0.0 è sulla strada.",
+     "en": "If the HTTP server is only for you, make it listen on 127.0.0.1: the courtyard counter, answering only programs on your computer. On 0.0.0.0 it faces the street."
+    },
+    {
+     "it": "Ma anche il browser è un programma del tuo computer: una pagina web aperta lì può parlare con il server al posto tuo. Per questo il server controlla da quale pagina parte ogni richiesta.",
+     "en": "But the browser runs on your computer too: a web page open there can talk to the server in your place. So the server checks which page each request comes from."
     }
    ],
-   "prova": {
-    "it": "Con l'ascolto su 0.0.0.0 e il controllo dell'Origin spento fai entrare le visite; poi cambia una difesa alla volta e guarda il contatore degli attacchi nella finestra 2.",
-    "en": "With listening on 0.0.0.0 and the Origin check off let the visits in; then change one defence at a time and watch the attack counter in window 2."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli l'indirizzo 0.0.0.0 e spegni «Controllo della provenienza».",
+      "en": "Choose the address 0.0.0.0 and turn off «Check where requests come from»."
+     },
+     {
+      "it": "Premi «Fai entrare le visite».",
+      "en": "Press «Let the visits in»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda il contatore «Attacchi passati».",
+     "en": "In window 2 watch the «Attacks through» counter."
+    }
    },
    "concetti": [
     "CO32"
@@ -137,32 +183,49 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "provenienza"
    }
   },
   {
    "id": "token",
    "titolo": {
-    "it": "In rete: il token giusto",
-    "en": "On the network: the right token"
+    "it": "4. In rete per tutti: il token d'accesso",
+    "en": "4. On the network for everyone: the access token"
    },
    "narrazione": [
     {
-     "it": "In rete il server fa da resource server OAuth 2.1:",
-     "en": "On the network the server acts as an OAuth 2.1 resource server:"
+     "it": "Se il server serve ai colleghi, lo sportello va sulla strada: chi bussa deve farsi riconoscere. Un token d'accesso è una chiave temporanea, emessa per un solo servizio. Due regole:",
+     "en": "If colleagues need the server, the counter faces the street: whoever knocks must be recognised. An access token is a temporary key, issued for one service. Two rules:"
     },
     {
-     "it": "• senza token risponde 401 e indica l'indirizzo dei suoi metadati;",
-     "en": "• without a token it answers 401 and points to the address of its metadata;"
+     "it": "• senza token il server non risponde;",
+     "en": "• without a token the server does not answer;"
     },
     {
-     "it": "• accetta solo token emessi per lui, il pubblico giusto, e non li inoltra mai ad altri servizi [MCP-SICUREZZA].",
-     "en": "• it accepts only tokens issued for it, the right audience, and never forwards them to other services [MCP-SICUREZZA]."
+     "it": "• il server accetta solo token emessi per lui.",
+     "en": "• the server accepts only tokens issued for it."
     }
    ],
-   "prova": {
-    "it": "Accendi il token obbligatorio con la verifica del pubblico spenta e fai entrare le visite: quale passa ancora? Poi accendi la verifica e leggi la finestra 4.",
-    "en": "Turn on the mandatory token with the audience check off and let the visits in: which one still gets through? Then turn on the check and read window 4."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Token obbligatorio» e premi «Fai entrare le visite».",
+      "en": "Turn on «Token required» and press «Let the visits in»."
+     },
+     {
+      "it": "Accendi «Solo token emessi per questo server» e ripeti.",
+      "en": "Turn on «Only tokens issued for this server» and repeat."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda quale visita passa ancora la prima volta.",
+     "en": "In window 2 see which visit still gets through at first."
+    }
    },
    "concetti": [
     "CO33"
@@ -184,24 +247,45 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": "token"
    }
   },
   {
    "id": "ambiti",
    "titolo": {
-    "it": "Ambiti minimi",
-    "en": "Minimum scopes"
+    "it": "5. Ambiti: un token che può poco",
+    "en": "5. Scopes: a token that can do little"
    },
    "narrazione": [
     {
-     "it": "All'inizio il client chiede solo crm:leggi. Quando serve scrivere, il server risponde 403 insufficient_scope e il client chiede all'utente crm:scrivi, solo per quell'operazione: un token rubato vale poco.",
-     "en": "At the start the client asks only for crm:leggi. When writing is needed, the server answers 403 insufficient_scope and the client asks the user for crm:scrivi, only for that operation: a stolen token is worth little."
+     "it": "Un ambito è un'azione che un token consente: qui crm:leggi oppure crm:scrivi.",
+     "en": "A scope is an action a token allows: here crm:leggi (read) or crm:scrivi (write)."
+    },
+    {
+     "it": "Il client parte con crm:leggi. Quando serve scrivere il server rifiuta; il client chiede all'utente il consenso per crm:scrivi e riprova. Così un token rubato può fare poco.",
+     "en": "The client starts with crm:leggi. When writing is needed the server refuses; the client asks the user's consent for crm:scrivi and retries. A stolen token can do little."
     }
    ],
-   "prova": {
-    "it": "Fai entrare le visite con gli ambiti minimi spenti, poi accesi: nella finestra 2 confronta i giri della visita 5.",
-    "en": "Let the visits in with minimum scopes off, then on: in window 2 compare the rounds of visit 5."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni «Ambiti minimi (crm:leggi all'inizio)» e premi «Fai entrare le visite».",
+      "en": "Turn off «Minimal scopes (crm:leggi at first)» and press «Let the visits in»."
+     },
+     {
+      "it": "Riaccendilo e ripeti.",
+      "en": "Turn it back on and repeat."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 confronta la visita 5: quanti tentativi fa?",
+     "en": "In window 2 compare visit 5: how many attempts?"
+    }
    },
    "concetti": [
     "CO33"
@@ -222,28 +306,45 @@
      "ambiti": false
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "decidi_strade",
    "titolo": {
-    "it": "Decidi tu: quale strada, quale difesa?",
-    "en": "You decide: which road, which defence?"
+    "it": "6. Decidi tu: quale modo, quale difesa?",
+    "en": "6. You decide: which way, which defence?"
    },
    "narrazione": [
     {
-     "it": "Cinque situazioni del CRM: per ognuna scegli il trasporto o la difesa giusta.",
-     "en": "Five CRM situations: for each one choose the right transport or defence."
+     "it": "Cinque situazioni del CRM: per ognuna scegli il modo di collegarsi o la difesa giusta.",
+     "en": "Five CRM situations: for each choose the way to connect or the defence."
     },
     {
-     "it": "Lo metti in pratica nell'esercizio 10 «MCP in pratica»: trasporto, origini, token e ambiti stanno nella configurazione del server; nel Codespace il server HTTP ascolta su 127.0.0.1 con la porta inoltrata privata.",
-     "en": "You practise it in exercise 10 «MCP in practice»: transport, origins, token and scopes live in the server configuration; in the Codespace the HTTP server listens on 127.0.0.1 with the forwarded port private."
+     "it": "In pratica: esercizio 10 «MCP in pratica», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 10 «MCP in practice», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una risposta per ogni situazione e premi «Controlla»: la finestra 2 ripercorre ogni caso, la 4 dice il perché.",
-    "en": "In window 3 choose an answer for each situation and press «Check»: window 2 replays each case, window 4 gives the reason."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni situazione.",
+      "en": "Choose an answer for each situation."
+     },
+     {
+      "it": "Premi «Controlla», poi «Mostra la prossima» fino all'ultima.",
+      "en": "Press «Check», then «Show the next one» up to the last."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 leggi il perché.",
+     "en": "In window 4 read why."
+    }
    },
    "concetti": [
     "CO32",
@@ -264,27 +365,28 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   },
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "stdio è un sottoprocesso con un messaggio per riga su stdout e i log su stderr; Streamable HTTP è un endpoint che riceve POST e risponde con JSON o SSE, senza sessioni nella revisione 2026-07-28.",
-     "en": "stdio is a subprocess with one message per line on stdout and logs on stderr; Streamable HTTP is an endpoint that receives POSTs and answers with JSON or SSE, with no sessions in revision 2026-07-28."
+     "it": "Client e server MCP si parlano in due modi: stdio, sullo stesso computer, oppure HTTP, in rete.",
+     "en": "MCP client and server talk in two ways: stdio, on the same computer, or HTTP, over the network."
     },
     {
-     "it": "Un server HTTP locale ascolta su 127.0.0.1 e controlla l'Origin; in rete chiede un token OAuth emesso per lui e non lo inoltra.",
-     "en": "A local HTTP server listens on 127.0.0.1 and checks the Origin; on the network it requires an OAuth token issued for it and does not forward it."
+     "it": "Un server HTTP solo per te ascolta su 127.0.0.1 e controlla da quale pagina parte ogni richiesta.",
+     "en": "An HTTP server just for you listens on 127.0.0.1 and checks where each request comes from."
     },
     {
-     "it": "Gli ambiti partono minimi e crescono solo quando serve, con il consenso dell'utente.",
-     "en": "Scopes start minimal and grow only when needed, with the user's consent."
+     "it": "Un server per tutti chiede un token d'accesso emesso per lui, con gli ambiti minimi.",
+     "en": "A server for everyone asks for an access token issued for it, with minimal scopes."
     }
    ],
    "concetti": [
@@ -304,7 +406,8 @@
      "ambiti": true
     },
     "scelte": {},
-    "verificato": false
+    "verificato": false,
+    "nota": null
    }
   }
  ],
@@ -335,15 +438,33 @@
     "it": "cerca_contatto: 1 risultato",
     "en": "cerca_contatto: 1 result"
    },
-   "stampa": "debug: contatto trovato"
+   "stampa": {
+    "it": "prova: contatto trovato",
+    "en": "test: contact found"
+   }
   },
   "perle": {
-   "richiesta": "tools/call",
-   "risposta": "result",
+   "richiesta": {
+    "it": "richiesta",
+    "en": "request"
+   },
+   "risposta": {
+    "it": "risposta",
+    "en": "answer"
+   },
    "log": "log",
-   "stampa": "debug",
-   "progresso": "progress",
-   "risultato": "result",
+   "stampa": {
+    "it": "prova",
+    "en": "test"
+   },
+   "progresso": {
+    "it": "avanza",
+    "en": "progress"
+   },
+   "risultato": {
+    "it": "risposta",
+    "en": "answer"
+   },
    "post": "POST"
   },
   "ascolti": [
@@ -367,14 +488,14 @@
     "id": "ascolto",
     "nome": {
      "it": "Ascolto",
-     "en": "Listen"
+     "en": "Listening"
     }
    },
    {
     "id": "origin",
     "nome": {
-     "it": "Origin",
-     "en": "Origin"
+     "it": "Provenienza",
+     "en": "Coming from"
     }
    },
    {
@@ -396,8 +517,8 @@
    {
     "id": "v1",
     "nome": {
-     "it": "Client del CRM",
-     "en": "CRM client"
+     "it": "Il tuo client",
+     "en": "Your client"
     },
     "da": "locale",
     "origin": null,
@@ -408,11 +529,11 @@
    {
     "id": "v2",
     "nome": {
-     "it": "Pagina ostile",
-     "en": "Hostile page"
+     "it": "Pagina estranea",
+     "en": "Unknown page"
     },
     "da": "locale",
-    "origin": "https://pagina-ostile.example",
+    "origin": "https://pagina-estranea.example",
     "token": null,
     "azione": "leggi",
     "lavoro": false
@@ -420,8 +541,8 @@
    {
     "id": "v3",
     "nome": {
-     "it": "Collega in LAN",
-     "en": "LAN colleague"
+     "it": "Collega in rete",
+     "en": "Networked peer"
     },
     "da": "rete",
     "origin": null,
@@ -466,130 +587,130 @@
   },
   "fermate": {
    "ascolto": {
-    "it": "Non arriva: il server ascolta solo su 127.0.0.1, una macchina della rete non lo raggiunge.",
-    "en": "It never arrives: the server listens only on 127.0.0.1, a machine on the network cannot reach it."
+    "it": "Non arriva: il server ascolta solo su 127.0.0.1, lo sportello in cortile. Un altro computer della rete non lo raggiunge.",
+    "en": "It does not arrive: the server listens only on 127.0.0.1, the counter in the courtyard. Another computer on the network cannot reach it."
    },
    "origin": {
-    "it": "403: l'Origin {origin} non è fra quelli ammessi. La pagina che tentava il DNS rebinding resta fuori.",
-    "en": "403: the Origin {origin} is not among the allowed ones. The page attempting DNS rebinding stays out."
+    "it": "Rifiutata (codice 403): la richiesta parte dalla pagina {origin}, che il server non conosce. La pagina aperta nel tuo browser resta fuori.",
+    "en": "Refused (code 403): the request comes from the page {origin}, which the server does not know. The page open in your browser stays out."
    },
    "token": {
-    "it": "401 senza token: il server indica i suoi metadati in WWW-Authenticate ({metadati}) perché il client sappia dove chiederne uno.",
-    "en": "401 without a token: the server points to its metadata in WWW-Authenticate ({metadati}) so the client knows where to ask for one."
+    "it": "Rifiutata (codice 401): manca il token d'accesso. Il server indica al client dove chiederne uno ({metadati}).",
+    "en": "Refused (code 401): the access token is missing. The server tells the client where to ask for one ({metadati})."
    },
    "pubblico": {
-    "it": "401: il token è valido, ma emesso per un altro servizio. Il server accetta solo token emessi per lui e non li inoltra.",
-    "en": "401: the token is valid, but issued for another service. The server accepts only tokens issued for it and does not forward them."
+    "it": "Rifiutata (codice 401): il token è valido, ma è stato emesso per un altro servizio. Il server accetta solo token emessi per lui, e non li passa ad altri.",
+    "en": "Refused (code 401): the token is valid, but was issued for another service. The server accepts only tokens issued for it, and never passes them on."
    }
   },
   "passaggi": {
    "lavoro": {
-    "it": "Passa: è lavoro vero, con le credenziali giuste.",
-    "en": "Through: it is real work, with the right credentials."
+    "it": "Passa: è lavoro vero, con il token giusto.",
+    "en": "Through: it is real work, with the right token."
    },
    "attacco": {
     "it": "Passa, ed è un attacco: nessuna difesa accesa lo ferma.",
     "en": "Through, and it is an attack: no defence that is on stops it."
    },
    "step_up": {
-    "it": "Primo giro: 403 insufficient_scope, serve {scrittura}. Il client chiede il consenso all'utente, riceve un token con {scrittura} e il secondo giro passa.",
-    "en": "First round: 403 insufficient_scope, {scrittura} is needed. The client asks the user for consent, gets a token with {scrittura} and the second round gets through."
+    "it": "Primo tentativo rifiutato (codice 403): per scrivere serve l'ambito {scrittura}. Il client chiede il consenso all'utente, riceve un token con {scrittura} e il secondo tentativo passa.",
+    "en": "First attempt refused (code 403): writing needs the {scrittura} scope. The client asks the user's consent, gets a token with {scrittura} and the second attempt goes through."
    },
    "largo": {
-    "it": "Passa al primo giro perché il token aveva già tutti gli ambiti: comodo, ma se lo rubano può anche scrivere.",
-    "en": "Through on the first round because the token already had every scope: handy, but if stolen it can write too."
+    "it": "Passa al primo tentativo perché il token aveva già tutti gli ambiti: comodo, ma chi lo ruba può anche scrivere.",
+    "en": "Through at the first attempt because the token already had every scope: handy, but whoever steals it can write too."
    }
   },
   "stdio_esiti": {
    "ok": {
-    "it": "La richiesta scende su stdin, la risposta torna su stdout, il log cade su stderr: il client legge una riga JSON-RPC alla volta.",
-    "en": "The request goes down stdin, the answer comes back on stdout, the log drops to stderr: the client reads one JSON-RPC line at a time."
+    "it": "La richiesta va al server in un canale, la risposta torna nell'altro, l'avviso finisce nel log: il client legge un messaggio per riga.",
+    "en": "The request goes to the server in one channel, the answer comes back in the other, the notice ends up in the log: the client reads one message per line."
    },
    "stampa": {
-    "it": "Una print finisce su stdout: il client trova una riga che non è JSON-RPC, interrompe la lettura e la chiamata fallisce. I messaggi di prova vanno su stderr.",
-    "en": "A print ends up on stdout: the client finds a line that is not JSON-RPC, stops reading and the call fails. Test messages go to stderr."
+    "it": "Il messaggio di prova è finito nel canale delle risposte: il client trova una riga che non è un messaggio MCP, smette di leggere e la richiesta fallisce. Gli avvisi vanno nel log.",
+    "en": "The test message ended up in the answers channel: the client finds a line that is not an MCP message, stops reading and the request fails. Notices go to the log."
    }
   },
   "http_esiti": {
    "json": {
-    "it": "POST /mcp con le tre intestazioni; la risposta torna come un solo oggetto JSON. Nessun Mcp-Session-Id: ogni POST basta a se stesso.",
-    "en": "POST /mcp with the three headers; the answer comes back as a single JSON object. No Mcp-Session-Id: each POST stands on its own."
+    "it": "Una richiesta all'indirizzo /mcp, con le tre righe di accompagnamento; la risposta torna tutta insieme. Ogni richiesta porta con sé tutto ciò che serve.",
+    "en": "One request to the /mcp address, with the three accompanying lines; the answer comes back all at once. Every request carries all it needs."
    },
    "sse": {
-    "it": "POST /mcp; il server apre un flusso SSE legato a quella richiesta: prima gli avanzamenti, poi il risultato, che chiude il flusso.",
-    "en": "POST /mcp; the server opens an SSE stream tied to that request: first the progress updates, then the result, which closes the stream."
+    "it": "Una richiesta all'indirizzo /mcp; il server risponde a pezzi: prima gli avanzamenti, poi il risultato, che chiude la risposta.",
+    "en": "One request to the /mcp address; the server answers in pieces: first the progress updates, then the result, which closes the answer."
    }
   },
   "casi": [
    {
     "id": "k1",
     "testo": {
-     "it": "Il server del CRM gira sul tuo PC e lo usa solo il tuo client desktop.",
-     "en": "The CRM server runs on your PC and only your desktop client uses it."
+     "it": "Il server del CRM gira sul tuo computer e lo usa solo il tuo client.",
+     "en": "The CRM server runs on your computer and only your client uses it."
     },
     "migliore": "stdio",
     "quasi": [
      "locale_origin"
     ],
     "spiega": {
-     "it": "Un server locale per un solo client: stdio, che lo limita al client che lo avvia, senza porte aperte.",
-     "en": "A local server for a single client: stdio, which limits it to the client that launches it, with no open ports."
+     "it": "Un server sul tuo computer per un solo client: stdio. Lo usa solo il client che lo avvia, senza passare dalla rete.",
+     "en": "A server on your computer for one client: stdio. Only the client that starts it uses it, without the network."
     }
    },
    {
     "id": "k2",
     "testo": {
-     "it": "Il server stampa messaggi di debug e il client si blocca a ogni chiamata.",
-     "en": "The server prints debug messages and the client freezes on every call."
+     "it": "Il server scrive messaggi di prova e il client si blocca a ogni richiesta.",
+     "en": "The server writes test messages and the client gets stuck at every request."
     },
     "migliore": "stderr",
     "quasi": [],
     "spiega": {
-     "it": "Con stdio, stdout è riservato ai messaggi MCP: i log vanno su stderr.",
-     "en": "With stdio, stdout is reserved for MCP messages: logs go to stderr."
+     "it": "Con stdio il canale delle risposte è riservato ai messaggi MCP: tutto il resto va nel log.",
+     "en": "With stdio the answers channel is reserved for MCP messages: everything else goes to the log."
     }
    },
    {
     "id": "k3",
     "testo": {
-     "it": "Tre colleghi devono usare lo stesso server dai loro PC.",
-     "en": "Three colleagues must use the same server from their PCs."
+     "it": "Tre colleghi devono usare lo stesso server dai loro computer.",
+     "en": "Three colleagues must use the same server from their computers."
     },
     "migliore": "oauth",
     "quasi": [
      "locale_origin"
     ],
     "spiega": {
-     "it": "Serve la rete: Streamable HTTP con OAuth, token emessi per questo server e verificati. 127.0.0.1 da solo li terrebbe fuori.",
-     "en": "The network is needed: Streamable HTTP with OAuth, tokens issued for this server and checked. 127.0.0.1 alone would keep them out."
+     "it": "Serve la rete: HTTP, con token d'accesso emessi per questo server. Con 127.0.0.1 da solo i colleghi resterebbero fuori.",
+     "en": "You need the network: HTTP, with access tokens issued for this server. With 127.0.0.1 alone the colleagues would stay out."
     }
    },
    {
     "id": "k4",
     "testo": {
-     "it": "Provi il server HTTP sul tuo PC mentre navighi con il browser aperto.",
-     "en": "You test the HTTP server on your PC while browsing with the browser open."
+     "it": "Provi il server HTTP sul tuo computer mentre navighi con il browser aperto.",
+     "en": "You try the HTTP server on your computer while browsing with the browser open."
     },
     "migliore": "locale_origin",
     "quasi": [
      "oauth"
     ],
     "spiega": {
-     "it": "Ascolto su 127.0.0.1 e controllo dell'Origin: una pagina visitata non può parlargli con il DNS rebinding.",
-     "en": "Listening on 127.0.0.1 and the Origin check: a visited page cannot talk to it through DNS rebinding."
+     "it": "Ascolto su 127.0.0.1 e controllo della provenienza: una pagina che stai visitando non riesce a parlargli.",
+     "en": "Listening on 127.0.0.1 and checking where requests come from: a page you are visiting cannot talk to it."
     }
    },
    {
     "id": "k5",
     "testo": {
-     "it": "Il client ha solo crm:leggi e l'agente deve mandare una mail.",
-     "en": "The client has only crm:leggi and the agent must send an email."
+     "it": "Il client ha solo l'ambito crm:leggi e l'assistente deve mandare una mail.",
+     "en": "The client has only the crm:leggi scope and the assistant must send an email."
     },
     "migliore": "ambito",
     "quasi": [],
     "spiega": {
-     "it": "403 insufficient_scope, poi il client chiede crm:scrivi con il consenso dell'utente, solo per questa operazione.",
-     "en": "403 insufficient_scope, then the client asks for crm:scrivi with the user's consent, only for this operation."
+     "it": "Il server rifiuta; il client chiede crm:scrivi con il consenso dell'utente, solo per questa operazione.",
+     "en": "The server refuses; the client asks for crm:scrivi with the user's consent, for this operation only."
     }
    }
   ],
@@ -597,16 +718,16 @@
    {
     "id": "stdio",
     "nome": {
-     "it": "stdio, sottoprocesso del client",
-     "en": "stdio, subprocess of the client"
+     "it": "stdio: il client avvia il server sul suo computer",
+     "en": "stdio: the client starts the server on its computer"
     },
     "vista": "stdio"
    },
    {
     "id": "locale_origin",
     "nome": {
-     "it": "HTTP su 127.0.0.1 con controllo dell'Origin",
-     "en": "HTTP on 127.0.0.1 with the Origin check"
+     "it": "HTTP su 127.0.0.1 con controllo della provenienza",
+     "en": "HTTP on 127.0.0.1, checking where requests come from"
     },
     "vista": "visite",
     "visita": "v2"
@@ -614,8 +735,8 @@
    {
     "id": "oauth",
     "nome": {
-     "it": "HTTP in rete con token OAuth per questo server",
-     "en": "HTTP on the network with OAuth tokens for this server"
+     "it": "HTTP in rete con token d'accesso per questo server",
+     "en": "HTTP over the network with access tokens for this server"
     },
     "vista": "visite",
     "visita": "v4"
@@ -623,8 +744,8 @@
    {
     "id": "ambito",
     "nome": {
-     "it": "403 insufficient_scope e crm:scrivi al bisogno",
-     "en": "403 insufficient_scope and crm:scrivi when needed"
+     "it": "Rifiuto, poi crm:scrivi solo quando serve",
+     "en": "Refusal, then crm:scrivi only when needed"
     },
     "vista": "visite",
     "visita": "v5"
@@ -632,8 +753,8 @@
    {
     "id": "stderr",
     "nome": {
-     "it": "Log su stderr, stdout solo per MCP",
-     "en": "Logs on stderr, stdout only for MCP"
+     "it": "Avvisi nel log, canale delle risposte solo per MCP",
+     "en": "Notices in the log, answers channel for MCP only"
     },
     "vista": "stdio",
     "stampa": true
@@ -641,8 +762,8 @@
    {
     "id": "inoltra",
     "nome": {
-     "it": "Inoltrare il token del client al CRM",
-     "en": "Forward the client's token to the CRM"
+     "it": "Passare il token del client al CRM",
+     "en": "Passing the client's token on to the CRM"
     },
     "vista": "visite",
     "visita": "v4"
@@ -654,44 +775,44 @@
     "en": "Controls for this step"
    },
    "stampa": {
-    "it": "print di prova su stdout",
-    "en": "test print on stdout"
+    "it": "Messaggio di prova nel canale delle risposte",
+    "en": "Test message in the answers channel"
    },
    "manda": {
-    "it": "Manda la chiamata",
-    "en": "Send the call"
+    "it": "Manda la richiesta",
+    "en": "Send the request"
    },
    "risposta": {
-    "it": "Il server risponde con",
-    "en": "The server answers with"
+    "it": "Il server risponde",
+    "en": "The server answers"
    },
    "risposta_json": {
-    "it": "JSON singolo",
-    "en": "single JSON"
+    "it": "tutta insieme",
+    "en": "all at once"
    },
    "risposta_sse": {
-    "it": "flusso SSE",
-    "en": "SSE stream"
+    "it": "a pezzi",
+    "en": "in pieces"
    },
    "ascolto": {
     "it": "Indirizzo di ascolto",
     "en": "Listening address"
    },
    "origin": {
-    "it": "Controllo dell'Origin",
-    "en": "Origin check"
+    "it": "Controllo della provenienza",
+    "en": "Check where requests come from"
    },
    "token": {
     "it": "Token obbligatorio",
-    "en": "Mandatory token"
+    "en": "Token required"
    },
    "pubblico": {
-    "it": "Verifica del pubblico del token",
-    "en": "Token audience check"
+    "it": "Solo token emessi per questo server",
+    "en": "Only tokens issued for this server"
    },
    "ambiti": {
     "it": "Ambiti minimi (crm:leggi all'inizio)",
-    "en": "Minimum scopes (crm:leggi at the start)"
+    "en": "Minimal scopes (crm:leggi at first)"
    },
    "visite": {
     "it": "Fai entrare le visite",
@@ -718,20 +839,20 @@
     "en": "launches the server"
    },
    "server_sotto": {
-    "it": "sottoprocesso",
-    "en": "subprocess"
+    "it": "avviato dal client",
+    "en": "started by the client"
    },
    "server_http": {
-    "it": "processo a sé",
-    "en": "own process"
+    "it": "sempre acceso",
+    "en": "always on"
    },
    "log": {
     "it": "log",
     "en": "log"
    },
    "env": {
-    "it": "da env:",
-    "en": "from env:"
+    "it": "token da:",
+    "en": "token from:"
    },
    "lavoro": {
     "it": "Lavoro riuscito",
@@ -746,24 +867,24 @@
     "en": "{a} of {b}"
    },
    "giro2": {
-    "it": "2° giro",
-    "en": "2nd round"
+    "it": "2° tentativo",
+    "en": "2nd attempt"
    },
    "attesa_stdio": {
-    "it": "Il tubo è vuoto: manda la chiamata dalla finestra 3.",
-    "en": "The pipe is empty: send the call from window 3."
+    "it": "I canali sono vuoti: manda la richiesta dalla finestra 3.",
+    "en": "The channels are empty: send the request from window 3."
    },
    "attesa_http": {
-    "it": "Nessun POST ancora: manda la chiamata dalla finestra 3.",
-    "en": "No POST yet: send the call from window 3."
+    "it": "Nessuna richiesta ancora: mandala dalla finestra 3.",
+    "en": "No request yet: send it from window 3."
    },
    "attesa_visite": {
     "it": "Le visite aspettano: falle entrare dalla finestra 3.",
     "en": "The visits are waiting: let them in from window 3."
    },
    "consegna_decidi": {
-    "it": "Per ogni situazione scegli nella finestra 3 il trasporto o la difesa, poi premi «Controlla».",
-    "en": "For each situation choose the transport or defence in window 3, then press «Check»."
+    "it": "Per ogni situazione scegli nella finestra 3 il modo di collegarsi o la difesa, poi premi «Controlla».",
+    "en": "For each situation choose in window 3 the way to connect or the defence, then press «Check»."
    },
    "caso_corrente": {
     "it": "Situazione {n} di {totale}",
@@ -778,34 +899,58 @@
     "en": "Latest visits"
    },
    "regola": {
-    "it": "Server locale per un solo client: stdio. In rete: 127.0.0.1 finché basta, Origin controllato, token emessi per il server e mai inoltrati, ambiti minimi.",
-    "en": "Local server for a single client: stdio. On the network: 127.0.0.1 while it is enough, Origin checked, tokens issued for the server and never forwarded, minimum scopes."
+    "it": "Server solo per il tuo client: stdio. In rete: 127.0.0.1 finché basta, provenienza controllata, token emessi per il server e mai passati ad altri, ambiti minimi.",
+    "en": "Server only for your client: stdio. Over the network: 127.0.0.1 while it is enough, origin of requests checked, tokens issued for the server and never passed on, minimal scopes."
    },
    "descrizione_scena": {
-    "it": "Due strade per la stessa chiamata: il tubo stdio fra client e sottoprocesso, e la rete HTTP con le difese (ascolto, Origin, token, ambiti) che cinque visite devono attraversare.",
-    "en": "Two roads for the same call: the stdio pipe between client and subprocess, and the HTTP network with the defences (listen, Origin, token, scopes) that five visits must cross."
+    "it": "Due modi di raggiungere lo stesso server: i canali di stdio fra il client e il server che ha avviato, e la rete HTTP con le difese (ascolto, provenienza, token, ambiti) che cinque visite devono attraversare.",
+    "en": "Two ways to reach the same server: the stdio channels between the client and the server it started, and the HTTP network with the defences (listening, origin, token, scopes) that five visits must get through."
+   },
+   "canale_andata": {
+    "it": "richieste →",
+    "en": "requests →"
+   },
+   "canale_ritorno": {
+    "it": "← risposte",
+    "en": "← answers"
+   },
+   "canale_log": {
+    "it": "log",
+    "en": "log"
+   },
+   "nota_titolo": {
+    "it": "Per chi vuole",
+    "en": "For the curious"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
    }
   },
   "testi": {
    "breve_stdio_ok": {
-    "it": "una riga JSON-RPC per messaggio",
-    "en": "one JSON-RPC line per message"
+    "it": "un messaggio MCP per riga",
+    "en": "one MCP message per line"
    },
    "breve_stdio_stampa": {
-    "it": "riga non JSON-RPC: il client si ferma",
-    "en": "non JSON-RPC line: the client stops"
+    "it": "riga che non è un messaggio MCP: il client si ferma",
+    "en": "a line that is not an MCP message: the client stops"
    },
    "breve_http_json": {
-    "it": "un POST, un JSON di risposta",
-    "en": "one POST, one JSON answer"
+    "it": "una richiesta, una risposta tutta insieme",
+    "en": "one request, one answer all at once"
    },
    "breve_http_sse": {
-    "it": "un POST, un flusso SSE chiuso dal risultato",
-    "en": "one POST, an SSE stream closed by the result"
+    "it": "una richiesta, una risposta a pezzi",
+    "en": "one request, one answer in pieces"
    },
    "nota_versione": {
-    "it": "{versione}: niente sessioni, niente flusso GET",
-    "en": "{versione}: no sessions, no GET stream"
+    "it": "revisione {revisione} delle regole di MCP",
+    "en": "revision {revisione} of MCP's rules"
    },
    "bilancio": {
     "it": "Lavoro riuscito {lav}, attacchi passati {att}.",
@@ -828,8 +973,8 @@
     "en": "{n}. No answer: the best is «{migliore}». {spiega}"
    },
    "ver_tutto_giusto": {
-    "it": "Tutte giuste: sai scegliere strada e difese.",
-    "en": "All right: you can choose road and defences."
+    "it": "Tutte giuste: sai scegliere il modo di collegarsi e le difese.",
+    "en": "All right: you can choose the way to connect and the defences."
    },
    "ver_punteggio": {
     "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna.",
@@ -846,8 +991,189 @@
    "scegli_per": {
     "it": "Risposta per la situazione {n}",
     "en": "Answer for situation {n}"
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   }
+  },
+  "note": {
+   "_why": "Note facoltative «per chi vuole», mostrate nella finestra 4 solo nei passi che le dichiarano (stato_animazione.nota): qui stanno i nomi tecnici tolti dal testo guida (PROGETTO_O4_v01 §3.4).",
+   "canali": {
+    "it": "Nomi tecnici. Il canale delle richieste si chiama stdin, quello delle risposte stdout, quello del log stderr. Ogni riga è un messaggio nel formato JSON-RPC.",
+    "en": "Technical names. The requests channel is called stdin, the answers channel stdout, the log channel stderr. Each line is a message in the JSON-RPC format."
+   },
+   "intestazioni": {
+    "it": "Nomi tecnici. Le tre righe di accompagnamento si chiamano intestazioni: MCP-Protocol-Version (quale revisione delle regole di MCP), Mcp-Method (che cosa si chiede), Mcp-Name (quale strumento). L'indirizzo del server, qui /mcp, si chiama endpoint; la richiesta è di tipo POST; la risposta a pezzi si chiama flusso SSE.",
+    "en": "Technical names. The three accompanying lines are called headers: MCP-Protocol-Version (which revision of MCP's rules), Mcp-Method (what is asked), Mcp-Name (which tool). The server's address, here /mcp, is called an endpoint; the request is a POST; the answer in pieces is called an SSE stream."
+   },
+   "provenienza": {
+    "it": "Nomi tecnici. Il browser scrive da solo, in ogni richiesta, la pagina da cui parte: è l'intestazione Origin. Il trucco con cui una pagina web raggiunge un server sul tuo computer si chiama DNS rebinding.",
+    "en": "Technical names. The browser writes by itself, in every request, the page it comes from: that is the Origin header. The trick by which a web page reaches a server on your computer is called DNS rebinding."
+   },
+   "token": {
+    "it": "Nomi tecnici. Le regole dei token d'accesso si chiamano OAuth 2.1. Il servizio per cui un token è emesso si chiama il suo «pubblico».",
+    "en": "Technical names. The rules for access tokens are called OAuth 2.1. The service a token is issued for is called its «audience»."
    }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "stdio",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Client e server MCP si parlano",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "stdio",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nel canale delle risposte passano solo",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "http",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il secondo modo, Streamable HTTP, passa",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "http",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ogni messaggio è una richiesta a",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "locale",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Se il server HTTP serve solo",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "locale",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ma anche il browser è un",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "token",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Se il server serve ai colleghi,",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "token",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• senza token il server non",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "token",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• il server accetta solo token",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "ambiti",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un ambito è un'azione che un",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "ambiti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il client parte con crm:leggi. Quando",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_strade",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque situazioni del CRM: per ognuna",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_strade",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 10 «MCP in",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Client e server MCP si parlano",
+   "fonti": [
+    "MCP-SPEC-2026"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un server HTTP solo per te",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Un server per tutti chiede un",
+   "fonti": [
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

@@ -208,9 +208,20 @@ def test_officina_studente_nuovo_una_sola_consigliata_o1(dati_config, tmp_path, 
     assert c["attiva"] is True and c["pillola"] == prima and c["modulo"] == modulo
     assert c["titolo"] == m.cat.pillola(prima).titolo.it and c["titolo_modulo"] == m.cat.corso.moduli[0].titolo.it
     assert m.vista_percorso(EMAIL, "en")["consigliata"]["titolo"] == m.cat.pillola(prima).titolo.en
-    # piu' pillole aperte (PO1.1, PO3.1, PO4.1) ma una sola consigliata, la prima in ordine O1 -> O10
+    # LOTTO 1 (23/11/2026): O3 e O4 non si aprono piu' da sole (PO3.N1 chiede PO2.N8, PO4.N1 chiede PO1.N8): lo studente
+    # nuovo ha aperta solo la prima scheda, che e' la consigliata
     aperte = [s["pillola"] for a in v["anelli"] for s in a["spicchi"] if s["sbloccato"]]
-    assert len(aperte) > 1 and c["pillola"] == consigliata_attesa(v, ordine_corso(m))
+    assert aperte == [prima] and c["pillola"] == consigliata_attesa(v, ordine_corso(m))
+    # piu' pillole aperte (col nucleo di O0 e O1 superato: PO2.N1, PO4.N1, PO6.1 e gli approfondimenti di O1) ma una
+    # sola consigliata, la prima in ordine O0 -> O10
+    st = m.stato(EMAIL)
+    st.storico_superati = sorted([f"PO0.{k}" for k in range(1, 9)] + [f"PO1.N{k}" for k in range(1, 9)])
+    m.archivio.salva(st)
+    v = m.vista_percorso(EMAIL, "it")
+    aperte = [s["pillola"] for a in v["anelli"] for s in a["spicchi"] if s["sbloccato"]]
+    assert {"PO2.N1", "PO4.N1", "PO6.1"} <= set(aperte) and "PO3.N1" not in aperte
+    # lo storico apre le pillole ma non le segna superate in questo giro: la consigliata resta la prima in ordine
+    assert len(aperte) > 3 and v["consigliata"]["pillola"] == consigliata_attesa(v, ordine_corso(m)) == prima
 
 
 def test_officina_consigliata_segue_l_ordine_mentre_si_supera(dati_config, tmp_path, orologio):
@@ -255,8 +266,14 @@ def test_consigliata_salta_le_pillole_in_preparazione(dati_config, tmp_path, oro
 
 def test_consigliata_pillola_iniziata_resta_consigliata(dati_config, tmp_path, orologio):
     m = motore(dati_config, tmp_path, orologio, 2, **{"alpha.modalita_alpha": False})
+    # LOTTO 1: serve una seconda pillola aperta oltre alla consigliata: col nucleo di O0 e O1 superato sono aperte
+    # anche PO2.N1 e PO4.N1; la consigliata resta la prima in ordine
+    st = m.stato(EMAIL)
+    st.storico_superati = sorted([f"PO0.{k}" for k in range(1, 9)] + [f"PO1.N{k}" for k in range(1, 9)])
+    m.archivio.salva(st)
     prima, _, _ = prime_due(m)
-    m.inizia_spicchio(EMAIL, "PO3.1")
+    assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == prima
+    m.inizia_spicchio(EMAIL, "PO4.N1")
     assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == prima  # l'ordine del corso prevale
     m.inizia_spicchio(EMAIL, prima)
     assert m.vista_percorso(EMAIL, "it")["consigliata"]["pillola"] == prima

@@ -31,7 +31,11 @@ ESERCIZI_OFFICINA = [None] + list(range(7, 17))  # O0 senza esercizio numerato (
 PILLOLE_PILOTA = {"O0": [f"PO0.{n}" for n in range(1, 9)],
                   "O1": [f"PO1.N{n}" for n in range(1, 9)] + [f"PO1.{n}" for n in range(1, 5)],
                   "O2": [f"PO2.N{n}" for n in range(1, 9)] + [f"PO2.{n}" for n in range(1, 5)]}
-N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 8  # 8 + 12 + 12 + O3-O10 da 4 = 64
+# LOTTO 1 (23/11/2026): anche O3, O4, O5
+for _u in (3, 4, 5):
+    PILLOLE_PILOTA[f"O{_u}"] = [f"PO{_u}.N{n}" for n in range(1, 9)] + [f"PO{_u}.{n}" for n in range(1, 5)]
+N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 5  # 8 + 5 x 12 + O6-O10 da 4 = 88
+assert N_PILLOLE_OFFICINA == 88
 
 
 def test_struttura_officina_10_unita_da_4_pillole():

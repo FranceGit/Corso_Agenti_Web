@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None, conferma=chiedi_conferma) -> int:
     p = argparse.ArgumentParser(prog="assistente", description="Assistente libero dell'Officina (finto / ollama / groq)")
     p.add_argument("domanda", nargs="*")
     p.add_argument("--config", default=None, help="percorso di assistente.json (predefinito: quello del pacchetto)")
-    p.add_argument("--qualifica", default=None, metavar="NOME", help="qualifica un lead con un'uscita strutturata")
+    p.add_argument("--qualifica", default=None, metavar="NOME", help="qualifica un lead con una risposta strutturata")
     p.add_argument("--schema", default=None, help="schema della qualifica (predefinito: qualifica.schema della configurazione)")
     p.add_argument("--ciclo", default=None, metavar="DOMANDA", help="ciclo degli strumenti dimostrativi")
     a = p.parse_args(argv)

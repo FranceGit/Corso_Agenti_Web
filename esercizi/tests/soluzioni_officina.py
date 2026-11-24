@@ -78,7 +78,7 @@ REQUISITI_O2, DOCKERFILE_O2, COMPOSE_O2, ENV_O2 = _O2["requirements.txt"], _O2["
 CLASSIFICATORE_ORIGINALE, CLASSIFICATORE_GIUSTO = REPLIES_ORIGINALE, REPLIES_GIUSTO
 SCHEMA_O3 = json.dumps({
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://officina.local/schemas/lead-create-request.schema.json",
+    "$id": "https://crm-aziendale.example/schemi/lead-create-request.schema.json",
     "title": "LeadCreateRequest", "description": "Richiesta di creazione di un lead.", "type": "object",
     "required": ["nome", "email", "azienda"],
     "properties": {"nome": {"type": "string", "minLength": 1, "maxLength": 255},
@@ -154,7 +154,7 @@ SERVER_CRM_O4 = json.dumps({'_why': "Server MCP del CRM dell'Officina: solo i tr
                    'variabile_token': 'CRM_MCP_TOKEN'},
      'ambiti_iniziali': ['crm:leggi'],
      'ambiti_su_richiesta': ['crm:scrivi']}, ensure_ascii=False, indent=2)
-PERMESSI_O3 = json.dumps({"soggetto": "agente-qualificazione", "internalUser": True,
+PERMESSI_O3 = json.dumps({"utente": "agente-qualificazione",
                           "azioni": ["contact:read", "activity:create", "timeline:read"]}, indent=2)
 ASSISTENTE_O5 = (RADICE_PROGETTO / "esercizi/assistente/assistente.json").read_text(encoding="utf-8")
 SCHEMA_O5 = (RADICE_PROGETTO / "esercizi/assistente/schema_qualifica.json").read_text(encoding="utf-8")
@@ -168,8 +168,8 @@ SOLUZIONI = {
         {"sintomo": "ordine_controlli", "chiave_scaduta": "silenzio", "dove_chiave": "segreto", "prima_causa": "chiamata_modello",
          "licenza": "studio"}),
     9: ({"lead-create-request.schema.json": SCHEMA_O3, "permessi_agente.json": PERMESSI_O3},
-        {"dominio": "assicurazioni", "forma": "monolite_modulare", "autorizzazione": "server_abac", "audit": "append_only",
-         "mcp": "secondaria", "agents": "generico", "campo_extra": "rifiutata", "webhook_doppio": "ignora", "firma": "hmac_costante"}),
+        {"capitolo": "c3", "codice_400": "dati_sbagliati", "autorizzazione": "server", "audit": "append_only",
+         "campo_extra": "rifiutata", "webhook_doppio": "ignora", "firma": "rifa_firma"}),
     10: ({"mcp.json": MCP_O4, "server_crm.json": SERVER_CRM_O4},
          {"quali_cartelle": "list_allowed_directories", "sola_lettura": "sparisce", "memoria_default": "node_modules",
           "pagina_ostile": "dato", "metadati": "rifiuta", "log_stdio": "stderr", "errore_data": "is_error",

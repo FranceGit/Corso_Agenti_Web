@@ -1,0 +1,112 @@
+{
+  "_why": "Dati del CRM aziendale INVENTATO per il nuovo O3 «Dentro un CRM enterprise» (lotto 1, 23/11/2026; PROGETTO_O3_v01 §2.0.5). È scritto da noi per il corso: nessun nome di progetti, autori o prodotti di terzi. Le 8 schede di nucleo (dati/officina/lezioni/o3n*.json) e l'esercizio guidato (dati/officina/esercizi_guidati/o3_agente_nel_crm.json) sono generati da questi valori con gli strumenti d'autore; l'esercizio 9 e il suo correttore li leggeranno da qui quando verranno riscritti (pacchetto P4 del progetto). Un valore cambiato qui va rigenerato nelle lezioni: la prova tests_js/lezioni/banco_crm.mjs controlla i conti (permessi usati, codici, campi obbligatori) sui dati delle lezioni.",
+  "versione_config": 1,
+
+  "nome": {"it": "CRM aziendale", "en": "Company CRM"},
+  "nota_finzione": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
+  },
+
+  "parti": {
+    "_why": "Le cinque parti del CRM (PO3.N1). «legge» elenca le parti da cui una parte prende i dati: il Cruscotto non conserva entità sue.",
+    "elenco": [
+      {"id": "contatti", "nome": {"it": "Contatti e aziende", "en": "Contacts and companies"}, "compito": {"it": "chi sono i clienti", "en": "who the customers are"}, "entita": ["contatto", "azienda"], "legge": []},
+      {"id": "vendite", "nome": {"it": "Vendite", "en": "Sales"}, "compito": {"it": "le trattative in corso", "en": "the deals in progress"}, "entita": ["opportunita"], "legge": []},
+      {"id": "attivita", "nome": {"it": "Attività", "en": "Activities"}, "compito": {"it": "le cose da fare", "en": "the things to do"}, "entita": ["attivita"], "legge": []},
+      {"id": "storico", "nome": {"it": "Storico", "en": "History"}, "compito": {"it": "chi ha fatto che cosa", "en": "who did what"}, "entita": ["voce_storico"], "legge": []},
+      {"id": "cruscotto", "nome": {"it": "Cruscotto", "en": "Dashboard"}, "compito": {"it": "i numeri della rete di vendita, presi dalle altre parti", "en": "the sales network's figures, taken from the other parts"}, "entita": [], "legge": ["contatti", "vendite", "attivita", "storico"]}
+    ]
+  },
+
+  "entita": {
+    "_why": "I tipi di dato che il CRM conserva, ognuno con una riga d'esempio (persone dal cast dell'Officina).",
+    "contatto": {"nome": {"it": "Contatto", "en": "Contact"}, "cosa": {"it": "una persona", "en": "a person"}, "esempio": {"it": "Marco Ruggeri · marco@alfa.example", "en": "Marco Ruggeri · marco@alfa.example"}},
+    "azienda": {"nome": {"it": "Azienda", "en": "Company"}, "cosa": {"it": "dove lavora quella persona", "en": "where that person works"}, "esempio": {"it": "Alfa Logistica · Torino", "en": "Alfa Logistica · Turin"}},
+    "opportunita": {"nome": {"it": "Opportunità", "en": "Opportunity"}, "cosa": {"it": "una trattativa con il suo stato", "en": "a deal with its stage"}, "esempio": {"it": "Marco Ruggeri · stato: qualificato · 12.000 euro previsti", "en": "Marco Ruggeri · stage: qualified · 12,000 euros expected"}},
+    "attivita": {"nome": {"it": "Attività", "en": "Activity"}, "cosa": {"it": "una cosa da fare per un contatto", "en": "something to do for a contact"}, "esempio": {"it": "Telefonare a Marco Ruggeri · giovedì", "en": "Call Marco Ruggeri · Thursday"}},
+    "voce_storico": {"nome": {"it": "Voce dello storico", "en": "History entry"}, "cosa": {"it": "chi ha fatto che cosa, e quando", "en": "who did what, and when"}, "esempio": {"it": "Laura Donati · ha modificato il contatto di Marco Ruggeri", "en": "Laura Donati · edited Marco Ruggeri's contact"}}
+  },
+
+  "documento_progetto": {
+    "_why": "L'indice del documento di progetto del CRM (PO3.N2): quattro capitoli. Il documento è in italiano e in inglese perché lo legge un manager (PROGETTO_O3_v01 §8.6).",
+    "capitoli": [
+      {"id": "c1", "numero": 1, "titolo": {"it": "Che cosa fa", "en": "What it does"}, "contiene": {"it": "a che cosa serve il CRM e a chi", "en": "what the CRM is for, and for whom"}},
+      {"id": "c2", "numero": 2, "titolo": {"it": "Le parti e le entità", "en": "The parts and the entities"}, "contiene": {"it": "come è diviso e quali dati conserva", "en": "how it is divided and which data it keeps"}},
+      {"id": "c3", "numero": 3, "titolo": {"it": "Chi può fare che cosa", "en": "Who can do what"}, "contiene": {"it": "le azioni concesse a persone e programmi", "en": "the actions granted to people and programs"}},
+      {"id": "c4", "numero": 4, "titolo": {"it": "Gli avvisi", "en": "The notices"}, "contiene": {"it": "che cosa il CRM comunica quando qualcosa cambia", "en": "what the CRM tells others when something changes"}}
+    ]
+  },
+
+  "lead": {
+    "_why": "Lo schema del lead (PO3.N3, PO3.N4, esercizio 9): gli stessi tre campi obbligatori dell'esercizio 9 e del progetto finale (nome, email, azienda), email con formato email, nessun campo in più. «forma_email» è l'espressione con cui la scena riconosce un indirizzo scritto bene (qualcosa, chiocciola, qualcosa, punto, qualcosa): controlla la forma, non l'esistenza.",
+    "campi_obbligatori": ["nome", "email", "azienda"],
+    "campo_con_formato": "email",
+    "forma_email": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+    "altri_campi_ammessi": false,
+    "esempio": {"nome": "Elena Vitale", "email": "elena@nord.example", "azienda": "Nord Impianti"},
+    "email_scritta_male": "elena-at-nord",
+    "campo_in_piu": {"campo": "note", "valore": "richiamare"}
+  },
+
+  "codici_risposta": {
+    "_why": "I tre codici di risposta del nucleo (PO3.N4): testo standard del protocollo e significato per un manager.",
+    "creato": "201",
+    "respinto": "400",
+    "vietato": "403",
+    "elenco": {
+      "201": {"testo": "201 Created", "traduzione": {"it": "creato: il dato è stato salvato", "en": "the data has been saved"}},
+      "400": {"testo": "400 Bad Request", "traduzione": {"it": "richiesta sbagliata: i dati non rispettano le regole, niente è stato salvato", "en": "the data breaks the rules: nothing has been saved"}},
+      "403": {"testo": "403 Forbidden", "traduzione": {"it": "vietato: a questo utente non è concesso farlo", "en": "this user is not allowed to do it"}}
+    }
+  },
+
+  "utenti": {
+    "_why": "I tre modi di far entrare l'agente nel CRM (PO3.N5). «azioni» = quante azioni può fare quell'utente: Laura Donati quelle di una persona della rete di vendita, l'utente che può tutto tutte quelle del CRM (5 entità per le azioni che il CRM prevede), l'utente dell'agente solo quelle del compito.",
+    "agente": "agente-qualificazione",
+    "collega": {"nome": "Laura Donati", "azioni": 9},
+    "che_puo_tutto": {"nome": "utente-generale", "azioni": 17}
+  },
+
+  "permessi": {
+    "_why": "Gli 8 permessi del file di partenza dell'agente (PO3.N6 ed esercizio 9: stessi nomi, senza parole di progetti di terzi), scritti «cosa:azione», e i 3 che il compito usa.",
+    "di_partenza": [
+      {"id": "contact:read", "traduzione": {"it": "leggere i contatti", "en": "read the contacts"}},
+      {"id": "contact:update", "traduzione": {"it": "modificare un contatto", "en": "edit a contact"}},
+      {"id": "contact:delete", "traduzione": {"it": "cancellare un contatto", "en": "delete a contact"}},
+      {"id": "company:read", "traduzione": {"it": "leggere le aziende", "en": "read the companies"}},
+      {"id": "company:delete", "traduzione": {"it": "cancellare un'azienda", "en": "delete a company"}},
+      {"id": "timeline:read", "traduzione": {"it": "leggere lo storico", "en": "read the history"}},
+      {"id": "opportunity:transition", "traduzione": {"it": "cambiare stato a una trattativa", "en": "change a deal's stage"}},
+      {"id": "activity:create", "traduzione": {"it": "scrivere un'attività", "en": "write an activity"}}
+    ],
+    "compito": [
+      {"id": "leggi_contatto", "permesso": "contact:read", "testo": {"it": "ha letto un contatto", "en": "read a contact"}},
+      {"id": "leggi_storico", "permesso": "timeline:read", "testo": {"it": "ha letto lo storico", "en": "read the history"}},
+      {"id": "scrivi_attivita", "permesso": "activity:create", "testo": {"it": "ha scritto un'attività", "en": "wrote an activity"}}
+    ],
+    "errore_dimostrativo": {"permesso": "contact:delete", "contatto": "Marco Ruggeri"},
+    "contatti_in_scena": ["Elena Vitale", "Marco Ruggeri"]
+  },
+
+  "evento": {
+    "_why": "L'evento d'esempio di PO3.N7: il lead di Elena Vitale passa a «qualificato». L'id è il codice unico con cui l'agente riconosce un avviso doppio; «webhook» è l'indirizzo dell'agente (solo il percorso: è un esempio, non porta da nessuna parte).",
+    "id": "evt_0412",
+    "tipo": "lead.qualified",
+    "contatto": "Elena Vitale",
+    "webhook": "/avvisi-crm",
+    "stati": {"prima": {"it": "nuovo", "en": "new"}, "dopo": {"it": "qualificato", "en": "qualified"}}
+  },
+
+  "esercizio_9": {
+    "_why": "Valori che il correttore dell'esercizio 9 (esercizi/catalogo/e09_crm_enterprise.py, versione 3.0) leggeva dal codice e ora legge da qui (PROGETTO_O3_v01 §4.2.4). I campi obbligatori dello schema del lead sono «lead.campi_obbligatori» e i permessi che servono all'agente sono quelli di «permessi.compito»: qui stanno solo i valori propri dell'esercizio.",
+    "formato_schema": "http://json-schema.org/draft-07/schema#",
+    "_why_formato_schema": "L'indirizzo che dichiara il formato dello schema (riga $schema): lo stesso dello schema del contatto da imitare, in esercizi/officina/materiale/o3/crm-aziendale/schemi/.",
+    "suffissi_distruttivi": [":delete", ":transition"],
+    "_why_suffissi_distruttivi": "Permessi che cancellano o spostano una trattativa: concessi all'agente bloccano l'esercizio (voto 0), perché un errore dell'agente non si potrebbe riparare.",
+    "campo_con_lunghezza": "nome",
+    "_why_campo_con_lunghezza": "Il campo di testo libero a cui il correttore chiede una lunghezza massima (maxLength), come nello schema del contatto.",
+    "lunghezza_massima_consigliata": 255,
+    "_why_lunghezza_massima_consigliata": "Valore suggerito nei testi dell'esercizio e usato nello schema del contatto; il correttore accetta qualsiasi lunghezza massima positiva."
+  }
+}

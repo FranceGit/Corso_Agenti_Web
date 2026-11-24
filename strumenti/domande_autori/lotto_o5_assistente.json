@@ -11,112 +11,112 @@
   "striscia": "definizione",
   "livello1": {
    "domanda": {
-    "it": "Nell'assistente dell'Officina il backend del modello è «astratto». Che cosa vuol dire, in pratica?",
-    "en": "In the Workshop assistant the model backend is «abstracted». What does that mean, in practice?"
+    "it": "Nell'assistente dell'Officina il chiamante non sa quale backend gli risponde. Che cosa vuol dire, in pratica?",
+    "en": "In the Workshop assistant the caller does not know which backend answers it. What does that mean, in practice?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Il chiamante usa solo chiedi(); quale backend risponde lo decide la configurazione",
-      "en": "The caller only uses chiedi(); which backend answers is decided by the configuration"
+      "it": "Il chiamante usa sempre la stessa riga; il backend lo sceglie un solo punto del programma",
+      "en": "The caller always uses the same line; the backend is picked by one single point of the program"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: una sola funzione per chi chiede, il motore si sceglie in assistente.json o con ASSISTENTE_BACKEND.",
-      "en": "Right: a single function for whoever asks, the engine is chosen in assistente.json or with ASSISTENTE_BACKEND."
+      "it": "Giusto: chi chiede non cambia, e la scelta del backend sta in un posto solo.",
+      "en": "Right: whoever asks does not change, and the choice of backend sits in one place only."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Il backend è una classe base astratta che il chiamante eredita per poter usare il modello",
-      "en": "The backend is an abstract base class that the caller inherits in order to use the model"
+      "it": "Il chiamante sceglie il backend a ogni domanda, leggendo lui stesso il file di configurazione",
+      "en": "The caller picks the backend at each question, reading the configuration file all by itself"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Confonde la parola con l'ereditarietà: il chiamante usa un'interfaccia, non eredita niente.",
-      "en": "It confuses the word with inheritance: the caller uses an interface, it inherits nothing."
+      "it": "Leggere la configurazione non è compito del chiamante: rileggi il passo 1.",
+      "en": "Reading the configuration is not the caller's job: read step 1 again."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Ogni backend ha la sua funzione e il chiamante sceglie di volta in volta quella giusta",
-      "en": "Each backend has its own function and the caller picks the right one each time"
+      "it": "Ogni backend ha la sua riga, e il chiamante usa quella del backend che preferisce",
+      "en": "Each backend has its own line, and the caller uses the one of the backend it prefers"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È l'opposto.",
-      "en": "It is the opposite."
+      "it": "Con una riga per backend il chiamante dovrebbe conoscerli tutti.",
+      "en": "With one line per backend the caller would have to know them all."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Il modello risponde sempre senza rete, perché il backend finto si finge tutti gli altri",
-      "en": "The model always answers without network, because the fake backend pretends to be all the others"
+      "it": "Il backend finto risponde sempre al posto degli altri due, che restano spenti",
+      "en": "The fake backend always answers instead of the other two, which stay off"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il finto è uno dei tre backend, non li sostituisce: ollama e groq rispondono davvero.",
-      "en": "The fake one is one of the three backends, it does not replace them: ollama and groq really answer."
+      "it": "Il finto è uno dei tre backend: non prende il posto degli altri.",
+      "en": "The fake one is one of the three backends: it does not take the place of the others."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Il chiamante deve conoscere URL, chiave e formato della risposta di ogni servizio usato",
-      "en": "The caller must know URL, key and answer format of every service it uses"
+      "it": "Il chiamante deve conoscere indirizzo, chiave e forma della risposta di ogni servizio",
+      "en": "The caller must know the address, key and answer shape of every service"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Non è ciò che fa un backend astratto.",
-      "en": "That is not what an abstract backend does."
+      "it": "Sono proprio i dettagli che il chiamante non deve portarsi dietro.",
+      "en": "These are exactly the details the caller must not carry around."
      }
     }
    ],
    "perche": {
-    "it": "Astrarre il backend vuol dire che chi chiede conosce solo il contratto (chiedi / rispondi) e non il motore.",
-    "en": "Abstracting the backend means that whoever asks knows only the contract (chiedi / rispondi) and not the engine."
+    "it": "Rileggi il passo 1: chi fa la domanda e chi decide quale backend risponde sono due parti diverse del programma.",
+    "en": "Read step 1 again: whoever asks and whoever decides which backend answers are two different parts of the program."
    }
   },
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Qual è il vantaggio principale di questa forma?",
-    "en": "What is the main advantage of this shape?"
+    "it": "Perché conviene che il chiamante non sappia quale backend risponde?",
+    "en": "Why is it worth it that the caller does not know which backend answers?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Meno righe nel chiamante",
-      "en": "Fewer lines in the caller"
+      "it": "Il chiamante scrive meno righe",
+      "en": "The caller writes fewer lines"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Succede, ma non è il punto: il punto è che il chiamante non cambia quando cambia il motore.",
-      "en": "It happens, but it is not the point: the point is that the caller does not change when the engine changes."
+      "it": "Può succedere, ma non è il vantaggio che la lezione mette in luce.",
+      "en": "It may happen, but it is not the advantage the lesson highlights."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Un solo modello per tutto",
-      "en": "A single model for everything"
+      "it": "Il modello diventa uno solo",
+      "en": "There becomes just one model"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Confonde interfaccia unica e modello unico: i modelli restano tre.",
-      "en": "It confuses single interface and single model: the models stay three."
+      "it": "I backend restano tre, ognuno con il suo modello o con le sue risposte fisse.",
+      "en": "The backends stay three, each with its own model or fixed answers."
      }
     },
     {
@@ -128,21 +128,21 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il costo dipende dal backend scelto, non dall'interfaccia.",
-      "en": "The cost depends on the chosen backend, not on the interface."
+      "it": "Il costo dipende dal backend scelto, non da chi fa la domanda.",
+      "en": "The cost depends on the chosen backend, not on whoever asks."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Il chiamante non cambia",
-      "en": "The caller does not change"
+      "it": "Il chiamante resta uguale",
+      "en": "The caller stays the same"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: si cambia motore dalla configurazione e il codice che chiede resta identico.",
-      "en": "Right: you change engine from the configuration and the code that asks stays identical."
+      "it": "Giusto: si cambia backend dalla configurazione e il codice che chiede resta identico.",
+      "en": "Right: you change backend from the configuration and the code that asks stays identical."
      }
     },
     {
@@ -154,21 +154,21 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "L'interfaccia non tocca la rete: groq resta in rete, ollama e finto no.",
-      "en": "The interface does not touch the network: groq stays online, ollama and fake do not."
+      "it": "La rete non dipende da chi fa la domanda.",
+      "en": "The network does not depend on whoever asks."
      }
     },
     {
      "id": "f",
      "testo": {
-      "it": "La chiave non serve più",
-      "en": "The key is no longer needed"
+      "it": "La chiave di Groq non serve più",
+      "en": "The Groq key is no longer needed"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Groq chiede sempre GROQ_API_KEY: l'interfaccia non la toglie.",
-      "en": "Groq always needs GROQ_API_KEY: the interface does not remove it."
+      "it": "Groq vuole la chiave in ogni caso.",
+      "en": "Groq wants the key in any case."
      }
     },
     {
@@ -180,21 +180,26 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il finto risponde da tabella o con un'eco riconoscibile, mai come un modello vero.",
-      "en": "The fake answers from a table or with a recognisable echo, never like a real model."
+      "it": "Il backend finto dà risposte fisse, scritte in un file.",
+      "en": "The fake backend gives fixed answers, written in a file."
      }
     }
    ],
    "perche": {
-    "it": "Con l'interfaccia unica il motore si cambia nella configurazione, e nessun chiamante va toccato.",
-    "en": "With the single interface the engine changes in the configuration, and no caller has to be touched."
+    "it": "Con l'ingresso unico il backend si cambia nella configurazione, e nessun chiamante va toccato.",
+    "en": "With the single entry point the backend changes in the configuration, and no caller has to be touched."
    }
   },
   "glossario": [
    {
+    "termine": "chiamante",
+    "it": "Il programma che fa la domanda all'assistente.",
+    "en": "The program that asks the assistant."
+   },
+   {
     "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq).",
-    "en": "The engine that produces the answer (fake, ollama or groq)."
+    "it": "Il servizio che fa davvero rispondere l'assistente: finto (risposte fisse), Ollama (sul tuo computer) o Groq (in rete).",
+    "en": "The service that really makes the assistant answer: fake (fixed answers), Ollama (on your computer) or Groq (online)."
    }
   ]
  },
@@ -210,21 +215,21 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "Nel repo assistente.json dice \"backend\": \"finto\". Vuoi provare Groq nel tuo codespace senza cambiare niente nel repo. Che cosa fai?",
-    "en": "In the repo assistente.json says \"backend\": \"finto\". You want to try Groq in your codespace without changing anything in the repo. What do you do?"
+    "it": "Nel repo assistente.json dice \"backend\": \"finto\". Vuoi provare Groq nel tuo Codespace senza cambiare niente nel repo. Che cosa fai?",
+    "en": "In the repo assistente.json says \"backend\": \"finto\". You want to try Groq in your Codespace without changing anything in the repo. What do you do?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
       "it": "Cambi \"backend\" in \"groq\" nel file e ti ricordi di rimetterlo prima del commit",
-      "en": "You change \"backend\" to \"groq\" in the file and remember to put it back before committing"
+      "en": "You change \"backend\" to \"groq\" in the file and remember to put it back before the commit"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Funziona finché te lo ricordi: il file versionato non va toccato.",
-      "en": "It works as long as you remember: the versioned file must not be touched."
+      "it": "Funziona finché te lo ricordi: il file del repo non va toccato.",
+      "en": "It works as long as you remember: the repo file must not be touched."
      }
     },
     {
@@ -237,20 +242,20 @@
      "tipo_distrattore": null,
      "spiegazione": {
       "it": "Giusto: la variabile sceglie il backend da fuori e il segreto porta la chiave; il file resta su finto.",
-      "en": "Right: the variable chooses the backend from outside and the secret brings the key; the file stays on finto."
+      "en": "Right: the variable picks the backend from outside and the secret brings the key; the file stays on fake."
      }
     },
     {
      "id": "C",
      "testo": {
       "it": "Aggiungi in assistente.json il campo api_key con la tua chiave di Groq",
-      "en": "You add the api_key field with your Groq key to assistente.json"
+      "en": "You add to assistente.json the api_key field with your Groq key"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Mette la chiave nel repo: il validatore la rifiuta e il correttore blocca l'esercizio.",
-      "en": "It puts the key in the repo: the validator rejects it and the grader blocks the exercise."
+      "it": "Mette la chiave nel repo, e l'assistente rifiuta il file.",
+      "en": "It puts the key in the repo, and the assistant refuses the file."
      }
     },
     {
@@ -262,8 +267,8 @@
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "L'assistente non chiede niente al primo avvio.",
-      "en": "The assistant asks nothing at first start."
+      "it": "L'assistente non chiede niente: se la chiave manca si ferma con un messaggio.",
+      "en": "The assistant asks for nothing: if the key is missing it stops with a message."
      }
     },
     {
@@ -275,109 +280,104 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Sposta i dettagli del motore nel chiamante, proprio ciò che l'interfaccia unica evita.",
-      "en": "It moves engine details into the caller, exactly what the single interface avoids."
+      "it": "Porta i dettagli del backend dentro il chiamante: proprio ciò che l'ingresso unico evita.",
+      "en": "It brings the backend details into the caller: exactly what the single entry point avoids."
      }
     }
    ],
    "perche": {
-    "it": "Da fuori si cambia solo il backend, con ASSISTENTE_BACKEND; la chiave arriva dall'ambiente.",
-    "en": "From outside only the backend changes, with ASSISTENTE_BACKEND; the key comes from the environment."
+    "it": "Rileggi il passo 3: il punto che sceglie il backend legge due cose. Quale delle due puoi cambiare senza toccare il repo?",
+    "en": "Read step 3 again: the point that picks the backend reads two things. Which one can you change without touching the repo?"
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Mentre tu provi Groq, quale backend usa il correttore sul tuo tentativo?",
-    "en": "While you try Groq, which backend does the grader use on your attempt?"
+    "it": "Un collega clona il repo così com'è e fa una domanda all'assistente senza impostare niente. Quale backend risponde?",
+    "en": "A colleague clones the repo as it is and asks the assistant a question without setting anything. Which backend answers?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Groq, perché la variabile del tuo codespace vale anche per il correttore",
-      "en": "Groq, because your codespace variable also applies to the grader"
+      "it": "Il finto: vale il campo backend del file",
+      "en": "The fake one: the file's backend field applies"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "La variabile vive nel tuo ambiente, non nel repo: il correttore non la vede.",
-      "en": "The variable lives in your environment, not in the repo: the grader does not see it."
+      "it": "Giusto: senza variabile vale il file, e nel repo il file dice finto.",
+      "en": "Right: with no variable the file applies, and in the repo the file says fake."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Ollama, perché è il backend locale di chi corregge gli esercizi",
-      "en": "Ollama, because it is the local backend of whoever grades the exercises"
+      "it": "Groq: è l'ultimo backend provato nel gruppo",
+      "en": "Groq: it is the last backend tried in the team"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Ollama richiede un servizio acceso: un correttore ripetibile non dipende da lui.",
-      "en": "Ollama needs a running service: a repeatable grader does not depend on it."
+      "it": "Quello che ognuno prova nel suo terminale non resta nel repo.",
+      "en": "What each person tries in their own terminal does not stay in the repo."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Groq a temperatura 0, così il voto resta comunque ripetibile",
-      "en": "Groq at temperature 0, so the grade stays repeatable anyway"
+      "it": "Nessuno: senza variabile l'assistente si ferma",
+      "en": "None: without the variable the assistant stops"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Temperatura 0 rende il modello il più possibile ripetibile, non identico: per il voto serve il finto.",
-      "en": "Temperature 0 makes the model as repeatable as possible, not identical: the grade needs the fake one."
+      "it": "Senza variabile non c'è nessun guasto: rileggi il passo 3.",
+      "en": "Without the variable there is no fault: read step 3 again."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Nessuno: senza la tua chiave il correttore non può dare il voto",
-      "en": "None: without your key the grader cannot give the grade"
+      "it": "Ollama, perché gira sul computer del collega",
+      "en": "Ollama, because it runs on the colleague's computer"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il correttore non usa chiavi: gira tutto con il backend finto.",
-      "en": "The grader uses no keys: everything runs with the fake backend."
+      "it": "Ollama risponde solo se qualcuno lo sceglie.",
+      "en": "Ollama answers only if someone picks it."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Il finto: legge il file del repo, dove il backend resta finto",
-      "en": "The fake one: it reads the repo file, where the backend stays finto"
+      "it": "Groq, usando la chiave del tuo segreto",
+      "en": "Groq, with the key taken from your secret"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Giusto: il file versionato dice finto, deterministico e senza rete, e il voto si ripete identico.",
-      "en": "Right: the versioned file says finto, deterministic and offline, and the grade repeats identically."
+      "it": "Il tuo segreto arriva solo nel tuo Codespace.",
+      "en": "Your secret reaches only your Codespace."
      }
     }
    ],
    "perche": {
-    "it": "Il file del repo resta sul finto proprio perché test e correttore diano sempre lo stesso esito.",
-    "en": "The repo file stays on finto precisely so that tests and grader always give the same result."
+    "it": "Quando la variabile non c'è, il punto che sceglie il backend legge il file del repo: chiunque lo cloni trova la stessa scelta.",
+    "en": "When the variable is not there, the point that picks the backend reads the repo file: whoever clones it finds the same choice."
    }
   },
   "glossario": [
    {
+    "termine": "backend",
+    "it": "Il servizio che fa davvero rispondere l'assistente: finto (risposte fisse), Ollama (sul tuo computer) o Groq (in rete).",
+    "en": "The service that really makes the assistant answer: fake (fixed answers), Ollama (on your computer) or Groq (online)."
+   },
+   {
     "termine": "variabile d'ambiente",
     "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
     "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
-   },
-   {
-    "termine": "segreto di Codespaces",
-    "it": "Valore salvato nelle impostazioni del profilo GitHub, abilitato per i repo scelti, che arriva nel codespace come variabile d'ambiente.",
-    "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
-   },
-   {
-    "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq).",
-    "en": "The engine that produces the answer (fake, ollama or groq)."
    }
   ]
  },
@@ -393,156 +393,156 @@
   "striscia": "contro_esempio",
   "livello1": {
    "domanda": {
-    "it": "Un collega propone: «Togliamo assistente.chiedi e mettiamo in ogni agente un if backend == \"groq\": … elif \"ollama\": …, così si vede subito che cosa succede». Che cosa succede alla prima modifica del modello di Groq?",
-    "en": "A colleague proposes: «Let's remove assistente.chiedi and put an if backend == \"groq\": … elif \"ollama\": … in every agent, so you see at once what happens». What happens at the first change of the Groq model?"
+    "it": "Un collega propone: «Togliamo l'ingresso unico e mettiamo in ogni chiamante il suo if backend == \"groq\": … elif \"ollama\": …, così si vede subito che cosa succede». Che cosa succede quando Groq cambia modello?",
+    "en": "A colleague proposes: «Let's remove the single entry point and put in each caller its own if backend == \"groq\": … elif \"ollama\": …, so you can see right away what happens». What happens when Groq changes model?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Basta cambiarlo in assistente.json, perché gli agenti leggono comunque il nome del modello dalla configurazione condivisa del repo",
-      "en": "Changing it in assistente.json is enough, because the agents read the model name from the repo's shared configuration anyway"
+      "it": "Basta cambiarlo una volta in assistente.json, perché ogni chiamante legge comunque il nome del modello dalla configurazione comune del repo",
+      "en": "It is enough to change it once in assistente.json, because every caller reads the model name from the repo's shared configuration anyway"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Con i dettagli sparsi ogni agente porta con sé URL e modello: la configurazione condivisa non c'è più.",
-      "en": "With scattered details every agent carries its own URL and model: the shared configuration is gone."
+      "it": "Rileggi il codice tradotto nella finestra 4 del passo 4: dove sta il nome del modello?",
+      "en": "Read the translated code in window 4 of step 4 again: where is the model name?"
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Niente di diverso: l'if in ogni agente è solo un modo più esplicito di scrivere la stessa interfaccia unica",
-      "en": "Nothing different: the if in each agent is just a more explicit way of writing the same single interface"
+      "it": "Niente di diverso dal solito: l'if in ogni chiamante è solo un modo più esplicito di scrivere lo stesso ingresso unico",
+      "en": "Nothing different from usual: the if in each caller is just a more explicit way of writing the same single entry point"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Non è la stessa cosa: l'interfaccia unica mette i dettagli in un posto, l'if li copia in quattro.",
-      "en": "It is not the same thing: the single interface puts details in one place, the if copies them into four."
+      "it": "Nel passo 4 conta i segni rossi nei due casi.",
+      "en": "In step 4 count the red marks in the two cases."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Il nome del modello va cambiato in ogni agente, e basta dimenticarne uno perché due parti del programma usino modelli diversi",
-      "en": "The model name must be changed in every agent, and forgetting one is enough for two parts of the program to use different models"
+      "it": "Il nome del modello va cambiato in ogni chiamante, e basta dimenticarne uno perché due parti del programma usino modelli diversi",
+      "en": "The model name must be changed in every caller, and forgetting one is enough for two parts of the program to use different models"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: ogni modifica si moltiplica per il numero dei chiamanti e prima o poi un posto resta indietro.",
-      "en": "Right: every change is multiplied by the number of callers and sooner or later one place is left behind."
+      "it": "Giusto: ogni cambiamento si ripete per il numero dei chiamanti, e prima o poi un posto resta indietro.",
+      "en": "Right: every change is repeated for the number of callers, and sooner or later one place is left behind."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Gli agenti diventano più veloci perché saltano il commutatore, e il modello si aggiorna da solo al primo avvio",
-      "en": "The agents get faster because they skip the switch, and the model updates itself at first start"
+      "it": "I chiamanti diventano più veloci perché saltano un passaggio, e il nome del modello si aggiorna da solo al primo avvio",
+      "en": "The callers get faster because they skip a step, and the model name updates by itself at first start"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il commutatore non rallenta niente e nessun modello si aggiorna da solo nel codice.",
-      "en": "The switch slows nothing down and no model updates itself in the code."
+      "it": "Nessun nome di modello si aggiorna da solo nel codice.",
+      "en": "No model name updates by itself in the code."
      }
     }
    ],
    "perche": {
-    "it": "Se il chiamante conosce il motore, ogni modifica del motore tocca tutti i chiamanti.",
-    "en": "If the caller knows the engine, every engine change touches all the callers."
+    "it": "Rileggi il passo 4: con il backend dentro ogni chiamante, quanti posti tocca un cambiamento?",
+    "en": "Read step 4 again: with the backend inside every caller, how many places does a change touch?"
    }
   },
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quale fatto del CRM d'esempio mostra lo stesso rischio?",
-    "en": "Which fact of the sample CRM shows the same risk?"
+    "it": "Nella scena del passo 4, con l'ingresso unico, quale cambiamento non lascia nessun segno rosso?",
+    "en": "In the step 4 scene, with the single entry point, which change leaves no red mark at all?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "README e codice citano due modelli diversi per lo stesso servizio",
-      "en": "README and code quote two different models for the same service"
+      "it": "Cambiare il modello di Groq",
+      "en": "Changing the Groq model"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: lo stesso dato scritto in due posti è già divergente.",
-      "en": "Right: the same piece of data written in two places has already diverged."
+      "it": "Anche con l'ingresso unico qui qualcosa va modificato.",
+      "en": "Even with the single entry point something must be modified here."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Il classificatore controlla «Interested» prima di «Not Interested» e sbaglia l'etichetta",
-      "en": "The classifier checks «Interested» before «Not Interested» and gets the label wrong"
+      "it": "Aggiungere un quarto backend",
+      "en": "Adding a fourth backend"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È un difetto vero, ma riguarda l'ordine dei controlli, non i dettagli ripetuti.",
-      "en": "It is a real defect of the repo, but it concerns the order of the checks, not repeated details."
+      "it": "Serve un pezzo di codice nuovo e una sezione nel file.",
+      "en": "It needs a new piece of code and a section in the file."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Il Dockerfile parte da python:3.9-slim, ormai fuori supporto",
-      "en": "The Dockerfile starts from python:3.9-slim, now out of support"
+      "it": "Cambiare l'indirizzo di Ollama",
+      "en": "Changing Ollama's address"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Vero, ma è un problema di immagine, non di dati duplicati.",
-      "en": "True, but it is an image problem, not duplicated data."
+      "it": "L'indirizzo di un backend sta in un posto, ma va cambiato.",
+      "en": "A backend's address sits in one place, but it must be changed."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "requirements.txt fissa ogni dipendenza a una versione precisa",
-      "en": "requirements.txt pins every dependency to a precise version"
+      "it": "Nessuno: ogni cambiamento lascia un segno",
+      "en": "None: every change leaves a mark"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "È falso: nel CRM d'esempio le dipendenze non hanno versione.",
-      "en": "It is false: in the sample CRM the dependencies have no version."
+      "it": "Prova i tre cambiamenti del passo 4 e conta i segni.",
+      "en": "Try the three changes of step 4 and count the marks."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "La pausa time.sleep(6) blocca il server a ogni lead",
-      "en": "The time.sleep(6) pause blocks the server at every lead"
+      "it": "Far girare i test senza rete",
+      "en": "Running the tests without network"
      },
-     "corretta": false,
-     "tipo_distrattore": "poco",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Vero e grave, ma riguarda l'endpoint async, non le copie dello stesso dato.",
-      "en": "True and serious, but it concerns the async endpoint, not copies of the same data."
+      "it": "Giusto: il backend finto è già nel file, non c'è niente da modificare.",
+      "en": "Right: the fake backend is already in the file, there is nothing to modify."
      }
     }
    ],
    "perche": {
-    "it": "Un dato copiato in più posti diverge: è lo stesso rischio dei dettagli del motore sparsi nei chiamanti.",
-    "en": "A piece of data copied in several places diverges: it is the same risk as engine details scattered in the callers."
+    "it": "Con l'ingresso unico il backend finto sta già nel file: per i test senza rete non c'è niente da cambiare.",
+    "en": "With the single entry point the fake backend is already in the file: for tests without network there is nothing to change."
    }
   },
   "glossario": [
    {
-    "termine": "commutatore",
-    "it": "La parte (crea_assistente) che legge configurazione e variabile e sceglie quale backend usare.",
-    "en": "The part (crea_assistente) that reads configuration and variable and chooses which backend to use."
+    "termine": "chiamante",
+    "it": "Il programma che fa la domanda all'assistente.",
+    "en": "The program that asks the assistant."
    },
    {
-    "termine": "backend",
-    "it": "Il motore che produce la risposta (finto, ollama o groq).",
-    "en": "The engine that produces the answer (fake, ollama or groq)."
+    "termine": "ingresso unico",
+    "it": "Il solo punto del programma che sceglie il backend, leggendo la configurazione.",
+    "en": "The one point of the program that picks the backend, by reading the configuration."
    }
   ]
  },
@@ -565,14 +565,14 @@
     {
      "id": "A",
      "testo": {
-      "it": "Nel devcontainer.json",
-      "en": "In devcontainer.json"
+      "it": "In assistente.json, in variabile_chiave",
+      "en": "In assistente.json, in variabile_chiave"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Lì si dichiara solo che il segreto serve (proprietà secrets): il valore non si scrive mai.",
-      "en": "There you only declare that the secret is needed (secrets property): the value is never written."
+      "it": "Rileggi la scena del passo 1: chi vede un valore scritto in assistente.json?",
+      "en": "Read the step 1 scene again: who sees a value written in assistente.json?"
      }
     },
     {
@@ -584,21 +584,21 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Resta un valore segreto in un file del repo: il validatore lo rifiuta.",
-      "en": "It is still a secret value in a repo file: the validator rejects it."
+      "it": "Resta un valore segreto in un file del repo: l'assistente rifiuta il file.",
+      "en": "It is still a secret value in a repo file: the assistant rejects the file."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "In un .env non versionato",
-      "en": "In an unversioned .env"
+      "it": "In un .env fuori dal repo",
+      "en": "In a .env outside the repo"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Sta sul disco e non nel repo, ma un .env si committa per sbaglio.",
-      "en": "It is on disk and not in the repo, but a .env gets committed by mistake."
+      "it": "Sta sul tuo computer e non nel repo, ma un .env finisce in un commit per sbaglio.",
+      "en": "It is on your computer and not in the repo, but a .env ends up in a commit by mistake."
      }
     },
     {
@@ -636,8 +636,8 @@
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Un commento è codice versionato come il resto.",
-      "en": "A comment is versioned code like the rest."
+      "it": "Un commento sta nel repo come il resto del codice.",
+      "en": "A comment sits in the repo like the rest of the code."
      }
     },
     {
@@ -757,169 +757,169 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "Un collega ha committato il .env con la chiave di Groq e l'ha cancellato nel commit successivo. Che cosa va fatto?",
-    "en": "A colleague committed the .env with the Groq key and deleted it in the next commit. What must be done?"
+    "it": "Un collega ha messo il file .env con la chiave di Groq in un commit e l'ha cancellato nel commit successivo. Che cosa va fatto?",
+    "en": "A colleague put the .env file with the Groq key in a commit and deleted it in the next commit. What must be done?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Revocare la chiave e generarne una nuova, poi metterla nell'ambiente",
-      "en": "Revoke the key and generate a new one, then put it in the environment"
+      "it": "Rendere privato il repo da subito, così la storia dei commit non la legge più nessuno",
+      "en": "Make the repo private right away, so nobody reads the commit history any more"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: la chiave esposta va considerata persa; la nuova vive solo nell'ambiente o nel segreto.",
-      "en": "Right: the exposed key must be considered lost; the new one lives only in the environment or the secret."
+      "it": "Chi ha già copiato il repo la conserva, e chi lavora al repo la vede ancora.",
+      "en": "Whoever already copied the repo keeps it, and whoever works on the repo still sees it."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Rendere privato il repo, così la cronologia non la legge più nessuno",
-      "en": "Make the repo private, so nobody reads the history any more"
+      "it": "Niente: il file non c'è più nell'ultimo commit del repo",
+      "en": "Nothing: the file is no longer in the repo's last commit"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Collaboratori, fork e copie già fatte la conservano: la chiave resta compromessa.",
-      "en": "Collaborators, forks and copies already made keep it: the key stays compromised."
+      "it": "Rileggi il passo 1: che cosa conserva la storia dei commit?",
+      "en": "Read step 1 again: what does the commit history keep?"
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Niente: il file non c'è più nell'ultima versione del repo",
-      "en": "Nothing: the file is no longer in the latest version of the repo"
+      "it": "Annullare la chiave sul sito di Groq, crearne una nuova e tenerla fuori dal repo",
+      "en": "Cancel the key on Groq's site, create a new one and keep it out of the repo"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "L'ultima versione non basta: il commit precedente contiene ancora la chiave.",
-      "en": "The latest version is not enough: the previous commit still contains the key."
+      "it": "Giusto: la chiave entrata in un commit è esposta; la nuova vive in una variabile d'ambiente o in un segreto.",
+      "en": "Right: a key that went into a commit is exposed; the new one lives in an environment variable or a secret."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Aggiungere .env al .gitignore e considerare chiuso il problema",
-      "en": "Add .env to .gitignore and consider the problem closed"
+      "it": "Aggiungere .env ai file da ignorare e considerare chiuso il problema",
+      "en": "Add .env to the files to ignore and consider the problem closed"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
       "it": "Evita il prossimo errore, non ripara quello già fatto.",
-      "en": "It prevents the next mistake, it does not repair the one already made."
+      "en": "It avoids the next mistake, it does not repair the one already made."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Spostare la chiave in assistente.json, dove il validatore la protegge",
-      "en": "Move the key to assistente.json, where the validator protects it"
+      "it": "Spostare la chiave in assistente.json, dove l'assistente la protegge",
+      "en": "Move the key to assistente.json, where the assistant protects it"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il validatore non protegge le chiavi: le rifiuta, perché nel repo non devono stare.",
-      "en": "The validator does not protect keys: it rejects them, because they must not be in the repo."
+      "it": "L'assistente non protegge le chiavi scritte nel file: rifiuta il file.",
+      "en": "The assistant does not protect keys written in the file: it refuses the file."
      }
     }
    ],
    "perche": {
-    "it": "Una chiave entrata in un commit è esposta: si revoca e si rigenera, poi si tiene fuori dal repo.",
-    "en": "A key that entered a commit is exposed: it is revoked and regenerated, then kept out of the repo."
+    "it": "Rileggi il passo 1: chi vede una chiave che è entrata in un commit, anche dopo che il file è stato cancellato?",
+    "en": "Read step 1 again: who sees a key that went into a commit, even after the file was deleted?"
    }
   },
   "livello2": {
-   "tipo": "diagnosi",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Perché la cancellazione non basta?",
-    "en": "Why is deleting not enough?"
+    "it": "Fra i quattro posti della scena del passo 1, in quale la chiave la vedi solo tu?",
+    "en": "Among the four places in the step 1 scene, in which one do only you see the key?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché il codespace conserva una copia del .env nel suo disco",
-      "en": "Because the codespace keeps a copy of the .env on its disk"
+      "it": "In un segreto del tuo Codespace, fuori dal repo",
+      "en": "In a secret of your Codespace, outside the repo"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il codespace non c'entra: il problema è il commit.",
-      "en": "The codespace has nothing to do with it: the problem is the commit."
+      "it": "Lì la vede anche il tuo Codespace: guarda «Chi la vede» nella scena.",
+      "en": "There your Codespace sees it too: look at «Who sees it» in the scene."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Perché il .gitignore non si applica ai file che erano già stati committati in passato",
-      "en": "Because .gitignore does not apply to files that had already been committed in the past"
+      "it": "In una variabile d'ambiente del tuo terminale",
+      "en": "In an environment variable of your terminal"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Vero, ma spiega perché il file restava tracciato, non perché la chiave resta leggibile.",
-      "en": "True, but it explains why the file stayed tracked, not why the key remains readable."
+      "it": "Giusto: nessun file la contiene, e sparisce quando chiudi il terminale.",
+      "en": "Right: no file holds it, and it disappears when you close the terminal."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "La cronologia git conserva ogni commit: chi ha il repo può ancora leggerla",
-      "en": "The git history keeps every commit: whoever has the repo can still read it"
+      "it": "In un .env salvato nel repo",
+      "en": "In a .env saved in the repo"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Giusto: cancellare crea un commit nuovo, ma quello vecchio con la chiave resta.",
-      "en": "Right: deleting creates a new commit, but the old one with the key remains."
+      "it": "Ciò che entra nel repo lo vede chi lo copia.",
+      "en": "What goes into the repo is seen by whoever copies it."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché Groq invalida la chiave solo se cancelli tutto il repo",
-      "en": "Because Groq invalidates the key only if you delete the whole repo"
+      "it": "In assistente.json, nel campo api_key",
+      "en": "In assistente.json, in the api_key field"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Groq non sa niente del repo: la chiave si revoca dalla console.",
-      "en": "Groq knows nothing about the repo: the key is revoked from the console."
+      "it": "L'assistente rifiuta il file, e il file sta nel repo.",
+      "en": "The assistant refuses the file, and the file is in the repo."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché la chiave resta nella cache del browser di chi l'ha aperta",
-      "en": "Because the key stays in the browser cache of whoever opened it"
+      "it": "Nel README, dove la trovano i colleghi",
+      "en": "In the README, where colleagues find it"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il rischio vero non è il browser ma la cronologia condivisa.",
-      "en": "The real risk is not the browser but the shared history."
+      "it": "Anche il README sta nel repo.",
+      "en": "The README is in the repo too."
      }
     }
    ],
    "perche": {
-    "it": "La cronologia git è memoria permanente e condivisa: ciò che entra in un commit non esce con un altro commit.",
-    "en": "The git history is permanent, shared memory: what enters a commit does not leave with another commit."
+    "it": "Fuori dal repo la chiave la vedi solo tu: la variabile d'ambiente vale per quel terminale; il segreto arriva anche al tuo Codespace.",
+    "en": "Outside the repo only you see the key: the environment variable works for that terminal; the secret also reaches your Codespace."
    }
   },
   "glossario": [
    {
-    "termine": "cronologia git",
-    "it": "L'insieme di tutti i commit di un repo: conserva anche i file cancellati in seguito.",
-    "en": "The set of all the commits of a repo: it also keeps files deleted later."
+    "termine": "commit",
+    "it": "Una copia del lavoro salvata con git, con un messaggio che dice che cosa è cambiato.",
+    "en": "A copy of the work saved with git, with a message saying what changed."
    },
    {
-    "termine": "variabile d'ambiente",
-    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
-    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+    "termine": "repo",
+    "it": "Cartella di un progetto gestita con git, con tutta la storia delle modifiche.",
+    "en": "A project folder managed with git, with the full history of changes."
    }
   ]
  },
@@ -935,28 +935,28 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Nel codespace lanci ASSISTENTE_BACKEND=groq python -m assistente \"ciao\" e leggi: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». Il segreto l'hai creato mezz'ora fa, con il codespace già aperto. Spiegazione più probabile?",
-    "en": "In the codespace you run ASSISTENTE_BACKEND=groq python -m assistente \"ciao\" and read: «backend 'groq' chosen but the environment variable GROQ_API_KEY is empty or missing». You created the secret half an hour ago, with the codespace already open. Most likely explanation?"
+    "it": "Nel Codespace lanci ASSISTENTE_BACKEND=groq python -m assistente \"ciao\" e leggi: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». Il segreto l'hai creato mezz'ora fa, con il Codespace già aperto. Spiegazione più probabile?",
+    "en": "In the Codespace you run ASSISTENTE_BACKEND=groq python -m assistente \"ciao\" and read: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». You created the secret half an hour ago, with the Codespace already open. Most likely explanation?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Il codespace era già aperto quando hai creato il segreto: va riaperto, perché i segreti arrivano all'avvio come variabili",
-      "en": "The codespace was already open when you created the secret: reopen it, because secrets arrive at start-up as variables"
+      "it": "Il Codespace era già aperto quando hai creato il segreto: va riaperto, perché il segreto arriva quando il Codespace si apre",
+      "en": "The Codespace was already open when you created the secret: it must be reopened, because the secret arrives when the Codespace opens"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: il messaggio stesso dice di aggiungere il segreto e riaprire il codespace.",
-      "en": "Right: the message itself says to add the secret and reopen the codespace."
+      "it": "Giusto: il messaggio stesso dice di aggiungere il segreto e riaprire il Codespace.",
+      "en": "Right: the message itself says to add the secret and reopen the Codespace."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Il piano gratuito di Groq non permette di usare la chiave dentro un codespace e la rifiuta prima di ogni richiesta",
-      "en": "Groq's free plan does not allow the key inside a codespace and rejects it before every request"
+      "it": "Il piano gratuito di Groq non permette di usare la chiave dentro un Codespace e la rifiuta prima di ogni richiesta",
+      "en": "Groq's free plan does not allow the key inside a Codespace and refuses it before any request"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -968,33 +968,33 @@
     {
      "id": "C",
      "testo": {
-      "it": "Il segreto va scritto anche in assistente.json, accanto a variabile_chiave, altrimenti l'assistente non riesce mai a trovarlo",
-      "en": "The secret must also be written in assistente.json, next to variabile_chiave, otherwise the assistant can never find it"
+      "it": "Il segreto va scritto anche in assistente.json, accanto al nome della variabile, altrimenti l'assistente non lo trova mai",
+      "en": "The secret must also be written in assistente.json, next to the variable's name, otherwise the assistant never finds it"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
       "it": "Nel file va solo il nome della variabile: il valore lì è vietato.",
-      "en": "Only the variable name goes in the file: the value is forbidden there."
+      "en": "Only the variable's name goes in the file: the value is forbidden there."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Il segreto è stato salvato con un nome diverso, quindi l'assistente cerca una variabile che dentro il codespace non esiste affatto",
-      "en": "The secret was saved under a different name, so the assistant looks for a variable that does not exist at all inside the codespace"
+      "it": "Il segreto è stato salvato con un nome diverso, quindi l'assistente cerca una variabile che nel Codespace non esiste proprio",
+      "en": "The secret was saved under a different name, so the assistant looks for a variable that does not exist at all in the Codespace"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Possibile, ma non è la spiegazione più probabile.",
-      "en": "Possible, but not the most likely explanation."
+      "it": "Possibile, ma non è la spiegazione più probabile, visto quando hai creato il segreto.",
+      "en": "Possible, but not the most likely explanation, given when you created the secret."
      }
     }
    ],
    "perche": {
-    "it": "I segreti di Codespaces diventano variabili d'ambiente all'avvio del codespace: se è già aperto, va riaperto.",
-    "en": "Codespaces secrets become environment variables when the codespace starts: if it is already open, it must be reopened."
+    "it": "Rileggi la spiegazione del segreto del Codespace nel passo 1: quando arriva il valore al Codespace?",
+    "en": "Read the explanation of the Codespace secret in step 1 again: when does the value reach the Codespace?"
    }
   },
   "livello2": {
@@ -1007,18 +1007,44 @@
     {
      "id": "a",
      "testo": {
-      "it": "Il codice di uscita 2, che distingue gli errori dalle risposte",
-      "en": "Exit code 2, which separates errors from answers"
+      "it": "Il codice di esito 2, che distingue gli errori dalle risposte",
+      "en": "Exit code 2, which tells errors apart from answers"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
       "it": "Dice che c'è un errore, non quale: la causa la dice il testo.",
-      "en": "It says there is an error, not which: the text says the cause."
+      "en": "It says there is an error, not which one: the text says the cause."
      }
     },
     {
      "id": "b",
+     "testo": {
+      "it": "Arriva insieme alla risposta del backend finto",
+      "en": "It comes together with the fake backend's answer"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "L'assistente non passa a un altro backend: si ferma e lo dice.",
+      "en": "The assistant does not switch to another backend: it stops and says so."
+     }
+    },
+    {
+     "id": "c",
+     "testo": {
+      "it": "Rimanda all'elenco delle richieste sul sito di Groq",
+      "en": "It points to the list of requests on Groq's site"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Nessuna richiesta è partita: lì non c'è niente da leggere.",
+      "en": "No request left: there is nothing to read there."
+     }
+    },
+    {
+     "id": "d",
      "testo": {
       "it": "Nomina la variabile che manca e dice come rimediare",
       "en": "It names the missing variable and says how to fix it"
@@ -1026,53 +1052,27 @@
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: un errore parlante dice che cosa manca e come rimediare.",
-      "en": "Right: a talking error says what is missing and how to fix it."
-     }
-    },
-    {
-     "id": "c",
-     "testo": {
-      "it": "Arriva insieme alla risposta del backend finto",
-      "en": "It arrives together with the finto backend's answer"
-     },
-     "corretta": false,
-     "tipo_distrattore": "errata",
-     "spiegazione": {
-      "it": "Non c'è nessun ripiego: l'assistente si ferma e lo dice.",
-      "en": "There is no fallback: the assistant stops and says so."
-     }
-    },
-    {
-     "id": "d",
-     "testo": {
-      "it": "Rimanda al registro delle richieste nella console web di Groq",
-      "en": "It points to the request log in Groq's web console"
-     },
-     "corretta": false,
-     "tipo_distrattore": "poco",
-     "spiegazione": {
-      "it": "Nessuna richiesta è partita: lì non c'è niente da leggere.",
-      "en": "No request was sent: there is nothing to read there."
+      "it": "Giusto: un errore parlante dice che cosa manca e che cosa fare.",
+      "en": "Right: a telling error says what is missing and what to do."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Viene dal validatore di assistente.json, che controlla i segreti",
-      "en": "It comes from the assistente.json validator, which checks secrets"
+      "it": "Lo scrive l'assistente controllando assistente.json",
+      "en": "The assistant writes it while checking assistente.json"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Il validatore controlla che nel file non ci siano chiavi, non che la variabile esista.",
-      "en": "The validator checks that the file holds no keys, not that the variable exists."
+      "it": "Il controllo del file cerca chiavi scritte nel file, non la variabile che manca.",
+      "en": "The file check looks for keys written in the file, not for the missing variable."
      }
     }
    ],
    "perche": {
-    "it": "Il messaggio d'errore fa la diagnosi al posto tuo: nomina la variabile e il rimedio.",
-    "en": "The error message makes the diagnosis for you: it names the variable and the remedy."
+    "it": "Il messaggio fa la diagnosi al posto tuo: nomina la variabile e il rimedio.",
+    "en": "The message makes the diagnosis for you: it names the variable and the fix."
    }
   },
   "glossario": [
@@ -1082,12 +1082,7 @@
     "en": "A value saved in the GitHub profile settings, enabled for chosen repos, that reaches the codespace as an environment variable."
    },
    {
-    "termine": "variabile d'ambiente",
-    "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
-    "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
-   },
-   {
-    "termine": "codice di uscita",
+    "termine": "codice di esito",
     "it": "Numero che un programma restituisce al terminale finendo: 0 = tutto bene, diverso da 0 = errore.",
     "en": "The number a program returns to the terminal when it ends: 0 = all good, non-zero = error."
    }
@@ -1112,40 +1107,40 @@
     {
      "id": "A",
      "testo": {
-      "it": "Un backend di riserva che entra in funzione quando quello principale non risponde",
-      "en": "A spare backend that kicks in when the main one does not answer"
+      "it": "Un backend di riserva che entra in funzione, dichiarato, quando quello principale non risponde",
+      "en": "A backup backend that steps in, declared, when the main one does not answer"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Una riserva dichiarata può essere legittima.",
-      "en": "A declared fallback can be legitimate."
+      "it": "Una riserva dichiarata non nasconde niente.",
+      "en": "A declared backup hides nothing."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Un errore stampato nella console del server invece che nel terminale dell'utente",
-      "en": "An error printed in the server console instead of the user's terminal"
+      "it": "Un errore scritto nel log del server invece che nel terminale di chi lancia",
+      "en": "An error written in the server log instead of in the terminal of whoever launches"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "È un sintomo che può accompagnarlo, non la definizione.",
-      "en": "It is a symptom that may go with it, not the definition."
+      "it": "Può accompagnarlo, ma da solo non è la definizione.",
+      "en": "It can come with it, but on its own it is not the definition."
      }
     },
     {
      "id": "C",
      "testo": {
       "it": "Un guasto che diventa un valore plausibile, senza che nessuno lo sappia",
-      "en": "A failure that becomes a plausible value, without anyone knowing"
+      "en": "A fault that becomes a plausible value, without anyone knowing"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: la stringa vuota diventa 50 «Medium» e la campagna sembra riuscita.",
-      "en": "Right: the empty string becomes 50 «Medium» and the campaign looks successful."
+      "it": "Giusto: in campagne-crm il guasto diventa un testo vuoto, e la campagna risulta completata.",
+      "en": "Right: in campagne-crm the fault becomes an empty text, and the campaign shows as completed."
      }
     },
     {
@@ -1157,136 +1152,141 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Un ritardo con risposta vera non nasconde nessun guasto.",
-      "en": "A delay with a real answer hides no failure."
+      "it": "Un ritardo con una risposta vera non nasconde nessun guasto.",
+      "en": "A delay with a real answer hides no fault."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Un nuovo tentativo automatico della stessa richiesta dopo qualche secondo d'attesa",
-      "en": "A new automatic attempt of the same request after a few seconds of waiting"
+      "it": "Un nuovo tentativo della stessa richiesta, dichiarato, dopo qualche secondo d'attesa",
+      "en": "A new attempt of the same request, declared, after a few seconds' wait"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Ritentare può andare bene.",
-      "en": "Retrying can be fine."
+      "it": "Un nuovo tentativo dichiarato non nasconde il guasto.",
+      "en": "A declared new attempt does not hide the fault."
      }
     }
    ],
    "perche": {
-    "it": "Ripiego silenzioso: il guasto sparisce dietro un valore che sembra buono.",
-    "en": "Silent fallback: the failure disappears behind a value that looks fine."
+    "it": "Rileggi il passo 3: che cosa risponde campagne-crm quando il modello non risponde?",
+    "en": "Read step 3 again: what does campagne-crm answer when the model does not answer?"
    }
   },
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Quale di questi è un ripiego silenzioso nel CRM d'esempio?",
-    "en": "Which of these is a silent fallback in the sample CRM?"
+    "it": "Quale di questi, in campagne-crm, è un ripiego silenzioso?",
+    "en": "Which of these, in campagne-crm, is a silent fallback?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "print dell'errore in console",
-      "en": "print of the error to console"
+      "it": "print dell'errore nel log",
+      "en": "print of the error in the log"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Da solo è un registro; il ripiego è la riga dopo, return \"\".",
-      "en": "On its own it is a log; the fallback is the line after, return \"\"."
+      "it": "Da solo scrive un messaggio; il guaio è la riga dopo.",
+      "en": "On its own it writes a message; the trouble is the next line."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Not Interested → Interested",
-      "en": "Not Interested → Interested"
+      "it": "KeyError all'avvio",
+      "en": "KeyError at start-up"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È il difetto del classificatore: sbaglia, ma non nasconde un guasto del modello.",
-      "en": "It is the classifier's defect: it is wrong, but it does not hide a model failure."
+      "it": "Si ferma alla partenza: non spiega, ma non nasconde.",
+      "en": "It stops at the start: it does not explain, but it does not hide."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "time.sleep(6) prima del lead",
-      "en": "time.sleep(6) before the lead"
+      "it": "La pausa fra i contatti",
+      "en": "The pause between contacts"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "È un tentativo di stare sotto i limiti, non un valore inventato.",
-      "en": "It is an attempt to stay under the limits, not an invented value."
+      "it": "È un modo di stare sotto i tetti, non un valore inventato.",
+      "en": "It is a way to stay under the caps, not an invented value."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "return \"\" dopo l'eccezione",
-      "en": "return \"\" after the exception"
+      "it": "return \"\" dopo l'errore",
+      "en": "return \"\" after the error"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: nella funzione che chiama il modello ogni eccezione diventa una stringa vuota.",
-      "en": "Right: in the function that calls the model every exception becomes an empty string."
+      "it": "Giusto: ogni errore del modello diventa un testo vuoto, e la campagna prosegue.",
+      "en": "Right: every model error becomes an empty text, and the campaign carries on."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "GROQ_API_KEY obbligatoria",
-      "en": "GROQ_API_KEY required"
+      "it": "Due chiamate per contatto",
+      "en": "Two calls per contact"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Fa fallire l'avvio: rumoroso, non silenzioso.",
-      "en": "It makes start-up fail: loud, not silent."
+      "it": "È il modo di lavorare della campagna, non un guasto nascosto.",
+      "en": "It is how the campaign works, not a hidden fault."
      }
     },
     {
      "id": "f",
      "testo": {
-      "it": "ErroreAssistente con il rimedio",
-      "en": "ErroreAssistente with the remedy"
+      "it": "L'errore parlante dell'assistente",
+      "en": "The assistant's telling error"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "È l'opposto: l'errore parlante dell'assistente.",
-      "en": "It is the opposite: the assistant's talking error."
+      "it": "È l'opposto: dice che cosa è successo.",
+      "en": "It is the opposite: it says what happened."
      }
     },
     {
      "id": "g",
      "testo": {
-      "it": "uscita con codice 2",
-      "en": "exit with code 2"
+      "it": "Il codice di esito 2",
+      "en": "Exit code 2"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Uscire con errore è dichiarare il guasto, non nasconderlo.",
-      "en": "Exiting with an error declares the failure, it does not hide it."
+      "it": "Fermarsi con un codice di esito dichiara il guasto.",
+      "en": "Stopping with an exit code declares the fault."
      }
     }
    ],
    "perche": {
-    "it": "La riga che inghiotte l'eccezione e restituisce un valore vuoto è il ripiego silenzioso.",
-    "en": "The line that swallows the exception and returns an empty value is the silent fallback."
+    "it": "La riga che trasforma l'errore in un testo vuoto, e lascia proseguire la campagna, è il ripiego silenzioso.",
+    "en": "The line that turns the error into an empty text, and lets the campaign carry on, is the silent fallback."
    }
   },
   "glossario": [
    {
-    "termine": "codice di uscita",
+    "termine": "campagne-crm",
+    "it": "Il programma per campagne di vendita che l'Officina usa come caso di studio: nella storia del corso è un repo trovato in rete, senza licenza.",
+    "en": "The sales-campaign program the Workshop uses as a case study: in the course's story it is a repo found online, with no licence."
+   },
+   {
+    "termine": "codice di esito",
     "it": "Numero che un programma restituisce al terminale finendo: 0 = tutto bene, diverso da 0 = errore.",
     "en": "The number a program returns to the terminal when it ends: 0 = all good, non-zero = error."
    }
@@ -1304,174 +1304,195 @@
   "striscia": "esempio_pratico",
   "livello1": {
    "domanda": {
-    "it": "La campagna del CRM d'esempio: 5 lead, 4 chiamate per lead, circa 600 token a chiamata, pausa di 6 secondi. Con il limite di 8000 token al minuto del piano gratuito (letto il 20/11/2026, da riverificare), che cosa succede?",
-    "en": "The sample CRM's campaign: 5 leads, 4 calls per lead, about 600 tokens per call, a 6-second pause. With the free plan's limit of 8000 tokens per minute (read on 20/11/2026, to be checked again), what happens?"
+    "it": "campagne-crm manda una campagna a cinque contatti. Quante chiamate al modello fa, in tutto?",
+    "en": "campagne-crm sends a campaign to five contacts. How many calls to the model does it make, in total?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Groq risponde 429 dalla trentunesima chiamata, quando si supera il limite di richieste al minuto",
-      "en": "Groq answers 429 from the thirty-first call, when the requests-per-minute limit is exceeded"
+      "it": "Cinque: una per contatto",
+      "en": "Five: one per contact"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Le chiamate sono 20 in tutto.",
-      "en": "There are 20 calls in all."
+      "it": "Rileggi il passo 4: che cosa fa il modello per ogni contatto?",
+      "en": "Read step 4 again: what does the model do for each contact?"
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Dalla quattordicesima chiamata Groq risponde 429, e il repo la trasforma in valori di ripiego",
-      "en": "From the fourteenth call Groq answers 429, and the repo turns it into fallback values"
+      "it": "Quindici: tre per contatto",
+      "en": "Fifteen: three per contact"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: 13 × 600 = 7800 token; la quattordicesima supera 8000 e i 429 diventano 50 «Medium» ed email vuote.",
-      "en": "Right: 13 × 600 = 7800 tokens; the fourteenth exceeds 8000 and the 429s become 50 «Medium» and empty emails."
+      "it": "Rileggi il passo 4 e conta le chiamate di un solo contatto.",
+      "en": "Read step 4 again and count the calls of a single contact."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "La pausa di 6 secondi basta: le chiamate restano sotto entrambi i limiti del piano",
-      "en": "The 6-second pause is enough: the calls stay under both of the plan's limits"
+      "it": "Due in tutto",
+      "en": "Two in all"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "La pausa tiene basse le richieste, non i token.",
-      "en": "The pause keeps requests low, not tokens."
+      "it": "Ogni contatto fa le sue chiamate.",
+      "en": "Each contact makes its own calls."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Groq rallenta le risposte ma alla fine le completa tutte: il piano gratuito non rifiuta",
-      "en": "Groq slows the answers down but completes them all in the end: the free plan never refuses"
+      "it": "Venti: quattro per contatto",
+      "en": "Twenty: four per contact"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il piano gratuito non funziona così.",
-      "en": "The free plan does not work that way."
+      "it": "Conta le chiamate che il passo 4 descrive per un contatto.",
+      "en": "Count the calls step 4 describes for one contact."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Si blocca solo il quinto lead, perché il limite si conta sull'intera campagna",
-      "en": "Only the fifth lead is blocked, because the limit is counted on the whole campaign"
+      "it": "Dieci: due per contatto",
+      "en": "Ten: two per contact"
+     },
+     "corretta": true,
+     "tipo_distrattore": null,
+     "spiegazione": {
+      "it": "Giusto: una scrive l'email, una legge la risposta del contatto.",
+      "en": "Right: one writes the email, one reads the contact's reply."
+     }
+    },
+    {
+     "id": "F",
+     "testo": {
+      "it": "Una sola per la campagna",
+      "en": "Just one for the campaign"
      },
      "corretta": false,
-     "tipo_distrattore": "quasi",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il limite si conta al minuto.",
-      "en": "The limit is counted per minute."
+      "it": "Ogni contatto riceve la sua email.",
+      "en": "Each contact gets their own email."
+     }
+    },
+    {
+     "id": "G",
+     "testo": {
+      "it": "Nessuna: usa il finto",
+      "en": "None: it uses the fake"
+     },
+     "corretta": false,
+     "tipo_distrattore": "errata",
+     "spiegazione": {
+      "it": "campagne-crm chiama il modello davvero.",
+      "en": "campagne-crm really calls the model."
      }
     }
    ],
    "perche": {
-    "it": "La pausa fra i lead non basta se il limite che morde è quello dei token al minuto.",
-    "en": "The pause between leads is not enough if the limit that bites is tokens per minute."
+    "it": "Rileggi il passo 4: conta le chiamate di un contatto, poi moltiplica.",
+    "en": "Read step 4 again: count the calls of one contact, then multiply."
    }
   },
   "livello2": {
    "tipo": "trasferimento",
    "domanda": {
-    "it": "Se il servizio risponde 429, che cosa deve fare il codice?",
-    "en": "If the service answers 429, what must the code do?"
+    "it": "A metà campagna il servizio risponde 429. Che cosa fanno i due programmi?",
+    "en": "Halfway through the campaign the service answers 429. What do the two programs do?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Fermarsi e dire fra quanti secondi riprovare, letti da retry-after",
-      "en": "Stop and say in how many seconds to retry, read from retry-after"
+      "it": "L'assistente si ferma e lo dice; campagne-crm continua con email vuote",
+      "en": "The assistant stops and says so; campagne-crm carries on with empty emails"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: è ciò che fa l'assistente, senza inventare una risposta.",
-      "en": "Right: it is what the assistant does, without inventing an answer."
+      "it": "Giusto: uno dichiara il tetto, l'altro lo nasconde.",
+      "en": "Right: one declares the cap, the other hides it."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Rispondere col backend finto senza dirlo, così la campagna non si ferma",
-      "en": "Answer with the fake backend without saying so, so the campaign does not stop"
+      "it": "Tutti e due si fermano e dicono quando riprovare",
+      "en": "Both stop and say when to retry"
      },
      "corretta": false,
-     "tipo_distrattore": "errata",
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È un ripiego silenzioso: dati finti presentati come veri.",
-      "en": "It is a silent fallback: fake data presented as real."
+      "it": "Rileggi il passo 4: uno dei due non si ferma.",
+      "en": "Read step 4 again: one of the two does not stop."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Riprovare subito la stessa richiesta finché il servizio non risponde",
-      "en": "Retry the same request at once until the service answers"
+      "it": "L'assistente continua con il backend finto; campagne-crm invece si ferma subito",
+      "en": "The assistant carries on with the fake backend; campagne-crm instead stops at once"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Ritentare senza attesa peggiora il limite: serve il tempo di retry-after.",
-      "en": "Retrying without waiting makes the limit worse: you need the retry-after time."
+      "it": "L'assistente non passa a un altro backend senza dirlo.",
+      "en": "The assistant does not switch to another backend without saying so."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Passare a un modello a pagamento più capiente, senza chiedere a nessuno",
-      "en": "Switch to a bigger paid model, without asking anyone"
+      "it": "Tutti e due aspettano un minuto e riprovano senza dire niente",
+      "en": "Both wait a minute and retry without saying anything"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Nel corso le API a pagamento sono escluse, e cambiare modello in silenzio è un altro ripiego.",
-      "en": "In the course paid APIs are excluded, and changing model silently is another fallback."
+      "it": "Nella scena nessuno dei due riprova da solo in silenzio.",
+      "en": "In the scene neither of them retries silently by itself."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Aspettare in silenzio un minuto e riprovare, senza avvisare chi ha lanciato",
-      "en": "Wait silently for a minute and retry, without telling whoever started it"
+      "it": "Il servizio rallenta, ma alla fine completa tutte le chiamate",
+      "en": "The service slows down, but in the end completes all the calls"
      },
      "corretta": false,
-     "tipo_distrattore": "quasi",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Aspettare è giusto, tacere no: chi ha lanciato la campagna deve sapere del limite.",
-      "en": "Waiting is right, keeping quiet is not: whoever started the campaign must know about the limit."
+      "it": "429 vuol dire che il servizio rifiuta: «troppe richieste».",
+      "en": "429 means the service refuses: «too many requests»."
      }
     }
    ],
    "perche": {
-    "it": "Il limite si dichiara: chi ha lanciato la campagna deve sapere che cosa è successo e quando riprovare.",
-    "en": "The limit is declared: whoever started the campaign must know what happened and when to retry."
+    "it": "Al tetto l'assistente si ferma e riporta il tempo d'attesa; campagne-crm trasforma il rifiuto in testi vuoti e va avanti.",
+    "en": "At the cap the assistant stops and reports the waiting time; campagne-crm turns the refusal into empty texts and goes on."
    }
   },
   "glossario": [
    {
+    "termine": "campagne-crm",
+    "it": "Il programma per campagne di vendita che l'Officina usa come caso di studio: nella storia del corso è un repo trovato in rete, senza licenza.",
+    "en": "The sales-campaign program the Workshop uses as a case study: in the course's story it is a repo found online, with no licence."
+   },
+   {
     "termine": "HTTP 429",
     "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
     "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
-   },
-   {
-    "termine": "retry-after",
-    "it": "Intestazione della risposta 429 che dice fra quanti secondi riprovare.",
-    "en": "Header of the 429 response that says in how many seconds to retry."
-   },
-   {
-    "termine": "ripiego silenzioso",
-    "it": "Un guasto nascosto dietro un valore che sembra normale, senza avvisare nessuno.",
-    "en": "A failure hidden behind a value that looks normal, without warning anyone."
    }
   ]
  },
@@ -1487,125 +1508,143 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Il report della campagna dice «Total Leads Processed: 5 · Interested: 0 · Not Interested: 0 · Needs Follow-up: 0 · Medium Priority: 5» e l'API ha risposto «Campaign completed». Che cosa è successo?",
-    "en": "The campaign report says «Total Leads Processed: 5 · Interested: 0 · Not Interested: 0 · Needs Follow-up: 0 · Medium Priority: 5» and the API answered «Campaign completed». What happened?"
+    "it": "campagne-crm risponde «Campaign completed». Le cinque email sono vuote e accanto a ogni contatto c'è «unknown». Che cosa è successo?",
+    "en": "campagne-crm answers «Campaign completed». The five emails are empty and next to each contact there is «unknown». What happened?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "I lead erano davvero tutti indecisi: il modello ha dato a ciascuno un punteggio medio di 50 e non ha trovato nelle risposte simulate né interesse né rifiuto, quindi il report è corretto anche se è deludente per il commerciale",
-      "en": "The leads really were all undecided: the model gave each of them an average score of 50 and found neither interest nor refusal in the simulated replies, so the report is correct even if it is disappointing for the salesperson"
+      "it": "I cinque contatti non avevano ancora risposto, quindi il programma non aveva niente da smistare e ha scritto email brevi per tutti",
+      "en": "The five contacts had not replied yet, so the program had nothing to sort and wrote short emails to everyone"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Cinque punteggi identici e zero risposte classificate su cinque non sono un caso.",
-      "en": "Five identical scores and zero classified answers out of five are no coincidence."
+      "it": "Cinque email vuote e cinque «unknown» insieme non sono un caso: rileggi il passo 3.",
+      "en": "Five empty emails and five «unknown» together are no coincidence: read step 3 again."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Il difetto del classificatore, che controlla «Interested» prima di «Not Interested», ha spostato tutti i lead nella categoria Medium e ha azzerato i conteggi delle tre etichette di risposta",
-      "en": "The classifier's defect, which checks «Interested» before «Not Interested», moved all the leads into the Medium category and zeroed the counts of the three reply labels"
+      "it": "Le chiamate al modello sono fallite, per esempio per modello ritirato o rete assente, e ogni errore è diventato un testo vuoto",
+      "en": "The calls to the model failed, for example because of a withdrawn model or no network, and each error became an empty text"
      },
-     "corretta": false,
-     "tipo_distrattore": "errata",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Quel difetto produce troppi Interested, non zero; e non tocca il punteggio.",
-      "en": "That defect produces too many Interested, not zero; and it does not touch the score."
+      "it": "Giusto: campagne-crm scrive l'errore solo nel log e va avanti con un testo vuoto.",
+      "en": "Right: campagne-crm writes the error only in the log and carries on with an empty text."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Le chiamate al modello sono fallite e la funzione che chiama il modello ha restituito stringhe vuote: ogni lead ha preso i valori di ripiego (50 Medium, Unknown) e le risposte Unknown non entrano nei tre conteggi",
-      "en": "The model calls failed and the function that calls the model returned empty strings: every lead got the fallback values (50 Medium, Unknown) and Unknown replies do not enter the three counts"
+      "it": "La chiave mancava, ma il programma ha completato la campagna lo stesso passando al backend finto",
+      "en": "The key was missing, but the program completed the campaign anyway by switching to the fake backend"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Giusto: json.loads(\"\") fallisce, ogni agente mette il suo ripiego, e il report somma zero risposte su cinque.",
-      "en": "Right: json.loads(\"\") fails, every agent puts its fallback, and the report adds up zero replies out of five."
+      "it": "Senza chiave campagne-crm non parte nemmeno, e non ha un backend finto.",
+      "en": "Without a key campagne-crm does not even start, and it has no fake backend."
+     }
+    },
+    {
+     "id": "D",
+     "testo": {
+      "it": "Il servizio ha risposto 429 alla prima chiamata, per colpa della pausa troppo lunga fra i contatti",
+      "en": "The service answered 429 at the first call, because of a pause between contacts that was too long"
+     },
+     "corretta": false,
+     "tipo_distrattore": "poco",
+     "spiegazione": {
+      "it": "Una pausa più lunga allontana il tetto, non lo avvicina.",
+      "en": "A longer pause moves the cap away, it does not bring it closer."
      }
     }
    ],
    "perche": {
-    "it": "Valori tutti uguali e conteggi che non tornano sono la firma di un ripiego silenzioso.",
-    "en": "All-identical values and counts that do not add up are the signature of a silent fallback."
+    "it": "Rileggi il passo 3: che cosa risponde campagne-crm quando il modello non risponde, e che cosa scrive nelle email?",
+    "en": "Read step 3 again: what does campagne-crm answer when the model does not answer, and what does it write in the emails?"
    }
   },
   "livello2": {
    "tipo": "diagnosi",
    "domanda": {
-    "it": "In generale, quale cambiamento rende visibile un guasto del modello appena succede?",
-    "en": "In general, which change makes a model failure visible as soon as it happens?"
+    "it": "In generale, che cosa rende visibile un guasto appena succede?",
+    "en": "In general, what makes a fault visible as soon as it happens?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Stampare l'eccezione con molti più dettagli nella console del server, lasciando però che la campagna prosegua fino all'ultimo lead",
-      "en": "Print the exception with many more details in the server console, while letting the campaign go on to the last lead"
+      "it": "Fermare la campagna con un errore parlante che dica il motivo: chiave, modello, rete o tetto",
+      "en": "Stopping the campaign with a telling error that gives the reason: key, model, network or cap"
      },
-     "corretta": false,
-     "tipo_distrattore": "quasi",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Più dettagli in una console che nessuno legge: la campagna falsa arriva comunque in fondo.",
-      "en": "More details in a console nobody reads: the false campaign still reaches the end."
+      "it": "Giusto: è come si comporta l'assistente.",
+      "en": "Right: it is how the assistant behaves."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Far sollevare alla funzione che chiama il modello un errore che dica il motivo (chiave, limite, modello, rete) e fermare la campagna",
-      "en": "Make the function that calls the model raise an error that states the reason (key, limit, model, network) and stop the campaign"
+      "it": "Scrivere l'errore con più dettagli nel log, lasciando che la campagna prosegua fino all'ultimo contatto",
+      "en": "Writing the error with more details in the log, letting the campaign go on to the last contact"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: è lo schema dell'assistente, errore parlante e nessun dato inventato.",
-      "en": "Right: it is the assistant's pattern, a talking error and no invented data."
+      "it": "Più dettagli in un log che nessuno legge: la campagna finisce comunque «completata».",
+      "en": "More details in a log nobody reads: the campaign still ends «completed»."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Aumentare la pausa time.sleep fra un lead e l'altro, così il servizio di Groq non rifiuta più le chiamate",
-      "en": "Increase the time.sleep pause between leads, so the Groq service no longer rejects the calls"
+      "it": "Allungare la pausa fra un contatto e l'altro, così il servizio non rifiuta più nessuna chiamata",
+      "en": "Lengthening the pause between one contact and the next, so the service no longer refuses any call"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Aiuta con il 429, non con chiave scaduta, modello sconosciuto o rete assente.",
-      "en": "It helps with the 429, not with an expired key, unknown model or no network."
+      "it": "Aiuta con il tetto, non con modello ritirato o rete assente.",
+      "en": "It helps with the cap, not with a withdrawn model or no network."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Sostituire Groq con il backend finto, che non fallisce mai e quindi produce sempre report completi",
-      "en": "Replace Groq with the fake backend, which never fails and so always produces complete reports"
+      "it": "Passare al backend finto, che non fallisce mai e quindi completa sempre la campagna",
+      "en": "Switching to the fake backend, which never fails and so always completes the campaign"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il finto serve ai test: in una campagna vera darebbe dati finti come veri.",
-      "en": "The fake one is for tests: in a real campaign it would give fake data as real."
+      "it": "Il backend finto serve per le prove: in una campagna vera darebbe testi finti come veri.",
+      "en": "The fake backend is for trials: in a real campaign it would pass fake texts off as real."
      }
     }
    ],
    "perche": {
     "it": "Un guasto va fermato e spiegato dove nasce, non annotato e superato.",
-    "en": "A failure must be stopped and explained where it starts, not noted and passed over."
+    "en": "A fault must be stopped and explained where it starts, not noted and skipped."
    }
   },
   "glossario": [
    {
-    "termine": "HTTP 429",
-    "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
-    "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+    "termine": "campagne-crm",
+    "it": "Il programma per campagne di vendita che l'Officina usa come caso di studio: nella storia del corso è un repo trovato in rete, senza licenza.",
+    "en": "The sales-campaign program the Workshop uses as a case study: in the course's story it is a repo found online, with no licence."
+   },
+   {
+    "termine": "backend finto",
+    "it": "Un backend che non usa nessun modello: dà risposte fisse scritte in un file. Sempre uguale, senza rete, senza chiave. Serve per le prove.",
+    "en": "A backend that uses no model: it gives fixed answers written in a file. Always the same, no network, no key. It is for trials."
    }
   ]
  },
@@ -1621,112 +1660,112 @@
   "striscia": "diagnosi",
   "livello1": {
    "domanda": {
-    "it": "Nel codespace lanci ASSISTENTE_BACKEND=Groq python -m assistente \"ciao\" e l'assistente si ferma subito, prima di chiamare qualunque servizio. Qual è la causa?",
-    "en": "In the codespace you run ASSISTENTE_BACKEND=Groq python -m assistente \"ciao\" and the assistant stops at once, before calling any service. What is the cause?"
+    "it": "Nel Codespace imposti ASSISTENTE_BACKEND=Groq e fai una domanda. L'assistente si ferma subito, prima di chiamare qualunque servizio. Qual è la causa?",
+    "en": "In the Codespace you set ASSISTENTE_BACKEND=Groq and ask a question. The assistant stops at once, before calling any service. What is the cause?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Manca il segreto GROQ_API_KEY, quindi il backend groq non parte",
-      "en": "The GROQ_API_KEY secret is missing, so the groq backend does not start"
+      "it": "Manca il segreto GROQ_API_KEY, quindi il backend di Groq non parte",
+      "en": "The GROQ_API_KEY secret is missing, so the Groq backend does not start"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Sarebbe un altro errore, che nomina la chiave.",
-      "en": "That would be a different error, naming the key."
+      "it": "Sarebbe un altro messaggio, che nomina la chiave.",
+      "en": "That would be another message, naming the key."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Il valore non è fra gli ammessi: finto, ollama e groq vanno in minuscolo",
-      "en": "The value is not among the allowed ones: finto, ollama and groq are lowercase"
+      "it": "Il file assistente.json dice ancora finto, e il file vince sulla variabile",
+      "en": "The assistente.json file still says fake, and the file wins over the variable"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: il commutatore accetta solo i valori di backend_ammessi e si ferma con l'elenco.",
-      "en": "Right: the switch accepts only the values in backend_ammessi and stops with the list."
+      "it": "Rileggi il passo 3: chi vince fra file e variabile?",
+      "en": "Read step 3 again: which wins between file and variable?"
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Il file assistente.json dice ancora backend finto, che vince sulla variabile",
-      "en": "The assistente.json file still says backend finto, which wins over the variable"
+      "it": "Groq ha ritirato durante la notte il modello del piano gratuito",
+      "en": "Groq withdrew the free plan's model overnight"
      },
      "corretta": false,
-     "tipo_distrattore": "quasi",
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "È il contrario: vince la variabile, il file vale solo quando lei non è impostata.",
-      "en": "It is the opposite: the variable wins, the file applies only when it is not set."
+      "it": "Per accorgersene bisogna chiamare Groq; qui ci si ferma prima.",
+      "en": "To notice that you have to call Groq; here it stops before."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Groq ha ritirato durante la notte il modello del piano gratuito",
-      "en": "Groq withdrew the free-plan model overnight"
+      "it": "Il valore non è fra quelli ammessi: finto, ollama e groq, in minuscolo",
+      "en": "The value is not among the allowed ones: finto, ollama and groq, lower case"
      },
-     "corretta": false,
-     "tipo_distrattore": "poco",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Darebbe un 404 da Groq, dopo la chiamata; qui ci si ferma prima.",
-      "en": "It would give a 404 from Groq, after the call; here it stops before."
+      "it": "Giusto: l'ingresso unico accetta solo i valori dell'elenco e si ferma mostrandolo.",
+      "en": "Right: the single entry point accepts only the values of the list and stops showing it."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Il chiamante deve importare il backend groq prima di chiedere",
-      "en": "The caller must import the groq backend before asking"
+      "it": "Il chiamante deve dire lui quale backend usare prima di chiedere",
+      "en": "The caller must say itself which backend to use before asking"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Il chiamante non conosce i backend: chiama solo assistente.chiedi.",
-      "en": "The caller does not know the backends: it only calls assistente.chiedi."
+      "it": "Il chiamante fa la domanda e basta: rileggi il passo 1.",
+      "en": "The caller asks the question and that is all: read step 1 again."
      }
     }
    ],
    "perche": {
-    "it": "Il commutatore accetta solo i valori di backend_ammessi e si ferma con un errore che li elenca: un valore scritto male non sceglie un altro backend in silenzio.",
-    "en": "The switch accepts only the values in backend_ammessi and stops with an error listing them: a misspelt value does not silently pick another backend."
+    "it": "Rileggi il passo 3: che cosa succede a un valore fuori elenco, e dove si ferma la domanda?",
+    "en": "Read step 3 again: what happens to a value outside the list, and where does the question stop?"
    }
   },
   "livello2": {
    "tipo": "motivazione",
    "domanda": {
-    "it": "Perché è giusto che si fermi invece di usare il backend scritto nel file?",
-    "en": "Why is it right that it stops instead of using the backend written in the file?"
+    "it": "Perché un valore di configurazione scritto male deve fermare l'assistente, invece di farlo andare avanti con un altro backend?",
+    "en": "Why must a badly written configuration value stop the assistant, instead of letting it go on with another backend?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché quando la variabile esiste il commutatore non legge proprio il file",
-      "en": "Because when the variable exists the switch does not read the file at all"
+      "it": "Perché il file di configurazione non si può leggere due volte",
+      "en": "Because the configuration file cannot be read twice"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Che vinca la variabile è vero, ma il punto è non ripiegare in silenzio su un'altra scelta.",
-      "en": "That the variable wins is true, but the point is not to silently fall back on another choice."
+      "it": "Il punto non è quante volte si legge il file.",
+      "en": "The point is not how many times the file is read."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Per non consumare il piano gratuito con un backend non voluto",
-      "en": "So as not to use up the free plan with an unwanted backend"
+      "it": "Per non consumare il piano gratuito con un backend che nessuno voleva",
+      "en": "So as not to use up the free plan with a backend nobody wanted"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il file dice finto, che non consuma nulla: non è questa la ragione.",
-      "en": "The file says finto, which uses nothing: that is not the reason."
+      "it": "Un altro backend potrebbe anche non consumare niente: non è questa la ragione.",
+      "en": "Another backend might use up nothing: this is not the reason."
      }
     },
     {
@@ -1738,34 +1777,34 @@
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: chi ha scritto «Groq» crederebbe di usare Groq mentre risponde il finto.",
-      "en": "Right: whoever wrote «Groq» would believe they use Groq while the fake one answers."
+      "it": "Giusto: chi ha scritto quel valore crederebbe di usare un backend mentre ne risponde un altro.",
+      "en": "Right: whoever wrote that value would believe they use one backend while another answers."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Perché Python non distingue maiuscole e minuscole nelle variabili",
-      "en": "Because Python does not distinguish upper and lower case in variables"
+      "it": "Perché il backend finto non sa rispondere alle domande",
+      "en": "Because the fake backend cannot answer questions"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Le distingue, ed è per questo che «Groq» non è «groq».",
-      "en": "It does, and that is why «Groq» is not «groq»."
+      "it": "Il finto risponde sempre, con risposte fisse.",
+      "en": "The fake one always answers, with fixed answers."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché il backend finto non risponde ai comandi da terminale",
-      "en": "Because the fake backend does not answer terminal commands"
+      "it": "Perché il chiamante deve sapere quale backend risponde",
+      "en": "Because the caller must know which backend answers"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Il finto risponde benissimo da terminale.",
-      "en": "The fake one answers terminal commands just fine."
+      "it": "Il chiamante non lo sa e non deve saperlo: rileggi il passo 1.",
+      "en": "The caller does not know and must not know: read step 1 again."
      }
     }
    ],
@@ -1776,14 +1815,14 @@
   },
   "glossario": [
    {
-    "termine": "commutatore",
-    "it": "La parte (crea_assistente) che legge configurazione e variabile e sceglie quale backend usare.",
-    "en": "The part (crea_assistente) that reads configuration and variable and chooses which backend to use."
-   },
-   {
     "termine": "variabile d'ambiente",
     "it": "Valore impostato fuori dal codice, nel terminale o nel codespace, che il programma legge all'avvio.",
     "en": "A value set outside the code, in the terminal or the codespace, that the program reads at start-up."
+   },
+   {
+    "termine": "ripiego silenzioso",
+    "it": "Un guasto nascosto dietro un valore che sembra normale, senza avvisare nessuno.",
+    "en": "A failure hidden behind a value that looks normal, without warning anyone."
    }
   ]
  },
@@ -1851,8 +1890,8 @@
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: che il codice la usi o no, il valore sta in un file versionato e il validatore lo rifiuta.",
-      "en": "Right: whether the code uses it or not, the value sits in a versioned file and the validator rejects it."
+      "it": "Giusto: che il codice la usi o no, il valore sta in un file del repo e l'assistente rifiuta il file.",
+      "en": "Right: whether the code uses it or not, the value sits in a repo file and the assistant rejects the file."
      }
     },
     {
@@ -1864,92 +1903,92 @@
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "È proprio la forma giusta: il file nomina la variabile, non contiene la chiave.",
-      "en": "It is exactly the right form: the file names the variable, it does not contain the key."
+      "it": "Tiene la chiave fuori dal repo.",
+      "en": "It keeps the key out of the repo."
      }
     }
    ],
    "perche": {
-    "it": "Conta dove sta il valore, non se il codice lo usa: in un file versionato lo leggono tutti quelli che hanno il repo, per sempre.",
-    "en": "What matters is where the value sits, not whether the code uses it: in a versioned file everyone with the repo reads it, forever."
+    "it": "Conta dove sta il valore, non se il codice lo usa: in un file del repo lo leggono tutti quelli che hanno il repo, per sempre.",
+    "en": "What matters is where the value sits, not whether the code uses it: in a repo file everyone with the repo reads it, forever."
    }
   },
   "livello2": {
-   "tipo": "contro-esempio",
+   "tipo": "trasferimento",
    "domanda": {
-    "it": "Che cosa rende sicuro committare un file che nomina GROQ_API_KEY?",
-    "en": "What makes it safe to commit a file that names GROQ_API_KEY?"
+    "it": "Un collega clona il repo e vuole usare Groq. Da dove prende la chiave?",
+    "en": "A colleague clones the repo and wants to use Groq. Where does he get the key from?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Che contenga solo il nome, senza valore",
-      "en": "That it holds only the name, with no value"
+      "it": "Usa la tua, che gli mandi in chat",
+      "en": "He uses yours, which you send him in chat"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Giusto: senza valore non c'è niente da rubare, nemmeno nelle copie.",
-      "en": "Right: with no value there is nothing to steal, not even in the copies."
+      "it": "Una chiave mandata in giro è esposta: ognuno usa la sua.",
+      "en": "A key sent around is exposed: each person uses their own."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Che il codice non legga il campo con la chiave",
-      "en": "That the code does not read the field with the key"
+      "it": "Usa la tua, attraverso il tuo segreto del Codespace",
+      "en": "He uses yours, through your Codespace secret"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Usato o no, un valore scritto resta nella cronologia e nelle copie.",
-      "en": "Used or not, a written value stays in the history and in the copies."
+      "it": "Il tuo segreto arriva solo nel tuo Codespace.",
+      "en": "Your secret reaches only your Codespace."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Che il validatore cancelli il file se trova una chiave",
-      "en": "That the validator deletes the file if it finds a key"
+      "it": "Ne crea una sua e la mette nel suo ambiente",
+      "en": "He creates his own and puts it in his environment"
      },
-     "corretta": false,
-     "tipo_distrattore": "errata",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Il validatore rifiuta il file, non lo cancella.",
-      "en": "The validator rejects the file, it does not delete it."
+      "it": "Giusto: ognuno usa la sua chiave, fuori dal repo.",
+      "en": "Right: each person uses their own key, outside the repo."
      }
     },
     {
      "id": "d",
      "testo": {
-      "it": "Che Groq blocchi le chiavi trovate nei file JSON",
-      "en": "That Groq blocks keys found in JSON files"
+      "it": "Gliela dà Groq quando clona il repo",
+      "en": "Groq gives it to him when he clones the repo"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Non è Groq a proteggere il repo.",
-      "en": "It is not Groq that protects the repo."
+      "it": "Groq non sa niente di chi clona il repo.",
+      "en": "Groq knows nothing about who clones the repo."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Che il campo non rallenti l'avvio dell'assistente",
-      "en": "That the field does not slow the assistant's start"
+      "it": "Non serve: il repo la porta già con sé",
+      "en": "No need: the repo already carries it"
      },
      "corretta": false,
-     "tipo_distrattore": "poco",
+     "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "La velocità non c'entra.",
-      "en": "Speed has nothing to do with it."
+      "it": "Il repo non porta con sé nessuna chiave: ognuno ha la sua.",
+      "en": "The repo carries no key: each person has their own."
      }
     }
    ],
    "perche": {
-    "it": "Una chiave in un file versionato è esposta nel momento del commit: la cronologia, i fork e le copie la conservano anche se nessun codice la legge.",
-    "en": "A key in a versioned file is exposed at the moment of the commit: history, forks and copies keep it even if no code reads it."
+    "it": "La chiave apre il tuo account: ognuno crea la sua e la tiene nel suo ambiente o nel suo segreto, mai nel repo.",
+    "en": "The key opens your account: each person creates their own and keeps it in their environment or secret, never in the repo."
    }
   },
   "glossario": [
@@ -1973,123 +2012,123 @@
    "CO15"
   ],
   "concetto_principale": "CO15",
-  "segmento_aiuto": "campagna_falsa",
+  "segmento_aiuto": "trova_difetto",
   "striscia": "contro_esempio",
   "livello1": {
    "domanda": {
     "it": "Quale di queste reazioni a un guasto NON è un ripiego silenzioso?",
-    "en": "Which of these reactions to a failure is NOT a silent fallback?"
+    "en": "Which of these reactions to a fault is NOT a silent fallback?"
    },
    "opzioni": [
     {
      "id": "A",
      "testo": {
-      "it": "Su HTTP 401 restituire una stringa vuota e scrivere l'errore nella console",
-      "en": "On HTTP 401 return an empty string and write the error to the console"
+      "it": "Per qualunque errore del modello, scrivere una riga nel log e restituire un testo vuoto",
+      "en": "For any model error, writing a line in the log and returning an empty text"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "È il ripiego del CRM d'esempio: la console non la legge nessuno e la campagna prosegue.",
-      "en": "It is the sample CRM's fallback: nobody reads the console and the campaign goes on."
+      "it": "Sono le righe di campagne-crm: la campagna prosegue con email vuote.",
+      "en": "These are campagne-crm's lines: the campaign carries on with empty emails."
      }
     },
     {
      "id": "B",
      "testo": {
-      "it": "Su HTTP 429 passare al backend finto senza dirlo",
-      "en": "On HTTP 429 switch to the fake backend without saying so"
+      "it": "Al 429, rispondere con il backend finto senza dirlo",
+      "en": "At a 429, answering with the fake backend without saying so"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Dati finti presentati come veri: è un ripiego silenzioso.",
-      "en": "Fake data presented as real: it is a silent fallback."
+      "it": "Chi legge crede a una risposta vera.",
+      "en": "Whoever reads believes it is a real answer."
      }
     },
     {
      "id": "C",
      "testo": {
-      "it": "Su HTTP 429 fermarsi e dire fra quanti secondi riprovare",
-      "en": "On HTTP 429 stop and say in how many seconds to retry"
+      "it": "Se il modello non risponde, segnare «unknown» accanto al contatto e passare al successivo",
+      "en": "If the model does not answer, marking «unknown» next to the contact and moving to the next"
      },
-     "corretta": true,
-     "tipo_distrattore": null,
+     "corretta": false,
+     "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Giusto: è un errore parlante, chi ha lanciato sa che cosa è successo e che cosa fare.",
-      "en": "Right: it is a talking error, whoever launched it knows what happened and what to do."
+      "it": "Il guasto sparisce dietro un'etichetta.",
+      "en": "The fault disappears behind a label."
      }
     },
     {
      "id": "D",
      "testo": {
-      "it": "Se manca il punteggio, salvare 50 «Medium» per non bloccare la lista",
-      "en": "If the score is missing, save 50 «Medium» so as not to block the list"
+      "it": "Al 429, fermarsi e dire fra quanti secondi riprovare",
+      "en": "At a 429, stopping and saying in how many seconds to retry"
      },
-     "corretta": false,
-     "tipo_distrattore": "poco",
+     "corretta": true,
+     "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Un valore inventato al posto di uno mancante: il CRM ordina lead finti.",
-      "en": "An invented value in place of a missing one: the CRM sorts fake leads."
+      "it": "Giusto: è un errore parlante, chi ha lanciato sa che cosa fare.",
+      "en": "Right: it is a telling error, whoever launched knows what to do."
      }
     },
     {
      "id": "E",
      "testo": {
-      "it": "Se il modello non risponde, rispondere «Unknown» e continuare",
-      "en": "If the model does not answer, answer «Unknown» and carry on"
+      "it": "Dire «Campaign completed» anche se le email sono vuote",
+      "en": "Saying «Campaign completed» even if the emails are empty"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "È il ripiego della persona d'acquisto nel CRM d'esempio.",
-      "en": "It is the buyer persona fallback in the sample CRM."
+      "it": "La campagna risulta completata anche se non lo è.",
+      "en": "The campaign shows as completed even though it is not."
      }
     }
    ],
    "perche": {
-    "it": "Un errore parlante dice che cosa è successo e come rimediare; un ripiego silenzioso trasforma il guasto in un valore plausibile e lascia proseguire il lavoro come se niente fosse.",
-    "en": "A talking error says what happened and how to fix it; a silent fallback turns the failure into a plausible value and lets the work go on as if nothing happened."
+    "it": "Un ripiego silenzioso trasforma il guasto in un valore che sembra buono e lascia proseguire il lavoro; un errore parlante lo dice e ferma.",
+    "en": "A silent fallback turns the fault into a value that looks fine and lets the work carry on; a telling error says it and stops."
    }
   },
   "livello2": {
    "tipo": "contro-esempio",
    "domanda": {
-    "it": "Perché scrivere l'errore nella console non basta a renderlo «parlante»?",
-    "en": "Why is writing the error to the console not enough to make it «talking»?"
+    "it": "campagne-crm scrive «model call failed» nel log. Perché il guasto resta nascosto lo stesso?",
+    "en": "campagne-crm writes «model call failed» in the log. Why does the fault stay hidden all the same?"
    },
    "opzioni": [
     {
      "id": "a",
      "testo": {
-      "it": "Perché chi usa il risultato non legge la console",
-      "en": "Because whoever uses the result does not read the console"
+      "it": "Chi usa il risultato legge «Campaign completed», non il log",
+      "en": "Whoever uses the result reads «Campaign completed», not the log"
      },
      "corretta": true,
      "tipo_distrattore": null,
      "spiegazione": {
-      "it": "Giusto: il report dice «successo» e la console resta muta per chi decide.",
-      "en": "Right: the report says «success» and the console stays silent for whoever decides."
+      "it": "Giusto: il risultato dice «completata» e il log resta muto per chi decide.",
+      "en": "Right: the result says «completed» and the log stays silent for whoever decides."
      }
     },
     {
      "id": "b",
      "testo": {
-      "it": "Perché la console cancella i messaggi dopo un minuto",
-      "en": "Because the console deletes messages after a minute"
+      "it": "Perché il log si cancella dopo un minuto",
+      "en": "Because the log is wiped after a minute"
      },
      "corretta": false,
      "tipo_distrattore": "errata",
      "spiegazione": {
-      "it": "Non è questione di durata: è questione di chi la vede.",
-      "en": "It is not a matter of duration: it is a matter of who sees it."
+      "it": "Non è questione di durata: è questione di chi lo legge.",
+      "en": "It is not a matter of time: it is a matter of who reads it."
      }
     },
     {
      "id": "c",
      "testo": {
-      "it": "Perché il messaggio nella console è in inglese",
-      "en": "Because the message in the console is in English"
+      "it": "Perché il messaggio del log è in inglese",
+      "en": "Because the log message is in English"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
@@ -2101,45 +2140,45 @@
     {
      "id": "d",
      "testo": {
-      "it": "Perché la console va bene solo per gli errori di rete",
-      "en": "Because the console is fine only for network errors"
+      "it": "Perché il log vale solo per gli errori di rete",
+      "en": "Because the log only counts for network errors"
      },
      "corretta": false,
      "tipo_distrattore": "poco",
      "spiegazione": {
-      "it": "Nessun guasto diventa parlante se il flusso prosegue con valori finti.",
-      "en": "No failure becomes talking if the flow goes on with fake values."
+      "it": "Qualunque guasto resta nascosto se il programma prosegue con valori finti.",
+      "en": "Any fault stays hidden if the program carries on with stand-in values."
      }
     },
     {
      "id": "e",
      "testo": {
-      "it": "Perché la campagna andrebbe comunque rifatta da capo",
-      "en": "Because the campaign would have to be redone anyway"
+      "it": "Perché la campagna andrebbe comunque rifatta da capo, il giorno dopo",
+      "en": "Because the campaign would have to be redone from scratch anyway, the next day"
      },
      "corretta": false,
      "tipo_distrattore": "quasi",
      "spiegazione": {
-      "it": "Vero, ma lo scopre solo chi si accorge del problema: l'errore deve fermare il flusso e farsi vedere.",
-      "en": "True, but only whoever notices the problem finds out: the error must stop the flow and show itself."
+      "it": "Vero, ma lo scopre solo chi si accorge del problema.",
+      "en": "True, but only whoever notices the problem finds out."
      }
     }
    ],
    "perche": {
-    "it": "Parlante vuol dire che il guasto arriva a chi usa il risultato e ferma il flusso: un messaggio in console con un risultato «riuscito» resta un ripiego silenzioso.",
-    "en": "Talking means the failure reaches whoever uses the result and stops the flow: a console message with a «successful» result is still a silent fallback."
+    "it": "Parlante vuol dire che il guasto arriva a chi usa il risultato e ferma il lavoro: una riga nel log con un risultato «riuscito» resta un ripiego silenzioso.",
+    "en": "Telling means the fault reaches whoever uses the result and stops the work: a line in the log with a «successful» result stays a silent fallback."
    }
   },
   "glossario": [
    {
-    "termine": "errore che parla",
-    "it": "Un errore che dice che cosa manca e come rimediare (per esempio «GROQ_API_KEY mancante»), invece di una risposta vuota.",
-    "en": "An error that says what is missing and how to fix it (for example «GROQ_API_KEY missing»), instead of an empty answer."
+    "termine": "campagne-crm",
+    "it": "Il programma per campagne di vendita che l'Officina usa come caso di studio: nella storia del corso è un repo trovato in rete, senza licenza.",
+    "en": "The sales-campaign program the Workshop uses as a case study: in the course's story it is a repo found online, with no licence."
    },
    {
-    "termine": "http 401",
-    "it": "Risposta del servizio che significa «non autorizzato»: la chiave manca, è sbagliata o è scaduta.",
-    "en": "Service answer meaning «unauthorised»: the key is missing, wrong or expired."
+    "termine": "HTTP 429",
+    "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
+    "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
    }
   ]
  }

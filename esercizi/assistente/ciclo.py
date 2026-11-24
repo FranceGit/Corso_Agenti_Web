@@ -54,9 +54,9 @@ def chiedi_strutturato(backend, messaggi: list[dict], schema: dict, nome_schema:
             return dati
         if tentativo < tentativi_dopo_errore:
             storia = storia + [{"role": "assistant", "content": testo},
-                               {"role": "user", "content": "L'uscita non rispetta lo schema: " + "; ".join(errori) + ". Correggila."}]
+                               {"role": "user", "content": "La risposta non rispetta lo schema: " + "; ".join(errori) + ". Correggila."}]
     tentativi = tentativi_dopo_errore + 1
-    raise ErroreAssistente(f"uscita del modello non valida dopo {tentativi} tentativ{'o' if tentativi == 1 else 'i'} "
+    raise ErroreAssistente(f"risposta del modello non valida dopo {tentativi} tentativ{'o' if tentativi == 1 else 'i'} "
                            f"(nessun valore aggiustato): " + "; ".join(errori))
 
 

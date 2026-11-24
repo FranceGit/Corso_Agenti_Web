@@ -3,37 +3,61 @@
  "pillola": "PO3.4",
  "componente": "campanello_crm",
  "titolo": {
-  "it": "Il campanello del CRM",
-  "en": "The CRM doorbell"
+  "it": "Eventi firmati: busta, firma, chiedere a intervalli",
+  "en": "Signed events: envelope, signature, asking at intervals"
  },
  "sottotitolo": {
-  "it": "Il lead di Elena Vitale diventa «qualificato»: sulla timeline nasce un evento, una busta con un contratto viaggia fino all'agente con la sua firma, e l'agente la tratta una volta sola anche quando arriva due volte.",
-  "en": "Elena Vitale's lead becomes «qualified»: an event is born on the timeline, an envelope with a contract travels to the agent with its signature, and the agent handles it only once even when it arrives twice."
+  "it": "Il lead di Elena Vitale diventa «qualificato»: l'evento viaggia in una busta a campi fissi, con una firma che l'agente rifà per sapere chi l'ha mandata. E che cosa cambia se, invece, l'agente chiede a intervalli.",
+  "en": "Elena Vitale's lead becomes «qualified»: the event travels in an envelope with fixed fields, with a signature the agent redoes to know who sent it. And what changes if the agent asks at intervals instead."
  },
  "segmenti": [
   {
-   "id": "timeline",
+   "id": "busta",
    "titolo": {
-    "it": "Un evento che non si cancella",
-    "en": "An event that cannot be deleted"
+    "it": "La busta dell'evento",
+    "en": "The event envelope"
    },
    "narrazione": [
     {
-     "it": "In Nebula ogni modifica e ogni transizione del flusso produce un evento di timeline solo in aggiunta: nessuno lo modifica né lo cancella, e un errore si corregge con un evento nuovo [NEBULA-CRM].",
-     "en": "In Nebula every change and workflow transition produces an append-only timeline event: nobody modifies or deletes it, and a mistake is fixed with a new event [NEBULA-CRM]."
+     "it": "L'evento completo viaggia in una busta dell'evento, con cinque campi fissi:",
+     "en": "The complete event travels in an event envelope, with five fixed fields:"
     },
     {
-     "it": "È la storia che un agente può seguire: quando il lead di Elena Vitale passa a «qualificato», l'agente deve saperlo.",
-     "en": "It is the history an agent can follow: when Elena Vitale's lead moves to «qualified», the agent must know."
+     "it": "• id: il codice unico dell'evento;",
+     "en": "• id: the event's unique code;"
     },
     {
-     "it": "Nell'esercizio 9 «Dentro un CRM enterprise» una scelta chiede come si trattano audit, timeline e transizioni.",
-     "en": "In exercise 9 «Inside an enterprise CRM» one choice asks how audit, timeline and transitions are treated."
+     "it": "• source: quale parte del CRM lo manda;",
+     "en": "• source: which part of the CRM sends it;"
+    },
+    {
+     "it": "• type: che cosa è successo, con un numero in fondo (v1);",
+     "en": "• type: what happened, with a number at the end (v1);"
+    },
+    {
+     "it": "• specversion: l'edizione del formato della busta;",
+     "en": "• specversion: the edition of the envelope format;"
+    },
+    {
+     "it": "• data: a chi è successo.",
+     "en": "• data: who it happened to."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Sposta a qualificato» e guarda nascere la busta; poi premi «Cancella l'ultimo evento»: che cosa fa la timeline?",
-    "en": "In window 3 press «Move to qualified» and watch the envelope being born; then press «Delete the last event»: what does the timeline do?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Sposta a qualificato».",
+      "en": "Press «Move to qualified»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 la busta si riempie una riga alla volta e parte; nella finestra 4 la busta intera.",
+     "en": "In window 2 the envelope fills line by line and leaves; window 4 shows it whole."
+    }
    },
    "concetti": [
     "CO28"
@@ -47,91 +71,45 @@
     "rete_perde": false,
     "idempotenza": false,
     "comandi": [
-     "sposta",
-     "cancella"
+     "sposta"
     ]
    }
   },
   {
-   "id": "polling",
+   "id": "forma",
    "titolo": {
-    "it": "Bussare o farsi chiamare",
-    "en": "Knocking or being called"
+    "it": "Se i dati cambiano forma",
+    "en": "If the data changes shape"
    },
    "narrazione": [
     {
-     "it": "L'agente può chiedere al CRM a intervalli se c'è qualcosa di nuovo (polling), o farsi chiamare appena l'evento nasce (webhook):",
-     "en": "The agent can ask the CRM at intervals whether there is anything new (polling), or be called as soon as the event is born (webhook):"
+     "it": "L'agente legge i dati con lo schema del tipo. Se il CRM rinomina un campo (stato diventa fase) e lascia lo stesso tipo, l'agente non lo trova più e scarta la busta.",
+     "en": "The agent reads the data with the type's schema. If the CRM renames a field (stato becomes fase) keeping the same type, the agent cannot find it and discards the envelope."
     },
     {
-     "it": "• il polling spreca richieste a vuoto e arriva in ritardo, tanto più quanto l'intervallo è lungo;",
-     "en": "• polling wastes empty requests and arrives late, more so with longer intervals;"
-    },
-    {
-     "it": "• il webhook arriva subito, ma la porta dell'agente è aperta su internet e va protetta.",
-     "en": "• the webhook arrives at once, but the agent's door is open on the internet and must be protected."
-    },
-    {
-     "it": "Il blueprint di Nebula non prevede webhook: ciò che non è scritto non si fa, quindi prima si propone una decisione scritta.",
-     "en": "Nebula's blueprint has no webhooks: what is not written is not built, so first it is proposed as a written decision."
+     "it": "Per questo, quando i dati cambiano forma, cambia il numero del tipo: da v1 a v2.",
+     "en": "So, when the data changes shape, the type's number changes: from v1 to v2."
     }
    ],
-   "prova": {
-    "it": "Scegli un intervallo di 10 secondi, poi di 60, e premi «Avvia il confronto»: confronta richieste a vuoto e ritardo.",
-    "en": "Choose a 10-second interval, then a 60-second one, and press «Start the comparison»: compare empty requests and delay."
-   },
-   "concetti": [
-    "CO29"
-   ],
-   "stato_animazione": {
-    "vista": "confronto",
-    "forma": "v1",
-    "intervallo": 30,
-    "manomissione": "nessuna",
-    "confronto": "compare_digest",
-    "rete_perde": false,
-    "idempotenza": false,
-    "comandi": [
-     "intervallo",
-     "avvia"
-    ]
-   }
-  },
-  {
-   "id": "busta",
-   "titolo": {
-    "it": "La busta è un contratto",
-    "en": "The envelope is a contract"
-   },
-   "narrazione": [
-    {
-     "it": "L'evento viaggia in una busta a campi fissi [CLOUDEVENTS-SPEC]:",
-     "en": "The event travels in a fixed-field envelope [CLOUDEVENTS-SPEC]:"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
     },
-    {
-     "it": "• id e source: insieme identificano l'evento in modo unico;",
-     "en": "• id and source: together they identify the event uniquely;"
-    },
-    {
-     "it": "• type: che cosa è successo, con la versione;",
-     "en": "• type: what happened, with its version;"
-    },
-    {
-     "it": "• specversion: la versione del formato della busta;",
-     "en": "• specversion: the version of the envelope format;"
-    },
-    {
-     "it": "• data: i dati, descritti da uno schema JSON come una richiesta.",
-     "en": "• data: the data, described by a JSON schema like a request."
-    },
-    {
-     "it": "Se i dati cambiano forma, cambia la versione del tipo: chi riceve sa quale schema usare.",
-     "en": "If the data changes shape, the type version changes: the receiver knows which schema to use."
+    "fai": [
+     {
+      "it": "Premi «campo rinominato, stesso tipo», poi «Sposta a qualificato».",
+      "en": "Press «field renamed, same type», then «Move to qualified»."
+     },
+     {
+      "it": "Premi «tipo nuovo (v2)», poi «Sposta a qualificato».",
+      "en": "Press «new type (v2)», then «Move to qualified»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 che cosa fa l'agente con la busta nei due casi.",
+     "en": "In window 4 what the agent does with the envelope each time."
     }
-   ],
-   "prova": {
-    "it": "Scegli «campo rinominato, stesso tipo» e premi «Sposta a qualificato», poi prova «nuova versione»: che cosa fa l'agente con la busta?",
-    "en": "Choose «renamed field, same type» and press «Move to qualified», then try «new version»: what does the agent do with the envelope?"
    },
    "concetti": [
     "CO28"
@@ -153,30 +131,42 @@
   {
    "id": "firma",
    "titolo": {
-    "it": "Una firma che si ricalcola",
-    "en": "A signature that is recomputed"
+    "it": "La firma: chi ha mandato la busta?",
+    "en": "The signature: who sent the envelope?"
    },
    "narrazione": [
     {
-     "it": "Il CRM firma ogni consegna con HMAC-SHA256, una firma calcolata con un segreto condiviso su id.timestamp.corpo [STD-WEBHOOKS] [RFC-2104]. L'agente alla porta:",
-     "en": "The CRM signs each delivery with HMAC-SHA256, using a shared secret, over id.timestamp.body [STD-WEBHOOKS] [RFC-2104]. At the door the agent:"
+     "it": "Chi conosce l'indirizzo del webhook può mandargli una busta falsa. Per questo il CRM firma ogni busta.",
+     "en": "Whoever knows the webhook's address can send it a fake envelope. So the CRM signs every envelope."
     },
     {
-     "it": "1. ricalcola la firma con lo stesso segreto e la confronta a tempo costante, con hmac.compare_digest [PY-DOC];",
-     "en": "1. recomputes the signature with the same secret and compares it in constant time, with hmac.compare_digest [PY-DOC];"
+     "it": "La firma, in gergo HMAC, è un codice calcolato dalla busta e da un segreto che conoscono solo CRM e agente.",
+     "en": "The signature, in jargon HMAC, is a code computed from the envelope and a secret only CRM and agent know."
     },
     {
-     "it": "2. controlla che il timestamp sia entro una tolleranza, così una busta vecchia non si può ripetere.",
-     "en": "2. checks that the timestamp is within a tolerance, so an old envelope cannot be replayed."
-    },
-    {
-     "it": "Un confronto con == si ferma al primo carattere diverso: il tempo di risposta rivela quanti caratteri erano giusti.",
-     "en": "Comparing with == stops at the first differing character: the timing reveals how many were right."
+     "it": "L'agente rifà il calcolo con lo stesso segreto: se le due firme sono uguali, la busta viene dal CRM e nessuno l'ha cambiata.",
+     "en": "The agent redoes the calculation with the same secret: if the two signatures match, the envelope comes from the CRM, unchanged."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 prova una manomissione alla volta e premi «Manda la busta»; poi scegli ==: guarda il cursore sulle due firme.",
-    "en": "In window 3 try one tampering at a time and press «Send the envelope»; then choose ==: watch the cursor on the two signatures."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «cambia un campo dopo la firma».",
+      "en": "Press «change a field after signing»."
+     },
+     {
+      "it": "Premi «Manda la busta».",
+      "en": "Press «Send the envelope»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, a destra, «firma ricevuta» e «firma rifatta»: sono uguali?",
+     "en": "In window 2 «signature received» and «signature redone»: do they match?"
+    }
    },
    "concetti": [
     "CO29"
@@ -191,30 +181,155 @@
     "idempotenza": false,
     "comandi": [
      "manomissione",
-     "confronto",
      "invia"
     ]
    }
   },
   {
-   "id": "doppia",
+   "id": "vecchia",
    "titolo": {
-    "it": "La stessa busta, due volte",
-    "en": "The same envelope, twice"
+    "it": "Una busta vera, ma vecchia",
+    "en": "A real envelope, but an old one"
    },
    "narrazione": [
     {
-     "it": "Il mittente ritenta, con attese crescenti, finché non riceve conferma. Se la conferma si perde, la busta arriva due volte.",
-     "en": "The sender retries, with growing waits, until confirmed. If the network loses the confirmation, the envelope arrives twice."
+     "it": "Chi intercetta una busta firmata può rimandarla uguale, più tardi: la firma è giusta.",
+     "en": "Whoever intercepts a signed envelope can resend it unchanged, later: the signature is right."
     },
     {
-     "it": "L'agente usa l'id come chiave di idempotenza: lo registra alla prima consegna e scarta i doppioni. Così Elena non riceve due email.",
-     "en": "The agent uses the id as an idempotency key: it records it at the first delivery and discards the duplicates. So Elena does not get two emails."
+     "it": "Per questo la busta porta l'ora dell'invio, e l'agente respinge quelle più vecchie di 300 secondi.",
+     "en": "So the envelope carries its sending time, and the agent rejects those older than 300 seconds."
     }
    ],
-   "prova": {
-    "it": "Accendi «la rete perde la conferma», con la chiave di idempotenza spenta, e manda la busta; poi accendi la chiave: quante email riceve Elena?",
-    "en": "Turn on «the network loses the confirmation», with the idempotency key off, and send the envelope; then turn the key on: how many emails does Elena get?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «riusa una busta vecchia».",
+      "en": "Press «reuse an old envelope»."
+     },
+     {
+      "it": "Premi «Manda la busta».",
+      "en": "Press «Send the envelope»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 la riga «età»; nella finestra 4 perché la busta è respinta.",
+     "en": "In window 2 the «age» line; window 4 says why the envelope is rejected."
+    }
+   },
+   "concetti": [
+    "CO29"
+   ],
+   "stato_animazione": {
+    "vista": "porta",
+    "forma": "v1",
+    "intervallo": 10,
+    "manomissione": "nessuna",
+    "confronto": "compare_digest",
+    "rete_perde": false,
+    "idempotenza": false,
+    "comandi": [
+     "manomissione",
+     "invia"
+    ]
+   }
+  },
+  {
+   "id": "intervalli",
+   "titolo": {
+    "it": "Chiedere a intervalli o farsi chiamare",
+    "en": "Ask at intervals or be called"
+   },
+   "narrazione": [
+    {
+     "it": "Senza webhook l'agente dovrebbe chiedere al CRM, a intervalli fissi: «c'è qualcosa di nuovo?». Si chiama polling.",
+     "en": "Without a webhook the agent would ask the CRM at fixed intervals: «anything new?». That is polling."
+    },
+    {
+     "it": "• Polling: molte richieste a vuoto, e la novità si scopre in ritardo.",
+     "en": "• Polling: many requests for nothing, and the news is discovered late."
+    },
+    {
+     "it": "• Webhook: una sola richiesta, subito; ma l'indirizzo va protetto con la firma.",
+     "en": "• Webhook: one request, at once; but the address must be protected by the signature."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli ogni 10 s, poi premi «Avvia il confronto».",
+      "en": "Choose every 10 s, then press «Start the comparison»."
+     },
+     {
+      "it": "Scegli ogni 60 s, poi premi «Avvia il confronto».",
+      "en": "Choose every 60 s, then press «Start the comparison»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 «a vuoto» e «ritardo» nei due casi.",
+     "en": "In window 2 «for nothing» and «delay» in the two cases."
+    }
+   },
+   "concetti": [
+    "CO29"
+   ],
+   "stato_animazione": {
+    "vista": "confronto",
+    "forma": "v1",
+    "intervallo": 10,
+    "manomissione": "nessuna",
+    "confronto": "compare_digest",
+    "rete_perde": false,
+    "idempotenza": false,
+    "comandi": [
+     "intervallo",
+     "avvia"
+    ]
+   }
+  },
+  {
+   "id": "idempotenza",
+   "titolo": {
+    "it": "Richiamo: lo stesso evento due volte",
+    "en": "Reminder: the same event twice"
+   },
+   "narrazione": [
+    {
+     "it": "Ricordare gli id già visti ha un nome: idempotenza. Ripetere la stessa operazione dà lo stesso effetto di farla una volta sola.",
+     "en": "Remembering the ids already seen has a name: idempotency. Repeating an operation has the same effect as doing it once."
+    },
+    {
+     "it": "In pratica: esercizio 9 «Dentro un CRM enterprise», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 9 «Inside an enterprise CRM», an optional deep dive in the Codespace."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la busta».",
+      "en": "Press «Send the envelope»."
+     },
+     {
+      "it": "Accendi «l'agente ricorda gli id già visti» e premi di nuovo «Manda la busta».",
+      "en": "Switch on «the agent remembers the ids already seen», then «Send the envelope» again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 quante email riceve Elena Vitale nei due casi.",
+     "en": "In window 2 how many emails Elena Vitale gets in the two cases."
+    }
    },
    "concetti": [
     "CO29"
@@ -225,7 +340,7 @@
     "intervallo": 10,
     "manomissione": "nessuna",
     "confronto": "compare_digest",
-    "rete_perde": false,
+    "rete_perde": true,
     "idempotenza": false,
     "comandi": [
      "rete",
@@ -242,16 +357,16 @@
    },
    "narrazione": [
     {
-     "it": "Ogni modifica nel CRM lascia un evento solo in aggiunta, e l'evento viaggia in una busta con id, source, type, specversion e dati descritti da uno schema.",
-     "en": "Every change in the CRM leaves an append-only event, and the event travels in an envelope with id, source, type, specversion and data described by a schema."
+     "it": "L'evento viaggia in una busta a campi fissi; se i dati cambiano forma, cambia il numero del tipo.",
+     "en": "The event travels in an envelope with fixed fields; if the data changes shape, the type's number changes."
     },
     {
-     "it": "Un webhook arriva subito ma va protetto: firma HMAC ricalcolata e confrontata a tempo costante, timestamp entro la tolleranza.",
-     "en": "A webhook arrives at once but must be protected: HMAC signature recomputed and compared in constant time, timestamp within the tolerance."
+     "it": "La firma (HMAC) si calcola con un segreto condiviso: l'agente la rifà, e respinge le buste cambiate, senza firma o troppo vecchie.",
+     "en": "The signature (HMAC) is computed with a shared secret: the agent redoes it and rejects changed, unsigned or too old envelopes."
     },
     {
-     "it": "Il mittente ritenta, quindi una busta può arrivare due volte: con l'id come chiave di idempotenza l'agente agisce una volta sola.",
-     "en": "The sender retries, so an envelope can arrive twice: with the id as an idempotency key the agent acts only once."
+     "it": "Il polling arriva in ritardo, il webhook avvisa subito; in ogni caso l'agente ricorda gli id già visti (idempotenza).",
+     "en": "Polling arrives late, the webhook notifies at once; in any case the agent remembers the ids already seen (idempotency)."
     }
    ],
    "concetti": [
@@ -275,8 +390,11 @@
   }
  ],
  "scenario": {
-  "_nota": "Numeri illustrativi (non da fonte): finestra di 120 s, evento a 65 s, tolleranza 300 s, attese dei ritentativi. La firma e' un vero HMAC-SHA256 calcolato nel modulo sul testo id.timestamp.corpo con un segreto di prova.",
-  "lead": "Elena Vitale",
+  "_nota": "CRM aziendale inventato (esercizi/config/crm_aziendale.json): id e tipo dell'evento, il contatto e gli stati vengono da lì; il tipo qui porta il numero (v1, v2). Numeri d'esempio (non da fonte): durata della prova 120 s, evento a 65 s, tolleranza 300 s, attese dei nuovi invii. La firma è un vero HMAC calcolato nel componente sul testo id.timestamp.corpo con un segreto di prova.",
+  "lead": {
+   "it": "Elena Vitale",
+   "en": "Elena Vitale"
+  },
   "segreto": "segreto-di-prova-del-corso",
   "tolleranza_s": 300,
   "ora_ricezione": 1763640060,
@@ -296,21 +414,22 @@
   ],
   "caratteri_firma": 12,
   "busta": {
-   "id": "evt_042",
-   "source": "/crm/leads",
+   "id": "evt_0412",
+   "source": "/crm/vendite",
    "specversion": "1.0",
-   "type_v1": "lead.qualificato.v1",
-   "type_v2": "lead.qualificato.v2",
+   "type_v1": "lead.qualified.v1",
+   "type_v2": "lead.qualified.v2",
+   "campo_fisso": "lead",
    "data_v1": {
-    "leadId": "L-1042",
-    "stage": "qualificato"
+    "lead": "Elena Vitale",
+    "stato": "qualificato"
    },
    "data_v2": {
-    "leadId": "L-1042",
+    "lead": "Elena Vitale",
     "fase": "qualificato"
    },
    "campo_manomesso": {
-    "stage": "perso"
+    "stato": "perso"
    }
   },
   "timeline_iniziale": [
@@ -348,16 +467,40 @@
    }
   },
   "schemi_agente": [
-   "lead.qualificato.v1",
-   "lead.qualificato.v2"
+   "lead.qualified.v1",
+   "lead.qualified.v2"
   ],
   "glossario": [
    {
-    "termine": "append-only",
-    "it": "si scrive solo in aggiunta: niente modifiche, niente cancellazioni.",
-    "en": "written only by appending: no changes, no deletions.",
+    "termine": {
+     "it": "busta dell'evento",
+     "en": "event envelope"
+    },
+    "it": "l'evento con tutti i suoi campi fissi: id, source, type, specversion, data.",
+    "en": "the event with all its fixed fields: id, source, type, specversion, data.",
     "passi": [
-     "timeline"
+     "busta",
+     "forma"
+    ]
+   },
+   {
+    "termine": {
+     "it": "firma (HMAC)",
+     "en": "signature (HMAC)"
+    },
+    "it": "un codice calcolato dal contenuto della busta e da un segreto condiviso: senza il segreto non si rifà.",
+    "en": "a code computed from the envelope's content and a shared secret: without the secret it cannot be redone.",
+    "passi": [
+     "firma",
+     "vecchia"
+    ]
+   },
+   {
+    "termine": "timestamp",
+    "it": "l'ora dell'invio, scritta nella busta in secondi.",
+    "en": "the sending time, written in the envelope in seconds.",
+    "passi": [
+     "vecchia"
     ]
    },
    {
@@ -365,99 +508,88 @@
     "it": "chiedere a intervalli fissi se c'è qualcosa di nuovo.",
     "en": "asking at fixed intervals whether there is anything new.",
     "passi": [
-     "polling"
+     "intervalli"
     ]
    },
    {
-    "termine": "webhook",
-    "it": "chiamata HTTP che il mittente fa al ricevente quando succede qualcosa.",
-    "en": "HTTP call the sender makes to the receiver when something happens.",
-    "passi": [
-     "polling",
-     "firma"
-    ]
-   },
-   {
-    "termine": "CloudEvents",
-    "it": "formato comune della busta di un evento: id, source, type, specversion, data.",
-    "en": "common format for an event envelope: id, source, type, specversion, data.",
-    "passi": [
-     "busta"
-    ]
-   },
-   {
-    "termine": "HMAC",
-    "it": "firma calcolata con un segreto condiviso: senza segreto non si rifà.",
-    "en": "signature computed with a shared secret: without the secret it cannot be redone.",
-    "passi": [
-     "firma"
-    ]
-   },
-   {
-    "termine": "idempotenza",
-    "it": "ripetere la stessa operazione dà lo stesso effetto di farla una volta.",
+    "termine": {
+     "it": "idempotenza",
+     "en": "idempotency"
+    },
+    "it": "ripetere la stessa operazione dà lo stesso effetto di farla una volta sola.",
     "en": "repeating the same operation has the same effect as doing it once.",
     "passi": [
-     "doppia"
+     "idempotenza"
+    ]
+   },
+   {
+    "termine": {
+     "it": "nota facoltativa: il confronto delle firme",
+     "en": "optional note: comparing the signatures"
+    },
+    "it": "un confronto che si ferma al primo carattere diverso risponde in tempi diversi e aiuta chi prova a indovinare la firma; per questo si confrontano sempre tutti i caratteri (comando in «Altri comandi»).",
+    "en": "a comparison that stops at the first different character answers in different times and helps whoever tries to guess the signature; so all characters are always compared (command under «Other commands»).",
+    "passi": [
+     "firma"
     ]
    }
   ],
   "etichette": {
    "titolo_comandi": {
     "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "en": "Commands of this step"
    },
    "altri_comandi": {
     "it": "Altri comandi",
-    "en": "Other controls"
+    "en": "Other commands"
    },
    "vista": {
     "it": "Vista",
     "en": "View"
    },
    "vista_nascita": {
-    "it": "Nascita dell'evento",
-    "en": "Birth of the event"
+    "it": "La busta",
+    "en": "The envelope"
    },
    "vista_confronto": {
-    "it": "Polling o webhook",
-    "en": "Polling or webhook"
+    "it": "Intervalli o webhook",
+    "en": "Intervals or webhook"
    },
    "vista_porta": {
-    "it": "La porta dell'agente",
-    "en": "The agent's door"
+    "it": "La firma",
+    "en": "The signature"
    },
    "vista_doppia": {
-    "it": "Consegna doppia",
-    "en": "Double delivery"
+    "it": "Due volte",
+    "en": "Twice"
    },
    "sposta": {
     "it": "Sposta a qualificato",
     "en": "Move to qualified"
    },
    "cancella": {
-    "it": "Cancella l'ultimo evento",
-    "en": "Delete the last event"
+    "it": "Cancella l'ultima voce dello storico",
+    "en": "Delete the last history entry"
    },
    "forma": {
     "it": "Forma dei dati",
     "en": "Shape of the data"
    },
    "forma_v1": {
-    "it": "come da contratto (v1)",
-    "en": "as in the contract (v1)"
+    "it": "come previsto (v1)",
+    "en": "as expected (v1)"
    },
    "forma_rinominato": {
     "it": "campo rinominato, stesso tipo",
-    "en": "renamed field, same type"
+    "en": "field renamed, same type"
    },
    "forma_v2": {
-    "it": "nuova versione del tipo (v2)",
-    "en": "new type version (v2)"
+    "it": "tipo nuovo (v2)",
+    "en": "new type (v2)"
    },
    "intervallo": {
-    "it": "Intervallo del polling",
-    "en": "Polling interval"
+    "it": "Ogni quanto chiede l'agente",
+    "en": "How often the agent asks"
    },
    "intervallo_n": {
     "it": "ogni {n} s",
@@ -488,56 +620,56 @@
     "en": "remove the signature"
    },
    "confronto": {
-    "it": "Confronto delle firme",
-    "en": "Signature comparison"
+    "it": "Come si confrontano le due firme",
+    "en": "How the two signatures are compared"
    },
    "conf_compare_digest": {
-    "it": "hmac.compare_digest",
-    "en": "hmac.compare_digest"
+    "it": "tutti i caratteri",
+    "en": "all characters"
    },
    "conf_uguale": {
-    "it": "==",
-    "en": "=="
+    "it": "fino al primo diverso",
+    "en": "up to the first different one"
    },
    "invia": {
     "it": "Manda la busta",
     "en": "Send the envelope"
    },
    "rete": {
-    "it": "la rete perde la conferma",
-    "en": "the network loses the confirmation"
+    "it": "la rete perde la risposta dell'agente",
+    "en": "the network loses the agent's answer"
    },
    "idempotenza": {
-    "it": "l'agente registra l'id (idempotenza)",
-    "en": "the agent records the id (idempotency)"
+    "it": "l'agente ricorda gli id già visti",
+    "en": "the agent remembers the ids already seen"
    },
    "descrizione_scena": {
-    "it": "A sinistra il CRM con la timeline, al centro la busta dell'evento e il cavo, a destra la porta dell'agente con la verifica della firma, gli id già visti e le email inviate.",
-    "en": "On the left the CRM with the timeline, in the middle the event envelope and the wire, on the right the agent's door with the signature check, the ids already seen and the emails sent."
+    "it": "A sinistra il CRM aziendale con il lead e lo storico; al centro la busta dell'evento e la linea verso l'agente; a destra l'agente, che controlla la firma, ricorda gli id già visti e conta le email mandate.",
+    "en": "On the left the company CRM with the lead and the history; in the middle the event envelope and the line to the agent; on the right the agent, which checks the signature, remembers the ids already seen and counts the emails sent."
    },
    "titolo_nascita": {
-    "it": "UN EVENTO NASCE E PARTE",
-    "en": "AN EVENT IS BORN AND LEAVES"
+    "it": "UN EVENTO PARTE NELLA SUA BUSTA",
+    "en": "AN EVENT LEAVES IN ITS ENVELOPE"
    },
    "titolo_confronto": {
-    "it": "BUSSARE A INTERVALLI O FARSI CHIAMARE",
-    "en": "KNOCKING AT INTERVALS OR BEING CALLED"
+    "it": "CHIEDERE A INTERVALLI O FARSI CHIAMARE",
+    "en": "ASK AT INTERVALS OR BE CALLED"
    },
    "titolo_porta": {
-    "it": "ALLA PORTA SI RICALCOLA LA FIRMA",
-    "en": "AT THE DOOR THE SIGNATURE IS RECOMPUTED"
+    "it": "L'AGENTE RIFÀ IL CALCOLO DELLA FIRMA",
+    "en": "THE AGENT REDOES THE SIGNATURE"
    },
    "titolo_doppia": {
     "it": "LA STESSA BUSTA ARRIVA DUE VOLTE",
     "en": "THE SAME ENVELOPE ARRIVES TWICE"
    },
    "crm": {
-    "it": "CRM Nebula",
-    "en": "Nebula CRM"
+    "it": "CRM aziendale",
+    "en": "Company CRM"
    },
    "timeline": {
-    "it": "timeline",
-    "en": "timeline"
+    "it": "storico",
+    "en": "history"
    },
    "agente": {
     "it": "Agente",
@@ -549,7 +681,7 @@
    },
    "firma_tag": {
     "it": "firma",
-    "en": "signature"
+    "en": "sign."
    },
    "senza_firma": {
     "it": "senza firma",
@@ -557,19 +689,19 @@
    },
    "ricevuta": {
     "it": "firma ricevuta",
-    "en": "received signature"
+    "en": "signature received"
    },
    "ricalcolata": {
-    "it": "firma ricalcolata",
-    "en": "recomputed signature"
+    "it": "firma rifatta",
+    "en": "signature redone"
    },
    "manca": {
     "it": "(manca)",
     "en": "(missing)"
    },
    "schemi": {
-    "it": "schemi noti:",
-    "en": "known schemas:"
+    "it": "schemi che conosce:",
+    "en": "schemas it knows:"
    },
    "polling": {
     "it": "polling",
@@ -592,20 +724,16 @@
     "en": "ids already seen"
    },
    "email": {
-    "it": "email a Elena",
-    "en": "emails to Elena"
+    "it": "email a Elena Vitale",
+    "en": "emails to Elena Vitale"
    },
    "doppioni": {
     "it": "doppioni scartati",
-    "en": "duplicates discarded"
+    "en": "duplicates set aside"
    },
    "mittente": {
     "it": "mittente",
     "en": "sender"
-   },
-   "conferma": {
-    "it": "conferma",
-    "en": "confirmation"
    },
    "titolo_destra": {
     "it": "Che cosa è successo",
@@ -624,62 +752,66 @@
     "en": "Words of this step"
    },
    "busta_html": {
-    "it": "La busta (CloudEvents)",
-    "en": "The envelope (CloudEvents)"
+    "it": "La busta intera",
+    "en": "The whole envelope"
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio 9 «Dentro un CRM enterprise»: la scelta su audit, timeline e transizioni (solo in aggiunta) e la lettura del BLUEPRINT §2 negli estratti. I webhook non sono nel blueprint: sono una proposta da scrivere come decisione.",
-    "en": "You practise it in exercise 9 «Inside an enterprise CRM»: the choice on audit, timeline and transitions (append-only) and the reading of BLUEPRINT §2 in the excerpts. Webhooks are not in the blueprint: they are a proposal to write down as a decision."
+    "it": "Per approfondire nel Codespace: esercizio 9, Officina O3 · Dentro un CRM enterprise.",
+    "en": "To go deeper in the Codespace: exercise 9, Workshop O3 · Inside an enterprise CRM."
+   },
+   "finzione": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
    },
    "illustrativi": {
-    "it": "Numeri illustrativi: finestra, intervalli, tolleranza e attese sono esempi, non valori di una fonte.",
-    "en": "Illustrative numbers: window, intervals, tolerance and waits are examples, not values from a source."
+    "it": "Numeri d'esempio: durata della prova, intervalli, tolleranza e attese sono scelti per la scena.",
+    "en": "Example numbers: test length, intervals, tolerance and waits are chosen for the scene."
    },
    "regola": {
-    "it": "Eventi solo in aggiunta, busta con contratto e versione, firma ricalcolata a tempo costante, timestamp recente, id come chiave di idempotenza.",
-    "en": "Append-only events, envelope with contract and version, signature recomputed in constant time, recent timestamp, id as idempotency key."
+    "it": "Busta a campi fissi, tipo con il suo numero, firma rifatta da chi riceve, busta recente, id già visti.",
+    "en": "Envelope with fixed fields, type with its number, signature redone by the receiver, recent envelope, ids already seen."
    }
   },
   "testi": {
    "nato": {
-    "it": "Nuovo evento #{n} sulla timeline: la busta {type} parte verso l'agente, che la legge con il suo schema.",
-    "en": "New event #{n} on the timeline: the envelope {type} leaves towards the agent, which reads it with its schema."
+    "it": "Nuova voce #{n} nello storico: la busta {type} parte verso l'agente, che la legge con lo schema di quel tipo.",
+    "en": "New entry #{n} in the history: the {type} envelope leaves for the agent, which reads it with that type's schema."
    },
    "cancella_no": {
-    "it": "La timeline non cancella: è solo in aggiunta. Per correggere si aggiunge un evento di correzione (#{n}), e la storia resta intera.",
-    "en": "The timeline does not delete: it is append-only. To correct, a correction event is added (#{n}), and the history stays whole."
+    "it": "Lo storico non si cancella. Per correggere si aggiunge una voce di correzione (#{n}): la storia resta intera.",
+    "en": "The history is not deleted. To correct, a correction entry is added (#{n}): the story stays whole."
    },
    "forma_ok": {
     "it": "L'agente riconosce {type} e legge «{campo}» con lo schema giusto.",
     "en": "The agent recognises {type} and reads «{campo}» with the right schema."
    },
    "forma_rotta": {
-    "it": "Busta {type} ma dati di un'altra forma: lo schema v1 cerca «stage» e non lo trova. L'agente scarta la busta: chi ha cambiato i dati doveva cambiare la versione.",
-    "en": "Envelope {type} but data of another shape: the v1 schema looks for «stage» and does not find it. The agent discards the envelope: whoever changed the data had to change the version."
+    "it": "Busta {type}, ma i dati hanno un'altra forma: lo schema di v1 cerca «stato» e non lo trova. L'agente scarta la busta: chi ha cambiato i dati doveva cambiare anche il numero del tipo.",
+    "en": "Envelope {type}, but the data has another shape: the v1 schema looks for «stato» and does not find it. The agent discards the envelope: whoever changed the data should have changed the type's number too."
    },
    "breve_forma_ok": {
     "it": "letta con lo schema giusto",
     "en": "read with the right schema"
    },
    "breve_forma_rotta": {
-    "it": "dati fuori contratto",
-    "en": "data outside the contract"
+    "it": "dati di un'altra forma",
+    "en": "data of another shape"
    },
    "breve_cancella": {
     "it": "non si cancella",
-    "en": "cannot be deleted"
+    "en": "not deleted"
    },
    "polling_esito": {
-    "it": "Polling ogni {intervallo} s: {richieste} richieste in {finestra} s, {vuote} a vuoto, evento visto dopo {ritardo} s. Webhook: 1 sola chiamata, subito.",
-    "en": "Polling every {intervallo} s: {richieste} requests in {finestra} s, {vuote} empty, event seen after {ritardo} s. Webhook: just 1 call, at once."
+    "it": "Polling ogni {intervallo} s: {richieste} richieste in {finestra} s, {vuote} a vuoto, evento scoperto dopo {ritardo} s. Webhook: 1 sola richiesta, subito.",
+    "en": "Polling every {intervallo} s: {richieste} requests in {finestra} s, {vuote} for nothing, event discovered after {ritardo} s. Webhook: 1 single request, at once."
    },
    "polling_esito_1": {
-    "it": "Polling ogni {intervallo} s: {richieste} richieste in {finestra} s, 1 a vuoto, evento visto dopo {ritardo} s. Webhook: 1 sola chiamata, subito.",
-    "en": "Polling every {intervallo} s: {richieste} requests in {finestra} s, 1 empty, event seen after {ritardo} s. Webhook: just 1 call, at once."
+    "it": "Polling ogni {intervallo} s: {richieste} richieste in {finestra} s, 1 a vuoto, evento scoperto dopo {ritardo} s. Webhook: 1 sola richiesta, subito.",
+    "en": "Polling every {intervallo} s: {richieste} requests in {finestra} s, 1 for nothing, event discovered after {ritardo} s. Webhook: 1 single request, at once."
    },
    "a_vuoto": {
     "it": "a vuoto: {n}",
-    "en": "empty: {n}"
+    "en": "for nothing: {n}"
    },
    "ritardo": {
     "it": "ritardo: {n} s",
@@ -691,43 +823,43 @@
    },
    "richieste_webhook": {
     "it": "a vuoto: 0",
-    "en": "empty: 0"
+    "en": "for nothing: 0"
    },
    "breve_polling": {
     "it": "ogni {n} s",
     "en": "every {n} s"
    },
    "porta_ok": {
-    "it": "Accettata: la firma ricalcolata coincide carattere per carattere e il timestamp ha {eta} s, entro i {tolleranza} s di tolleranza.",
-    "en": "Accepted: the recomputed signature matches character by character and the timestamp is {eta} s old, within the {tolleranza} s tolerance."
+    "it": "Accettata: la firma rifatta dall'agente è uguale a quella ricevuta, carattere per carattere, e la busta ha {eta} s, entro i {tolleranza} s di tolleranza.",
+    "en": "Accepted: the signature redone by the agent equals the one received, character by character, and the envelope is {eta} s old, within the {tolleranza} s tolerance."
    },
    "porta_ok_uguale": {
-    "it": "Accettata, ma con un rischio: il confronto con == si ferma al primo carattere diverso, e il tempo di risposta aiuta chi prova a indovinare la firma. Si usa hmac.compare_digest.",
-    "en": "Accepted, but with a risk: the == comparison stops at the first different character, and the response time helps whoever tries to guess the signature. Use hmac.compare_digest."
+    "it": "Accettata, ma con un rischio: un confronto che si ferma al primo carattere diverso risponde più in fretta quando l'errore è all'inizio, e questo aiuta chi prova a indovinare la firma. Meglio confrontare sempre tutti i caratteri.",
+    "en": "Accepted, but with a risk: a comparison that stops at the first different character answers faster when the error is at the start, and that helps whoever tries to guess the signature. Better to always compare all characters."
    },
    "porta_campo": {
-    "it": "Respinta: il corpo è cambiato dopo la firma, quindi la firma ricalcolata è diversa da quella ricevuta.",
-    "en": "Rejected: the body changed after signing, so the recomputed signature differs from the received one."
+    "it": "Respinta: un campo è cambiato dopo la firma, quindi la firma rifatta dall'agente è diversa da quella ricevuta.",
+    "en": "Rejected: a field changed after signing, so the signature redone by the agent differs from the one received."
    },
    "porta_campo_uguale": {
-    "it": "Respinta, ma il confronto con == si è fermato al carattere {k}: il tempo di risposta dice quanti caratteri erano giusti. Si usa hmac.compare_digest.",
-    "en": "Rejected, but the == comparison stopped at character {k}: the response time tells how many characters were right. Use hmac.compare_digest."
+    "it": "Respinta, ma il confronto si è fermato al carattere {k}: il tempo di risposta dice quanti caratteri erano giusti. Meglio confrontare sempre tutti i caratteri.",
+    "en": "Rejected, but the comparison stopped at character {k}: the answer time tells how many characters were right. Better to always compare all characters."
    },
    "porta_vecchia": {
-    "it": "Respinta: la firma è autentica ma il timestamp ha {eta} s, oltre i {tolleranza} s di tolleranza. Una busta vecchia non si ripete.",
-    "en": "Rejected: the signature is authentic but the timestamp is {eta} s old, beyond the {tolleranza} s tolerance. An old envelope cannot be replayed."
+    "it": "Respinta: la firma è giusta, ma la busta ha {eta} s, oltre i {tolleranza} s di tolleranza. Una busta vecchia non si riusa.",
+    "en": "Rejected: the signature is right, but the envelope is {eta} s old, beyond the {tolleranza} s tolerance. An old envelope is not reused."
    },
    "porta_senza_firma": {
-    "it": "Respinta subito: manca la firma, quindi non c'è niente da confrontare. Una busta senza firma non è autentica.",
-    "en": "Rejected at once: the signature is missing, so there is nothing to compare. An envelope without a signature is not authentic."
+    "it": "Respinta subito: manca la firma, quindi non c'è niente da confrontare. Senza firma non si sa chi ha mandato la busta.",
+    "en": "Rejected at once: the signature is missing, so there is nothing to compare. Without a signature nobody knows who sent the envelope."
    },
    "breve_porta_ok": {
     "it": "accettata",
     "en": "accepted"
    },
    "breve_porta_avviso": {
-    "it": "accettata con ==",
-    "en": "accepted with =="
+    "it": "accettata, con un rischio",
+    "en": "accepted, with a risk"
    },
    "breve_porta_no": {
     "it": "respinta",
@@ -742,8 +874,8 @@
     "en": "different signature"
    },
    "nota_porta_vecchia": {
-    "it": "timestamp troppo vecchio",
-    "en": "timestamp too old"
+    "it": "busta troppo vecchia",
+    "en": "envelope too old"
    },
    "nota_porta_senza_firma": {
     "it": "firma mancante",
@@ -758,16 +890,16 @@
     "en": "age {eta} s · max {tolleranza} s"
    },
    "doppia_una": {
-    "it": "Una consegna, una conferma: Elena riceve 1 email.",
-    "en": "One delivery, one confirmation: Elena gets 1 email."
+    "it": "Un arrivo, una risposta: Elena Vitale riceve 1 email.",
+    "en": "One arrival, one answer: Elena Vitale gets 1 email."
    },
    "doppia_due": {
-    "it": "La conferma si è persa, il mittente ha ritentato dopo {attesa} s e la busta è arrivata due volte: senza chiave di idempotenza Elena riceve 2 email.",
-    "en": "The confirmation was lost, the sender retried after {attesa} s and the envelope arrived twice: without an idempotency key Elena gets 2 emails."
+    "it": "La risposta dell'agente si è persa, il CRM ha riprovato dopo {attesa} s e la busta è arrivata due volte: l'agente non ricorda gli id e Elena Vitale riceve 2 email.",
+    "en": "The agent's answer got lost, the CRM tried again after {attesa} s and the envelope arrived twice: the agent does not remember ids and Elena Vitale gets 2 emails."
    },
    "doppia_scartata": {
-    "it": "La busta è arrivata due volte, ma l'id {id} era già registrato: la seconda finisce fra i doppioni e Elena riceve 1 email.",
-    "en": "The envelope arrived twice, but the id {id} was already recorded: the second one goes to the duplicates and Elena gets 1 email."
+    "it": "La busta è arrivata due volte, ma l'id {id} era già fra quelli visti: la seconda finisce fra i doppioni scartati e Elena Vitale riceve 1 email.",
+    "en": "The envelope arrived twice, but the id {id} was already among those seen: the second goes among the duplicates and Elena Vitale gets 1 email."
    },
    "breve_email": {
     "it": "{n} email",
@@ -778,8 +910,8 @@
     "en": "1 email"
    },
    "nota_persa": {
-    "it": "conferma persa: riprova dopo {attesa} s",
-    "en": "confirmation lost: retry after {attesa} s"
+    "it": "risposta persa: nuovo invio dopo {attesa} s",
+    "en": "answer lost: sent again after {attesa} s"
    },
    "nota_doppione": {
     "it": "id già visto: doppione",
@@ -789,7 +921,222 @@
     "it": "seconda email!",
     "en": "second email!"
    }
+  },
+  "esercizio": {
+   "numero": 9,
+   "titolo": {
+    "it": "Officina O3 · Dentro un CRM enterprise",
+    "en": "Workshop O3 · Inside an enterprise CRM"
+   }
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "L'evento completo viaggia in una busta",
+   "fonti": [
+    "CLOUDEVENTS-SPEC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• id: il codice unico dell'evento;",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• source: quale parte del CRM",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• type: che cosa è successo,",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• specversion: l'edizione del formato della",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "busta",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "• data: a chi è successo.",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "forma",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "L'agente legge i dati con lo",
+   "fonti": [
+    "CLOUDEVENTS-SPEC",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "forma",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per questo, quando i dati cambiano",
+   "fonti": [
+    "CLOUDEVENTS-SPEC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "firma",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Chi conosce l'indirizzo del webhook può",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "firma",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La firma, in gergo HMAC, è",
+   "fonti": [
+    "RFC-2104",
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "firma",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "L'agente rifà il calcolo con lo",
+   "fonti": [
+    "RFC-2104",
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "vecchia",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Chi intercetta una busta firmata può",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "vecchia",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per questo la busta porta l'ora",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "intervalli",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Senza webhook l'agente dovrebbe chiedere al",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "intervalli",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Polling: molte richieste a vuoto,",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "intervalli",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• Webhook: una sola richiesta, subito;",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "idempotenza",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ricordare gli id già visti ha",
+   "fonti": [
+    "STD-WEBHOOKS"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "idempotenza",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 9 «Dentro un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "L'evento viaggia in una busta a",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La firma (HMAC) si calcola con",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il polling arriva in ritardo, il",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

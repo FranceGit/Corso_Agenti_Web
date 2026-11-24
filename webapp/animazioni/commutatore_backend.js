@@ -1,11 +1,12 @@
-// Lezione interattiva "Il commutatore" (PO5.1), riscritta con il kit delle animazioni (contesto.kit, carta di stile
+// Lezione interattiva "Un solo ingresso per tutti i backend" (PO5.1, approfondimento A di O5; componente commutatore_backend), scritta con il kit delle animazioni (contesto.kit, carta di stile
 // docs/CARTA_STILE_ANIMAZIONI.md). Il chiamante chiede sempre con la stessa funzione; il commutatore crea_assistente()
 // legge assistente.json e la variabile ASSISTENTE_BACKEND (vince la variabile) e la sua leva ruota verso il backend scelto.
 // La richiesta viaggia lungo il filo fino al backend e torna con la risposta, oppure si ferma dove nasce il guasto
 // (valore non ammesso al commutatore, Ollama spento, chiave mancante, rete interrotta) con la nota del perche'.
 // «Chiedi due volte»: due fumetti, identici col finto, diversi coi modelli veri; il contatore del chiamante resta a 0.
 // Vista «Dettagli sparsi»: per ogni modifica le puntine cadono sui posti da toccare e il contatore conta.
-// «Decidi tu»: dopo «Controlla» una puntina cade dove va ogni modifica. Testi, modelli e limiti: tutti dallo scenario.
+// «Decidi tu»: «Controlla» rivela la prima spiegazione, «Mostra la prossima» le altre, una per pressione (mai a tempo).
+// Legenda della scena e codice «a dettagli sparsi» tradotto riga per riga nella finestra 4. Testi, modelli e limiti: tutti dallo scenario.
 
 const COMPONENTE = "commutatore_backend";
 const VISTE = ["commutatore", "sparso", "decidi"];
@@ -22,7 +23,7 @@ export const GEO = {
   codice_y0: 84,
   fumetto: { x: 16, y: 132, w: 160, righe: 3 },
   risposte: { x: 16, y0: 214, w: 160, righe: 2 },
-  contatore: { y: 374 },
+  contatore: { y: 358, dopo: 20 }, // LOTTO 1: con l'etichetta su due righe il numero (base a y + 2 righe + dopo = 414) resta 18 unita' sopra il bordo del chiamante (432)
   C: { x: 292, y: 236, r: 44 },
   chip_file: { x: 200, y: 34, w: 184, h: 48 },
   chip_var: { x: 200, y: 92, w: 184, h: 48 },
@@ -168,7 +169,7 @@ export function geometria(sc, kit, vista) {
     kit.aCapoPx(E.righe_cambiate, PX.testo, GEO.chiamante.w - 24).forEach((r, k) => out.push({ id: `righe_${k}`, x: GEO.chiamante.x + 12, y: GEO.contatore.y + k * INTERLINEA, anchor: "start", testo: r, px: PX.testo, riquadro: rc }));
     out.push({ id: "chip_file_nome", x: GEO.chip_file.x + 8, y: GEO.chip_file.y + 19, anchor: "start", testo: E.file_config, px: PX.testo, mono: true, riquadro: box(GEO.chip_file) });
     out.push({ id: "chip_var_nome", x: GEO.chip_var.x + 8, y: GEO.chip_var.y + 19, anchor: "start", testo: sc.config.variabile_backend, px: PX.testo, mono: true, riquadro: box(GEO.chip_var) });
-    out.push({ id: "commutatore", x: GEO.C.x, y: GEO.sotto_commutatore, anchor: "middle", testo: E.commutatore, px: PX.testo, mono: true, grassetto: true });
+    out.push({ id: "commutatore", x: GEO.C.x, y: GEO.sotto_commutatore, anchor: "middle", testo: E.commutatore, px: PX.testo, grassetto: true });
     sc.backend.forEach((b, i) => {
       const r = { x0: GEO.backend.x, x1: GEO.backend.x + GEO.backend.w, y0: GEO.backend.y[i], y1: GEO.backend.y[i] + GEO.backend.h };
       out.push({ id: `nome_${b.id}`, x: GEO.backend.x + 12, y: GEO.backend.y[i] + 24, anchor: "start", testo: b.nome, px: PX.nome, grassetto: true, riquadro: r });
@@ -225,8 +226,10 @@ ${L} .cb-azioni { display: grid; gap: 6px; }
 ${L} .cb-azioni .btn { justify-content: center; width: 100%; }
 ${L} .cb-scelta { display: grid; gap: 3px; margin: 6px 0; font-size: 14px; }
 ${L} .cb-dettaglio { font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
+${L} .cb-voce code { font-family: var(--mono, monospace); font-size: 13px; white-space: pre-wrap; }
 ${L} .cb-dettaglio code { font-family: var(--mono, monospace); font-size: 13px; }
 ${L} .cb-scheda { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); border-radius: 0 10px 10px 0; font-size: 14px; }
+${L} .cb-voce { margin: 3px 0; }
 ${L} .cb-scheda h4 { margin: 0 0 4px; font-size: 13px; color: var(--ka-tenue); }
 ${L} .cb-scheda.cb-groq { border-left-color: var(--ka-identita-3); }
 ${L} .cb-scheda.cb-esercizio { border-left-color: var(--ka-agente); background: var(--ka-agente-chiaro); }
@@ -259,6 +262,7 @@ export function monta(radice, lez, contesto) {
     stile: "interfaccia", modifica: sc.modifiche[0].id, scelte: {}, verificato: false, comandi: [], avvio: "" };
   let ultimo = null; // { tipo: "richiesta" | "due" | "conta", ... } per la finestra 4
   let casoCorrente = -1;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -288,7 +292,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "cb-scelta" }, h("span", {}, `${riempi(T.caso, { n: i + 1 })} · ${c.testo}`), sel));
   });
-  zonaDecidi.append(h("div", { class: "cb-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "cb-azioni" }, btnControlla));
   comandi.append(h("h3", {}, E.titolo_comandi),
     gruppo("domanda", E.domanda, segDomanda),
     gruppo("file", E.file_backend, segFile),
@@ -322,7 +327,7 @@ export function monta(radice, lez, contesto) {
     v.fumettoTesto = s_("g", {});
     v.risposte = s_("g", {});
     geo.filter((x) => x.id.startsWith("righe_")).forEach((e) => gCh.append(scrivi(e, { fill: C("tenue") })));
-    const yNum = GEO.contatore.y + geo.filter((x) => x.id.startsWith("righe_")).length * INTERLINEA + 22;
+    const yNum = GEO.contatore.y + geo.filter((x) => x.id.startsWith("righe_")).length * INTERLINEA + GEO.contatore.dopo;
     v.contatore = tx({ x: ch.x + 12, y: yNum, "font-size": PX.numero, "font-weight": 800, fill: C("ok", "testo") }, "0");
     gCh.append(v.fumettoFondo, v.fumettoTesto, v.risposte, v.contatore);
     v.cam.append(gCh);
@@ -562,6 +567,12 @@ export function monta(radice, lez, contesto) {
   function schedaEsercizio() {
     return scheda("cb-esercizio", E.titolo_esercizio, h("b", {}, riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })), h("div", {}, sc.esercizio.cosa));
   }
+  /** Legenda della scena: ogni figura ha la sua riga (segno: che cosa vuol dire). Senza la voce della vista si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda[s.vista];
+    if (!Array.isArray(righe)) throw new Error(`legenda mancante per la vista «${s.vista}»`);
+    return righe.length ? [scheda("cb-legenda", E.titolo_legenda, ...righe.map((r) => h("div", { class: "cb-voce" }, h("b", {}, `${r.segno}: `), r.significa)))] : [];
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_esiti)];
     if (s.vista === "commutatore") {
@@ -586,14 +597,17 @@ export function monta(radice, lez, contesto) {
       figli.push(h("div", { class: `esito-scheda ${p.chiamanti ? "avviso" : "ok"}`, "aria-live": "polite" }, h("div", {}, plurale(T, "conta_esito", p.n, { modifica: m.nome, stile, c: p.chiamanti }))));
       figli.push(h("div", { class: "cb-elenco" }, ...p.posti.map((x) => h("div", {}, x.cosa))));
       figli.push(h("p", { class: "cb-dettaglio" }, m.spiega));
+      if (s.stile === "sparso") figli.push(scheda("cb-codice", E.titolo_codice, ...sc.codice_tradotto.map((r) => h("div", { class: "cb-voce" }, h("code", {}, r.riga), h("div", {}, r.vuol_dire)))));
     } else {
       figli.push(h("h4", {}, E.titolo_caso));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "cb-elenco" }, ...v.righe.map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
+        const rivelateTutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!rivelateTutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, rivelateTutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "cb-elenco" }, ...v.righe.slice(0, rivelati).map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
       } else figli.push(h("p", { class: "cb-dettaglio" }, E.consegna_decidi));
     }
+    figli.push(...schedaLegenda());
     figli.push(schedaEsercizio(), h("div", { class: "cb-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
@@ -606,6 +620,7 @@ export function monta(radice, lez, contesto) {
     selModifica.value = s.modifica;
     for (const x of inter) x.inp.checked = s[x.chiave];
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const id of GRUPPI) gruppi[id].classList.toggle("nascosto", !s.comandi.includes(id));
   }
 
@@ -713,27 +728,31 @@ export function monta(radice, lez, contesto) {
     if (ok) R.pulsa(V.box[bersaglio].rect, { scala: 1.03 });
     return ok;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rivela la prima spiegazione, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     casoCorrente = -1;
     disegnaFermo();
-    if (s.vista !== "decidi") return false;
-    for (let i = 0; i < sc.casi.length; i++) {
-      casoCorrente = i;
-      disegnaDestra();
-      V.numero.textContent = `${i + 1}`;
-      V.sottoNumero.textContent = riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length });
-      V.puntine.replaceChildren();
-      const r = trova(sc.risposte_gioco, sc.casi[i].giusta, "risposta");
-      if (r.bersaglio === "modulo") {
-        if (!(await R.anima(V.box.nuovo.g, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media }))) return false;
-        if (!(await cadePuntina("nuovo"))) return false;
-      } else if (!(await cadePuntina(r.bersaglio))) return false;
-      if (!(await R.attendi(D.pausa))) return false;
-      V.box.nuovo.g.setAttribute("opacity", "0");
-    }
-    casoCorrente = -1;
+    V.numero.textContent = `${i + 1}`;
+    V.sottoNumero.textContent = riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length });
+    V.puntine.replaceChildren();
+    const r = trova(sc.risposte_gioco, sc.casi[i].giusta, "risposta");
+    if (r.bersaglio === "modulo") {
+      if (!(await R.anima(V.box.nuovo.g, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media }))) return false;
+      V.box.nuovo.g.setAttribute("opacity", "1");
+      if (!(await cadePuntina("nuovo"))) return false;
+    } else if (!(await cadePuntina(r.bersaglio))) return false;
+    rivelati = i + 1;
+    casoCorrente = i;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -749,6 +768,7 @@ export function monta(radice, lez, contesto) {
     R.annulla();
     Object.assign(s, diff);
     s.verificato = false;
+    rivelati = 0;
     if (reazione === "chiedi") return chiedi(1);
     if (reazione === "conta") return conta();
     ultimo = null;
@@ -768,6 +788,8 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -787,6 +809,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, r] of Object.entries(nuovo.scelte)) { trova(sc.casi, id, "caso"); trova(sc.risposte_gioco, r, "risposta"); }
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
     ultimo = null;
     casoCorrente = -1;
     disegnaFermo();
@@ -798,6 +821,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, chiedi, conta, controlla, esito: () => esitoRichiesta(sc, s), vista: () => V.nome },
+    _prova: { rivelati: () => rivelati, stato: s, regia: R, chiedi, conta, controlla, esito: () => esitoRichiesta(sc, s), vista: () => V.nome },
   };
 }

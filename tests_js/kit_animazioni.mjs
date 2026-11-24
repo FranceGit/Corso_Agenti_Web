@@ -412,7 +412,12 @@ if (JSDOM) {
           { const m2 = banco.textContent.match(/.{0,40}(\bundefined\b|\bNaN\b|\bnull\b|\[object).{0,40}/); assert.ok(!m2, `${seg.id}: ${m2 && m2[0]}`); }
         }
         m.applica({ vista: "decidi", scelte: Object.fromEntries(lez.scenario.casi.map((c) => [c.id, c.migliore])) });
-        assert.equal(await m._prova.controlla(), true);
+        // LOTTO 1 (segnalazione B5): le spiegazioni escono una per pressione, mai a tempo
+        for (let k = 1; k <= lez.scenario.casi.length; k++) {
+          assert.equal(await m._prova.controlla(), true);
+          assert.equal(m._prova.rivelati(), k, `dopo ${k} pressioni`);
+          assert.equal(banco.querySelectorAll(".tp-caso.giusto").length, k, `casi rivelati dopo ${k} pressioni`);
+        }
         assert.equal(banco.querySelectorAll(".tp-caso.giusto").length, lez.scenario.casi.length);
         banco.querySelector("[data-server=filesystem]").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
         await attendiTutto(10);

@@ -22,7 +22,7 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | mcp_spec_2026 | MCP-SPEC-2026 | https://modelcontextprotocol.io/specification/versioning<br>https://modelcontextprotocol.io/specification/2026-07-28/basic/transports<br>https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio<br>https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http<br>https://modelcontextprotocol.io/specification/2026-07-28/server<br>https://modelcontextprotocol.io/specification/2026-07-28/server/tools<br>https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization | 2026-11-20 |
 | mcp_sicurezza | MCP-SICUREZZA | https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices | 2026-11-20 |
 | mcp_sdk_py | MCP-SDK-PY | https://github.com/modelcontextprotocol/python-sdk | 2026-11-20 |
-| json_schema_2020 | JSON-SCHEMA-2020 | https://json-schema.org/draft/2020-12 | 2026-11-20 |
+| json_schema_2020 | JSON-SCHEMA-2020 | https://json-schema.org/draft/2020-12<br>https://json-schema.org/understanding-json-schema/reference/object<br>https://json-schema.org/understanding-json-schema/reference/string | 2026-11-20 |
 | pydantic_doc | PYDANTIC-DOC | https://pydantic.dev/docs/validation/latest/concepts/json_schema/ | 2026-11-20 |
 | groq_doc | GROQ-DOC | https://console.groq.com/docs/models<br>https://console.groq.com/docs/rate-limits<br>https://console.groq.com/docs/structured-outputs<br>https://console.groq.com/docs/tool-use | 2026-11-20 |
 | ollama_doc | OLLAMA-DOC | https://docs.ollama.com/capabilities/structured-outputs<br>https://docs.ollama.com/capabilities/tool-calling | 2026-11-20 |
@@ -51,7 +51,7 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | posix_base | POSIX-BASE | https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap03.html | 2026-11-23 |
 | json_rfc | JSON-RFC | https://www.rfc-editor.org/rfc/rfc8259 | 2026-11-23 |
 | yaml_spec | YAML-SPEC | https://yaml.org/spec/1.2.2/ | 2026-11-23 |
-| mdn_web | MDN-WEB | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods<br>https://developer.mozilla.org/en-US/docs/Glossary/Port<br>https://developer.mozilla.org/en-US/docs/Glossary/Server<br>https://developer.mozilla.org/en-US/docs/Glossary/API<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401 | 2026-11-23 |
+| mdn_web | MDN-WEB | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods<br>https://developer.mozilla.org/en-US/docs/Glossary/Port<br>https://developer.mozilla.org/en-US/docs/Glossary/Server<br>https://developer.mozilla.org/en-US/docs/Glossary/API<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/400<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403 | 2026-11-23 |
 | localhost_rfc | LOCALHOST-RFC | https://www.rfc-editor.org/rfc/rfc6761 | 2026-11-23 |
 | bash_doc | BASH-DOC | https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html | 2026-11-23 |
 | py_cmdline | PY-CMDLINE | https://docs.python.org/3/using/cmdline.html | 2026-11-23 |
@@ -62,3 +62,5 @@ Manutenzione, non servito agli studenti (la bibliografia del corso non contiene 
 | gh_readme | GH-README | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes | 2026-11-23 |
 | scegli_licenza | SCEGLI-LICENZA | https://choosealicense.com/no-permission/<br>https://choosealicense.com/licenses/ | 2026-11-23 |
 | gnu_gpl_faq | GNU-GPL-FAQ | https://www.gnu.org/licenses/gpl-faq.html | 2026-11-23 |
+| crm_aziendale | CRM-AZIENDALE | (fonte interna: esercizi/config/crm_aziendale.json, il CRM inventato per il corso) | 2026-11-23 |
+| adr_nygard | ADR-NYGARD | https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions | 2026-11-23 |

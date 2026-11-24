@@ -1,10 +1,13 @@
-// Lezione interattiva "Il giro dello strumento" (PO5.4), con il kit delle animazioni (contesto.kit, carta di stile
+// Lezione interattiva "L'assistente usa gli strumenti: giri, tetto, conferma" (PO5.4, approfondimento D di O5; componente
+// pista_strumenti), con il kit delle animazioni (contesto.kit, carta di stile
 // docs/CARTA_STILE_ANIMAZIONI.md). Una pista ellittica: il modello in alto, il nostro codice a destra (cancello che legge e
 // valida gli argomenti), il CRM in basso, il ritorno a sinistra come messaggio tool. La perla tool_calls viaggia sulla
 // pista: con Groq nasce come stringa JSON e al cancello diventa oggetto, con Ollama arriva gia' oggetto. Ogni arrivo al
 // modello e' un giro: il contatore conta, la barra dei token del minuto cresce. Giro a vuoto senza tetto = 429 sul muro;
 // con il tetto la barriera ferma la perla. La conferma ferma invia_email davanti ad «approva?». La cache fa rimbalzare
-// le letture ripetute sul magazzino. Vista «10 lead»: le chiamate cadono nei minuti, con e senza ritmo. Dati dallo scenario.
+// le letture ripetute sul magazzino. Vista «10 clienti»: le chiamate cadono nei minuti, con e senza ritmo. «Decidi tu»:
+// «Controlla» rivela la prima spiegazione, «Mostra la prossima» le altre, una per pressione (mai a tempo). Legenda e parole
+// tecniche tradotte nella finestra 4. Dati dallo scenario.
 
 const COMPONENTE = "pista_strumenti";
 const VISTE = ["pista", "dieci", "decidi"];
@@ -16,7 +19,9 @@ export const VB = { w: 600, h: 440 };
 export const GEO = {
   titolo: { x: 8, y: 22 },
   pista: { cx: 300, cy: 214, rx: 172, ry: 120 },
-  modello: { x: 210, y: 66, w: 180, h: 56 },
+  // LOTTO 1: il riquadro del modello sta SOTTO il punto piu' alto della pista (y 94), cosi' la richiesta ferma sul modello appoggia
+  // sul bordo alto e non copre il nome del modello (difetto visto nelle foto: «{…}» sopra «openai/gpt-oss-20b»)
+  modello: { x: 210, y: 96, w: 180, h: 56 },
   codice: { x: 440, y: 186, w: 152, h: 56 },
   crm: { x: 210, y: 306, w: 180, h: 56 },
   cache: { x: 456, y: 290, w: 136, h: 56 },
@@ -185,6 +190,7 @@ ${L} .ps-scelta { display: grid; gap: 3px; margin: 6px 0; font-size: 14px; }
 ${L} .ps-dettaglio { font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
 ${L} .ps-codice { margin: 6px 0; padding: 8px 10px; background: var(--ka-inchiostro); color: var(--ka-linea-chiaro); border-radius: 10px; font-family: var(--mono, monospace); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 ${L} .ps-scheda { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); border-radius: 0 10px 10px 0; font-size: 14px; }
+${L} .ps-voce { margin: 3px 0; }
 ${L} .ps-scheda h4 { margin: 0 0 4px; font-size: 13px; color: var(--ka-tenue); }
 ${L} .ps-scheda.ps-esercizio { border-left-color: var(--ka-agente); background: var(--ka-agente-chiaro); }
 ${L} .ps-elenco { display: grid; gap: 5px; margin: 6px 0; }
@@ -213,6 +219,7 @@ export function monta(radice, lez, contesto) {
   let ultimo = null;
   let ultimaChiamata = null;
   let casoCorrente = -1;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
   let attesaConferma = null; // funzione che sblocca la perla ferma davanti ad «approva?»
 
   // ------------------------------------------------ comandi (finestra 3)
@@ -233,7 +240,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "ps-scelta" }, h("span", {}, `${riempi(E.caso, { n: i + 1 })} · ${c.testo}`), sel));
   });
-  zonaDecidi.append(h("div", { class: "ps-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "ps-azioni" }, btnControlla));
   comandi.append(h("h3", {}, E.titolo_comandi), gruppo("backend", E.backend, segBackend), gruppo("guasto", null, inter.guasto.nodo), gruppo("tetto", E.tetto, selTetto),
     gruppo("conferma", null, inter.conferma.nodo), gruppo("cache", null, inter.cache.nodo), gruppo("ritmo", null, inter.ritmo.nodo), gruppo("decidi", null, zonaDecidi),
     gruppo("avvia", null, h("div", { class: "ps-azioni" }, btnAvvia)), gruppo("approva", null, h("div", { class: "ps-azioni" }, btnApprova)));
@@ -394,21 +402,30 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
   }
   function scheda(classe, titolo, ...figli) { return h("div", { class: `ps-scheda ${classe}` }, titolo ? h("h4", {}, titolo) : null, ...figli); }
+  /** Legenda della scena: ogni figura ha la sua riga (segno: che cosa vuol dire). Senza la voce della vista si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda[s.vista];
+    if (!Array.isArray(righe)) throw new Error(`legenda mancante per la vista «${s.vista}»`);
+    return righe.length ? [scheda("ps-legenda", E.titolo_legenda, ...righe.map((r) => h("div", { class: "ps-voce" }, h("b", {}, `${r.segno}: `), r.significa)))] : [];
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_esiti)];
     if (s.vista === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "ps-elenco" }, ...v.righe.map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
+        const rivelateTutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!rivelateTutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, rivelateTutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "ps-elenco" }, ...v.righe.slice(0, rivelati).map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
       } else figli.push(h("p", { class: "ps-dettaglio" }, E.consegna_decidi));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : sc.compito)));
       if (ultimo && ultimo.dettagli) for (const d of ultimo.dettagli) figli.push(h("p", { class: "ps-dettaglio" }, d));
       if (s.vista === "pista" && ultimaChiamata) figli.push(h("h4", {}, E.titolo_chiamata), h("pre", { class: "ps-codice" }, ultimaChiamata));
+      if (s.vista === "pista") figli.push(scheda("ps-parole", E.titolo_parole, ...sc.parole_tecniche.map((r) => h("div", { class: "ps-voce" }, h("code", {}, r.nome), " → ", r.ottieni))));
       const g = sc.groq;
       figli.push(scheda("", E.titolo_limiti, h("div", {}, riempi(T.limiti, { modello: g.modello, rpm: g.richieste_al_minuto, tpm: g.token_al_minuto, rpd: g.richieste_al_giorno, data: g.verificato_il }))));
     }
+    figli.push(...schedaLegenda());
     figli.push(scheda("ps-esercizio", E.titolo_esercizio, h("b", {}, riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })), h("div", {}, sc.esercizio.cosa)), h("div", { class: "ps-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
@@ -417,6 +434,7 @@ export function monta(radice, lez, contesto) {
     for (const x of Object.values(inter)) x.inp.checked = s[x.k];
     selTetto.value = String(s.tetto);
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const id of GRUPPI) gruppi[id].classList.toggle("nascosto", !s.comandi.includes(id));
   }
 
@@ -577,27 +595,30 @@ export function monta(radice, lez, contesto) {
   }
 
   // ------------------------------------------------ Decidi tu
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rivela la prima spiegazione, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     casoCorrente = -1;
     disegnaFermo();
-    if (s.vista !== "decidi") return false;
-    for (let i = 0; i < sc.casi.length; i++) {
-      casoCorrente = i;
-      disegnaDestra();
-      const c = sc.casi[i];
-      scriviBanda(`${riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length })} · ${c.testo}`, "inchiostro");
-      const m = V.man[c.giusta];
-      const da = m.giri * 120;
-      m.giri += 1;
-      m.rect.style.setProperty("stroke", C("agente"));
-      if (!(await R.anima(m.lancetta, [{ transform: `rotate(${da}deg)` }, { transform: `rotate(${da + 120}deg)` }], { durata: D.lunga, curva: kit.CURVE.rimbalzo }))) return false;
-      if (!(await R.pulsa(m.rect, { scala: 1.04 }))) return false;
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-      m.rect.style.setProperty("stroke", C("linea"));
-    }
-    casoCorrente = -1;
+    const c = sc.casi[i];
+    scriviBanda(`${riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length })} · ${c.testo}`, "inchiostro");
+    const m = V.man[c.giusta];
+    const da = m.giri * 120;
+    m.giri += 1;
+    m.rect.style.setProperty("stroke", C("agente"));
+    if (!(await R.anima(m.lancetta, [{ transform: `rotate(${da}deg)` }, { transform: `rotate(${da + 120}deg)` }], { durata: D.lunga, curva: kit.CURVE.rimbalzo }))) return false;
+    if (!(await R.pulsa(m.rect, { scala: 1.04 }))) return false;
+    rivelati = i + 1;
+    casoCorrente = i;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -606,6 +627,7 @@ export function monta(radice, lez, contesto) {
   function cambia(diff) {
     Object.assign(s, diff);
     s.verificato = false;
+    rivelati = 0;
     ultimo = null;
     ultimaChiamata = null;
     R.annulla();
@@ -617,6 +639,8 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -633,6 +657,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, r] of Object.entries(nuovo.scelte)) { trova(sc.casi, id, "caso"); trova(sc.risposte_gioco, r, "risposta"); }
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
     ultimo = null; ultimaChiamata = null; casoCorrente = -1;
     disegnaFermo();
     if (s.avvio === "avvia") avvia();
@@ -640,5 +665,5 @@ export function monta(radice, lez, contesto) {
 
   radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
   applica({});
-  return { applica, distruggi() { R.annulla(); if (attesaConferma) attesaConferma(); }, _prova: { stato: s, regia: R, avvia, controlla } };
+  return { applica, distruggi() { R.annulla(); if (attesaConferma) attesaConferma(); }, _prova: { rivelati: () => rivelati, stato: s, regia: R, avvia, controlla } };
 }

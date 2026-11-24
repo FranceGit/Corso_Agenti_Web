@@ -70,9 +70,9 @@ class BackendFinto:
     def rispondi_strutturato(self, messaggi: list[dict], schema: dict, nome_schema: str, chiave: str) -> str:
         """Uscita FISSA dalla tabella finto.qualifiche (anche storta, apposta): la valida il chiamante."""
         if self.qualifiche is None:
-            raise ErroreAssistente("il backend finto non ha 'finto.qualifiche' in assistente.json: senza uscite fisse non puo' qualificare")
+            raise ErroreAssistente("il backend finto non ha 'finto.qualifiche' in assistente.json: senza risposte fisse non puo' qualificare")
         if _normalizza(chiave) not in self.qualifiche:
-            raise ErroreAssistente(f"il backend finto non ha un'uscita fissa per «{chiave}»: aggiungila in finto.qualifiche "
+            raise ErroreAssistente(f"il backend finto non ha una risposta fissa per «{chiave}»: aggiungila in finto.qualifiche "
                                    f"(disponibili: {', '.join(sorted(self.qualifiche))})")
         return json.dumps(self.qualifiche[_normalizza(chiave)], ensure_ascii=False)
 
@@ -168,7 +168,7 @@ class BackendGroq:
     def rispondi_strutturato(self, messaggi: list[dict], schema: dict, nome_schema: str, chiave: str) -> str:
         """Groq: response_format json_schema; strict secondo groq.uscite_rigorose (modello che la supporta)."""
         if not isinstance(self.rigorose, bool):
-            raise ErroreAssistente("per le uscite strutturate con Groq serve 'groq.uscite_rigorose' (true se il modello "
+            raise ErroreAssistente("per le risposte strutturate con Groq serve 'groq.uscite_rigorose' (true se il modello "
                                    "supporta la modalita' rigorosa, false altrimenti) in assistente.json")
         corpo = {"model": self.modello, "messages": messaggi, "temperature": self.temperatura, "max_tokens": self.max_token,
                  "response_format": {"type": "json_schema",

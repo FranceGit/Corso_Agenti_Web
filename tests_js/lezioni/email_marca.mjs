@@ -17,6 +17,12 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   const combinazioni = [];
   for (let m = 0; m < 64; m++) combinazioni.push(Object.fromEntries(sc.regole.map((r, i) => [r.id, Boolean(m & (1 << i))])));
 
+  prova(`[${lingua}] email_marca: una frase che entra o esce scivolando resta dentro la scena (V5 LOTTO 1, difetto visto su Chrome in P3.4)`, () => {
+    const em = FORMATI.unico.email;
+    assert.ok(Number.isFinite(em.uscita) && em.uscita > 0, "email.uscita mancante");
+    assert.ok(em.x + em.w + em.uscita <= VB.w, `la frase in uscita arriva a ${em.x + em.w + em.uscita} su ${VB.w}`);
+  });
+
   prova(`[${lingua}] email_marca: segmenti con stesse chiavi, «Prova tu» con le finestre, riassunto in 3 frasi, ≤ 500 parole`, () => {
     const chiavi = Object.keys(L.segmenti[0].stato_animazione).sort().join();
     for (const x of L.segmenti) {

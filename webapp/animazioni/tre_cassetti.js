@@ -34,6 +34,8 @@ const STILE = `
 .lz-${COMPONENTE} .tc-verdetti .giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .tc-verdetti .quasi { border-left-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
 .lz-${COMPONENTE} .tc-verdetti .sbagliato, .lz-${COMPONENTE} .tc-verdetti .vuoto { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .tc-nota { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--ka-linea); border-radius: 10px; font-size: 14px; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .tc-nota b { display: block; color: var(--ka-inchiostro); }
 .lz-${COMPONENTE} .tc-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 `;
 
@@ -334,7 +336,7 @@ export function monta(radice, lez, contesto) {
   const s_ = R.svg, h = R.html, tx = R.testo;
   for (const c of sc.cassetti) C(c.colore);
 
-  const s = { vista: "banco", comandi: [], posati: {}, pezzo: sc.pezzi[0].id, cassetto: sc.cassetti[0].id, varianti: [], variante: sc.varianti[0].id, annotazione: false, scelte: {}, verificato: false };
+  const s = { vista: "banco", comandi: [], posati: {}, pezzo: sc.pezzi[0].id, cassetto: sc.cassetti[0].id, varianti: [], variante: sc.varianti[0].id, annotazione: false, nota: null, scelte: {}, verificato: false };
   let diario = [], ultimo = null, verdetti = [], primoPiano = null;
 
   // ------------------------------------------------ comandi (finestra ③)
@@ -359,7 +361,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "tc-scelta" }, h("span", {}, `${riempi(T.caso, { n: i + 1 })}: ${c.testo}`), sel));
   });
-  zonaDecidi.append(h("div", { class: "tc-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "tc-azioni" }, btnControlla));
   const gruppi = {
     pezzi: gruppo("pezzi", E.pezzo, segPezzo, h("h4", {}, E.cassetto), segCassetto, h("div", { class: "tc-azioni" }, btnMetti, btnSvuota)),
     schede: gruppo("schede", E.schede, btnSchede),
@@ -681,38 +684,42 @@ export function monta(radice, lez, contesto) {
     verdetti = [];
     disegnaFermo();
   }
+  /**
+   * «Decidi tu» a comando: «Controlla» porta il pezzo del bisogno 1 al suo cassetto e ne mostra la spiegazione; ogni
+   * pressione dopo («Mostra la prossima») fa lo stesso con il successivo. Nessuna attesa a tempo.
+   */
   async function controlla() {
-    if (s.vista !== "decidi") return;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verdetti.length >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    verdetti = [];
+    if (!s.verificato) { s.verificato = true; verdetti = []; }
     disegnaFermo();
     const gen = R.generazione;
     const v = verifica(sc, s);
     const V = GEO.banco.vassoio;
-    for (let i = 0; i < sc.casi.length; i++) {
-      const c = sc.casi[i];
-      const w = Math.ceil(kit.larghezzaStimata(c.pezzo, PX.chip, { mono: true }) + 2 * GEO.banco.chip.margine);
-      Bn.ospiteFondo.setAttribute("width", String(w));
-      Bn.ospiteTesto.textContent = c.pezzo;
-      const da = { x: V.x + V.w / 2, y: V.righe[0] + 12 };
-      const meta = bersaglioCassetto(c.migliore, sc);
-      const tr = kit.tracciato([volo(da, meta)]);
-      const fot = kit.fotogrammiViaggio(tr).map((f) => ({ transform: f.transform.replace(/translate\(([-\d.]+)px, ([-\d.]+)px\)/, (_, a, b) => `translate(${(+a - w / 2).toFixed(2)}px, ${(+b - 12).toFixed(2)}px)`) }));
-      R.posiziona(Bn.ospite, { x: da.x - w / 2, y: da.y - 12 });
-      await R.anima(Bn.ospite, [{ opacity: 0 }, { opacity: 1 }], { durata: D.breve });
-      if (gen !== R.generazione) return;
-      await R.pulsa(Bn.padroni[c.migliore], { scala: 1.08 });
-      if (gen !== R.generazione) return;
-      if (!(await R.anima(Bn.ospite, fot, { durata: kit.durataViaggio(tr.lunghezza), curva: kit.CURVE.muove })) || gen !== R.generazione) return;
-      await R.pulsa(Bn.cassetti[c.migliore].box, { scala: 1.04 });
-      if (gen !== R.generazione) return;
-      await R.anima(Bn.ospite, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
-      if (gen !== R.generazione) return;
-      verdetti = [...verdetti, v.righe[i]];
-      disegnaDestra();
-    }
+    const i = verdetti.length;
+    const c = sc.casi[i];
+    const w = Math.ceil(kit.larghezzaStimata(c.pezzo, PX.chip, { mono: true }) + 2 * GEO.banco.chip.margine);
+    Bn.ospiteFondo.setAttribute("width", String(w));
+    Bn.ospiteTesto.textContent = c.pezzo;
+    const da = { x: V.x + V.w / 2, y: V.righe[0] + 12 };
+    const meta = bersaglioCassetto(c.migliore, sc);
+    const tr = kit.tracciato([volo(da, meta)]);
+    const fot = kit.fotogrammiViaggio(tr).map((f) => ({ transform: f.transform.replace(/translate\(([-\d.]+)px, ([-\d.]+)px\)/, (_, a, b) => `translate(${(+a - w / 2).toFixed(2)}px, ${(+b - 12).toFixed(2)}px)`) }));
+    R.posiziona(Bn.ospite, { x: da.x - w / 2, y: da.y - 12 });
+    await R.anima(Bn.ospite, [{ opacity: 0 }, { opacity: 1 }], { durata: D.breve });
+    if (gen !== R.generazione) return false;
+    await R.pulsa(Bn.padroni[c.migliore], { scala: 1.08 });
+    if (gen !== R.generazione) return false;
+    if (!(await R.anima(Bn.ospite, fot, { durata: kit.durataViaggio(tr.lunghezza), curva: kit.CURVE.muove })) || gen !== R.generazione) return false;
+    await R.pulsa(Bn.cassetti[c.migliore].box, { scala: 1.04 });
+    if (gen !== R.generazione) return false;
+    await R.anima(Bn.ospite, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
+    if (gen !== R.generazione) return false;
+    verdetti = [...verdetti, v.righe[i]];
+    aggiornaComandi();
     disegnaDestra();
+    return true;
   }
 
   // ------------------------------------------------ disegno dello stato e finestra ④
@@ -721,7 +728,7 @@ export function monta(radice, lez, contesto) {
     if (s.vista === "decidi") {
       f.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato && verdetti.length === sc.casi.length) { const v = verifica(sc, s); f.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi))); }
-      else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
+      else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, s.verificato && verdetti.length ? riempi(T.rivelate, { n: verdetti.length, totale: sc.casi.length }) : E.consegna_decidi)));
       if (verdetti.length) f.push(h("div", { class: "tc-verdetti" }, ...verdetti.map((r) => h("div", { class: r.esito }, r.testo))));
     } else {
       f.push(h("h3", {}, E.titolo_destra));
@@ -729,6 +736,8 @@ export function monta(radice, lez, contesto) {
       f.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : attesa)));
       if (diario.length) f.push(h("h4", {}, E.diario), h("div", { class: "tc-diario" }, ...diario.map((d) => h("div", { class: d.classe }, d.testo))));
     }
+    // nota facoltativa «per chi vuole» (nomi tecnici): solo nei passi che la dichiarano nello stato
+    if (s.nota) f.push(h("div", { class: "tc-nota" }, h("b", {}, E.nota_titolo), h("div", {}, sc.note[s.nota])));
     f.push(h("div", { class: "tc-regola" }, E.regola));
     destra.replaceChildren(...f);
   }
@@ -743,6 +752,7 @@ export function monta(radice, lez, contesto) {
     inAnnot.checked = s.annotazione;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
     for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    btnControlla.textContent = !s.verificato || verdetti.length === 0 ? E.controlla : verdetti.length >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -769,10 +779,11 @@ export function monta(radice, lez, contesto) {
     for (const v of n.varianti) trova(sc.varianti, v, "variante");
     trova(sc.varianti, n.variante, "variante");
     if (typeof n.annotazione !== "boolean") throw new Error("stato_animazione: annotazione non booleana");
+    if (n.nota !== null && !(typeof sc.note[n.nota] === "string" && !n.nota.startsWith("_"))) throw new Error(`stato_animazione: nota sconosciuta «${n.nota}»`);
     for (const [id, r] of Object.entries(n.scelte)) { trova(sc.casi, id, "caso"); trova(sc.cassetti, r, "cassetto"); }
     R.annulla();
     Object.assign(s, n, { posati: { ...n.posati }, scelte: { ...n.scelte }, comandi: [...n.comandi], varianti: [...n.varianti] });
-    diario = []; ultimo = null; verdetti = [];
+    diario = []; ultimo = null; verdetti = s.verificato ? verifica(sc, s).righe : [];
     Bn.vista = null;
     disegnaFermo();
     // ingresso del passo: la scena si presenta, nessun esito parte da solo
@@ -785,6 +796,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, metti, manda, controlla, apriScheda },
+    _prova: { stato: s, regia: R, metti, manda, controlla, apriScheda, rivelati: () => verdetti.length },
   };
 }

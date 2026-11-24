@@ -1,10 +1,13 @@
-// Lezione interattiva "Lo stampo" (PO5.3): uscite strutturate e validazione dello schema, con il kit delle animazioni
+// Lezione interattiva "Lo schema: chiedere la forma al modello e controllarla noi" (PO5.3, approfondimento C di O5;
+// componente stampo_risposte): output nella forma di uno schema e validazione, con il kit delle animazioni
 // (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il motore scelto (finto, Ollama con format, Groq
 // rigoroso o al meglio) manda la risposta del modello come una scheda JSON; i campi volano uno per uno nelle forme dello
 // stampo (categoria, punteggio, motivo) e il coperchio ferma i campi in più. Ogni campo che combacia diventa verde, quello
 // che non combacia diventa rosso con il messaggio del validatore; la risposta passa al CRM (la lista delle chiamate di
 // oggi si riordina) oppure finisce fra le rifiutate. Con la validazione spenta le risposte storte arrivano al CRM.
-// «Segui un rifiuto»: errore, un solo nuovo tentativo dichiarato, poi stop. Testi, categorie e limiti dallo scenario.
+// «Segui un rifiuto»: errore, un solo nuovo tentativo dichiarato, poi stop. «Decidi tu»: «Controlla» rivela la prima
+// spiegazione, «Mostra la prossima» le altre, una per pressione (mai a tempo). Legenda e parole tecniche tradotte nella
+// finestra 4. Testi, categorie e limiti dallo scenario.
 
 const COMPONENTE = "stampo_risposte";
 const VISTE = ["stampo", "decidi"];
@@ -197,6 +200,7 @@ ${L} .sr-scelta code { font-family: var(--mono, monospace); font-size: 13px; ove
 ${L} .sr-dettaglio { font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
 ${L} .sr-schema { margin: 6px 0; padding: 8px 10px; background: var(--ka-inchiostro); color: var(--ka-linea-chiaro); border-radius: 10px; font-family: var(--mono, monospace); font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 ${L} .sr-scheda { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); border-radius: 0 10px 10px 0; font-size: 14px; }
+${L} .sr-voce { margin: 3px 0; }
 ${L} .sr-scheda h4 { margin: 0 0 4px; font-size: 13px; color: var(--ka-tenue); }
 ${L} .sr-scheda.sr-esercizio { border-left-color: var(--ka-agente); background: var(--ka-agente-chiaro); }
 ${L} .sr-elenco { display: grid; gap: 5px; margin: 6px 0; }
@@ -226,6 +230,7 @@ export function monta(radice, lez, contesto) {
   let leadCRM = null;
   let ultimo = null;
   let casoCorrente = -1;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -246,7 +251,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "sr-scelta" }, h("span", {}, riempi(E.caso, { n: i + 1 })), h("code", {}, JSON.stringify(c.campi)), sel));
   });
-  zonaDecidi.append(h("div", { class: "sr-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "sr-azioni" }, btnControlla));
   comandi.append(h("h3", {}, E.titolo_comandi), gruppo("motore", E.motore, selMotore), gruppo("risposta", E.risposta, selRisposta),
     gruppo("regole", E.regole, ...REGOLE.map((r) => interRegole[r].nodo)), gruppo("validazione", null, interValid.nodo), gruppo("decidi", null, zonaDecidi),
     gruppo("invia", null, h("div", { class: "sr-azioni" }, btnInvia)), gruppo("segui", null, h("div", { class: "sr-azioni" }, btnSegui)));
@@ -392,19 +398,28 @@ export function monta(radice, lez, contesto) {
 
   // ------------------------------------------------ finestra 4
   function scheda(classe, titolo, ...figli) { return h("div", { class: `sr-scheda ${classe}` }, titolo ? h("h4", {}, titolo) : null, ...figli); }
+  /** Legenda della scena: ogni figura ha la sua riga (segno: che cosa vuol dire). Senza la voce della vista si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda[s.vista];
+    if (!Array.isArray(righe)) throw new Error(`legenda mancante per la vista «${s.vista}»`);
+    return righe.length ? [scheda("sr-legenda", E.titolo_legenda, ...righe.map((r) => h("div", { class: "sr-voce" }, h("b", {}, `${r.segno}: `), r.significa)))] : [];
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_esiti)];
     if (s.vista === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "sr-elenco" }, ...v.righe.map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
+        const rivelateTutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!rivelateTutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, rivelateTutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "sr-elenco" }, ...v.righe.slice(0, rivelati).map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
       } else figli.push(h("p", { class: "sr-dettaglio" }, E.consegna_decidi));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : trova(sc.risposte, s.risposta, "risposta").nome)));
       if (ultimo && ultimo.errori && ultimo.errori.length > 1) figli.push(h("div", { class: "sr-elenco" }, ...ultimo.errori.map((e) => h("div", { class: "sbagliato" }, e.messaggio))));
     }
     figli.push(h("h4", {}, E.titolo_schema), h("pre", { class: "sr-schema" }, JSON.stringify(schemaAttivo(sc, s.vista === "decidi" ? tutte() : s.regole), null, 1)));
+    figli.push(scheda("sr-parole", E.titolo_parole, ...sc.parole_tecniche.map((r) => h("div", { class: "sr-voce" }, h("code", {}, r.nome), " → ", r.ottieni))));
+    figli.push(...schedaLegenda());
     figli.push(scheda("sr-esercizio", E.titolo_esercizio, h("b", {}, riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })), h("div", {}, sc.esercizio.cosa)), h("div", { class: "sr-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
@@ -414,6 +429,7 @@ export function monta(radice, lez, contesto) {
     for (const r of REGOLE) interRegole[r].inp.checked = s.regole[r];
     interValid.inp.checked = s.validazione;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const id of GRUPPI) gruppi[id].classList.toggle("nascosto", !s.comandi.includes(id));
   }
 
@@ -551,26 +567,30 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rivela la prima spiegazione, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     casoCorrente = -1;
     disegnaFermo();
-    if (s.vista !== "decidi") return false;
     const piena = { ...s, regole: tutte(), validazione: true, motore: sc.motori[0].id };
-    for (let i = 0; i < sc.casi.length; i++) {
-      casoCorrente = i;
-      disegnaDestra();
-      disegnaStampo(false);
-      V.gettoni.replaceChildren();
-      scriviBanda(riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length }), "inchiostro");
-      const e = esitoInvio(sc, piena, sc.casi[i].campi, null);
-      const righe = await uscitaDalMotore(sc.casi[i].campi);
-      if (!righe) return false;
-      if (!(await nelloStampo(righe, e, true))) return false;
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
-    casoCorrente = -1;
+    disegnaStampo(false);
+    V.gettoni.replaceChildren();
+    scriviBanda(riempi(T.caso_corrente, { n: i + 1, totale: sc.casi.length }), "inchiostro");
+    const e = esitoInvio(sc, piena, sc.casi[i].campi, null);
+    const righe = await uscitaDalMotore(sc.casi[i].campi);
+    if (!righe) return false;
+    if (!(await nelloStampo(righe, e, true))) return false;
+    rivelati = i + 1;
+    casoCorrente = i;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -580,6 +600,7 @@ export function monta(radice, lez, contesto) {
     R.annulla();
     Object.assign(s, diff);
     s.verificato = false;
+    rivelati = 0;
     if (s.vista !== "stampo") { disegnaFermo(); return Promise.resolve(false); }
     if (rimanda) return invia();
     disegnaMotore();
@@ -594,6 +615,8 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -612,6 +635,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, r] of Object.entries(nuovo.scelte)) { trova(sc.casi, id, "caso"); trova(sc.risposte_gioco, r, "risposta"); }
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
     conta = { accettate: 0, rifiutate: 0, storte: 0 };
     leadCRM = null;
     ultimo = null;
@@ -623,5 +647,5 @@ export function monta(radice, lez, contesto) {
 
   radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
   applica({});
-  return { applica, distruggi() { R.annulla(); }, _prova: { stato: s, regia: R, invia, segui, controlla } };
+  return { applica, distruggi() { R.annulla(); }, _prova: { rivelati: () => rivelati, stato: s, regia: R, invia, segui, controlla } };
 }

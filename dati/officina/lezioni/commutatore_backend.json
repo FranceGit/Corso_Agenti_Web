@@ -3,33 +3,53 @@
  "pillola": "PO5.1",
  "componente": "commutatore_backend",
  "titolo": {
-  "it": "Il commutatore",
-  "en": "The switch"
+  "it": "Un solo ingresso per tutti i backend",
+  "en": "One entry point for every backend"
  },
  "sottotitolo": {
-  "it": "Un assistente, tre motori: il codice che chiede resta uguale, cambia solo la configurazione.",
-  "en": "One assistant, three engines: the code that asks stays the same, only the configuration changes."
+  "it": "Chi fa la domanda all'assistente non sa quale backend risponde. Qui vedi perché conviene: un cambiamento tocca un posto solo.",
+  "en": "Whoever asks the assistant does not know which backend answers. Here you see why it pays: a change touches one place only."
  },
  "segmenti": [
   {
    "id": "una_funzione",
    "titolo": {
-    "it": "Una sola porta: chiedi",
-    "en": "A single door: chiedi"
+    "it": "1. Richiamo: chi chiede non sa chi risponde",
+    "en": "1. Recap: the one who asks does not know who answers"
    },
    "narrazione": [
     {
-     "it": "Nel pacchetto esercizi/assistente/ chi ha bisogno del modello chiama una sola funzione: assistente.chiedi(domanda). Non sa quale motore risponde: lo decide il commutatore crea_assistente(), che legge assistente.json [ASSISTENTE-OFFICINA].",
-     "en": "In the esercizi/assistente/ package whoever needs the model calls a single function: assistente.chiedi(question). It does not know which engine answers: the crea_assistente() switch decides, reading assistente.json [ASSISTENTE-OFFICINA]."
+     "it": "Nel nucleo hai cambiato backend con una riga. Qui guardi perché basta una riga.",
+     "en": "You changed backend with one line. Here you see why one is enough."
     },
     {
-     "it": "I tre backend hanno la stessa forma, un metodo rispondi(messaggi) che restituisce testo: il chiamante conosce questo contratto, non il motore.",
-     "en": "The three backends have the same shape, a rispondi(messages) method that returns text: the caller knows this contract, not the engine."
+     "it": "Chiamiamo chiamante il programma che fa la domanda all'assistente: per esempio quello che scrive un'email a un cliente.",
+     "en": "A caller is the program that asks the assistant, like the one writing an email to a customer."
+    },
+    {
+     "it": "Il chiamante usa sempre la stessa riga, chiedi(domanda), e riceve un testo. Quale backend risponde lo decide un solo punto del programma: l'ingresso unico.",
+     "en": "The caller always uses the same line, chiedi(question), and gets a text. Which backend answers is decided in one place: the single entry point."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Chiedi» e segui la richiesta nella finestra 2: verso quale backend gira la leva? Poi cambia domanda e guarda il contatore del chiamante.",
-    "en": "In window 3 press «Ask» and follow the request in window 2: where does the lever turn? Then change the question and watch the caller's counter."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Chiedi».",
+      "en": "Press «Ask»."
+     },
+     {
+      "it": "Scegli l'altra domanda sotto «Domanda del chiamante».",
+      "en": "Pick the other question under «Caller's question»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 segui la domanda fino al backend che risponde, poi guarda il numero sopra «righe cambiate nel chiamante».",
+     "en": "In window 2 follow the question to the answering backend, then read the number above «lines changed in the caller»."
+    }
    },
    "concetti": [
     "CO13"
@@ -56,34 +76,54 @@
   {
    "id": "tre_motori",
    "titolo": {
-    "it": "Tre motori, tre condizioni diverse",
-    "en": "Three engines, three different conditions"
+    "it": "2. Un guasto si ferma dove nasce",
+    "en": "2. A fault stops where it starts"
    },
    "narrazione": [
     {
-     "it": "Il chiamante non cambia, il resto sì:",
-     "en": "The caller does not change, the rest does:"
+     "it": "Ogni backend ha le sue condizioni:",
+     "en": "Each backend has its conditions:"
     },
     {
-     "it": "• finto: niente rete, niente chiave, risponde sempre uguale; basta per i test e per il correttore;",
-     "en": "• fake: no network, no key, always the same answer; enough for tests and grader;"
+     "it": "• Ollama deve essere acceso;",
+     "en": "• Ollama must be running;"
     },
     {
-     "it": "• ollama: il modello qwen2.5:3b sul tuo PC, su 127.0.0.1:11434; gratis, ma solo se il servizio è acceso;",
-     "en": "• ollama: the qwen2.5:3b model on your PC, on 127.0.0.1:11434; free, but only while the service runs;"
+     "it": "• Groq vuole la chiave e la rete.",
+     "en": "• Groq wants the key and the network."
     },
     {
-     "it": "• groq: per ora openai/gpt-oss-20b, in rete, sul piano gratuito; serve la chiave GROQ_API_KEY. Limiti letti il 20/11/2026: 30 richieste e 8000 token al minuto, da riverificare [GROQ-DOC].",
-     "en": "• groq: for now openai/gpt-oss-20b, over the network, on the free plan; it needs the GROQ_API_KEY key. Limits read on 20/11/2026: 30 requests and 8000 tokens per minute, to be checked again [GROQ-DOC]."
+     "it": "Se una manca, la domanda si ferma in quel punto e al chiamante torna un errore parlante.",
+     "en": "If one is missing, the question stops there and the caller gets a telling error."
     },
     {
-     "it": "Con temperatura 0 i modelli veri sono ripetibili, non identici. Ogni guasto ferma la richiesta dove nasce, con un messaggio che dice come rimediare.",
-     "en": "With temperature 0 the real models are repeatable, not identical. Every failure stops the request where it starts, with a message saying how to fix it."
+     "it": "Il chiamante non deve sapere niente di Ollama o di Groq: gli basta mostrare il messaggio.",
+     "en": "The caller knows nothing of Ollama or Groq: it just shows the message."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Chiedi due volte» con ollama, poi con finto: confronta i due fumetti nella finestra 2. Poi spegni Ollama e chiedi ancora: dove si ferma la richiesta?",
-    "en": "In window 3 press «Ask twice» with ollama, then with finto: compare the two bubbles in window 2. Then switch Ollama off and ask: where does the request stop?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni «Ollama acceso sul computer» e premi «Chiedi».",
+      "en": "Turn off «Ollama running on the computer» and press «Ask»."
+     },
+     {
+      "it": "Scegli groq in «Variabile ASSISTENTE_BACKEND».",
+      "en": "Pick groq in «ASSISTENTE_BACKEND variable»."
+     },
+     {
+      "it": "Spegni «Rete disponibile» e premi «Chiedi».",
+      "en": "Turn off «Network available» and press «Ask»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda in quale punto si ferma la domanda; nella finestra 4 leggi il messaggio.",
+     "en": "In window 2 see where the question stops; in window 4 read the message."
+    }
    },
    "concetti": [
     "CO13"
@@ -92,7 +132,7 @@
     "vista": "commutatore",
     "file_backend": "finto",
     "variabile": "ollama",
-    "domanda": "lead",
+    "domanda": "ciao",
     "ollama_acceso": true,
     "chiave": true,
     "rete": true,
@@ -102,35 +142,55 @@
     "verificato": false,
     "comandi": [
      "variabile",
-     "chiedi_due",
-     "condizioni"
+     "condizioni",
+     "chiedi"
     ],
-    "avvio": "chiedi_due"
+    "avvio": "chiedi"
    }
   },
   {
    "id": "configurazione",
    "titolo": {
-    "it": "Prima la configurazione, con il perché",
-    "en": "Configuration first, with the reason"
+    "it": "3. Un solo punto sceglie il backend",
+    "en": "3. One single point picks the backend"
    },
    "narrazione": [
     {
-     "it": "La scelta sta in assistente.json, non nel codice. Nel repo il file dice \"backend\": \"finto\" e il suo _why_backend spiega perché: test e correttore devono dare sempre lo stesso esito.",
-     "en": "The choice lives in assistente.json, not in the code. In the repo the file says \"backend\": \"finto\" and its _why_backend explains why: tests and grader must always agree."
+     "it": "Al centro della scena, nel cerchio, c'è il punto che sceglie il backend: è l'ingresso unico.",
+     "en": "In the circle at the centre is the point that picks the backend: the single entry point."
     },
     {
-     "it": "Per un modello vero il file non si tocca: si imposta ASSISTENTE_BACKEND, l'unica sostituzione ammessa da fuori, e vince sul file. Un valore fuori elenco ferma tutto con un errore che elenca i backend ammessi.",
-     "en": "For a real model the file stays as it is: you set ASSISTENTE_BACKEND, the only override allowed from outside, and it wins over the file. A value outside the list stops everything with an error listing the allowed backends."
+     "it": "Legge due cose che conosci dal nucleo: il campo backend di assistente.json e la variabile d'ambiente ASSISTENTE_BACKEND. Se la variabile c'è, vince lei.",
+     "en": "It reads two things you know: the backend field of assistente.json and the ASSISTENTE_BACKEND environment variable. If the variable is set, it wins."
     },
     {
-     "it": "È il lavoro dell'esercizio 11 «L'assistente su modelli gratuiti»: nel Codespace sistemi assistente.json e provi python -m assistente \"ciao\".",
-     "en": "It is the work of exercise 11 «The assistant on free models»: in the Codespace you fix assistente.json and try python -m assistente \"ciao\"."
+     "it": "La linea nel cerchio punta al backend scelto. Un valore fuori elenco ferma la domanda lì, prima di ogni backend.",
+     "en": "The line in the circle points to the chosen backend. A value outside the list stops the question there."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 metti ASSISTENTE_BACKEND su «openai» e premi «Chiedi»: dove si ferma la richiesta? Poi riportala su «(non impostata)» e cambia il backend del file.",
-    "en": "In window 3 set ASSISTENTE_BACKEND to «openai» and press «Ask»: where does the request stop? Then set it back to «(not set)» and change the file's backend."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli openai in «Variabile ASSISTENTE_BACKEND» e premi «Chiedi».",
+      "en": "Pick openai in «ASSISTENTE_BACKEND variable» and press «Ask»."
+     },
+     {
+      "it": "Riporta la variabile su «(non impostata)».",
+      "en": "Set the variable back to «(not set)»."
+     },
+     {
+      "it": "Scegli ollama in «Campo backend di assistente.json».",
+      "en": "Pick ollama in «backend field of assistente.json»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 guarda dove punta la linea nel cerchio e quale scritta compare sotto.",
+     "en": "In window 2 see where the line in the circle points and which note appears below it."
+    }
    },
    "concetti": [
     "CO13"
@@ -158,22 +218,50 @@
   {
    "id": "dettagli_sparsi",
    "titolo": {
-    "it": "Se il chiamante conosce il motore",
-    "en": "If the caller knows the engine"
+    "it": "4. Senza ingresso unico: il backend dentro ogni chiamante",
+    "en": "4. Without a single entry point: the backend inside every caller"
    },
    "narrazione": [
     {
-     "it": "Immagina quattro chiamanti, ognuno con il suo if backend == \"groq\": … elif \"ollama\": …, con URL, nome del modello e lettura della risposta.",
-     "en": "Picture four callers, each with its own if backend == \"groq\": … elif \"ollama\": …, with URL, model name and answer parsing."
+     "it": "Immagina quattro chiamanti senza ingresso unico: ognuno contiene l'indirizzo del servizio, il nome del modello e il modo di leggere la risposta.",
+     "en": "Imagine four callers with no single entry point: each holds the service address, the model name and the way to read the answer."
     },
     {
-     "it": "Ogni modifica si moltiplica per quattro: dimenticato un posto, due parti del programma usano modelli diversi. Capita spesso: README e codice finiscono per citare modelli diversi.",
-     "en": "Every change is multiplied by four: forget one place and two parts of the program use different models. It happens often: README and code end up quoting different models."
+     "it": "Nella finestra 4 trovi quel codice, tradotto riga per riga.",
+     "en": "Window 4 shows that code, translated line by line."
+    },
+    {
+     "it": "Ogni cambiamento va ripetuto quattro volte. Ne dimentichi uno, e due parti del programma usano modelli diversi.",
+     "en": "Every change is repeated four times. Forget one, and two parts of the program use different models."
+    },
+    {
+     "it": "Nella scena un segno rosso con «!» marca ogni posto da modificare.",
+     "en": "A red mark with «!» flags every place to change."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una modifica e passa da «Interfaccia unica» a «Dettagli sparsi»: conta le puntine che cadono nella finestra 2.",
-    "en": "In window 3 choose a change and switch from «Single interface» to «Scattered details»: count the pins that drop in window 2."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Cambia il modello di Groq» in «Cambiamento da fare».",
+      "en": "Pick «Change the Groq model» in «Change to make»."
+     },
+     {
+      "it": "Premi «Dettagli sparsi», poi «Ingresso unico».",
+      "en": "Press «Scattered details», then «Single entry point»."
+     },
+     {
+      "it": "Ripeti con «Aggiungi un quarto backend».",
+      "en": "Repeat with «Add a fourth backend»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 conta i segni rossi nei due casi; nella finestra 4 leggi quali posti sono.",
+     "en": "In window 2 count the red marks in the two cases; in window 4 read which places they are."
+    }
    },
    "concetti": [
     "CO13"
@@ -200,18 +288,42 @@
   {
    "id": "decidi_commutatore",
    "titolo": {
-    "it": "Decidi tu: dove si cambia?",
-    "en": "You decide: where does the change go?"
+    "it": "5. Decidi tu: dove si cambia?",
+    "en": "5. You decide: where does the change go?"
    },
    "narrazione": [
     {
-     "it": "Cinque richieste del team. Per ognuna decidi che cosa va toccato: solo la configurazione, un backend nuovo o il codice del chiamante.",
-     "en": "Five team requests. For each decide what must be touched: only the configuration, a new backend or the caller's code."
+     "it": "Cinque richieste. Per ognuna decidi che cosa va modificato: solo la configurazione, un backend nuovo o il codice del chiamante.",
+     "en": "Five requests. For each decide what must change: only the configuration, a new backend or the caller's code."
+    },
+    {
+     "it": "In pratica: esercizio 11 «L'assistente su modelli gratuiti», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 11 «The assistant on free models», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli una risposta per ogni richiesta e premi «Controlla»: la finestra 2 mostra dove va ogni modifica, la 4 il perché.",
-    "en": "In window 3 answer each request and press «Check»: window 2 shows where each change goes, window 4 why."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una risposta per ogni richiesta.",
+      "en": "Choose an answer for each request."
+     },
+     {
+      "it": "Premi «Controlla».",
+      "en": "Press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 il segno rosso cade sul posto giusto; nella finestra 4 leggi il perché, una richiesta alla volta.",
+     "en": "In window 2 the red mark drops on the right place; in window 4 read why, one request at a time."
+    }
    },
    "concetti": [
     "CO13"
@@ -237,21 +349,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Chi ha bisogno del modello chiama una sola funzione e i tre backend rispondono con la stessa forma: il chiamante non sa chi risponde.",
-     "en": "Whoever needs the model calls one function and the three backends answer with the same shape: the caller does not know who answers."
+     "it": "Il chiamante fa la domanda sempre allo stesso modo e non sa quale backend risponde.",
+     "en": "The caller always asks in the same way and does not know which backend answers."
     },
     {
-     "it": "Finto, ollama e groq differiscono per rete, chiave, costo e ripetibilità: il finto, sempre uguale e senza rete, è il backend di test e correttore.",
-     "en": "Fake, ollama and groq differ in network, key, cost and repeatability: the fake one, identical and offline, serves tests and grader."
+     "it": "Un solo punto sceglie il backend, leggendo la configurazione: è l'ingresso unico.",
+     "en": "One single point picks the backend by reading the configuration: the single entry point."
     },
     {
-     "it": "La scelta vive in assistente.json, con il perché di ogni valore, e da fuori si cambia solo con ASSISTENTE_BACKEND.",
-     "en": "The choice lives in assistente.json, with the reason for every value, and from outside it changes only with ASSISTENTE_BACKEND."
+     "it": "Così un cambiamento tocca un posto solo; senza ingresso unico va ripetuto in ogni chiamante.",
+     "en": "So a change touches one place only; without a single entry point it must be repeated in every caller."
     }
    ],
    "concetti": [
@@ -298,8 +410,7 @@
    "token_al_minuto": 8000,
    "richieste_al_giorno": 1000,
    "token_al_giorno": 200000,
-   "verificato_il": "2026-11-20",
-   "fonte": "GROQ-DOC"
+   "verificato_il": "2026-11-20"
   },
   "ollama": {
    "modello": "qwen2.5:3b",
@@ -396,70 +507,70 @@
    {
     "id": "lead",
     "testo": {
-     "it": "Classifica: “Non mi interessa, grazie”",
-     "en": "Classify: “Not interested, thanks”"
+     "it": "che cosa fa il classificatore delle risposte?",
+     "en": "what does the reply classifier do?"
     },
     "risposte": {
      "finto": [
       {
-       "it": "[assistente finto] Ho ricevuto: «Classifica: “Non mi interessa, grazie”» (impronta 3f2a9c). Per una risposta vera usa ASSISTENTE_BACKEND=ollama o groq.",
-       "en": "[assistente finto] Ho ricevuto: «Classify: “Not interested, thanks”» (impronta 3f2a9c). For a real answer use ASSISTENTE_BACKEND=ollama or groq."
+       "it": "Legge l'etichetta scritta dal modello e la trasforma nello stato del contatto: interested, not interested o call back. Attenzione all'ordine dei controlli: «not interested» contiene «interested».",
+       "en": "It reads the label written by the model and turns it into the contact's status: interested, not interested or call back. Mind the order of the checks: «not interested» contains «interested»."
       },
       {
-       "it": "[assistente finto] Ho ricevuto: «Classifica: “Non mi interessa, grazie”» (impronta 3f2a9c). Per una risposta vera usa ASSISTENTE_BACKEND=ollama o groq.",
-       "en": "[assistente finto] Ho ricevuto: «Classify: “Not interested, thanks”» (impronta 3f2a9c). For a real answer use ASSISTENTE_BACKEND=ollama or groq."
+       "it": "Legge l'etichetta scritta dal modello e la trasforma nello stato del contatto: interested, not interested o call back. Attenzione all'ordine dei controlli: «not interested» contiene «interested».",
+       "en": "It reads the label written by the model and turns it into the contact's status: interested, not interested or call back. Mind the order of the checks: «not interested» contains «interested»."
       }
      ],
      "ollama": [
       {
-       "it": "Not Interested",
-       "en": "Not Interested"
+       "it": "Trasforma l'etichetta del modello in uno stato: interested, not interested o call back.",
+       "en": "It turns the model's label into a status: interested, not interested or call back."
       },
       {
-       "it": "Not Interested: il lead declina con cortesia.",
-       "en": "Not Interested: the lead politely declines."
+       "it": "Assegna a ogni risposta uno stato fra interested, not interested e call back.",
+       "en": "It gives each reply a status among interested, not interested and call back."
       }
      ],
      "groq": [
       {
-       "it": "Not Interested",
-       "en": "Not Interested"
+       "it": "Dà a ogni risposta di un contatto uno dei tre stati previsti.",
+       "en": "It gives each contact reply one of the three statuses."
       },
       {
-       "it": "La risposta è Not Interested.",
-       "en": "The answer is Not Interested."
+       "it": "Smista le risposte dei contatti in tre stati.",
+       "en": "It sorts the contacts' replies into three statuses."
       }
      ]
     },
     "brevi": {
      "finto": [
       {
-       "it": "eco, impronta 3f2a9c",
-       "en": "echo, fingerprint 3f2a9c"
+       "it": "Legge l'etichetta e dà lo stato",
+       "en": "Reads the label, gives the status"
       },
       {
-       "it": "eco, impronta 3f2a9c",
-       "en": "echo, fingerprint 3f2a9c"
+       "it": "Legge l'etichetta e dà lo stato",
+       "en": "Reads the label, gives the status"
       }
      ],
      "ollama": [
       {
-       "it": "Not Interested",
-       "en": "Not Interested"
+       "it": "Trasforma l'etichetta in stato",
+       "en": "Turns the label into a status"
       },
       {
-       "it": "Not Interested: declina",
-       "en": "Not Interested: declines"
+       "it": "Assegna uno stato",
+       "en": "Gives a status"
       }
      ],
      "groq": [
       {
-       "it": "Not Interested",
-       "en": "Not Interested"
+       "it": "Dà uno dei tre stati",
+       "en": "Gives one of three statuses"
       },
       {
-       "it": "La risposta è Not Interested",
-       "en": "The answer is Not Interested"
+       "it": "Smista in tre stati",
+       "en": "Sorts into three statuses"
       }
      ]
     }
@@ -470,8 +581,8 @@
     "id": "finto",
     "nome": "finto",
     "modello": {
-     "it": "tabella + eco",
-     "en": "table + echo"
+     "it": "risposte fisse",
+     "en": "fixed answers"
     },
     "modello_codice": false,
     "colore": "identita_1",
@@ -499,20 +610,20 @@
     "modello_codice": true,
     "colore": "identita_2",
     "rete": {
-     "it": "no, solo il tuo PC",
-     "en": "no, only your PC"
+     "it": "no, solo il tuo computer",
+     "en": "no, only your computer"
     },
     "chiave": {
      "it": "no",
      "en": "no"
     },
     "costo": {
-     "it": "0 €, gira sul tuo PC",
-     "en": "€0, runs on your PC"
+     "it": "0 €, lavora sul tuo computer",
+     "en": "€0, it runs on your computer"
     },
     "ripetibile": {
-     "it": "temperatura 0: il più possibile",
-     "en": "temperature 0: as far as possible"
+     "it": "risposte simili, non identiche",
+     "en": "similar answers, not identical"
     }
    },
    {
@@ -531,8 +642,8 @@
      "en": "€0 on the free plan, with limits"
     },
     "ripetibile": {
-     "it": "temperatura 0: il più possibile",
-     "en": "temperature 0: as far as possible"
+     "it": "risposte simili, non identiche",
+     "en": "similar answers, not identical"
     }
    }
   ],
@@ -540,29 +651,29 @@
    {
     "id": "punteggio",
     "nome": {
-     "it": "punteggio del lead",
-     "en": "lead score"
+     "it": "scrive l'email",
+     "en": "writes the email"
     }
    },
    {
     "id": "persona",
     "nome": {
-     "it": "persona d'acquisto",
-     "en": "buyer persona"
+     "it": "smista la risposta",
+     "en": "sorts the reply"
     }
    },
    {
     "id": "email",
     "nome": {
-     "it": "email di contatto",
-     "en": "outreach email"
+     "it": "riassume la telefonata",
+     "en": "sums up the call"
     }
    },
    {
     "id": "classifica",
     "nome": {
-     "it": "classifica risposta",
-     "en": "reply classifier"
+     "it": "traduce l'offerta",
+     "en": "translates the offer"
     }
    }
   ],
@@ -574,15 +685,15 @@
      "en": "Change the Groq model"
     },
     "spiega": {
-     "it": "Il piano gratuito cambia l'elenco dei modelli. Con l'interfaccia unica il nome del modello sta in un solo posto; con i dettagli sparsi è ripetuto in ogni chiamante, e basta dimenticarne uno.",
-     "en": "The free plan changes its list of models. With the single interface the model name lives in one place; with scattered details it is repeated in every caller, and forgetting one is enough."
+     "it": "Il piano gratuito cambia l'elenco dei modelli. Con l'ingresso unico il nome del modello sta in un posto solo; con i dettagli sparsi è ripetuto in ogni chiamante, e basta dimenticarne uno.",
+     "en": "The free plan changes its list of models. With the single entry point the model name lives in one place; with scattered details it is repeated in every caller, and forgetting one is enough."
     },
     "interfaccia": [
      {
       "bersaglio": "config",
       "cosa": {
-       "it": "assistente.json: groq.modello, scelto fra i modelli_free",
-       "en": "assistente.json: groq.modello, chosen among modelli_free"
+       "it": "assistente.json: il campo groq.modello",
+       "en": "assistente.json: the groq.modello field"
       },
       "cosa_breve": {
        "it": "groq.modello",
@@ -594,45 +705,45 @@
      {
       "bersaglio": "punteggio",
       "cosa": {
-       "it": "punteggio del lead: la stringa del modello ripetuta",
-       "en": "lead score: the repeated model string"
+       "it": "scrive l'email: il nome del modello, ripetuto",
+       "en": "writes the email: the model name, repeated"
       },
       "cosa_breve": {
-       "it": "stringa del modello",
-       "en": "model string"
+       "it": "nome del modello",
+       "en": "model name"
       }
      },
      {
       "bersaglio": "persona",
       "cosa": {
-       "it": "persona d'acquisto: la stringa del modello ripetuta",
-       "en": "buyer persona: the repeated model string"
+       "it": "smista la risposta: il nome del modello, ripetuto",
+       "en": "sorts the reply: the model name, repeated"
       },
       "cosa_breve": {
-       "it": "stringa del modello",
-       "en": "model string"
+       "it": "nome del modello",
+       "en": "model name"
       }
      },
      {
       "bersaglio": "email",
       "cosa": {
-       "it": "email di contatto: la stringa del modello ripetuta",
-       "en": "outreach email: the repeated model string"
+       "it": "riassume la telefonata: il nome del modello, ripetuto",
+       "en": "sums up the call: the model name, repeated"
       },
       "cosa_breve": {
-       "it": "stringa del modello",
-       "en": "model string"
+       "it": "nome del modello",
+       "en": "model name"
       }
      },
      {
       "bersaglio": "classifica",
       "cosa": {
-       "it": "classifica risposta: la stringa del modello ripetuta",
-       "en": "reply classifier: the repeated model string"
+       "it": "traduce l'offerta: il nome del modello, ripetuto",
+       "en": "translates the offer: the model name, repeated"
       },
       "cosa_breve": {
-       "it": "stringa del modello",
-       "en": "model string"
+       "it": "nome del modello",
+       "en": "model name"
       }
      }
     ]
@@ -644,26 +755,26 @@
      "en": "Add a fourth backend"
     },
     "spiega": {
-     "it": "Un servizio nuovo con un'API diversa. Con l'interfaccia unica serve una classe nuova con rispondi(messaggi) e la sua sezione nella configurazione: i chiamanti non se ne accorgono.",
-     "en": "A new service with a different API. With the single interface you need a new class with rispondi(messages) and its section in the configuration: the callers do not notice."
+     "it": "Un servizio nuovo, che si chiama in modo diverso dagli altri. Con l'ingresso unico si aggiunge un pezzo di codice per lui e la sua sezione nella configurazione: i chiamanti non se ne accorgono.",
+     "en": "A new service, called in a different way from the others. With the single entry point you add a piece of code for it and its section in the configuration: the callers do not notice."
     },
     "interfaccia": [
      {
       "bersaglio": "modulo",
       "cosa": {
-       "it": "backend.py: una classe nuova con rispondi(messaggi), più un ramo in crea_assistente",
-       "en": "backend.py: a new class with rispondi(messages), plus one branch in crea_assistente"
+       "it": "cartella assistente/: un pezzo di codice nuovo per il quarto backend",
+       "en": "assistente/ folder: a new piece of code for the fourth backend"
       },
       "cosa_breve": {
-       "it": "classe nuova",
-       "en": "new class"
+       "it": "codice nuovo",
+       "en": "new code"
       }
      },
      {
       "bersaglio": "config",
       "cosa": {
-       "it": "assistente.json: una sezione nuova con il suo _why e il nome in backend_ammessi",
-       "en": "assistente.json: a new section with its _why and the name in backend_ammessi"
+       "it": "assistente.json: una sezione nuova e il nome fra i backend ammessi",
+       "en": "assistente.json: a new section and the name among the allowed backends"
       },
       "cosa_breve": {
        "it": "sezione nuova",
@@ -675,45 +786,45 @@
      {
       "bersaglio": "punteggio",
       "cosa": {
-       "it": "punteggio del lead: un elif in più con URL, intestazioni e lettura della risposta",
-       "en": "lead score: one more elif with URL, headers and reading of the answer"
+       "it": "scrive l'email: un caso in più, con indirizzo del servizio e lettura della risposta",
+       "en": "writes the email: one more case, with the service address and the reading of the answer"
       },
       "cosa_breve": {
-       "it": "un elif in più",
-       "en": "one more elif"
+       "it": "un caso in più",
+       "en": "one more case"
       }
      },
      {
       "bersaglio": "persona",
       "cosa": {
-       "it": "persona d'acquisto: un elif in più con URL, intestazioni e lettura della risposta",
-       "en": "buyer persona: one more elif with URL, headers and reading of the answer"
+       "it": "smista la risposta: un caso in più, con indirizzo del servizio e lettura della risposta",
+       "en": "sorts the reply: one more case, with the service address and the reading of the answer"
       },
       "cosa_breve": {
-       "it": "un elif in più",
-       "en": "one more elif"
+       "it": "un caso in più",
+       "en": "one more case"
       }
      },
      {
       "bersaglio": "email",
       "cosa": {
-       "it": "email di contatto: un elif in più con URL, intestazioni e lettura della risposta",
-       "en": "outreach email: one more elif with URL, headers and reading of the answer"
+       "it": "riassume la telefonata: un caso in più, con indirizzo del servizio e lettura della risposta",
+       "en": "sums up the call: one more case, with the service address and the reading of the answer"
       },
       "cosa_breve": {
-       "it": "un elif in più",
-       "en": "one more elif"
+       "it": "un caso in più",
+       "en": "one more case"
       }
      },
      {
       "bersaglio": "classifica",
       "cosa": {
-       "it": "classifica risposta: un elif in più con URL, intestazioni e lettura della risposta",
-       "en": "reply classifier: one more elif with URL, headers and reading of the answer"
+       "it": "traduce l'offerta: un caso in più, con indirizzo del servizio e lettura della risposta",
+       "en": "translates the offer: one more case, with the service address and the reading of the answer"
       },
       "cosa_breve": {
-       "it": "un elif in più",
-       "en": "one more elif"
+       "it": "un caso in più",
+       "en": "one more case"
       }
      }
     ]
@@ -722,56 +833,56 @@
     "id": "test_offline",
     "nome": {
      "it": "Fai girare i test senza rete",
-     "en": "Run the tests without network"
+     "en": "Run the tests with no network"
     },
     "spiega": {
-     "it": "Test e correttore devono dare sempre lo stesso esito. Con l'interfaccia unica basta il backend finto, già scritto nel file; con i dettagli sparsi ogni chiamante va reso finto a mano, oppure i test chiamano la rete.",
-     "en": "Tests and grader must always give the same result. With the single interface the fake backend, already written in the file, is enough; with scattered details every caller must be faked by hand, or the tests call the network."
+     "it": "I test devono dare sempre lo stesso esito. Con l'ingresso unico basta il backend finto, già scritto nel file; con i dettagli sparsi ogni chiamante va reso finto a mano, oppure i test usano la rete.",
+     "en": "Tests must always give the same result. With the single entry point the fake backend, already written in the file, is enough; with scattered details every caller must be made fake by hand, or the tests use the network."
     },
     "interfaccia": [],
     "sparso": [
      {
       "bersaglio": "punteggio",
       "cosa": {
-       "it": "punteggio del lead: un ramo finto in più, o la rete nei test",
-       "en": "lead score: one more fake branch, or the network in the tests"
+       "it": "scrive l'email: un caso finto in più, oppure la rete nei test",
+       "en": "writes the email: one more fake case, or the network in the tests"
       },
       "cosa_breve": {
-       "it": "ramo finto",
-       "en": "fake branch"
+       "it": "caso finto",
+       "en": "fake case"
       }
      },
      {
       "bersaglio": "persona",
       "cosa": {
-       "it": "persona d'acquisto: un ramo finto in più, o la rete nei test",
-       "en": "buyer persona: one more fake branch, or the network in the tests"
+       "it": "smista la risposta: un caso finto in più, oppure la rete nei test",
+       "en": "sorts the reply: one more fake case, or the network in the tests"
       },
       "cosa_breve": {
-       "it": "ramo finto",
-       "en": "fake branch"
+       "it": "caso finto",
+       "en": "fake case"
       }
      },
      {
       "bersaglio": "email",
       "cosa": {
-       "it": "email di contatto: un ramo finto in più, o la rete nei test",
-       "en": "outreach email: one more fake branch, or the network in the tests"
+       "it": "riassume la telefonata: un caso finto in più, oppure la rete nei test",
+       "en": "sums up the call: one more fake case, or the network in the tests"
       },
       "cosa_breve": {
-       "it": "ramo finto",
-       "en": "fake branch"
+       "it": "caso finto",
+       "en": "fake case"
       }
      },
      {
       "bersaglio": "classifica",
       "cosa": {
-       "it": "classifica risposta: un ramo finto in più, o la rete nei test",
-       "en": "reply classifier: one more fake branch, or the network in the tests"
+       "it": "traduce l'offerta: un caso finto in più, oppure la rete nei test",
+       "en": "translates the offer: one more fake case, or the network in the tests"
       },
       "cosa_breve": {
-       "it": "ramo finto",
-       "en": "fake branch"
+       "it": "caso finto",
+       "en": "fake case"
       }
      }
     ]
@@ -807,61 +918,61 @@
    {
     "id": "quarto_servizio",
     "testo": {
-     "it": "Vuoi aggiungere un quarto servizio, con un'API diversa dagli altri.",
-     "en": "You want to add a fourth service, with an API different from the others."
+     "it": "Vuoi aggiungere un quarto servizio, che si chiama in modo diverso dagli altri.",
+     "en": "You want to add a fourth service, called in a different way from the others."
     },
     "giusta": "backend",
     "spiega": {
-     "it": "Una classe nuova con rispondi(messaggi) e un ramo in crea_assistente: i chiamanti restano uguali.",
-     "en": "A new class with rispondi(messages) and one branch in crea_assistente: the callers stay the same."
+     "it": "Serve un pezzo di codice nuovo dietro l'ingresso unico, con la stessa forma degli altri: riceve la domanda, restituisce un testo. I chiamanti restano uguali.",
+     "en": "It takes a new piece of code behind the single entry point, shaped like the others: it gets the question, it returns a text. The callers stay the same."
     }
    },
    {
     "id": "prova_groq",
     "testo": {
-     "it": "Vuoi provare Groq nel tuo codespace senza cambiare niente nel repo.",
-     "en": "You want to try Groq in your codespace without changing anything in the repo."
+     "it": "Vuoi provare Groq nel tuo Codespace senza cambiare niente nel repo.",
+     "en": "You want to try Groq in your Codespace without changing anything in the repo."
     },
     "giusta": "configurazione",
     "spiega": {
-     "it": "ASSISTENTE_BACKEND=groq più il segreto GROQ_API_KEY: il file resta su finto.",
-     "en": "ASSISTENTE_BACKEND=groq plus the GROQ_API_KEY secret: the file stays on finto."
+     "it": "Bastano la variabile d'ambiente ASSISTENTE_BACKEND con il valore groq e il segreto GROQ_API_KEY: il file resta su finto.",
+     "en": "The ASSISTENTE_BACKEND environment variable set to groq and the GROQ_API_KEY secret are enough: the file stays on finto."
     }
    },
    {
     "id": "modello_ritirato",
     "testo": {
      "it": "Il piano gratuito ritira il modello che usi oggi con Groq.",
-     "en": "The free plan withdraws the model you use with Groq today."
+     "en": "The free plan withdraws the model you use today with Groq."
     },
     "giusta": "configurazione",
     "spiega": {
-     "it": "Si aggiorna groq.modello in assistente.json, scegliendo fra i modelli_free: nessun chiamante cambia.",
-     "en": "You update groq.modello in assistente.json, choosing among modelli_free: no caller changes."
+     "it": "Si aggiorna il campo groq.modello in assistente.json: nessun chiamante cambia.",
+     "en": "You update the groq.modello field in assistente.json: no caller changes."
     }
    },
    {
     "id": "json_classificatore",
     "testo": {
-     "it": "Il classificatore deve chiedere al modello un JSON con il campo classification invece di testo libero.",
-     "en": "The classifier must ask the model for a JSON with the classification field instead of free text."
+     "it": "Il programma che scrive le email deve chiedere al modello un tono più formale.",
+     "en": "The program that writes the emails must ask the model for a more formal tone."
     },
     "giusta": "chiamante",
     "spiega": {
-     "it": "È il contenuto della domanda, che appartiene al chiamante: il backend trasporta messaggi, non decide che cosa chiedere.",
-     "en": "It is the content of the question, which belongs to the caller: the backend carries messages, it does not decide what to ask."
+     "it": "È il contenuto della domanda, che appartiene al chiamante: il backend trasporta la domanda, non decide che cosa chiedere.",
+     "en": "It is the content of the question, which belongs to the caller: the backend carries the question, it does not decide what to ask."
     }
    },
    {
     "id": "formato_risposta",
     "testo": {
-     "it": "Il servizio di Groq cambia il campo in cui restituisce il testo della risposta.",
-     "en": "The Groq service changes the field in which it returns the answer text."
+     "it": "Groq cambia il punto della sua risposta in cui mette il testo.",
+     "en": "Groq changes the place in its answer where it puts the text."
     },
     "giusta": "backend",
     "spiega": {
-     "it": "Si cambia la lettura della risposta dentro il backend groq, che resta l'unico a conoscere quel formato: i chiamanti ricevono sempre testo.",
-     "en": "You change how the answer is read inside the groq backend, still the only one that knows that format: the callers always receive text."
+     "it": "Si corregge la lettura della risposta dentro il backend di Groq, l'unico che conosce quella forma: i chiamanti ricevono sempre un testo.",
+     "en": "You fix the reading of the answer inside the Groq backend, the only one that knows that shape: the callers always get a text."
     }
    }
   ],
@@ -872,22 +983,22 @@
     "en": "Workshop O5 · The assistant on free models"
    },
    "cosa": {
-    "it": "Nel Codespace sistemi assistente.json: backend «finto» nel repo, nessuna chiave scritta, modello Groq del piano gratuito, un perché per ogni scelta; poi provi python -m assistente \"ciao\".",
-    "en": "In the Codespace you fix assistente.json: «finto» backend in the repo, no key written, a free-plan Groq model, a reason for every choice; then you try python -m assistente \"ciao\"."
+    "it": "Facoltativo: sistemi assistente.json (backend «finto» nel repo, nessuna chiave scritta, un modello Groq del piano gratuito, un perché per ogni scelta) e provi il comando python -m assistente \"ciao\".",
+    "en": "Optional: you fix assistente.json (backend «finto» in the repo, no key written, a Groq model of the free plan, a why for each choice) and try the command python -m assistente \"ciao\"."
    }
   },
   "etichette": {
    "titolo_comandi": {
-    "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "it": "Comandi",
+    "en": "Commands"
    },
    "domanda": {
     "it": "Domanda del chiamante",
     "en": "Caller's question"
    },
    "file_backend": {
-    "it": "\"backend\" in assistente.json",
-    "en": "\"backend\" in assistente.json"
+    "it": "Campo backend di assistente.json",
+    "en": "backend field of assistente.json"
    },
    "variabile": {
     "it": "Variabile ASSISTENTE_BACKEND",
@@ -902,12 +1013,12 @@
     "en": "Conditions"
    },
    "ollama_acceso": {
-    "it": "Ollama acceso sul PC",
-    "en": "Ollama running on the PC"
+    "it": "Ollama acceso sul computer",
+    "en": "Ollama running on the computer"
    },
    "chiave": {
-    "it": "GROQ_API_KEY impostata",
-    "en": "GROQ_API_KEY set"
+    "it": "Chiave di Groq presente",
+    "en": "Groq key present"
    },
    "rete": {
     "it": "Rete disponibile",
@@ -922,19 +1033,19 @@
     "en": "Ask twice"
    },
    "stile": {
-    "it": "Come chiamano il modello",
-    "en": "How they call the model"
+    "it": "Come è scritto il programma",
+    "en": "How the program is written"
    },
    "stile_interfaccia": {
-    "it": "Interfaccia unica",
-    "en": "Single interface"
+    "it": "Ingresso unico",
+    "en": "Single entry point"
    },
    "stile_sparso": {
     "it": "Dettagli sparsi",
     "en": "Scattered details"
    },
    "modifica": {
-    "it": "Modifica da fare",
+    "it": "Cambiamento da fare",
     "en": "Change to make"
    },
    "scegli": {
@@ -946,16 +1057,16 @@
     "en": "Check"
    },
    "descrizione_scena": {
-    "it": "Il chiamante, il commutatore con la leva che punta al backend scelto, i tre backend e il percorso della richiesta",
-    "en": "The caller, the switch with the lever pointing at the chosen backend, the three backends and the path of the request"
+    "it": "Il chiamante a sinistra, al centro il cerchio che sceglie il backend con la linea verso quello scelto, a destra i tre backend; la domanda viaggia dal chiamante al backend e torna con la risposta",
+    "en": "The caller on the left, in the centre the circle that picks the backend with the line towards the chosen one, on the right the three backends; the question travels from the caller to the backend and comes back with the answer"
    },
    "titolo_commutatore": {
-    "it": "UNA FUNZIONE, TRE BACKEND",
-    "en": "ONE FUNCTION, THREE BACKENDS"
+    "it": "UNA DOMANDA, TRE BACKEND",
+    "en": "ONE QUESTION, THREE BACKENDS"
    },
    "titolo_sparso": {
-    "it": "CHI VA TOCCATO PER UNA MODIFICA",
-    "en": "WHAT MUST BE TOUCHED FOR A CHANGE"
+    "it": "CHI VA MODIFICATO PER UN CAMBIAMENTO",
+    "en": "WHO MUST CHANGE FOR ONE CHANGE"
    },
    "titolo_decidi": {
     "it": "DECIDI TU: DOVE SI CAMBIA?",
@@ -973,7 +1084,10 @@
     "it": "righe cambiate nel chiamante",
     "en": "lines changed in the caller"
    },
-   "commutatore": "crea_assistente()",
+   "commutatore": {
+    "it": "sceglie il backend",
+    "en": "picks the backend"
+   },
    "modulo": {
     "it": "assistente/",
     "en": "assistente/"
@@ -1003,8 +1117,8 @@
     "en": "offline"
    },
    "posti": {
-    "it": "Posti da toccare",
-    "en": "Places to touch"
+    "it": "Posti da modificare",
+    "en": "Places to change"
    },
    "di_cui_chiamanti": {
     "it": "di cui chiamanti: {n}",
@@ -1039,26 +1153,42 @@
     "en": "Groq free plan"
    },
    "titolo_esercizio": {
-    "it": "Ora tocca a te",
-    "en": "Now it is your turn"
+    "it": "Per approfondire nel Codespace",
+    "en": "To go deeper in the Codespace"
    },
    "titolo_caso": {
-    "it": "Richieste del team",
-    "en": "Requests from the team"
+    "it": "Richieste",
+    "en": "Requests"
    },
    "consegna_decidi": {
     "it": "Scegli una risposta per ogni richiesta nella finestra 3, poi premi «Controlla».",
     "en": "Choose an answer for each request in window 3, then press «Check»."
    },
    "regola": {
-    "it": "Il chiamante conosce la funzione, non il motore: il motore si sceglie nella configurazione.",
-    "en": "The caller knows the function, not the engine: the engine is chosen in the configuration."
+    "it": "Il chiamante conosce l'ingresso, non il backend: il backend si sceglie nella configurazione.",
+    "en": "The caller knows the entry point, not the backend: the backend is chosen in the configuration."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   },
+   "titolo_codice": {
+    "it": "Il codice di un chiamante «a dettagli sparsi», riga per riga (esempio)",
+    "en": "The code of a «scattered details» caller, line by line (example)"
    }
   },
   "testi": {
    "limiti": {
-    "it": "{modello}: {rpm} richieste e {tpm} token al minuto, {rpd} richieste al giorno (letti il {data}, da riverificare).",
-    "en": "{modello}: {rpm} requests and {tpm} tokens per minute, {rpd} requests per day (read on {data}, to be checked again)."
+    "it": "Tetti del piano gratuito di Groq per {modello}, letti il {data}: {rpm} richieste e {tpm} token al minuto, {rpd} richieste al giorno. Cambiano: vanno riletti.",
+    "en": "Groq free plan caps for {modello}, read on {data}: {rpm} requests and {tpm} tokens per minute, {rpd} requests per day. They change: read them again."
    },
    "esercizio": {
     "it": "Esercizio {n} · {titolo}",
@@ -1113,16 +1243,16 @@
     "en": "{backend} answered ({modello}). The caller did not change: 0 lines."
    },
    "esito_due_uguali": {
-    "it": "{backend}: due risposte identiche. È il backend per test e correttore.",
-    "en": "{backend}: two identical answers. It is the backend for tests and grader."
+    "it": "{backend}: due risposte identiche, parola per parola. È il backend per i test.",
+    "en": "{backend}: two identical answers, word for word. It is the backend for tests."
    },
    "esito_due_diverse": {
-    "it": "{backend}: due risposte diverse alla stessa domanda, anche con temperatura 0.",
-    "en": "{backend}: two different answers to the same question, even with temperature 0."
+    "it": "{backend}: due risposte diverse alla stessa domanda. Un modello vero non ripete parola per parola.",
+    "en": "{backend}: two different answers to the same question. A real model does not repeat word for word."
    },
    "esito_errore": {
-    "it": "La richiesta si ferma dove nasce il guasto: {breve}.",
-    "en": "The request stops where the failure starts: {breve}."
+    "it": "La domanda si ferma dove nasce il guasto: {breve}. Sotto, il messaggio vero dell'assistente.",
+    "en": "The question stops where the fault starts: {breve}. Below, the assistant's real message."
    },
    "uguali": {
     "it": "identiche",
@@ -1133,16 +1263,16 @@
     "en": "different"
    },
    "conta_esito": {
-    "it": "{modifica}: {n} posti da toccare con {stile}, di cui {c} chiamanti.",
-    "en": "{modifica}: {n} places to touch with {stile}, of which {c} callers."
+    "it": "{modifica}: {n} posti da modificare con «{stile}», di cui {c} chiamanti.",
+    "en": "{modifica}: {n} places to change with «{stile}», {c} of them callers."
    },
    "conta_esito_1": {
-    "it": "{modifica}: 1 posto da toccare con {stile}, di cui {c} chiamanti.",
-    "en": "{modifica}: 1 place to touch with {stile}, of which {c} callers."
+    "it": "{modifica}: 1 posto da modificare con «{stile}», di cui {c} chiamanti.",
+    "en": "{modifica}: 1 place to change with «{stile}», {c} of them callers."
    },
    "conta_esito_0": {
-    "it": "{modifica}: nessun posto da toccare con {stile}: il backend finto è già nel file.",
-    "en": "{modifica}: no place to touch with {stile}: the fake backend is already in the file."
+    "it": "{modifica}: nessun posto da modificare con «{stile}»: il backend finto è già nel file.",
+    "en": "{modifica}: no place to change with «{stile}»: the fake backend is already in the file."
    },
    "caso": {
     "it": "Richiesta {n}",
@@ -1173,10 +1303,365 @@
     "en": "1 right answer out of {totali}."
    },
    "ver_tutto": {
-    "it": "Tutte giuste: sai dove va ogni modifica.",
-    "en": "All right: you know where every change goes."
+    "it": "Tutte giuste: sai dove va ogni cambiamento.",
+    "en": "All right: you know where each change goes."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "codice_tradotto": [
+   {
+    "riga": "if backend == \"groq\":",
+    "vuol_dire": {
+     "it": "Se il backend scelto è Groq…",
+     "en": "If the chosen backend is Groq…"
+    }
+   },
+   {
+    "riga": "    risposta = chiama(URL_GROQ, MODELLO_GROQ, chiave)",
+    "vuol_dire": {
+     "it": "…chiama Groq al suo indirizzo, con il nome del suo modello e la chiave.",
+     "en": "…call Groq at its address, with its model name and the key."
+    }
+   },
+   {
+    "riga": "elif backend == \"ollama\":",
+    "vuol_dire": {
+     "it": "Altrimenti, se è Ollama…",
+     "en": "Otherwise, if it is Ollama…"
+    }
+   },
+   {
+    "riga": "    risposta = chiama(URL_OLLAMA, MODELLO_OLLAMA)",
+    "vuol_dire": {
+     "it": "…chiama Ollama, che ha un altro indirizzo e un altro modello.",
+     "en": "…call Ollama, which has another address and another model."
+    }
+   },
+   {
+    "riga": "testo = leggi(risposta)",
+    "vuol_dire": {
+     "it": "Infine cerca il testo dentro la risposta: ogni backend lo mette in un punto diverso.",
+     "en": "Finally look for the text inside the answer: each backend puts it in a different place."
+    }
+   }
+  ],
+  "legenda": {
+   "commutatore": [
+    {
+     "segno": {
+      "it": "rettangolo a sinistra",
+      "en": "box on the left"
+     },
+     "significa": {
+      "it": "il chiamante, con la sua domanda e le risposte ricevute",
+      "en": "the caller, with its question and the answers it got"
+     }
+    },
+    {
+     "segno": {
+      "it": "cerchio al centro",
+      "en": "circle in the centre"
+     },
+     "significa": {
+      "it": "l'ingresso unico: sceglie il backend; la linea punta a quello scelto",
+      "en": "the single entry point: it picks the backend; the line points to the chosen one"
+     }
+    },
+    {
+     "segno": {
+      "it": "due etichette in alto",
+      "en": "two tags at the top"
+     },
+     "significa": {
+      "it": "il file assistente.json e la variabile d'ambiente, con il valore di ciascuno",
+      "en": "the assistente.json file and the environment variable, each with its value"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangoli a destra",
+      "en": "boxes on the right"
+     },
+     "significa": {
+      "it": "i tre backend, ognuno con il suo stato",
+      "en": "the three backends, each with its state"
+     }
+    },
+    {
+     "segno": {
+      "it": "pallino che viaggia",
+      "en": "travelling dot"
+     },
+     "significa": {
+      "it": "la domanda, e poi la risposta che torna",
+      "en": "the question, then the answer coming back"
+     }
+    }
+   ],
+   "sparso": [
+    {
+     "segno": {
+      "it": "rettangoli a sinistra",
+      "en": "boxes on the left"
+     },
+     "significa": {
+      "it": "i quattro chiamanti, cioè i programmi che fanno domande all'assistente",
+      "en": "the four callers, that is the programs that ask the assistant"
+     }
+    },
+    {
+     "segno": {
+      "it": "assistente.json",
+      "en": "assistente.json"
+     },
+     "significa": {
+      "it": "il file di configurazione",
+      "en": "the configuration file"
+     }
+    },
+    {
+     "segno": {
+      "it": "assistente/",
+      "en": "assistente/"
+     },
+     "significa": {
+      "it": "la cartella con il codice dell'ingresso unico",
+      "en": "the folder with the code of the single entry point"
+     }
+    },
+    {
+     "segno": {
+      "it": "cerchio rosso con «!»",
+      "en": "red circle with «!»"
+     },
+     "significa": {
+      "it": "un posto da modificare",
+      "en": "a place to change"
+     }
+    }
+   ],
+   "decidi": [
+    {
+     "segno": {
+      "it": "rettangoli a sinistra",
+      "en": "boxes on the left"
+     },
+     "significa": {
+      "it": "i quattro chiamanti, cioè i programmi che fanno domande all'assistente",
+      "en": "the four callers, that is the programs that ask the assistant"
+     }
+    },
+    {
+     "segno": {
+      "it": "assistente.json",
+      "en": "assistente.json"
+     },
+     "significa": {
+      "it": "il file di configurazione",
+      "en": "the configuration file"
+     }
+    },
+    {
+     "segno": {
+      "it": "assistente/",
+      "en": "assistente/"
+     },
+     "significa": {
+      "it": "la cartella con il codice dell'ingresso unico",
+      "en": "the folder with the code of the single entry point"
+     }
+    },
+    {
+     "segno": {
+      "it": "cerchio rosso con «!»",
+      "en": "red circle with «!»"
+     },
+     "significa": {
+      "it": "un posto da modificare",
+      "en": "a place to change"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "una_funzione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Nel nucleo hai cambiato backend con",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "una_funzione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Chiamiamo chiamante il programma che fa",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "una_funzione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il chiamante usa sempre la stessa",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_motori",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ogni backend ha le sue condizioni:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "tre_motori",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Ollama deve essere acceso;",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_motori",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• Groq vuole la chiave e",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_motori",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Se una manca, la domanda si",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "tre_motori",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Il chiamante non deve sapere niente",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "configurazione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Al centro della scena, nel cerchio,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "configurazione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Legge due cose che conosci dal",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "configurazione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "La linea nel cerchio punta al",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "dettagli_sparsi",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Immagina quattro chiamanti senza ingresso unico:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "dettagli_sparsi",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Nella finestra 4 trovi quel codice,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "dettagli_sparsi",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Ogni cambiamento va ripetuto quattro volte.",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "dettagli_sparsi",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Nella scena un segno rosso con",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_commutatore",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque richieste. Per ognuna decidi che",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_commutatore",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "In pratica: esercizio 11 «L'assistente su",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il chiamante fa la domanda sempre",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un solo punto sceglie il backend,",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Così un cambiamento tocca un posto",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

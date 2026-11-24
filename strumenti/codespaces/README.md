@@ -16,7 +16,7 @@ Contiene gli esercizi pratici dell'Officina e l'assistente di O5 (su modelli gra
 |---|---|---|
 | `officina/o1` | O1 Docker da vicino | 7 |
 | `officina/o2` | O2 Adotta un repo (`campagne-crm`, programma scritto per il corso con difetti voluti: leggi `NOTA_DIDATTICA.md`) | 8 |
-| `officina/o3` | O3 Dentro un CRM enterprise (estratti di nebula) | 9 |
+| `officina/o3` | O3 Dentro un CRM enterprise (CRM aziendale inventato per il corso) | 9 |
 | `officina/o4` | O4 MCP in pratica | 10 |
 | `officina/o5` + `assistente/` | O5 L'assistente su modelli gratuiti | 11 |
 | `officina/o6` + `.devcontainer/` | O6 Il laboratorio in cloud | 12 |

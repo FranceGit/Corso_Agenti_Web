@@ -3,45 +3,49 @@
  "pillola": "PO3.2",
  "componente": "contratto_parti",
  "titolo": {
-  "it": "Il contratto fra le parti",
-  "en": "The contract between the parts"
+  "it": "Richiesta e dato salvato; chi scrive che cosa nel progetto",
+  "en": "Request and saved data; who writes what in the project"
  },
  "sottotitolo": {
-  "it": "Uno schema JSON di nebula-insurance-crm come contratto fra modulo web, API e database, e la squadra di agenti di nebula-agents con i suoi perimetri.",
-  "en": "A nebula-insurance-crm JSON schema as the contract between web form, API and database, and the nebula-agents team with its perimeters."
+  "it": "Il lead che parte e il dato che il CRM aziendale salva non sono uguali: l'id lo decide il server. Poi la squadra di agenti che ha scritto il progetto, ognuno dentro il suo confine.",
+  "en": "The lead that leaves and the data the company CRM saves are not the same: the server decides the id. Then the team of agents that wrote the project, each inside its boundary."
  },
  "segmenti": [
   {
-   "id": "contratto",
+   "id": "dato_salvato",
    "titolo": {
-    "it": "Lo schema è il contratto",
-    "en": "The schema is the contract"
+    "it": "La richiesta e il dato salvato",
+    "en": "The request and the saved data"
    },
    "narrazione": [
     {
-     "it": "In nebula-insurance-crm ogni richiesta ha il suo JSON Schema in planning-mds/schemas/. Quello per creare un contatto, contact-create-request.schema.json, stabilisce:",
-     "en": "In nebula-insurance-crm every request has its JSON Schema in planning-mds/schemas/. The one for creating a contact, contact-create-request.schema.json, establishes:"
+     "it": "La richiesta che mandi al CRM aziendale e il dato che il CRM salva non sono uguali.",
+     "en": "The request you send to the company CRM and the data the CRM saves are not the same."
     },
     {
-     "it": "• quattro campi obbligatori: brokerId, fullName, email, phone (role è facoltativo);",
-     "en": "• four required fields: brokerId, fullName, email, phone (role is optional);"
+     "it": "Il dato salvato ha in più un id: un codice unico che lo distingue da tutti gli altri. Lo decide il server, non chi invia.",
+     "en": "The saved data also has an id: a unique code that tells it apart from all others. The server decides it, not the sender."
     },
     {
-     "it": "• tipo e forma di ciascuno: brokerId è un uuid, email ha formato email, fullName va da 1 a 255 caratteri, phone segue un pattern;",
-     "en": "• type and shape of each: brokerId is a uuid, email has the email format, fullName goes from 1 to 255 characters, phone follows a pattern;"
-    },
-    {
-     "it": "• additionalProperties: false, cioè nessun campo fuori elenco. Le 63 richieste di Nebula sono tutte chiuse così [NEBULA-CRM].",
-     "en": "• additionalProperties: false, that is no field outside the list. All 63 Nebula requests are closed this way [NEBULA-CRM]."
-    },
-    {
-     "it": "Nell'esercizio 9 «Dentro un CRM enterprise» ne scrivi uno così: lead-create-request.schema.json.",
-     "en": "In exercise 9 «Inside an enterprise CRM» you write one like it: lead-create-request.schema.json."
+     "it": "Per questo ci sono due schemi: in quello del dato salvato id è obbligatorio, in quello della richiesta non è nemmeno ammesso.",
+     "en": "That is why there are two schemas: in the saved data's one id is required, in the request's one it is not even allowed."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 rendi l'email malformata e premi «Invia di nuovo»; poi rimettila valida e aggiungi «notes»: dove si ferma la richiesta ogni volta?",
-    "en": "In window 3 make the email malformed and press «Send again»; then make it valid again and add «notes»: where does the request stop each time?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda il lead».",
+      "en": "Press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, sotto «Dato salvato · 201», la riga dell'id: chi l'ha deciso?",
+     "en": "In window 2, under «Saved data · 201», the id line: who decided it?"
+    }
    },
    "concetti": [
     "CO09"
@@ -49,16 +53,71 @@
    "stato_animazione": {
     "vista": "contratto",
     "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
+     "nome": "valido",
      "email": "valida",
-     "phone": "valido",
-     "role": "assente",
+     "azienda": "valido",
      "extra": "nessuno"
     },
-    "canale": "modulo",
+    "canale": "diretta",
     "copia_a_mano": false,
-    "broker_inattivo": false,
+    "riservato": false,
+    "assegnazioni": {},
+    "compito_aperto": "c_schema",
+    "comandi": [
+     "invia"
+    ]
+   }
+  },
+  {
+   "id": "id",
+   "titolo": {
+    "it": "Se l'id lo sceglie chi invia",
+    "en": "If the sender chooses the id"
+   },
+   "narrazione": [
+    {
+     "it": "Se la richiesta porta un id scelto da chi invia, per lo schema è un campo in più: il server risponde 400.",
+     "en": "If the request carries an id chosen by the sender, for the schema it is an extra field: the server answers 400."
+    },
+    {
+     "it": "Il motivo: se ognuno scegliesse il suo id, due lead diversi potrebbero avere lo stesso codice.",
+     "en": "The reason: if everyone chose their own id, two different leads could have the same code."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Alla voce «Campo in più» scegli «id scelto da chi invia».",
+      "en": "Under «Extra field» choose «id chosen by the sender»."
+     },
+     {
+      "it": "Premi «Manda il lead».",
+      "en": "Press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 dove si ferma il lead e quale campo diventa rosso; nella finestra 4 il codice di risposta.",
+     "en": "In window 2 where the lead stops and which field turns red; in window 4 the response code."
+    }
+   },
+   "concetti": [
+    "CO09"
+   ],
+   "stato_animazione": {
+    "vista": "contratto",
+    "richiesta": {
+     "nome": "valido",
+     "email": "valida",
+     "azienda": "valido",
+     "extra": "nessuno"
+    },
+    "canale": "diretta",
+    "copia_a_mano": false,
+    "riservato": false,
     "assegnazioni": {},
     "compito_aperto": "c_schema",
     "comandi": [
@@ -68,24 +127,48 @@
    }
   },
   {
-   "id": "due_parti",
+   "id": "oscurati",
    "titolo": {
-    "it": "Due parti, un solo contratto",
-    "en": "Two parts, one contract"
+    "it": "Quello che torna e quello che resta",
+    "en": "What comes back and what stays"
    },
    "narrazione": [
     {
-     "it": "Lo stesso file lo applicano due parti: il modulo web con AJV e l'API .NET con NJsonSchema, prima di qualunque logica di dominio. Se l'API lo respinge risponde 400 con un ProblemDetails. È la scelta dell'ADR-001.",
-     "en": "The same file is applied by two parts: the web form with AJV and the .NET API with NJsonSchema, before any domain logic. If the API rejects it, it answers 400 with a ProblemDetails. It is the choice of ADR-001."
+     "it": "Il dato salvato non torna sempre intero a chi lo legge:",
+     "en": "The saved data does not always come back whole to whoever reads it:"
     },
     {
-     "it": "Il server valida sempre: una richiesta può arrivare da uno script, senza modulo. E una copia delle regole scritta a mano prima o poi diverge.",
-     "en": "The server always validates: a request can come from a script, with no form. And a hand-written copy of the rules eventually drifts."
+     "it": "• alcuni campi tornano oscurati: a un utente che non può vedere le email, email torna null, cioè vuota;",
+     "en": "• some fields come back hidden: to a user who cannot see emails, email comes back null, that is empty;"
+    },
+    {
+     "it": "• altri restano solo nel CRM: creato_il, creato_da, modificato_il, modificato_da;",
+     "en": "• others stay only in the CRM: creato_il, creato_da, modificato_il, modificato_da;"
+    },
+    {
+     "it": "• ogni dato salvato aggiunge una voce allo storico delle azioni.",
+     "en": "• every saved piece of data adds an entry to the action history."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli «Chiamata diretta», accendi la copia a mano e invia: che cosa arriva nel database?",
-    "en": "In window 3 choose «Direct call», turn on the hand-written copy and send: what reaches the database?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Chi legge non può vedere le email».",
+      "en": "Switch on «The reader cannot see emails»."
+     },
+     {
+      "it": "Premi «Manda il lead».",
+      "en": "Press «Send the lead»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2, sotto «Dato salvato · 201», come torna email; a destra che cosa si aggiunge.",
+     "en": "In window 2, under «Saved data · 201», how email comes back; on the right what is added."
+    }
    },
    "concetti": [
     "CO09"
@@ -93,74 +176,18 @@
    "stato_animazione": {
     "vista": "contratto",
     "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
+     "nome": "valido",
      "email": "valida",
-     "phone": "valido",
-     "role": "assente",
-     "extra": "notes"
-    },
-    "canale": "modulo",
-    "copia_a_mano": false,
-    "broker_inattivo": false,
-    "assegnazioni": {},
-    "compito_aperto": "c_schema",
-    "comandi": [
-     "canale",
-     "copia",
-     "invia"
-    ]
-   }
-  },
-  {
-   "id": "risorsa",
-   "titolo": {
-    "it": "Richiesta e risorsa non coincidono",
-    "en": "Request and resource do not match"
-   },
-   "narrazione": [
-    {
-     "it": "La risposta 201 restituisce un Contact, con un altro schema:",
-     "en": "The 201 response returns a Contact, with a different schema:"
-    },
-    {
-     "it": "• id è obbligatorio e lo decide il server: per questo la richiesta non lo ammette;",
-     "en": "• id is required and the server decides it: that is why the request does not allow it;"
-    },
-    {
-     "it": "• email e phone possono valere null: se il broker è inattivo vengono mascherati;",
-     "en": "• email and phone can be null: if the broker is inactive they are masked;"
-    },
-    {
-     "it": "• nel database la riga ha anche CreatedAt, CreatedBy, UpdatedAt, UpdatedBy e IsDeleted, che la risposta non espone, e la scrittura aggiunge un evento alla timeline.",
-     "en": "• in the database the row also has CreatedAt, CreatedBy, UpdatedAt, UpdatedBy and IsDeleted, hidden from the response, and the write appends a timeline event."
-    }
-   ],
-   "prova": {
-    "it": "Aggiungi il campo «id» e invia; poi togli il campo in più, segna il broker come inattivo e invia: che cosa torna?",
-    "en": "Add the «id» field and send; then remove the extra field, mark the broker as inactive and send: what comes back?"
-   },
-   "concetti": [
-    "CO09"
-   ],
-   "stato_animazione": {
-    "vista": "contratto",
-    "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
-     "email": "valida",
-     "phone": "valido",
-     "role": "valido",
+     "azienda": "valido",
      "extra": "nessuno"
     },
-    "canale": "modulo",
+    "canale": "diretta",
     "copia_a_mano": false,
-    "broker_inattivo": false,
+    "riservato": false,
     "assegnazioni": {},
     "compito_aperto": "c_schema",
     "comandi": [
-     "campi",
-     "inattivo",
+     "riservato",
      "invia"
     ]
    }
@@ -168,30 +195,50 @@
   {
    "id": "squadra",
    "titolo": {
-    "it": "La squadra che ha pianificato il CRM",
-    "en": "The team that planned the CRM"
+    "it": "Chi ha scritto il progetto del CRM",
+    "en": "Who wrote the CRM project"
    },
    "narrazione": [
     {
-     "it": "Il CRM lo pianificano gli agenti di nebula-agents, un repo separato. Ogni ruolo ha le sue competenze scritte in agents/<ruolo>/SKILL.md, e agents/agent-map.yaml dice dove può scrivere [NEBULA-AGENTS]:",
-     "en": "The CRM is planned by the agents of nebula-agents, a separate repo. Each role's skills are written in agents/<role>/SKILL.md, and agents/agent-map.yaml says where it may write [NEBULA-AGENTS]:"
+     "it": "Documento di progetto, decisioni scritte e schemi del CRM aziendale li ha scritti una squadra di agenti, ognuno con un ruolo:",
+     "en": "The project document, written decisions and schemas of the company CRM were written by a team of agents, each with a role:"
     },
     {
-     "it": "• il product manager scrive la §3 del BLUEPRINT e le storie;",
-     "en": "• the product manager writes §3 of the BLUEPRINT and the stories;"
+     "it": "• Prodotto scrive il capitolo 1 e ciò che serve agli utenti;",
+     "en": "• Product writes chapter 1 and what the users need;"
     },
     {
-     "it": "• l'architetto la §4, gli ADR e gli schemi;",
-     "en": "• the architect writes §4, the ADRs and the schemas;"
+     "it": "• Architetto scrive i capitoli 2, 3 e 4, le decisioni e gli schemi;",
+     "en": "• Architect writes chapters 2, 3 and 4, the decisions and the schemas;"
     },
     {
-     "it": "• il backend developer solo engine/ e la sua parte di STATUS.md.",
-     "en": "• the backend developer only engine/ and its part of STATUS.md."
+     "it": "• Sviluppatore scrive solo il codice.",
+     "en": "• Developer writes only the code."
+    },
+    {
+     "it": "Ogni ruolo ha un confine: le cartelle dove può scrivere.",
+     "en": "Each role has a boundary: the folders where it may write."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 affida i compiti ai ruoli, uno alla volta: guarda se la freccia entra nel perimetro.",
-    "en": "In window 3 give the tasks to roles, one at a time: see whether the arrow enters the perimeter."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Per il compito 1 scegli «Sviluppatore».",
+      "en": "For task 1 choose «Developer»."
+     },
+     {
+      "it": "Poi, per lo stesso compito, scegli «Architetto».",
+      "en": "Then, for the same task, choose «Architect»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2 la freccia dal ruolo alla cartella: verde dentro il confine, rossa tratteggiata fuori.",
+     "en": "In window 2 the arrow from role to folder: green inside the boundary, dashed red outside."
+    }
    },
    "concetti": [
     "CO10"
@@ -199,16 +246,14 @@
    "stato_animazione": {
     "vista": "squadra",
     "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
+     "nome": "valido",
      "email": "valida",
-     "phone": "valido",
-     "role": "assente",
+     "azienda": "valido",
      "extra": "nessuno"
     },
-    "canale": "modulo",
+    "canale": "diretta",
     "copia_a_mano": false,
-    "broker_inattivo": false,
+    "riservato": false,
     "assegnazioni": {},
     "compito_aperto": "c_schema",
     "comandi": [
@@ -217,24 +262,44 @@
    }
   },
   {
-   "id": "perimetro",
+   "id": "confine",
    "titolo": {
-    "it": "Fuori dal perimetro",
-    "en": "Outside the perimeter"
+    "it": "Fuori dal confine",
+    "en": "Outside the boundary"
    },
    "narrazione": [
     {
-     "it": "Le regole della mappa sono nette: gli agenti di revisione producono rapporti, non codice; nessuno inventa requisiti né cambia l'architettura al posto dell'architetto.",
-     "en": "The map's rules are clear-cut: review agents produce reports, not code; nobody invents requirements or changes the architecture in the architect's place."
+     "it": "Un compito fuori confine non si fa al posto di un altro: si passa al ruolo proprietario.",
+     "en": "A task outside the boundary is not done in someone else's place: it is handed to the owner role."
     },
     {
-     "it": "C'è anche un confine fra i due repo: in agents/ niente termini di dominio come «underwriting». Lo controlla validate-genericness.py, e l'esempio assicurativo va in planning-mds/ del prodotto.",
-     "en": "There is also a boundary between the two repos: no domain terms such as «underwriting» in agents/. validate-genericness.py checks it, and the insurance example goes in the product's planning-mds/."
+     "it": "Il Revisore trova i difetti e li scrive in un rapporto; a correggere il codice è lo Sviluppatore. Così chi controlla non è chi ha scritto.",
+     "en": "The Reviewer finds the defects and writes them in a report; the Developer fixes the code. So whoever checks is not whoever wrote."
+    },
+    {
+     "it": "In pratica: esercizio 9 «Dentro un CRM enterprise», approfondimento facoltativo nel Codespace.",
+     "en": "In practice: exercise 9 «Inside an enterprise CRM», an optional deep dive in the Codespace."
     }
    ],
-   "prova": {
-    "it": "Affida «Correggere il difetto» al code reviewer; poi scegli dove va l'esempio con «underwriting»: che cosa dice la mappa?",
-    "en": "Give «Fix the defect» to the code reviewer; then choose where the «underwriting» example goes: what does the map say?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Per il compito 6 scegli «Revisore».",
+      "en": "For task 6 choose «Reviewer»."
+     },
+     {
+      "it": "Poi, per lo stesso compito, scegli «Sviluppatore».",
+      "en": "Then, for the same task, choose «Developer»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4 a chi spetta il compito e perché; nella finestra 2 il contatore in alto a destra.",
+     "en": "In window 4 whom the task belongs to and why; in window 2 the counter at the top right."
+    }
    },
    "concetti": [
     "CO10"
@@ -242,21 +307,17 @@
    "stato_animazione": {
     "vista": "squadra",
     "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
+     "nome": "valido",
      "email": "valida",
-     "phone": "valido",
-     "role": "assente",
+     "azienda": "valido",
      "extra": "nessuno"
     },
-    "canale": "modulo",
+    "canale": "diretta",
     "copia_a_mano": false,
-    "broker_inattivo": false,
+    "riservato": false,
     "assegnazioni": {
-     "c_schema": "architect",
-     "c_endpoint": "backend-developer",
-     "c_storia": "product-manager",
-     "c_regola": "architect"
+     "c_schema": "architetto",
+     "c_programma": "sviluppatore"
     },
     "compito_aperto": "c_difetto",
     "comandi": [
@@ -272,16 +333,16 @@
    },
    "narrazione": [
     {
-     "it": "Uno schema JSON è il contratto di una richiesta: campi obbligatori, tipi, formati e nessun campo in più, applicato uguale da tutte le parti.",
-     "en": "A JSON schema is the contract of a request: required fields, types, formats and no extra field, applied in the same way by every part."
+     "it": "La richiesta e il dato salvato hanno due schemi diversi: l'id lo decide il server, e una richiesta che lo porta viene respinta.",
+     "en": "The request and the saved data have two different schemas: the server decides the id, and a request carrying one is rejected."
     },
     {
-     "it": "Richiesta e risorsa salvata hanno schemi diversi, perché id, campi mascherati e dati di audit li decide il server.",
-     "en": "Request and stored resource have different schemas, because id, masked fields and audit data are decided by the server."
+     "it": "Chi legge può ricevere campi oscurati; altri campi restano solo nel CRM, e ogni dato salvato lascia una voce nello storico delle azioni.",
+     "en": "A reader may get hidden fields; other fields stay only in the CRM, and every saved piece of data leaves an entry in the action history."
     },
     {
-     "it": "Gli agenti costruttori hanno competenze scritte in SKILL.md e perimetri di scrittura in agent-map.yaml: un compito fuori perimetro va al ruolo che ne è proprietario.",
-     "en": "Builder agents have skills written in SKILL.md and write perimeters in agent-map.yaml: a task outside the perimeter goes to the role that owns it."
+     "it": "Gli agenti che scrivono un progetto hanno ognuno un confine: un compito fuori confine si passa al ruolo proprietario.",
+     "en": "The agents that write a project each have a boundary: a task outside it is handed to the owner role."
     }
    ],
    "concetti": [
@@ -291,23 +352,19 @@
    "stato_animazione": {
     "vista": "contratto",
     "richiesta": {
-     "brokerId": "valido",
-     "fullName": "valido",
+     "nome": "valido",
      "email": "valida",
-     "phone": "valido",
-     "role": "valido",
+     "azienda": "valido",
      "extra": "nessuno"
     },
-    "canale": "modulo",
+    "canale": "diretta",
     "copia_a_mano": false,
-    "broker_inattivo": false,
+    "riservato": false,
     "assegnazioni": {},
     "compito_aperto": "c_schema",
     "comandi": [
      "campi",
-     "canale",
-     "copia",
-     "inattivo",
+     "riservato",
      "invia"
     ]
    }
@@ -315,20 +372,15 @@
  ],
  "scenario": {
   "schema_richiesta": {
-   "title": "ContactCreateRequest",
+   "title": "LeadCreateRequest",
    "type": "object",
    "required": [
-    "brokerId",
-    "fullName",
+    "nome",
     "email",
-    "phone"
+    "azienda"
    ],
    "properties": {
-    "brokerId": {
-     "type": "string",
-     "format": "uuid"
-    },
-    "fullName": {
+    "nome": {
      "type": "string",
      "minLength": 1,
      "maxLength": 255
@@ -337,43 +389,29 @@
      "type": "string",
      "format": "email"
     },
-    "phone": {
+    "azienda": {
      "type": "string",
-     "pattern": "^\\+?[1-9]\\d{7,14}$"
-    },
-    "role": {
-     "type": "string",
-     "maxLength": 100
+     "minLength": 1,
+     "maxLength": 255
     }
    },
    "additionalProperties": false
   },
   "schema_risorsa": {
-   "title": "Contact",
+   "title": "Lead",
    "type": "object",
    "required": [
     "id",
-    "fullName",
+    "nome",
     "email",
-    "phone"
+    "azienda"
    ],
    "properties": {
     "id": {
      "type": "string",
      "format": "uuid"
     },
-    "brokerId": {
-     "type": "string",
-     "format": "uuid"
-    },
-    "accountId": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "format": "uuid"
-    },
-    "fullName": {
+    "nome": {
      "type": "string"
     },
     "email": {
@@ -383,14 +421,7 @@
      ],
      "format": "email"
     },
-    "phone": {
-     "type": [
-      "string",
-      "null"
-     ],
-     "pattern": "^\\+?[1-9]\\d{7,14}$"
-    },
-    "role": {
+    "azienda": {
      "type": "string"
     }
    },
@@ -398,69 +429,31 @@
   },
   "campi_richiesta": [
    {
-    "campo": "brokerId",
+    "campo": "nome",
     "varianti": [
      {
       "id": "valido",
-      "valore": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "valore": "Elena Vitale",
       "nome": {
-       "it": "uuid valido",
-       "en": "valid uuid"
+       "it": "«Elena Vitale»",
+       "en": "«Elena Vitale»"
       },
-      "breve": "uuid"
-     },
-     {
-      "id": "non_uuid",
-      "valore": "broker-42",
-      "nome": {
-       "it": "«broker-42» (non è un uuid)",
-       "en": "«broker-42» (not a uuid)"
-      },
-      "breve": "broker-42"
-     },
-     {
-      "id": "assente",
-      "valore": null,
-      "nome": {
-       "it": "assente",
-       "en": "missing"
-      },
-      "breve": "—"
-     }
-    ]
-   },
-   {
-    "campo": "fullName",
-    "varianti": [
-     {
-      "id": "valido",
-      "valore": "Giulia Zanetti",
-      "nome": {
-       "it": "«Giulia Zanetti»",
-       "en": "«Giulia Zanetti»"
-      },
-      "breve": "Giulia Zanetti"
+      "breve": {
+       "it": "Elena Vitale",
+       "en": "Elena Vitale"
+      }
      },
      {
       "id": "vuoto",
       "valore": "",
       "nome": {
-       "it": "stringa vuota",
-       "en": "empty string"
+       "it": "testo vuoto",
+       "en": "empty text"
       },
-      "breve": "\"\""
-     },
-     {
-      "id": "troppo_lungo",
-      "valore": {
-       "ripeti": "a",
-       "volte": 256
-      },
-      "nome": {
-       "it": "256 caratteri",
-       "en": "256 characters"
-      },
-      "breve": "aaaa… (256)"
+      "breve": {
+       "it": "\"\"",
+       "en": "\"\""
+      }
      },
      {
       "id": "assente",
@@ -469,7 +462,10 @@
        "it": "assente",
        "en": "missing"
       },
-      "breve": "—"
+      "breve": {
+       "it": "—",
+       "en": "—"
+      }
      }
     ]
    },
@@ -478,21 +474,27 @@
     "varianti": [
      {
       "id": "valida",
-      "valore": "giulia.neri@broker-esempio.it",
+      "valore": "elena@nord.example",
       "nome": {
-       "it": "email valida",
-       "en": "valid email"
+       "it": "email scritta bene",
+       "en": "well-written email"
       },
-      "breve": "giulia.neri@…"
+      "breve": {
+       "it": "elena@nord.example",
+       "en": "elena@nord.example"
+      }
      },
      {
       "id": "malformata",
-      "valore": "giulia.neri-at-broker",
+      "valore": "elena-at-nord",
       "nome": {
-       "it": "«giulia.neri-at-broker»",
-       "en": "«giulia.neri-at-broker»"
+       "it": "«elena-at-nord» (scritta male)",
+       "en": "«elena-at-nord» (badly written)"
       },
-      "breve": "giulia.neri-at…"
+      "breve": {
+       "it": "elena-at-nord",
+       "en": "elena-at-nord"
+      }
      },
      {
       "id": "assente",
@@ -501,30 +503,27 @@
        "it": "assente",
        "en": "missing"
       },
-      "breve": "—"
+      "breve": {
+       "it": "—",
+       "en": "—"
+      }
      }
     ]
    },
    {
-    "campo": "phone",
+    "campo": "azienda",
     "varianti": [
      {
       "id": "valido",
-      "valore": "+390212345678",
+      "valore": "Nord Impianti",
       "nome": {
-       "it": "«+390212345678»",
-       "en": "«+390212345678»"
+       "it": "«Nord Impianti»",
+       "en": "«Nord Impianti»"
       },
-      "breve": "+390212345678"
-     },
-     {
-      "id": "malformato",
-      "valore": "02-1234",
-      "nome": {
-       "it": "«02-1234» (fuori pattern)",
-       "en": "«02-1234» (outside the pattern)"
-      },
-      "breve": "02-1234"
+      "breve": {
+       "it": "Nord Impianti",
+       "en": "Nord Impianti"
+      }
      },
      {
       "id": "assente",
@@ -533,42 +532,10 @@
        "it": "assente",
        "en": "missing"
       },
-      "breve": "—"
-     }
-    ]
-   },
-   {
-    "campo": "role",
-    "varianti": [
-     {
-      "id": "assente",
-      "valore": null,
-      "nome": {
-       "it": "assente (è facoltativo)",
-       "en": "missing (it is optional)"
-      },
-      "breve": "—"
-     },
-     {
-      "id": "valido",
-      "valore": "Account executive",
-      "nome": {
-       "it": "«Account executive»",
-       "en": "«Account executive»"
-      },
-      "breve": "Account exec…"
-     },
-     {
-      "id": "troppo_lungo",
-      "valore": {
-       "ripeti": "r",
-       "volte": 101
-      },
-      "nome": {
-       "it": "101 caratteri",
-       "en": "101 characters"
-      },
-      "breve": "rrrr… (101)"
+      "breve": {
+       "it": "—",
+       "en": "—"
+      }
      }
     ]
    }
@@ -582,43 +549,58 @@
      "it": "nessuno",
      "en": "none"
     },
-    "breve": "—"
+    "breve": {
+     "it": "—",
+     "en": "—"
+    }
    },
    {
-    "id": "notes",
-    "campo": "notes",
+    "id": "note",
+    "campo": "note",
     "valore": {
-     "it": "richiamare lunedì",
-     "en": "call back on Monday"
+     "it": "richiamare",
+     "en": "call back"
     },
     "nome": {
-     "it": "«notes» (non previsto)",
-     "en": "«notes» (not in the contract)"
+     "it": "note (non previsto)",
+     "en": "note (not expected)"
     },
-    "breve": "notes"
+    "breve": {
+     "it": "note",
+     "en": "note"
+    }
    },
    {
     "id": "id",
     "campo": "id",
     "valore": "11111111-2222-4333-8444-555555555555",
     "nome": {
-     "it": "«id» scelto dal client",
-     "en": "«id» chosen by the client"
+     "it": "id scelto da chi invia",
+     "en": "id chosen by the sender"
     },
-    "breve": "id"
+    "breve": {
+     "it": "id",
+     "en": "id"
+    }
    }
   ],
   "id_server": "3f2b8c1e-5d4a-4b7e-9c6f-0a1b2c3d4e5f",
   "solo_database": [
-   "CreatedAt",
-   "CreatedBy",
-   "UpdatedAt",
-   "UpdatedBy",
-   "IsDeleted"
+   "creato_il",
+   "creato_da",
+   "modificato_il",
+   "modificato_da"
+  ],
+  "oscurati": [
+   "email"
+  ],
+  "righe_dato": [
+   "email",
+   "azienda"
   ],
   "copia_a_mano": {
    "obbligatori": [
-    "fullName",
+    "nome",
     "email"
    ],
    "contiene": {
@@ -627,474 +609,436 @@
   },
   "ruoli": [
    {
-    "id": "product-manager",
+    "id": "prodotto",
     "nome": {
-     "it": "Product manager",
-     "en": "Product manager"
+     "it": "Prodotto",
+     "en": "Product"
     },
     "scrive": [
-     "bp3",
-     "features",
-     "status"
-    ],
-    "non_fa": {
-     "it": "Definisce che cosa costruire, non come: niente architettura, API, schema del database o implementazione.",
-     "en": "Defines what to build, not how: no architecture, API, database schema or implementation."
-    }
+     "cap1",
+     "richieste",
+     "avanzamento"
+    ]
    },
    {
-    "id": "architect",
+    "id": "architetto",
     "nome": {
      "it": "Architetto",
      "en": "Architect"
     },
     "scrive": [
-     "bp4",
-     "adr",
-     "schemas",
-     "status"
-    ],
-    "non_fa": {
-     "it": "Definisce come costruire: non decide lo scope del prodotto, non scrive codice di implementazione né esegue test di sicurezza.",
-     "en": "Defines how to build: does not decide product scope, does not write implementation code or run security tests."
-    }
+     "cap234",
+     "decisioni",
+     "schemi",
+     "avanzamento"
+    ]
    },
    {
-    "id": "backend-developer",
+    "id": "sviluppatore",
     "nome": {
-     "it": "Backend developer",
-     "en": "Backend developer"
+     "it": "Sviluppatore",
+     "en": "Developer"
     },
     "scrive": [
-     "engine",
-     "status"
-    ],
-    "non_fa": {
-     "it": "Non cambia lo scope, non modifica i contratti API senza l'approvazione dell'architetto, non tocca frontend né infrastruttura.",
-     "en": "Does not change scope, does not modify API contracts without the architect's approval, does not touch frontend or infrastructure."
-    }
+     "codice",
+     "avanzamento"
+    ]
    },
    {
-    "id": "code-reviewer",
+    "id": "revisore",
     "nome": {
-     "it": "Code reviewer",
-     "en": "Code reviewer"
+     "it": "Revisore",
+     "en": "Reviewer"
     },
     "scrive": [
-     "status"
-    ],
-    "non_fa": {
-     "it": "Trova i problemi e li classifica: non scrive codice di produzione né test, non cerca vulnerabilità.",
-     "en": "Finds and ranks issues: does not write production code or tests, does not hunt for vulnerabilities."
-    }
+     "avanzamento"
+    ]
    },
    {
-    "id": "security",
+    "id": "sicurezza",
     "nome": {
      "it": "Sicurezza",
      "en": "Security"
     },
     "scrive": [
-     "security",
-     "status"
-    ],
-    "non_fa": {
-     "it": "Modelli di minaccia e revisioni OWASP: non riscrive il codice, non crea requisiti, non possiede l'architettura.",
-     "en": "Threat models and OWASP reviews: does not rewrite code, does not create requirements, does not own the architecture."
-    }
+     "controlli",
+     "avanzamento"
+    ]
    }
   ],
   "zone": [
    {
-    "id": "bp3",
+    "id": "cap1",
     "repo": "prodotto",
     "nome": {
-     "it": "BLUEPRINT §3 · prodotto",
-     "en": "BLUEPRINT §3 · product"
+     "it": "Documento di progetto, capitolo 1",
+     "en": "Project document, chapter 1"
     },
-    "breve": "BLUEPRINT §3"
+    "breve": {
+     "it": "capitolo 1",
+     "en": "chapter 1"
+    }
    },
    {
-    "id": "features",
+    "id": "richieste",
     "repo": "prodotto",
     "nome": {
-     "it": "features/ · storie",
-     "en": "features/ · stories"
+     "it": "richieste/ · che cosa serve agli utenti",
+     "en": "richieste/ · what the users need"
     },
-    "breve": "features/"
+    "breve": {
+     "it": "richieste/",
+     "en": "richieste/"
+    }
    },
    {
-    "id": "bp4",
+    "id": "cap234",
     "repo": "prodotto",
     "nome": {
-     "it": "BLUEPRINT §4 · architettura",
-     "en": "BLUEPRINT §4 · architecture"
+     "it": "Documento di progetto, capitoli 2, 3 e 4",
+     "en": "Project document, chapters 2, 3 and 4"
     },
-    "breve": "BLUEPRINT §4"
+    "breve": {
+     "it": "capitoli 2, 3 e 4",
+     "en": "chapters 2, 3 and 4"
+    }
    },
    {
-    "id": "adr",
+    "id": "decisioni",
     "repo": "prodotto",
     "nome": {
-     "it": "architecture/ · ADR",
-     "en": "architecture/ · ADRs"
+     "it": "decisioni/ · le decisioni scritte",
+     "en": "decisioni/ · the written decisions"
     },
-    "breve": "architecture/"
+    "breve": {
+     "it": "decisioni/",
+     "en": "decisioni/"
+    }
    },
    {
-    "id": "schemas",
+    "id": "schemi",
     "repo": "prodotto",
     "nome": {
-     "it": "schemas/*.json",
-     "en": "schemas/*.json"
+     "it": "schemi/ · uno per ogni dato",
+     "en": "schemi/ · one per piece of data"
     },
-    "breve": "schemas/"
+    "breve": {
+     "it": "schemi/",
+     "en": "schemi/"
+    }
    },
    {
-    "id": "engine",
+    "id": "codice",
     "repo": "prodotto",
     "nome": {
-     "it": "engine/ · backend",
-     "en": "engine/ · backend"
+     "it": "codice/ · il programma",
+     "en": "codice/ · the program"
     },
-    "breve": "engine/"
+    "breve": {
+     "it": "codice/",
+     "en": "codice/"
+    }
    },
    {
-    "id": "security",
+    "id": "controlli",
     "repo": "prodotto",
     "nome": {
-     "it": "security/ · minacce",
-     "en": "security/ · threats"
+     "it": "sicurezza/ · i controlli di sicurezza",
+     "en": "sicurezza/ · the security checks"
     },
-    "breve": "security/"
+    "breve": {
+     "it": "sicurezza/",
+     "en": "sicurezza/"
+    }
    },
    {
-    "id": "status",
+    "id": "avanzamento",
     "repo": "prodotto",
     "nome": {
-     "it": "STATUS.md · avanzamento",
-     "en": "STATUS.md · progress"
+     "it": "avanzamento.md · chi ha fatto che cosa",
+     "en": "avanzamento.md · who did what"
     },
-    "breve": "STATUS.md"
+    "breve": {
+     "it": "avanzamento.md",
+     "en": "avanzamento.md"
+    }
    },
    {
-    "id": "agents",
+    "id": "istruzioni",
     "repo": "framework",
     "nome": {
-     "it": "agents/ · ruoli generici",
-     "en": "agents/ · generic roles"
+     "it": "istruzioni/ · i ruoli, validi per ogni progetto",
+     "en": "istruzioni/ · the roles, valid for any project"
     },
-    "breve": "agents/"
+    "breve": {
+     "it": "istruzioni/",
+     "en": "istruzioni/"
+    }
    }
   ],
   "compiti": [
    {
     "id": "c_schema",
-    "zona": "schemas",
-    "proprietario": "architect",
+    "zona": "schemi",
+    "proprietario": "architetto",
     "testo": {
-     "it": "Aggiungere un campo obbligatorio a contact-create-request",
-     "en": "Add a required field to contact-create-request"
+     "it": "Aggiungere il campo telefono allo schema del lead",
+     "en": "Add the phone field to the lead schema"
     },
     "note": {
-     "backend-developer": {
-      "it": "Il backend legge gli schemi ma non li scrive: cambiare un contratto senza l'architetto è fuori dal suo perimetro.",
-      "en": "The backend reads the schemas but does not write them: changing a contract without the architect is outside its perimeter."
+     "sviluppatore": {
+      "it": "Lo Sviluppatore legge gli schemi ma non li cambia: le regole di un dato spettano all'Architetto.",
+      "en": "The Developer reads the schemas but does not change them: the rules of a piece of data belong to the Architect."
      }
     }
    },
    {
-    "id": "c_endpoint",
-    "zona": "engine",
-    "proprietario": "backend-developer",
+    "id": "c_programma",
+    "zona": "codice",
+    "proprietario": "sviluppatore",
     "testo": {
-     "it": "Scrivere l'endpoint POST /contacts",
-     "en": "Write the POST /contacts endpoint"
+     "it": "Scrivere il pezzo di programma che salva un lead",
+     "en": "Write the piece of program that saves a lead"
     },
     "note": {
-     "architect": {
-      "it": "L'architetto definisce il contratto dell'endpoint, ma non scrive il codice di implementazione.",
-      "en": "The architect defines the endpoint contract, but does not write the implementation code."
+     "architetto": {
+      "it": "L'Architetto decide le regole del dato, ma non scrive il codice.",
+      "en": "The Architect decides the rules of the data, but writes no code."
      }
     }
    },
    {
-    "id": "c_storia",
-    "zona": "features",
-    "proprietario": "product-manager",
+    "id": "c_richiesta",
+    "zona": "richieste",
+    "proprietario": "prodotto",
     "testo": {
-     "it": "Scrivere la storia «crea contatto» con i criteri di accettazione",
-     "en": "Write the «create contact» story with acceptance criteria"
+     "it": "Scrivere che cosa serve a chi crea un lead, con i criteri per accettarlo",
+     "en": "Write what whoever creates a lead needs, with the acceptance criteria"
     },
     "note": {}
    },
    {
-    "id": "c_regola",
-    "zona": "bp4",
-    "proprietario": "architect",
+    "id": "c_principio",
+    "zona": "cap234",
+    "proprietario": "architetto",
     "testo": {
-     "it": "Cambiare la politica di base della §4.4 del BLUEPRINT",
-     "en": "Change the baseline policy in BLUEPRINT §4.4"
+     "it": "Cambiare un principio del capitolo 3 sui permessi",
+     "en": "Change a principle of chapter 3 about permissions"
     },
     "note": {
-     "product-manager": {
-      "it": "Il product manager scrive solo la §3 del BLUEPRINT: la §4 è dell'architetto.",
-      "en": "The product manager writes only BLUEPRINT §3: §4 belongs to the architect."
+     "prodotto": {
+      "it": "Prodotto scrive solo il capitolo 1: i capitoli 2, 3 e 4 sono dell'Architetto.",
+      "en": "Product writes only chapter 1: chapters 2, 3 and 4 belong to the Architect."
      },
-     "security": {
-      "it": "La sicurezza ricava le sue verifiche dalle decisioni già prese: non possiede l'architettura.",
-      "en": "Security derives its checks from decisions already made: it does not own the architecture."
+     "sicurezza": {
+      "it": "Sicurezza controlla le scelte già fatte: non le cambia.",
+      "en": "Security checks the choices already made: it does not change them."
      }
     }
    },
    {
-    "id": "c_minacce",
-    "zona": "security",
-    "proprietario": "security",
+    "id": "c_controlli",
+    "zona": "controlli",
+    "proprietario": "sicurezza",
     "testo": {
-     "it": "Aggiornare il modello delle minacce dopo la regola sui broker",
-     "en": "Update the threat model after the broker rule"
+     "it": "Aggiornare i controlli di sicurezza dopo la decisione 4",
+     "en": "Update the security checks after decision 4"
     },
     "note": {}
    },
    {
     "id": "c_difetto",
-    "zona": "engine",
-    "proprietario": "backend-developer",
+    "zona": "codice",
+    "proprietario": "sviluppatore",
     "testo": {
-     "it": "Correggere il difetto trovato in revisione in engine/",
-     "en": "Fix the defect found in review in engine/"
+     "it": "Correggere nel codice il difetto trovato dal Revisore",
+     "en": "Fix in the code the defect found by the Reviewer"
     },
     "note": {
-     "code-reviewer": {
-      "it": "Gli agenti di revisione producono rapporti, non codice: il code reviewer annota in STATUS.md, il backend developer corregge.",
-      "en": "Review agents produce reports, not code: the code reviewer notes it in STATUS.md, the backend developer fixes it."
+     "revisore": {
+      "it": "Il Revisore scrive rapporti, non codice: annota il difetto in avanzamento.md e lo Sviluppatore lo corregge.",
+      "en": "The Reviewer writes reports, not code: it notes the defect in avanzamento.md and the Developer fixes it."
      }
     }
    },
    {
-    "id": "c_termine",
-    "zona": "agents",
+    "id": "c_esempio",
+    "zona": "istruzioni",
     "proprietario": null,
     "testo": {
-     "it": "Aggiungere un esempio con «underwriting» in agents/architect/references/",
-     "en": "Add an example with «underwriting» in agents/architect/references/"
+     "it": "Aggiungere alle istruzioni dell'Architetto un esempio che parla di lead",
+     "en": "Add to the Architect's instructions an example that talks about leads"
     },
     "note": {}
    }
   ],
+  "sposta": {
+   "id": "sposta",
+   "nome": {
+    "it": "Nessun ruolo: va nel progetto del CRM",
+    "en": "No role: it goes in the CRM project"
+   },
+   "breve": {
+    "it": "nel progetto",
+    "en": "in the project"
+   }
+  },
   "etichette": {
    "titolo_comandi": {
     "it": "Comandi del passo",
-    "en": "Controls for this step"
+    "en": "Commands of this step"
+   },
+   "altri_comandi": {
+    "it": "Altri comandi",
+    "en": "Other commands"
    },
    "vista": {
     "it": "Vista",
     "en": "View"
    },
    "vista_contratto": {
-    "it": "Contratto",
-    "en": "Contract"
+    "it": "Il lead",
+    "en": "The lead"
    },
    "vista_squadra": {
-    "it": "Squadra",
-    "en": "Team"
+    "it": "La squadra",
+    "en": "The team"
    },
-   "titolo_richiesta": {
-    "it": "La richiesta POST /contacts",
-    "en": "The POST /contacts request"
+   "campi": {
+    "it": "I campi del lead",
+    "en": "The lead's fields"
    },
    "campo_extra": {
     "it": "Campo in più",
     "en": "Extra field"
    },
    "canale": {
-    "it": "Da dove arriva",
-    "en": "Where it comes from"
+    "it": "Da dove parte",
+    "en": "Where it leaves from"
    },
    "canale_modulo": {
-    "it": "Dal modulo web",
-    "en": "From the web form"
+    "it": "Dalla pagina del CRM",
+    "en": "From the CRM page"
    },
    "canale_diretta": {
-    "it": "Chiamata diretta",
-    "en": "Direct call"
+    "it": "Direttamente dal programma",
+    "en": "Straight from the program"
    },
    "copia_a_mano": {
-    "it": "Il server usa una copia delle regole scritta a mano",
-    "en": "The server uses a hand-written copy of the rules"
+    "it": "Il server usa una copia delle regole riscritta a mano",
+    "en": "The server uses a hand-rewritten copy of the rules"
    },
-   "broker_inattivo": {
-    "it": "Il broker del contatto è inattivo",
-    "en": "The contact's broker is inactive"
+   "riservato": {
+    "it": "Chi legge non può vedere le email",
+    "en": "The reader cannot see emails"
    },
    "invia": {
-    "it": "Invia di nuovo",
-    "en": "Send again"
+    "it": "Manda il lead",
+    "en": "Send the lead"
    },
    "titolo_compiti": {
     "it": "Chi fa questo compito?",
     "en": "Who does this task?"
    },
    "nessun_ruolo": {
-    "it": "— da assegnare —",
-    "en": "— to assign —"
+    "it": "— da scegliere —",
+    "en": "— to choose —"
    },
    "azzera": {
-    "it": "Azzera le assegnazioni",
-    "en": "Clear the assignments"
+    "it": "Ricomincia",
+    "en": "Start over"
    },
    "descrizione_scena": {
-    "it": "Una richiesta di creazione contatto attraversa modulo web, API e database; nella vista squadra i ruoli di nebula-agents e le zone dei due repo.",
-    "en": "A create-contact request crosses web form, API and database; in the team view the nebula-agents roles and the zones of the two repos."
+    "it": "A sinistra il lead con i suoi campi; al centro la pagina del CRM e il server, che lo controllano; a destra i dati salvati. Sotto compare il dato salvato.",
+    "en": "On the left the lead with its fields; in the middle the CRM page and the server, which check it; on the right the saved data. Below, the saved data appears."
    },
    "titolo_scena_contratto": {
-    "it": "UNA RICHIESTA ATTRAVERSA LE PARTI",
-    "en": "A REQUEST CROSSES THE PARTS"
+    "it": "LA RICHIESTA E IL DATO SALVATO",
+    "en": "THE REQUEST AND THE SAVED DATA"
    },
    "titolo_scena_squadra": {
-    "it": "RUOLI E PERIMETRI DI SCRITTURA",
-    "en": "ROLES AND WRITE PERIMETERS"
+    "it": "RUOLI E CONFINI",
+    "en": "ROLES AND BOUNDARIES"
    },
-   "parte_client": {
-    "it": "Chi invia",
-    "en": "Sender"
+   "richiesta_scena": {
+    "it": "Il lead",
+    "en": "Il lead"
+   },
+   "risposta_201": {
+    "it": "Dato salvato · 201",
+    "en": "Saved data · 201"
    },
    "parte_modulo": {
-    "it": "Modulo web",
-    "en": "Web form"
+    "it": "Pagina",
+    "en": "Page"
    },
    "parte_api": {
-    "it": "API .NET",
-    "en": ".NET API"
+    "it": "Server",
+    "en": "Server"
    },
    "parte_database": {
-    "it": "Database",
-    "en": "Database"
-   },
-   "strumento_client": {
-    "it": "utente o script",
-    "en": "user or script"
+    "it": "Dati salvati",
+    "en": "Saved data"
    },
    "strumento_modulo": {
-    "it": "AJV + schema",
-    "en": "AJV + schema"
+    "it": "usa lo schema",
+    "en": "schema check"
    },
    "strumento_api": {
-    "it": "NJsonSchema",
-    "en": "NJsonSchema"
+    "it": "usa lo schema",
+    "en": "schema check"
    },
    "strumento_api_copia": {
     "it": "copia a mano",
-    "en": "hand-written copy"
+    "en": "hand copy"
    },
    "strumento_database": {
-    "it": "PostgreSQL",
-    "en": "PostgreSQL"
-   },
-   "stato_ok": {
-    "it": "✓ accettata",
-    "en": "✓ accepted"
-   },
-   "stato_respinta": {
-    "it": "✗ respinta",
-    "en": "✗ rejected"
-   },
-   "stato_saltata": {
-    "it": "— saltata",
-    "en": "— skipped"
-   },
-   "stato_salvata": {
-    "it": "✓ salvata",
-    "en": "✓ saved"
-   },
-   "stato_attesa": {
-    "it": "…",
-    "en": "…"
-   },
-   "scheda_richiesta": {
-    "it": "Richiesta inviata",
-    "en": "Request sent"
-   },
-   "scheda_risorsa": {
-    "it": "Risorsa salvata · 201 Contact",
-    "en": "Stored resource · 201 Contact"
-   },
-   "nessuna_risorsa": {
-    "it": "Nessuna risorsa: non è stato salvato niente.",
-    "en": "No resource: nothing was saved."
-   },
-   "solo_database": {
-    "it": "Solo nel database:",
-    "en": "Only in the database:"
+    "it": "del CRM aziendale",
+    "en": "of the company CRM"
    },
    "timeline": {
-    "it": "+1 evento timeline",
-    "en": "+1 timeline event"
-   },
-   "repo_prodotto": {
-    "it": "nebula-insurance-crm",
-    "en": "nebula-insurance-crm"
-   },
-   "repo_framework": {
-    "it": "nebula-agents",
-    "en": "nebula-agents"
-   },
-   "titolo_esiti": {
-    "it": "Esito",
-    "en": "Outcome"
-   },
-   "titolo_destra_contratto": {
-    "it": "Il contratto: contact-create-request",
-    "en": "The contract: contact-create-request"
-   },
-   "titolo_destra_squadra": {
-    "it": "Il ruolo nel suo SKILL.md",
-    "en": "The role in its SKILL.md"
-   },
-   "scrive": {
-    "it": "Scrive in:",
-    "en": "Writes to:"
-   },
-   "regola_contratto": {
-    "it": "Un contratto vale se tutte le parti leggono lo stesso file: chi riscrive le regole a mano crea una seconda verità.",
-    "en": "A contract holds only if every part reads the same file: whoever rewrites the rules by hand creates a second truth."
-   },
-   "regola_squadra": {
-    "it": "Ogni ruolo scrive solo nel suo perimetro; quello che sta fuori si passa al proprietario, non si fa al posto suo.",
-    "en": "Every role writes only within its perimeter; what lies outside is handed to the owner, not done in its place."
-   },
-   "altri_comandi": {
-    "it": "Altri comandi",
-    "en": "Other controls"
-   },
-   "campi": {
-    "it": "I campi della richiesta",
-    "en": "The request fields"
-   },
-   "richiesta_scena": {
-    "it": "POST /contacts",
-    "en": "POST /contacts"
+    "it": "+1 voce nello storico",
+    "en": "+1 history entry"
    },
    "solo_db": {
-    "it": "+5 campi di audit",
-    "en": "+5 audit fields"
+    "it": "+4 campi solo qui",
+    "en": "+4 fields only here"
    },
-   "risposta_201": {
-    "it": "Risposta 201 · Contact",
-    "en": "Response 201 · Contact"
+   "repo_prodotto": {
+    "it": "Progetto del CRM aziendale",
+    "en": "Company CRM project"
    },
-   "salta": {
-    "it": "saltato",
-    "en": "skipped"
+   "repo_framework": {
+    "it": "Istruzioni dei ruoli",
+    "en": "Role instructions"
+   },
+   "titolo_destra_contratto": {
+    "it": "La richiesta che parte",
+    "en": "The request that leaves"
+   },
+   "titolo_destra_squadra": {
+    "it": "Compiti e ruoli",
+    "en": "Tasks and roles"
+   },
+   "regola_contratto": {
+    "it": "La richiesta la scrive chi invia; l'id, i campi oscurati e i campi di servizio li decide il server.",
+    "en": "The sender writes the request; the id, the hidden fields and the housekeeping fields are decided by the server."
+   },
+   "regola_squadra": {
+    "it": "Ogni ruolo scrive solo dentro il suo confine; quello che sta fuori si passa al ruolo proprietario.",
+    "en": "Each role writes only inside its boundary; what lies outside is handed to the owner role."
    },
    "perimetro_n": {
-    "it": "nel perimetro giusto: {n}/{tot}",
-    "en": "inside the right perimeter: {n}/{tot}"
+    "it": "nel confine giusto: {n}/{tot}",
+    "en": "inside the right boundary: {n}/{tot}"
    },
    "nota_root": {
-    "it": "Il patto fra i due repo è CONSUMER-CONTRACT.md: gli agenti scrivono nel repo prodotto accanto, indicato dalla variabile NEBULA_PRODUCT_ROOT.",
-    "en": "The pact between the two repos is CONSUMER-CONTRACT.md: the agents write into the product repo next door, given by the NEBULA_PRODUCT_ROOT variable."
+    "it": "Le istruzioni dei ruoli stanno in una cartella a parte: valgono per qualsiasi progetto, quindi non parlano di lead né di CRM.",
+    "en": "The role instructions live in a separate folder: they hold for any project, so they do not talk about leads or CRMs."
+   },
+   "legenda_squadra": {
+    "it": "Freccia verde: il ruolo scrive dentro il suo confine. Freccia rossa tratteggiata: fuori confine.",
+    "en": "Green arrow: the role writes inside its boundary. Dashed red arrow: outside it."
    },
    "diario": {
     "it": "Ultime prove",
@@ -1105,8 +1049,12 @@
     "en": "No try made by you yet."
    },
    "esercizio": {
-    "it": "Si mette in pratica nell'esercizio 9 «Dentro un CRM enterprise»: scrivi lead-create-request.schema.json con le convenzioni di contact-create-request (nel Codespace in officina/o3/) e rispondi alla scelta su additionalProperties e su che cosa sta in agents/.",
-    "en": "You practise it in exercise 9 «Inside an enterprise CRM»: write lead-create-request.schema.json with the conventions of contact-create-request (in the Codespace in officina/o3/) and answer the choice on additionalProperties and on what goes in agents/."
+    "it": "Per approfondire nel Codespace: esercizio 9, Officina O3 · Dentro un CRM enterprise.",
+    "en": "To go deeper in the Codespace: exercise 9, Workshop O3 · Inside an enterprise CRM."
+   },
+   "finzione": {
+    "it": "Il CRM aziendale di queste schede è inventato per il corso: parti, regole e messaggi sono d'esempio.",
+    "en": "The company CRM in these lessons is made up for the course: parts, rules and messages are examples."
    },
    "glossario": {
     "it": "Parole del passo",
@@ -1114,25 +1062,17 @@
    }
   },
   "testi": {
-   "assente": {
-    "it": "(assente)",
-    "en": "(missing)"
-   },
-   "lunga": {
-    "it": "«{inizio}…» ({n} caratteri)",
-    "en": "«{inizio}…» ({n} characters)"
-   },
    "err_required": {
-    "it": "manca «{campo}», obbligatorio (required)",
-    "en": "«{campo}» is missing and required (required)"
+    "it": "manca «{campo}», campo obbligatorio (required)",
+    "en": "«{campo}» is missing, a required field (required)"
    },
    "err_type": {
     "it": "«{campo}» non è di tipo {tipo} (type)",
     "en": "«{campo}» is not of type {tipo} (type)"
    },
    "err_format": {
-    "it": "«{campo}» non rispetta il formato {formato} (format)",
-    "en": "«{campo}» does not match the {formato} format (format)"
+    "it": "«{campo}» non è scritto come una {formato} (format)",
+    "en": "«{campo}» is not written like an {formato} (format)"
    },
    "err_minLength": {
     "it": "«{campo}» ha meno di {n} caratteri (minLength)",
@@ -1140,91 +1080,99 @@
    },
    "err_maxLength": {
     "it": "«{campo}» supera {n} caratteri (maxLength)",
-    "en": "«{campo}» exceeds {n} characters (maxLength)"
+    "en": "«{campo}» is over {n} characters (maxLength)"
    },
    "err_pattern": {
-    "it": "«{campo}» non segue il pattern dello schema (pattern)",
-    "en": "«{campo}» does not follow the schema pattern (pattern)"
+    "it": "«{campo}» non ha la forma chiesta dallo schema (pattern)",
+    "en": "«{campo}» does not have the form the schema asks for (pattern)"
    },
    "err_additional": {
-    "it": "«{campo}» non è nel contratto: additionalProperties è false",
-    "en": "«{campo}» is not in the contract: additionalProperties is false"
+    "it": "«{campo}» non è previsto dallo schema: è un campo in più",
+    "en": "«{campo}» is not expected by the schema: it is an extra field"
    },
    "err_contiene": {
     "it": "«{campo}» non contiene «{segno}»",
     "en": "«{campo}» does not contain «{segno}»"
    },
    "esito_salvata": {
-    "it": "201 Created: la richiesta rispetta il contratto e il server salva il contatto.",
-    "en": "201 Created: the request honours the contract and the server saves the contact."
+    "it": "201 Created: il lead rispetta lo schema della richiesta e il server lo salva.",
+    "en": "201 Created: the lead follows the request schema and the server saves it."
    },
    "esito_respinta_modulo": {
-    "it": "Fermata dal modulo web prima dell'invio: {n} violazioni del contratto da correggere.",
-    "en": "Stopped by the web form before sending: {n} contract violations to fix."
+    "it": "Fermato dalla pagina del CRM prima di partire: {n} regole dello schema non rispettate.",
+    "en": "Stopped by the CRM page before leaving: {n} schema rules broken."
+   },
+   "esito_respinta_modulo_1": {
+    "it": "Fermato dalla pagina del CRM prima di partire: 1 regola dello schema non rispettata.",
+    "en": "Stopped by the CRM page before leaving: 1 schema rule broken."
    },
    "esito_respinta_api": {
-    "it": "400 ProblemDetails: l'API respinge la richiesta ({n} violazioni) e non salva niente.",
-    "en": "400 ProblemDetails: the API rejects the request ({n} violations) and saves nothing."
+    "it": "400 Bad Request: il server respinge il lead ({n} regole non rispettate) e non salva niente.",
+    "en": "400 Bad Request: the server rejects the lead ({n} rules broken) and saves nothing."
+   },
+   "esito_respinta_api_1": {
+    "it": "400 Bad Request: il server respinge il lead (1 regola non rispettata) e non salva niente.",
+    "en": "400 Bad Request: the server rejects the lead (1 rule broken) and saves nothing."
    },
    "esito_fuori_contratto": {
-    "it": "201, ma è un guaio: la copia a mano ha lasciato passare {n} violazioni del contratto, ora nel database. Lo schema e la copia dicono due cose diverse: due verità.",
-    "en": "201, but it is a problem: the hand-written copy let {n} contract violations through, now in the database. The schema and the copy say two different things: two truths."
+    "it": "201, ma è un guaio: la copia a mano ha lasciato passare {n} errori che lo schema vieta, e ora sono fra i dati salvati. Schema e copia dicono due cose diverse.",
+    "en": "201, but it is trouble: the hand copy let through {n} errors the schema forbids, and now they are in the saved data. Schema and copy say two different things."
+   },
+   "esito_fuori_contratto_1": {
+    "it": "201, ma è un guaio: la copia a mano ha lasciato passare 1 errore che lo schema vieta, e ora è fra i dati salvati. Schema e copia dicono due cose diverse.",
+    "en": "201, but it is trouble: the hand copy let through 1 error the schema forbids, and now it is in the saved data. Schema and copy say two different things."
    },
    "nota_deriva": {
-    "it": "Lo schema e la copia a mano non sono d'accordo su questa richiesta: è la deriva che l'ADR-001 voleva evitare.",
-    "en": "The schema and the hand-written copy disagree on this request: it is the drift ADR-001 wanted to avoid."
+    "it": "Lo schema e la copia a mano non sono d'accordo su questo lead: per questo le regole si scrivono in un posto solo.",
+    "en": "The schema and the hand copy disagree on this lead: that is why the rules are written in one place only."
    },
    "nota_id_client": {
-    "it": "L'id l'ha scelto il client: nessuno garantisce più che sia unico.",
-    "en": "The id was chosen by the client: nobody guarantees any more that it is unique."
+    "it": "L'id l'ha scelto chi invia: nessuno garantisce più che sia unico.",
+    "en": "The sender chose the id: nobody guarantees any more that it is unique."
    },
    "nota_risorsa_rotta": {
-    "it": "La risorsa salvata viola il suo schema Contact: {errori}.",
-    "en": "The stored resource violates its Contact schema: {errori}."
+    "it": "Il dato salvato non rispetta il suo schema: {errori}.",
+    "en": "The saved data breaks its own schema: {errori}."
    },
-   "nota_mascherati": {
-    "it": "Broker inattivo: email e phone tornano null, come prevede lo schema Contact.",
-    "en": "Inactive broker: email and phone come back null, as the Contact schema provides."
+   "nota_oscurati": {
+    "it": "Chi legge non può vedere le email: nel dato che torna email è null, cioè oscurata.",
+    "en": "The reader cannot see emails: in the data that comes back email is null, that is hidden."
    },
    "nota_id_server": {
-    "it": "L'id l'ha assegnato il server: nella richiesta non era ammesso.",
-    "en": "The id was assigned by the server: it was not allowed in the request."
-   },
-   "regola_required": {
-    "it": "obbligatori: {campi}",
-    "en": "required: {campi}"
-   },
-   "regola_campo": {
-    "it": "{campo}: {vincoli}",
-    "en": "{campo}: {vincoli}"
-   },
-   "regola_chiuso": {
-    "it": "additionalProperties: false",
-    "en": "additionalProperties: false"
+    "it": "L'id l'ha deciso il server: nella richiesta non era nemmeno ammesso.",
+    "en": "The server decided the id: in the request it was not even allowed."
    },
    "da_assegnare": {
-    "it": "{n}. {compito}: da assegnare.",
-    "en": "{n}. {compito}: to assign."
+    "it": "{n}. {compito}: da scegliere.",
+    "en": "{n}. {compito}: to choose."
    },
    "esito_ok": {
-    "it": "{n}. Dentro il perimetro: {ruolo} scrive in {zona}.",
-    "en": "{n}. Inside the perimeter: {ruolo} writes to {zona}."
+    "it": "{n}. Dentro il confine: {ruolo} scrive in «{zona}».",
+    "en": "{n}. Inside the boundary: {ruolo} writes in «{zona}»."
    },
    "esito_fuori": {
-    "it": "{n}. Fuori perimetro: {ruolo} non scrive in {zona}. Spetta a: {proprietario}. {nota}",
-    "en": "{n}. Outside the perimeter: {ruolo} does not write to {zona}. It belongs to: {proprietario}. {nota}"
+    "it": "{n}. Fuori confine: {ruolo} non scrive in «{zona}». Spetta a: {proprietario}. {nota}",
+    "en": "{n}. Outside the boundary: {ruolo} does not write in «{zona}». It belongs to: {proprietario}. {nota}"
    },
    "esito_posto": {
-    "it": "{n}. Posto sbagliato, chiunque lo faccia: agents/ deve valere per qualsiasi progetto e validate-genericness.py blocca il termine di dominio. L'esempio va in planning-mds/ del prodotto.",
-    "en": "{n}. Wrong place, whoever does it: agents/ must work for any project and validate-genericness.py blocks the domain term. The example goes into the product's planning-mds/."
+    "it": "{n}. Posto sbagliato, chiunque lo faccia: le istruzioni dei ruoli valgono per qualsiasi progetto. Un esempio che parla di lead va nel progetto del CRM.",
+    "en": "{n}. Wrong place, whoever does it: the role instructions hold for any project. An example that talks about leads goes in the CRM project."
+   },
+   "esito_sposta": {
+    "it": "{n}. Giusto: un esempio che parla di lead non va nelle istruzioni dei ruoli, che valgono per qualsiasi progetto, ma nel progetto del CRM.",
+    "en": "{n}. Right: an example that talks about leads does not go in the role instructions, which hold for any project, but in the CRM project."
+   },
+   "esito_sposta_no": {
+    "it": "{n}. No: questo compito si fa, e spetta a {proprietario}.",
+    "en": "{n}. No: this task is to be done, and it belongs to {proprietario}."
    },
    "punteggio": {
-    "it": "{n} compiti su {tot} nel perimetro giusto.",
-    "en": "{n} tasks out of {tot} within the right perimeter."
+    "it": "{n} compiti su {tot} nel confine giusto.",
+    "en": "{n} tasks out of {tot} inside the right boundary."
    },
-   "skill_path": {
-    "it": "agents/{ruolo}/SKILL.md",
-    "en": "agents/{ruolo}/SKILL.md"
+   "punteggio_1": {
+    "it": "1 compito su {tot} nel confine giusto.",
+    "en": "1 task out of {tot} inside the right boundary."
    },
    "compito_n": {
     "it": "Compito {n}",
@@ -1235,60 +1183,36 @@
     "en": "Role for task {n}"
    },
    "nessuno_scelto": {
-    "it": "Scegli un ruolo per un compito: la freccia parte dal ruolo verso la zona da scrivere.",
-    "en": "Choose a role for a task: the arrow goes from the role to the zone to write."
-   },
-   "esito_respinta_modulo_1": {
-    "it": "Fermata dal modulo web prima dell'invio: 1 violazione del contratto da correggere.",
-    "en": "Stopped by the web form before sending: 1 contract violation to fix."
-   },
-   "esito_respinta_api_1": {
-    "it": "400 ProblemDetails: l'API respinge la richiesta (1 violazione) e non salva niente.",
-    "en": "400 ProblemDetails: the API rejects the request (1 violation) and saves nothing."
-   },
-   "esito_fuori_contratto_1": {
-    "it": "201, ma è un guaio: la copia a mano ha lasciato passare 1 violazione del contratto, ora nel database. Lo schema e la copia dicono due cose diverse: due verità.",
-    "en": "201, but it is a problem: the hand-written copy let 1 contract violation through, now in the database. The schema and the copy say two different things: two truths."
-   },
-   "punteggio_1": {
-    "it": "1 compito su {tot} nel perimetro giusto.",
-    "en": "1 task out of {tot} within the right perimeter."
-   },
-   "esito_sposta": {
-    "it": "{n}. Giusto: un esempio con un termine di dominio non va in agents/, che deve valere per qualsiasi progetto, ma in planning-mds/ del prodotto.",
-    "en": "{n}. Right: an example with a domain term does not go into agents/, which must work for any project, but into the product's planning-mds/."
-   },
-   "esito_sposta_no": {
-    "it": "{n}. No: questo compito si fa, e spetta a {proprietario}.",
-    "en": "{n}. No: this task is to be done, and it belongs to {proprietario}."
+    "it": "Scegli un ruolo per un compito: la freccia parte dal ruolo e arriva alla cartella da scrivere.",
+    "en": "Choose a role for a task: the arrow leaves the role and reaches the folder to write in."
    },
    "breve_ok": {
-    "it": "dentro",
+    "it": "dentro il confine",
     "en": "inside"
    },
    "breve_fuori": {
-    "it": "fuori perimetro",
-    "en": "outside the perimeter"
+    "it": "fuori confine",
+    "en": "outside the boundary"
    },
    "breve_posto": {
     "it": "posto sbagliato",
     "en": "wrong place"
    },
    "ferma_modulo": {
-    "it": "fermata al modulo",
-    "en": "stopped at the form"
+    "it": "fermato dalla pagina",
+    "en": "stopped by the page"
    },
    "ferma_api": {
-    "it": "400 dall'API",
-    "en": "400 from the API"
+    "it": "400 dal server",
+    "en": "400 from the server"
    },
    "salvata": {
-    "it": "201 salvata",
+    "it": "201 salvato",
     "en": "201 saved"
    },
    "salvata_rotta": {
-    "it": "201 ma fuori contratto",
-    "en": "201 but outside the contract"
+    "it": "201 ma con errori",
+    "en": "201 but with errors"
    },
    "altre": {
     "it": "{testo} (e altre {n})",
@@ -1296,98 +1220,269 @@
    },
    "altre_1": {
     "it": "{testo} (e un'altra)",
-    "en": "{testo} (and 1 more)"
+    "en": "{testo} (and one more)"
    },
-   "mascherato": {
-    "it": "null (mascherato)",
-    "en": "null (masked)"
+   "oscurato": {
+    "it": "null (oscurata)",
+    "en": "null (hidden)"
    },
    "id_dal_server": {
     "it": "id {id}… dal server",
     "en": "id {id}… by the server"
    },
    "id_dal_client": {
-    "it": "id {id}… dal client!",
-    "en": "id {id}… by the client!"
+    "it": "id {id}… da chi invia!",
+    "en": "id {id}… by the sender!"
    },
    "campo_fuori_salvato": {
-    "it": "{campi}: fuori contratto",
-    "en": "{campi}: outside the contract"
-   }
-  },
-  "sposta": {
-   "id": "sposta",
-   "nome": {
-    "it": "Nessun ruolo: va in planning-mds/",
-    "en": "No role: it goes into planning-mds/"
-   },
-   "breve": {
-    "it": "planning-mds/",
-    "en": "planning-mds/"
+    "it": "{campi}: fuori dallo schema",
+    "en": "{campi}: not in the schema"
    }
   },
   "glossario": [
    {
-    "termine": "JSON Schema",
-    "it": "file che descrive campi, tipi e vincoli di un documento JSON.",
-    "en": "file that describes fields, types and constraints of a JSON document.",
+    "termine": "id",
+    "it": "il codice unico di un dato salvato: lo decide il server.",
+    "en": "the unique code of a saved piece of data: the server decides it.",
     "passi": [
-     "contratto",
-     "due_parti"
+     "dato_salvato",
+     "id"
     ]
    },
    {
-    "termine": "additionalProperties",
-    "it": "con false, lo schema rifiuta ogni campo non elencato.",
-    "en": "with false, the schema rejects every field not listed.",
+    "termine": "null",
+    "it": "valore vuoto: il campo c'è, ma senza contenuto.",
+    "en": "empty value: the field is there, but with no content.",
     "passi": [
-     "contratto"
+     "oscurati"
     ]
    },
    {
-    "termine": "AJV",
-    "it": "validatore JSON Schema usato nel frontend JavaScript.",
-    "en": "JSON Schema validator used in the JavaScript frontend.",
-    "passi": [
-     "due_parti"
-    ]
-   },
-   {
-    "termine": "NJsonSchema",
-    "it": "validatore JSON Schema usato nel backend .NET.",
-    "en": "JSON Schema validator used in the .NET backend.",
-    "passi": [
-     "due_parti"
-    ]
-   },
-   {
-    "termine": "ProblemDetails",
-    "it": "formato standard della risposta d'errore, uguale per tutti i servizi.",
-    "en": "standard error response format, the same for every service.",
-    "passi": [
-     "due_parti",
-     "risorsa"
-    ]
-   },
-   {
-    "termine": "SKILL.md",
-    "it": "file con le competenze scritte di un ruolo di nebula-agents.",
-    "en": "file with the written skills of a nebula-agents role.",
+    "termine": {
+     "it": "confine",
+     "en": "boundary"
+    },
+    "it": "le cartelle dove un ruolo può scrivere.",
+    "en": "the folders where a role may write.",
     "passi": [
      "squadra",
-     "perimetro"
+     "confine"
     ]
    },
    {
-    "termine": "agent-map.yaml",
-    "it": "mappa di che cosa legge e dove scrive ogni ruolo.",
-    "en": "map of what each role reads and where it writes.",
+    "termine": {
+     "it": "ruolo proprietario",
+     "en": "owner role"
+    },
+    "it": "il ruolo a cui spetta un compito.",
+    "en": "the role a task belongs to.",
     "passi": [
-     "squadra",
-     "perimetro"
+     "confine"
     ]
    }
-  ]
+  ],
+  "esercizio": {
+   "numero": 9,
+   "titolo": {
+    "it": "Officina O3 · Dentro un CRM enterprise",
+    "en": "Workshop O3 · Inside an enterprise CRM"
+   }
+  },
+  "_nota": "CRM aziendale inventato (esercizi/config/crm_aziendale.json): lo schema della richiesta è quello del lead del nucleo (nome, email, azienda; email con formato; nessun campo in più). Ruoli, cartelle e compiti della squadra sono inventati per il corso."
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "dato_salvato",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La richiesta che mandi al CRM",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "dato_salvato",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il dato salvato ha in più",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "dato_salvato",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per questo ci sono due schemi:",
+   "fonti": [
+    "JSON-SCHEMA-2020",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "id",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Se la richiesta porta un id",
+   "fonti": [
+    "MDN-WEB",
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "id",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il motivo: se ognuno scegliesse il",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "oscurati",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il dato salvato non torna sempre",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "oscurati",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• alcuni campi tornano oscurati: a",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "oscurati",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• altri restano solo nel CRM:",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "oscurati",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• ogni dato salvato aggiunge una",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "squadra",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Documento di progetto, decisioni scritte e",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "squadra",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• Prodotto scrive il capitolo 1",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "squadra",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• Architetto scrive i capitoli 2,",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "squadra",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• Sviluppatore scrive solo il codice.",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "squadra",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Ogni ruolo ha un confine: le",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "confine",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Un compito fuori confine non si",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "confine",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il Revisore trova i difetti e",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "confine",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "In pratica: esercizio 9 «Dentro un",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La richiesta e il dato salvato",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Chi legge può ricevere campi oscurati;",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Gli agenti che scrivono un progetto",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

@@ -1,14 +1,15 @@
 """Esercizio 11 — Officina O5 «L'assistente su modelli gratuiti»: configurare l'assistente a tre backend senza chiavi nel repo.
 
-Versione 2.0 (PO5.1-PO5.4). Lo studente sistema:
+Versione 2.0 (PO5.1-PO5.4). Dal lotto 1 (23/11/2026) e' un APPROFONDIMENTO facoltativo: il modulo O5 si supera con le
+schede di nucleo PO5.N1-PO5.N8 e con l'esercizio guidato del portale. Lo studente sistema:
   - assistente.json (partenza: backend groq nel file, una chiave scritta, un modello fuori dal piano gratuito,
     perche' mancanti, ciclo_strumenti senza tetto ne' conferma);
   - schema_qualifica.json (partenza: categoria libera, punteggio stringa, motivo facoltativo, campi in piu' ammessi);
 e risponde a 6 scelte. Il correttore usa lo STESSO validatore dell'assistente (esercizi/assistente/configurazione.py)
 e lo stesso validatore minimo di schema (esercizi/assistente/schema_minimo.py), piu' controlli propri.
-Modelli gratuiti, limiti del piano e uscite fisse del backend finto vengono dalla configurazione di riferimento
+Modelli gratuiti, limiti del piano e output fissi del backend finto vengono dalla configurazione di riferimento
 (esercizi/assistente/assistente.json, l'unico posto da cambiare quando Groq cambia); il resto della chiave da
-esercizi/catalogo/dati/e11_assistente.json. Nessun modello viene chiamato: le uscite si provano contro lo schema.
+esercizi/catalogo/dati/e11_assistente.json. Nessun modello viene chiamato: gli output si provano contro lo schema.
 """
 from __future__ import annotations
 
@@ -36,21 +37,21 @@ def _o(id_: str, it: str, en: str) -> dict:
 class AssistenteLibero(EsercizioOfficina):
     numero = 11
     id = "officina_assistente_libero"
-    versione = "2.1"  # 2.1: nomi delle uscite finte (chiave del correttore) inventati come nel repo adottato, 22/11/2026
+    versione = "2.1"  # 2.1: nomi degli output fissi del backend finto (chiave del correttore) inventati per il corso, 22/11/2026; 23/11: solo testi (output, backend)
     unita = "O5"
     titolo = testo("Officina O5 · L'assistente su modelli gratuiti", "Workshop O5 · The assistant on free models")
     sottotitolo = testo(
-        "Un assistente, tre motori: finto per i test, Ollama sul tuo PC, Groq gratis in rete. La configurazione di partenza però porta una chiave nel repo.",
-        "One assistant, three engines: fake for tests, Ollama on your PC, Groq free over the network. The starting configuration, though, puts a key in the repo.")
+        "Approfondimento facoltativo. Un assistente, tre backend: finto per i test, Ollama sul tuo computer, Groq gratis in rete. La configurazione di partenza però porta una chiave nel repo.",
+        "Optional deep dive. One assistant, three backends: fake for tests, Ollama on your computer, Groq free over the network. The starting configuration, though, puts a key in the repo.")
     consegna = [
-        testo("Leggi l'assistente (assistente/__init__.py, backend.py, ciclo.py): chi sceglie il backend, da dove arriva la chiave, come si valida un'uscita, quando il ciclo si ferma.",
+        testo("Leggi l'assistente (assistente/__init__.py, backend.py, ciclo.py): chi sceglie il backend, da dove arriva la chiave, come si controlla un output, quando il ciclo si ferma.",
               "Read the assistant (assistente/__init__.py, backend.py, ciclo.py): who chooses the backend, where the key comes from, how an output is validated, when the loop stops."),
         testo(f"Sistema {FILE}: nel repo il backend resta «finto», nessuna chiave scritta (solo il nome della variabile), modello Groq del piano gratuito, un perché per ogni scelta.",
               f"Fix {FILE}: in the repo the backend stays «finto», no key written (only the variable name), a free-plan Groq model, a reason for every choice."),
         testo(f"Sistema {SCHEMA}: categoria da un elenco chiuso ({', '.join(CATEGORIE)}), punteggio intero da 0 a 100, motivo breve, tutti obbligatori, nessun campo in più.",
               f"Fix {SCHEMA}: category from a closed list ({', '.join(CATEGORIE)}), integer score from 0 to 100, short reason, all required, no extra field."),
-        testo("Prova: python -m assistente --qualifica \"Marco Ruggeri\" --schema officina/o5/schema_qualifica.json con il backend finto: le uscite storte devono fermarsi con un errore che nomina il campo.",
-              "Try: python -m assistente --qualifica \"Marco Ruggeri\" --schema officina/o5/schema_qualifica.json with the fake backend: crooked outputs must stop with an error naming the field."),
+        testo("Prova: python -m assistente --qualifica \"Marco Ruggeri\" --schema officina/o5/schema_qualifica.json con il backend finto: gli output sbagliati devono fermarsi con un errore che nomina il campo.",
+              "Try: python -m assistente --qualifica \"Marco Ruggeri\" --schema officina/o5/schema_qualifica.json with the fake backend: wrong outputs must stop with an error naming the field."),
         testo(f"In {FILE} completa ciclo_strumenti: max_giri, strumenti che chiedono conferma, secondi di cache delle letture, richieste al minuto entro il limite indicativo del piano gratuito, ognuno col suo _why. Rispondi alle scelte.",
               f"In {FILE} complete ciclo_strumenti: max_giri, tools that ask for confirmation, read cache seconds, requests per minute within the free plan's indicative limit, each with its _why. Answer the choices."),
     ]
@@ -136,9 +137,9 @@ class AssistenteLibero(EsercizioOfficina):
                       testo(f"type object; categoria con enum {'/'.join(CATEGORIE)}; punteggio integer con minimum 0 e maximum 100; motivo string con maxLength; required con tutti e tre; additionalProperties false: è anche la forma che la modalità rigorosa richiede.",
                             f"type object; categoria with enum {'/'.join(CATEGORIE)}; punteggio integer with minimum 0 and maximum 100; motivo string with maxLength; required with all three; additionalProperties false: it is also the shape strict mode requires."),
                       self._c_schema),
-            Controllo("simulazione_uscite", testo("Uscite nascoste contro lo schema", "Hidden outputs against the schema"), 15,
-                      testo("Il correttore prova le 6 uscite fisse del backend finto (3 valide; punteggio «alto», categoria «bollente», campo in più «azione») con il validatore minimo dell'assistente: le valide passano, le storte si fermano. Provalo con --qualifica.",
-                            "The grader tries the 6 fixed outputs of the fake backend (3 valid; score «alto», category «bollente», extra field «azione») with the assistant's minimal validator: valid ones pass, crooked ones stop. Try it with --qualifica."),
+            Controllo("simulazione_uscite", testo("Output nascosti contro lo schema", "Hidden outputs against the schema"), 15,
+                      testo("Il correttore prova i 6 output fissi del backend finto (3 giusti; punteggio «alto», categoria «bollente», campo in più «azione») con il validatore minimo dell'assistente: i giusti passano, gli sbagliati si fermano. Provalo con --qualifica.",
+                            "The grader tries the 6 fixed outputs of the fake backend (3 valid; score «alto», category «bollente», extra field «azione») with the assistant's minimal validator: valid ones pass, wrong ones stop. Try it with --qualifica."),
                       self._c_uscite),
             Controllo("ciclo_con_tetto", testo("Ciclo con tetto e conferma", "Loop with cap and confirmation"), 10,
                       testo(f"ciclo_strumenti.max_giri intero da 1 a {DATI['max_giri_massimo']} (un ciclo senza tetto può girare per sempre); {', '.join(DATI['strumenti_che_scrivono'])} fra gli strumenti_con_conferma.",
@@ -148,7 +149,7 @@ class AssistenteLibero(EsercizioOfficina):
                       testo("richieste_al_minuto non oltre il limite indicativo del piano gratuito (groq.limiti_free_indicativi del riferimento); cache_secondi_letture maggiore di zero.",
                             "richieste_al_minuto not above the free plan's indicative limit (groq.limiti_free_indicativi of the reference); cache_secondi_letture greater than zero."),
                       self._c_bilancio),
-            self.controllo_scelte(12, testo("Errori, uscite e strumenti (scelte)", "Errors, outputs and tools (choices)")),
+            self.controllo_scelte(12, testo("Errori, output e strumenti (scelte)", "Errors, outputs and tools (choices)")),
         ]
 
     @staticmethod
@@ -215,12 +216,12 @@ class AssistenteLibero(EsercizioOfficina):
         for nome, uscita in sorted(uscite.items()):
             attesa = not valida_valore(uscita, ctx.chiave["schema_riferimento"])
             if (not valida_valore(uscita, s)) != attesa:
-                sbagliate_it.append(f"{nome} ({'valida ma fermata' if attesa else 'storta ma accettata'})")
-                sbagliate_en.append(f"{nome} ({'valid but stopped' if attesa else 'crooked but accepted'})")
+                sbagliate_it.append(f"{nome} ({'giusto ma fermato' if attesa else 'sbagliato ma accettato'})")
+                sbagliate_en.append(f"{nome} ({'valid but stopped' if attesa else 'wrong but accepted'})")
         n = len(uscite)
-        return esito_si_no(not sbagliate_it, f"Le {n} uscite finiscono come devono: le valide passano, le storte si fermano.",
-                           f"The {n} outputs end as they should: valid ones pass, crooked ones stop.",
-                           f"Uscite finite male: {', '.join(sbagliate_it)}.", f"Outputs that ended badly: {', '.join(sbagliate_en)}.",
+        return esito_si_no(not sbagliate_it, f"I {n} output finiscono come devono: i giusti passano, gli sbagliati si fermano.",
+                           f"The {n} outputs end as they should: valid ones pass, wrong ones stop.",
+                           f"Output finiti male: {', '.join(sbagliate_it)}.", f"Outputs that ended badly: {', '.join(sbagliate_en)}.",
                            None if not sbagliate_it else (n - len(sbagliate_it)) / n)
 
     def _ciclo(self, ctx) -> dict:

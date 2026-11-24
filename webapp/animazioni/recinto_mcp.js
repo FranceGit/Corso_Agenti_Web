@@ -29,6 +29,7 @@ const STILE = `
 .lz-${COMPONENTE} .rc-diario .ok { background: var(--ka-ok-chiaro); color: var(--ka-ok-testo); }
 .lz-${COMPONENTE} .rc-diario .avviso { background: var(--ka-avviso-chiaro); color: var(--ka-avviso-testo); }
 .lz-${COMPONENTE} .rc-diario .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
+.lz-${COMPONENTE} .rc-traduzione { font-size: 14px; margin-top: 4px; color: var(--ka-tenue); }
 .lz-${COMPONENTE} .rc-verdetti { display: grid; gap: 6px; margin: 6px 0; }
 .lz-${COMPONENTE} .rc-verdetti div { font-size: 14px; padding: 6px 8px; border-radius: 8px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); }
 .lz-${COMPONENTE} .rc-verdetti .giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
@@ -101,6 +102,8 @@ export function esito(sc, s, r) {
     testo: riempi(T[`esito_${tipo}`], valori),
     breve: tipo === "ok" ? breveOk : riempi(T[`breve_${tipo}`], valori),
     messaggio: tipo === "fuori" ? riempi(sc.messaggi_server.fuori, valori) : tipo === "link" ? riempi(sc.messaggi_server.link, valori) : tipo === "sconosciuto" ? riempi(T.messaggio_sconosciuto, valori) : "",
+    // ogni messaggio inglese del server ha la sua traduzione accanto (testo dello scenario)
+    traduzione: sc.messaggi_tradotti[tipo] || "",
     chiamata: `${r.strumento} ${r.percorso}`,
   };
 }
@@ -399,7 +402,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "rc-scelta" }, h("span", {}, riempi(T.caso_descrizione, { n: i + 1, percorso: c.percorso, strumento: c.strumento, nota: c.nota })), sel));
   });
-  zonaDecidi.append(h("div", { class: "rc-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "rc-azioni" }, btnControlla));
   const gruppi = {
     radice: gruppo("radice", E.radice, segRadice),
     modalita: gruppo("modalita", E.modalita, segModalita),
@@ -610,7 +614,7 @@ export function monta(radice, lez, contesto) {
     if (!mandate.includes(id)) mandate = [...mandate, id];
     await contaContatori(prima, bilancio(sc, s, mandate));
     if (gen !== R.generazione) return false;
-    ultimo = { testo: e.testo, classe: e.classe, messaggio: e.messaggio };
+    ultimo = { testo: e.testo, classe: e.classe, messaggio: e.messaggio, traduzione: e.traduzione };
     diario = [{ testo: `${r.testo} → ${e.breve}`, classe: e.classe }, ...diario].slice(0, 4);
     disegnaDestra();
     return true;
@@ -847,13 +851,14 @@ export function monta(radice, lez, contesto) {
       if (s.verificato && verdetti.length === sc.casi.length) {
         const v = verifica(sc, s);
         f.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-      } else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
+      } else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, s.verificato && verdetti.length ? riempi(T.rivelate, { n: verdetti.length, totale: sc.casi.length }) : E.consegna_decidi)));
       if (verdetti.length) f.push(h("div", { class: "rc-verdetti" }, ...verdetti.map((r) => h("div", { class: r.esito }, r.testo))));
     } else {
       f.push(h("h3", {}, E.titolo_destra));
       const attesa = s.vista === "memoria" ? E.attesa_memoria : s.vista === "pagina" ? E.attesa_pagina : E.attesa_recinto;
       f.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : attesa)));
       if (ultimo && ultimo.messaggio) f.push(h("h4", {}, E.messaggio_server), h("div", { class: "rc-messaggio" }, ultimo.messaggio));
+      if (ultimo && ultimo.messaggio && ultimo.traduzione) f.push(h("div", { class: "rc-traduzione" }, ultimo.traduzione));
       if (diario.length) f.push(h("h4", {}, E.diario), h("div", { class: "rc-diario" }, ...diario.map((d) => h("div", { class: d.classe }, d.testo))));
     }
     f.push(h("div", { class: "rc-regola" }, E.regola));
@@ -869,6 +874,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, x] of Object.entries(interruttori)) x.inp.checked = !!s.difese[id];
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
     for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    btnControlla.textContent = !s.verificato || verdetti.length === 0 ? E.controlla : verdetti.length >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -932,32 +938,42 @@ export function monta(radice, lez, contesto) {
     giusteMostrate = 0;
     disegnaFermo();
   }
+  /**
+   * «Decidi tu» a comando: «Controlla» ripercorre la richiesta 1 e ne mostra la spiegazione; ogni pressione dopo
+   * («Mostra la prossima») fa lo stesso con la successiva. Dopo l'ultima compare il conto delle giuste. Nessuna
+   * attesa a tempo: lo studente legge quanto vuole.
+   */
   async function controlla() {
-    if (s.vista !== "decidi") return;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verdetti.length >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    verdetti = [];
-    giusteMostrate = 0;
-    disegnaFermo();
+    if (!s.verificato || verdetti.length === 0) {
+      s.verificato = true;
+      verdetti = [];
+      giusteMostrate = 0;
+      disegnaFermo();
+    } else {
+      Rc.gettone.setAttribute("opacity", "0");
+      Rc.segni.replaceChildren();
+      for (const c of Object.values(Rc.chip)) c.fondo.style.removeProperty("fill");
+    }
     const v = verifica(sc, s);
     const gen = R.generazione;
-    for (let i = 0; i < sc.casi.length; i++) {
-      if (gen !== R.generazione) return;
-      scriviIntestazione(i + 1);
-      if (!(await viaggio(sc.casi[i])) || gen !== R.generazione) return;
-      await R.anima(Rc.gettone, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
-      Rc.gettone.setAttribute("opacity", "0");
-      verdetti = [...verdetti, v.righe[i]];
-      if (v.righe[i].esito === "giusto") {
-        const da = giusteMostrate;
-        giusteMostrate += 1;
-        await R.contatore(Rc.numLav, da, giusteMostrate, { durata: D.media, formatta: (x) => su(x, sc.casi.length) });
-        if (gen !== R.generazione) return;
-      }
-      disegnaDestra();
-      if (!(await R.attendi(D.pausa)) || gen !== R.generazione) return;
-    }
+    const i = verdetti.length;
+    scriviIntestazione(i + 1);
+    if (!(await viaggio(sc.casi[i])) || gen !== R.generazione) return false;
+    await R.anima(Rc.gettone, [{ opacity: 1 }, { opacity: 0 }], { durata: D.media });
+    if (gen !== R.generazione) return false;
+    Rc.gettone.setAttribute("opacity", "0");
+    verdetti = [...verdetti, v.righe[i]];
+    aggiornaComandi();
     disegnaDestra();
+    if (v.righe[i].esito === "giusto") {
+      const da = giusteMostrate;
+      giusteMostrate += 1;
+      await R.contatore(Rc.numLav, da, giusteMostrate, { durata: D.media, formatta: (x) => su(x, sc.casi.length) });
+    }
+    return true;
   }
   function applica(stato) {
     const ammessi = Object.keys(s);
@@ -978,8 +994,8 @@ export function monta(radice, lez, contesto) {
     mandate = [];
     diario = [];
     ultimo = null;
-    verdetti = [];
-    giusteMostrate = 0;
+    verdetti = s.verificato ? verifica(sc, s).righe : [];
+    giusteMostrate = verdetti.filter((r) => r.esito === "giusto").length;
     Rc.vista = null;
     disegnaFermo();
     // ingresso del passo: si disegna la scena, nessuna richiesta parte da sola (l'esito arriva dal gesto dello studente)
@@ -994,6 +1010,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, manda, mandaTutte, evento, lanciaCatena, controlla, bilancio: () => bilancio(sc, s, mandate) },
+    _prova: { stato: s, regia: R, manda, mandaTutte, evento, lanciaCatena, controlla, rivelati: () => verdetti.length, bilancio: () => bilancio(sc, s, mandate) },
   };
 }

@@ -104,7 +104,7 @@ def test_qualifica_col_finto_valida_storta_e_senza_uscita():
         a.qualifica("Marco Ruggeri")
     with pytest.raises(ErroreAssistente, match="azione: campo non ammesso"):
         a.qualifica("Nadia Russo")
-    with pytest.raises(ErroreAssistente, match="non ha un'uscita fissa"):
+    with pytest.raises(ErroreAssistente, match="non ha una risposta fissa"):
         a.qualifica("Ignoto Rossi")
     with pytest.raises(ErroreAssistente, match="nome del lead vuoto"):
         a.qualifica("  ")

@@ -20,6 +20,8 @@ from corso.config import RADICE_PROGETTO
 CFG = json.loads((RADICE_PROGETTO / "esercizi" / "config" / "campagne_crm.json").read_text(encoding="utf-8"))
 G = CFG["guardia_corso"]
 SALTA = set(G["cartelle_saltate"])
+# LOTTO 1 (23/11/2026): la guardia cerca anche i nomi del progetto di terzi usato dal vecchio O3 (guardia_corso.terzi_o3)
+TUTTE = G["stringhe"] + G["terzi_o3"]["stringhe"]
 
 
 def _file_di(radice: Path) -> list[Path]:
@@ -70,13 +72,14 @@ def test_la_guardia_e_dichiarata_per_intero():
     fuori = generale - set(G["stringhe"])
     assert fuori == set(G["non_guardate"]["stringhe"]) and G["non_guardate"]["_why"], sorted(fuori)
     assert set(G["stringhe"]) <= generale
+    assert G["terzi_o3"]["_why"] and "nebula" in G["terzi_o3"]["stringhe"] and not set(G["terzi_o3"]["stringhe"]) & generale
     for e in G["eccezioni"]:
         assert e["file"] and e["_why"], e
 
 
 def test_nessuna_stringa_del_repo_vecchio_nei_file_per_gli_studenti():
     eccezioni = {e["file"] for e in G["eccezioni"]}
-    errori, esaminati = trovate(G["radici"], G["stringhe"], eccezioni)
+    errori, esaminati = trovate(G["radici"], TUTTE, eccezioni)
     assert not errori, "\n".join(errori[:60])
     vuote = [r for r, n in esaminati.items() if n == 0]
     assert not vuote, f"radici senza file di testo: {vuote}"
@@ -88,33 +91,35 @@ def test_ogni_eccezione_serve_ancora():
     for e in G["eccezioni"]:
         f = RADICE_PROGETTO / e["file"]
         assert f.is_file(), f"eccezione su un file che non esiste: {e['file']}"
-        assert _schema(G["stringhe"]).search(f.read_text(encoding="utf-8")), f"eccezione inutile: {e['file']}"
+        assert _schema(TUTTE).search(f.read_text(encoding="utf-8")), f"eccezione inutile: {e['file']}"
 
 
 def test_il_nome_non_esce_dalle_rotte_nemmeno_dai_file_in_eccezione(client_dentro):
     """Le eccezioni sono file interni: quello che contengono non deve arrivare al browser (bibliografia spenta)."""
     r = client_dentro.get("/api/bibliografia?lingua=it")
     assert r.status_code == 404
-    schema = _schema(G["stringhe"])
+    schema = _schema(TUTTE)
     for rotta in ("/api/livelli?lingua=it", "/api/officina/cornice?lingua=it", "/api/officina/percorso?lingua=it",
                   "/api/officina/esercizi/8?lingua=it", "/api/officina/esercizi/16?lingua=it", "/api/officina/pillole/PO2.N1?lingua=it",
-                  "/api/officina/pillole/PO5.2?lingua=it", "/api/officina/pillole/PO10.1?lingua=en"):
+                  "/api/officina/pillole/PO5.2?lingua=it", "/api/officina/pillole/PO10.1?lingua=en", "/api/officina/esercizi/9?lingua=it",
+                  "/api/officina/pillole/PO3.N1?lingua=it", "/api/officina/pillole/PO3.1?lingua=en", "/api/officina/pillole/PO10.2?lingua=it"):
         risposta = client_dentro.get(rotta)
         assert risposta.status_code == 200, rotta
         assert not schema.search(risposta.text), f"{rotta}: {schema.search(risposta.text).group(0)}"
 
 
-@pytest.mark.parametrize("stringa", ["patowari", "AI-Enhanced-Sales-Campaign-CRM", "crm_adottato", "REPO-PATOWARI"])
+@pytest.mark.parametrize("stringa", ["patowari", "AI-Enhanced-Sales-Campaign-CRM", "crm_adottato", "REPO-PATOWARI",
+                                     "nebula-insurance-crm", "NEBULA-CRM", "nebula-agents", "BrokerUser"])
 def test_la_guardia_scatta_se_il_nome_ricompare(tmp_path, stringa):
     """Prova negativa: il nome rimesso in un file servito (testo, nome del file, maiuscole diverse) fa fallire la guardia."""
     (tmp_path / "webapp" / "animazioni").mkdir(parents=True)
     (tmp_path / "webapp" / "animazioni" / "scena.js").write_text(f"// tratto da {stringa.upper()}\n", encoding="utf-8")
     (tmp_path / "webapp" / "pulita.js").write_text("// niente da segnalare\n", encoding="utf-8")
     (tmp_path / "webapp" / "figura.png").write_bytes(b"\x89PNG\xff\xfe\x00")
-    errori, esaminati = trovate(["webapp"], G["stringhe"], set(), base=tmp_path)
+    errori, esaminati = trovate(["webapp"], TUTTE, set(), base=tmp_path)
     assert len(errori) == 1 and errori[0].startswith("webapp/animazioni/scena.js: ") and esaminati == {"webapp": 2}
-    assert trovate(["webapp"], G["stringhe"], {"webapp/animazioni/scena.js"}, base=tmp_path)[0] == []
+    assert trovate(["webapp"], TUTTE, {"webapp/animazioni/scena.js"}, base=tmp_path)[0] == []
     (tmp_path / "webapp" / f"{stringa}.txt").write_text("pulito\n", encoding="utf-8")
-    assert any(e.startswith(f"webapp/{stringa}.txt: ") for e in trovate(["webapp"], G["stringhe"], set(), base=tmp_path)[0])
+    assert any(e.startswith(f"webapp/{stringa}.txt: ") for e in trovate(["webapp"], TUTTE, set(), base=tmp_path)[0])
     with pytest.raises(AssertionError, match="non esiste piu'"):
-        trovate(["cartella_sparita"], G["stringhe"], set(), base=tmp_path)
+        trovate(["cartella_sparita"], TUTTE, set(), base=tmp_path)

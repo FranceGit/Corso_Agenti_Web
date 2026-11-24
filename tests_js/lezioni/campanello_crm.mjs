@@ -1,4 +1,5 @@
-// Prove della lezione PO3.4 "Il campanello del CRM" (crittografia, logica e geometria, entrambe le lingue).
+// Prove della lezione PO3.4 «Eventi firmati: busta, firma, chiedere a intervalli» (approfondimento D di O3; crittografia,
+// logica e geometria, entrambe le lingue). Il CRM è quello aziendale inventato: i conti si rifanno sui dati.
 import { sha256, hmacSha256, esadecimale, base64, utf8, firma, busta, leggiBusta, polling, verificaPorta, consegna, plurale, etichetteScena, riquadroEtichetta, riquadroTessera, segmentiCavo, xTempo, GEO } from "../../webapp/animazioni/campanello_crm.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
@@ -19,19 +20,65 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.match(f, /^v1,[A-Za-z0-9+/]{43}=$/);
   });
 
-  prova(`[${lingua}] campanello_crm: passi validi, stesse chiavi, riassunto in 3 frasi, prova senza esito, esercizio 9 citato`, () => {
-    const chiavi = Object.keys(base).sort().join();
+  // ---- regole comuni degli approfondimenti riscritti di O3 (lotto 1): niente nomi di terzi, niente sigle, parole vietate,
+  // «Prova tu» in tre parti con i nomi dei pulsanti presi dalla scena, al massimo 500 parole, esercizio 9 facoltativo
+  prova(`[${lingua}] campanello_crm: approfondimento sul CRM aziendale inventato: nessun nome di terzi, nessuna sigla di fonte, parole vietate assenti, Prova tu in tre parti, al massimo 500 parole`, () => {
+    const TERZI = /nebula|broker|submission|authentik|keycloak|ajv|njsonschema|problemdetails|casbin|underwrit|\bmga\b/i;
+    const VIETATE = lingua === "it" ? /\bvarc[oh]|\bstanz[ae]\b|\blivell[oi]\b|amministrator|\bstamp[oi]\b|\blibrerie\b|\buscit[ae]\b|\briquadr[oi]\b|\bmodul[oi]\b|\bperimetr|mascherat|campanell|\btasc[ah]|\blampad|\bcorridoi/i : /\bgate\b|\brooms?\b|\bpockets?\b|\blamps?\b|doorbell|\bperimeter/i;
+    const testi = [];
+    const giro = (o) => { if (typeof o === "string") testi.push(o); else if (Array.isArray(o)) o.forEach(giro); else if (o && typeof o === "object") Object.values(o).forEach(giro); };
+    giro({ titolo: L.titolo, sottotitolo: L.sottotitolo, segmenti: L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu]), etichette: L.scenario.etichette, testi: L.scenario.testi, glossario: L.scenario.glossario });
+    const tutto = testi.join("\n");
+    assert.ok(!TERZI.test(JSON.stringify(L)), `nome di terzi: ${(JSON.stringify(L).match(TERZI) || [])[0]}`);
+    assert.ok(!/\[[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\]/.test(tutto), "sigla di fonte nel testo");
+    for (const x of testi) assert.ok(!VIETATE.test(x), `parola vietata in «${x}»`);
+    const testiScena = [];
+    const giroScena = (o) => { if (typeof o === "string") testiScena.push(o); else if (Array.isArray(o)) o.forEach(giroScena); else if (o && typeof o === "object") Object.values(o).forEach(giroScena); };
+    giroScena(L.scenario);
+    let parole = 0;
+    const chiavi = Object.keys(L.segmenti[0].stato_animazione).sort().join();
     for (const seg of L.segmenti) {
       assert.equal(Object.keys(seg.stato_animazione).sort().join(), chiavi, seg.id);
+      parole += seg.narrazione.join(" ").split(/\s+/).filter(Boolean).length;
+      assert.ok(!("prova" in seg), `${seg.id}: il vecchio campo «prova»`);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && p.guarda && Array.isArray(p.fai) && p.fai.length >= 1, `${seg.id}: Prova tu in tre parti`);
+      assert.match(p.dove, lingua === "it" ? /finestra 3/i : /window 3/i, seg.id);
+      assert.match(p.guarda, lingua === "it" ? /finestra [24]/i : /window [24]/i, `${seg.id}: «guarda» dice in quale finestra`);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(testiScena.some((x) => x === m[1] || x.includes(m[1])), `${seg.id}: «${m[1]}» non è un nome della scena`);
+      parole += [p.dove, p.guarda, ...p.fai].join(" ").split(/\s+/).filter(Boolean).length;
+    }
+    assert.ok(parole <= 500, `${parole} parole`);
+    assert.equal(L.segmenti.at(-1).narrazione.length, 3);
+    assert.ok(JSON.stringify(L.segmenti).includes(lingua === "it" ? "esercizio 9" : "exercise 9") && /facoltativo|optional/.test(JSON.stringify(L.segmenti)), "esercizio 9 citato come approfondimento facoltativo");
+    assert.equal(L.scenario.esercizio.numero, 9);
+    assert.ok(L.scenario.etichette.finzione, "nota «inventato per il corso»");
+  });
+
+  prova(`[${lingua}] campanello_crm: ogni passo ha uno stato valido; l'evento è quello del nucleo (stesso id, stesso tipo, stesso lead)`, () => {
+    for (const seg of L.segmenti) {
       verificaPorta(sc, seg.stato_animazione);
       consegna(sc, seg.stato_animazione);
-      if (seg.id !== "riassunto") {
-        assert.ok(seg.prova, seg.id);
-        for (const v of [sc.testi.breve_porta_no, sc.testi.breve_porta_ok, sc.testi.breve_forma_rotta, "2 email", "2 emails"]) assert.ok(!seg.prova.toLowerCase().includes(v.toLowerCase()), `${seg.id}: la prova anticipa «${v}»`);
-      }
+      leggiBusta(sc, seg.stato_animazione);
+      assert.ok(seg.stato_animazione.comandi.length >= 1 && seg.stato_animazione.comandi.length <= 3, seg.id);
     }
-    assert.equal(L.segmenti.at(-1).narrazione.length, 3);
-    assert.ok((JSON.stringify(L.segmenti) + sc.etichette.esercizio).includes(lingua === "it" ? "esercizio 9" : "exercise 9"));
+    assert.equal(sc.busta.id, "evt_0412");
+    assert.ok(sc.busta.type_v1.startsWith("lead.qualified.") && sc.busta.type_v2.startsWith("lead.qualified."));
+    assert.equal(sc.busta.data_v1[sc.busta.campo_fisso], sc.lead);
+    assert.ok(Object.keys(sc.busta.campo_manomesso).every((k) => k in sc.busta.data_v1), "il campo manomesso è un campo della busta");
+    const p = (id) => L.segmenti.find((x) => x.id === id).stato_animazione;
+    assert.equal(p("busta").vista, "nascita");
+    assert.equal(p("firma").vista, "porta");
+    assert.equal(p("vecchia").vista, "porta");
+    assert.equal(p("intervalli").vista, "confronto");
+    assert.equal(p("idempotenza").vista, "doppia");
+    // il passo «idempotenza» parte con la risposta persa: senza gli id ricordati le email sono due, con gli id una
+    assert.equal(consegna(sc, p("idempotenza")).email, 2);
+    assert.equal(consegna(sc, { ...p("idempotenza"), idempotenza: true }).email, 1);
+    // il confronto «fino al primo diverso» è una nota facoltativa: nessun passo lo mette fra i suoi comandi
+    for (const seg of L.segmenti) assert.ok(!seg.stato_animazione.comandi.includes("confronto"), seg.id);
+    assert.ok(sc.glossario.some((v) => v.passi.includes("firma") && /facoltativ|optional/.test(v.termine)), "la nota facoltativa sul confronto");
   });
 
   prova(`[${lingua}] campanello_crm: la busta e' un contratto (tipo e versione decidono lo schema)`, () => {

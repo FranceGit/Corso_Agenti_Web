@@ -19,14 +19,15 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       for (const g of s.comandi) assert.ok(GRUPPI.includes(g), `${seg.id}: gruppo ${g}`);
       for (const r of s.richieste) assert.ok(R(r), `${seg.id}: richiesta ${r}`);
       if (seg.id === "riassunto") continue;
-      assert.ok(seg.prova && s.comandi.length > 0, `${seg.id}: prova e comandi`);
-      assert.match(seg.prova, lingua === "it" ? /finestra \d|nella \d|la \d/ : /window \d|\b\d replays/, `${seg.id}: il «Prova tu» cita le finestre per numero`);
-      assert.ok(!/Access denied|accettat|respint|accepted|refused|righe: \d|sparisce|disappears/i.test(seg.prova), `${seg.id}: il «Prova tu» anticipa l'esito`);
+      assert.ok(seg.prova_tu && s.comandi.length > 0, `${seg.id}: «Prova tu» e comandi`);
+      const pt = [seg.prova_tu.dove, ...seg.prova_tu.fai, seg.prova_tu.guarda].join(" ");
+      assert.match(pt, lingua === "it" ? /finestra \d/i : /window \d/i, `${seg.id}: il «Prova tu» cita le finestre per numero`);
+      assert.ok(!/Access denied|accettat|respint|accepted|refused|righe: \d|sparisce|disappears/i.test(pt), `${seg.id}: il «Prova tu» anticipa l'esito`);
     }
     const r = L.segmenti.at(-1);
     assert.equal(r.id, "riassunto");
     assert.equal(r.narrazione.length, 3);
-    assert.ok(!r.prova);
+    assert.ok(!r.prova && !r.prova_tu);
     const tutto = L.segmenti.map((x) => x.narrazione.join(" ")).join(" ");
     assert.ok(tutto.includes(lingua === "it" ? "esercizio 10" : "exercise 10"), "la lezione dice in quale esercizio si mette in pratica");
   });
@@ -207,4 +208,52 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     raccogli(sc.etichette);
     for (const t of testi) { assert.ok(t.trim().length > 0); assert.ok(!/\{\w+\}/.test(t) || /\{(n|totale|a|b|radice|modalita)\}/.test(t), `segnaposto in «${t}»`); }
   });
+  prova(`[${lingua}] recinto_mcp: regole degli approfondimenti (Prova tu in tre parti, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, rivelazioni a comando)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    for (const seg of L.segmenti) {
+      assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/gettone/i, /\bagent[ei]\b/i, /\bdisco\b/i, /\bhome\b(?!\/)/i, /\bcatena\b/i, /\bgrafo\b/i, /\bricord[oi]\b/i, /pacchett/i, /\bhost\b/i, /\blink\b/i, /ostile/i, /normalizz/i, /\bSSH\b/] : [/\bagents?\b/i, /\bdisk\b/i, /\bchain\b/i, /\bgraph\b/i, /\bpackages?\b/i, /hostile/i, /normalis/i, /\bSSH\b/];
+    for (const t of testi.filter((x) => !/^[a-z0-9_]+$/.test(x))) { // gli identificativi interni (id, ruoli di colore) non sono testo visibile
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      for (const rx of tolte) assert.ok(!rx.test(t.replace(/\/home\/ada\S*/g, "")), `parola tolta ${rx} in «${t}»`);
+    }
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("recinto_mcp.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
+  });
+
+  prova(`[${lingua}] recinto_mcp: ogni messaggio inglese del server ha la traduzione accanto; «radice» e «collegamento» sono definiti dove compaiono`, () => {
+    const st = (d) => ({ ...L.segmenti[0].stato_animazione, ...d });
+    for (const r of sc.richieste) for (const rad of sc.radici) for (const modalita of ["scrittura", "lettura"]) {
+      const e = esito(sc, st({ radice: rad.id, modalita }), r);
+      assert.equal(Boolean(e.messaggio), Boolean(e.traduzione), `${r.id}/${rad.id}/${modalita}: messaggio senza traduzione`);
+      if (e.messaggio) assert.ok(e.traduzione.includes(e.messaggio.split(/ - |:/)[0]), "la traduzione cita il messaggio");
+    }
+    const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
+    assert.match(narr("radici"), lingua === "it" ? /^Radice è il nome tecnico/ : /^Root is the technical name/);
+    assert.match(narr("scappatoie"), lingua === "it" ? /un collegamento è un file che rimanda/ : /a link is a file pointing/);
+    assert.match(narr("scappatoie"), lingua === "it" ? /«sali di una cartella»/ : /«go up one folder»/);
+    assert.ok(!/--rm|\/app\/dist|node_modules/.test(L.segmenti.map((x) => x.narrazione.join(" ")).join(" ")), "nomi interni fuori dal testo guida");
+  });
+
 }

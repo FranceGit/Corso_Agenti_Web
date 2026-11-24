@@ -1,0 +1,431 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O5, dentro il portale senza Codespace (agente LOTTO1-O5-NUCLEO, 23/11/2026; PROGETTO_O5_v01 §4.1). Rifà con le parole dello studente i passi essenziali visti nelle schede PO5.N1-PO5.N7: lanciare l'assistente, leggere chi ha risposto, scegliere Groq con la variabile d'ambiente, mettere la chiave in un segreto, togliere una chiave da un file, rispettare il limite d'uso. Il passo 5 chiede che la chiave NON compaia: il formato ha solo «contiene_tutti», quindi lo schema pretende il nome GROQ_API_KEY fra virgolette come valore (una riga con la chiave non lo supera) e un errore noto spiega il caso della chiave rimasta.",
+ "versione_schema": 1,
+ "id": "o5_assistente_backend",
+ "pillola": "PO5.N8",
+ "titolo": {
+  "it": "L'assistente cambia backend, nel portale",
+  "en": "The assistant switches backend, in the portal"
+ },
+ "introduzione": {
+  "it": "Sei passi, circa 10 minuti, tutto dentro il portale (questo sito del corso). Ogni passo ha una casella bianca: scrivi la risposta e premi il pulsante «Verifica». Il controllo automatico colora la casella: verde giusto, rosso sbagliato con la spiegazione di che cosa fare. Puoi riprovare quante volte vuoi. Se non ricordi una cosa, riapri la scheda indicata nel passo.",
+  "en": "Six steps, about 10 minutes, all inside the portal (this course website). Each step has a white box: type your answer and press the «Check» button. The automatic check colours the box: green right, red wrong with an explanation of what to do. You may try as many times as you like. If you do not remember something, reopen the lesson named in the step."
+ },
+ "passi": [
+  {
+   "id": "comando",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Scrivi il comando che fa all'assistente la domanda «ciao».",
+     "en": "Type the command that puts the question «ciao» to the assistant."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il comando",
+     "en": "The command"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*python3?\\s+-m\\s+assistente\\s+\\S",
+      "ciao"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: «python» è il programma che esegue, «-m assistente» fa partire l'assistente, e la domanda viene dopo, fra virgolette.",
+     "en": "Right: «python» is the program that runs things, «-m assistente» starts the assistant, and the question comes after, in quotes."
+    },
+    "esito_no": {
+     "it": "Non è ancora il comando giusto: comincia con python, poi -m assistente, poi la domanda fra virgolette. Lo trovi nella scheda «Cambiare backend con una riga», passo 1.",
+     "en": "Not the right command yet: it starts with python, then -m assistente, then the question in quotes. It is in the lesson «Switching backend with one line», step 1."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\s*python3?\\s+assistente",
+     "spiega": {
+      "it": "Senza -m Python cerca un file che si chiama assistente, non il programma dell'assistente.",
+      "en": "Without -m Python looks for a file called assistente, not for the assistant program."
+     },
+     "fai": {
+      "it": "Aggiungi -m fra python e assistente.",
+      "en": "Add -m between python and assistente."
+     }
+    },
+    {
+     "se_compare": "^\\s*python3?\\s+-m\\s+assistente\\s*$",
+     "spiega": {
+      "it": "Manca la domanda.",
+      "en": "The question is missing."
+     },
+     "fai": {
+      "it": "Aggiungi la domanda fra virgolette dopo assistente.",
+      "en": "Add the question in quotes after assistente."
+     }
+    },
+    {
+     "se_compare": "^\\s*(-m\\s+)?assistente\\b",
+     "spiega": {
+      "it": "Il comando comincia con python.",
+      "en": "The command starts with python."
+     },
+     "fai": {
+      "it": "Scrivi python davanti.",
+      "en": "Type python in front."
+     }
+    }
+   ]
+  },
+  {
+   "id": "chi_risponde",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Il comando risponde: [finto] Ciao! Sono l'assistente finto dell'Officina… Scrivi il nome del backend che ha risposto.",
+     "en": "The command answers: [finto] Ciao! Sono l'assistente finto dell'Officina… Type the name of the backend that answered."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il backend",
+     "en": "The backend"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*\\[?finto\\]?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: la parola fra parentesi quadre davanti alla risposta dice chi ha risposto. Qui il backend finto, quello delle risposte fisse.",
+     "en": "Right: the word in square brackets before the answer says who answered. Here the fake backend («finto»), the one with fixed answers."
+    },
+    "esito_no": {
+     "it": "Scrivi una sola parola: il nome che vedi fra parentesi quadre davanti alla risposta.",
+     "en": "Type one word only: the name you see in square brackets before the answer."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "groq|ollama",
+     "spiega": {
+      "it": "Quel backend qui non ha risposto.",
+      "en": "That backend did not answer here."
+     },
+     "fai": {
+      "it": "Guarda la parola fra parentesi quadre davanti alla risposta.",
+      "en": "Look at the word in square brackets before the answer."
+     }
+    },
+    {
+     "se_compare": "assistente",
+     "spiega": {
+      "it": "L'assistente è il programma: ti chiedo quale backend ha risposto per lui.",
+      "en": "The assistant is the program: the question is which backend answered for it."
+     },
+     "fai": {
+      "it": "Guarda la parola fra parentesi quadre.",
+      "en": "Look at the word in square brackets."
+     }
+    }
+   ]
+  },
+  {
+   "id": "variabile",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Vuoi che risponda Groq, solo per te, senza toccare il file assistente.json. Scrivi la riga del terminale che imposta la variabile d'ambiente giusta.",
+     "en": "You want Groq to answer, just for you, without touching the assistente.json file. Type the terminal line that sets the right environment variable."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga del terminale",
+     "en": "The terminal line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "ASSISTENTE_BACKEND\\s*=\\s*[\\\"']?groq\\b"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: la variabile d'ambiente ASSISTENTE_BACKEND vince sul file, che resta com'è per tutti gli altri.",
+     "en": "Right: the environment variable ASSISTENTE_BACKEND beats the file, which stays as it is for everyone else."
+    },
+    "esito_no": {
+     "it": "Serve il nome della variabile, il segno = e il valore. Il nome è nella quarta riga del file, nella scheda «Cambiare backend con una riga».",
+     "en": "You need the variable's name, the = sign and the value. The name is in the file's fourth line, in the lesson «Switching backend with one line»."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "\\\"backend\\\"\\s*:",
+     "spiega": {
+      "it": "Così cambi il file, che sta nel repo e vale per tutti.",
+      "en": "That changes the file, which lives in the repo and applies to everyone."
+     },
+     "fai": {
+      "it": "Usa la variabile d'ambiente: il suo nome, il segno = e il valore.",
+      "en": "Use the environment variable: its name, the = sign and the value."
+     }
+    },
+    {
+     "se_compare": "ASSISTENTE_BACKEND\\s*=\\s*[\\\"']?(finto|ollama)",
+     "spiega": {
+      "it": "La variabile è quella giusta, il valore no: volevi Groq.",
+      "en": "The variable is right, the value is not: you wanted Groq."
+     },
+     "fai": {
+      "it": "Cambia il valore dopo il segno =.",
+      "en": "Change the value after the = sign."
+     }
+    },
+    {
+     "se_compare": "ASSISTENTE_BACKEND\\s*=\\s*[\\\"']?\\w",
+     "spiega": {
+      "it": "Quel valore non è fra gli ammessi: l'assistente si fermerebbe con un errore.",
+      "en": "That value is not among the allowed ones: the assistant would stop with an error."
+     },
+     "fai": {
+      "it": "Scegli fra finto, ollama e groq.",
+      "en": "Choose among finto, ollama and groq."
+     }
+    },
+    {
+     "se_compare": "GROQ_API_KEY",
+     "spiega": {
+      "it": "GROQ_API_KEY è la variabile della chiave: qui ti chiedo quella che sceglie il backend.",
+      "en": "GROQ_API_KEY is the key's variable: here the question is the one that chooses the backend."
+     },
+     "fai": {
+      "it": "Usa ASSISTENTE_BACKEND.",
+      "en": "Use ASSISTENTE_BACKEND."
+     }
+    }
+   ]
+  },
+  {
+   "id": "segreto",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Ora l'assistente si ferma: «backend 'groq' scelto ma la variabile d'ambiente GROQ_API_KEY è vuota o assente». Sei in un Codespace: scrivi dove metti la chiave (bastano una o due parole).",
+     "en": "Now the assistant stops: the environment variable GROQ_API_KEY is empty or missing. You are in a Codespace: type where you put the key (one or two words are enough)."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Dove metti la chiave",
+     "en": "Where you put the key"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "segret|secret"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: in un segreto del Codespace, fuori dal repo. Il messaggio dell'assistente lo diceva: è un errore parlante.",
+     "en": "Right: in a Codespace secret, outside the repo. The assistant's message said so: it is a telling error."
+    },
+    "esito_no": {
+     "it": "Pensa al posto fuori dal repo che il Codespace offre per le chiavi: l'hai visto nella scheda «La chiave resta fuori dal file», passo 2.",
+     "en": "Think of the place outside the repo that the Codespace offers for keys: you saw it in the lesson «The key stays out of the file», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "assistente\\.json|\\.env",
+     "spiega": {
+      "it": "Mai in un file del repo: con git push finirebbe su GitHub, e la chiave con lui.",
+      "en": "Never in a repo file: with git push it would end up on GitHub, and the key with it."
+     },
+     "fai": {
+      "it": "Scrivi il posto fuori dal repo.",
+      "en": "Type the place outside the repo."
+     }
+    },
+    {
+     "se_compare": "^\\s*(nel\\s+)?(file|repo|terminale)\\s*$",
+     "spiega": {
+      "it": "Troppo generico, oppure è proprio il posto sbagliato.",
+      "en": "Too vague, or exactly the wrong place."
+     },
+     "fai": {
+      "it": "Riapri la scheda «La chiave resta fuori dal file», passo 2.",
+      "en": "Reopen the lesson «The key stays out of the file», step 2."
+     }
+    }
+   ]
+  },
+  {
+   "id": "riga_pulita",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Un collega ha scritto la chiave nel file. La riga ora è: \"variabile_chiave\": \"gsk_••••••••\" (i pallini coprono la chiave). Riscrivi la riga come deve essere.",
+     "en": "A colleague wrote the key in the file. The line now reads: \"variabile_chiave\": \"gsk_••••••••\" (the dots hide the key). Rewrite the line as it must be."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga corretta",
+     "en": "The fixed line"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\\"variabile_chiave\\\"\\s*:\\s*\\\"GROQ_API_KEY\\\""
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: nel file resta solo il nome della variabile. E la chiave che era scritta lì va sostituita con una nuova: ormai è esposta.",
+     "en": "Right: only the variable's name stays in the file. And the key that was written there must be replaced with a new one: by now it is exposed."
+    },
+    "esito_no": {
+     "it": "Serve la stessa riga con, al posto della chiave, il NOME della variabile d'ambiente fra virgolette. Il nome è nella scheda «La chiave resta fuori dal file», passo 2.",
+     "en": "You need the same line with, in place of the key, the NAME of the environment variable in quotes. The name is in the lesson «The key stays out of the file», step 2."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "gsk_",
+     "spiega": {
+      "it": "La chiave è ancora nella riga: nel file deve restare solo il nome della variabile.",
+      "en": "The key is still in the line: only the variable's name must stay in the file."
+     },
+     "fai": {
+      "it": "Sostituisci tutto ciò che comincia con gsk_ con il nome GROQ_API_KEY.",
+      "en": "Replace everything starting with gsk_ with the name GROQ_API_KEY."
+     }
+    },
+    {
+     "se_compare": "variabile_chiave\\s*[:=]\\s*GROQ_API_KEY",
+     "spiega": {
+      "it": "Mancano le virgolette: in un file JSON nomi e testi stanno fra virgolette.",
+      "en": "The quotes are missing: in a JSON file names and texts go in quotes."
+     },
+     "fai": {
+      "it": "Metti fra virgolette sia variabile_chiave sia GROQ_API_KEY.",
+      "en": "Put both variabile_chiave and GROQ_API_KEY in quotes."
+     }
+    },
+    {
+     "se_compare": "ASSISTENTE_BACKEND",
+     "spiega": {
+      "it": "ASSISTENTE_BACKEND sceglie il backend: qui serve il nome della variabile della chiave.",
+      "en": "ASSISTENTE_BACKEND chooses the backend: here you need the name of the key's variable."
+     },
+     "fai": {
+      "it": "Usa GROQ_API_KEY.",
+      "en": "Use GROQ_API_KEY."
+     }
+    }
+   ]
+  },
+  {
+   "id": "limite",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "fai": [
+    {
+     "it": "Groq rifiuta la richiesta: «riprova fra 12 secondi». Che cosa fa un programma fatto bene? Scrivi una parola fra queste tre: aspetta, inventa, riprova.",
+     "en": "Groq refuses the request: try again in 12 seconds. What does a well-made program do? Type one of these three words: aspetta (wait), inventa (make up), riprova (retry)."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Una parola",
+     "en": "One word"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\s*aspetta\\w*\\s*\\.?\\s*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: aspetta il tempo indicato, poi riprova. È il limite d'uso del piano gratuito: si rispetta, non si aggira.",
+     "en": "Right: it waits the stated time, then retries. It is the free plan's usage limit: you respect it, you do not dodge it."
+    },
+    "esito_no": {
+     "it": "Scrivi una sola delle tre parole: aspetta, inventa, riprova.",
+     "en": "Type just one of the three words: aspetta, inventa, riprova."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "inventa",
+     "spiega": {
+      "it": "Inventare una risposta è un ripiego silenzioso: nessuno saprebbe che è finta.",
+      "en": "Making up an answer is a silent fallback: nobody would know it is fake."
+     },
+     "fai": {
+      "it": "Scegli un'altra parola.",
+      "en": "Choose another word."
+     }
+    },
+    {
+     "se_compare": "riprova",
+     "spiega": {
+      "it": "Riprovare subito consuma altre richieste e il rifiuto continua.",
+      "en": "Retrying at once uses up more requests and the refusal goes on."
+     },
+     "fai": {
+      "it": "Scegli un'altra parola.",
+      "en": "Choose another word."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Hai lanciato l'assistente, letto chi ha risposto, scelto Groq senza toccare il file, messo la chiave al posto giusto, tolto una chiave da un file e rispettato il limite d'uso. Sono i passi che servono ogni volta che un programma usa un modello.",
+  "en": "You ran the assistant, read who answered, chose Groq without touching the file, put the key in the right place, removed a key from a file and respected the usage limit. These are the steps needed every time a program uses a model."
+ }
+}

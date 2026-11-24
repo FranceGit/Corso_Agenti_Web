@@ -34,6 +34,8 @@ const STILE = `
 .lz-${COMPONENTE} .ds-verdetti .giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .ds-verdetti .quasi { border-left-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
 .lz-${COMPONENTE} .ds-verdetti .sbagliato, .lz-${COMPONENTE} .ds-verdetti .vuoto { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .ds-nota { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--ka-linea); border-radius: 10px; font-size: 14px; color: var(--ka-tenue); }
+.lz-${COMPONENTE} .ds-nota b { display: block; color: var(--ka-inchiostro); }
 .lz-${COMPONENTE} .ds-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 `;
 
@@ -143,9 +145,9 @@ export function geometriaEtichette(sc, kit, vista, difese) {
     metti("server_sotto", E.server_sotto, G.server.x + 12, G.server.y + 46, PX.testo, { riquadro: riq(G.server) });
     metti("env", E.env, G.server.x + 12, G.server.y + G.server.h - 40, PX.testo, { riquadro: riq(G.server) });
     metti("env_nome", sc.variabile_credenziali, G.server.x + 12, G.server.y + G.server.h - 22, PX.testo, { mono: true, riquadro: riq(G.server) });
-    metti("stdin", "stdin", (G.client.x + G.client.w + G.server.x) / 2, G.stdin - 18, PX.testo, { mono: true, anchor: "middle" });
-    metti("stdout", "stdout", (G.client.x + G.client.w + G.server.x) / 2, G.stdout - 18, PX.testo, { mono: true, anchor: "middle" });
-    metti("stderr", "stderr", G.vassoio.x - 8, G.vassoio.y + 32, PX.testo, { mono: true, anchor: "end" });
+    metti("stdin", E.canale_andata, (G.client.x + G.client.w + G.server.x) / 2, G.stdin - 18, PX.testo, { mono: true, anchor: "middle" });
+    metti("stdout", E.canale_ritorno, (G.client.x + G.client.w + G.server.x) / 2, G.stdout - 18, PX.testo, { mono: true, anchor: "middle" });
+    metti("stderr", E.canale_log, G.vassoio.x - 8, G.vassoio.y + 32, PX.testo, { mono: true, anchor: "end" });
   } else if (vista === "http") {
     const G = GEO.http;
     metti("client", E.client, G.client.x + 12, G.client.y + 26, PX.nome, { grassetto: true, riquadro: riq(G.client) });
@@ -195,7 +197,7 @@ export function monta(radice, lez, contesto) {
   R.inserisciStile(COMPONENTE, STILE);
   const s_ = R.svg, h = R.html, tx = R.testo;
 
-  const s = { vista: "stdio", comandi: [], stampa: false, risposta: "json", difese: { ascolto: "locale", origin: true, token: true, pubblico: true, ambiti: true }, scelte: {}, verificato: false };
+  const s = { vista: "stdio", comandi: [], stampa: false, risposta: "json", difese: { ascolto: "locale", origin: true, token: true, pubblico: true, ambiti: true }, nota: null, scelte: {}, verificato: false };
   let diario = [], ultimo = null, verdetti = [];
   let vistaScena = null;
 
@@ -217,7 +219,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "ds-scelta" }, h("span", {}, `${riempi(T.caso, { n: i + 1 })}: ${c.testo}`), sel));
   });
-  zonaDecidi.append(h("div", { class: "ds-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "ds-azioni" }, btnControlla));
   const bottone = (testo, fn) => h("div", { class: "ds-azioni" }, h("button", { class: "btn btn-primario", onclick: fn }, testo));
   const gruppi = {
     stdio: gruppo("stdio", E.stampa, inStampa.nodo, bottone(E.manda, () => avvia("stdio"))),
@@ -389,7 +392,7 @@ export function monta(radice, lez, contesto) {
     if (nastro) { nastro.ferma(); Ht.corsiaR.style.removeProperty("stroke"); }
     await R.pulsa(Ht.client, { scala: 1.04 });
     if (!vivo()) return false;
-    scriviPannello(T[`breve_http_${seq.esito}`], riempi(T.nota_versione, { versione: sc.versione_protocollo }), "ok", false);
+    scriviPannello(T[`breve_http_${seq.esito}`], riempi(T.nota_versione, { revisione: sc.versione_protocollo }), "ok", false);
     riga1.setAttribute("font-weight", "800");
     riga2.setAttribute("fill", C("tenue"));
     riga2.setAttribute("font-weight", "500");
@@ -558,30 +561,32 @@ export function monta(radice, lez, contesto) {
     verdetti = [];
     disegnaFermo();
   }
+  /**
+   * «Decidi tu» a comando: «Controlla» ripercorre la situazione 1 e ne mostra la spiegazione; ogni pressione dopo
+   * («Mostra la prossima») fa lo stesso con la successiva. Nessuna attesa a tempo.
+   */
   async function controlla() {
-    if (s.vista !== "decidi") return;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && verdetti.length >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    verdetti = [];
+    if (!s.verificato) { s.verificato = true; verdetti = []; }
     disegnaFermo();
     const gen = R.generazione;
     const v = verifica(sc, s);
     const salva = { ...s.difese };
-    for (let i = 0; i < sc.casi.length; i++) {
-      const g = trova(sc.risposte_gioco, sc.casi[i].migliore, "risposta");
-      mostraVista(g.vista);
-      scriviPannello(riempi(E.caso_corrente, { n: i + 1, totale: sc.casi.length }), " ", null, false);
-      let ok;
-      if (g.vista === "stdio") ok = await animaStdio(!!g.stampa);
-      else { s.difese = { ascolto: "locale", origin: true, token: true, pubblico: true, ambiti: true }; disegnaCancelli(); azzeraVisite(false); ok = await unaVisita(g.visita, null); await R.camera(cam, null, VB, { durata: D.media }); }
-      s.difese = salva;
-      if (!ok || gen !== R.generazione) return;
-      verdetti = [...verdetti, v.righe[i]];
-      disegnaDestra();
-      if (!(await R.attendi(D.pausa)) || gen !== R.generazione) return;
-    }
-    mostraVista("visite");
+    const i = verdetti.length;
+    const g = trova(sc.risposte_gioco, sc.casi[i].migliore, "risposta");
+    mostraVista(g.vista);
+    scriviPannello(riempi(E.caso_corrente, { n: i + 1, totale: sc.casi.length }), " ", null, false);
+    let ok;
+    if (g.vista === "stdio") ok = await animaStdio(!!g.stampa);
+    else { s.difese = { ascolto: "locale", origin: true, token: true, pubblico: true, ambiti: true }; disegnaCancelli(); azzeraVisite(false); ok = await unaVisita(g.visita, null); await R.camera(cam, null, VB, { durata: D.media }); }
+    s.difese = salva;
+    if (!ok || gen !== R.generazione) return false;
+    verdetti = [...verdetti, v.righe[i]];
+    aggiornaComandi();
     disegnaDestra();
+    return true;
   }
 
   // ------------------------------------------------ disegno dello stato e finestra ④
@@ -597,7 +602,7 @@ export function monta(radice, lez, contesto) {
     if (s.vista === "decidi") {
       f.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato && verdetti.length === sc.casi.length) { const v = verifica(sc, s); f.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi))); }
-      else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_decidi)));
+      else f.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, s.verificato && verdetti.length ? riempi(T.rivelate, { n: verdetti.length, totale: sc.casi.length }) : E.consegna_decidi)));
       if (verdetti.length) f.push(h("div", { class: "ds-verdetti" }, ...verdetti.map((r) => h("div", { class: r.esito }, r.testo))));
     } else {
       f.push(h("h3", {}, E.titolo_destra));
@@ -605,6 +610,8 @@ export function monta(radice, lez, contesto) {
       f.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : attesa)));
       if (diario.length) f.push(h("h4", {}, E.diario), h("div", { class: "ds-diario" }, ...diario.map((d) => h("div", { class: d.classe }, d.testo))));
     }
+    // nota facoltativa «per chi vuole» (nomi tecnici): solo nei passi che la dichiarano nello stato
+    if (s.nota) f.push(h("div", { class: "ds-nota" }, h("b", {}, E.nota_titolo), h("div", {}, sc.note[s.nota])));
     f.push(h("div", { class: "ds-regola" }, E.regola));
     destra.replaceChildren(...f);
   }
@@ -618,6 +625,7 @@ export function monta(radice, lez, contesto) {
     interDifese.ambiti.inp.disabled = !s.difese.token;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
     for (const g of GRUPPI) gruppi[g].classList.toggle("nascosto", !s.comandi.includes(g));
+    btnControlla.textContent = !s.verificato || verdetti.length === 0 ? E.controlla : verdetti.length >= sc.casi.length ? E.rivelate_tutte : E.prossima;
   }
   function disegnaFermo() {
     R.annulla();
@@ -638,10 +646,11 @@ export function monta(radice, lez, contesto) {
     if (Object.keys(n.difese).sort().join() !== [...DIFESE].sort().join()) throw new Error("stato_animazione: difese incomplete");
     trova(sc.ascolti, n.difese.ascolto, "ascolto");
     if (!["json", "sse"].includes(n.risposta)) throw new Error(`stato_animazione: risposta sconosciuta «${n.risposta}»`);
+    if (n.nota !== null && !(typeof sc.note[n.nota] === "string" && !n.nota.startsWith("_"))) throw new Error(`stato_animazione: nota sconosciuta «${n.nota}»`);
     for (const [id, r] of Object.entries(n.scelte)) { trova(sc.casi, id, "caso"); trova(sc.risposte_gioco, r, "risposta"); }
     R.annulla();
     Object.assign(s, n, { difese: { ...n.difese }, scelte: { ...n.scelte }, comandi: [...n.comandi] });
-    diario = []; ultimo = null; verdetti = [];
+    diario = []; ultimo = null; verdetti = s.verificato ? verifica(sc, s).righe : [];
     disegnaFermo();
     // ingresso del passo: la scena si presenta, nessuna richiesta parte da sola
     if (vistaScena === "stdio") R.pulsa(G3.stdio, { scala: 1.01 });
@@ -656,6 +665,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, avvia, controlla },
+    _prova: { stato: s, regia: R, avvia, controlla, rivelati: () => verdetti.length },
   };
 }

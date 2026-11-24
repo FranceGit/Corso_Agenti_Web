@@ -1,11 +1,13 @@
-// Lezione interattiva "Il silenzio che costa" (PO5.2), riscritta con il kit delle animazioni (contesto.kit, carta di
+// Lezione interattiva "Gli altri guasti e il conto dei limiti" (PO5.2, approfondimento B di O5; componente silenzio_costoso), scritta con il kit delle animazioni (contesto.kit, carta di
 // stile docs/CARTA_STILE_ANIMAZIONI.md). Quattro viste:
 //  «chiave»  la chiave GROQ_API_KEY viaggia fra quattro posti; compaiono uno a uno quelli che la vedono, con il raggio;
 //  «guasti»  lo stesso guasto in due colonne: il terminale dell'assistente scrive l'errore parlante e il codice di uscita,
-//            la campagna del repo adottato si riempie lead per lead (punteggi 50, buste vuote che volano) e «riesce»;
-//  «limiti»  20 chiamate sulla linea del tempo: la finestra di 60 s scorre, il contatore dei token del minuto sale fino al
-//            muro del limite; dal primo 429 l'assistente si ferma e dice quando riprovare, il repo svuota le risposte;
-//  «decidi»  sei frammenti timbrati uno per uno dopo «Controlla».
+//            la campagna di campagne-crm (il repo d'esempio di O2) si riempie contatto per contatto (stato «unknown», buste
+//            vuote che volano) e dichiara «Campaign completed»;
+//  «limiti»  le chiamate della campagna sulla linea del tempo: la finestra di 60 s scorre, il contatore dei token del minuto sale fino al
+//            tetto; dal primo 429 l'assistente si ferma e dice quando riprovare, campagne-crm lascia vuote le risposte;
+//  «decidi»  sei casi: «Controlla» rivela il primo giudizio, «Mostra la prossima» gli altri, uno per pressione (mai a tempo).
+// Legenda della scena nella finestra 4.
 // Modello, limiti del piano gratuito, testi e dati: tutti dallo scenario (nulla di cablato nel modulo).
 
 const COMPONENTE = "silenzio_costoso";
@@ -60,9 +62,9 @@ export function vedono(sc, idDove) {
   return sc.chi.filter((c) => d.chi.includes(c.id)).map((c) => c.id);
 }
 /**
- * La campagna del repo adottato contro i limiti del minuto (finestra mobile di 60 s, numeri illustrativi): per ogni
+ * La campagna di campagne-crm contro i limiti del minuto (finestra mobile di 60 s, numeri illustrativi): per ogni
  * chiamata il lead, l'indice nel lead, l'istante, se passa e i token nella finestra; il primo 429, l'attesa che
- * l'assistente dichiarerebbe e quante risposte il repo adottato svuota.
+ * l'assistente dichiarerebbe e quante risposte campagne-crm lascia vuote.
  */
 export function campagna(sc, s) {
   const c = sc.campagna, g = sc.groq;
@@ -92,8 +94,8 @@ export function campagna(sc, s) {
   return { chiamate, primo, attesa, vuote: chiamate.filter((x) => !x.ok).length, vere: chiamate.filter((x) => x.ok).length, maxFinestra, durata: t };
 }
 /**
- * Esito dello stesso guasto per le due colonne: righe del terminale dell'assistente, codice di uscita, chiamate del repo
- * adottato (vera o vuota) e stato del repo (ok, non_parte, silenzio).
+ * Esito dello stesso guasto per le due colonne: righe del terminale dell'assistente, codice di esito, chiamate di
+ * campagne-crm (vera o vuota) e come si comporta (ok, non_parte, silenzio).
  */
 export function esitoGuasto(sc, s) {
   const T = sc.testi, g = trova(sc.guasti, s.guasto, "guasto");
@@ -120,13 +122,19 @@ export function esitoGuasto(sc, s) {
   const testo = s.guasto === "nessuno" ? T.esito_nessuno : riempi(T.esito_guasto, { guasto: g.nome, n: uscita, repo });
   return { guasto: g, terminale, completo, uscita, repo: g.repo, chiamate: risultato, vuote, testo, fermaAlla: s.guasto === "limite" ? cam.primo : s.guasto === "nessuno" ? null : g.chiamata };
 }
-/** Valori di ogni lead nella colonna del repo adottato: punteggio vero o di ripiego, busta piena o vuota. */
+/**
+ * Valori di ogni contatto nella colonna di campagne-crm: lo stato della sua risposta (quello vero, oppure quello di ripiego
+ * che replies.py da' a un testo vuoto) e la busta, piena o vuota. Quale chiamata scrive l'email e quale legge la risposta
+ * lo dice lo scenario (campagna.ordine_chiamate).
+ */
 export function righeRepo(sc, esito) {
+  const ordine = sc.campagna.ordine_chiamate;
+  const iEmail = ordine.indexOf("email"), iEtichetta = ordine.indexOf("etichetta");
+  if (iEmail < 0 || iEtichetta < 0 || ordine.length !== sc.campagna.chiamate_per_lead) throw new Error("campagna.ordine_chiamate deve nominare «email» ed «etichetta», una voce per chiamata");
   return sc.lead.map((l, k) => {
     const ch = esito.chiamate.filter((c) => c.lead === k);
-    const punteggio = ch[0].vera ? l.punteggio : sc.ripiego.punteggio;
-    const email = ch[2].vera;
-    return { nome: l.nome_breve, punteggio, ripiego: !ch[0].vera, email, vuote: ch.filter((c) => !c.vera).length };
+    const vera = ch[iEtichetta].vera;
+    return { nome: l.nome_breve, stato: vera ? l.stato : sc.ripiego.stato, ripiego: !vera, email: ch[iEmail].vera, vuote: ch.filter((c) => !c.vera).length };
   });
 }
 export function verifica(sc, s) {
@@ -189,11 +197,11 @@ export function geometria(sc, kit, vista) {
     });
   } else if (vista === "guasti") {
     out.push({ id: "assistente", x: GEO.term.x, y: 52, anchor: "start", testo: E.assistente, px: PX.nome, grassetto: true });
-    out.push({ id: "repo", x: GEO.righe_repo.x, y: 52, anchor: "start", testo: E.repo_adottato, px: PX.nome, grassetto: true });
+    out.push({ id: "repo", x: GEO.righe_repo.x, y: 52, anchor: "start", testo: E.altro, px: PX.nome, grassetto: true });
   } else if (vista === "limiti") {
     out.push({ id: "token_minuto", x: GEO.barra.x, y: 52, anchor: "start", testo: E.token_minuto, px: PX.testo, grassetto: true });
     out.push({ id: "sx", x: 16, y: GEO.esiti_limiti.y + 24, anchor: "start", testo: E.assistente, px: PX.nome, grassetto: true, riquadro: { x0: 8, x1: 292, y0: GEO.esiti_limiti.y, y1: GEO.esiti_limiti.y + GEO.esiti_limiti.h } });
-    out.push({ id: "dx", x: 316, y: GEO.esiti_limiti.y + 24, anchor: "start", testo: E.repo_adottato, px: PX.nome, grassetto: true, riquadro: { x0: 308, x1: 592, y0: GEO.esiti_limiti.y, y1: GEO.esiti_limiti.y + GEO.esiti_limiti.h } });
+    out.push({ id: "dx", x: 316, y: GEO.esiti_limiti.y + 24, anchor: "start", testo: E.altro, px: PX.nome, grassetto: true, riquadro: { x0: 308, x1: 592, y0: GEO.esiti_limiti.y, y1: GEO.esiti_limiti.y + GEO.esiti_limiti.h } });
   }
   return out;
 }
@@ -213,6 +221,7 @@ ${L} .sc-azioni .btn { justify-content: center; width: 100%; }
 ${L} .sc-scelta { display: grid; gap: 3px; margin: 6px 0; font-size: 14px; }
 ${L} .sc-dettaglio { font-size: 14px; margin: 6px 0; overflow-wrap: anywhere; }
 ${L} .sc-scheda { margin: 8px 0; padding: 8px 10px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); border-radius: 0 10px 10px 0; font-size: 14px; }
+${L} .sc-voce { margin: 3px 0; }
 ${L} .sc-scheda h4 { margin: 0 0 4px; font-size: 13px; color: var(--ka-tenue); }
 ${L} .sc-scheda.sc-esercizio { border-left-color: var(--ka-agente); background: var(--ka-agente-chiaro); }
 ${L} .sc-elenco { display: grid; gap: 5px; margin: 6px 0; }
@@ -241,6 +250,7 @@ export function monta(radice, lez, contesto) {
   const s = { vista: "chiave", dove: sc.dove[0].id, guasto: sc.guasti[0].id, pausa: sc.campagna.pausa_repo_s, token_chiamata: sc.scelte_token[0], scelte: {}, verificato: false, comandi: [], avvio: "" };
   let ultimo = null;
   let casoCorrente = -1;
+  let rivelati = 0; // «Decidi tu»: spiegazioni gia' rivelate, una per ogni comando dello studente (mai a tempo)
   let postoMostrato = null;
 
   // ------------------------------------------------ comandi (finestra 3)
@@ -260,7 +270,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "sc-scelta" }, h("span", {}, `${riempi(E.frammento, { n: i + 1 })} · ${c.testo}`), sel));
   });
-  zonaDecidi.append(h("div", { class: "sc-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "sc-azioni" }, btnControlla));
   comandi.append(h("h3", {}, E.titolo_comandi), gruppo("dove", E.dove, segDove), gruppo("guasto", E.guasto, selGuasto),
     gruppo("token", E.token, selToken), gruppo("pausa", E.pausa, selPausa), gruppo("decidi", null, zonaDecidi), gruppo("rilancia", null, h("div", { class: "sc-azioni" }, btnRilancia)));
 
@@ -382,8 +393,8 @@ export function monta(radice, lez, contesto) {
     v.cam.append(s_("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 8, fill: C("neutro", "chiaro") }));
     v.riempi = s_("rect", { x: b.x, y: b.y, width: 0, height: b.h, rx: 8, fill: C("dato") });
     const xc = v.xToken(g.token_al_minuto);
-    v.muro = s_("rect", { x: xc - 3, y: b.y - 6, width: 6, height: b.h + 12, rx: 3, fill: C("errore", "testo") });
-    v.cam.append(v.riempi, v.muro, tx({ x: xc - 8, y: 52, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("errore", "testo") }, riempi(E.limite, { n: g.token_al_minuto })));
+    v.taccaTetto = s_("rect", { x: xc - 3, y: b.y - 6, width: 6, height: b.h + 12, rx: 3, fill: C("errore", "testo") });
+    v.cam.append(v.riempi, v.taccaTetto, tx({ x: xc - 8, y: 52, "text-anchor": "end", "font-size": PX.testo, "font-weight": 700, fill: C("errore", "testo") }, riempi(E.limite, { n: g.token_al_minuto })));
     v.contaToken = tx({ x: b.x, y: b.y + b.h + 20, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
     v.cam.append(v.contaToken);
     v.asse = s_("g", {});
@@ -492,7 +503,7 @@ export function monta(radice, lez, contesto) {
     const spans = scriviTerminale(righeTerminale(e));
     spans.forEach((x) => x.setAttribute("opacity", "0"));
     for (const sp of spans) { if (!(await R.anima(sp, [{ opacity: 0 }, { opacity: 1 }], { durata: D.riga * 3 }))) return false; sp.setAttribute("opacity", "1"); }
-    // repo adottato
+    // campagne-crm
     if (e.repo === "non_parte") {
       V.righe.forEach((r) => r.g.setAttribute("opacity", "0"));
       if (!(await R.anima(V.nonParte, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media }))) return false;
@@ -504,7 +515,7 @@ export function monta(radice, lez, contesto) {
         const r = righe[k], vr = V.righe[k];
         vr.rect.style.setProperty("stroke", C("azione"));
         const ruolo = r.ripiego ? "avviso" : "ok";
-        vr.badgeT.textContent = r.punteggio;
+        vr.badgeT.textContent = r.stato;
         vr.badgeF.style.setProperty("fill", C(ruolo, "chiaro"));
         vr.badgeT.style.setProperty("fill", C(ruolo, "testo"));
         if (!(await Promise.all([R.anima(vr.badgeF, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media }), R.anima(vr.badgeT, [{ opacity: 0 }, { opacity: 1 }], { durata: D.media })])).every(Boolean)) return false;
@@ -551,7 +562,7 @@ export function monta(radice, lez, contesto) {
     disegnaAsse(cam);
     V.punti.replaceChildren(); V.sx.replaceChildren(); V.dx.replaceChildren(); V.note.replaceChildren();
     V.riempi.setAttribute("width", "0");
-    V.muro.style.setProperty("fill", C("errore", "testo"));
+    V.taccaTetto.style.setProperty("fill", C("errore", "testo"));
     V.finestra.setAttribute("opacity", "0.7");
     const a = GEO.asse;
     let tokenMostrati = 0;
@@ -584,8 +595,8 @@ export function monta(radice, lez, contesto) {
       V.riempi.setAttribute("width", String(Math.max(0, V.xToken(verso) - GEO.barra.x)));
       if (!ch.ok && !fermo) {
         fermo = true;
-        V.muro.style.setProperty("fill", C("errore"));
-        if (!(await R.pulsa(V.muro, { scala: 1.4 }))) return false;
+        V.taccaTetto.style.setProperty("fill", C("errore"));
+        if (!(await R.pulsa(V.taccaTetto, { scala: 1.4 }))) return false;
         R.nota(V.note, { x: V.xToken(g.token_al_minuto) - 8, y: GEO.barra.y + GEO.barra.h + 22, testo: riempi(T.nota_429, { attesa: cam.attesa }), ruolo: "errore", ancora: "end", grassetto: true, max: LIM.nota.max, maxRighe: 2 });
         rigaSx.textContent = riempi(T.sx_fermo, { n: ch.i });
         rigaSx.style.setProperty("fill", C("ok", "testo"));
@@ -625,22 +636,26 @@ export function monta(radice, lez, contesto) {
       V.progressi.append(s_("circle", { cx: x, cy: GEO.progressi_y, r: 10, fill: C(r, i < n ? "tinta" : "chiaro"), stroke: C(r), "stroke-width": 2 }));
     });
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rivela la prima spiegazione, ogni pressione dopo («Mostra la
+   * prossima») rivela la successiva; dopo l'ultima compare il conto delle giuste. Nessuna attesa a tempo: lo studente
+   * legge quanto vuole. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete.
+   */
   async function controlla() {
-    s.verificato = true;
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && rivelati >= sc.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; rivelati = 0; }
+    const i = rivelati;
     casoCorrente = -1;
     disegnaFermo();
-    if (s.vista !== "decidi") return false;
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.casi.length; i++) {
-      casoCorrente = i;
-      disegnaDestra();
-      const g = mostraFrammento(i, { timbro: true });
-      if (!(await R.anima(g, [{ opacity: 0, transform: "translate(0px, -30px)" }, { opacity: 1, transform: "translate(0px, 0px)" }], { durata: D.media, curva: kit.CURVE.rimbalzo }))) return false;
-      disegnaProgressi(i + 1, v.righe.map((r) => r.esito));
-      if (!(await R.attendi(D.pausa * 1.5))) return false;
-    }
-    casoCorrente = -1;
+    const g = mostraFrammento(i, { timbro: true });
+    if (!(await R.anima(g, [{ opacity: 0, transform: "translate(0px, -30px)" }, { opacity: 1, transform: "translate(0px, 0px)" }], { durata: D.media, curva: kit.CURVE.rimbalzo }))) return false;
+    disegnaProgressi(i + 1, v.righe.map((r) => r.esito));
+    rivelati = i + 1;
+    casoCorrente = i;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -667,13 +682,20 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
   }
   function scheda(classe, titolo, ...figli) { return h("div", { class: `sc-scheda ${classe}` }, titolo ? h("h4", {}, titolo) : null, ...figli); }
+  /** Legenda della scena: ogni figura ha la sua riga (segno: che cosa vuol dire). Senza la voce della vista si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda[s.vista];
+    if (!Array.isArray(righe)) throw new Error(`legenda mancante per la vista «${s.vista}»`);
+    return righe.length ? [scheda("sc-legenda", E.titolo_legenda, ...righe.map((r) => h("div", { class: "sc-voce" }, h("b", {}, `${r.segno}: `), r.significa)))] : [];
+  }
   function disegnaDestra() {
     const figli = [h("h3", {}, E.titolo_esiti)];
     if (s.vista === "decidi") {
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "sc-elenco" }, ...v.righe.map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
+        const rivelateTutte = rivelati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${!rivelateTutte ? "neutro" : v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, rivelateTutte ? v.sintesi : riempi(T.rivelate, { n: rivelati, totale: v.totali }))));
+        figli.push(h("div", { class: "sc-elenco" }, ...v.righe.slice(0, rivelati).map((r, i) => h("div", { class: `${r.esito}${i === casoCorrente ? " corrente" : ""}` }, r.testo))));
       } else figli.push(h("p", { class: "sc-dettaglio" }, E.consegna_decidi));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : E[`titolo_${s.vista}`])));
@@ -683,6 +705,7 @@ export function monta(radice, lez, contesto) {
         figli.push(scheda("", E.titolo_limiti_groq, h("div", {}, riempi(T.limiti, { modello: g.modello, rpm: g.richieste_al_minuto, tpm: g.token_al_minuto, rpd: g.richieste_al_giorno, data: g.verificato_il }))));
       }
     }
+    figli.push(...schedaLegenda());
     figli.push(scheda("sc-esercizio", E.titolo_esercizio, h("b", {}, riempi(T.esercizio, { n: sc.esercizio.numero, titolo: sc.esercizio.titolo })), h("div", {}, sc.esercizio.cosa)), h("div", { class: "sc-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
@@ -692,6 +715,7 @@ export function monta(radice, lez, contesto) {
     selPausa.value = String(s.pausa);
     selToken.value = String(s.token_chiamata);
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || rivelati === 0 ? E.controlla : rivelati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const id of GRUPPI) gruppi[id].classList.toggle("nascosto", !s.comandi.includes(id));
   }
 
@@ -713,6 +737,7 @@ export function monta(radice, lez, contesto) {
   function cambia(diff) {
     Object.assign(s, diff);
     s.verificato = false;
+    rivelati = 0;
     ultimo = null;
     return anima();
   }
@@ -721,6 +746,8 @@ export function monta(radice, lez, contesto) {
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    rivelati = 0;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -739,6 +766,7 @@ export function monta(radice, lez, contesto) {
     for (const [id, r] of Object.entries(nuovo.scelte)) { trova(sc.casi, id, "caso"); trova(sc.risposte_gioco, r, "risposta"); }
     R.annulla();
     Object.assign(s, nuovo);
+    rivelati = s.verificato ? sc.casi.length : 0;
     ultimo = null;
     casoCorrente = -1;
     postoMostrato = null;
@@ -748,5 +776,5 @@ export function monta(radice, lez, contesto) {
 
   radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
   applica({});
-  return { applica, distruggi() { R.annulla(); }, _prova: { stato: s, regia: R, anima, controlla } };
+  return { applica, distruggi() { R.annulla(); }, _prova: { rivelati: () => rivelati, stato: s, regia: R, anima, controlla } };
 }
