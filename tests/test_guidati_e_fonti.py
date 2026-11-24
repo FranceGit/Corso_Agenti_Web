@@ -136,6 +136,21 @@ def test_rimando_alla_scheda_nella_vista(dati_pilota, tmp_path):
     assert en["passi"][0]["scheda"]["titolo"] == "The four windows of the lesson"
 
 
+def test_riquadro_del_passo_nella_vista(dati_pilota, tmp_path):
+    """GIRO 2 O8: il materiale da leggere (una traccia, la scheda di un allarme) sta in un riquadro a parte, nella lingua
+    chiesta; un passo senza riquadro ha None; un riquadro senza righe ferma l'avvio."""
+    riq = {"titolo": {"it": "La traccia", "en": "The trace"}, "righe": [{"it": "1. riga", "en": "1. row"}, {"it": "2. riga", "en": "2. row"}]}
+    _riscrivi_prova(dati_pilota, lambda e: e["passi"][0].update(riquadro=riq))
+    c = client(dati_pilota, tmp_path / "s")
+    v = c.get(f"/api/officina/guidati/{EID}?lingua=it").json()
+    assert v["passi"][0]["riquadro"] == {"titolo": "La traccia", "righe": ["1. riga", "2. riga"]}
+    assert v["passi"][1]["riquadro"] is None
+    assert c.get(f"/api/officina/guidati/{EID}?lingua=en").json()["passi"][0]["riquadro"]["righe"] == ["1. row", "2. row"]
+    _riscrivi_prova(dati_pilota, lambda e: e["passi"][0].update(riquadro={"titolo": riq["titolo"], "righe": []}))
+    with pytest.raises(ErroreConfigurazione):
+        crea_app(config_da(dati_pilota), cartella_stato=tmp_path / "s1")
+
+
 @pytest.mark.parametrize("scheda, errore", [
     ({"pillola": "PO9.9"}, "scheda PO9.9 inesistente"),
     ({"pillola": "PO0.1", "segmento": "nessuno"}, "non ha il passo 'nessuno'"),

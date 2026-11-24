@@ -1,7 +1,7 @@
 """Esercizi guidati a passi dell'Officina (PILOTA, regola di France 4; CONTRATTO_PILOTA §5).
 
 Un esercizio guidato e' un file di DATI (cartella officina.cartella_esercizi_guidati), scritto dagli agenti dei
-contenuti senza toccare codice: passi numerati con dove / fai / comando / guarda, e per i passi con consegna un
+contenuti senza toccare codice: passi numerati con dove / riquadro (facoltativo) / fai / comando / guarda, e per i passi con consegna un
 controllo deterministico sul testo incollato dallo studente (espressioni regolari scritte nel file) e i messaggi
 «se compare questo errore fai così». Il server controlla un passo alla volta e ricorda i passi superati nello stato
 dello studente dell'Officina (StatoStudente.guidati). Le espressioni dei controlli e degli errori non escono verso
@@ -67,10 +67,18 @@ class RimandoScheda(Base):
     segmento: Optional[str] = Field(default=None, min_length=1)
 
 
+class Riquadro(Base):
+    """GIRO 2 O8 (24/11/2026): un materiale da leggere nel passo (una traccia, la scheda di un allarme), mostrato in un
+    riquadro a parte, una riga sotto l'altra, prima del «Fai»: cosi' le sue righe non si mescolano con le istruzioni."""
+    titolo: Testo
+    righe: list[Testo] = Field(min_length=1)
+
+
 class Passo(Base):
     id: str = Field(pattern=r"^[a-z0-9_]+$")
     scheda: Optional[RimandoScheda] = None
     dove: Testo
+    riquadro: Optional[Riquadro] = None
     fai: list[Testo] = Field(min_length=1)
     comando: Optional[str] = Field(default=None, min_length=1)
     guarda: Testo
@@ -180,6 +188,7 @@ class EserciziGuidati:
         st = self._verifica_aperto(email, e)
         superati = st.guidati.get(eid, [])
         passi = [{"id": p.id, "numero": i, "dove": p.dove.model_dump(), "fai": [x.model_dump() for x in p.fai],
+                  "riquadro": p.riquadro.model_dump() if p.riquadro else None,
                   "comando": p.comando, "guarda": p.guarda.model_dump(),
                   "consegna": {"etichetta": p.consegna.etichetta.model_dump()} if p.consegna else None,
                   "superato": p.id in superati, "scheda": self._rimando(p.scheda, lingua)}

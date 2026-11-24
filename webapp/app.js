@@ -1781,6 +1781,7 @@ function disegnaGuidato(area, c, g) {
     return h("li", { class: `guidato-passo ${p.superato ? "superato" : ""} ${aperto ? "" : "chiuso"}`, "data-passo": p.id },
       rimandoScheda(p.scheda),
       h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_dove")), " ", p.dove),
+      riquadroGuidato(p.riquadro),
       h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_fai")), h("ol", {}, p.fai.map((x) => h("li", {}, x)))),
       p.comando ? h("pre", { class: "guidato-comando" }, h("code", {}, p.comando)) : null,
       h("div", { class: "guidato-riga" }, h("b", {}, t("prova_tu_guarda")), " ", p.guarda),
@@ -1792,6 +1793,13 @@ function disegnaGuidato(area, c, g) {
     h("h2", {}, g.titolo), h("p", {}, g.introduzione),
     h("ol", { class: "guidato-passi" }, passi),
     g.completato ? h("div", { class: "guidato-conclusione", role: "status" }, icona("spunta"), g.conclusione) : null));
+}
+
+/** GIRO 2 O8: il materiale da leggere di un passo (una traccia, la scheda di un allarme) in un riquadro a parte, una riga
+ *  sotto l'altra, prima del «Fai»: le sue righe non si confondono con le istruzioni numerate. */
+function riquadroGuidato(r) {
+  if (!r) return null;
+  return h("div", { class: "guidato-riquadro" }, h("b", {}, r.titolo), ...r.righe.map((x) => h("div", { class: "guidato-riquadro-riga" }, x)));
 }
 
 /** Il rimando alla scheda da riaprire (CORREZIONI-STUDENTE): codice visibile, titolo e, se c'e', il passo della scheda. */

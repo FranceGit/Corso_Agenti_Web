@@ -19,8 +19,8 @@
    },
    "narrazione": [
     {
-     "it": "Cinque situazioni di una notte: da dove cominci, ogni volta? Hai quattro possibilità:",
-     "en": "Five situations from one night: where do you start, each time? You have four options:"
+     "it": "Cinque situazioni di una notte: da dove cominci, ogni volta? Hai tre posti dove guardare:",
+     "en": "Five situations from one night: where do you start, each time? You have three places to look at:"
     },
     {
      "it": "• le tracce: che cosa ha fatto l'agente;",
@@ -31,16 +31,16 @@
      "en": "• the alert card: when it goes off and for whom;"
     },
     {
-     "it": "• il ritorno indietro: ferma il danno;",
-     "en": "• the roll back: it stops the damage;"
+     "it": "• il post mortem: che cosa si è deciso dopo un incidente.",
+     "en": "• the post-mortem: what was decided after an incident."
     },
     {
-     "it": "• il post mortem: che cosa cambia dopo.",
-     "en": "• the post-mortem: what changes afterwards."
+     "it": "E una cosa da fare: il ritorno indietro, che ferma il danno.",
+     "en": "And one thing to do: the roll back, which stops the damage."
     },
     {
-     "it": "Per ogni situazione scegli da dove cominci.",
-     "en": "For each situation choose where you start."
+     "it": "Per ogni situazione scegli da dove cominci: dove guardi, o che cosa fai.",
+     "en": "For each situation choose where you start: where you look, or what you do."
     }
    ],
    "prova_tu": {
@@ -76,8 +76,8 @@
     "comandi": [
      "luogo_tracce",
      "luogo_scheda",
-     "luogo_indietro",
      "luogo_postmortem",
+     "luogo_indietro",
      "controlla",
      "caso_dopo"
     ],
@@ -135,8 +135,8 @@
     "comandi": [
      "luogo_tracce",
      "luogo_scheda",
-     "luogo_indietro",
      "luogo_postmortem",
+     "luogo_indietro",
      "controlla",
      "caso_dopo"
     ],
@@ -198,8 +198,8 @@
     "comandi": [
      "luogo_tracce",
      "luogo_scheda",
-     "luogo_indietro",
      "luogo_postmortem",
+     "luogo_indietro",
      "controlla",
      "caso_dopo"
     ],
@@ -231,8 +231,8 @@
      "en": "With the alert active you first stop the damage, then look for the cause."
     },
     {
-     "it": "Dopo, il post mortem lascia azioni vere: così il guasto non torna.",
-     "en": "Afterwards, the post-mortem leaves real actions: that way the fault does not come back."
+     "it": "Dopo, il post mortem lascia azioni vere. Se il guasto torna, controlli se sono state fatte.",
+     "en": "Afterwards, the post-mortem leaves real actions. If the fault comes back, you check whether they were done."
     }
    ],
    "concetti": [
@@ -244,8 +244,8 @@
     "comandi": [
      "luogo_tracce",
      "luogo_scheda",
-     "luogo_indietro",
      "luogo_postmortem",
+     "luogo_indietro",
      "controlla",
      "caso_dopo"
     ],
@@ -329,8 +329,8 @@
     "en": "One situation at a time: where do you start?"
    },
    "descrizione_scena": {
-    "it": "In alto la situazione; sotto, quattro possibilità fra cui scegliere.",
-    "en": "At the top the situation; below, four options to choose from."
+    "it": "In alto la situazione; sotto, tre posti dove guardare e una cosa da fare, fra cui scegliere.",
+    "en": "At the top the situation; below, three places to look at and one thing to do, to choose from."
    },
    "caso_n": {
     "it": "Situazione {k} di {n}",
@@ -343,6 +343,14 @@
    "rie_giusti": {
     "it": "Risposte giuste",
     "en": "Right answers"
+   },
+   "tipo_guarda": {
+    "it": "Un posto dove guardare",
+    "en": "A place to look at"
+   },
+   "tipo_fai": {
+    "it": "Una cosa da fare",
+    "en": "A thing to do"
    }
   },
   "testi": {
@@ -359,12 +367,12 @@
     "en": "Choose your prediction first, just above: then this command tells you how it went."
    },
    "previsione_giusta": {
-    "it": "La tua previsione era giusta:",
-    "en": "Your prediction was right:"
+    "it": "Giusto, avevi previsto «{scelta}»: {verdetto}",
+    "en": "Right, you predicted «{scelta}»: {verdetto}"
    },
    "previsione_sbagliata": {
-    "it": "La tua previsione non era questa:",
-    "en": "Your prediction was different:"
+    "it": "Non è così: avevi previsto «{scelta}», ma {verdetto}",
+    "en": "Not quite: you predicted «{scelta}», but {verdetto}"
    },
    "esito_caso": {
     "it": "Situazione {k} di {n}. Leggila e scegli una delle quattro possibilità.",
@@ -381,6 +389,10 @@
    "esito_luogo": {
     "it": "Hai scelto «{luogo}». Premi «Controlla».",
     "en": "You chose «{luogo}». Press «Check»."
+   },
+   "previsione_non_provata": {
+    "it": "La tua previsione non si giudica ancora: la domanda parla di un'altra situazione. Premi «{ricomincia}» e fai i passi in ordine.",
+    "en": "Your prediction cannot be judged yet: the question is about another situation. Press «{ricomincia}» and do the steps in order."
    }
   },
   "comandi": {
@@ -454,7 +466,8 @@
      "sotto": {
       "it": "che cosa ha fatto l'agente, richiesta per richiesta",
       "en": "what the agent did, request by request"
-     }
+     },
+     "tipo": "guarda"
     },
     {
      "id": "scheda",
@@ -463,20 +476,10 @@
       "en": "The alert card"
      },
      "sotto": {
-      "it": "numero sorvegliato, soglia, per quanto tempo, a chi arriva",
-      "en": "number watched, threshold, for how long, who gets it"
-     }
-    },
-    {
-     "id": "indietro",
-     "etichetta": {
-      "it": "Il ritorno indietro",
-      "en": "The roll back"
+      "it": "numero sorvegliato, soglia, per quanto tempo, destinatario",
+      "en": "number watched, threshold, for how long, recipient"
      },
-     "sotto": {
-      "it": "tutti i lead tornano alla ricetta in uso",
-      "en": "all leads return to the recipe in use"
-     }
+     "tipo": "guarda"
     },
     {
      "id": "postmortem",
@@ -487,7 +490,20 @@
      "sotto": {
       "it": "che cosa è successo, perché, azioni con responsabile e scadenza",
       "en": "what happened, why, actions with an owner and a deadline"
-     }
+     },
+     "tipo": "guarda"
+    },
+    {
+     "id": "indietro",
+     "etichetta": {
+      "it": "Il ritorno indietro",
+      "en": "The roll back"
+     },
+     "sotto": {
+      "it": "tutti i lead tornano alla ricetta in uso",
+      "en": "all leads return to the recipe in use"
+     },
+     "tipo": "fai"
     }
    ],
    "elenco": [
@@ -508,8 +524,8 @@
        "en": "Among last night's traces you look for the requests with many rows: there you see what used up tokens, and why."
       },
       "scheda": {
-       "it": "Quella dice quando l'avviso deve suonare, non che cosa ha fatto l'agente stanotte.",
-       "en": "That says when the warning must go off, not what the agent did last night."
+       "it": "Quella dice quando l'allarme deve suonare, non che cosa ha fatto l'agente stanotte.",
+       "en": "That says when the alert must go off, not what the agent did last night."
       },
       "indietro": {
        "it": "Il costo è già normale: non c'è un danno da fermare. Prima devi capire che cosa è successo.",
@@ -538,8 +554,8 @@
        "en": "The trace of that request says row by row what the agent did, and with which recipe version."
       },
       "scheda": {
-       "it": "Un avviso automatico guarda un numero su tutte le richieste: non racconta quella di un solo lead.",
-       "en": "An automatic warning watches a number across all requests: it does not tell the story of one lead."
+       "it": "Un allarme guarda un numero su tutte le richieste: non racconta quella di un solo lead.",
+       "en": "An alert watches a number across all requests: it does not tell the story of one lead."
       },
       "indietro": {
        "it": "Per un solo lead non sai ancora se la ricetta è guasta: prima guarda che cosa è successo.",
@@ -568,12 +584,12 @@
        "en": "There you raise «For how long»: the alert ignores one-minute spikes and goes off only for faults that last."
       },
       "tracce": {
-       "it": "Dicono che cosa fa l'agente; qui il difetto è un avviso che suona troppo facilmente.",
-       "en": "They say what the agent does; here the flaw is a warning that goes off too easily."
+       "it": "Dicono che cosa fa l'agente; qui il difetto è un allarme che suona troppo facilmente.",
+       "en": "They say what the agent does; here the flaw is an alert that goes off too easily."
       },
       "indietro": {
-       "it": "La ricetta non è guasta: è l'avviso che suona per niente.",
-       "en": "The recipe is not faulty: it is the warning that goes off for nothing."
+       "it": "La ricetta non è guasta: è l'allarme che suona per niente.",
+       "en": "The recipe is not faulty: it is the alert that goes off for nothing."
       },
       "postmortem": {
        "it": "Non c'è un incidente: né clienti né costi sono stati toccati.",
@@ -602,8 +618,8 @@
        "en": "You will read them, but later: while you read, the cost keeps rising."
       },
       "scheda": {
-       "it": "L'avviso ha fatto il suo lavoro: ti ha chiamato. Adesso serve una mossa.",
-       "en": "The warning did its job: it called you. Now a move is needed."
+       "it": "L'allarme ha fatto il suo lavoro: ti ha chiamato. Adesso serve una mossa.",
+       "en": "The alert did its job: it called you. Now a move is needed."
       },
       "postmortem": {
        "it": "Si scrive a incidente chiuso; adesso è in corso.",
@@ -632,8 +648,8 @@
        "en": "Today's say what happened today, not why the repair made then did not hold."
       },
       "scheda": {
-       "it": "Dice quando suona l'avviso, non perché il guasto è potuto tornare.",
-       "en": "It says when the warning goes off, not how the fault could come back."
+       "it": "Dice quando suona l'allarme, non perché il guasto è potuto tornare.",
+       "en": "It says when the alert goes off, not how the fault could come back."
       },
       "indietro": {
        "it": "Ferma il danno di oggi, ma non dice perché il guasto è tornato.",
@@ -694,7 +710,7 @@
    "segmento": "capire",
    "campo": "narrazione",
    "indice": 3,
-   "inizio": "• il ritorno indietro: ferma il",
+   "inizio": "• il post mortem: che",
    "fonti": [
     "SRE-POSTMORTEM"
    ],
@@ -704,7 +720,7 @@
    "segmento": "capire",
    "campo": "narrazione",
    "indice": 4,
-   "inizio": "• il post mortem: che cosa",
+   "inizio": "E una cosa da fare:",
    "fonti": [
     "SRE-POSTMORTEM"
    ],

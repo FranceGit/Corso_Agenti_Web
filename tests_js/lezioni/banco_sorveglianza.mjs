@@ -3,7 +3,7 @@
 // quelli di esercizi/config/incidente_sorveglianza.json, testi senza segnaposto, geometria del piano della scena (ogni
 // scritta dentro il suo riquadro e nessuna scritta sopra un'altra, in ogni passo e dopo ogni comando). IT ed EN.
 import fs from "node:fs";
-import { esegui, scegli, validaStato, riepilogo, pianoScena, misura, eScelta, opzioniScelta, etichettaComando, titoloScena, totali, costoStimato, righeGiro, contiGiro, luceAllarme, fasiNotte, esitoNotte, contaTracce, primaRossa, righePerse, esitoMossa, esitoProva, azioneVera, testoAzione, numero, soldi, orario, aCapoMono, riempi, previsioneDi, valoriNota, testoNota, FORMATI } from "../../webapp/animazioni/banco_sorveglianza.js";
+import { esegui, scegli, validaStato, riepilogo, pianoScena, misura, eScelta, opzioniScelta, etichettaComando, titoloScena, totali, costoStimato, righeGiro, contiGiro, luceAllarme, fasiNotte, esitoNotte, contaTracce, primaRossa, righePerse, esitoMossa, esitoProva, azioneVera, testoAzione, numero, soldi, orario, aCapoMono, riempi, previsioneDi, valoriNota, testoNota, condizioneVera, FORMATI } from "../../webapp/animazioni/banco_sorveglianza.js";
 
 const LEZIONI = ["o8n1_traccia", "o8n2_dati", "o8n3_giro", "o8n4_allarme", "o8n5_diagnosi", "o8n6_danno", "o8n7_post_mortem", "o8n8_prova"];
 const CFG = JSON.parse(fs.readFileSync(new URL("../../esercizi/config/incidente_sorveglianza.json", import.meta.url), "utf8"));
@@ -223,13 +223,36 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
         assert.equal(fermo.esito.classe, "avviso");
         assert.equal(fermo.esito.testo, sc.testi.esito_prima_previsione);
         assert.deepEqual(fermo.stato, st);
+        // GIRO 2 O8: si fanno i passi del «Fai» nell'ordine dei comandi (quelli prima del comando della previsione), poi
+        // si preme il comando finché la scena mostra ciò che la domanda chiede; prima di allora nessun verdetto
+        const prima = st.comandi.slice(0, st.comandi.indexOf(P.comando)).filter((c) => c !== "prevedi" && !eScelta(st.formato, c));
+        const NO = sc.testi.sbagliato.replace(/\.$/, ""); // «Non è così» / «Not quite»: la stessa forma delle altre schede
+        const SI = sc.testi.giusto.replace(/\.$/, "");
+        assert.ok(/^(Non è così|Not quite)$/.test(NO) && /^(Giusto|Right)$/.test(SI), `${nome}: forme del verdetto «${NO}» / «${SI}»`);
         for (const o of P.opzioni) {
-          const scelto = scegli(sc, st, "prevedi", o.id);
+          let scelto = scegli(sc, st, "prevedi", o.id);
           assert.equal(scelto.stato.v.previsione, o.id);
           assert.ok(scelto.esito.testo.includes(o.etichetta) && scelto.esito.testo.includes(sc.comandi[P.comando].etichetta), `${nome}/${x.id}: scelta la previsione, l'esito dice quale comando premere`);
           assert.equal(rie(sc, scelto.stato).previsione, o.etichetta);
-          const r = esegui(sc, scelto.stato, P.comando, st);
-          assert.ok(r.esito.testo.includes(o.giusta ? sc.testi.previsione_giusta : sc.testi.previsione_sbagliata) && r.esito.testo.endsWith(o.verdetto), `${nome}/${x.id}/${o.id}: l'esito dice com'è andata la previsione e perché`);
+          let s = scelto.stato;
+          for (const c of prima) s = esegui(sc, s, c, st).stato;
+          let r = null;
+          for (let k = 0; k < 40; k += 1) {
+            r = esegui(sc, s, P.comando, st); s = r.stato;
+            if (r.esito.testo.startsWith(NO) || r.esito.testo.startsWith(SI)) break;
+            assert.ok(!r.esito.testo.includes(o.verdetto), `${nome}/${x.id}/${o.id}: verdetto prima che la scena lo mostri: «${r.esito.testo}»`);
+          }
+          const atteso = riempi(o.giusta ? sc.testi.previsione_giusta : sc.testi.previsione_sbagliata, { scelta: o.etichetta, verdetto: o.verdetto });
+          assert.ok(r.esito.testo.startsWith(atteso), `${nome}/${x.id}/${o.id}: l'esito COMINCIA con il verdetto e il perché: «${r.esito.testo}»`);
+          if (o.giusta) {
+            assert.equal(r.esito.classe, "ok");
+            assert.ok(r.esito.testo.startsWith(SI) && !r.esito.testo.includes(NO), `${nome}/${x.id}/${o.id}: previsione giusta detta «${SI}»`);
+          } else {
+            // il punto dello studente: dopo una scelta sbagliata l'esito dice per prima cosa «non è così», mai il solo fatto
+            assert.ok(r.esito.testo.startsWith(`${NO}:`), `${nome}/${x.id}/${o.id}: verdetto sbagliato senza «${NO}»: «${r.esito.testo}»`);
+            assert.ok(!r.esito.testo.startsWith(SI), `${nome}/${x.id}/${o.id}: verdetto sbagliato che comincia con «${SI}»`);
+            assert.equal(r.esito.classe, "avviso", "una previsione sbagliata non è mai rossa (regola 16 della Bibbia)");
+          }
           assert.ok(o.verdetto.length > 20, "il verdetto dà il perché, non solo giusto o sbagliato");
         }
       }
@@ -541,6 +564,64 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     // i tre passi coprono le cinque situazioni, ognuna una volta
     const neiPassi = di("o8n8_prova").segmenti.filter((g) => g.id !== "riassunto").flatMap((g) => g.stato_animazione.v.casi);
     assert.deepEqual(neiPassi, D.elenco.map((c) => c.id));
+  });
+
+  prova(`[${lingua}] banco_sorveglianza (GIRO 2 O8): il verdetto della previsione arriva solo quando la scena mostra ciò che la domanda chiede; prima, nessun «giusto» né «non è così»; in un'altra situazione l'esito lo dice`, () => {
+    const NO = /^(Non è così|Not quite):/;
+    // O8·1: «Tieni solo» prima di «Mostra il log» non giudica la previsione
+    const s1 = di("o8n1_traccia").scenario, p1 = passo("o8n1_traccia", "log");
+    let st = scegli(s1, p1, "prevedi", "meta").stato;
+    let r = esegui(s1, st, "tieni_solo", p1);
+    assert.equal(r.esito.testo, s1.testi.esito_prima_log);
+    r = esegui(s1, esegui(s1, st, "mostra_log", p1).stato, "tieni_solo", p1);
+    assert.match(r.esito.testo, NO);
+    // O8·2: la domanda parla di «Registra i testi» acceso; spento, la previsione non si giudica e l'esito lo dice
+    const s2 = di("o8n2_dati").scenario, p2 = passo("o8n2_dati", "testi");
+    assert.deepEqual(s2.previsioni.testi.quando, { registra: true });
+    st = scegli(s2, p2, "prevedi", "codice").stato;
+    r = esegui(s2, st, "manda", p2);
+    const nonProvata = riempi(s2.testi.previsione_non_provata, { ricomincia: s2.etichette.ricomincia });
+    assert.ok(r.esito.testo.endsWith(nonProvata) && !NO.test(r.esito.testo), `«${r.esito.testo}»`);
+    assert.ok(nonProvata.includes(s2.etichette.ricomincia), "l'esito dice quale bottone premere");
+    r = esegui(s2, esegui(s2, st, "interruttore", p2).stato, "manda", p2);
+    assert.match(r.esito.testo, NO);
+    // O8·5: con un filtro solo la domanda (tre filtri insieme) non si giudica; la discesa non giudica prima della riga rossa
+    const s5 = di("o8n5_diagnosi").scenario, p5 = passo("o8n5_diagnosi", "filtri");
+    r = esegui(s5, scegli(s5, p5, "prevedi", "molte").stato, "filtro_righe", p5);
+    assert.ok(r.esito.testo.includes(nonProvata.slice(0, 20)) && !NO.test(r.esito.testo));
+    const pr = passo("o8n5_diagnosi", "rossa");
+    r = esegui(s5, scegli(s5, pr, "prevedi", "ultima").stato, "scendi", pr);
+    assert.equal(r.esito.testo, riempi(s5.testi.esito_riga_buona, { k: 1 }), "riga buona: nessun verdetto");
+    // «molte righe» ha un numero, quello della configurazione, nel testo e nell'esito del filtro
+    const oltre = String(CFG.tracce_notte.molte_righe_oltre), normali = String(CFG.lead_normale.righe.length);
+    const testoFiltri = di("o8n5_diagnosi").segmenti.find((g) => g.id === "filtri").narrazione.join(" ");
+    assert.ok(testoFiltri.includes(oltre) && testoFiltri.includes(normali), `il numero di «molte righe» (${oltre}) non è nel testo`);
+    const esitoRighe = s5.diagnosi.filtri.find((f) => f.id === "righe").esito;
+    assert.ok(esitoRighe.includes(oltre) && esitoRighe.includes(normali));
+    // O8·6: senza il caso nuovo la prova non giudica la previsione
+    const s6 = di("o8n6_danno").scenario, p6 = passo("o8n6_danno", "prova");
+    r = esegui(s6, scegli(s6, p6, "prevedi", "verdi").stato, "prova_nuova", p6);
+    assert.ok(!NO.test(r.esito.testo) && !r.esito.testo.includes(s6.previsioni.prova.opzioni[0].verdetto));
+    // una condizione che cita una chiave che lo stato non ha è un errore, non un «vero» muto
+    assert.throws(() => condizioneVera({ quando: { inventata: 1 } }, { registra: true }), /non è nello stato/);
+    assert.equal(condizioneVera({}, {}), true);
+    assert.equal(condizioneVera({ quando: { filtri: ["a", "b"] } }, { filtri: ["b", "a"] }), true, "un elenco vale come insieme");
+    assert.equal(condizioneVera({ quando: { filtri: ["a", "b"] } }, { filtri: ["a"] }), false);
+    assert.equal(condizioneVera({ quando: { filtri: ["a"] } }, { filtri: "a" }), false);
+    assert.throws(() => validaStato({ ...s2, previsioni: { ...s2.previsioni, testi: { ...s2.previsioni.testi, quando: { inventata: true } } } }, p2), /non è nello stato/);
+    const senzaTesto = { ...s2, testi: { ...s2.testi } };
+    delete senzaTesto.testi.previsione_non_provata;
+    assert.throws(() => validaStato(senzaTesto, p2), /previsione_non_provata/);
+    // O8·8: tre posti dove guardare, una cosa da fare; ognuno lo dice nella scena
+    const s8 = di("o8n8_prova").scenario, p8 = passo("o8n8_prova", "capire");
+    assert.deepEqual(s8.casi.luoghi.map((l) => l.tipo), ["guarda", "guarda", "guarda", "fai"]);
+    const testi8 = scritte(s8, p8);
+    assert.equal(testi8.filter((t) => t === s8.etichette.tipo_guarda).length, 3);
+    assert.equal(testi8.filter((t) => t === s8.etichette.tipo_fai).length, 1);
+    assert.throws(() => validaStato({ ...s8, casi: { ...s8.casi, luoghi: s8.casi.luoghi.map((l) => ({ ...l, tipo: "altro" })) } }, p8), /tipo «altro»/);
+    // O8·7: le frasi A e B si leggono nei bottoni, prima della scelta
+    const s7 = di("o8n7_post_mortem").scenario, p7 = passo("o8n7_post_mortem", "colpe");
+    for (const o of opzioniScelta(s7, p7, "frase").opzioni) assert.ok(/«.{20,}»/.test(o.etichetta), `frase senza testo nel bottone: «${o.etichetta}»`);
   });
 
   prova(`[${lingua}] banco_sorveglianza: errori chiari sui dati sbagliati (nessun ripiego muto)`, () => {

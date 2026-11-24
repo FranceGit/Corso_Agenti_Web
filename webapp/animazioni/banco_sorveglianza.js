@@ -46,7 +46,7 @@ const AZIONI_FISSE = {
 };
 const PREFISSI = { diagnosi: ["filtro_"], casi: ["luogo_"] };
 // «prevedi» vale in ogni formato: lo studente sceglie una previsione PRIMA del comando che la mette alla prova
-// (scenario.previsioni[passo] = {domanda, comando, opzioni: [{id, etichetta, giusta, esito_scelta, verdetto}]})
+// (scenario.previsioni[passo] = {domanda, comando, quando?, opzioni: [{id, etichetta, giusta, esito_scelta, verdetto}]})
 const PREVEDI = "prevedi";
 // le scelte della finestra 3 (un gruppo di opzioni, non un bottone): formato → comando → dove stanno le opzioni
 const SCELTE = {
@@ -56,6 +56,7 @@ const SCELTE = {
 };
 const LUCI = ["spento", "in_attesa", "attivo"];
 const TIPI_RIGA = ["modello", "strumento"];
+const TIPI_LUOGO = ["guarda", "fai"];
 
 const STILE = `
 .lz-${COMPONENTE} .bs-gruppo { display: grid; gap: 6px; margin: 6px 0 10px; }
@@ -190,6 +191,8 @@ export function validaStato(sc, st) {
     if (!st.comandi.includes(P.comando) || eScelta(st.formato, P.comando)) throw new Error(`${COMPONENTE}: la previsione del passo «${st.passo}» va messa alla prova da un bottone del passo, non da «${P.comando}»`);
     if (P.opzioni.filter((o) => booleano(o.giusta, `previsione ${o.id}`)).length !== 1) throw new Error(`${COMPONENTE}: la previsione del passo «${st.passo}» deve avere una sola opzione giusta`);
     for (const o of P.opzioni) { voce(o, "verdetto", `previsione ${o.id}`); voce(o, "esito_scelta", `previsione ${o.id}`); }
+    for (const k of ["previsione_giusta", "previsione_sbagliata", "previsione_non_provata"]) T(sc, k);
+    condizioneVera(P, v);
     if (v.previsione !== null) trova(P.opzioni, v.previsione, `scenario.previsioni.${st.passo}`);
   } else if (v.previsione !== null) throw new Error(`${COMPONENTE}: previsione «${v.previsione}» in un passo senza «prevedi»`);
   if (st.formato === "racconto") {
@@ -254,6 +257,8 @@ export function validaStato(sc, st) {
     if (!v.casi.length) throw new Error(`${COMPONENTE}: passo «casi» senza casi`);
     for (const c of v.casi) trova(D.elenco, c, "scenario.casi.elenco");
     for (const c of st.comandi.filter((x) => x.startsWith("luogo_"))) trova(D.luoghi, c.slice(6), "scenario.casi.luoghi");
+    // GIRO 2 O8: ogni possibilità dice se è un posto dove guardare o una cosa da fare (etichetta tipo_<tipo>)
+    for (const l of D.luoghi) if (!TIPI_LUOGO.includes(l.tipo)) throw new Error(`${COMPONENTE}: il luogo «${l.id}» ha tipo «${l.tipo}», non uno di ${TIPI_LUOGO.join(", ")}`);
     if (intero(v.indice, "indice") >= v.casi.length) throw new Error(`${COMPONENTE}: indice ${v.indice} oltre i casi`);
   }
   return true;
@@ -373,12 +378,28 @@ export function testoAzione(sc, a) {
 export function esegui(sc, stato, azione, iniziale) {
   if (azione === "ricomincia") return { stato: copia(iniziale), eventi: [], esito: null };
   const P = previsioneDi(sc, stato);
-  if (!P || azione !== P.comando) return eseguiComando(sc, stato, azione);
+  if (!P || azione !== P.comando) return senzaSegni(eseguiComando(sc, stato, azione));
   // il comando che mette alla prova la previsione: prima si sceglie, poi l'esito dice com'è andata e perché
   if (stato.v.previsione === null) return { stato: copia(stato), eventi: [], esito: { classe: "avviso", testo: T(sc, "esito_prima_previsione") } };
   const r = eseguiComando(sc, stato, azione);
+  // GIRO 2 O8: il verdetto arriva solo quando il comando mostra davvero ciò che la domanda chiede, e viene PRIMA del
+  // fatto: «Giusto…» oppure «Non è così…» (mai il solo fatto dopo una scelta sbagliata); sbagliare non è mai rosso
+  if (r.provata === false) return senzaSegni(r);
+  if (!condizioneVera(P, r.stato.v)) return { ...senzaSegni(r), esito: { classe: r.esito.classe, testo: `${r.esito.testo} ${riempi(T(sc, "previsione_non_provata"), { ricomincia: E_(sc, "ricomincia") })}` } };
   const o = trova(P.opzioni, stato.v.previsione, `scenario.previsioni.${stato.passo}`);
-  return { ...r, esito: { classe: r.esito.classe, testo: `${r.esito.testo} ${T(sc, o.giusta ? "previsione_giusta" : "previsione_sbagliata")} ${o.verdetto}` } };
+  const verdetto = riempi(T(sc, o.giusta ? "previsione_giusta" : "previsione_sbagliata"), { scelta: voce(o, "etichetta", `previsione ${o.id}`), verdetto: o.verdetto });
+  return { ...senzaSegni(r), esito: { classe: o.giusta ? "ok" : "avviso", testo: `${verdetto} ${r.esito.testo}` } };
+}
+const senzaSegni = (r) => ({ stato: r.stato, eventi: r.eventi, esito: r.esito });
+/** Vero se lo stato è quello di cui parla la domanda della previsione (scenario.previsioni[passo].quando, facoltativo:
+ *  chiave dello stato → valore; un elenco vale come insieme). */
+export function condizioneVera(P, v) {
+  if (!("quando" in P)) return true;
+  return Object.entries(P.quando).every(([k, atteso]) => {
+    if (!(k in v)) throw new Error(`${COMPONENTE}: la condizione della previsione cita «${k}», che non è nello stato`);
+    if (Array.isArray(atteso)) return Array.isArray(v[k]) && v[k].length === atteso.length && atteso.every((x) => v[k].includes(x));
+    return v[k] === atteso;
+  });
 }
 
 function eseguiComando(sc, stato, azione) {
@@ -389,6 +410,9 @@ function eseguiComando(sc, stato, azione) {
   const D = sc[s.formato];
   const fine = (classe, k, val = {}) => ({ stato: s, eventi, esito: { classe, testo: riempi(T(sc, k), val) } });
   const dice = (classe, testo, val = {}) => ({ stato: s, eventi, esito: { classe, testo: riempi(testo, val) } });
+  // GIRO 2 O8: un esito che non mostra ancora il risultato chiesto da una previsione (manca un passo prima, o il
+  // risultato arriva alla pressione dopo): la previsione non si giudica qui
+  const manca = (k, val = {}) => ({ ...fine("avviso", k, val), provata: false });
 
   if (s.formato === "racconto") {
     const n = D.righe.length;
@@ -404,12 +428,12 @@ function eseguiComando(sc, stato, azione) {
       return fine("avviso", "esito_log", { n: D.log.length });
     }
     if (azione === "tieni_solo") {
-      if (!v.log) return fine("avviso", "esito_prima_log");
+      if (!v.log) return manca("esito_prima_log");
       v.solo = true;
       eventi.push({ tipo: "pulsa", g: "log" });
       return fine("ok", "esito_solo", { lead: D.lead, n: D.log.filter((l) => l.lead === D.lead).length });
     }
-    if (v.righe < n) return fine("avviso", "esito_prima_righe", { n });
+    if (v.righe < n) return manca("esito_prima_righe", { n });
     v.totale = true;
     eventi.push({ tipo: "entra", g: "totali" });
     const t = totali(D.righe);
@@ -449,8 +473,8 @@ function eseguiComando(sc, stato, azione) {
       eventi.push({ tipo: "entra", g: `riga_${2 * v.ripetizioni - 1}` }, { tipo: "pulsa", g: "contatori" });
       return fine("male", v.ripetizioni === 1 ? "esito_guasto_prima" : "esito_guasto_ancora", val());
     }
-    if (v.vista !== "guasto") return fine("avviso", "esito_prima_guasto");
-    if (v.ripetizioni >= G.ripetizioni) return fine("avviso", "esito_gia_fine", val());
+    if (v.vista !== "guasto") return manca("esito_prima_guasto");
+    if (v.ripetizioni >= G.ripetizioni) return manca("esito_gia_fine", val());
     eventi.push({ tipo: "conta", da: v.ripetizioni + 1, a: G.ripetizioni }, { tipo: "pulsa", g: "contatori" });
     v.ripetizioni = G.ripetizioni;
     const c = contiGiro(sc, v);
@@ -478,7 +502,7 @@ function eseguiComando(sc, stato, azione) {
   if (s.formato === "diagnosi") {
     if (azione.startsWith("filtro_")) {
       const f = trova(D.filtri, azione.slice(7), "scenario.diagnosi.filtri");
-      if (v.filtri.includes(f.id)) return fine("avviso", "esito_filtro_gia", { n: contaTracce(sc, v.filtri) });
+      if (v.filtri.includes(f.id)) return manca("esito_filtro_gia", { n: contaTracce(sc, v.filtri) });
       const prima = contaTracce(sc, v.filtri);
       v.filtri.push(f.id);
       const n = contaTracce(sc, v.filtri);
@@ -487,12 +511,12 @@ function eseguiComando(sc, stato, azione) {
       return dice("avviso", voce(f, "esito", `filtro ${f.id}`), { prima, n });
     }
     if (azione === "scendi") {
-      if (!tuttiIFiltri(sc, v)) return fine("avviso", "esito_prima_filtri", { n: contaTracce(sc, v.filtri) });
-      if (sullaRossa(sc, v)) return fine("avviso", "esito_gia_rossa");
+      if (!tuttiIFiltri(sc, v)) return manca("esito_prima_filtri", { n: contaTracce(sc, v.filtri) });
+      if (sullaRossa(sc, v)) return manca("esito_gia_rossa");
       v.riga += 1;
       v.confronto = false;
       eventi.push({ tipo: "pulsa", g: `riga_${v.riga - 1}` });
-      if (!sullaRossa(sc, v)) return fine("avviso", "esito_riga_buona", { k: v.riga });
+      if (!sullaRossa(sc, v)) return manca("esito_riga_buona", { k: v.riga });
       const r = D.traccia.righe[v.riga - 1];
       eventi.push({ tipo: "pulsa", g: "casella_errore" });
       return fine("male", "esito_prima_rossa", { k: v.riga, messaggio: r.testo, spiega: voce(r, "sotto", "riga rossa") });
@@ -524,7 +548,7 @@ function eseguiComando(sc, stato, azione) {
     v.prove[quale] = r;
     eventi.push({ tipo: r === "rosso" ? "scuoti" : "pulsa", g: `prova_${quale}` });
     const val = { numero: D.ricette[quale].numero, n: D.casi_iniziali + (v.caso ? 1 : 0) };
-    if (!v.caso) return fine("avviso", "esito_prova_senza_caso", val);
+    if (!v.caso) return manca("esito_prova_senza_caso", val);
     return fine(r === "rosso" ? "male" : "ok", `esito_prova_${quale}_${r}`, val);
   }
 
@@ -1019,7 +1043,8 @@ function pianoCasi(sc, st, kit, A) {
     const scelta = v.scelta === l.id;
     const ruolo = scelta ? (v.controllato ? "ok" : "azione") : "neutro";
     A.rett(b, { stroke: scelta ? C(ruolo) : C("linea"), sw: scelta ? 3 : 1.5, fill: scelta ? C(ruolo, "chiaro") : C("carta"), g });
-    const yy = A.testo(b, b.x + 10, b.y + 24, l.etichetta, { peso: 800, colore: scelta ? C(ruolo, "testo") : C("inchiostro"), g });
+    const yt = A.testo(b, b.x + 10, b.y + 20, E_(sc, `tipo_${l.tipo}`), { colore: C("tenue"), g });
+    const yy = A.testo(b, b.x + 10, yt + 2, l.etichetta, { peso: 800, colore: scelta ? C(ruolo, "testo") : C("inchiostro"), g });
     A.testo(b, b.x + 10, yy + 2, l.sotto, { colore: C("tenue"), g });
   });
 }
