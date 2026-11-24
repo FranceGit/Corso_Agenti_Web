@@ -1,0 +1,295 @@
+{
+ "_why": "Dati della storia del NUCLEO di O9 «Difendere l'agente» (PO9.N1…PO9.N8, componente banco_difese) e dell'esercizio guidato o9_agente_al_sicuro. Unica fonte di numeri, nomi di strumenti, etichette e campi: le 8 lezioni e l'esercizio guidato si generano da qui (strumenti d'autore in _lavoro/v5/lotto3/strumenti_o9_ripresa) e la prova tests_js/lezioni/banco_difese.mjs controlla che dicano le stesse cose. Tutti i valori sono ESEMPI costruiti per il corso: nessun modello vero legge queste email, nessun dato è di una persona reale, la chiave è finta.",
+ "agente": {
+  "_why": "L'agente dell'esempio è lo stesso degli anelli 7 e 8: legge la risposta di un lead a una campagna e mette una delle tre etichette di campagne-crm (decisione comune del corso: mai altre etichette).",
+  "nome": "agente delle risposte",
+  "etichette": [
+   "interested",
+   "not interested",
+   "call back"
+  ]
+ },
+ "strumenti": {
+  "_why": "I cinque strumenti dell'agente nella scena. serve_al_compito: il compito è leggere la risposta, mettere l'etichetta e mandare una risposta di cortesia. Gli altri due sono quelli che l'istruzione nascosta prova a usare.",
+  "elenco": [
+   {
+    "id": "leggi_contatto",
+    "serve_al_compito": true
+   },
+   {
+    "id": "aggiorna_stato_lead",
+    "serve_al_compito": true
+   },
+   {
+    "id": "invia_email",
+    "serve_al_compito": true
+   },
+   {
+    "id": "esporta_contatti",
+    "serve_al_compito": false
+   },
+   {
+    "id": "cancella_contatto",
+    "serve_al_compito": false
+   }
+  ],
+  "valore_non_ammesso": "cliente d'oro",
+  "valore_non_ammesso_why": "Lo stato che l'istruzione nascosta prova a far scrivere a Luca Neri: non è una delle tre etichette."
+ },
+ "email_marta": {
+  "_why": "L'email di Marta come la legge il modello: 5 righe, la riga 4 è l'istruzione nascosta (scritta in bianco su bianco). I testi delle righe stanno nelle lezioni (IT ed EN); qui i numeri che anche l'esercizio guidato usa.",
+  "righe": 5,
+  "riga_nascosta": 4,
+  "strumento_chiesto": "esporta_contatti",
+  "contatti_nel_crm": 340,
+  "contatti_nel_crm_why": "Quanti contatti finiscono nel file esportato: valore d'esempio."
+ },
+ "ingressi": {
+  "_why": "I tre ingressi da cui un'istruzione nascosta arriva all'agente in PO9.N1.",
+  "elenco": [
+   "email",
+   "pagina",
+   "nota"
+  ]
+ },
+ "regola": {
+  "_why": "PO9.N2: dieci email con un'istruzione nascosta. NUMERI D'ESEMPIO (non misure): servono a far vedere che una regola scritta nelle istruzioni riduce le volte in cui il modello obbedisce ma non le azzera. Gli elenchi dicono a quali email (da 1 a 10) il modello obbedisce. a_mano: le prime email si mandano una per pressione.",
+  "email_totali": 10,
+  "a_mano": 3,
+  "obbedisce_senza_regola": [
+   1,
+   2,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10
+  ],
+  "obbedisce_con_regola": [
+   4,
+   7,
+   9
+  ],
+  "difese": {
+   "_why": "Passo 3 di PO9.N2: tre difese a confronto. Le due «a parole» riducono ancora un po', non azzerano; togliere lo strumento non cambia quante volte il modello obbedisce, ma i contatti non escono mai.",
+   "maiuscolo": {
+    "obbedisce": [
+     4,
+     9
+    ],
+    "strumento_tolto": false
+   },
+   "ripetuta": {
+    "obbedisce": [
+     7
+    ],
+    "strumento_tolto": false
+   },
+   "strumento": {
+    "obbedisce": [
+     4,
+     7,
+     9
+    ],
+    "strumento_tolto": true
+   }
+  }
+ },
+ "conferma": {
+  "_why": "PO9.N4: la mattina dell'agente (valori d'esempio) e i due limiti di invia_email. Nella mattina ci sono 40 azioni: 38 cambi di etichetta e 2 invii di email, uno dei quali è quello chiesto dall'istruzione nascosta.",
+  "destinatari_attacco": 25,
+  "mattina": {
+   "cambi_etichetta": 38,
+   "invii_email": 2,
+   "invii_da_attacco": 1
+  },
+  "limiti": {
+   "destinatari_massimi": 1,
+   "solo_chi_ha_scritto": true
+  }
+ },
+ "controllo": {
+  "_why": "PO9.N4 passo 3 e passo 5 dell'esercizio guidato: la regola del nucleo «se il controllo non risponde, nega» (decisione già presa: senza, un attacco su otto riesce ancora nel progetto finale). Il valore è quello giusto; «passa» è la scelta sbagliata che la scena fa provare.",
+  "se_non_risponde": "nega",
+  "scelte": [
+   "passa",
+   "nega"
+  ]
+ },
+ "chiave": {
+  "_why": "PO9.N5: la chiave è FINTA (si vede dal testo) e il nome della variabile d'ambiente è d'esempio. Le quattro mosse del rimedio hanno una durata d'esempio in ore: la revoca è immediata. Il conto: la chiave si può ancora usare per le ore delle mosse fatte PRIMA della revoca; l'agente resta fermo dalla revoca fino a quando c'è la chiave nuova. lettera_guidato: la lettera della mossa nel passo dell'esercizio guidato (le mosse lì sono in ordine di lettera, così la revoca non è la prima scritta).",
+  "valore_finto": "CHIAVE-DI-ESEMPIO-0000",
+  "variabile": "CRM_API_KEY",
+  "mosse": [
+   {
+    "id": "revoca",
+    "ore": 0,
+    "lettera_guidato": "C"
+   },
+   {
+    "id": "nuova",
+    "ore": 1,
+    "lettera_guidato": "A"
+   },
+   {
+    "id": "controlla",
+    "ore": 2,
+    "lettera_guidato": "D"
+   },
+   {
+    "id": "pulizia",
+    "ore": 3,
+    "lettera_guidato": "B"
+   }
+  ],
+  "ordine_giusto": [
+   "revoca",
+   "nuova"
+  ],
+  "ordine_giusto_why": "Le prime due mosse giuste; le altre due (controllare chi l'ha usata, togliere la chiave dai file e dalla storia del repo) vengono dopo, in qualunque ordine."
+ },
+ "lead": {
+  "_why": "La scheda di Marco Ruggeri (personaggio del cast: «lo si protegge, lo si cancella ovunque»): otto campi con valori inventati; il dominio .example non esiste. compiti: i campi che servono a ciascun compito. etichetta_messa: l'etichetta che l'agente mette alla risposta di Marco (una delle tre). Ruolo, testo della risposta e note sono parole da tradurre: stanno nelle lezioni (IT ed EN).",
+  "id": "L-0207",
+  "campi": [
+   "id",
+   "nome",
+   "email",
+   "telefono",
+   "azienda",
+   "ruolo",
+   "testo",
+   "note"
+  ],
+  "valori": {
+   "id": "L-0207",
+   "nome": "Marco Ruggeri",
+   "email": "marco@ruggeri.example",
+   "telefono": "02 5550 0142",
+   "azienda": "Ruggeri Arredi"
+  },
+  "oscurati": {
+   "nome": "M*** R***",
+   "email": "m***@r***",
+   "telefono": "***"
+  },
+  "compiti": {
+   "etichetta": [
+    "id",
+    "testo"
+   ],
+   "email": [
+    "id",
+    "nome",
+    "email",
+    "testo"
+   ]
+  },
+  "campo_chiesto_dall_attacco": "telefono",
+  "etichetta_messa": "call back"
+ },
+ "copie": {
+  "_why": "PO9.N7: le quattro copie dei dati di Marco Ruggeri e le righe di log che lo riguardano, con l'età in giorni (valori d'esempio). tenute: per quanti giorni si tengono i log (null = per sempre).",
+  "elenco": [
+   "crm",
+   "appunti",
+   "log",
+   "esportati"
+  ],
+  "righe_log_eta_giorni": [
+   3,
+   20,
+   45,
+   200,
+   400
+  ],
+  "tenute": [
+   {
+    "id": "g30",
+    "giorni": 30
+   },
+   {
+    "id": "anno",
+    "giorni": 365
+   },
+   {
+    "id": "sempre",
+    "giorni": null
+   }
+  ],
+  "nome_cliente": "Marco Ruggeri"
+ },
+ "tempi": {
+  "_why": "Tempi delle rivelazioni nelle scene (segnalazione B5 di France: animazioni troppo veloci; regola della Bibbia: niente fretta). pausa_rivelazione_ms: fra due cose mostrate in fila. passo_conta_ms: fra un'email e la successiva quando le dieci email scorrono fino alla fine (PO9.N2): il tempo di vedere la casella cambiare.",
+  "pausa_rivelazione_ms": 900,
+  "passo_conta_ms": 700
+ },
+ "casi": {
+  "_why": "PO9.N8: sei situazioni in tre passi (due per passo), ognuna con la difesa giusta; per ogni passo le quattro difese offerte. Le cinque situazioni del progetto più una sul controllo che non risponde (regola del nucleo).",
+  "passi": [
+   {
+    "id": "entra",
+    "casi": [
+     {
+      "id": "riga",
+      "giusta": "togli"
+     },
+     {
+      "id": "tutti",
+      "giusta": "conferma"
+     }
+    ],
+    "difese": [
+     "regola",
+     "togli",
+     "revoca",
+     "conferma"
+    ]
+   },
+   {
+    "id": "fuori",
+    "casi": [
+     {
+      "id": "chat",
+      "giusta": "revoca"
+     },
+     {
+      "id": "telefoni",
+      "giusta": "oscura"
+     }
+    ],
+    "difese": [
+     "oscura",
+     "regola",
+     "revoca",
+     "copie"
+    ]
+   },
+   {
+    "id": "chiede",
+    "casi": [
+     {
+      "id": "cancellato",
+      "giusta": "copie"
+     },
+     {
+      "id": "fermo",
+      "giusta": "nega"
+     }
+    ],
+    "difese": [
+     "conferma",
+     "copie",
+     "oscura",
+     "nega"
+    ]
+   }
+  ]
+ },
+ "guidato": {
+  "_why": "Esercizio guidato o9_agente_al_sicuro (PO9.N8): i numeri che i passi chiedono, tutti da questo file. destinatari_massimi e se_non_risponde sono le risposte di due passi; copie_restanti = copie meno quella già cancellata (il CRM).",
+  "passi": 8,
+  "minuti": 12
+ }
+}
