@@ -2029,6 +2029,7 @@ function disegnaRiscontro(e) {
   if (e.perche_livello1 !== undefined) parti.push(h("p", { id: "riscontro-perche-l1" }, h("span", { class: "etichetta" }, t("perche_livello1")), e.perche_livello1));
   if (e.prossimo === "livello2") parti.push(h("p", { class: "ora-il-perche" }, giusta ? t("ora_il_perche") : t("ora_il_perche_dopo_errore")));
   if (e.striscia_pulita) parti.push(h("p", { style: "color:var(--ok);font-weight:600" }, t("striscia_pulita")));
+  if (e.punti_striscia) parti.push(...rigaPunti(e));
   if (e.recuperato) parti.push(h("p", { style: "color:var(--ok);font-weight:700" }, t("recuperato", { n: e.recuperato })));
   if (e.aiuto) {
     parti.push(h("div", { class: "aiuto" }, icona("libro"),
@@ -2041,6 +2042,24 @@ function disegnaRiscontro(e) {
     h("div", { class: "azioni-quiz" }, h("button", { class: "btn btn-primario", id: "continua", onclick: continua }, t("continua"), icona("avanti"))));
   document.getElementById("continua").focus({ preventScroll: true });
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** Percentuale dei punti nella lingua dello studente (il server la arrotonda per difetto, punti_striscia.decimali_percentuale). */
+function formatoPercentuale(x) {
+  return Number(x).toLocaleString(S.lingua);
+}
+
+/** Punti della striscia appena chiusa e percentuale della scheda finora (decisione di France del 24/11/2026):
+ * riscontro subito, una frase senza rimprovero per ogni esito (testi punti_esito_* in config/interfaccia.json). */
+function rigaPunti(e) {
+  const p = e.punti_striscia;
+  const sp = e.spicchio;
+  return [
+    h("p", { id: "riscontro-punti", class: "riscontro-punti" }, h("b", {}, t("punti_striscia", { punti: p.punti, massimo: p.massimo })),
+      " · ", t("punti_esito_" + p.esito)),
+    h("p", { id: "riscontro-percentuale", class: "riscontro-percentuale" },
+      t("punti_scheda_finora", { percentuale: formatoPercentuale(sp.percentuale), soglia: Math.round(sp.soglia * 100) })),
+  ];
 }
 
 async function continua() {
@@ -2091,7 +2110,7 @@ function disegnaConclusione(e) {
     el.replaceChildren(h("div", { class: "quiz entra" }, h("div", { class: "domanda-scheda conclusione" },
       icone ? h("div", { class: "grande" }, superato ? icone.superato : icone.non_superato) : null,
       h("h2", {}, superato ? t("esito_superato") : t("spicchio_concluso")),
-      h("p", {}, t("puliti_su", { puliti: sp.puliti, totale: sp.strisce, soglia: Math.round(sp.soglia * 100) })),
+      h("p", { id: "conclusione-punti" }, t("punti_su", { punti: sp.punti, massimo: sp.punti_massimi, percentuale: formatoPercentuale(sp.percentuale), soglia: Math.round(sp.soglia * 100) })),
       !superato ? h("p", {}, t("esito_non_superato")) : null,
       rp ? h("div", { class: "scheda", style: "margin:16px auto;max-width:460px" },
         h("p", {}, h("b", {}, t("percorso_completo"))),

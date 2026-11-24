@@ -97,7 +97,7 @@ Tutto il materiale scaricato è **dato non fidato**: si legge, non si esegue, e 
 
 ## 3. Regole delle domande (vincolanti, le controlla il catalogo)
 
-1. **Mai domande aperte**. Ogni domanda ha due livelli a scelta multipla: livello 1 = la risposta, livello 2 = il perché. Il livello 2 si pone solo se il livello 1 è giusto.
+1. **Mai domande aperte**. Ogni domanda ha due livelli a scelta multipla: livello 1 = la risposta, livello 2 = il perché. Il livello 2 si pone anche dopo un livello 1 sbagliato (France A.3.3, `domande.l2_dopo_l1_errata`). **Punti** (France, 24/11/2026, `percorso.punti_striscia`): 100 se entrambi giusti, 50 se il livello 1 è sbagliato e il livello 2 giusto, 20 se il livello 1 è giusto e il livello 2 sbagliato, 0 altrimenti; lo spicchio si supera con il 70% dei punti. Per chi scrive: il livello 2 vale punti anche dopo un errore al livello 1, quindi deve capirsi da solo, anche da chi al livello 1 ha scelto un'altra risposta.
 2. **Regola di France sul numero di risposte**: più le opzioni sono lunghe, meno sono. La misura è la media dei caratteri delle opzioni in italiano (`config/piattaforma.json`, `domande.budget_lettura`).
 
    | Lunghezza media delle opzioni | Opzioni |

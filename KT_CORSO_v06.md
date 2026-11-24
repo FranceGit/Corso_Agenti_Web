@@ -107,3 +107,14 @@ Non provato: nessuna chiamata a un modello vero; copertura del JavaScript (non c
 1. Leggere questo KT e la sezione «V5 LOTTO 1» di `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\PROGRESSI.md`; confrontare le prove con il §5.
 2. Portare a France le ratifiche del §3 (e quelle ancora aperte del §3 di `KT_CORSO_v05.md`).
 3. Proseguire con gli anelli successivi (O6-O10) seguendo `MANUTENZIONE.md` §4-quater.
+
+---
+
+## 8. Cantiere PUNTEGGIO (24/11/2026, ramo `punteggio`, base `a4f6a6d`): punti della scheda
+
+8.1 **Regola** (decisione di France del 24/11/2026, `_lavoro/v5/MANDATO_PUNTEGGIO_SCHEDA_v01.md`): ogni striscia vale punti secondo l'esito dei due livelli, in `config\piattaforma.json` → `percorso.punti_striscia`: 100 (livello 1 e 2 giusti), 50 (livello 1 sbagliato, livello 2 giusto), 20 (livello 1 giusto, livello 2 sbagliato), 0 (entrambi sbagliati), 0 (livello 2 non posto). Lo spicchio si supera se somma dei punti / (strisce × 100) ≥ `percorso.soglia_superamento_spicchio` (0.7), con un confronto esatto. Vale per il Livello 1 e per l'Officina (per l'Officina sola: `officina.override_config.percorso`).
+8.2 **Che cosa non cambia**: la striscia «pulita» (salute, ripasso, padronanza, aiuti, punti bonus, record); il livello 2 dopo un livello 1 sbagliato (A.3.3). Gli spicchi già superati restano superati (lo stato salvato non si ricalcola); le strisce salvate prima, senza l'esito, si ricostruiscono dalle risposte salvate (`esito_storico_sconosciuto` = `l2_non_posto` se mancano).
+8.3 **A schermo**: dopo ogni domanda «Punti di questa domanda: N su 100 · <frase dell'esito>» e «Scheda finora: N% dei punti (per superarla serve il 70%)»; a fine scheda «N punti su M: N% (serve almeno il 70%)». Percentuale per difetto (`decimali_percentuale` = 0). Testi in `config\interfaccia.json` (`punti_*`).
+8.4 **Bot** (50 semi, Officina): bot casuale 4,02% con i default (2,30-4,02%; era 0,00-0,20%), sopra `verifica_robustezza.quota_massima_bot_casuale` 0.01 e sotto il 5%; bot memoria 79,66% con i default (era 42,25%). `tests\test_anti_gaming.py`: anche la prova del bot casuale è `xfail(strict=True)`. **Decisione di France**: punti e soglie non sono stati toccati.
+8.5 **Prove nuove**: `tests\test_punteggio_scheda.py` (68), prova `PUNTEGGIO` in `tests_js\shell_config.mjs`, controlli «(punti)» in `esercizi\collaudo\flusso_officina.mjs`. Prova Chrome mirata delle schermate dei punti fuori dal repo (strumenti del cantiere).
+

@@ -1,5 +1,8 @@
 # PROGRESSI — Corso Agenti Web
 
+## 24/11/2026 — PUNTEGGIO: punti della scheda (ramo `punteggio`, base `a4f6a6d`)
+- Regola di France: 100/50/20/0/0 per esito della striscia (`percorso.punti_striscia`), spicchio superato con il 70% dei punti, Livello 1 e Officina; progressi superati restano superati. Punti e percentuale a schermo dopo ogni domanda e a fine scheda. Bot (50 semi): casuale 4,02% (sopra la quota 0.01 della config, sotto il 5%), memoria 79,66%: da decidere con France. Dettagli in `KT_CORSO_v06.md` §8.
+
 ## Stato al 24/11/2026 (notte) — V5 LOTTO 1: anelli O3, O4, O5 riscritti col metodo del pilota (ramo `pilota_o1`)
 Base: `dcc0eb5` (anello 2). Un commit: «V5 LOTTO 1: anelli 3, 4, 5 con il metodo del pilota (nucleo + approfondimenti + domande)». Documento di passaggio: `KT_CORSO_v06.md`.
 - **Contenuti**: per O3, O4, O5 8 schede di nucleo (`PO3.N1`-`PO5.N8`) + le 4 lezioni di prima come approfondimenti; 24 concetti nuovi (CO130-137, CO140-147, CO150-157), 12 concetti degli approfondimenti rinominati; scene nuove `banco_crm`, `banco_mcp`, `banco_assistente` e 12 scene riscritte; vocabolario, cornice, cast (via Davide Ferraris e Chiara Pozzi), fonti interne (CRM-AZIENDALE, ADR-NYGARD). Officina: 88 pillole, 112 concetti, 782 domande tutte erogabili.

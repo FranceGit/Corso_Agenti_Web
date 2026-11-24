@@ -17,11 +17,21 @@ from .errori import ErroreDati
 from .modello import Base
 
 
+# Esiti di una striscia per i punti della scheda (percorso.punti_striscia, decisione di France del 24/11/2026).
+# Schema, non valori: i punti di ogni esito stanno in config.
+ESITI_STRISCIA = ("l1_giusto_l2_giusto", "l1_errato_l2_giusto", "l1_giusto_l2_errato", "l1_errato_l2_errato",
+                  "l2_non_posto")
+
+
 class EsitoStriscia(Base):
     domanda: str
     concetto: str
     pulito: bool
     danno: int
+    # esito dei due livelli (ESITI_STRISCIA). None = striscia salvata prima del 24/11/2026: il motore la ricostruisce
+    # (percorso.punti_striscia.esito_storico_sconosciuto), gli stati salvati restano leggibili senza migrazione.
+    esito: Optional[Literal["l1_giusto_l2_giusto", "l1_errato_l2_giusto", "l1_giusto_l2_errato",
+                            "l1_errato_l2_errato", "l2_non_posto"]] = None
 
 
 class RispostaData(Base):

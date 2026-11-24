@@ -30,12 +30,19 @@ def quota(dati_config: dict, comb: dict, bot: str) -> float:
     return riga["quota_superati"]
 
 
+@pytest.mark.xfail(strict=True, reason="SOGLIA SUPERATA CON LA REGOLA NUOVA DEI PUNTI (decisione di France del 24/11/2026, "
+                   "percorso.punti_striscia 100/50/20/0/0, soglia 70%): misura del 24/11/2026, 50 semi, con i default il bot che "
+                   "risponde a caso supera il 4,02% degli spicchi (2,30-4,02% secondo la combinazione; era 0,00-0,20% con la "
+                   "regola delle strisce pulite), contro verifica_robustezza.quota_massima_bot_casuale = 0,01. Sotto il 5% di "
+                   "controllo del mandato. Punti e soglie non si toccano: li decide France (rapporto PUNTEGGIO_SCHEDA.md). "
+                   "strict=True: quando la quota torna sotto la soglia questa prova diventa rossa e il marcatore va tolto.")
 def test_bot_casuale_sotto_soglia(dati_config):
     assert quota(dati_config, comb_default(dati_config), "casuale") <= \
         dati_config["verifica_robustezza"]["quota_massima_bot_casuale"]
 
 
-@pytest.mark.xfail(strict=True, reason="OBIETTIVO NON ANCORA RAGGIUNTO (misura del 22/11/2026 a fine V4 INTEGRAZIONE-2, 50 semi, con "
+@pytest.mark.xfail(strict=True, reason="OBIETTIVO NON ANCORA RAGGIUNTO (24/11/2026, regola nuova dei punti, 50 semi: 79,66% con i "
+                   "default, 79,66-90,25% con solo_perche; misura del 22/11/2026 a fine V4 INTEGRAZIONE-2, 50 semi, con "
                    "i ripassi a scadenza: 42,25% con i default attuali, cioe' con il livello 2 posto anche dopo un livello 1 "
                    "sbagliato (A.3.3, domande.l2_dopo_l1_errata), contro la soglia verifica_robustezza.quota_massima_bot_memoria; "
                    "era 25,10% senza A.3.3 e 54,30% prima delle domande in piu'): con almeno 8 domande per concetto le "

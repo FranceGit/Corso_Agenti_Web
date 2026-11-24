@@ -6,8 +6,10 @@ solo per posizione (1..n) e l'ordine mescolato resta sul server.
 """
 from __future__ import annotations
 
+import math
 import random
 from datetime import datetime
+from fractions import Fraction
 from typing import Callable
 
 from .catalogo import Catalogo
@@ -20,7 +22,7 @@ from .salute import (
     applica_danno, danno, gradino_dopo_ripasso, recupera, salute_fine_convalescenza, scadenza,
 )
 from .stato import (
-    Archivio, DaRivedere, Debriefing, DomandaInCorso, EsitoStriscia, Padronanza, Record, RispostaData,
+    ESITI_STRISCIA, Archivio, DaRivedere, Debriefing, DomandaInCorso, EsitoStriscia, Padronanza, Record, RispostaData,
     StatoSpicchio, StatoStudente,
 )
 
@@ -32,6 +34,15 @@ POLITICHE_SBLOCCO = ("libero", "sequenziale", "prerequisiti")
 POLITICA_PREREQUISITI = "prerequisiti"
 CRITERI_CONSIGLIATA = ("ordine_corso", "ordine_percorso")
 SUPERAMENTI_MODULO = ("tutte", "solo_nucleo")
+# chiavi di percorso.punti_striscia oltre ai cinque esiti (ESITI_STRISCIA)
+CHIAVI_PUNTI_STRISCIA_EXTRA = ("esito_storico_sconosciuto", "decimali_percentuale")
+
+
+def esito_striscia(l1_giusto: bool, l2_giusto: bool | None) -> str:
+    """Esito di una striscia per i punti della scheda (ESITI_STRISCIA); l2_giusto None = livello 2 non posto."""
+    if l2_giusto is None:
+        return "l2_non_posto"
+    return f"l1_{'giusto' if l1_giusto else 'errato'}_l2_{'giusto' if l2_giusto else 'errato'}"
 
 
 class Motore:
@@ -66,6 +77,32 @@ class Motore:
         self.bonus_attivo = self.cfg.prendi("punteggio", "bonus", "attivo", tipo=bool)
         self.punti_domanda_bonus = self._intero_non_negativo(("punteggio", "bonus", "punti_per_domanda_pulita"))
         self.punti_spicchio_bonus = self._intero_non_negativo(("punteggio", "bonus", "punti_per_spicchio_superato"))
+        # punti della scheda (decisione di France del 24/11/2026): controllati all'avvio
+        self.punti_striscia = self._punti_striscia()
+        self.punti_massimi_striscia = max(self.punti_striscia.values())
+        self.esito_storico = self._ammesso(("percorso", "punti_striscia", "esito_storico_sconosciuto"), ESITI_STRISCIA)
+        self.decimali_percentuale = self._intero_non_negativo(("percorso", "punti_striscia", "decimali_percentuale"))
+        self.soglia_superamento = self._soglia_superamento()
+
+    def _punti_striscia(self) -> dict[str, int]:
+        """percorso.punti_striscia: un intero >= 0 per ogni esito, almeno uno > 0, nessuna chiave sconosciuta."""
+        voci = self.cfg.prendi("percorso", "punti_striscia", tipo=dict)
+        ignote = [k for k in voci if not k.startswith("_") and k not in ESITI_STRISCIA + CHIAVI_PUNTI_STRISCIA_EXTRA]
+        if ignote:
+            raise ErroreConfigurazione(f"percorso.punti_striscia: chiavi sconosciute {ignote} "
+                                       f"(ammesse {list(ESITI_STRISCIA + CHIAVI_PUNTI_STRISCIA_EXTRA)})")
+        punti = {e: self._intero_non_negativo(("percorso", "punti_striscia", e)) for e in ESITI_STRISCIA}
+        if max(punti.values()) == 0:
+            raise ErroreConfigurazione("percorso.punti_striscia: almeno un esito deve valere piu' di 0 punti")
+        return punti
+
+    def _soglia_superamento(self) -> Fraction:
+        """percorso.soglia_superamento_spicchio in (0, 1], come frazione esatta del valore scritto (0.7 = 7/10)."""
+        valore = self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float))
+        if isinstance(valore, bool) or not 0 < valore <= 1:
+            raise ErroreConfigurazione(
+                f"percorso.soglia_superamento_spicchio deve essere maggiore di 0 e al massimo 1, trovato {valore!r}")
+        return Fraction(repr(valore))
 
     def _intero_non_negativo(self, chiavi: tuple[str, ...]) -> int:
         valore = self.cfg.prendi(*chiavi, tipo=int)
@@ -505,7 +542,44 @@ class Motore:
             "risposte": len(sp.esiti),
             "puliti": puliti,
             "soglia": self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float)),
+            **self.punteggio_spicchio(sp),
         }
+
+    # ------------------------------------------------------------ punti della scheda (percorso.punti_striscia)
+
+    def esito_registrato(self, sp: StatoSpicchio, e: EsitoStriscia) -> str:
+        """Esito di una striscia salvata; per gli stati di prima del 24/11/2026 (esito None) si ricostruisce:
+        pulita = livello 1 e 2 giusti, altrimenti dalle risposte salvate, altrimenti esito_storico_sconosciuto."""
+        if e.esito is not None:
+            return e.esito
+        if e.pulito:
+            return esito_striscia(True, True)
+        l1 = next((r for r in sp.risposte if r.domanda == e.domanda and r.livello == 1), None)
+        if l1 is None:
+            return self.esito_storico
+        l2 = next((r for r in sp.risposte if r.domanda == e.domanda and r.livello == 2), None)
+        return esito_striscia(l1.corretta, None if l2 is None else l2.corretta)
+
+    def _percentuale(self, punti: int, possibili: int) -> int | float:
+        """Percentuale mostrata, arrotondata PER DIFETTO a percorso.punti_striscia.decimali_percentuale cifre."""
+        scala = 10 ** self.decimali_percentuale
+        tronca = math.floor(Fraction(punti * 100 * scala, possibili))
+        return tronca if self.decimali_percentuale == 0 else tronca / scala
+
+    def punteggio_spicchio(self, sp: StatoSpicchio) -> dict:
+        """Punti della scheda: finora (strisce risposte) e massimi (tutte le strisce); percentuale sulle risposte."""
+        punti = sum(self.punti_striscia[self.esito_registrato(sp, e)] for e in sp.esiti)
+        possibili = len(sp.esiti) * self.punti_massimi_striscia
+        return {
+            "punti": punti,
+            "punti_possibili_finora": possibili,
+            "punti_massimi": len(sp.strisce) * self.punti_massimi_striscia,
+            "percentuale": self._percentuale(punti, possibili) if possibili else None,
+        }
+
+    def supera_soglia(self, punti: int, massimi: int) -> bool:
+        """Confronto esatto (frazioni): 70 punti su 100 con soglia 0.7 superano, 69,99 no."""
+        return Fraction(punti, massimi) >= self.soglia_superamento
 
     def _no_convalescenza(self, st: StatoStudente) -> None:
         if st.convalescenza:
@@ -654,8 +728,8 @@ class Motore:
                 raise ErroreFlusso("spicchio_non_erogabile", f"lo spicchio {pid} e' in preparazione")
             sp = StatoSpicchio(pillola=pid, tentativo=tentativo, strisce=strisce.domande)
             st.spicchi[pid] = sp
-        sp.esiti = [EsitoStriscia(domanda=did, concetto=self.cat.domanda(did).concetto_principale, pulito=True, danno=0)
-                    for did in sp.strisce]
+        sp.esiti = [EsitoStriscia(domanda=did, concetto=self.cat.domanda(did).concetto_principale, pulito=True, danno=0,
+                                  esito=esito_striscia(True, True)) for did in sp.strisce]
         sp.indice = len(sp.strisce)
         sp.stato = "superato"
         sp.assunto = True
@@ -763,7 +837,10 @@ class Motore:
             pulito = scelta.corretta and not ic.errore_precedente
             st.in_corso = None
             if ic.contesto == "spicchio":
-                esito.update(self._chiudi_striscia(st, d, pulito, danno_totale))
+                # punti della scheda: al livello 2 l'esito di entrambi i livelli; al livello 1 il livello 2 non e' posto
+                esito_s = (esito_striscia(not ic.errore_precedente, scelta.corretta) if ic.livello == 2
+                           else esito_striscia(scelta.corretta, None))
+                esito.update(self._chiudi_striscia(st, d, pulito, danno_totale, esito_s))
             else:
                 esito.update(self._chiudi_ripasso(st, d, pulito))
         esito["salute"] = st.salute
@@ -790,9 +867,10 @@ class Motore:
             pad.fallimenti_consecutivi += 1
         return pad
 
-    def _chiudi_striscia(self, st: StatoStudente, d: Domanda, pulito: bool, danno_totale: int) -> dict:
+    def _chiudi_striscia(self, st: StatoStudente, d: Domanda, pulito: bool, danno_totale: int, esito_s: str) -> dict:
         sp = st.spicchi[d.pillola]
-        sp.esiti.append(EsitoStriscia(domanda=d.id, concetto=d.concetto_principale, pulito=pulito, danno=danno_totale))
+        sp.esiti.append(EsitoStriscia(domanda=d.id, concetto=d.concetto_principale, pulito=pulito, danno=danno_totale,
+                                      esito=esito_s))
         if pulito and self.cat.fascia(d.pillola) == "bonus":
             self._registra(st.bonus_domande_pulite, d.id)  # punti bonus: la prima risposta pulita, una volta sola
         sp.indice += 1
@@ -801,14 +879,16 @@ class Motore:
             self._metti_da_rivedere(st, d)
         risultato: dict = {
             "striscia_pulita": pulito,
+            "punti_striscia": {"esito": esito_s, "punti": self.punti_striscia[esito_s],
+                               "massimo": self.punti_massimi_striscia},
             "aiuto": None if pulito else self._aiuto(d, pad.fallimenti_consecutivi),
             "spicchio_concluso": False,
             "risultato_percorso": None,
         }
         if sp.indice >= len(sp.strisce):
-            puliti = sum(1 for e in sp.esiti if e.pulito)
-            soglia = self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float))
-            sp.stato = "superato" if puliti / len(sp.esiti) >= soglia else "non_superato"
+            # decisione di France del 24/11/2026: somma dei punti / (strisce x punteggio massimo) >= soglia
+            punteggio = self.punteggio_spicchio(sp)
+            sp.stato = "superato" if self.supera_soglia(punteggio["punti"], punteggio["punti_massimi"]) else "non_superato"
             if sp.stato == "superato":
                 self._registra(st.storico_superati, sp.pillola)  # lo storico sopravvive a «ricomincia»
             risultato["spicchio_concluso"] = True

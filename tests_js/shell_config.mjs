@@ -402,6 +402,28 @@ prova("PILOTA: pillole bonus riconoscibili (etichetta e testo, mai solo colore),
   assert.match(appCss, /\.mappa-svg \.spicchio\.bonus \{[^}]*stroke-dasharray/);
 });
 
+prova("PUNTEGGIO: rigaPunti() mostra i punti della striscia, la frase dell'esito e la percentuale (testi da config)", () => {
+  const esiti = ["l1_giusto_l2_giusto", "l1_errato_l2_giusto", "l1_giusto_l2_errato", "l1_errato_l2_errato", "l2_non_posto"];
+  const ps = config.percorso.punti_striscia;
+  const massimo = Math.max(...esiti.map((k) => ps[k]));
+  for (const lingua of ["it", "en"]) {
+    const { fn } = ambienteShell(["formatoPercentuale", "rigaPunti"], { lingua });
+    for (const k of esiti) {
+      const [punti, pct] = fn.rigaPunti({ punti_striscia: { esito: k, punti: ps[k], massimo }, spicchio: { percentuale: 69.5, soglia: config.percorso.soglia_superamento_spicchio } });
+      assert.equal(punti.attr.id, "riscontro-punti");
+      assert.equal(testoDi(punti), `${interfaccia.punti_striscia.it.replace("{punti}", ps[k]).replace("{massimo}", massimo)} · ${interfaccia["punti_esito_" + k].it}`);
+      assert.equal(pct.attr.id, "riscontro-percentuale");
+      // percentuale nel formato della lingua (69,5 / 69.5); soglia in percento intero
+      assert.equal(testoDi(pct), interfaccia.punti_scheda_finora.it.replace("{percentuale}", lingua === "it" ? "69,5" : "69.5")
+        .replace("{soglia}", Math.round(config.percorso.soglia_superamento_spicchio * 100)));
+      assert.ok(!JSON.stringify(punti.attr).includes("male") && !JSON.stringify(pct.attr).includes("male"), "niente rosso sui punti (Bibbia 16)");
+    }
+  }
+  assert.match(codice, /if \(e\.punti_striscia\) parti\.push\(\.\.\.rigaPunti\(e\)\);/);
+  assert.match(codice, /t\("punti_su", \{ punti: sp\.punti, massimo: sp\.punti_massimi, percentuale: formatoPercentuale\(sp\.percentuale\)/);
+  for (const l of config.lingue.disponibili) for (const k of ["{punti}", "{massimo}", "{percentuale}", "{soglia}"]) assert.ok(interfaccia.punti_su[l].includes(k), `punti_su.${l}: serve ${k}`);
+});
+
 prova("CSS: ogni var(--x) usata da app.js e' dichiarata in webapp/app.css", () => {
   const dichiarate = new Set([...appCss.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
   // le variabili che app.js stesso scrive nello stile in linea (es. --colore-unita) contano come dichiarate

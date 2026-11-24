@@ -365,6 +365,16 @@ for (let i = 0; i < 24 && !errato; i++) {
       "(i) esito del livello 2: il suo perché e il perché della prima domanda");
     controlla(!$("#riscontro-giusta") || $("#riscontro .riscontro.ok"), "(i) esito del livello 2: nessuna risposta giusta se sbagliato");
     controlla(!$("#riscontro").textContent.includes(testo("striscia_pulita", "it")), "(i) striscia non pulita anche con il livello 2 giusto");
+    // punti della scheda (decisione di France del 24/11/2026): punti della striscia con la frase dell'esito, poi la percentuale
+    const esitoL2 = $("#riscontro .riscontro.ok") ? "l1_errato_l2_giusto" : "l1_errato_l2_errato";
+    const puntiAttesi = CONFIG.percorso.punti_striscia;
+    const massimoStriscia = Math.max(...["l1_giusto_l2_giusto", "l1_errato_l2_giusto", "l1_giusto_l2_errato", "l1_errato_l2_errato", "l2_non_posto"].map((k) => puntiAttesi[k]));
+    controlla($("#riscontro-punti")?.textContent === `${testo("punti_striscia", "it", { punti: puntiAttesi[esitoL2], massimo: massimoStriscia })} · ${testo("punti_esito_" + esitoL2, "it")}`,
+      `(punti) esito del livello 2: punti della striscia (${esitoL2}) e frase dell'esito`);
+    const [primaPct, dopoPct] = testo("punti_scheda_finora", "it", { percentuale: "§", soglia: Math.round(CONFIG.percorso.soglia_superamento_spicchio * 100) }).split("§");
+    const rigaPct = $("#riscontro-percentuale")?.textContent || "";
+    controlla(rigaPct.startsWith(primaPct) && rigaPct.endsWith(dopoPct) && /^\d+$/.test(rigaPct.slice(primaPct.length, rigaPct.length - dopoPct.length)),
+      "(punti) percentuale della scheda finora (numero intero, per difetto) e soglia");
     // «Domanda precedente» rivede l'ultima risposta data (il livello 2); «Più indietro» porta al livello 1 sbagliato
     vai("#continua");
     await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro") && !$("#domanda-precedente").disabled, "(h) domanda successiva pronta", 8000);
