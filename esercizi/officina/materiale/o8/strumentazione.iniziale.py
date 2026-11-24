@@ -1,4 +1,4 @@
-"""Strumentazione dello smistatore delle risposte: apre gli span di OpenTelemetry (O8, versione di partenza).
+"""Strumentazione dell'agente delle risposte: apre gli span di OpenTelemetry (O8, versione di partenza).
 
 Il portale legge questo file come testo (albero sintattico): non lo esegue. Nel Codespace lo provano
 i test di officina/o8 con un esportatore in memoria e un modello finto.
@@ -6,9 +6,9 @@ i test di officina/o8 con un esportatore in memoria e un modello finto.
 from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode
 
-tracer = trace.get_tracer("smistatore_risposte")
+tracer = trace.get_tracer("agente_risposte")
 RICETTA_VERSIONE = "1.4.0"
-NOME_AGENTE = "smistatore_risposte"
+NOME_AGENTE = "agente_risposte"
 
 
 def invoca_agente(lead, esegui):

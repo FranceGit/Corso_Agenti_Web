@@ -30,7 +30,7 @@ def test_valutazione_verde_sui_casi_di_o7_e_rossa_con_il_caso_dell_incidente(tmp
     assert valuta.main(["valuta.py"]) == 0
     casi = (RADICE / "officina/o8/valutazione/casi.jsonl").read_text(encoding="utf-8")
     caso = {"id": "C07", "lead": {"id": "L-0457", "email": None, "messaggio": "Mi interessa"},
-            "atteso": {"etichetta": "Needs Follow-up", "max_chiamate_strumenti": 3}}
+            "atteso": {"etichetta": "call back", "max_chiamate_strumenti": 3}}
     f = tmp_path / "casi.jsonl"
     f.write_text(casi + json.dumps(caso) + "\n", encoding="utf-8")
     assert valuta.main(["valuta.py", "--casi", str(f), "--istruzioni", "officina/o7/istruzioni/risposte_lead.md"]) == 1

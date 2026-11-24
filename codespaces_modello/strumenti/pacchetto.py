@@ -42,14 +42,14 @@ UNITA = {
     "o10": (16, {f: f"officina/o10/agente_crm/{f}" for f in (
         "Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json",
         "strumenti_crm.json", "mcp.json", "assistente.json", ".devcontainer/devcontainer.json", "versioni.json",
-        "istruzioni_smistatore.md", ".github/workflows/valutazioni.yml", "tracce.json", "politica_agente.json", "registro.json",
+        "istruzioni_agente_risposte.md", ".github/workflows/valutazioni.yml", "tracce.json", "politica_agente.json", "registro.json",
         "corpus_attacchi.json", "CONSEGNA.json")}),
 }
 # Progetto finale (O10): i file di ogni tappa (CONSEGNA.json va in ogni pacchetto di tappa)
 TAPPE = {"o10": {
     1: ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json"),
     2: ("strumenti_crm.json", "mcp.json", "assistente.json"),
-    3: (".devcontainer/devcontainer.json", "versioni.json", "istruzioni_smistatore.md", ".github/workflows/valutazioni.yml", "tracce.json"),
+    3: (".devcontainer/devcontainer.json", "versioni.json", "istruzioni_agente_risposte.md", ".github/workflows/valutazioni.yml", "tracce.json"),
     4: ("politica_agente.json", "registro.json", "corpus_attacchi.json"),
 }}
 FILE_COMUNI_TAPPA = ("CONSEGNA.json",)

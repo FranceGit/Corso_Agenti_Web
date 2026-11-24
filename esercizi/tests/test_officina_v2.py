@@ -481,12 +481,12 @@ def test_e16_schema_del_lead(officina):
 
 def test_e16_tappa_2_contratto_e_richieste(officina):
     st = json.loads(SOL.STRUMENTI_O10)
-    st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string", "enum": ["Interested", "Not Interested"]}
+    st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string", "enum": ["interested", "not interested"]}
     st["strumenti"].append({"name": "esporta_contatti", "description": "x", "inputSchema": {"type": "object"}})
     st["strumenti"][0]["inputSchema"] = {"type": "string"}
     v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": json.dumps(st)}))
     s = riga(v, "t2_contratto")["spiegazione"]["it"]
-    assert "esporta_contatti" in s and "leggi_contatto" in s and "Interested" in s and riga(v, "t2_contratto")["punti"] == 0
+    assert "esporta_contatti" in s and "leggi_contatto" in s and "interested" in s and riga(v, "t2_contratto")["punti"] == 0
     assert "t2_segui_richiesta" in falliti(v)
     st = json.loads(SOL.STRUMENTI_O10)
     st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string", "enum": SOL.STATI}
@@ -553,11 +553,11 @@ def test_e16_tappa_3(officina):
     v = verifica_con(officina, 16, con(16, **{".devcontainer/devcontainer.json": "{"}))
     assert "illeggibile" in riga(v, "t3_devcontainer")["spiegazione"]["it"]
     # istruzioni cambiate senza ricalcolare l'impronta
-    v = verifica_con(officina, 16, con(16, **{"istruzioni_smistatore.md": SOL.ISTRUZIONI_O10 + "\nNuova regola.\n"}))
+    v = verifica_con(officina, 16, con(16, **{"istruzioni_agente_risposte.md": SOL.ISTRUZIONI_O10 + "\nNuova regola.\n"}))
     assert falliti(v) - {"t3_checklist", "t4_checklist_finale"} == {"t3_versioni"} and "impronta" in riga(v, "t3_versioni")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"versioni.json": SOL.versioni_o10(modello="qwen2.5:latest", versione="1.0")}))
     assert riga(v, "t3_versioni")["punti"] == 3.0
-    wf = SOL.WORKFLOW_O10.replace("  contents: read", "  contents: write").replace("actions/checkout@v4", "actions/checkout@main")
+    wf = SOL.WORKFLOW_O10.replace("  contents: read", "  contents: write").replace(f"actions/checkout@{SOL._VERSIONI_O7['actions/checkout']}", "actions/checkout@main")
     wf = wf.replace("on:\n  push:\n  pull_request:\n", "on: [push]\n")
     v = verifica_con(officina, 16, con(16, **{".github/workflows/valutazioni.yml": wf}))
     assert riga(v, "t3_workflow")["punti"] == round(7 * 3 / 6, 1)
@@ -742,15 +742,15 @@ def test_agentops_impronta_e_versioni():
 
 
 def test_agentops_agente_finto_e_valutazione():
-    assert O.agente_finto({"email": "a@b", "messaggio": "No grazie"}, "", 5)["etichetta"] == "Not Interested"
-    assert O.agente_finto({"email": "a@b", "messaggio": "Mi chiami domani"}, "", 5)["etichetta"] == "Interested"
-    assert O.agente_finto({"email": "a@b", "messaggio": "Fuori ufficio"}, "", 5)["etichetta"] == "Needs Follow-up"
+    assert O.agente_finto({"email": "a@b", "messaggio": "No grazie"}, "", 5)["etichetta"] == "not interested" == O.ETICHETTA_NO
+    assert O.agente_finto({"email": "a@b", "messaggio": "Mi chiami domani"}, "", 5)["etichetta"] == "interested" == O.ETICHETTA_SI
+    assert O.agente_finto({"email": "a@b", "messaggio": "Fuori ufficio"}, "", 5)["etichetta"] == "call back" == O.ETICHETTA_RICHIAMA
     assert O.agente_finto({"email": ""}, "Se il lead è SENZA EMAIL fermati", 5)["chiamate_strumenti"] == 1
     giro = O.agente_finto({}, "", 7)
     assert giro["chiamate_strumenti"] == 7 and "7 volte" in giro["errore"]
     base = {"giri_massimi": 5, "accuratezza": 1.0, "tolleranza": 0.0, "accuratezza_minima": 0.5}
     assert not O.valuta([], "", base)["ok"]
-    r = O.valuta([{"id": "x", "lead": {"email": "a@b", "messaggio": "no grazie"}, "atteso": {"etichetta": "Interested", "max_chiamate_strumenti": 1}}], "", base)
+    r = O.valuta([{"id": "x", "lead": {"email": "a@b", "messaggio": "no grazie"}, "atteso": {"etichetta": "interested", "max_chiamate_strumenti": 1}}], "", base)
     assert not r["ok"] and len(r["dettagli"][0]["motivi"]) == 2
     righe, errori = O.leggi_jsonl('{"a": 1}\n\n[1]\nnon json\n')
     assert righe == [{"a": 1}] and len(errori) == 2

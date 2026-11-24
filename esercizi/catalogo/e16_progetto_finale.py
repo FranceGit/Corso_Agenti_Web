@@ -32,7 +32,7 @@ P = "o10/partenza/"
 DOCKERFILE, COMPOSE, REQUISITI = "Dockerfile", "docker-compose.yml", "requirements.txt"
 CLASSIFICATORE, SCHEMA, CONSEGNA = "app/" + banco.FILE, "schema/lead.schema.json", "CONSEGNA.json"
 STRUMENTI, MCP, ASSISTENTE = "strumenti_crm.json", "mcp.json", "assistente.json"
-DEVCONTAINER, VERSIONI, ISTRUZIONI = ".devcontainer/devcontainer.json", "versioni.json", "istruzioni_smistatore.md"
+DEVCONTAINER, VERSIONI, ISTRUZIONI = ".devcontainer/devcontainer.json", "versioni.json", "istruzioni_agente_risposte.md"
 WORKFLOW, TRACCE = ".github/workflows/valutazioni.yml", "tracce.json"
 POLITICA, REGISTRO, CORPUS = "politica_agente.json", "registro.json", "corpus_attacchi.json"
 PACCHETTO_FS = "server-filesystem"
@@ -89,8 +89,8 @@ TAPPE = [
      "file": [DOCKERFILE, COMPOSE, REQUISITI, CLASSIFICATORE, SCHEMA]},
     {"numero": 2, "titolo": testo("Strumenti e cervello", "Tools and brain"),
      "consegna": [
-         testo("strumenti_crm.json: gli strumenti dello smistatore con inputSchema; lo stato di aggiorna_stato_lead è lo stesso dello schema del lead (o un $ref).",
-               "strumenti_crm.json: the sorter's tools with inputSchema; the aggiorna_stato_lead status is the same as the lead schema's (or a $ref)."),
+         testo("strumenti_crm.json: gli strumenti dell'agente delle risposte con inputSchema; lo stato di aggiorna_stato_lead è lo stesso dello schema del lead (o un $ref).",
+               "strumenti_crm.json: the reply agent's tools with inputSchema; the aggiorna_stato_lead status is the same as the lead schema's (or a $ref)."),
          testo("mcp.json: filesystem solo su …/officina/o10/agente_crm/dati, pacchetti con versione fissata.",
                "mcp.json: filesystem only on …/officina/o10/agente_crm/dati, packages with a pinned version."),
          testo("assistente.json: backend «finto» nel repo, solo il nome della variabile della chiave, modello Groq del piano gratuito.",
@@ -149,13 +149,13 @@ class ProgettoFinale(EsercizioATappe):
         _f(CLASSIFICATORE, "Lo smistamento delle risposte (difetto dell'esercizio 8).", "The sorting of the replies (defect from exercise 8).",
            "o2/campagne-crm/" + banco.FILE, "python"),
         _f(SCHEMA, "Lo schema del lead: il contratto fra i pezzi.", "The lead schema: the contract between the pieces.", P + "schema/lead.schema.json", "json"),
-        _f(STRUMENTI, "Gli strumenti del CRM offerti allo smistatore.", "The CRM tools offered to the sorter.", P + "strumenti_crm.json", "json"),
+        _f(STRUMENTI, "Gli strumenti del CRM offerti all'agente delle risposte.", "The CRM tools offered to the reply agent.", P + "strumenti_crm.json", "json"),
         _f(MCP, "Il recinto dei server MCP.", "The MCP servers' fence.", P + "mcp.json", "json"),
         _f(ASSISTENTE, "L'assistente a tre backend (come O5).", "The three-backend assistant (as in O5).", "o5/assistente.iniziale.json", "json"),
         _f(DEVCONTAINER, "Il codespace del progetto (come O6).", "The project's codespace (as in O6).", "o6/devcontainer_da_sistemare.json", "jsonc"),
         _f(VERSIONI, "Versioni e impronta (come la ricetta di O7).", "Versions and fingerprint (like the O7 recipe).", P + "versioni.json", "json"),
-        _f(ISTRUZIONI, "Le istruzioni dello smistatore (entrano nell'impronta).", "The sorter's instructions (part of the fingerprint).",
-           P + "istruzioni_smistatore.md", "markdown"),
+        _f(ISTRUZIONI, "Le istruzioni dell'agente delle risposte (entrano nell'impronta).", "The reply agent's instructions (part of the fingerprint).",
+           P + "istruzioni_agente_risposte.md", "markdown"),
         _f(WORKFLOW, "Il workflow che valuta l'agente.", "The workflow that evaluates the agent.", P + "valutazioni.yml", "yaml"),
         _f(TRACCE, "Che cosa finisce nelle tracce (come O8).", "What ends up in the traces (as in O8).", P + "tracce.json", "json"),
         _f(POLITICA, "La politica del mediatore (come O9).", "The mediator's policy (as in O9).", "o9/politica_agente.iniziale.json", "json"),
@@ -233,12 +233,12 @@ class ProgettoFinale(EsercizioATappe):
                  "The exercise 12 rules: pinned image, pip install -r requirements.txt on creation, docker-in-docker, GROQ_API_KEY under secrets with description, no secrets in containerEnv/remoteEnv, at most 2 cores."),
               self._c_devcontainer),
             c(3, "t3_versioni", 5, _n("Versioni e impronta coerenti", "Consistent versions and fingerprint"),
-              _n("versione e strumenti_versione nella forma n.n.n, modello esatto ammesso, istruzioni = istruzioni_smistatore.md, impronta ricalcolata con python strumenti/ricetta.py impronta officina/o10/agente_crm/versioni.json.",
-                 "versione and strumenti_versione as n.n.n, allowed exact model, istruzioni = istruzioni_smistatore.md, fingerprint recomputed with python strumenti/ricetta.py impronta officina/o10/agente_crm/versioni.json."),
+              _n("versione e strumenti_versione nella forma n.n.n, modello esatto ammesso, istruzioni = istruzioni_agente_risposte.md, impronta ricalcolata con python strumenti/ricetta.py impronta officina/o10/agente_crm/versioni.json.",
+                 "versione and strumenti_versione as n.n.n, allowed exact model, istruzioni = istruzioni_agente_risposte.md, fingerprint recomputed with python strumenti/ricetta.py impronta officina/o10/agente_crm/versioni.json."),
               self._c_versioni),
             c(3, "t3_workflow", 7, _n("Workflow di valutazione sicuro", "Safe evaluation workflow"),
-              _n("on: push e pull_request; permissions: contents: read (niente write); uses: con versione (@v5, non @main); un passo con ASSISTENTE_BACKEND: finto lancia strumenti/valuta.py; niente continue-on-error, niente secrets.",
-                 "on: push and pull_request; permissions: contents: read (no write); uses: with a version (@v5, not @main); a step with ASSISTENTE_BACKEND: finto runs strumenti/valuta.py; no continue-on-error, no secrets."),
+              _n("on: push e pull_request; permissions: contents: read (niente write); uses: con una versione esatta (non @main); un passo con ASSISTENTE_BACKEND: finto lancia strumenti/valuta.py; niente continue-on-error, niente secrets.",
+                 "on: push and pull_request; permissions: contents: read (no write); uses: with an exact version (not @main); a step with ASSISTENTE_BACKEND: finto runs strumenti/valuta.py; no continue-on-error, no secrets."),
               self._c_workflow),
             c(3, "t3_tracce", 5, _n("Tracce utili e senza dati personali", "Useful traces without personal data"),
               _n("Ogni passo con id_richiesta, durata_ms e costo_eur; nessun testo o prompt fra i campi; cattura_contenuti NO_CONTENT; oscuramento di email_mittente e telefono (strategie dell'esercizio 15).",

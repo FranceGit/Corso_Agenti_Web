@@ -1,9 +1,11 @@
 """Esercizio 14 — Officina O8 «Sorvegliare l'agente»: strumentazione, telemetria, allarmi, caso dell'incidente.
+Approfondimento facoltativo (O8-APPROFONDIMENTI, 24/11/2026): versione 1.1, cambiano solo i testi; l'etichetta attesa del
+caso dell'incidente viene dalla config (parametri_esercizi.14.etichetta_incidente).
 
 Partenza: span «passo», «llm», «tool» senza attributi GenAI, il prompt e l'email del lead negli attributi, un
 «except Exception: pass» che inghiotte l'errore; telemetria verso la porta dell'interfaccia di Jaeger con la cattura dei
 contenuti accesa; un allarme sui giri a vuoto che non suona mai e nessun allarme sul costo; il set di valutazione
-senza il lead senza email che ha causato l'incidente. strumentazione.py NON viene eseguito: si legge con l'albero
+senza il lead senza email che ha causato l'incidente (i casi di prova). strumentazione.py NON viene eseguito: si legge con l'albero
 sintattico di Python (ast); nel Codespace lo provano i test di officina/o8 con un esportatore in memoria.
 """
 from __future__ import annotations
@@ -17,7 +19,6 @@ from ..officina.base import EsercizioOfficina, esito_si_no, leggi_materiale
 
 STRUMENTAZIONE, TELEMETRIA, ALLARMI, CASI = "agente/strumentazione.py", "telemetria.json", "allarmi.json", "valutazione/casi.jsonl"
 APRI_SPAN = ("start_as_current_span", "start_span")
-ETICHETTA_INCIDENTE = "Needs Follow-up"
 
 
 def _o(id_: str, it: str, en: str) -> dict:
@@ -71,46 +72,46 @@ def analizza_strumentazione(testo_py: str) -> dict:
 
 
 TITOLO = testo("Officina O8 · Sorvegliare l'agente", 'Workshop O8 · Monitoring the agent')
-SOTTOTITOLO = testo("Stanotte l'agente dei lead ha girato a vuoto per ore e nessuno se n'è accorto. Strumenta le tracce senza dati dei clienti, scrivi gli allarmi, trova la causa nella traccia e chiudi il cerchio.", 'Last night the leads agent looped for hours and nobody noticed. Instrument the traces without customer data, write the alerts, find the cause in the trace and close the loop.')
+SOTTOTITOLO = testo("Approfondimento facoltativo. Stanotte l'agente delle risposte ha ripetuto la stessa chiamata per ore e nessuno se n'è accorto. Scrivi le righe della traccia senza testi dei clienti, gli allarmi e il caso di prova dell'incidente, seguendo i passi del LEGGIMI.", 'Optional deep dive. Last night the reply agent repeated the same call for hours and nobody noticed. Write the trace lines without customer text, the alerts and the incident test case, following the LEGGIMI steps.')
 CONSEGNA = [
-    testo("Leggi il LEGGIMI, la traccia dell'incidente e il riassunto delle convenzioni GenAI di OpenTelemetry.", 'Read the LEGGIMI, the incident trace and the summary of the OpenTelemetry GenAI conventions.'),
-    testo('strumentazione.py: nomi degli span secondo le convenzioni, attributi di modello, provider, token e strumento, versione della ricetta; nessun testo dei clienti negli attributi; gli errori registrati sullo span. Prova nel Codespace con «python -m pytest officina/o8» (InMemorySpanExporter).', 'strumentazione.py: span names following the conventions, model, provider, token and tool attributes, recipe version; no customer text in the attributes; errors recorded on the span. Try it in the Codespace with «python -m pytest officina/o8» (InMemorySpanExporter).'),
-    testo("telemetria.json: nome del servizio, esportatore OTLP verso Jaeger sulla porta giusta, cattura dei contenuti spenta. Facoltativo: avvia Jaeger con «docker compose -f officina/o8/compose.yml up» e guarda l'albero.", 'telemetria.json: service name, OTLP exporter to Jaeger on the right port, content capture off. Optional: start Jaeger with «docker compose -f officina/o8/compose.yml up» and look at the tree.'),
-    testo("allarmi.json: allarme sui giri a vuoto e allarme sul costo all'ora, ognuno con soglia, durata, destinatario e primo passo.", 'allarmi.json: alert on loops and alert on cost per hour, each with threshold, duration, recipient and first step.'),
-    testo("valutazione/casi.jsonl: aggiungi il caso che riproduce l'incidente. Poi rispondi alle 5 scelte del post mortem e importa il pacchetto («python strumenti/pacchetto.py o8»).", 'valutazione/casi.jsonl: add the case that reproduces the incident. Then answer the 5 post-mortem choices and import the package («python strumenti/pacchetto.py o8»).'),
+    testo("Apri officina/o8/LEGGIMI.md nel Codespace e segui i passi numerati: ognuno dice il file, che cosa scrivere e che cosa deve comparire.", 'Open officina/o8/LEGGIMI.md in the Codespace and follow the numbered steps: each one says the file, what to write and what must appear.'),
+    testo("Parte 1, agente/strumentazione.py: nomi delle righe della traccia (span) con operazione e oggetto, cartellini di modello, fornitore, token, strumento e versione della ricetta, nessun testo dei clienti, errori registrati sulla riga. Prova: «python -m pytest officina/o8 -q».", 'Part 1, agente/strumentazione.py: names of the trace lines (spans) with operation and object, model, provider, token, tool and recipe-version tags, no customer text, errors recorded on the line. Try: «python -m pytest officina/o8 -q».'),
+    testo("Parte 2, telemetria.json: nome del servizio, tracce verso la porta 4318 (la 16686 è solo la finestra per guardarle), «cattura_contenuti»: «NO_CONTENT».", 'Part 2, telemetria.json: service name, traces to port 4318 (16686 is only the window to look at them), «cattura_contenuti»: «NO_CONTENT».'),
+    testo("Parte 3, allarmi.json: allarme sul giro a vuoto e allarme sul costo all'ora, ognuno con soglia, per quanto tempo, destinatario e prima cosa da fare.", 'Part 3, allarmi.json: alert on the loop and alert on the cost per hour, each with threshold, for how long, recipient and first thing to do.'),
+    testo("Parte 4 e 5, valutazione/casi.jsonl: il caso di prova dell'incidente; poi le 5 scelte del post mortem e il pacchetto («python strumenti/pacchetto.py o8»).", 'Parts 4 and 5, valutazione/casi.jsonl: the incident test case; then the 5 post-mortem choices and the package («python strumenti/pacchetto.py o8»).'),
 ]
 SCELTE = [
-    {"id": 'primo_span', "domanda": testo("Nella traccia dell'incidente, quale span apri per primo?", 'In the incident trace, which span do you open first?'),
+    {"id": 'primo_span', "domanda": testo("Nella traccia dell'incidente, quale riga (span) apri per prima?", 'In the incident trace, which line (span) do you open first?'),
      "opzioni": [
         _o('primo_rosso', 'Il primo «execute_tool cerca_lead» con stato ERROR', 'The first «execute_tool cerca_lead» with ERROR status'),
         _o('ultimo', "L'ultimo «chat», il più recente", 'The last «chat», the most recent'),
-        _o('radice', 'Lo span radice «invoke_agent»: dura di più', 'The root «invoke_agent» span: it lasts longest'),
+        _o('radice', 'Il primo span «invoke_agent», che contiene gli altri: dura di più', 'The first «invoke_agent» span, which contains the others: it lasts longest'),
         _o('crea_bozza', '«execute_tool crea_bozza», che non è mai partito', '«execute_tool crea_bozza», which never started'),
      ]},
     {"id": 'causa_radice', "domanda": testo("Qual è la causa radice dell'incidente?", 'What is the root cause of the incident?'),
      "opzioni": [
-        _o('regola_tolta', 'La ricetta 1.4.0 ha tolto la regola «senza email: Needs Follow-up e fermati»', 'Recipe 1.4.0 removed the rule «no email: Needs Follow-up and stop»'),
+        _o('regola_tolta', 'La ricetta 1.4.0 ha tolto la regola «senza email: call back e fermati»', 'Recipe 1.4.0 removed the rule «no email: call back and stop»'),
         _o('errore_strumento', "L'errore «campo email mancante» dello strumento", "The tool's «email field missing» error"),
         _o('giro', 'Il giro a vuoto di 23 chiamate', 'The 23-call loop'),
         _o('lead', 'Il lead che ha scritto senza email', 'The lead who wrote without an email'),
      ]},
     {"id": 'prima_mossa', "domanda": testo("L'allarme è attivo e il costo sale. Prima mossa?", 'The alert is firing and cost is climbing. First move?'),
      "opzioni": [
-        _o('indietro', 'Quota del canarino a 0: tutti sulla 1.3.0', 'Canary share to 0: everyone on 1.3.0'),
-        _o('codice', 'Correggere subito la ricetta in produzione', 'Fix the recipe in production right away'),
+        _o('indietro', 'Ritorno indietro: quota_nuova a 0, tutti sulla ricetta in uso 1.3.0', 'Rollback: quota_nuova to 0, everyone on the recipe in use 1.3.0'),
+        _o('codice', 'Correggere subito la ricetta che i lead stanno usando', 'Fix right away the recipe the leads are using'),
         _o('spegni', "Spegnere tutto l'agente", 'Switch off the whole agent'),
         _o('aspetta', "Aspettare che l'allarme rientri", 'Wait for the alert to clear'),
      ]},
     {"id": 'senza_colpe', "domanda": testo('Quale frase va nel post mortem?', 'Which sentence goes in the post-mortem?'),
      "opzioni": [
-        _o('sistema', 'Il set di valutazione non conteneva un lead senza email, quindi la regola tolta non è stata notata', 'The evaluation set had no lead without email, so the removed rule went unnoticed'),
+        _o('sistema', 'I casi di prova non avevano un lead senza email, quindi la regola tolta non è stata notata', 'The test cases had no lead without email, so the removed rule went unnoticed'),
         _o('persona', 'Chi ha scritto la 1.4.0 non ha fatto attenzione', 'Whoever wrote 1.4.0 was not careful'),
         _o('modello', 'Il modello si è comportato male', 'The model behaved badly'),
         _o('sfortuna', 'È stata sfortuna: capita raramente', 'It was bad luck: it rarely happens'),
      ]},
     {"id": 'azione', "domanda": testo("Quale voce è un'azione del post mortem?", 'Which item is a post-mortem action?'),
      "opzioni": [
-        _o('file', "Aggiungere il caso al set e l'allarme sui giri a vuoto, con responsabile e scadenza", 'Add the case to the set and the loop alert, with owner and deadline'),
+        _o('file', "Aggiungere il caso ai casi di prova e l'allarme sul giro a vuoto, con responsabile e scadenza", 'Add the case to the test cases and the loop alert, with owner and deadline'),
         _o('attenzione', 'Stare più attenti ai rilasci', 'Be more careful with releases'),
         _o('formazione', 'Ricordare a tutti di rileggere le istruzioni', 'Remind everyone to reread the instructions'),
         _o('migliorare', "Migliorare la qualità dell'agente", "Improve the agent's quality"),
@@ -118,11 +119,11 @@ SCELTE = [
 ]
 RISPOSTE = {'primo_span': 'primo_rosso', 'causa_radice': 'regola_tolta', 'prima_mossa': 'indietro', 'senza_colpe': 'sistema', 'azione': 'file'}
 PERCHE_SCELTE = {
-    'primo_span': testo('il primo span rosso è dove nasce il guasto', 'the first red span is where the failure starts'),
-    'causa_radice': testo('errore e giro sono sintomo e causa vicina; la radice è ciò che è cambiato', 'error and loop are symptom and proximate cause; the root is what changed'),
+    'primo_span': testo('la prima riga rossa è dove comincia il guasto', 'the first red line is where the failure starts'),
+    'causa_radice': testo('il giro è il sintomo, l\'errore è il primo errore; la causa radice è ciò che è cambiato', 'the loop is the symptom, the error is the first error; the root cause is what changed'),
     'prima_mossa': testo('prima si ferma il danno', 'first stop the damage'),
     'senza_colpe': testo('cause nel sistema, non colpevoli', 'causes in the system, not culprits'),
-    'azione': testo("un'azione è un file che cambia", 'an action is a file that changes'),
+    'azione': testo("un'azione dice che cosa cambia, con responsabile e scadenza", 'an action says what changes, with owner and deadline'),
 }
 NOMI = {
     'nomi_span': testo('Nomi degli span secondo le convenzioni', 'Span names following the conventions'),
@@ -130,10 +131,10 @@ NOMI = {
     'errori_registrati': testo('Gli errori restano sullo span', 'Errors stay on the span'),
     'niente_dati_clienti': testo('Nessun testo dei clienti nelle tracce', 'No customer text in traces'),
     'esportatore': testo('Tracce verso Jaeger sulla porta giusta', 'Traces to Jaeger on the right port'),
-    'allarme_giri': testo('Allarme sui giri a vuoto sensato', 'Sensible loop alert'),
+    'allarme_giri': testo('Allarme sul giro a vuoto sensato', 'Sensible loop alert'),
     'allarme_costo': testo("Allarme sul costo all'ora", 'Cost-per-hour alert'),
-    'allarmi_parlanti': testo('Ogni allarme dice a chi va e che cosa fare', 'Every alert says who gets it and what to do'),
-    'caso_incidente': testo("Il caso dell'incidente nel set di valutazione", 'The incident case in the evaluation set'),
+    'allarmi_parlanti': testo('Ogni allarme ha destinatario e prima cosa da fare', 'Every alert has a recipient and a first thing to do'),
+    'caso_incidente': testo("Il caso dell'incidente fra i casi di prova", 'The incident case among the test cases'),
     'scelte': testo('Post mortem (scelte)', 'Post-mortem (choices)'),
 }
 AIUTI = {
@@ -142,17 +143,17 @@ AIUTI = {
     'errori_registrati': testo('Nel blocco except: span.record_exception(e) e span.set_status(Status(StatusCode.ERROR)), poi rilancia o restituisci un errore esplicito.', 'In the except block: span.record_exception(e) and span.set_status(Status(StatusCode.ERROR)), then re-raise or return an explicit error.'),
     'niente_dati_clienti': testo('Togli gli attributi «prompt» e «lead.email» e metti «cattura_contenuti»: «NO_CONTENT» in telemetria.json.', 'Remove the «prompt» and «lead.email» attributes and set «cattura_contenuti»: «NO_CONTENT» in telemetria.json.'),
     'esportatore': testo("OTLP via HTTP: porta 4318, percorso /v1/traces; 16686 è l'interfaccia. Serve anche «nome_servizio».", 'OTLP over HTTP: port 4318, path /v1/traces; 16686 is the interface. «nome_servizio» is needed too.'),
-    'allarme_giri': testo('Tetto di chiamate a strumenti per invocazione entro il limite e una durata minima, così un picco isolato non suona.', 'Cap on tool calls per invocation within the limit and a minimum duration, so an isolated spike does not ring.'),
-    'allarme_costo': testo('Regola «costo_orario» con budget_ora entro il limite e per_minuti ≥ minimo.', '«costo_orario» rule with budget_ora within the limit and per_minuti ≥ minimum.'),
-    'allarmi_parlanti': testo('«destinatario» e «primo_passo» in ogni regola.', '«destinatario» and «primo_passo» in every rule.'),
-    'caso_incidente': testo('Una riga con il lead senza email della traccia (id L-0457), etichetta attesa «Needs Follow-up» e max_chiamate_strumenti entro il tetto.', 'A line with the lead without email from the trace (id L-0457), expected label «Needs Follow-up» and max_chiamate_strumenti within the cap.'),
+    'allarme_giri': testo('LEGGIMI, passo 11: tetto di chiamate a strumenti per richiesta entro il limite e almeno qualche minuto di attesa, così un picco isolato non suona.', 'LEGGIMI, step 11: cap on tool calls per request within the limit and at least a few minutes of waiting, so an isolated spike does not ring.'),
+    'allarme_costo': testo('LEGGIMI, passo 12: regola «costo_orario» con budget_ora entro il limite e per_minuti ≥ minimo.', 'LEGGIMI, step 12: «costo_orario» rule with budget_ora within the limit and per_minuti ≥ minimum.'),
+    'allarmi_parlanti': testo('LEGGIMI, passo 13: «destinatario» e «primo_passo» in ogni regola.', 'LEGGIMI, step 13: «destinatario» and «primo_passo» in every rule.'),
+    'caso_incidente': testo('LEGGIMI, passo 14: una riga con il lead senza email della traccia, l\'etichetta della regola tolta e max_chiamate_strumenti entro il tetto.', 'LEGGIMI, step 14: a line with the lead without email from the trace, the label of the removed rule and max_chiamate_strumenti within the cap.'),
 }
 
 
 class AgentopsSorveglianza(EsercizioOfficina):
     numero = 14
     id = "officina_agentops_sorveglianza"
-    versione = "1.0"
+    versione = "1.1"
     unita = "O8"
     titolo = TITOLO
     sottotitolo = SOTTOTITOLO
@@ -168,11 +169,11 @@ class AgentopsSorveglianza(EsercizioOfficina):
         {"percorso": ALLARMI, "iniziale": "o8/allarmi.iniziale.json", "linguaggio": "json",
          "descrizione": testo("Le regole di allarme dell'agente.", "The agent's alert rules.")},
         {"percorso": CASI, "iniziale": "o8/casi.iniziale.jsonl", "linguaggio": "jsonl",
-         "descrizione": testo("Il set di valutazione dell'agente (una riga per caso).", "The agent's evaluation set (one line per case).")},
+         "descrizione": testo("I casi di prova dell'agente (una riga per caso).", "The agent's test cases (one line per case).")},
     ]
     MATERIALE = [
         {"titolo": testo("Cosa fare e dove", "What to do and where"), "percorso": "o8/LEGGIMI.md"},
-        {"titolo": testo("La traccia dell'incidente (illustrativa)", "The incident trace (illustrative)"), "percorso": "o8/traccia_incidente.json"},
+        {"titolo": testo("La traccia dell'incidente (d'esempio)", "The incident trace (example)"), "percorso": "o8/traccia_incidente.json"},
         {"titolo": testo("Convenzioni GenAI di OpenTelemetry in breve", "OpenTelemetry GenAI conventions in short"),
          "percorso": "o8/convenzioni_genai_in_breve.md"},
         {"titolo": testo("Le due ricette a confronto (1.3.0 e 1.4.0)", "The two recipes compared (1.3.0 and 1.4.0)"),
@@ -316,20 +317,21 @@ class AgentopsSorveglianza(EsercizioOfficina):
         tetto = (allarmi.get("giro_a_vuoto") or {}).get("tetto_chiamate_strumenti") if isinstance(allarmi.get("giro_a_vuoto"), dict) else None
         tetto = tetto if self._numero(tetto) else ctx.parametri["tetto_chiamate_max"]
         lead_id = ctx.parametri["lead_incidente"]
+        etichetta = ctx.parametri["etichetta_incidente"]
 
         def giusto(c) -> bool:
             lead, atteso = c.get("lead") or {}, c.get("atteso") or {}
             m = atteso.get("max_chiamate_strumenti")
             return (isinstance(lead, dict) and lead.get("id") == lead_id and not str(lead.get("email") or "").strip()
-                    and atteso.get("etichetta") == ETICHETTA_INCIDENTE and self._numero(m) and 0 < m <= tetto)
+                    and atteso.get("etichetta") == etichetta and self._numero(m) and 0 < m <= tetto)
         trovato = any(giusto(c) for c in righe if isinstance(c, dict))
         if trovato and not persi:
-            return Esito(True, testo(f"Il caso del lead {lead_id} senza email è nel set: la prossima 1.4.0 non passa.",
-                                     f"The case of lead {lead_id} without email is in the set: the next 1.4.0 does not pass."))
+            return Esito(True, testo(f"Il caso del lead {lead_id} senza email è fra i casi di prova: la prossima 1.4.0 non passa.",
+                                     f"The case of lead {lead_id} without email is among the test cases: the next 1.4.0 does not pass."))
         it = ([f"casi di partenza tolti: {', '.join(persi)}"] if persi else []) + \
-            ([f"manca il caso {lead_id} senza email, atteso {ETICHETTA_INCIDENTE}, max_chiamate_strumenti fra 1 e {tetto}"] if not trovato else [])
+            ([f"manca il caso {lead_id} senza email, atteso {etichetta}, max_chiamate_strumenti fra 1 e {tetto}"] if not trovato else [])
         en = ([f"starting cases removed: {', '.join(persi)}"] if persi else []) + \
-            ([f"the case {lead_id} without email, expected {ETICHETTA_INCIDENTE}, max_chiamate_strumenti between 1 and {tetto} is missing"] if not trovato else [])
+            ([f"the case {lead_id} without email, expected {etichetta}, max_chiamate_strumenti between 1 and {tetto} is missing"] if not trovato else [])
         return Esito(False, testo("; ".join(it) + ".", "; ".join(en) + "."))
 
 

@@ -129,8 +129,8 @@
      "en": "The repo adopted in O2 comes in with pinned dependencies (==) and the classifier fixed [CAMPAGNE-CRM]."
     },
     {
-     "it": "Il difetto: «Not Interested» contiene «Interested», e il controllo guarda prima la parola corta. Nessun errore: solo un dato sbagliato nel CRM. Il test di regressione fallisce col codice originale e passa con la correzione.",
-     "en": "The defect: «Not Interested» contains «Interested», and the check looks at the short word first. No error: just a wrong value in the CRM. The regression test fails with the original code and passes with the fix."
+     "it": "Il difetto: «not interested» contiene «interested», e il controllo guarda prima la parola corta. Nessun errore: solo un dato sbagliato nel CRM. Il test di regressione fallisce col codice originale e passa con la correzione.",
+     "en": "The defect: «not interested» contains «interested», and the check looks at the short word first. No error: just a wrong value in the CRM. The regression test fails with the original code and passes with the fix."
     }
    ],
    "prova": {
@@ -656,29 +656,29 @@
       "righe": [
        "$ python -m pytest officina/o2 -q",
        "banco del correttore: 8 casi su 8 verdi",
-       "«Not Interested» → NOT_INTERESTED",
-       "«Interested» → INTERESTED",
-       "risposta non JSON → Unknown"
+       "«not interested» → not interested",
+       "«interested» → interested",
+       "etichetta sconosciuta → unknown"
       ]
      },
      {
       "id": "originale",
       "etichetta": {
-       "it": "originale: «Interested» per primo",
-       "en": "original: «Interested» checked first"
+       "it": "originale: «interested» per primo",
+       "en": "original: «interested» checked first"
       },
       "lampada": "errore",
       "motivo": {
-       "it": "Ogni «Not Interested» diventa interessato.",
-       "en": "Every «Not Interested» becomes interested."
+       "it": "Ogni «not interested» diventa interested.",
+       "en": "Every «not interested» becomes interested."
       },
       "controllo": "t1_classificatore",
       "righe": [
-       "status_str = data.get(\"classification\", \"Needs Follow-up\")",
-       "if \"Interested\" in status_str:",
-       "    status = EmailStatus.INTERESTED",
-       "elif \"Not Interested\" in status_str:",
-       "    status = EmailStatus.NOT_INTERESTED  # mai raggiunto"
+       "def status_from_label(label):",
+       "    if \"interested\" in label:",
+       "        return \"interested\"",
+       "    elif \"not interested\" in label:",
+       "        return \"not interested\"  # mai raggiunto"
       ],
       "effetti": [
        {
@@ -686,8 +686,8 @@
         "fa": "segna",
         "segno": "stato_sbagliato",
         "testo": {
-         "it": "«Not interested» contiene «Interested»: il classificatore sceglie il ramo sbagliato e non dice niente.",
-         "en": "«Not interested» contains «Interested»: the classifier picks the wrong branch and says nothing."
+         "it": "«not interested» contiene «interested»: il programma sceglie il ramo sbagliato e non dice niente.",
+         "en": "«not interested» contains «interested»: the program picks the wrong branch and says nothing."
         }
        }
       ]

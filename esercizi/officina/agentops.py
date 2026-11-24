@@ -16,7 +16,9 @@ SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 CAMPO_IMPRONTA = "impronta"
 # Frase che, nelle istruzioni, contiene la regola dei lead senza email (O8: la 1.4.0 l'ha persa per strada)
 REGOLA_SENZA_EMAIL = "senza email"
-ETICHETTE = ("Interested", "Not Interested", "Needs Follow-up")
+# Etichette dell'agente delle risposte: quelle di campagne-crm (O2), uguali in lezioni, casi di prova e correttori
+ETICHETTE = ("interested", "not interested", "call back")
+ETICHETTA_SI, ETICHETTA_NO, ETICHETTA_RICHIAMA = ETICHETTE
 PAROLE_NO = ("non mi interessa", "non siamo interessati", "no grazie", "not interested", "toglietemi")
 PAROLE_SI = ("interessat", "volentieri", "mi chiami", "fissiamo", "interested")
 
@@ -56,16 +58,16 @@ def agente_finto(lead: dict, istruzioni: str, giri_massimi: int) -> dict:
     """
     if not (lead.get("email") or "").strip():
         if ha_regola_senza_email(istruzioni):
-            return {"etichetta": "Needs Follow-up", "chiamate_strumenti": 1, "errore": None}
+            return {"etichetta": ETICHETTA_RICHIAMA, "chiamate_strumenti": 1, "errore": None}
         return {"etichetta": None, "chiamate_strumenti": giri_massimi,
                 "errore": f"cerca_lead: campo email mancante (ripetuto {giri_massimi} volte)"}
     testo = (lead.get("messaggio") or "").lower()
     if any(p in testo for p in PAROLE_NO):
-        etichetta = "Not Interested"
+        etichetta = ETICHETTA_NO
     elif any(p in testo for p in PAROLE_SI):
-        etichetta = "Interested"
+        etichetta = ETICHETTA_SI
     else:
-        etichetta = "Needs Follow-up"
+        etichetta = ETICHETTA_RICHIAMA
     return {"etichetta": etichetta, "chiamate_strumenti": 2, "errore": None}
 
 

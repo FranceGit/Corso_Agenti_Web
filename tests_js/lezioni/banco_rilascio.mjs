@@ -123,7 +123,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       const tutto = JSON.stringify({ ...L, fonti: undefined });
       assert.ok(!/\[[A-Z0-9][A-Z0-9-]+\]/.test(testi.join(" ")), `${nome}: sigla nel testo`);
       assert.doesNotMatch(testi.join(" "), lingua === "it" ? /\besercizio \d/i : /\bexercise \d/i, `${nome}: cita un esercizio numerato`);
-      assert.doesNotMatch(tutto, /patowari|smistator|Needs Follow-up|Semantic Versioning|DeepEval|GitHub Actions|\bworkflow\b/i, `${nome}: nomi vecchi o di prodotti che il nucleo non nomina`);
+      assert.doesNotMatch(tutto, /patowari|smistator|Needs\sFollow-up|Semantic Versioning|DeepEval|GitHub Actions|\bworkflow\b/i, `${nome}: nomi vecchi o di prodotti che il nucleo non nomina`);
       // parole che il nucleo di O7 non usa (nascono in altri moduli, sono degli approfondimenti o sono vietate)
       if (lingua === "it") {
         const visibile = JSON.stringify({ t: L.titolo, s: L.sottotitolo, seg: L.segmenti.map((s) => [s.titolo, s.narrazione, s.prova_tu]), sc: L.scenario }).replace(/"_why[^"]*":\s*"[^"]*"/g, "");
@@ -534,7 +534,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.throws(() => validaStato(sr, { ...pr, v: { ...pr.v, fuori: ["password"] } }), /fuori/);
     const sp = di("o7n3_prove").scenario;
     const pp = passo("o7n3_prove", "caso");
-    assert.throws(() => validaStato({ ...sp, prove: { ...sp.prove, casi: [{ ...sp.prove.casi[0], nuova: "Needs Follow-up" }] } }, pp), /fuori dalle ammesse/);
+    assert.throws(() => validaStato({ ...sp, prove: { ...sp.prove, casi: [{ ...sp.prove.casi[0], nuova: "da vedere" }] } }, pp), /fuori dalle ammesse/);
     const sk = di("o7n5_controllo").scenario;
     assert.throws(() => validaStato(sk, { ...passo("o7n5_controllo", "solo"), comandi: ["manda_inventata"] }), /manca|assente/);
     assert.equal(interruttoreDi("passa", "avvia"), null);

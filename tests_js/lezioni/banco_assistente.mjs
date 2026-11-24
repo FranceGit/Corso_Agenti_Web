@@ -116,7 +116,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       const tutto = JSON.stringify({ ...L, fonti: undefined });
       assert.ok(!/\[[A-Z0-9][A-Z0-9-]+\]/.test(testi.join(" ")), `${nome}: sigla nel testo`);
       assert.doesNotMatch(testi.join(" "), lingua === "it" ? /\besercizio \d/i : /\bexercise \d/i, `${nome}: cita un esercizio numerato`);
-      assert.doesNotMatch(tutto, /patowari|outreach_agent|process_campaign|crm_adottato|LLMService|Needs Follow-up/i, `${nome}: nomi del repo vecchio`);
+      assert.doesNotMatch(tutto, /patowari|outreach_agent|process_campaign|crm_adottato|LLMService|Needs\sFollow-up/i, `${nome}: nomi del repo vecchio`);
       // parole che il nucleo di O5 non usa (nascono in altri moduli o sono vietate): controllo sui testi che lo studente legge
       if (lingua === "it") {
         const visibile = JSON.stringify({ t: L.titolo, s: L.sottotitolo, seg: L.segmenti.map((s) => [s.titolo, s.narrazione, s.prova_tu]), sc: L.scenario }).replace(/"_why[^"]*":\s*"[^"]*"/g, "");

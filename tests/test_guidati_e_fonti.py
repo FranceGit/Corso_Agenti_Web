@@ -214,15 +214,15 @@ def test_elenco_fonti_md_e_csv(dati_pilota, tmp_path, capsys):
     frase = seg["narrazione"][voce["indice"]]["it"]
     assert f"## PO0.2 · {lez['id']}" in md
     assert f"| {voce['segmento']} | narrazione[{voce['indice']}] | {frase} | {', '.join(voce['fonti'])} | fatto |" in md
-    # V5: le lezioni di O2 sono tracciate (riscritte su campagne-crm); LOTTO 1: anche O3, O4, O5; LOTTO 2: O6, O7; senza tracciatura restano O8-O10
-    assert "## Lezioni senza tracciatura" in md and "PO8.1 " in md.split("## Lezioni senza tracciatura")[1]
-    for tracciata in ("PO3.1 ", "PO4.2 ", "PO5.4 ", "PO3.N1 ", "PO5.N8 ", "PO6.1 ", "PO6.4 ", "PO7.1 ", "PO7.4 "):
+    # V5: le lezioni di O2 sono tracciate (riscritte su campagne-crm); LOTTO 1: anche O3, O4, O5; LOTTO 2: O6, O7, O8; senza tracciatura restano O9-O10
+    assert "## Lezioni senza tracciatura" in md and "PO9.1 " in md.split("## Lezioni senza tracciatura")[1]
+    for tracciata in ("PO3.1 ", "PO4.2 ", "PO5.4 ", "PO3.N1 ", "PO5.N8 ", "PO6.1 ", "PO6.4 ", "PO7.1 ", "PO7.4 ", "PO8.1 ", "PO8.4 "):
         assert tracciata not in md.split("## Lezioni senza tracciatura")[1], tracciata
     assert "## PO3.1 · L_pianta_crm" in md and "## PO5.1 · L_commutatore_backend" in md
     assert "L_mappa_repo" not in md.split("## Lezioni senza tracciatura")[1] and "## PO2.1 · L_mappa_repo" in md
     non_tracciate = {x["pillola"] for x in senza}
-    assert {f"PO{u}.{k}" for u in range(8, 11) for k in range(1, 5)} <= non_tracciate
-    assert not {p for p in non_tracciate if p.startswith(("PO0.", "PO2.", "PO3.", "PO4.", "PO5.", "PO6.", "PO7."))}, "O0, O2-O7 sono tracciate per intero"
+    assert {f"PO{u}.{k}" for u in range(9, 11) for k in range(1, 5)} <= non_tracciate
+    assert not {p for p in non_tracciate if p.startswith(("PO0.", "PO2.", "PO3.", "PO4.", "PO5.", "PO6.", "PO7.", "PO8."))}, "O0, O2-O8 sono tracciate per intero"
     assert f"{sum(len(x['fonti']) for x in tracciate)} frasi tracciate, {len(senza)} lezioni senza tracciatura" in capsys.readouterr().out
     assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO0.2", "--config", str(f)]) == 0
     csv_testo = capsys.readouterr().out
@@ -234,8 +234,8 @@ def test_elenco_fonti_md_e_csv(dati_pilota, tmp_path, capsys):
 
 
 def test_elenco_fonti_csv_con_lezioni_senza_tracciatura(dati_config, capsys):
-    # PO8.1 (lezione di prima, non ancora riscritta) non ha tracciatura; PO1.1, dal V5 PO2.1, dal LOTTO 1 PO3.1 e dal LOTTO 2 PO6.1 e PO7.1 ce l'hanno
-    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO8.1"]) == 0
+    # PO9.1 (lezione di prima, non ancora riscritta) non ha tracciatura; PO1.1, dal V5 PO2.1, dal LOTTO 1 PO3.1 e dal LOTTO 2 PO6.1, PO7.1 e PO8.1 ce l'hanno
+    assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO9.1"]) == 0
     assert capsys.readouterr().out.strip().splitlines()[1].endswith(",nessuna")
     assert elenco_fonti.main(["--formato", "csv", "--pillola", "PO3.1"]) == 0
     righe_o3 = capsys.readouterr().out.strip().splitlines()[1:]

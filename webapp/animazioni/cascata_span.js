@@ -1,12 +1,13 @@
-// Lezione interattiva "Segui il lead dentro la traccia" (PO8.1), con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). Una richiesta del CRM entra nell'agente; a destra cresce dal vivo la cascata
-// di span (invoke_agent, chat, execute_tool): un cursore del tempo scorre e ogni barra si allunga mentre lo span e'
-// aperto, i figli si agganciano alla radice, il contatore dei token conta. Poi la traccia viaggia sul tubo OTLP verso
-// Jaeger. Spegnendo pezzi della strumentazione: figli orfani che si staccano, token «?», errore inghiottito (span
-// verde) o registrato (span rosso con l'evento), busta con l'email del cliente che entra nello span (cattura accesa),
-// pacchetto che rimbalza sulla porta dell'interfaccia. Clic su una barra: primo piano con i cartellini degli attributi.
-// "Decidi tu": quattro tracce difettose ripercorse una alla volta dopo «Controlla».
-// Tutti i testi visibili, i nomi degli attributi e i numeri (tempi, token, porte) vengono dallo scenario.
+// Lezione interattiva "Gli span: la traccia vista dal tecnico" (PO8.1, approfondimento A di O8; componente
+// cascata_span), con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Una
+// richiesta del CRM entra nell'agente; sotto cresce dal vivo una riga per span (invoke_agent, chat, execute_tool): un
+// cursore del tempo scorre e ogni barra si allunga mentre la riga e' aperta, le righe figlie si agganciano alla riga
+// della richiesta, il contatore dei token conta. Poi la traccia viaggia verso il servizio delle tracce (qui Jaeger).
+// Spegnendo pezzi di cio' che il programma scrive: righe senza madre, token «?», errore buttato via (riga verde) o
+// scritto sulla riga (rossa, con il messaggio), foglietto con il testo del cliente che entra nella riga («Registra i
+// testi» accesa), traccia che torna indietro dalla porta sbagliata. Clic su una barra: i cartellini della riga.
+// «Decidi tu»: una traccia difettosa e la sua spiegazione per comando (mai a tempo). La finestra 4 mostra sempre la
+// legenda. Tutti i testi visibili, i nomi dei cartellini e i numeri (tempi, token, porte) vengono dallo scenario.
 
 const COMPONENTE = "cascata_span";
 const VISTE = ["banco", "decidi"];
@@ -18,14 +19,14 @@ const INTERLINEA = 18;
 /** Geometria della scena (unità di viewBox): una sola composizione 600x430, che regge le zone da 560 a 1000 px. */
 export const VIEWBOX = { w: 600, h: 430 };
 export const GEO = {
-  scheda: { x: 8, y: 8, w: 200, h: 60 },
-  agente: { x: 228, y: 8, w: 132, h: 60 },
+  scheda: { x: 8, y: 8, w: 192, h: 60 },
+  agente: { x: 208, y: 8, w: 152, h: 60 },
   tubo: { x0: 360, x1: 470, y: 44, y_etichetta: 34 },
   jaeger: { x: 470, y: 8, w: 122, h: 60 },
   cascata: { x: 8, y: 80, w: 584, h: 262, y_testata: 100, y_asse: 106 },
   righe: { y0: 112, passo: 44, alto_barra: 20, dy_barra: 12, dy_testo: 26 },
   nomi: { x_radice: 16, x_figlio: 36, x_ramo: 24, scarto_orfano: 14 },
-  barre: { x0: 248, x1: 584 },
+  barre: { x0: 268, x1: 584 },
   token: { x: 8, y: 352, w: 236, h: 70 },
   esito: { x: 252, y: 352, w: 340, h: 70 },
 };
@@ -48,7 +49,11 @@ const STILE = `
 .lz-${COMPONENTE} .cs-caso.cs-corrente { border-color: var(--ka-azione); }
 .lz-${COMPONENTE} .cs-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .cs-caso.quasi { border-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .cs-caso.sbagliato, .lz-${COMPONENTE} .cs-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .cs-caso.sbagliato, .lz-${COMPONENTE} .cs-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .cs-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .cs-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .cs-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .cs-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .cs-manda { margin: 6px 0 10px; width: 100%; justify-content: center; }
 `;
 
@@ -239,7 +244,8 @@ export function monta(radice, lez, contesto) {
   let ultimo = null;
   let primoPiano = null;
   let casoMostrato = null;
-  let mostrati = Infinity; // verdetti del gioco gia' ripercorsi nella scena
+  let mostrati = 0; // «Decidi tu»: casi gia' spiegati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -261,7 +267,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaDecidi.append(h("label", { class: "cs-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1 })), sel));
   });
-  zonaDecidi.append(h("button", { class: "btn btn-primario cs-manda", onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario cs-manda", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), btnManda, titoloStrum, ...INTERRUTTORI.map((k) => interr[k].nodo), zonaPorta, zonaDecidi);
 
   // ------------------------------------------------ scena (finestra 2)
@@ -391,14 +398,21 @@ export function monta(radice, lez, contesto) {
     zonaPorta.classList.toggle("nascosto", !visibili.has("porta"));
     segPorta.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === s.porta)));
     zonaDecidi.classList.toggle("nascosto", !visibili.has("decidi"));
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+  }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "cs-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "cs-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
   }
   function disegnaDestra() {
     const figli = [h("h3", {}, s.vista === "decidi" ? E.titolo_decidi : E.titolo_destra)];
     if (s.vista === "decidi") {
       const v = s.verificato ? verifica(sc, s) : null;
       const finito = !!v && mostrati >= v.totali;
-      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : E.consegna_decidi)));
+      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : v ? riempi(T.rivelate, { n: mostrati, totale: v.totali }) : E.consegna_decidi)));
       if (v) figli.push(h("div", { class: "cs-casi" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: `cs-caso ${r.esito}` }, r.testo))));
     } else {
       figli.push(h("div", { class: `esito-scheda ${ultimo ? ultimo.classe : "neutro"}`, "aria-live": "polite" }, h("div", {}, ultimo ? ultimo.testo : sc.richiesta)));
@@ -406,7 +420,7 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h4", {}, E.diario), h("div", { class: "cs-diario" },
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.breve)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("p", { class: "cs-nota" }, E.illustrativi), h("div", { class: "cs-regola" }, E.regola), h("div", { class: "cs-esercizio" }, E.esercizio));
+    figli.push(h("p", { class: "cs-nota" }, E.illustrativi), schedaLegenda(), h("div", { class: "cs-regola" }, E.regola), h("div", { class: "cs-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function statoVisto() { return casoMostrato ? statoCaso(sc, s, casoMostrato) : s; }
@@ -532,24 +546,31 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra il primo caso e la sua spiegazione, ogni pressione dopo
+   * («Mostra la prossima») il successivo; dopo l'ultimo compare il conto delle giuste. Nessuna attesa a tempo fra un caso
+   * e l'altro. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete alla pressione
+   * dopo (il numero del comando, giroDecidi, dice se questo e' ancora l'ultimo).
+   */
   async function controlla() {
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && mostrati >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    mostrati = 0;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.casi.length; i++) {
-      casoMostrato = sc.casi[i];
-      disegnaFermo(false);
-      const st = statoVisto();
-      if (!(await corsa(st))) return false;
-      const r = v.righe[i];
-      const esito = r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "male";
-      if (!(await scriviEsito(diagnosi(sc, st).breve, esito))) return false;
-      mostrati = i + 1;
-      disegnaDestra();
-      if (i < sc.casi.length - 1 && !(await R.attendi(D.pausa * 2))) return false;
-    }
-    mostrati = Infinity;
+    casoMostrato = sc.casi[i];
+    disegnaFermo(false);
+    const st = statoVisto();
+    if (!(await corsa(st))) return false;
+    // il colore dice la risposta dello studente: verde giusta, arancio quasi, neutro sbagliata (mai rosso: R16)
+    const r = v.righe[i];
+    const esito = r.esito === "giusto" ? "ok" : r.esito === "quasi" ? "avviso" : "neutro";
+    if (!(await scriviEsito(diagnosi(sc, st).breve, esito))) return false;
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -595,11 +616,13 @@ export function monta(radice, lez, contesto) {
     return manda(true);
   }
   function scegli(id, valore) {
-    mostrati = Infinity;
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -617,6 +640,8 @@ export function monta(radice, lez, contesto) {
     }
     R.annulla();
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
     diario = [];
     ultimo = null;
     casoMostrato = s.vista === "decidi" ? sc.casi[0] : null;
@@ -628,6 +653,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, diagnosi: () => diagnosi(sc, s), verifica: () => verifica(sc, s), regia: R, manda, controlla },
+    _prova: { mostrati: () => mostrati, stato: s, diagnosi: () => diagnosi(sc, s), verifica: () => verifica(sc, s), regia: R, manda, controlla },
   };
 }

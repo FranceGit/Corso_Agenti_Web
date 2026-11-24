@@ -120,7 +120,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.doesNotMatch(testi.join(" "), lingua === "it" ? /\besercizio \d/i : /\bexercise \d/i, `${nome}: cita un esercizio numerato`);
       // tutto ciò che lo studente legge (testi e scena), senza i «_why» interni
       const visibile = JSON.stringify({ t: L.titolo, s: L.sottotitolo, seg: L.segmenti.map((s) => [s.titolo, s.narrazione, s.prova_tu]), sc: L.scenario }).replace(/"_why[^"]*":\s*"[^"]*"/g, "");
-      assert.doesNotMatch(visibile, /patowari|crm_adottato|Needs Follow-up|Live Share|MailHog|Mailpit|Debian|GitHub Team|Enterprise/i, `${nome}: nome del repo vecchio o di un prodotto di terzi`);
+      assert.doesNotMatch(visibile, /patowari|crm_adottato|Needs\sFollow-up|Live Share|MailHog|Mailpit|Debian|GitHub Team|Enterprise/i, `${nome}: nome del repo vecchio o di un prodotto di terzi`);
       // i nomi tecnici di terzi restano solo dentro la riga di codice dell'immagine (PO6.N1)
       const fuoriCodice = visibile.replace(/"codice":\s*"(?:[^"\\]|\\.)*"/g, "");
       assert.doesNotMatch(fuoriCodice, /bookworm|mcr\.|ghcr\.|Microsoft/i, `${nome}: nome tecnico di terzi fuori dalla riga di codice`);

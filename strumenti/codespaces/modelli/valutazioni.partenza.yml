@@ -1,0 +1,19 @@
+# Progetto finale, tappa 3: il workflow che valuta l'agente (versione di partenza, da sistemare).
+name: valutazioni
+
+on: [push]
+
+permissions: write-all
+
+jobs:
+  valuta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<<ramo main>>
+      - uses: actions/setup-python@<<versione actions/setup-python>>
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test e set di valutazione
+        run: python -m pytest -q && python strumenti/valuta.py officina/o10/agente_crm/versioni.json
+        continue-on-error: true

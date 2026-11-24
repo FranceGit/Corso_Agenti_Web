@@ -3,45 +3,61 @@
  "pillola": "PO8.1",
  "componente": "cascata_span",
  "titolo": {
-  "it": "Segui il lead dentro la traccia",
-  "en": "Follow the lead into the trace"
+  "it": "Gli span: la traccia vista dal tecnico",
+  "en": "Spans: the trace seen by the technician"
  },
  "sottotitolo": {
-  "it": "Una richiesta del CRM entra nell'agente e a destra cresce dal vivo la sua cascata di span. Accendi e spegni i pezzi della strumentazione e guarda che cosa resta nella traccia.",
-  "en": "A CRM request enters the agent and on the right its waterfall of spans grows live. Switch parts of the instrumentation on and off and watch what is left in the trace."
+  "it": "Che cosa vede il tecnico in ogni riga della traccia: i nomi, i cartellini, la riga madre, l'errore, dove vanno le tracce. Ti serve per l'esercizio 14.",
+  "en": "What the technician sees in each line of the trace: the names, the tags, the parent line, the error, where traces go. You need it for exercise 14."
  },
  "segmenti": [
   {
    "id": "albero",
    "titolo": {
-    "it": "Una richiesta, un albero di span",
-    "en": "One request, one tree of spans"
+    "it": "1. Una riga, uno span",
+    "en": "1. One line, one span"
    },
    "narrazione": [
     {
-     "it": "Una traccia racconta una richiesta: ogni operazione è uno span, con inizio, fine e genitore. Le convenzioni GenAI di OpenTelemetry propongono tre nomi [OTEL-GENAI]:",
-     "en": "A trace tells the story of a request: every operation is a span, with start, end and parent. The OpenTelemetry GenAI conventions propose three names [OTEL-GENAI]:"
+     "it": "Il tecnico apre la traccia della richiesta per Sara Conti: che cosa vede, in più?",
+     "en": "The technician opens the trace of the request for Sara Conti: what more does he see?"
     },
     {
-     "it": "• invoke_agent <agente>: il giro intero, alla radice;",
-     "en": "• invoke_agent <agent>: the whole run, at the root;"
+     "it": "Per lui ogni riga della traccia è uno span: ha un inizio, una fine e i suoi cartellini.",
+     "en": "For him each line of the trace is a span: it has a start, an end and its tags."
     },
     {
-     "it": "• chat <modello>: ogni chiamata al modello;",
-     "en": "• chat <model>: every model call;"
+     "it": "OpenTelemetry, lo standard più usato per le tracce, dà alle righe tre nomi:",
+     "en": "OpenTelemetry, the most used standard for traces, gives the lines three names:"
     },
     {
-     "it": "• execute_tool <strumento>: ogni strumento usato.",
-     "en": "• execute_tool <tool>: every tool used."
+     "it": "• invoke_agent: tutta la richiesta, la riga che contiene le altre;",
+     "en": "• invoke_agent: the whole request, the line that contains the others;"
     },
     {
-     "it": "Sono ancora in sviluppo (verificate il 20/11/2026): i nomi possono cambiare, perciò nel corso stanno in configurazione.",
-     "en": "They are still in development (checked on 20/11/2026): names may change, so in the course they live in configuration."
+     "it": "• chat: una domanda al modello;",
+     "en": "• chat: a question to the model;"
+    },
+    {
+     "it": "• execute_tool: un programma che l'agente usa nel CRM.",
+     "en": "• execute_tool: a program the agent uses in the CRM."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Manda la richiesta» e guarda nella finestra 2 l'ordine in cui nascono le barre: quale contiene le altre?",
-    "en": "In window 3 press «Send the request» and watch in window 2 the order in which bars appear: which one contains the others?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale riga nasce per prima e contiene le altre?",
+     "en": "In window 2: which line is born first and contains the others?"
+    }
    },
    "concetti": [
     "CO48"
@@ -64,34 +80,54 @@
   {
    "id": "attributi",
    "titolo": {
-    "it": "I cartellini che serviranno dopo",
-    "en": "The tags you will need later"
+    "it": "2. I cartellini di ogni riga",
+    "en": "2. The tags of each line"
    },
    "narrazione": [
     {
-     "it": "Ogni span porta attributi chiave = valore; per sorvegliare servono:",
-     "en": "Every span carries key = value attributes; to monitor you need:"
+     "it": "Ogni span porta cartellini (in inglese: attributes), ognuno con chiave e valore. Ne bastano pochi:",
+     "en": "Each span carries tags (attributes), each with key and value. A few are enough:"
     },
     {
-     "it": "• gen_ai.provider.name e gen_ai.request.model: chi ha risposto;",
-     "en": "• gen_ai.provider.name and gen_ai.request.model: who answered;"
+     "it": "• il modello e chi lo serve;",
+     "en": "• the model and who serves it;"
     },
     {
-     "it": "• gen_ai.usage.input_tokens e output_tokens: quanto lavoro è costato;",
-     "en": "• gen_ai.usage.input_tokens and output_tokens: how much work it cost;"
+     "it": "• i token di input e di output: da lì il costo stimato;",
+     "en": "• the input and output tokens: the estimated cost comes from them;"
     },
     {
-     "it": "• gen_ai.tool.name: quale strumento;",
-     "en": "• gen_ai.tool.name: which tool;"
+     "it": "• il programma usato;",
+     "en": "• the program used;"
     },
     {
-     "it": "• ricetta.versione: attributo nostro, il legame con la ricetta di O7.",
-     "en": "• ricetta.versione: our own attribute, the link to the O7 recipe."
+     "it": "• la versione della ricetta.",
+     "en": "• the recipe version."
+    },
+    {
+     "it": "Per chi vuole il dettaglio: i nomi esatti cominciano con gen_ai.",
+     "en": "For the detail: the exact names start with gen_ai."
     }
    ],
-   "prova": {
-    "it": "Clic su una barra «chat» nella finestra 2 per leggerne i cartellini; poi nella finestra 3 spegni «Attributi dei token» e guarda il contatore in basso.",
-    "en": "Click a «chat» bar in window 2 to read its tags; then in window 3 switch off «Token attributes» and watch the counter at the bottom."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Clicca una barra chat e leggi i cartellini.",
+      "en": "Click a chat bar and read the tags."
+     },
+     {
+      "it": "Spegni «Cartellini dei token».",
+      "en": "Switch off «Token tags»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: che cosa mostra il contatore dei token, senza quei cartellini?",
+     "en": "In window 2: what does the token counter show, without those tags?"
+    }
    },
    "concetti": [
     "CO48"
@@ -115,34 +151,46 @@
   {
    "id": "contesto",
    "titolo": {
-    "it": "SDK, contesto e Jaeger",
-    "en": "SDK, context and Jaeger"
+    "it": "3. La riga madre e la porta giusta",
+    "en": "3. The parent line and the right port"
    },
    "narrazione": [
     {
-     "it": "Nel Codespace bastano opentelemetry-api e opentelemetry-sdk (Apache-2.0): un TracerProvider e tracer.start_as_current_span per ogni operazione [OTEL-PY]. Uno span aperto dentro un altro ne diventa figlio grazie al contesto corrente.",
-     "en": "In the Codespace opentelemetry-api and opentelemetry-sdk (Apache-2.0) are enough: a TracerProvider and tracer.start_as_current_span per operation [OTEL-PY]. A span opened inside another becomes its child through the current context."
+     "it": "Una riga aperta dentro un'altra ne diventa figlia grazie al contesto: «sei dentro questa richiesta». Senza contesto, ogni riga è una traccia a sé.",
+     "en": "A line opened inside another becomes its child thanks to the context: «you are inside this request». Without it, each line is a trace of its own."
     },
     {
-     "it": "Jaeger all-in-one, in un container, mostra l'albero [JAEGER-DOC]:",
-     "en": "Jaeger all-in-one, in a container, shows the tree [JAEGER-DOC]:"
+     "it": "Le tracce vanno al servizio delle tracce; qui è Jaeger, uno dei programmi gratuiti possibili:",
+     "en": "Traces go to the trace service; here it is Jaeger, one of the possible free programs:"
     },
     {
-     "it": "• tracce in arrivo via OTLP sulla 4317 (gRPC) o sulla 4318 (HTTP, /v1/traces);",
-     "en": "• traces arrive via OTLP on 4317 (gRPC) or 4318 (HTTP, /v1/traces);"
+     "it": "• porta 4318: ci arrivano le tracce;",
+     "en": "• port 4318: traces arrive there;"
     },
     {
-     "it": "• interfaccia sulla 16686;",
-     "en": "• interface on 16686;"
-    },
-    {
-     "it": "• dati in memoria, persi quando il container si ferma.",
-     "en": "• data in memory, lost when the container stops."
+     "it": "• porta 16686: la finestra per guardarle.",
+     "en": "• port 16686: the window to look at them."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 spegni «Contesto propagato»; poi riaccendilo e scegli la porta 16686: dove si ferma la traccia?",
-    "en": "In window 3 switch off «Propagated context»; then switch it back on and choose port 16686: where does the trace stop?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spegni «Contesto passato».",
+      "en": "Switch off «Context passed on»."
+     },
+     {
+      "it": "Riaccendilo e scegli la porta 16686.",
+      "en": "Switch it on again and choose port 16686."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quante tracce arrivano, nelle due prove?",
+     "en": "In window 2: how many traces arrive, in the two tries?"
+    }
    },
    "concetti": [
     "CO48"
@@ -167,26 +215,42 @@
   {
    "id": "errori",
    "titolo": {
-    "it": "L'errore resta sullo span",
-    "en": "The error stays on the span"
+    "it": "4. L'errore resta sulla riga",
+    "en": "4. The error stays on the line"
    },
    "narrazione": [
     {
-     "it": "Se uno strumento fallisce, il suo span lo dice: span.record_exception(e) aggiunge l'eccezione come evento, span.set_status(StatusCode.ERROR) segna il fallimento.",
-     "en": "If a tool fails, its span says so: span.record_exception(e) adds the exception as an event, span.set_status(StatusCode.ERROR) marks the failure."
+     "it": "Se un programma fallisce, la sua riga diventa rossa e porta il messaggio d'errore.",
+     "en": "If a program fails, its line turns red and carries the error message."
     },
     {
-     "it": "Un «except Exception: pass» inghiotte l'errore: l'agente risponde male, ma la traccia sembra in ordine.",
-     "en": "An «except Exception: pass» swallows the error: the agent answers badly, but the trace looks fine."
+     "it": "Errore voluto: il codice butta via l'errore. L'agente risponde male, la traccia sembra in ordine: è un ripiego silenzioso.",
+     "en": "Deliberate mistake: the code throws the error away. The agent answers badly, the trace looks fine: a silent fallback."
     },
     {
-     "it": "Nei test l'InMemorySpanExporter tiene gli span in memoria: si controllano nome, stato ed evento.",
-     "en": "In tests the InMemorySpanExporter keeps spans in memory: you check name, status and event."
+     "it": "Per chi vuole il dettaglio: nel codice servono record_exception e set_status con ERROR.",
+     "en": "For those who want the detail: the code needs record_exception and set_status with ERROR."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi «Guasto di cerca_lead»; poi spegni «Errore registrato sullo span»: confronta la barra di cerca_lead nelle due corse.",
-    "en": "In window 3 switch on «cerca_lead failure»; then switch off «Error recorded on the span»: compare the cerca_lead bar in the two runs."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Guasto di cerca_lead».",
+      "en": "Switch on «cerca_lead failure»."
+     },
+     {
+      "it": "Poi spegni «Errore scritto sulla riga».",
+      "en": "Then switch off «Error written on the line»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: di che colore è la riga di cerca_lead, nelle due prove?",
+     "en": "In window 2: what colour is the cerca_lead line, in the two tries?"
+    }
    },
    "concetti": [
     "CO48"
@@ -211,26 +275,38 @@
   {
    "id": "contenuti",
    "titolo": {
-    "it": "Niente testi dei clienti nelle tracce",
-    "en": "No customer texts in traces"
+    "it": "5. Ripasso: niente testi dei clienti",
+    "en": "5. Recap: no customer texts"
    },
    "narrazione": [
     {
-     "it": "Prompt, email e nomi dei lead sono dati personali: in una traccia finirebbero in un altro servizio.",
-     "en": "Prompts, emails and lead names are personal data: in a trace they would end up in another service."
+     "it": "Ripasso dalla scheda O8 · 2: nella traccia va l'id del lead, non il suo messaggio.",
+     "en": "Recap from card O8 · 2: the trace carries the lead's id, not their message."
     },
     {
-     "it": "Perciò la cattura dei contenuti è spenta di base: OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT vale NO_CONTENT e gen_ai.input.messages e gen_ai.output.messages restano fuori [OTEL-GENAI].",
-     "en": "So content capture is off by default: OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT is NO_CONTENT and gen_ai.input.messages and gen_ai.output.messages stay out [OTEL-GENAI]."
-    },
-    {
-     "it": "Nella traccia basta l'id del lead (L-0312): il messaggio resta nel CRM, con i suoi permessi.",
-     "en": "In the trace the lead id (L-0312) is enough: the message stays in the CRM, with its permissions."
+     "it": "La riga della configurazione che copia i testi nella traccia è «Registra i testi»: resta spenta (valore NO_CONTENT).",
+     "en": "The configuration setting that copies texts into the trace is «Registra i testi»: it stays off (value NO_CONTENT)."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi «Cattura dei contenuti»: segui la busta nella finestra 2, poi apri con un clic lo span dove arriva.",
-    "en": "In window 3 switch on «Content capture»: follow the envelope in window 2, then click open the span where it lands."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Registra i testi».",
+      "en": "Switch on «Registra i testi»."
+     },
+     {
+      "it": "Clicca la riga dove arriva il foglietto rosso.",
+      "en": "Click the line where the red slip arrives."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale testo del cliente è finito nei cartellini?",
+     "en": "In window 2: which customer text ended up in the tags?"
+    }
    },
    "concetti": [
     "CO49"
@@ -254,22 +330,38 @@
   {
    "id": "decidi_traccia",
    "titolo": {
-    "it": "Decidi tu: che cosa non va in questa traccia?",
-    "en": "You decide: what is wrong with this trace?"
+    "it": "6. Decidi tu: che cosa manca?",
+    "en": "6. You decide: what is missing?"
    },
    "narrazione": [
     {
-     "it": "Quattro tracce in Jaeger, ognuna con un difetto: un pezzo mancante o un dato di troppo.",
-     "en": "Four traces in Jaeger, each with one defect: a missing piece or extra data."
+     "it": "Quattro tracce, ognuna con un difetto: un pezzo che manca o un dato di troppo.",
+     "en": "Four traces, each with a defect: a missing piece or one piece of data too many."
     },
     {
-     "it": "Si pratica nell'esercizio 14 «Officina O8 · Sorvegliare l'agente»: agente/strumentazione.py e telemetria.json, prova nel Codespace con «python -m pytest officina/o8».",
-     "en": "You practise it in exercise 14 «Workshop O8 · Monitoring the agent»: agente/strumentazione.py and telemetria.json, tested in the Codespace with «python -m pytest officina/o8»."
+     "it": "Esercizio 14, facoltativo, nel Codespace: scrivi le righe in agente/strumentazione.py.",
+     "en": "Exercise 14, optional, in the Codespace: you write the lines in agente/strumentazione.py."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli il difetto di ogni traccia e premi «Controlla»: la finestra 2 le ripercorre una alla volta.",
-    "en": "In window 3 choose each trace's defect and press «Check»: window 2 replays them one at a time."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli il difetto di ogni traccia e premi «Controlla».",
+      "en": "Choose the defect of each trace and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: quale traccia hai giudicato male? Il perché ti convince?",
+     "en": "In window 4: which trace did you judge wrongly? Does the reason convince you?"
+    }
    },
    "concetti": [
     "CO48",
@@ -293,21 +385,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Ogni richiesta diventa un albero di span: invoke_agent alla radice, chat per il modello, execute_tool per gli strumenti, con nomi di convenzioni ancora in sviluppo.",
-     "en": "Every request becomes a tree of spans: invoke_agent at the root, chat for the model, execute_tool for tools, with names from conventions still in development."
+     "it": "Il tecnico vede gli span: righe con inizio, fine e cartellini, tutte dentro la riga della richiesta.",
+     "en": "The technician sees spans: lines with start, end and tags, all inside the request line."
     },
     {
-     "it": "Gli attributi di modello, provider, token, strumento e ricetta servono per costi e diagnosi, e gli errori si registrano sullo span invece di inghiottirli.",
-     "en": "Model, provider, token, tool and recipe attributes serve costs and diagnosis, and errors are recorded on the span instead of swallowed."
+     "it": "I cartellini dicono modello, token, programma usato e versione della ricetta; l'errore resta scritto sulla riga.",
+     "en": "The tags tell model, tokens, program used and recipe version; the error stays written on the line."
     },
     {
-     "it": "I testi dei clienti restano fuori: la cattura vale NO_CONTENT e la traccia porta solo identificativi.",
-     "en": "Customer texts stay out: capture is NO_CONTENT and the trace carries only identifiers."
+     "it": "Il contesto tiene insieme le righe; nessun testo dei clienti; le tracce vanno alla porta giusta.",
+     "en": "Context keeps the lines together; no customer text; traces go to the right port."
     }
    ],
    "concetti": [
@@ -338,10 +430,10 @@
  ],
  "scenario": {
   "richiesta": {
-   "it": "Rispondi a Sara Conti di Visione Tech",
-   "en": "Reply to Sara Conti at Visione Tech"
+   "it": "Rispondi a Sara Conti",
+   "en": "Reply to Sara Conti"
   },
-  "agente": "agente_lead",
+  "agente": "agente_risposte",
   "modello": "qwen2.5:3b",
   "provider": "ollama",
   "ricetta_versione": "1.4.0",
@@ -370,7 +462,7 @@
    {
     "id": "s1",
     "op": "invoke_agent",
-    "arg": "agente_lead",
+    "arg": "agente_risposte",
     "padre": null,
     "inizio": 0,
     "fine": 2400
@@ -416,7 +508,7 @@
    {
     "id": "s1",
     "op": "invoke_agent",
-    "arg": "agente_lead",
+    "arg": "agente_risposte",
     "padre": null,
     "inizio": 0,
     "fine": 2120
@@ -456,36 +548,36 @@
    {
     "id": "contesto",
     "nome": {
-     "it": "Manca il contesto propagato",
-     "en": "Propagated context missing"
+     "it": "Manca il contesto",
+     "en": "Context missing"
     }
    },
    {
     "id": "token",
     "nome": {
-     "it": "Mancano gli attributi dei token",
-     "en": "Token attributes missing"
+     "it": "Mancano i cartellini dei token",
+     "en": "Token tags missing"
     }
    },
    {
     "id": "errore",
     "nome": {
-     "it": "L'errore non è registrato sullo span",
-     "en": "The error is not recorded on the span"
+     "it": "L'errore non resta sulla riga",
+     "en": "The error does not stay on the line"
     }
    },
    {
     "id": "contenuti",
     "nome": {
-     "it": "Testi del cliente dentro lo span",
-     "en": "Customer texts inside the span"
+     "it": "Un testo del cliente nella traccia",
+     "en": "A customer text in the trace"
     }
    },
    {
     "id": "porta",
     "nome": {
-     "it": "Esportatore sulla porta sbagliata",
-     "en": "Exporter on the wrong port"
+     "it": "Tracce mandate alla porta sbagliata",
+     "en": "Traces sent to the wrong port"
     }
    },
    {
@@ -507,8 +599,8 @@
      "completa"
     ],
     "spiega": {
-     "it": "Gli span chat ci sono, ma senza gen_ai.usage.input_tokens e output_tokens il contatore resta su «?»: niente costi, niente allarmi sui giri a vuoto.",
-     "en": "The chat spans are there, but without gen_ai.usage.input_tokens and output_tokens the counter stays at «?»: no costs, no loop alerts."
+     "it": "le righe chat ci sono, ma senza i cartellini dei token il contatore resta su «?»: niente costo stimato, niente allarme sul giro a vuoto.",
+     "en": "the chat lines are there, but without the token tags the counter stays at «?»: no estimated cost, no loop alert."
     }
    },
    {
@@ -519,8 +611,8 @@
     "migliore": "contenuti",
     "quasi": [],
     "spiega": {
-     "it": "Lo span chat contiene gen_ai.input.messages con l'email di Sara: la cattura dei contenuti deve tornare a NO_CONTENT.",
-     "en": "The chat span contains gen_ai.input.messages with Sara's email: content capture must go back to NO_CONTENT."
+     "it": "la riga chat contiene l'email di Sara: «Registra i testi» deve tornare spenta (NO_CONTENT).",
+     "en": "the chat line contains Sara's email: «Registra i testi» must be switched off again (NO_CONTENT)."
     }
    },
    {
@@ -531,8 +623,8 @@
     "migliore": "contesto",
     "quasi": [],
     "spiega": {
-     "it": "Gli span chat ed execute_tool non hanno un genitore: arrivano come tracce separate perché sono stati aperti fuori dal contesto di invoke_agent.",
-     "en": "The chat and execute_tool spans have no parent: they arrive as separate traces because they were opened outside the invoke_agent context."
+     "it": "le righe chat ed execute_tool non hanno una riga madre: aperte senza contesto, arrivano come tracce separate.",
+     "en": "the chat and execute_tool lines have no parent line: opened without context, they arrive as separate traces."
     }
    },
    {
@@ -546,47 +638,47 @@
      "completa"
     ],
     "spiega": {
-     "it": "cerca_lead è fallito ma il suo span è verde e senza evento: l'eccezione è stata inghiottita. Servono record_exception e set_status con StatusCode.ERROR.",
-     "en": "cerca_lead failed but its span is green and has no event: the exception was swallowed. You need record_exception and set_status with StatusCode.ERROR."
+     "it": "cerca_lead è fallito ma la sua riga è verde, senza messaggio d'errore: l'errore è stato buttato via.",
+     "en": "cerca_lead failed but its line is green, with no error message: the error was thrown away."
     }
    }
   ],
   "etichette": {
    "titolo_comandi": {
     "it": "Comandi",
-    "en": "Controls"
+    "en": "Commands"
    },
    "manda": {
     "it": "Manda la richiesta",
     "en": "Send the request"
    },
    "strumentazione": {
-    "it": "Strumentazione",
-    "en": "Instrumentation"
+    "it": "Che cosa scrive il programma",
+    "en": "What the program writes"
    },
    "propagato": {
-    "it": "Contesto propagato",
-    "en": "Propagated context"
+    "it": "Contesto passato",
+    "en": "Context passed on"
    },
    "token": {
-    "it": "Attributi dei token",
-    "en": "Token attributes"
+    "it": "Cartellini dei token",
+    "en": "Token tags"
    },
    "guasto": {
     "it": "Guasto di cerca_lead",
     "en": "cerca_lead failure"
    },
    "registra": {
-    "it": "Errore registrato sullo span",
-    "en": "Error recorded on the span"
+    "it": "Errore scritto sulla riga",
+    "en": "Error written on the line"
    },
    "cattura": {
-    "it": "Cattura dei contenuti",
-    "en": "Content capture"
+    "it": "Registra i testi",
+    "en": "Registra i testi"
    },
    "porta": {
-    "it": "Porta dell'esportatore",
-    "en": "Exporter port"
+    "it": "Porta dove mandare le tracce",
+    "en": "Port to send traces to"
    },
    "titolo_destra": {
     "it": "Che cosa succede",
@@ -594,27 +686,27 @@
    },
    "diario": {
     "it": "Ultime corse",
-    "en": "Latest runs"
+    "en": "Last runs"
    },
    "diario_vuoto": {
-    "it": "Ancora nessuna corsa mandata da te.",
-    "en": "No run sent by you yet."
+    "it": "Ancora nessuna richiesta mandata da te.",
+    "en": "No request sent by you yet."
    },
    "illustrativi": {
-    "it": "Tempi e token sono valori illustrativi.",
-    "en": "Times and tokens are illustrative values."
+    "it": "Tempi e token sono valori d'esempio.",
+    "en": "Times and tokens are example values."
    },
    "regola": {
-    "it": "Una traccia utile ha l'albero intero, gli attributi per costi e diagnosi, gli errori sullo span e nessun testo dei clienti.",
-    "en": "A useful trace has the whole tree, the attributes for costs and diagnosis, errors on the span and no customer text."
+    "it": "Una traccia utile: righe tutte nella stessa richiesta, cartellini per costi e diagnosi, errori sulla riga, nessun testo dei clienti.",
+    "en": "A useful trace: lines all in the same request, tags for costs and diagnosis, errors on the line, no customer text."
    },
    "esercizio": {
-    "it": "In pratica: esercizio 14 «Officina O8 · Sorvegliare l'agente» (agente/strumentazione.py, telemetria.json).",
-    "en": "In practice: exercise 14 «Workshop O8 · Monitoring the agent» (agente/strumentazione.py, telemetria.json)."
+    "it": "Esercizio 14, facoltativo, nel Codespace: agente/strumentazione.py e telemetria.json.",
+    "en": "Exercise 14, optional, in the Codespace: agente/strumentazione.py and telemetria.json."
    },
    "descrizione_scena": {
-    "it": "Una richiesta del CRM entra nell'agente; a destra cresce la cascata di span della traccia, che poi viaggia verso Jaeger.",
-    "en": "A CRM request enters the agent; on the right the trace's waterfall of spans grows, then travels to Jaeger."
+    "it": "Una richiesta del CRM entra nell'agente; sotto, una riga per span cresce nel tempo; in alto a destra la traccia arriva al servizio delle tracce.",
+    "en": "A CRM request enters the agent; below, one line per span grows over time; top right, the trace reaches the trace service."
    },
    "ricetta": {
     "it": "ricetta {v}",
@@ -637,16 +729,16 @@
     "en": "Model tokens"
    },
    "attributi_di": {
-    "it": "Attributi di {nome}",
-    "en": "Attributes of {nome}"
+    "it": "Cartellini di {nome}",
+    "en": "Tags of {nome}"
    },
    "assente": {
     "it": "assente",
     "en": "missing"
    },
    "evento": {
-    "it": "evento exception: {e}",
-    "en": "exception event: {e}"
+    "it": "messaggio d'errore: {e}",
+    "en": "error message: {e}"
    },
    "stato_errore": {
     "it": "stato: ERROR",
@@ -657,12 +749,12 @@
     "en": "Click to close"
    },
    "apri_span": {
-    "it": "Apri gli attributi di {nome}",
-    "en": "Open the attributes of {nome}"
+    "it": "Apri i cartellini di {nome}",
+    "en": "Open the tags of {nome}"
    },
    "suggerimento": {
-    "it": "Clic su una barra: i suoi attributi",
-    "en": "Click a bar: its attributes"
+    "it": "Clic su una barra: i suoi cartellini.",
+    "en": "Click a bar: its tags."
    },
    "titolo_decidi": {
     "it": "Decidi tu",
@@ -678,15 +770,27 @@
    },
    "consegna_decidi": {
     "it": "Scegli nella finestra 3 il difetto di ogni traccia, poi premi «Controlla».",
-    "en": "Choose in window 3 the defect of each trace, then press «Check»."
+    "en": "In window 3 choose the defect of each trace, then press «Check»."
    },
    "caso_corrente": {
     "it": "Traccia {n} di {totale}",
     "en": "Trace {n} of {totale}"
    },
    "tubo_etichetta": {
-    "it": "OTLP :{p}",
-    "en": "OTLP :{p}"
+    "it": "porta {p}",
+    "en": "port {p}"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
    }
   },
   "testi": {
@@ -699,56 +803,56 @@
     "en": "1 trace"
    },
    "esito_ok": {
-    "it": "Traccia completa: un albero con {n} span, {t} token e la versione della ricetta su ogni span. In Jaeger arriva come 1 traccia.",
-    "en": "Complete trace: one tree with {n} spans, {t} tokens and the recipe version on every span. In Jaeger it arrives as 1 trace."
+    "it": "Traccia completa: {n} righe nella stessa richiesta, {t} token, la versione della ricetta su ogni riga. Al servizio delle tracce arriva 1 traccia.",
+    "en": "Complete trace: {n} lines in the same request, {t} tokens, the recipe version on every line. 1 trace reaches the trace service."
    },
    "esito_errore_visto": {
-    "it": "Lo span di cerca_lead è rosso, con stato ERROR e l'evento exception ({e}): chi apre la traccia vede subito dove si è rotto il giro.",
-    "en": "The cerca_lead span is red, with ERROR status and the exception event ({e}): whoever opens the trace sees at once where the run broke."
+    "it": "La riga di cerca_lead è rossa, con il messaggio d'errore ({e}): chi apre la traccia vede subito dove la richiesta si è rotta.",
+    "en": "The cerca_lead line is red, with the error message ({e}): whoever opens the trace sees at once where the request broke."
    },
    "esito_orfani": {
-    "it": "Senza contesto propagato i figli nascono senza genitore: in Jaeger arrivano {n} tracce separate e l'albero del giro non c'è più.",
-    "en": "Without propagated context the children are born without a parent: {n} separate traces reach Jaeger and the tree of the run is gone."
+    "it": "Senza contesto le righe nascono senza riga madre: arrivano {n} tracce separate e la richiesta non si legge più intera.",
+    "en": "Without context the lines are born with no parent line: {n} separate traces arrive and the request can no longer be read whole."
    },
    "esito_token": {
-    "it": "Gli span chat non hanno gli attributi dei token: il contatore resta su «?», e senza token non si stimano costi né si vedono i giri a vuoto.",
-    "en": "The chat spans have no token attributes: the counter stays at «?», and without tokens you can neither estimate costs nor see loops."
+    "it": "Le righe chat non hanno i cartellini dei token: il contatore resta su «?», e senza token non si stima il costo né si vede il giro a vuoto.",
+    "en": "The chat lines have no token tags: the counter stays at «?», and without tokens you cannot estimate the cost or see the loop."
    },
    "esito_inghiottito": {
-    "it": "cerca_lead è fallito, ma l'errore è stato inghiottito: lo span resta verde, senza evento, e la traccia racconta un giro riuscito che non c'è stato.",
-    "en": "cerca_lead failed, but the error was swallowed: the span stays green, with no event, and the trace tells of a successful run that never happened."
+    "it": "cerca_lead è fallito, ma l'errore è stato buttato via: la riga resta verde, senza messaggio, e la traccia racconta una richiesta riuscita che non c'è stata.",
+    "en": "cerca_lead failed, but the error was thrown away: the line stays green, with no message, and the trace tells of a successful request that never happened."
    },
    "esito_contenuti": {
-    "it": "Con la cattura accesa lo span chat contiene gen_ai.input.messages con l'email di Sara: un dato personale finito nella traccia. Torna a NO_CONTENT.",
-    "en": "With capture on, the chat span contains gen_ai.input.messages with Sara's email: personal data ended up in the trace. Go back to NO_CONTENT."
+    "it": "Con «Registra i testi» accesa la riga chat contiene l'email di Sara: un dato del cliente finito nella traccia. Rispegnila.",
+    "en": "With «Registra i testi» on, the chat line contains Sara's email: personal data ended up in the trace. Switch it off again."
    },
    "esito_porta": {
-    "it": "La traccia rimbalza: 16686 è la porta dell'interfaccia di Jaeger, OTLP via HTTP ascolta sulla {p} con il percorso /v1/traces.",
-    "en": "The trace bounces: 16686 is the port of the Jaeger interface, OTLP over HTTP listens on {p} with the path /v1/traces."
+    "it": "La traccia torna indietro: la porta 16686 è la finestra per guardare le tracce; si mandano alla porta {p}.",
+    "en": "The trace bounces back: port 16686 is the window to look at traces; they are sent to port {p}."
    },
    "breve_ok": {
-    "it": "albero completo, arrivato a Jaeger",
-    "en": "full tree, it reached Jaeger"
+    "it": "traccia intera, arrivata",
+    "en": "whole trace, arrived"
    },
    "breve_errore_visto": {
-    "it": "errore visibile sullo span giusto",
-    "en": "error visible on the right span"
+    "it": "errore visibile sulla riga giusta",
+    "en": "error visible on the right line"
    },
    "breve_orfani": {
-    "it": "figli orfani: tracce separate",
-    "en": "orphan children: separate traces"
+    "it": "righe senza madre: tracce separate",
+    "en": "lines with no parent: separate traces"
    },
    "breve_token": {
     "it": "token assenti: costo sconosciuto",
     "en": "tokens missing: cost unknown"
    },
    "breve_inghiottito": {
-    "it": "errore inghiottito: span verde",
-    "en": "error swallowed: green span"
+    "it": "errore buttato via: riga verde",
+    "en": "error thrown away: green line"
    },
    "breve_contenuti": {
-    "it": "dato personale nella traccia",
-    "en": "personal data in the trace"
+    "it": "dato del cliente nella traccia",
+    "en": "customer data in the trace"
    },
    "breve_porta": {
     "it": "porta sbagliata: traccia persa",
@@ -763,34 +867,358 @@
     "en": "Defect of trace {n}"
    },
    "ver_giusto": {
-    "it": "{n}. Giusto. {spiega}",
-    "en": "{n}. Right. {spiega}"
+    "it": "{n}. Giusto: {spiega}",
+    "en": "{n}. Right: {spiega}"
    },
    "ver_quasi": {
-    "it": "{n}. Quasi: il difetto è «{migliore}». {spiega}",
-    "en": "{n}. Almost: the defect is «{migliore}». {spiega}"
+    "it": "{n}. Non è così: il difetto è «{migliore}»; {spiega}",
+    "en": "{n}. Not quite: the defect is «{migliore}»; {spiega}"
    },
    "ver_sbagliato": {
-    "it": "{n}. No: il difetto è «{migliore}». {spiega}",
-    "en": "{n}. No: the defect is «{migliore}». {spiega}"
+    "it": "{n}. Non è così: il difetto è «{migliore}»; {spiega}",
+    "en": "{n}. Not quite: the defect is «{migliore}»; {spiega}"
    },
    "ver_vuoto": {
-    "it": "{n}. Senza risposta: il difetto è «{migliore}». {spiega}",
-    "en": "{n}. No answer: the defect is «{migliore}». {spiega}"
+    "it": "{n}. Senza risposta: il difetto è «{migliore}»; {spiega}",
+    "en": "{n}. No answer: the defect is «{migliore}»; {spiega}"
    },
    "ver_tutto_giusto": {
     "it": "Tutte giuste: sai leggere una traccia e trovarne i buchi.",
-    "en": "All right: you can read a trace and find its holes."
+    "en": "All right: you can read a trace and find its gaps."
    },
    "ver_punteggio": {
-    "it": "{giuste} su {totali} giuste. Leggi il perché di ciascuna nella finestra 4.",
-    "en": "{giuste} out of {totali} right. Read the reason for each in window 4."
+    "it": "{giuste} su {totali} giuste.",
+    "en": "{giuste} of {totali} right."
    },
    "ver_punteggio_1": {
-    "it": "1 su {totali} giusta. Leggi il perché di ciascuna nella finestra 4.",
-    "en": "1 out of {totali} right. Read the reason for each in window 4."
+    "it": "1 su {totali} giusta.",
+    "en": "1 of {totali} right."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "rettangolo a sinistra in alto",
+      "en": "box at the top left"
+     },
+     "significa": {
+      "it": "la richiesta che arriva dal CRM",
+      "en": "the request coming from the CRM"
+     }
+    },
+    {
+     "segno": {
+      "it": "una riga con la barra",
+      "en": "a line with its bar"
+     },
+     "significa": {
+      "it": "uno span: il nome a sinistra, la barra lunga quanto è durato",
+      "en": "a span: the name on the left, the bar as long as it lasted"
+     }
+    },
+    {
+     "segno": {
+      "it": "riga rientrata con il filo",
+      "en": "indented line with the thread"
+     },
+     "significa": {
+      "it": "una riga figlia, dentro la riga della richiesta",
+      "en": "a child line, inside the request line"
+     }
+    },
+    {
+     "segno": {
+      "it": "barra rossa con il rombo",
+      "en": "red bar with the diamond"
+     },
+     "significa": {
+      "it": "una riga finita con un errore; il rombo porta il messaggio",
+      "en": "a line that ended with an error; the diamond carries the message"
+     }
+    },
+    {
+     "segno": {
+      "it": "foglietto rosso",
+      "en": "red slip"
+     },
+     "significa": {
+      "it": "un testo del cliente copiato nella riga",
+      "en": "a customer text copied into the line"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo Jaeger",
+      "en": "Jaeger box"
+     },
+     "significa": {
+      "it": "il servizio delle tracce (uno dei programmi possibili)",
+      "en": "the trace service (one of the possible programs)"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il tecnico apre la traccia della",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per lui ogni riga della traccia",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "OpenTelemetry, lo standard più usato per",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• invoke_agent: tutta la richiesta, la",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• chat: una domanda al modello;",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "• execute_tool: un programma che l'agente",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ogni span porta cartellini (in inglese:",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• il modello e chi lo",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• i token di input e",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• il programma usato;",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• la versione della ricetta.",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "attributi",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "Per chi vuole il dettaglio: i",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contesto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Una riga aperta dentro un'altra ne",
+   "fonti": [
+    "OTEL-PY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contesto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Le tracce vanno al servizio delle",
+   "fonti": [
+    "JAEGER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contesto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• porta 4318: ci arrivano le",
+   "fonti": [
+    "JAEGER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contesto",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• porta 16686: la finestra per",
+   "fonti": [
+    "JAEGER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errori",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Se un programma fallisce, la sua",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errori",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Errore voluto: il codice butta via",
+   "fonti": [
+    "OTEL-PY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "errori",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Per chi vuole il dettaglio: nel",
+   "fonti": [
+    "OTEL-PY"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "contenuti",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso dalla scheda O8 · 2:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "contenuti",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "La riga della configurazione che copia",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_traccia",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quattro tracce, ognuna con un difetto:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "decidi_traccia",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Esercizio 14, facoltativo, nel Codespace: scrivi",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il tecnico vede gli span: righe",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "I cartellini dicono modello, token, programma",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il contesto tiene insieme le righe;",
+   "fonti": [
+    "JAEGER-DOC"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

@@ -1,10 +1,10 @@
 # Convenzioni GenAI di OpenTelemetry in breve
 
-Riassunto scritto per il corso [otel_genai], verificato il 20/11/2026. Le convenzioni GenAI sono in stato
-**Development**: nomi e attributi possono cambiare, per questo l'elenco usato dal correttore sta nella configurazione.
+OpenTelemetry è lo standard più usato per le tracce; le sue convenzioni GenAI dicono come chiamare le righe (span) di un
+agente. Riassunto scritto per il corso. Le convenzioni sono ancora in sviluppo: nomi e attributi possono cambiare, per questo l'elenco usato dal correttore sta nella configurazione.
 
 ## Nomi degli span: operazione + oggetto
-- `invoke_agent <nome dell'agente>` — un'invocazione dell'agente (lo span radice della richiesta);
+- `invoke_agent <nome dell'agente>` — tutta la richiesta (il primo span, che contiene gli altri);
 - `chat <modello>` — una chiamata al modello;
 - `execute_tool <nome dello strumento>` — una chiamata a uno strumento.
 
@@ -16,7 +16,7 @@ Un nome come `passo`, `llm` o `tool` non dice né l'operazione né l'oggetto: in
 | `gen_ai.operation.name` | l'operazione: invoke_agent, chat, execute_tool |
 | `gen_ai.provider.name` | chi serve il modello (es. ollama, groq) |
 | `gen_ai.request.model` | il modello chiesto |
-| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | token in ingresso e in uscita: il costo |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | token di input e di output: il costo |
 | `gen_ai.tool.name` | lo strumento chiamato |
 | `ricetta.versione` | attributo **nostro** (O7): quale ricetta ha prodotto la traccia |
 
@@ -32,4 +32,5 @@ Un errore resta sullo span: `span.record_exception(e)` e `span.set_status(Status
 
 ## Dove vanno le tracce
 - OTLP via HTTP: porta **4318**, percorso `/v1/traces`. OTLP via gRPC: porta 4317.
-- Jaeger mostra l'interfaccia sulla porta **16686**: lì si guardano le tracce, non si mandano.
+- Jaeger, uno dei programmi gratuiti che mostrano le tracce, ha l'interfaccia sulla porta **16686**: lì si guardano le
+  tracce, non si mandano.

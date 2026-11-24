@@ -1,6 +1,6 @@
 # O9 — Il recinto dell'agente (esercizio 15)
 
-Lo smistatore legge email, pagine web e note del CRM: chiunque può scrivergli. Nella politica di partenza può esportare,
+L'agente delle risposte legge email, pagine web e note del CRM: chiunque può scrivergli. Nella politica di partenza può esportare,
 cancellare e scrivere a 500 persone senza chiedere a nessuno, e tiene una chiave nel repo.
 
 1. `politica_agente.json` — solo gli strumenti del compito (leggere il contatto, aggiornare lo stato); la risposta di cortesia

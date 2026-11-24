@@ -58,6 +58,5 @@ Nel file i campi hanno nomi tecnici: `stabile` è la ricetta in uso, `candidata`
 
 Il portale legge i file come testo: nessun controllo su GitHub viene eseguito. Facoltativo e non valutato: copiare il file in
 `.github/workflows/` del proprio repo e vedere il controllo verde o rosso su GitHub (nei repo privati consuma i minuti del mese).
-Il materiale condiviso con gli anelli O8 e O10 (`istruzioni/risposte_lead.md`, `valutazione/casi.jsonl`) usa ancora le etichette
-in inglese del CRM di prima («Interested», «Not Interested», «Needs Follow-up»): nelle schede si chiamano interested,
-not interested e call back.
+Il materiale condiviso con gli anelli O8 e O10 (`istruzioni/risposte_lead.md`, `valutazione/casi.jsonl`) usa le stesse
+etichette delle schede: interested, not interested e call back.

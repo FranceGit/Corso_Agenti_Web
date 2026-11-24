@@ -31,7 +31,7 @@ PROMPT = "Classifica la risposta: Mi interessa, richiamatemi"
 
 
 class Risposta:
-    testo = '{"etichetta": "Interested"}'
+    testo = '{"etichetta": "interested"}'
     token_ingresso = 120
     token_uscita = 9
 

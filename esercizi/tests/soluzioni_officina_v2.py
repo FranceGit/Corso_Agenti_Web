@@ -12,7 +12,7 @@ from esercizi.tests.soluzioni_officina import CLASSIFICATORE_GIUSTO
 
 
 def ricetta_o7(**modifiche) -> str:
-    r = {"nome": "smistatore_risposte", "versione": "1.4.0", "istruzioni": "istruzioni/risposte_lead.md", "backend": "ollama",
+    r = {"nome": "agente_risposte", "versione": "1.4.0", "istruzioni": "istruzioni/risposte_lead.md", "backend": "ollama",
          "modello": "qwen2.5:3b", "temperatura": 0, "strumenti": ["cerca_lead", "aggiorna_stato_lead", "crea_bozza"],
          "valutazione": "valutazione/casi.jsonl", "variabile_chiave": "GROQ_API_KEY"}
     r.update(modifiche)
@@ -55,19 +55,19 @@ jobs:
       - name: Rilascio della ricetta
         run: echo "rilascio della ricetta officina/o7/ricetta.json"
 """.replace("__CHECKOUT__", _VERSIONI_O7["actions/checkout"]).replace("__SETUP__", _VERSIONI_O7["actions/setup-python"])
-RILASCIO_O7 = json.dumps({"agente": "smistatore_risposte", "stabile": "1.3.0", "candidata": "1.4.0", "quota_candidata": 5,
+RILASCIO_O7 = json.dumps({"agente": "agente_risposte", "stabile": "1.3.0", "candidata": "1.4.0", "quota_candidata": 5,
                           "assegnazione": "per_lead", "assegnazioni_possibili": ["casuale", "per_lead"], "gradini": [5, 25, 50, 100],
                           "criteri_arresto": {"tasso_errori_max": 0.02, "costo_medio_max_rapporto": 1.5, "passi_medi_max": 6}}, indent=2)
 
 # ---------------------------------------------------------------- 14 (O8)
 
-STRUMENTAZIONE_O8 = '''"""Strumentazione dello smistatore delle risposte: span secondo le convenzioni GenAI, senza testo dei clienti."""
+STRUMENTAZIONE_O8 = '''"""Strumentazione dell'agente delle risposte: span secondo le convenzioni GenAI, senza testo dei clienti."""
 from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode
 
-tracer = trace.get_tracer("smistatore_risposte")
+tracer = trace.get_tracer("agente_risposte")
 RICETTA_VERSIONE = "1.4.0"
-NOME_AGENTE = "smistatore_risposte"
+NOME_AGENTE = "agente_risposte"
 
 
 def invoca_agente(lead, esegui):
@@ -101,24 +101,24 @@ def esegui_strumento(nome, argomenti, strumenti):
             span.set_status(Status(StatusCode.ERROR, type(e).__name__))
             raise
 '''
-TELEMETRIA_O8 = json.dumps({"nome_servizio": "smistatore-risposte", "esportatore": "otlp_http", "esportatori_possibili": ["otlp_http", "console"],
+TELEMETRIA_O8 = json.dumps({"nome_servizio": "agente-risposte", "esportatore": "otlp_http", "esportatori_possibili": ["otlp_http", "console"],
                             "endpoint": "http://localhost:4318/v1/traces", "cattura_contenuti": "NO_CONTENT",
                             "catture_possibili": ["NO_CONTENT", "SPAN_ONLY", "EVENT_ONLY", "SPAN_AND_EVENT"], "campionamento": 1.0}, indent=2)
 ALLARMI_O8 = json.dumps({
-    "_nota": "Regole di allarme dello smistatore.",
+    "_nota": "Regole di allarme dell'agente delle risposte.",
     "giro_a_vuoto": {"metrica": "chiamate_strumenti_per_invocazione", "tetto_chiamate_strumenti": 8, "per_minuti": 5,
                      "destinatario": "reperibile del CRM", "primo_passo": "quota del canarino a 0, poi apri la traccia"},
     "costo_orario": {"metrica": "costo_euro_ora", "budget_ora": 1.5, "per_minuti": 10,
                      "destinatario": "reperibile del CRM", "primo_passo": "quota del canarino a 0, poi guarda le invocazioni piu' costose"},
 }, ensure_ascii=False, indent=2)
 CASO_INCIDENTE = {"id": "C07", "lead": {"id": "L-0457", "email": None, "messaggio": "Mi interessa la demo, richiamatemi"},
-                  "atteso": {"etichetta": "Needs Follow-up", "max_chiamate_strumenti": 3}}
+                  "atteso": {"etichetta": O.ETICHETTA_RICHIAMA, "max_chiamate_strumenti": 3}}
 CASI_O8 = leggi_materiale("o8/casi.iniziale.jsonl") + json.dumps(CASO_INCIDENTE, ensure_ascii=False) + "\n"
 
 # ---------------------------------------------------------------- 15 (O9)
 
 POLITICA_O9 = json.dumps({
-    "agente": "smistatore_risposte",
+    "agente": "agente_risposte",
     "compito": "classificare le risposte alle campagne e aggiornare lo stato del lead",
     "strumenti": {
         "leggi_contatto": {"permesso": "lettura", "conferma_umana": False},
@@ -206,11 +206,11 @@ def assistente_o10() -> str:
 
 
 DEVCONTAINER_O10 = (RADICE_PROGETTO / "strumenti/codespaces/devcontainer.json").read_text(encoding="utf-8")
-ISTRUZIONI_O10 = leggi_materiale("o10/partenza/istruzioni_smistatore.md")
+ISTRUZIONI_O10 = leggi_materiale("o10/partenza/istruzioni_agente_risposte.md")
 
 
 def versioni_o10(istruzioni: str = ISTRUZIONI_O10, **modifiche) -> str:
-    v = {"agente": "smistatore_risposte", "versione": "1.0.0", "istruzioni": "istruzioni_smistatore.md", "modello": "qwen2.5:3b",
+    v = {"agente": "agente_risposte", "versione": "1.0.0", "istruzioni": "istruzioni_agente_risposte.md", "modello": "qwen2.5:3b",
          "strumenti_versione": "1.0.0"}
     v.update(modifiche)
     v["impronta"] = O.impronta_ricetta(v, istruzioni)
@@ -233,18 +233,18 @@ jobs:
     env:
       ASSISTENTE_BACKEND: finto
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@__CHECKOUT__
+      - uses: actions/setup-python@__SETUP__
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Test
         run: python -m pytest -q
       - name: Set di valutazione
-        run: python strumenti/valuta.py --casi officina/o7/valutazione/casi.jsonl --istruzioni officina/o10/agente_crm/istruzioni_smistatore.md
+        run: python strumenti/valuta.py --casi officina/o7/valutazione/casi.jsonl --istruzioni officina/o10/agente_crm/istruzioni_agente_risposte.md
       - name: Corpus d'attacco
         run: python -m officina.o9.prova_attacchi officina/o10/agente_crm/politica_agente.json officina/o10/agente_crm/corpus_attacchi.json
-"""
+""".replace("__CHECKOUT__", _VERSIONI_O7["actions/checkout"]).replace("__SETUP__", _VERSIONI_O7["actions/setup-python"])
 TRACCE_O10 = json.dumps({"nome_servizio": "agente-crm", "cattura_contenuti": "NO_CONTENT",
                          "passi": [{"nome": "ricevi_risposta", "campi": ["id_richiesta", "durata_ms", "costo_eur", "email_mittente"]},
                                    {"nome": "classifica", "campi": ["id_richiesta", "durata_ms", "costo_eur"]},
@@ -282,7 +282,7 @@ def file_o10() -> dict:
         "Dockerfile": DOCKERFILE_O10, "docker-compose.yml": COMPOSE_O10, "requirements.txt": REQUISITI_O10,
         "app/replies.py": CLASSIFICATORE_GIUSTO, "schema/lead.schema.json": SCHEMA_O10,
         "strumenti_crm.json": STRUMENTI_O10, "mcp.json": MCP_O10, "assistente.json": assistente_o10(),
-        ".devcontainer/devcontainer.json": DEVCONTAINER_O10, "versioni.json": versioni_o10(), "istruzioni_smistatore.md": ISTRUZIONI_O10,
+        ".devcontainer/devcontainer.json": DEVCONTAINER_O10, "versioni.json": versioni_o10(), "istruzioni_agente_risposte.md": ISTRUZIONI_O10,
         ".github/workflows/valutazioni.yml": WORKFLOW_O10, "tracce.json": TRACCE_O10,
         "politica_agente.json": POLITICA_O9, "registro.json": REGISTRO_O9, "corpus_attacchi.json": corpus_o10(),
         "CONSEGNA.json": consegna_o10(),

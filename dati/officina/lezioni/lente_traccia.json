@@ -3,45 +3,57 @@
  "pillola": "PO8.3",
  "componente": "lente_traccia",
  "titolo": {
-  "it": "L'investigatore della traccia",
-  "en": "The trace detective"
+  "it": "Leggere tutta la traccia, confrontare ricette",
+  "en": "Reading the whole trace, comparing recipes"
  },
  "sottotitolo": {
-  "it": "La spia «giro_a_vuoto» è rossa. Filtri le tracce, apri la più lunga, passi la lente sugli span ripetuti, appendi i cartellini di sintomo e cause e confermi la radice con un caso che la riproduce.",
-  "en": "The «giro_a_vuoto» light is red. You filter the traces, open the longest, pass the magnifier over the repeated spans, hang the symptom and cause tags and confirm the root with a case that reproduces it."
+  "it": "Dall'allarme alla traccia giusta, alla prima riga rossa, alla causa radice; poi il confronto fra le ricette e il caso di prova che la riproduce. Ti serve per l'esercizio 14.",
+  "en": "From the alert to the right trace, to the first red line, to the root cause; then the comparison between the recipes and the test case that reproduces it. You need it for exercise 14."
  },
  "segmenti": [
   {
    "id": "filtri",
    "titolo": {
-    "it": "Dall'allarme alla traccia",
-    "en": "From the alert to the trace"
+    "it": "1. Dall'allarme alla traccia",
+    "en": "1. From the alert to the trace"
    },
    "narrazione": [
     {
-     "it": "L'allarme dice che qualcosa non va, non dove. Prima si restringe: centinaia di tracce, una da aprire. Si filtra per:",
-     "en": "The alert says something is wrong, not where. First you narrow down: hundreds of traces, one to open. You filter by:"
+     "it": "La luce dell'allarme del giro a vuoto è accesa: quale traccia apri, fra centinaia?",
+     "en": "The loop alert light is on: which trace do you open, among hundreds?"
     },
     {
-     "it": "• versione della ricetta (l'attributo ricetta.versione);",
-     "en": "• recipe version (the ricetta.versione attribute);"
+     "it": "Ripasso da O8 · 5: si restringe con i filtri, poi si apre la più lunga. Qui tre filtri:",
+     "en": "Recap from O8 · 5: narrow down with filters, then open the longest. Three filters:"
     },
     {
-     "it": "• intervallo dell'allarme;",
-     "en": "• alert interval;"
+     "it": "• la versione della ricetta, scritta su ogni traccia;",
+     "en": "• the recipe version, written on every trace;"
     },
     {
-     "it": "• invocazioni con molte chiamate a strumenti.",
-     "en": "• invocations with many tool calls."
+     "it": "• gli ultimi minuti, il tempo dell'allarme;",
+     "en": "• the last minutes, the time of the alert;"
     },
     {
-     "it": "Fra quelle che restano si apre la più lunga. Numeri e tracce della scena sono illustrativi.",
-     "en": "Among those left you open the longest. Scene numbers and traces are illustrative."
+     "it": "• più di 10 chiamate a strumenti.",
+     "en": "• more than 10 tool calls."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi i tre filtri uno alla volta e guarda nella finestra 2 il contatore e le tracce che si spengono: quale traccia resta?",
-    "en": "In window 3 switch on the three filters one at a time and watch the counter and the fading traces in window 2: which trace is left?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi i tre filtri, uno alla volta.",
+      "en": "Switch on the three filters, one at a time."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale traccia resta accesa alla fine?",
+     "en": "In window 2: which trace stays lit at the end?"
+    }
    },
    "concetti": [
     "CO52"
@@ -69,34 +81,50 @@
   {
    "id": "albero",
    "titolo": {
-    "it": "Leggere l'albero dall'alto",
-    "en": "Read the tree from the top"
+    "it": "2. Leggere la traccia dall'alto",
+    "en": "2. Reading the trace from the top"
    },
    "narrazione": [
     {
-     "it": "Aperta la traccia, si legge dall'alto con tre domande:",
+     "it": "Aperta la traccia, la leggi dall'alto con tre domande:",
      "en": "With the trace open, you read it from the top with three questions:"
     },
     {
      "it": "1. dove si allunga il tempo;",
-     "en": "1. where time stretches;"
+     "en": "1. where the time stretches;"
     },
     {
-     "it": "2. quale span si ripete;",
-     "en": "2. which span repeats;"
+     "it": "2. quale riga si ripete;",
+     "en": "2. which line repeats;"
     },
     {
-     "it": "3. qual è il primo span rosso e che cosa dice la sua eccezione.",
-     "en": "3. which is the first red span and what its exception says."
+     "it": "3. qual è la prima riga rossa, e che cosa dice il suo messaggio d'errore.",
+     "en": "3. which is the first red line, and what its error message says."
     },
     {
-     "it": "Anche la radice invoke_agent è rossa, ma per colpa di un figlio: il guasto nasce nel primo span rosso, non nel più lungo.",
-     "en": "The invoke_agent root is red too, but because of a child: the failure starts in the first red span, not in the longest."
+     "it": "Il primo span, che contiene gli altri, è rosso per colpa di un figlio: il guasto comincia nella prima riga rossa.",
+     "en": "The first span, which contains the others, is red because of a child: the failure starts in the first red line."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi «Lente sugli span ripetuti», poi «Apri il primo span rosso»: che cosa dice l'evento?",
-    "en": "In window 3 switch on «Magnifier on repeated spans», then «Open the first red span»: what does the event say?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Raggruppa le righe ripetute».",
+      "en": "Switch on «Group the repeated lines»."
+     },
+     {
+      "it": "Poi accendi «Apri la prima riga rossa».",
+      "en": "Then switch on «Open the first red line»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: che cosa dice il messaggio d'errore?",
+     "en": "In window 2: what does the error message say?"
+    }
    },
    "concetti": [
     "CO52"
@@ -125,34 +153,46 @@
   {
    "id": "catena",
    "titolo": {
-    "it": "Sintomo, causa vicina, causa radice",
-    "en": "Symptom, proximate cause, root cause"
+    "it": "3. Sintomo, primo errore, causa radice",
+    "en": "3. Symptom, first error, root cause"
    },
    "narrazione": [
     {
-     "it": "Tre anelli della stessa catena, da non confondere:",
-     "en": "Three links of the same chain, not to be confused:"
+     "it": "Ripasso dalla scheda O8 · 5, tre voci da non confondere:",
+     "en": "Recap from card O8 · 5, three items not to mix up:"
     },
     {
-     "it": "• sintomo: ciò che l'allarme ha visto;",
-     "en": "• symptom: what the alert saw;"
+     "it": "• sintomo: ciò che si vede del guasto;",
+     "en": "• symptom: what you see of the failure;"
     },
     {
-     "it": "• causa vicina: l'errore che lo provoca subito;",
-     "en": "• proximate cause: the error that triggers it right away;"
+     "it": "• primo errore: la prima riga rossa;",
+     "en": "• first error: the first red line;"
     },
     {
-     "it": "• causa radice: ciò che è cambiato (ricetta, dati o strumento) e senza cui l'errore non porterebbe al guasto.",
-     "en": "• root cause: what changed (recipe, data or tool), without which the error would not cause the failure."
+     "it": "• causa radice: ciò che è cambiato, e senza cui l'errore non porterebbe al guasto.",
+     "en": "• root cause: what changed, without which the error would not lead to the failure."
     },
     {
-     "it": "Correggere solo il sintomo, per esempio abbassando il tetto di passi, nasconde il guasto senza toglierlo.",
-     "en": "Fixing only the symptom, for example by lowering the step cap, hides the failure without removing it."
+     "it": "Errore voluto: correggere solo il sintomo, abbassando il numero massimo di righe, nasconde il guasto.",
+     "en": "Deliberate mistake: fixing only the symptom, by lowering the maximum number of lines, hides the failure."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 assegna i tre cartellini e premi «Appendi i cartellini»: guarda nella finestra 2 che cosa succede alla catena.",
-    "en": "In window 3 assign the three tags and press «Hang the tags»: watch in window 2 what happens to the chain."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Assegna le tre voci e premi «Metti le voci nella catena».",
+      "en": "Assign the three items and press «Put the items in the chain»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: in quale posto la catena cede, se cede?",
+     "en": "In window 2: at which place does the chain give way, if it does?"
+    }
    },
    "concetti": [
     "CO52"
@@ -180,22 +220,34 @@
   {
    "id": "confronto",
    "titolo": {
-    "it": "Confronto fra versioni",
-    "en": "Comparison between versions"
+    "it": "4. Confronto fra le ricette",
+    "en": "4. Comparing the recipes"
    },
    "narrazione": [
     {
-     "it": "La stessa richiesta con la ricetta stabile dà una traccia corta e verde: la differenza fra le due ricette restringe la ricerca a poche righe.",
-     "en": "The same request with the stable recipe gives a short green trace: the difference between the recipes narrows the search to a few lines."
+     "it": "Con la ricetta in uso la stessa richiesta dà una traccia corta e verde: la differenza fra le ricette restringe la ricerca a poche righe.",
+     "en": "With the recipe in use the same request gives a short green trace: the difference between the recipes narrows the search to a few lines."
     },
     {
-     "it": "Per questo versione e impronta della ricetta stanno su ogni traccia: senza, non sapresti con che cosa confrontare.",
-     "en": "That is why recipe version and fingerprint sit on every trace: without them, you would not know what to compare with."
+     "it": "Per questo la versione della ricetta sta su ogni traccia: senza, non sapresti con che cosa confrontare.",
+     "en": "That is why the recipe version is on every trace: without it, you would not know what to compare with."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 accendi «Affianca la ricetta 1.3.0»: confronta lunghezza e colore delle due tracce, poi leggi la riga che si illumina sotto.",
-    "en": "In window 3 switch on «Show recipe 1.3.0 alongside»: compare length and colour of the two traces, then read the line that lights up below."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi «Affianca la ricetta 1.3.0».",
+      "en": "Switch on «Show recipe 1.3.0 alongside»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: che cosa cambia fra le due tracce, e quale riga si illumina sotto?",
+     "en": "In window 2: what changes between the two traces, and which line lights up below?"
+    }
    },
    "concetti": [
     "CO52"
@@ -223,22 +275,38 @@
   {
    "id": "conferma",
    "titolo": {
-    "it": "Confermare riproducendo",
-    "en": "Confirm by reproducing"
+    "it": "5. Provare la causa con un caso",
+    "en": "5. Proving the cause with a case"
    },
    "narrazione": [
     {
-     "it": "Finché non la riproduci, la causa è un'ipotesi. La prova è un caso nel set di valutazione che fallisce con la ricetta difettosa e passa con quella giusta.",
-     "en": "Until you reproduce it, the cause is a hypothesis. The proof is an evaluation-set case that fails with the faulty recipe and passes with the right one."
+     "it": "Finché non la riproduci, la causa è un'idea. La prova è un caso di prova che non passa con la ricetta nuova e passa con quella in uso.",
+     "en": "Until you reproduce it, the cause is an idea. Proof: a test case failing with the new recipe and passing with the one in use."
     },
     {
-     "it": "Quel caso resta nel set: se la regola sparisce di nuovo, il cancello di O7 lo vede prima della produzione. Si pratica nell'esercizio 14 «Officina O8 · Sorvegliare l'agente», in valutazione/casi.jsonl.",
-     "en": "That case stays in the set: if the rule disappears again, the O7 gate catches it before production. Practised in exercise 14 «Workshop O8 · Monitoring the agent», in valutazione/casi.jsonl."
+     "it": "Il caso resta fra i casi di prova: se la regola sparisce di nuovo, il controllo prima del rilascio lo vede.",
+     "en": "The case stays among the test cases: if the rule disappears again, the check before the release sees it."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 aggiungi prima il caso «lead con email», poi il caso «lead senza email»: in quale corsa le due ricette danno esiti diversi?",
-    "en": "In window 3 add the «lead with email» case first, then «lead without email»: in which run do the two recipes disagree?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli il caso «Lead con email».",
+      "en": "Choose the case «Lead with email»."
+     },
+     {
+      "it": "Poi scegli «Lead senza email (L-0457)».",
+      "en": "Then choose «Lead without email (L-0457)»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: con quale caso le due ricette danno esiti diversi?",
+     "en": "In window 2: with which case do the two recipes give different results?"
+    }
    },
    "concetti": [
     "CO52"
@@ -266,18 +334,38 @@
   {
    "id": "decidi_radice",
    "titolo": {
-    "it": "Decidi tu: dov'è la radice?",
-    "en": "You decide: where is the root?"
+    "it": "6. Decidi tu: dove comincia il guasto?",
+    "en": "6. You decide: where does the failure start?"
    },
    "narrazione": [
     {
-     "it": "Tre tracce di tre incidenti. Per ognuna scegli lo span da cui parte il guasto: il primo rosso, non la radice né l'ultimo.",
-     "en": "Three traces from three incidents. For each, choose the span where the failure starts: the first red one, neither the root nor the last."
+     "it": "Tre tracce di tre incidenti: per ognuna scegli la riga da cui parte il guasto.",
+     "en": "Three traces of three incidents: for each one choose the line where the failure starts."
+    },
+    {
+     "it": "Esercizio 14, facoltativo, nel Codespace: il caso di prova dell'incidente va in valutazione/casi.jsonl.",
+     "en": "Exercise 14, optional, in the Codespace: the incident test case goes in valutazione/casi.jsonl."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli uno span per ogni traccia e premi «Controlla»: nella finestra 2 la lente scende lungo ogni traccia.",
-    "en": "In window 3 choose a span for each trace and press «Check»: in window 2 the magnifier moves down each one."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli una riga per ogni traccia e premi «Controlla».",
+      "en": "Choose a line for each trace and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Show the next one» up to the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: quale traccia hai letto male? Il perché ti convince?",
+     "en": "In window 4: which trace did you read wrongly? Does the reason convince you?"
+    }
    },
    "concetti": [
     "CO52"
@@ -305,21 +393,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Dall'allarme si arriva alla traccia filtrando per versione, intervallo e numero di chiamate, e si apre la più lunga.",
-     "en": "From the alert you reach the trace by filtering by version, interval and number of calls, and you open the longest."
+     "it": "Apri la traccia giusta filtrando per versione, tempo dell'allarme e numero di chiamate.",
+     "en": "You open the right trace by filtering on version, time of the alert and number of calls."
     },
     {
-     "it": "Si legge l'albero dall'alto fino al primo span rosso, distinguendo il sintomo, la causa vicina e la causa radice, che sta in ciò che è cambiato.",
-     "en": "You read the tree from the top down to the first red span, telling apart the symptom, the proximate cause and the root cause, which lies in what changed."
+     "it": "Leggi dall'alto fino alla prima riga rossa: sintomo, primo errore e causa radice, cioè ciò che è cambiato.",
+     "en": "You read from the top to the first red line: symptom, first error and root cause, that is what changed."
     },
     {
-     "it": "Il confronto con la ricetta stabile restringe la ricerca, e solo un caso che riproduce il guasto trasforma l'ipotesi in causa.",
-     "en": "Comparing with the stable recipe narrows the search, and only a case that reproduces the failure turns the hypothesis into a cause."
+     "it": "Il confronto fra le ricette restringe la ricerca; un caso di prova che riproduce il guasto prova la causa.",
+     "en": "Comparing the recipes narrows the search; a test case that reproduces the failure proves the cause."
     }
    ],
    "concetti": [
@@ -370,7 +458,7 @@
    {
     "id": "chiamate",
     "campo": "chiamate",
-    "oltre": 8
+    "oltre": 10
    }
   ],
   "conteggi": {
@@ -444,7 +532,7 @@
   "traccia_incidente": "t5",
   "albero": [
    {
-    "nome": "invoke_agent agente_lead",
+    "nome": "invoke_agent agente_risposte",
     "tipo": "agente",
     "rosso": true,
     "inizio": 0,
@@ -527,8 +615,8 @@
     "id": "vicina",
     "giusta": "errore",
     "nome": {
-     "it": "causa vicina",
-     "en": "proximate cause"
+     "it": "primo errore",
+     "en": "first error"
     }
    },
    {
@@ -541,12 +629,12 @@
    }
   ],
   "regola_tolta": {
-   "it": "Se manca l'email: Needs Follow-up e fermati.",
-   "en": "If the email is missing: Needs Follow-up and stop."
+   "it": "Se manca l'email: call back e fermati.",
+   "en": "If the email is missing: call back and stop."
   },
   "traccia_stabile": [
    {
-    "nome": "invoke_agent agente_lead",
+    "nome": "invoke_agent agente_risposte",
     "tipo": "agente",
     "inizio": 0,
     "fine": 2.3
@@ -578,8 +666,8 @@
      "en": "Lead with email"
     },
     "gettone": {
-     "it": "lead con email → Qualified",
-     "en": "lead with email → Qualified"
+     "it": "lead con email → interested",
+     "en": "lead with email → interested"
     },
     "difettosa_passa": true,
     "stabile_passa": true
@@ -591,8 +679,8 @@
      "en": "Lead without email (L-0457)"
     },
     "gettone": {
-     "it": "L-0457 senza email → Needs Follow-up",
-     "en": "L-0457 without email → Needs Follow-up"
+     "it": "L-0457 senza email → call back",
+     "en": "L-0457 without email → call back"
     },
     "difettosa_passa": false,
     "stabile_passa": true
@@ -603,7 +691,7 @@
     "id": "d1",
     "righe": [
      {
-      "nome": "invoke_agent agente_lead",
+      "nome": "invoke_agent agente_risposte",
       "rosso": true
      },
      {
@@ -626,15 +714,15 @@
      }
     ],
     "spiega": {
-     "it": "Il primo rosso è execute_tool cerca_lead: il chat che segue fallisce perché riceve il suo errore, e la radice è rossa per i figli.",
-     "en": "The first red one is execute_tool cerca_lead: the chat that follows fails because it receives its error, and the root is red because of its children."
+     "it": "la prima riga rossa è execute_tool cerca_lead: la chat dopo fallisce perché riceve il suo errore, e il primo span è rosso per i figli.",
+     "en": "the first red line is execute_tool cerca_lead: the chat after it fails because it gets its error, and the first span is red because of its children."
     }
    },
    {
     "id": "d2",
     "righe": [
      {
-      "nome": "invoke_agent agente_lead",
+      "nome": "invoke_agent agente_risposte",
       "rosso": true
      },
      {
@@ -657,15 +745,15 @@
      }
     ],
     "spiega": {
-     "it": "cerca_lead ha funzionato; il guasto nasce nel secondo chat, che va in timeout: crea_bozza fallisce dopo, perché non riceve nessuna bozza.",
-     "en": "cerca_lead worked; the failure starts in the second chat, which times out: crea_bozza fails afterwards, because it receives no draft."
+     "it": "cerca_lead ha funzionato; il guasto comincia nella seconda chat, che va oltre il tempo massimo: crea_bozza fallisce dopo, perché non riceve nessuna bozza.",
+     "en": "cerca_lead worked; the failure starts in the second chat, which goes over the time limit: crea_bozza fails later, because it gets no draft."
     }
    },
    {
     "id": "d3",
     "righe": [
      {
-      "nome": "invoke_agent agente_lead",
+      "nome": "invoke_agent agente_risposte",
       "rosso": true
      },
      {
@@ -688,8 +776,8 @@
      }
     ],
     "spiega": {
-     "it": "Già il primo chat è rosso per un limite di richieste del servizio: è lì che parte il guasto, anche se lo span più lungo è un altro.",
-     "en": "The very first chat is red because of a service request limit: that is where the failure starts, even though the longest span is another one."
+     "it": "già la prima chat è rossa per un limite di richieste del servizio: è lì che comincia il guasto, anche se la riga più lunga è un'altra.",
+     "en": "the very first chat is red because of a request limit of the service: that is where the failure starts, even if the longest line is another one."
     }
    }
   ],
@@ -700,7 +788,7 @@
    },
    "filtri": {
     "it": "Filtri sulle tracce",
-    "en": "Trace filters"
+    "en": "Filters on the traces"
    },
    "filtro_versione": {
     "it": "versione 1.4.0",
@@ -711,56 +799,56 @@
     "en": "last 30 min"
    },
    "filtro_chiamate": {
-    "it": "più di 8 chiamate",
-    "en": "over 8 calls"
+    "it": "più di 10 chiamate",
+    "en": "more than 10 calls"
    },
    "lente": {
-    "it": "Lente sugli span ripetuti",
-    "en": "Magnifier on repeated spans"
+    "it": "Raggruppa le righe ripetute",
+    "en": "Group the repeated lines"
    },
    "eccezione": {
-    "it": "Apri il primo span rosso",
-    "en": "Open the first red span"
+    "it": "Apri la prima riga rossa",
+    "en": "Open the first red line"
    },
    "catena": {
-    "it": "Cartellini della catena",
-    "en": "Chain tags"
+    "it": "Le tre voci",
+    "en": "The three items"
    },
    "appendi": {
-    "it": "Appendi i cartellini",
-    "en": "Hang the tags"
+    "it": "Metti le voci nella catena",
+    "en": "Put the items in the chain"
    },
    "affianca": {
     "it": "Affianca la ricetta 1.3.0",
     "en": "Show recipe 1.3.0 alongside"
    },
    "caso": {
-    "it": "Caso da aggiungere al set",
-    "en": "Case to add to the set"
+    "it": "Caso da aggiungere ai casi di prova",
+    "en": "Case to add to the test cases"
    },
    "aggiungi": {
-    "it": "Aggiungi il caso al set",
-    "en": "Add the case to the set"
+    "it": "Aggiungi ai casi di prova",
+    "en": "Add to the test cases"
    },
    "titolo_destra": {
     "it": "Che cosa succede",
     "en": "What happens"
    },
    "illustrativi": {
-    "it": "Tracce, conteggi e tempi sono valori illustrativi.",
-    "en": "Traces, counts and times are illustrative values."
+    "it": "Tracce, conteggi e tempi sono valori d'esempio.",
+    "en": "Traces, counts and times are example values."
    },
    "regola_finale": {
-    "it": "Dal primo span rosso alla causa radice: il sintomo si vede, la causa vicina si legge, la radice si conferma riproducendola.",
-    "en": "From the first red span to the root cause: the symptom is seen, the proximate cause is read, the root is confirmed by reproducing it."
+    "it": "Dalla prima riga rossa alla causa radice: il sintomo si vede, il primo errore si legge, la causa radice si prova riproducendola.",
+    "en": "From the first red line to the root cause: you see the symptom, read the first error, prove the root cause by reproducing it."
    },
    "esercizio": {
-    "it": "In pratica: esercizio 14 «Officina O8 · Sorvegliare l'agente» (scelte primo_span e causa_radice, valutazione/casi.jsonl).",
-    "en": "In practice: exercise 14 «Workshop O8 · Monitoring the agent» (choices primo_span and causa_radice, valutazione/casi.jsonl)."
+    "it": "Esercizio 14, facoltativo, nel Codespace: scelte primo_span e causa_radice, valutazione/casi.jsonl.",
+    "en": "Exercise 14, optional, in the Codespace: choices primo_span and causa_radice, valutazione/casi.jsonl."
    },
    "descrizione_scena": {
-    "it": "La spia dell'allarme, i filtri sulle tracce e, sotto, il banco dell'investigatore: elenco delle tracce, albero con la lente, catena dei cartellini, confronto fra ricette e set di valutazione.",
-    "en": "The alert light, the trace filters and, below, the detective's bench: list of traces, tree with the magnifier, chain of tags, comparison between recipes and evaluation set."
+    "it": "In alto la luce dell'allarme, i filtri e il contatore delle tracce; sotto, cambia con il passo: elenco delle tracce, traccia aperta, catena delle tre voci, confronto fra ricette, casi di prova.",
+    "en": "At the top the alert light, the filters and the trace counter; below, it changes with the step: list of traces, open trace, chain of the three items, comparison between recipes, test cases."
    },
    "allarme_stato": {
     "it": "attivo",
@@ -771,12 +859,12 @@
     "en": "recipe {v}"
    },
    "evento": {
-    "it": "evento exception",
-    "en": "exception event"
+    "it": "messaggio d'errore",
+    "en": "error message"
    },
    "altri_span": {
-    "it": "… altri {n} span",
-    "en": "… {n} more spans"
+    "it": "… altre {n} righe",
+    "en": "… {n} more lines"
    },
    "diff_assente": {
     "it": "assente nella 1.4.0",
@@ -791,8 +879,8 @@
     "en": "fails"
    },
    "set": {
-    "it": "set di valutazione",
-    "en": "evaluation set"
+    "it": "casi di prova",
+    "en": "test cases"
    },
    "titolo_decidi": {
     "it": "Decidi tu",
@@ -807,8 +895,8 @@
     "en": "Check"
    },
    "consegna_decidi": {
-    "it": "Scegli nella finestra 3 lo span da cui parte il guasto in ogni traccia, poi premi «Controlla».",
-    "en": "Choose in window 3 the span where the failure starts in each trace, then press «Check»."
+    "it": "Scegli nella finestra 3 la riga da cui parte il guasto in ogni traccia, poi premi «Controlla».",
+    "en": "In window 3 choose the line where the failure starts in each trace, then press «Check»."
    },
    "caso_corrente": {
     "it": "Traccia {n} di {totale}",
@@ -823,8 +911,20 @@
     "en": "last 30 min"
    },
    "chip_chiamate": {
-    "it": ">8 chiamate",
-    "en": ">8 calls"
+    "it": ">10 chiamate",
+    "en": ">10 calls"
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
    }
   },
   "testi": {
@@ -857,56 +957,56 @@
     "en": "1 trace is left: recipe {v}, {m} minutes ago, {c} tool calls, {s} seconds. That is the one to open."
    },
    "esito_lunga": {
-    "it": "Una traccia lunga {n} span: le righe si somigliano tutte. Serve un modo per vedere che cosa si ripete.",
-    "en": "A trace {n} spans long: all the rows look alike. You need a way to see what repeats."
+    "it": "Una traccia lunga {n} righe: si somigliano tutte. Serve un modo per vedere che cosa si ripete.",
+    "en": "A trace {n} lines long: they all look alike. You need a way to see what repeats."
    },
    "esito_pila": {
-    "it": "La lente impila gli span uguali: execute_tool cerca_lead ×{s} e chat ×{m}. È il giro a vuoto che l'allarme ha visto.",
-    "en": "The magnifier stacks the identical spans: execute_tool cerca_lead ×{s} and chat ×{m}. That is the loop the alert saw."
+    "it": "Le righe uguali sono raggruppate: execute_tool cerca_lead ×{s} e chat ×{m}. È il giro a vuoto che l'allarme ha visto.",
+    "en": "Identical lines are grouped: execute_tool cerca_lead ×{s} and chat ×{m}. It is the loop the alert saw."
    },
    "esito_eccezione": {
-    "it": "Il primo span rosso è execute_tool cerca_lead: {e} sul lead {l}. Da qui parte ogni giro successivo.",
-    "en": "The first red span is execute_tool cerca_lead: {e} on lead {l}. Every later run starts from here."
+    "it": "La prima riga rossa è execute_tool cerca_lead: {e} sul lead {l}. Da qui parte ogni ripetizione.",
+    "en": "The first red line is execute_tool cerca_lead: {e} on lead {l}. Every repetition starts here."
    },
    "esito_incompleta": {
-    "it": "Mancano cartellini: assegna sintomo, causa vicina e causa radice prima di appenderli.",
-    "en": "Tags are missing: assign symptom, proximate cause and root cause before hanging them."
+    "it": "Mancano voci: assegna sintomo, primo errore e causa radice prima di metterle nella catena.",
+    "en": "Items are missing: assign symptom, first error and root cause before putting them in the chain."
    },
    "esito_regge": {
-    "it": "La catena regge: il giro a vuoto è il sintomo, l'errore dello strumento la causa vicina, la regola tolta nella 1.4.0 la causa radice.",
-    "en": "The chain holds: the loop is the symptom, the tool error the proximate cause, the rule removed in 1.4.0 the root cause."
+    "it": "La catena regge: il giro a vuoto è il sintomo, l'errore di cerca_lead il primo errore, la regola tolta nella 1.4.0 la causa radice.",
+    "en": "The chain holds: the loop is the symptom, the cerca_lead error the first error, the rule removed in 1.4.0 the root cause."
    },
    "esito_spezzata": {
     "it": "La catena si spezza al posto «{posto}»: {perche}",
     "en": "The chain breaks at the «{posto}» slot: {perche}"
    },
    "perche_sintomo": {
-    "it": "il sintomo è ciò che l'allarme ha visto, cioè il giro a vuoto.",
-    "en": "the symptom is what the alert saw, that is the loop."
+    "it": "il sintomo è ciò che si vede del guasto, cioè il giro a vuoto.",
+    "en": "the symptom is what you see of the failure, that is the loop."
    },
    "perche_vicina": {
-    "it": "la causa vicina è l'errore che scatena subito i giri: «campo email mancante».",
-    "en": "the proximate cause is the error that immediately triggers the laps: «email field missing»."
+    "it": "il primo errore è la prima riga rossa: «campo email mancante».",
+    "en": "the first error is the first red line: «email field missing»."
    },
    "perche_radice": {
-    "it": "la radice è ciò che è cambiato: senza la regola tolta, l'errore porterebbe a Needs Follow-up e non a un giro.",
-    "en": "the root is what changed: without the removed rule, the error would lead to Needs Follow-up, not to a loop."
+    "it": "la causa radice è ciò che è cambiato: con la regola, lo stesso errore porterebbe a call back e non a un giro a vuoto.",
+    "en": "the root cause is what changed: with the rule, the same error would lead to call back, not to a loop."
    },
    "esito_sola": {
     "it": "Solo la traccia della 1.4.0: lunga e rossa. Con che cosa la confronti?",
     "en": "Only the 1.4.0 trace: long and red. What do you compare it with?"
    },
    "esito_differenza": {
-    "it": "Con la {vs} la stessa richiesta dura {d} secondi ed è verde: l'agente segna Needs Follow-up e si ferma. Fra le ricette cambia una regola: «{r}»",
-    "en": "With {vs} the same request lasts {d} seconds and is green: the agent marks Needs Follow-up and stops. Between the recipes one rule changes: «{r}»"
+    "it": "Con la {vs} la stessa richiesta dura {d} secondi ed è verde: l'agente segna call back e si ferma. Fra le ricette cambia una regola: «{r}»",
+    "en": "With {vs} the same request lasts {d} seconds and is green: the agent marks call back and stops. Between the recipes one rule changes: «{r}»"
    },
    "esito_ipotesi": {
-    "it": "Il caso del lead con email passa con tutte e due le ricette: non riproduce il guasto, e la causa resta un'ipotesi.",
-    "en": "The lead-with-email case passes with both recipes: it does not reproduce the failure, and the cause remains a hypothesis."
+    "it": "Il caso del lead con email passa con tutte e due le ricette: non riproduce il guasto, e la causa resta un'idea.",
+    "en": "The case of the lead with email passes with both recipes: it does not reproduce the failure, and the cause stays an idea."
    },
    "esito_confermata": {
-    "it": "Il caso di {l} senza email fallisce con la 1.4.0 e passa con la 1.3.0: la causa radice è confermata e il caso resta nel set.",
-    "en": "The case of {l} without email fails with 1.4.0 and passes with 1.3.0: the root cause is confirmed and the case stays in the set."
+    "it": "Il caso di {l} senza email non passa con la 1.4.0 e passa con la 1.3.0: la causa radice è provata e il caso resta fra i casi di prova.",
+    "en": "The case of {l} without email fails with 1.4.0 and passes with 1.3.0: the root cause is proven and the case stays among the test cases."
    },
    "breve_elenco": {
     "it": "ancora troppe tracce",
@@ -917,20 +1017,20 @@
     "en": "found the trace to open"
    },
    "breve_lunga": {
-    "it": "righe tutte uguali: serve la lente",
-    "en": "all rows alike: the magnifier is needed"
+    "it": "righe tutte uguali: raggruppale",
+    "en": "lines all alike: group them"
    },
    "breve_pila": {
-    "it": "span ripetuti impilati: il giro a vuoto",
-    "en": "repeated spans stacked: the loop"
+    "it": "righe ripetute raggruppate: il giro a vuoto",
+    "en": "repeated lines grouped: the loop"
    },
    "breve_eccezione": {
-    "it": "primo span rosso aperto: ecco l'eccezione",
-    "en": "first red span open: here is the exception"
+    "it": "prima riga rossa aperta: ecco l'errore",
+    "en": "first red line opened: here is the error"
    },
    "breve_incompleta": {
-    "it": "cartellini mancanti",
-    "en": "tags missing"
+    "it": "voci mancanti",
+    "en": "items missing"
    },
    "breve_regge": {
     "it": "la catena regge",
@@ -949,54 +1049,348 @@
     "en": "the recipes differ by one rule"
    },
    "breve_ipotesi": {
-    "it": "non riproduce: resta un'ipotesi",
-    "en": "does not reproduce: still a hypothesis"
+    "it": "non riproduce: resta un'idea",
+    "en": "does not reproduce: still an idea"
    },
    "breve_confermata": {
-    "it": "riprodotto: causa confermata",
-    "en": "reproduced: cause confirmed"
+    "it": "riprodotto: causa provata",
+    "en": "reproduced: cause proven"
    },
    "caso": {
     "it": "Traccia {n}",
     "en": "Trace {n}"
    },
    "scegli_per": {
-    "it": "Span da cui parte il guasto nella traccia {n}",
-    "en": "Span where the failure starts in trace {n}"
+    "it": "Riga da cui parte il guasto nella traccia {n}",
+    "en": "Line where the failure starts in trace {n}"
    },
    "scegli_posto": {
-    "it": "Cartellino per «{posto}»",
-    "en": "Tag for «{posto}»"
+    "it": "Voce per «{posto}»",
+    "en": "Item for «{posto}»"
    },
    "ver_giusto": {
-    "it": "{n}. Giusto. {spiega}",
-    "en": "{n}. Right. {spiega}"
+    "it": "{n}. Giusto: {spiega}",
+    "en": "{n}. Right: {spiega}"
    },
    "ver_sbagliato": {
-    "it": "{n}. No: parte da «{migliore}». {spiega}",
-    "en": "{n}. No: it starts at «{migliore}». {spiega}"
+    "it": "{n}. Non è così: parte da «{migliore}»; {spiega}",
+    "en": "{n}. Not quite: it starts from «{migliore}»; {spiega}"
    },
    "ver_vuoto": {
-    "it": "{n}. Senza risposta: parte da «{migliore}». {spiega}",
-    "en": "{n}. No answer: it starts at «{migliore}». {spiega}"
+    "it": "{n}. Senza risposta: parte da «{migliore}»; {spiega}",
+    "en": "{n}. No answer: it starts from «{migliore}»; {spiega}"
    },
    "ver_tutto_giusto": {
-    "it": "Tutte giuste: sai trovare dove nasce un guasto in una traccia.",
+    "it": "Tutte giuste: sai trovare dove comincia un guasto in una traccia.",
     "en": "All right: you can find where a failure starts in a trace."
    },
    "ver_punteggio": {
-    "it": "{giuste} su {totali} giuste. Leggi il perché nella finestra 4.",
-    "en": "{giuste} out of {totali} right. Read the reason in window 4."
+    "it": "{giuste} su {totali} giuste.",
+    "en": "{giuste} of {totali} right."
    },
    "ver_punteggio_1": {
-    "it": "1 su {totali} giusta. Leggi il perché nella finestra 4.",
-    "en": "1 out of {totali} right. Read the reason in window 4."
+    "it": "1 su {totali} giusta.",
+    "en": "1 of {totali} right."
    },
    "decimale": {
     "it": ",",
     "en": "."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "luce in alto",
+      "en": "light at the top"
+     },
+     "significa": {
+      "it": "l'allarme del giro a vuoto, attivo",
+      "en": "the loop alert, firing"
+     }
+    },
+    {
+     "segno": {
+      "it": "barra nell'elenco",
+      "en": "bar in the list"
+     },
+     "significa": {
+      "it": "una traccia: lunga quanto è durata, sbiadita se un filtro la toglie",
+      "en": "a trace: as long as it lasted, faded if a filter removes it"
+     }
+    },
+    {
+     "segno": {
+      "it": "riga rossa",
+      "en": "red line"
+     },
+     "significa": {
+      "it": "una riga finita con un errore; la prima è dove il guasto comincia",
+      "en": "a line that ended with an error; the first one is where the failure starts"
+     }
+    },
+    {
+     "segno": {
+      "it": "pila con ×",
+      "en": "stack with ×"
+     },
+     "significa": {
+      "it": "righe uguali raggruppate, con quante volte si ripetono",
+      "en": "identical lines grouped, with how many times they repeat"
+     }
+    },
+    {
+     "segno": {
+      "it": "catena a tre anelli",
+      "en": "three-link chain"
+     },
+     "significa": {
+      "it": "sintomo, primo errore, causa radice",
+      "en": "symptom, first error, root cause"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "filtri",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "La luce dell'allarme del giro a",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "filtri",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Ripasso da O8 · 5: si",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "filtri",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• la versione della ricetta, scritta",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "filtri",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• gli ultimi minuti, il tempo",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "filtri",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• più di 10 chiamate a",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Aperta la traccia, la leggi dall'alto",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "1. dove si allunga il tempo;",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "2. quale riga si ripete;",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "3. qual è la prima riga",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "albero",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Il primo span, che contiene gli",
+   "fonti": [
+    "OTEL-GENAI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "catena",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso dalla scheda O8 · 5,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "catena",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• sintomo: ciò che si vede",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "catena",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• primo errore: la prima riga",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "catena",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• causa radice: ciò che è",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "catena",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "Errore voluto: correggere solo il sintomo,",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "confronto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Con la ricetta in uso la",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "confronto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Per questo la versione della ricetta",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "conferma",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Finché non la riproduci, la causa",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "conferma",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il caso resta fra i casi",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_radice",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Tre tracce di tre incidenti: per",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "decidi_radice",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Esercizio 14, facoltativo, nel Codespace: il",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Apri la traccia giusta filtrando per",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Leggi dall'alto fino alla prima riga",
+   "fonti": [
+    "SRE-POSTMORTEM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il confronto fra le ricette restringe",
+   "fonti": [
+    "ASSISTENTE-OFFICINA"
+   ],
+   "tipo": "fatto"
+  }
+ ]
 }

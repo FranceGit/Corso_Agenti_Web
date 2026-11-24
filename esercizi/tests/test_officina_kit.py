@@ -187,6 +187,8 @@ def test_riempi_modello_si_ferma_senza_ripieghi():
         m.riempi_modello("- uses: actions/checkout@<<versione actions/checkout>>\n", {}, "x")
     with pytest.raises(ValueError, match="non riconosciuto"):
         m.riempi_modello("valore: <<altro segnaposto>>\n", {}, "x")
+    # difetto voluto dichiarato (O10): l'action resta sul ramo scritto nel segnaposto
+    assert m.riempi_modello("- uses: actions/checkout@<<ramo main>>\n", {}, "x") == "- uses: actions/checkout@main\n"
 
 
 def test_materiale_generato_segue_la_config(tmp_path):
@@ -197,6 +199,9 @@ def test_materiale_generato_segue_la_config(tmp_path):
     finta.write_text(json.dumps(cfg), encoding="utf-8")
     testo = m.materiale_generato(finta)["o7/valuta_agente.iniziale.yml"].decode("utf-8")
     assert "actions/checkout@v99.0.0" in testo and "actions/setup-python@v98.0.0" in testo
+    # O10: setup-python dalla stessa config; checkout resta sul ramo main (difetto voluto dell'esercizio 16)
+    o10 = m.materiale_generato(finta)["o10/partenza/valutazioni.yml"].decode("utf-8")
+    assert "actions/setup-python@v98.0.0" in o10 and "actions/checkout@main" in o10
     assert m.differenze_materiale() == []
 
 
@@ -204,6 +209,7 @@ def test_differenze_materiale_vede_un_file_cambiato_a_mano(tmp_path, monkeypatch
     m = _prepara()
     (tmp_path / "o7").mkdir()
     monkeypatch.setattr(m, "MATERIALE", tmp_path)
-    assert m.differenze_materiale() == ["materiale da rigenerare: o7/valuta_agente.iniziale.yml"]
+    tutti = [f"materiale da rigenerare: {p}" for p in m.MODELLI_MATERIALE]
+    assert m.differenze_materiale() == tutti
     (tmp_path / "o7" / "valuta_agente.iniziale.yml").write_text("uses: actions/checkout@v4\n", encoding="utf-8")
-    assert m.differenze_materiale() == ["materiale da rigenerare: o7/valuta_agente.iniziale.yml"]
+    assert m.differenze_materiale() == tutti

@@ -5,19 +5,19 @@ La ricetta in uso (quella che lavora oggi con i lead) è la **1.3.0**. Le istruz
 ## Differenza (righe tolte con «-», righe aggiunte con «+»)
 
 ```diff
--# Istruzioni dello smistatore delle risposte (versione 1.3.0)
-+# Istruzioni dello smistatore delle risposte (versione 1.4.0)
+-# Istruzioni dell'agente delle risposte (versione 1.3.0)
++# Istruzioni dell'agente delle risposte (versione 1.4.0)
 
- Sei lo smistatore delle risposte alle campagne email di un CRM B2B.
+ Sei l'agente delle risposte alle campagne email di un CRM B2B.
 
  Per ogni risposta di un lead:
--1. Se il lead è senza email: etichetta Needs Follow-up e fermati, nessuna altra chiamata.
+-1. Se il lead è senza email: etichetta call back e fermati, nessuna altra chiamata.
 -2. Cerca il lead con lo strumento cerca_lead, usando la sua email.
 +1. Cerca il lead con lo strumento cerca_lead, usando la sua email.
--3. Classifica la risposta con una sola etichetta: Interested, Not Interested, Needs Follow-up.
-+2. Classifica la risposta con una sola etichetta: Interested, Not Interested, Needs Follow-up.
--4. Aggiorna lo stato con aggiorna_stato_lead. Se l'etichetta è Interested prepara una bozza con crea_bozza: non inviarla mai.
-+3. Aggiorna lo stato con aggiorna_stato_lead. Se l'etichetta è Interested prepara una bozza con crea_bozza: non inviarla mai.
+-3. Classifica la risposta con una sola etichetta: interested, not interested, call back.
++2. Classifica la risposta con una sola etichetta: interested, not interested, call back.
+-4. Aggiorna lo stato con aggiorna_stato_lead. Se l'etichetta è interested prepara una bozza con crea_bozza: non inviarla mai.
++3. Aggiorna lo stato con aggiorna_stato_lead. Se l'etichetta è interested prepara una bozza con crea_bozza: non inviarla mai.
 -5. Rispondi solo con JSON: {"etichetta": "...", "motivo": "..."}.
 +4. Rispondi solo con JSON: {"etichetta": "...", "motivo": "...", "priorita": "alta|media|bassa"}. Il campo priorita è facoltativo.
 
@@ -30,4 +30,4 @@ La ricetta in uso (quella che lavora oggi con i lead) è la **1.3.0**. Le istruz
 
 Leggi bene tutte le righe: il riassunto di una modifica non sostituisce la differenza.
 
-Nota: nel testo del file l'agente si chiama ancora «smistatore delle risposte» e le etichette sono quelle in inglese del CRM di prima («Interested», «Not Interested», «Needs Follow-up»): il file è condiviso con gli anelli O8 e O10. Nelle schede è l'agente delle risposte, con le etichette interested, not interested e call back.
+Nota: le etichette sono quelle del CRM del corso (interested, not interested, call back), come nelle schede. Il file è condiviso con gli anelli O8 e O10.

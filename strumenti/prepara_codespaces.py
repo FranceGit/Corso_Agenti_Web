@@ -37,11 +37,16 @@ CONFIG_ESERCIZI = RADICE / "esercizi" / "config" / "officina.json"
 # O7-APPROFONDIMENTI (24/11/2026): file di materiale generati da un modello + config, cosi' un valore verificato in rete
 # (versione di una action) sta in un posto solo. Segnaposto «<<versione NOME>>»; NOME e' una chiave di
 # parametri_esercizi.<esercizio>.versioni_actions_verificate. Nessun ripiego: un nome senza versione ferma tutto.
+# O8-APPROFONDIMENTI (24/11/2026): anche il workflow di partenza del progetto finale (O10) prende le versioni dalla
+# stessa config di O7. Un difetto voluto dell'esercizio (un'action su un ramo invece che su una versione) si dichiara
+# con «<<ramo NOME>>»: scritto nel modello, mai una versione scritta a mano.
 MODELLI_MATERIALE = {
     "o7/valuta_agente.iniziale.yml": ("modelli/valuta_agente.iniziale.yml", "13"),
+    "o10/partenza/valutazioni.yml": ("modelli/valutazioni.partenza.yml", "13"),
 }
 SEGNAPOSTO = re.compile(r"<<versione ([\w./-]+)>>")
-USES_SCRITTO_A_MANO = re.compile(r"uses:\s*actions/[\w.-]+@(?!<<versione )")
+SEGNAPOSTO_RAMO = re.compile(r"<<ramo ([\w./-]+)>>")
+USES_SCRITTO_A_MANO = re.compile(r"uses:\s*actions/[\w.-]+@(?!<<versione |<<ramo )")
 
 
 def riempi_modello(testo: str, versioni: dict[str, str], nome: str) -> str:
@@ -55,7 +60,7 @@ def riempi_modello(testo: str, versioni: dict[str, str], nome: str) -> str:
             raise ValueError(f"{nome}: nessuna versione in config per «{m.group(1)}»")
         return versioni[m.group(1)]
 
-    out = SEGNAPOSTO.sub(una, testo)
+    out = SEGNAPOSTO_RAMO.sub(lambda m: m.group(1), SEGNAPOSTO.sub(una, testo))
     if "<<" in out:
         raise ValueError(f"{nome}: segnaposto non riconosciuto")
     return out
@@ -106,7 +111,7 @@ COPIE_DI_LAVORO.update({_O10 + dest: sorgente for dest, sorgente in {
     "assistente.json": "o5/assistente.iniziale.json",
     ".devcontainer/devcontainer.json": "o6/devcontainer_da_sistemare.json",
     "versioni.json": "o10/partenza/versioni.json",
-    "istruzioni_smistatore.md": "o10/partenza/istruzioni_smistatore.md",
+    "istruzioni_agente_risposte.md": "o10/partenza/istruzioni_agente_risposte.md",
     ".github/workflows/valutazioni.yml": "o10/partenza/valutazioni.yml",
     "tracce.json": "o10/partenza/tracce.json",
     "politica_agente.json": "o9/politica_agente.iniziale.json",

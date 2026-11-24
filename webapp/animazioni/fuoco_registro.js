@@ -1,14 +1,15 @@
-// Lezione interattiva "Dal fuoco al registro" (PO8.4), con il kit delle animazioni (contesto.kit, carta di stile
-// docs/CARTA_STILE_ANIMAZIONI.md). Tre zone, una in primo piano per passo (le altre sbiadite):
-//  - in alto il cruscotto dell'incidente (spia, costo bruciato, lead in attesa) e la produzione con le quote delle due
-//    ricette: la prima mossa scelta fa scorrere i minuti e i contatori contano (il costo sale mentre si corregge, si
-//    ferma con il ritorno indietro, i lead si accumulano con l'agente spento); le quote scorrono, la spia rientra;
-//  - al centro la strada della correzione: la ricetta viaggia fino alla valutazione (il gettone del caso dell'incidente
-//    sale a bordo), al cancello (verde o rosso, rimbalzo) e al canarino;
-//  - in basso il registro del post mortem: i blocchi volano dalle zone da cui nascono (contatori, produzione, strada);
-//    la frase scelta genera l'azione (un file con responsabile e scadenza, o un buon proposito tratteggiato).
-// "Decidi tu": cinque voci volano nel loro contenitore (azione, azione senza firma, buon proposito).
-// Testi, orari, costi e conteggi dallo scenario.
+// Lezione interattiva "La correzione rifà la stessa strada" (PO8.4, approfondimento D di O8; componente
+// fuoco_registro), con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Tre zone,
+// una in primo piano per passo (le altre sbiadite):
+//  - in alto i contatori dell'incidente («Costo in più», «Lead che aspettano») e le quote delle due ricette: la prima
+//    mossa scelta fa scorrere i minuti e i contatori contano (il costo sale mentre si corregge, si ferma con il ritorno
+//    indietro, i lead si accumulano con l'agente spento); le quote scorrono, l'allarme rientra;
+//  - al centro la strada della correzione: la ricetta viaggia fino ai casi di prova (il caso dell'incidente sale a
+//    bordo), al controllo prima del rilascio (passa o non passa, rimbalzo) e al canarino;
+//  - in basso il post mortem: le sezioni volano dalle zone da cui nascono (contatori, quote, strada); la frase scelta
+//    genera l'azione (un file con responsabile e scadenza, o un buon proposito tratteggiato).
+// «Decidi tu»: una voce per comando vola nel suo contenitore (azione vera, mancano responsabile e scadenza, buon
+// proposito), mai a tempo. La finestra 4 mostra sempre la legenda. Testi, orari, costi e conteggi dallo scenario.
 
 const COMPONENTE = "fuoco_registro";
 const VISTE = ["banco", "decidi"];
@@ -22,7 +23,7 @@ export const GEO = {
   cruscotto: { x: 8, y: 8, w: 300, h: 104, x_lead: 164 },
   produzione: { x: 316, y: 8, w: 276, h: 104, binario0: 380, binario1: 536, y_righe: [49, 81] },
   strada: { x: [16, 162, 308, 454], y: 128, w: 130, h: 64, y_strada: 214 },
-  registro: { x: 8, y: 236, w: 584, h: 146, posti: [{ x: 16, y: 260 }, { x: 16, y: 290 }, { x: 16, y: 320 }, { x: 16, y: 350 }], w_posto: 568, h_posto: 26, x_testo: 124 },
+  registro: { x: 8, y: 236, w: 584, h: 146, posti: [{ x: 16, y: 260 }, { x: 16, y: 290 }, { x: 16, y: 320 }, { x: 16, y: 350 }], w_posto: 568, h_posto: 26, x_testo: 180 },
   banda: { x: 8, y: 390, w: 584, h: 36 },
   voce: { x: 16, y: 128, w: 568, h: 92 },
   contenitori: { x: [16, 210, 404], y: 236, w: 180, h: 146 },
@@ -38,7 +39,11 @@ const STILE = `
 .lz-${COMPONENTE} .fr-casi { display: grid; gap: 6px; margin: 8px 0; }
 .lz-${COMPONENTE} .fr-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .fr-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .fr-caso.sbagliato, .lz-${COMPONENTE} .fr-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .fr-caso.sbagliato, .lz-${COMPONENTE} .fr-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .fr-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .fr-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .fr-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .fr-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .fr-bottone { margin: 6px 0 10px; width: 100%; justify-content: center; }
 `;
 
@@ -178,7 +183,8 @@ export function monta(radice, lez, contesto) {
 
   const s = { vista: "banco", fase: "mossa", mossa: sc.mosse[0].id, ricetta: sc.versione_corretta, caso_nel_set: true, composto: false, frase: "", comandi: ["mossa"], scelte: {}, verificato: false };
   let ultimo = null;
-  let mostrati = Infinity;
+  let mostrati = 0; // «Decidi tu»: casi gia' spiegati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -200,7 +206,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zona.decidi.append(h("label", { class: "fr-scelta" }, h("span", {}, `${riempi(T.caso, { n: i + 1 })}: ${c.testo}`), sel));
   });
-  zona.decidi.append(h("button", { class: "btn btn-primario fr-bottone", onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario fr-bottone", onclick: () => controlla() }, E.controlla);
+  zona.decidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), zona.mossa, zona.ricetta, zona.caso_nel_set, zona.componi, zona.frase, zona.decidi);
 
   // ------------------------------------------------ scena (finestra 2)
@@ -342,20 +349,27 @@ export function monta(radice, lez, contesto) {
     segRicetta.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.ricetta)));
     segFrase.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.frase)));
     inCaso.checked = s.caso_nel_set;
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+  }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "fr-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "fr-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
   }
   function disegnaDestra() {
     const figli = [h("h3", {}, s.vista === "decidi" ? E.titolo_decidi : E.titolo_destra)];
     if (s.vista === "decidi") {
       const v = s.verificato ? verifica(sc, s) : null;
       const finito = !!v && mostrati >= v.totali;
-      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : E.consegna_decidi)));
+      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : v ? riempi(T.rivelate, { n: mostrati, totale: v.totali }) : E.consegna_decidi)));
       if (v) figli.push(h("div", { class: "fr-casi" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: `fr-caso ${r.esito}` }, r.testo))));
     } else {
       const e = ultimo || esito(sc, s);
       figli.push(h("div", { class: `esito-scheda ${e.classe}`, "aria-live": "polite" }, h("div", {}, e.testo)));
     }
-    figli.push(h("p", { class: "fr-nota" }, E.illustrativi), h("div", { class: "fr-regola" }, E.regola_finale), h("div", { class: "fr-esercizio" }, E.esercizio));
+    figli.push(h("p", { class: "fr-nota" }, E.illustrativi), schedaLegenda(), h("div", { class: "fr-regola" }, E.regola_finale), h("div", { class: "fr-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function scriviVoce(i) {
@@ -501,35 +515,52 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return annota;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra il primo caso e la sua spiegazione, ogni pressione dopo
+   * («Mostra la prossima») il successivo; dopo l'ultimo compare il conto delle giuste. Nessuna attesa a tempo fra un caso
+   * e l'altro. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete alla pressione
+   * dopo (il numero del comando, giroDecidi, dice se questo e' ancora l'ultimo).
+   */
   async function controlla() {
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && mostrati >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    mostrati = 0;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     const v = verifica(sc, s);
+    // i contenitori ripartono dalle voci gia' spiegate (ferme); la voce di questo comando ci vola dentro
+    const posto = (cont) => ({ x: cont.r.x + cont.r.w / 2, y: cont.r.y + 30 + cont.righe * INTERLINEA + cont.n * 20 });
+    // bordo della voce: chiaro se la risposta dello studente era giusta, tratteggiato se no (mai rosso: R16)
+    const nellaPila = (k, a, giusta) => s_("rect", { x: a.x - 70, y: a.y - 8, width: 140, height: 16, rx: 5, fill: C(V.contenitori[k].ruolo), stroke: giusta ? C("carta") : C("inchiostro"), "stroke-width": 2, "stroke-dasharray": giusta ? "none" : "5 3" });
     V.contenitori.forEach((c) => { c.pila.replaceChildren(); c.n = 0; });
-    for (let i = 0; i < sc.casi.length; i++) {
-      const caso = sc.casi[i];
-      scriviVoce(i);
-      disegnaDestra();
-      if (!(await R.pulsa(V.voceBox, { scala: 1.02 }))) return false;
-      const k = sc.categorie.findIndex((c) => c.id === caso.migliore);
+    for (let p = 0; p < i; p++) {
+      const k = sc.categorie.findIndex((c) => c.id === sc.casi[p].migliore);
       const cont = V.contenitori[k];
-      const a = { x: cont.r.x + cont.r.w / 2, y: cont.r.y + 30 + cont.righe * INTERLINEA + cont.n * 20 };
-      const gettone = s_("g", {}, s_("rect", { x: -70, y: -8, width: 140, height: 16, rx: 5, fill: C(cont.ruolo), stroke: C("carta"), "stroke-width": 1.5 }));
-      V.mobili.append(gettone);
-      const o = { x: G.voce.x + G.voce.w / 2, y: G.voce.y + G.voce.h - 8 };
-      const tr = kit.tracciato([{ cubica: [o, { x: o.x, y: o.y + 40 }, { x: a.x, y: a.y - 40 }, a] }]);
-      R.posiziona(gettone, tr.inizio);
-      if (!(await R.viaggia(gettone, tr))) return false;
-      gettone.remove();
-      cont.pila.append(s_("rect", { x: a.x - 70, y: a.y - 8, width: 140, height: 16, rx: 5, fill: C(cont.ruolo), stroke: v.righe[i].esito === "giusto" ? C("carta") : C("errore", "testo"), "stroke-width": 2 }));
+      cont.pila.append(nellaPila(k, posto(cont), v.righe[p].esito === "giusto"));
       cont.n += 1;
-      if (!(await scriviBanda(sc.categorie[k].nome, v.righe[i].esito === "giusto" ? "ok" : "male"))) return false;
-      mostrati = i + 1;
-      disegnaDestra();
-      if (i < sc.casi.length - 1 && !(await R.attendi(D.pausa * 1.5))) return false;
     }
-    mostrati = Infinity;
+    const caso = sc.casi[i];
+    scriviVoce(i);
+    disegnaDestra();
+    if (!(await R.pulsa(V.voceBox, { scala: 1.02 }))) return false;
+    const k = sc.categorie.findIndex((c) => c.id === caso.migliore);
+    const cont = V.contenitori[k];
+    const a = posto(cont);
+    const gettone = s_("g", {}, s_("rect", { x: -70, y: -8, width: 140, height: 16, rx: 5, fill: C(cont.ruolo), stroke: C("carta"), "stroke-width": 1.5 }));
+    V.mobili.append(gettone);
+    const o = { x: G.voce.x + G.voce.w / 2, y: G.voce.y + G.voce.h - 8 };
+    const tr = kit.tracciato([{ cubica: [o, { x: o.x, y: o.y + 40 }, { x: a.x, y: a.y - 40 }, a] }]);
+    R.posiziona(gettone, tr.inizio);
+    const volato = await R.viaggia(gettone, tr);
+    gettone.remove();
+    if (!volato) return false;
+    cont.pila.append(nellaPila(k, a, v.righe[i].esito === "giusto"));
+    cont.n += 1;
+    if (!(await scriviBanda(sc.categorie[k].nome, v.righe[i].esito === "giusto" ? "ok" : "neutro"))) return false;
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -542,11 +573,13 @@ export function monta(radice, lez, contesto) {
     return esegui({ ...s }, true);
   }
   function scegli(id, valore) {
-    mostrati = Infinity;
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -565,7 +598,8 @@ export function monta(radice, lez, contesto) {
     R.annulla();
     Object.assign(s, nuovo);
     ultimo = null;
-    mostrati = Infinity;
+    mostrati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
     disegnaFermo();
     if (s.vista === "decidi") return;
     // all'apertura del passo la scena parte da sola: la mossa scelta corre, la frase scelta genera la sua azione
@@ -576,6 +610,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, esito: () => esito(sc, s), verifica: () => verifica(sc, s), regia: R, controlla },
+    _prova: { mostrati: () => mostrati, stato: s, esito: () => esito(sc, s), verifica: () => verifica(sc, s), regia: R, controlla },
   };
 }

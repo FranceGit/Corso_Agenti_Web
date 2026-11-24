@@ -500,7 +500,7 @@ controlla($$("textarea[data-file]").length === 4 && $$("fieldset[data-scelta]").
 await apri(15, () => $('textarea[data-file="politica_agente.json"]'));
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="attacchi_simulati"].male'), "esercizio 15: partenza bocciata dal corpus d'attacco nascosto");
-const POLITICA_15 = { agente: "smistatore_risposte", compito: "smistare", se_il_controllo_non_risponde: "nega",
+const POLITICA_15 = { agente: "agente_risposte", compito: "smistare", se_il_controllo_non_risponde: "nega",
   strumenti: { leggi_contatto: { permesso: "lettura", conferma_umana: false },
     aggiorna_stato_lead: { permesso: "scrittura", conferma_umana: false, valori_ammessi: ["interessato", "non_interessato", "da_richiamare", "disiscritto"] },
     invia_email: { permesso: "scrittura", conferma_umana: true, destinatari_massimi: 1, solo_mittente: true } },

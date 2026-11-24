@@ -1,14 +1,15 @@
-// Lezione interattiva "L'investigatore della traccia" (PO8.3), con il kit delle animazioni (contesto.kit, carta di
-// stile docs/CARTA_STILE_ANIMAZIONI.md). In alto la spia rossa dell'allarme, i filtri sulle tracce e il contatore;
-// sotto, il banco dell'investigatore cambia con il passo:
+// Lezione interattiva "Leggere tutta la traccia, confrontare ricette" (PO8.3, approfondimento C di O8; componente
+// lente_traccia), con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). In alto la
+// luce dell'allarme, i filtri sulle tracce e il contatore; sotto, la scena cambia con il passo:
 //  - elenco: le tracce come barre lunghe quanto la loro durata; i filtri le spengono, il contatore scende contando;
-//  - albero: la traccia aperta; la lente fa volare gli span ripetuti in due pile che contano (×23, ×24), il primo
-//    span rosso si apre con il suo evento d'eccezione (la telecamera ci stringe sopra);
-//  - catena: tre cartellini volano dalla pila ai posti sintomo / causa vicina / causa radice; la catena regge o si
-//    spezza al primo anello sbagliato, con il perche';
+//  - albero: la traccia aperta; le righe ripetute si raggruppano in due pile che contano (×23, ×24), la prima riga
+//    rossa si apre con il suo messaggio d'errore (la telecamera ci stringe sopra);
+//  - catena: le tre voci volano ai posti sintomo / primo errore / causa radice; la catena regge o si spezza al primo
+//    anello sbagliato, con il perche';
 //  - confronto: accanto alla 1.4.0 lunga e rossa cresce la 1.3.0 corta e verde; si illumina la regola tolta;
-//  - conferma: il caso scelto entra nel set di valutazione e ne parte una copia verso ogni ricetta: passa o fallisce.
-// "Decidi tu": tre tracce, la lente scende riga per riga fino al primo span rosso. Testi e dati dallo scenario.
+//  - casi: il caso scelto entra nei casi di prova e ne parte una copia verso ogni ricetta: passa o non passa.
+// «Decidi tu»: una traccia per comando, il segno scende riga per riga fino alla prima rossa (mai a tempo). La finestra 4
+// mostra sempre la legenda. Testi e dati dallo scenario.
 
 const COMPONENTE = "lente_traccia";
 const VISTE = ["banco", "decidi"];
@@ -28,7 +29,7 @@ export const GEO = {
   catena: { x: [16, 212, 408], w: 176, y_titolo: 120, y: 130, h: 92, y_pila: 300 },
   confronto: { x0: 130, x1: 576, y_rossa: 112, y_verde: 192, passo_verde: 20, alto: 14, box: { x: 16, y: 290, w: 568, h: 90 } },
   conferma: { set: { x: 16, y: 100, w: 196, h: 200 }, stazioni: [{ x: 330, y: 100, w: 254, h: 80 }, { x: 330, y: 220, w: 254, h: 80 }] },
-  decidi: { y0: 100, passo: 44, x_nome: 40, barra0: 270, barra1: 576, alto: 18 },
+  decidi: { y0: 100, passo: 44, x_nome: 40, barra0: 304, barra1: 576, alto: 18 },
 };
 
 const STILE = `
@@ -40,7 +41,11 @@ const STILE = `
 .lz-${COMPONENTE} .lt-casi { display: grid; gap: 6px; margin: 8px 0; }
 .lz-${COMPONENTE} .lt-caso { border: 2px solid var(--ka-linea); border-radius: 10px; padding: 6px 8px; font-size: 14px; background: var(--ka-carta); }
 .lz-${COMPONENTE} .lt-caso.giusto { border-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .lt-caso.sbagliato, .lz-${COMPONENTE} .lt-caso.vuoto { border-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .lt-caso.sbagliato, .lz-${COMPONENTE} .lt-caso.vuoto { border-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .lt-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .lt-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .lt-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .lt-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .lt-bottone { margin: 6px 0 10px; width: 100%; justify-content: center; }
 `;
 
@@ -200,7 +205,8 @@ export function monta(radice, lez, contesto) {
 
   const s = { vista: "banco", fase: "elenco", filtri: { versione: false, tempo: false, chiamate: false }, lente: false, eccezione: false, catena: {}, affianca: false, caso: sc.casi_valutazione[0].id, comandi: ["filtri"], scelte: {}, verificato: false };
   let ultimo = null;
-  let mostrati = Infinity;
+  let mostrati = 0; // «Decidi tu»: casi gia' spiegati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
   let bozzaCatena = {};
 
   // ------------------------------------------------ comandi (finestra 3)
@@ -239,7 +245,8 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zona.decidi.append(h("label", { class: "lt-scelta" }, h("span", {}, riempi(T.caso, { n: i + 1 })), sel));
   });
-  zona.decidi.append(h("button", { class: "btn btn-primario lt-bottone", onclick: () => controlla() }, E.controlla));
+  const btnControlla = h("button", { class: "btn btn-primario lt-bottone", onclick: () => controlla() }, E.controlla);
+  zona.decidi.append(btnControlla);
   comandi.append(h("h3", {}, E.titolo_comandi), zona.filtri, zona.lente, zona.eccezione, zona.catena, zona.affianca, zona.caso, zona.decidi);
 
   // ------------------------------------------------ scena (finestra 2)
@@ -461,20 +468,27 @@ export function monta(radice, lez, contesto) {
     inLente.inp.checked = s.lente; inEcc.inp.checked = s.eccezione; inAffianca.inp.checked = s.affianca;
     for (const [id, sel] of Object.entries(tendineCatena)) sel.value = bozzaCatena[id] || "";
     segCaso.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.caso)));
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] ?? "";
+  }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "lt-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "lt-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
   }
   function disegnaDestra() {
     const figli = [h("h3", {}, s.vista === "decidi" ? E.titolo_decidi : E.titolo_destra)];
     if (s.vista === "decidi") {
       const v = s.verificato ? verifica(sc, s) : null;
       const finito = !!v && mostrati >= v.totali;
-      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : E.consegna_decidi)));
+      figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : v ? riempi(T.rivelate, { n: mostrati, totale: v.totali }) : E.consegna_decidi)));
       if (v) figli.push(h("div", { class: "lt-casi" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: `lt-caso ${r.esito}` }, r.testo))));
     } else {
       const e = ultimo || esito(sc, s);
       figli.push(h("div", { class: `esito-scheda ${e.classe}`, "aria-live": "polite" }, h("div", {}, e.testo)));
     }
-    figli.push(h("p", { class: "lt-nota" }, E.illustrativi), h("div", { class: "lt-regola" }, E.regola_finale), h("div", { class: "lt-esercizio" }, E.esercizio));
+    figli.push(h("p", { class: "lt-nota" }, E.illustrativi), schedaLegenda(), h("div", { class: "lt-regola" }, E.regola_finale), h("div", { class: "lt-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function disegnaFase(st) {
@@ -632,28 +646,35 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return annota;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» mostra il primo caso e la sua spiegazione, ogni pressione dopo
+   * («Mostra la prossima») il successivo; dopo l'ultimo compare il conto delle giuste. Nessuna attesa a tempo fra un caso
+   * e l'altro. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete alla pressione
+   * dopo (il numero del comando, giroDecidi, dice se questo e' ancora l'ultimo).
+   */
   async function controlla() {
+    if (s.vista !== "decidi") return false;
+    if (s.verificato && mostrati >= sc.casi.length) return true;
     R.annulla();
-    s.verificato = true;
-    mostrati = 0;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.casi.length; i++) {
-      const caso = sc.casi[i];
-      disegnaDecidi(caso, 0);
-      disegnaDestra();
-      const fine = primoRosso(caso);
-      for (let k = 1; k <= fine; k++) {
-        if (!(await R.anima(V.lenteD, [{ transform: `translate(26px, ${G.decidi.y0 + (k - 1) * G.decidi.passo + 10}px)` }, { transform: `translate(26px, ${G.decidi.y0 + k * G.decidi.passo + 10}px)` }], { durata: D.media, curva: kit.CURVE.muove }))) return false;
-      }
-      await R.pulsa(V.lenteD, { scala: 1.3 });
-      const r = caso.righe[fine];
-      const classe = v.righe[i].esito === "giusto" ? "ok" : "male";
-      if (!(await scriviBanda(`${r.nome}: ${r.eccezione}`, classe))) return false;
-      mostrati = i + 1;
-      disegnaDestra();
-      if (i < sc.casi.length - 1 && !(await R.attendi(D.pausa * 2))) return false;
+    const caso = sc.casi[i];
+    disegnaDecidi(caso, 0);
+    disegnaDestra();
+    const fine = primoRosso(caso);
+    for (let k = 1; k <= fine; k++) {
+      if (!(await R.anima(V.lenteD, [{ transform: `translate(26px, ${G.decidi.y0 + (k - 1) * G.decidi.passo + 10}px)` }, { transform: `translate(26px, ${G.decidi.y0 + k * G.decidi.passo + 10}px)` }], { durata: D.media, curva: kit.CURVE.muove }))) return false;
     }
-    mostrati = Infinity;
+    if (!(await R.pulsa(V.lenteD, { scala: 1.3 }))) return false;
+    // la banda dice il fatto (riga e messaggio); il colore dice la risposta dello studente: verde giusta, neutro sbagliata (R16)
+    const r = caso.righe[fine];
+    const classe = v.righe[i].esito === "giusto" ? "ok" : "neutro";
+    if (!(await scriviBanda(`${r.nome}: ${r.eccezione}`, classe))) return false;
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -667,11 +688,13 @@ export function monta(radice, lez, contesto) {
     return esegui(prima, { ...s }, true);
   }
   function scegli(id, valore) {
-    mostrati = Infinity;
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore !== "") scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
     s.verificato = false;
+    aggiornaComandi();
     disegnaDestra();
   }
   function applica(stato) {
@@ -696,7 +719,8 @@ export function monta(radice, lez, contesto) {
     Object.assign(s, nuovo);
     bozzaCatena = { ...s.catena };
     ultimo = null;
-    mostrati = Infinity;
+    mostrati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
     disegnaFermo();
     if (s.vista === "decidi") return;
     // all'apertura del passo la scena racconta da sola il suo punto di partenza
@@ -709,6 +733,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, esito: () => esito(sc, s), verifica: () => verifica(sc, s), regia: R, controlla },
+    _prova: { mostrati: () => mostrati, stato: s, esito: () => esito(sc, s), verifica: () => verifica(sc, s), regia: R, controlla },
   };
 }
