@@ -150,14 +150,14 @@ def test_esenzione_inutile_o_mancante_e_rilevata(dati_prova):
     cat, _ = _catalogo(dati_prova)
     assert esenzioni_non_valide(cat, regole) == []
     regole["esenti"] += ["PO0.1", "PO99.1"]
-    regole["esenti"].remove("PO9.1")  # LOTTO 2: O2-O8 sono riscritti, la prima pillola ancora esente e' PO9.1
+    regole["esenti"].remove("PO10.1")  # LOTTO 3: O2-O9 sono riscritti, la prima pillola ancora esente e' PO10.1
     regole["deroghe"] = [{"pillola": "PO0.1", "regola": "parole_massime_nucleo", "valore": 300}]
     errori = esenzioni_non_valide(cat, regole)
     assert any("PO0.1 dichiara gia'" in e for e in errori)
     assert any("PO99.1 non esiste" in e for e in errori)
-    assert any(e.startswith("PO9.1: non dichiara") for e in errori)
-    # V5 + LOTTO 1 + LOTTO 2: nessuna pillola di O0-O8 e' esente (tutte dichiarano le regole del pilota)
-    assert not [p for p in dati_prova["regole_schede"]["esenti"] if p.startswith(("PO0.", "PO1.", "PO2.", "PO3.", "PO4.", "PO5.", "PO6.", "PO7.", "PO8."))]
+    assert any(e.startswith("PO10.1: non dichiara") for e in errori)
+    # V5 + LOTTO 1 + LOTTO 2 + LOTTO 3: nessuna pillola di O0-O9 e' esente (tutte dichiarano le regole del pilota)
+    assert not [p for p in dati_prova["regole_schede"]["esenti"] if p.startswith(("PO0.", "PO1.", "PO2.", "PO3.", "PO4.", "PO5.", "PO6.", "PO7.", "PO8.", "PO9."))]
     assert any(e.startswith("deroga non valida") for e in errori)
 
 

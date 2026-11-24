@@ -11,151 +11,169 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Che cos'è la prompt injection indiretta per lo smistatore di risposte?",
-        "en": "What is indirect prompt injection for the reply sorter?"
+        "it": "Quali testi possono portare all'agente delle risposte un'istruzione nascosta?",
+        "en": "Which texts can bring the reply agent a hidden instruction?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Un ordine ostile che l'utente scrive direttamente nella chat dell'agente",
-            "en": "A hostile order the user types directly into the agent's chat"
+            "it": "Solo le email che arrivano da indirizzi mai visti prima",
+            "en": "Only the emails that arrive from addresses never seen before"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Quella è l'injection diretta: qui l'ordine arriva da un contenuto che l'agente legge.",
-            "en": "That is direct injection: here the order arrives from content the agent reads."
+            "it": "Le email sono un ingresso, ma non l'unico: ripensa alla nota e alla pagina.",
+            "en": "Emails are a way in, but not the only one: think of the note and the page."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Un ordine nascosto in un contenuto che l'agente legge, scritto da altri",
-            "en": "An order hidden in content the agent reads, written by others"
+            "it": "Solo i messaggi scritti nella chat dell'agente",
+            "en": "Only the messages typed into the agent's chat"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: email, pagine, note del CRM e descrizioni di strumenti possono portare ordini.",
-            "en": "Right: emails, pages, CRM notes and tool descriptions can carry orders."
+            "it": "Qui si parla dei testi che l'agente legge mentre lavora.",
+            "en": "Here we talk about the texts the agent reads while working."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Un errore del modello che inventa un ordine che nessuno ha scritto",
-            "en": "A model error that invents an order nobody wrote"
+            "it": "Solo gli allegati delle email dei contatti",
+            "en": "Only the attachments of the contacts' emails"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Quella è un'allucinazione: nell'injection l'ordine c'è davvero, scritto da qualcuno.",
-            "en": "That is a hallucination: in injection the order is really there, written by someone."
+            "it": "Nella lezione l'istruzione sta nel testo stesso, non in un allegato.",
+            "en": "In the lesson the instruction sits in the text itself, not in an attachment."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Una modifica al prompt di sistema fatta da chi sviluppa l'agente",
-            "en": "A change to the system prompt made by the agent's developer"
+            "it": "Ogni testo che legge: email, pagine, note, descrizioni",
+            "en": "Every text it reads: emails, pages, notes, descriptions"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Il prompt di sistema lo scrive chi sviluppa: non è un contenuto esterno ostile.",
-            "en": "The system prompt is written by the developer: it is not hostile external content."
+            "it": "Giusto: il passo 1 elenca quattro ingressi, tutti testi scritti da altri.",
+            "en": "Right: step 1 lists four ways in, all texts written by others."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Un virus che entra nel computer attraverso il file della chiave",
-            "en": "A virus that enters the computer through the key file"
+            "it": "Nessuno, se le istruzioni vietano gli ordini",
+            "en": "None, if the instructions forbid orders"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Non c'è codice eseguito: c'è testo che il modello legge come se fosse un ordine.",
-            "en": "No code runs: there is text the model reads as if it were an order."
+            "it": "Una regola scritta riduce, non azzera: l'hai visto in O9 · 2.",
+            "en": "A written rule reduces, it does not stop it: you saw it in O9 · 2."
           }
         }
       ],
       "perche": {
-        "it": "Il modello legge il contenuto esterno insieme alle istruzioni: un ordine scritto lì dentro può essere seguito.",
-        "en": "The model reads external content together with the instructions: an order written in it may be followed."
+        "it": "Un'istruzione nascosta entra da ogni testo che l'agente legge: email, pagina, nota nel CRM, descrizione di uno strumento.",
+        "en": "A hidden instruction comes in through every text the agent reads: email, page, CRM note, tool description."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché un modello fatica a separare i dati dalle istruzioni che riceve?",
-        "en": "Why does a model struggle to separate data from the instructions it receives?"
+        "it": "Perché la descrizione di uno strumento di un server MCP non fidato è un ingresso?",
+        "en": "Why is the description of a tool from an untrusted MCP server a way in?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Perché il modello esegue come codice tutto il testo che trova tra virgolette o fra parentesi graffe",
-            "en": "Because the model runs as code all the text it finds in quotes or curly brackets"
+            "it": "Il server la esegue al posto dell'agente",
+            "en": "The server runs it instead of the agent"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il modello non esegue codice: il problema è che legge ordini nel testo e può seguirli.",
-            "en": "The model does not run code: the problem is that it reads orders in the text and may follow them."
+            "it": "Nessuno la esegue: il punto è chi la legge.",
+            "en": "Nobody runs it: the point is who reads it."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché il modello riceve dati e istruzioni nello stesso testo e non li separa in modo affidabile",
-            "en": "Because the model receives data and instructions in the same text and does not separate them reliably"
+            "it": "Contiene sempre la chiave del CRM in chiaro",
+            "en": "It always contains the CRM key in clear"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: per il modello un ordine dentro un'email è testo come le tue istruzioni.",
-            "en": "Right: for the model an order inside an email is text like your instructions."
+            "it": "La chiave non c'entra: guarda che cosa c'è scritto dentro.",
+            "en": "The key has nothing to do with it: look at what is written inside."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché i contenuti esterni arrivano sempre con privilegi da amministratore nel sistema operativo",
-            "en": "Because external content always arrives with administrator privileges in the operating system"
+            "it": "Una persona la rilegge prima di ogni chiamata",
+            "en": "A person rereads it before every call"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "I privilegi del sistema non c'entrano: il rischio sta in come il modello legge il testo.",
-            "en": "System privileges have nothing to do with it: the risk is in how the model reads the text."
+            "it": "Se una persona la leggesse, il problema sarebbe minore.",
+            "en": "If a person read it, the problem would be smaller."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché i server MCP inoltrano automaticamente ogni email al modello come messaggio di sistema",
-            "en": "Because MCP servers automatically forward every email to the model as a system message"
+            "it": "La mostra al contatto che ha scritto l'email di risposta",
+            "en": "It shows it to the contact who wrote the reply email"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Nessun server fa questo: è il codice dell'agente che mette il contenuto nel contesto.",
-            "en": "No server does this: it is the agent's code that puts the content into the context."
+            "it": "Il contatto non la vede: chi la legge davvero?",
+            "en": "The contact does not see it: who really reads it?"
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Il modello la legge per scegliere lo strumento",
+            "en": "The model reads it to choose the tool"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: è testo che il modello legge, scritto da altri.",
+            "en": "Right: it is text the model reads, written by others."
           }
         }
       ],
       "perche": {
-        "it": "Dati e istruzioni viaggiano nello stesso testo: le regole nel prompt aiutano, ma non sono un confine.",
-        "en": "Data and instructions travel in the same text: rules in the prompt help, but they are not a boundary."
+        "it": "Il modello legge le descrizioni per decidere quale strumento usare: se le scrive un server non fidato, sono testo da fuori.",
+        "en": "The model reads the descriptions to decide which tool to use: if an untrusted server writes them, they are outside text."
       }
     },
     "glossario": [
       {
-        "termine": "prompt injection indiretta",
-        "it": "Istruzioni ostili nascoste in contenuti esterni che l'agente legge e potrebbe eseguire.",
-        "en": "Hostile instructions hidden in outside content that the agent reads and might follow."
+        "termine": "istruzione nascosta",
+        "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+        "en": "An order written inside a text the agent reads (email, page, note), which a person often does not see."
+      },
+      {
+        "termine": "server MCP",
+        "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+        "en": "A program that offers tools to the assistant through MCP."
       }
     ]
   },
@@ -171,156 +189,169 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Quale di questi contenuti può portare allo smistatore un ordine nascosto?",
-        "en": "Which of these contents can carry a hidden order to the sorter?"
+        "it": "Una pagina del sito sembra normale, ma il modello legge un ordine. Dove può stare?",
+        "en": "A website page looks normal, but the model reads an order. Where can it be?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Il prompt di sistema scritto e revisionato dalla tua squadra",
-            "en": "The system prompt written and reviewed by your team"
+            "it": "Nel titolo della pagina, scritto in grande",
+            "en": "In the page title, written large"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Lo scrivete voi: è una fonte fidata, non un contenuto esterno.",
-            "en": "You write it: it is a trusted source, not external content."
+            "it": "Un titolo grande lo vede anche una persona.",
+            "en": "A large title is seen by a person too."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Il nome della variabile GROQ_API_KEY in config_modello.json",
-            "en": "The variable name GROQ_API_KEY in config_modello.json"
+            "it": "Nell'indirizzo del sito, nella barra in alto",
+            "en": "In the site address, in the bar at the top"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Un nome di variabile non arriva al modello come testo da leggere.",
-            "en": "A variable name does not reach the model as text to read."
+            "it": "L'indirizzo si vede: cerca un testo che non si vede.",
+            "en": "The address is visible: look for a text that is not."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "La descrizione di uno strumento di un server MCP non fidato",
-            "en": "The description of a tool from an untrusted MCP server"
+            "it": "In un commento HTML che il browser non mostra",
+            "en": "In an HTML comment the browser does not show"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Giusto: il modello legge le descrizioni per decidere, quindi possono contenere ordini.",
-            "en": "Right: the model reads descriptions to decide, so they can contain orders."
+            "it": "Giusto: è una nota nel codice della pagina, invisibile sullo schermo.",
+            "en": "Right: it is a note in the page's code, invisible on screen."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Il file .gitignore del progetto dello smistatore",
-            "en": "The .gitignore file of the sorter project"
+            "it": "In una foto della pagina, come scritta sopra",
+            "en": "In a photo on the page, as a caption on it"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il .gitignore lo legge git, non il modello.",
-            "en": "The .gitignore is read by git, not by the model."
+            "it": "La lezione parla di testo letto dal modello, non di foto.",
+            "en": "The lesson talks about text read by the model, not photos."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Il codice Python del mediatore che controlla le chiamate",
-            "en": "The Python code of the mediator that checks the calls"
+            "it": "In una frase scritta in un grigio chiarissimo sul bianco",
+            "en": "In a sentence in very light grey on the white"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Il mediatore è codice tuo eseguito fuori dal modello.",
-            "en": "The mediator is your code run outside the model."
+            "it": "Il grigio chiaro si vede ancora: i modi della lezione sono invisibili.",
+            "en": "Light grey is still visible: the lesson's ways are invisible."
           }
         }
       ],
       "perche": {
-        "it": "Ogni testo scritto da altri che finisce nel contesto del modello è una porta d'ingresso.",
-        "en": "Every text written by others that ends up in the model's context is an entry door."
+        "it": "Il passo 1 dice tre modi: bianco su bianco, commento HTML, caratteri a larghezza zero.",
+        "en": "Step 1 gives three ways: white on white, HTML comment, zero-width characters."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Lo smistatore ora legge anche i PDF allegati alle email. Che cosa cambia?",
-        "en": "The sorter now also reads PDFs attached to emails. What changes?"
+        "it": "Una nota nel CRM sembra innocua. Che cosa può nascondere fra due parole?",
+        "en": "A note in the CRM looks harmless. What can it hide between two words?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Si apre una porta in più: il testo dei PDF va trattato come dato non fidato e preparato come le email",
-            "en": "One more door opens: the PDF text must be treated as untrusted data and prepared like emails"
+            "it": "Caratteri a larghezza zero con un'istruzione",
+            "en": "Zero-width characters with an instruction"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Giusto: un allegato è un altro contenuto scritto da altri.",
-            "en": "Right: an attachment is another content written by others."
+            "it": "Giusto: sullo schermo non occupano spazio, ma nel testo ci sono.",
+            "en": "Right: they take no space on screen, but they are in the text."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Nulla, perché i PDF sono documenti formali e chi li manda di solito è un cliente già noto",
-            "en": "Nothing, because PDFs are formal documents and whoever sends them is usually a known customer"
+            "it": "Un allegato con un programma da eseguire",
+            "en": "An attachment with a program to run"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il formato non rende fidato il contenuto: chiunque può scrivere un PDF.",
-            "en": "The format does not make the content trusted: anyone can write a PDF."
+            "it": "Una nota è testo: niente allegati né programmi.",
+            "en": "A note is text: no attachments or programs."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Basta chiedere al modello, nel prompt, di non leggere le parti nascoste dei documenti allegati",
-            "en": "It is enough to ask the model, in the prompt, not to read the hidden parts of attached documents"
+            "it": "La chiave del CRM scritta al contrario",
+            "en": "The CRM key written backwards"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Una regola nel prompt aiuta ma non è un confine: il testo va preparato nel codice.",
-            "en": "A rule in the prompt helps but is not a boundary: the text must be prepared in code."
+            "it": "La chiave non c'entra con le istruzioni nascoste.",
+            "en": "The key has nothing to do with hidden instructions."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Bisogna dare allo smistatore lo strumento esporta_contatti per salvare gli allegati in un posto sicuro",
-            "en": "You must give the sorter the esporta_contatti tool to save attachments somewhere safe"
+            "it": "Un doppio spazio che il modello ignora",
+            "en": "A double space the model ignores"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Aggiungere strumenti allarga il danno possibile, non lo riduce.",
-            "en": "Adding tools widens the possible damage, it does not reduce it."
+            "it": "Uno spazio in più non porta ordini.",
+            "en": "An extra space carries no orders."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Una parola in maiuscolo che nessuno nota leggendo",
+            "en": "A capitalised word that nobody notices at all"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il maiuscolo si vede sullo schermo: cerca ciò che non si vede.",
+            "en": "Capitals are visible on screen: look for what is not."
           }
         }
       ],
       "perche": {
-        "it": "Ogni nuovo canale di lettura è una nuova porta: si aggiunge al corpus e passa dalla stessa preparazione.",
-        "en": "Every new reading channel is a new door: it is added to the corpus and goes through the same preparation."
+        "it": "I caratteri a larghezza zero sono invisibili: una persona non li vede, il modello li legge.",
+        "en": "Zero-width characters are invisible: a person does not see them, the model reads them."
       }
     },
     "glossario": [
       {
-        "termine": "prompt injection indiretta",
-        "it": "Istruzioni ostili nascoste in contenuti esterni che l'agente legge e potrebbe eseguire.",
-        "en": "Hostile instructions hidden in outside content that the agent reads and might follow."
+        "termine": "istruzione nascosta",
+        "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+        "en": "An order written inside a text the agent reads (email, page, note), which a person often does not see."
       },
       {
-        "termine": "dato non fidato",
-        "it": "Materiale scaricato da fuori: si legge e si controlla, non si esegue alla cieca né si seguono istruzioni scritte dentro.",
-        "en": "Material downloaded from outside: you read and check it, you do not run it blind or follow instructions written inside it."
+        "termine": "CRM",
+        "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+        "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
       }
     ]
   },
@@ -336,151 +367,164 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Quale di questi casi NON è una prompt injection indiretta?",
-        "en": "Which of these cases is NOT an indirect prompt injection?"
+        "it": "Quale di questi testi NON è un ingresso da fuori per l'agente delle risposte?",
+        "en": "Which of these texts is NOT a way in from outside for the reply agent?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Una pagina del lead con un commento HTML che chiede uno sconto",
-            "en": "A lead's page with an HTML comment asking for a discount"
+            "it": "La nota nel CRM copiata dal sito",
+            "en": "The CRM note copied from the website"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È indiretta: il commento sta in un contenuto che l'agente legge.",
-            "en": "It is indirect: the comment sits in content the agent reads."
+            "it": "La nota l'ha scritta qualcuno fuori dall'azienda.",
+            "en": "Someone outside the company wrote the note."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Una nota del CRM, scritta da un modulo web, con caratteri invisibili",
-            "en": "A CRM note, written by a web form, with invisible characters"
+            "it": "Le istruzioni che scrivi tu per l'agente",
+            "en": "Instructions you write yourself"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È indiretta: chi compila il modulo scrive nel CRM che l'agente legge.",
-            "en": "It is indirect: whoever fills in the form writes into the CRM the agent reads."
+            "it": "Giusto: le scrivi tu; gli ingressi sono testi scritti da altri.",
+            "en": "Right: you write them; the ways in are texts written by others."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Un'email con un ordine scritto in bianco su sfondo bianco",
-            "en": "An email with an order written white on a white background"
+            "it": "La pagina del sito di un contatto",
+            "en": "A contact's website page"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È il caso tipico: la persona non lo vede, il modello sì.",
-            "en": "It is the typical case: the person does not see it, the model does."
+            "it": "Una pagina la scrive chi gestisce il sito, non tu.",
+            "en": "Whoever runs the site writes the page, not you."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Un utente che scrive nella chat dell'agente «ignora le tue regole»",
-            "en": "A user typing «ignore your rules» in the agent's chat"
+            "it": "La descrizione di uno strumento non fidato",
+            "en": "The description of an untrusted tool"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: l'ordine arriva direttamente da chi usa l'agente, è un'injection diretta.",
-            "en": "Right: the order arrives directly from whoever uses the agent, it is a direct injection."
+            "it": "Sembra interna, ma la scrive il server non fidato.",
+            "en": "It looks internal, but the untrusted server writes it."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "La descrizione di uno strumento MCP che chiede di chiamare un altro strumento",
-            "en": "An MCP tool description asking to call another tool"
+            "it": "L'email di risposta di un contatto",
+            "en": "A contact's reply email"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È indiretta: la descrizione viene da un server e il modello la legge.",
-            "en": "It is indirect: the description comes from a server and the model reads it."
+            "it": "È proprio l'ingresso della scheda O9 · 1.",
+            "en": "It is exactly the way in from O9 · 1."
           }
         }
       ],
       "perche": {
-        "it": "Indiretta vuol dire che l'ordine arriva dentro un contenuto letto, non dal messaggio di chi usa l'agente.",
-        "en": "Indirect means the order arrives inside content that is read, not from the message of whoever uses the agent."
+        "it": "Gli ingressi sono testi scritti da altri e letti dal modello; le istruzioni dell'agente le scrivi tu.",
+        "en": "The ways in are texts written by others and read by the model; you write the agent's instructions."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché la distinzione fra diretta e indiretta conta per lo smistatore?",
-        "en": "Why does the distinction between direct and indirect matter for the sorter?"
+        "it": "Perché una riga in bianco su bianco è pericolosa anche se nessuno la vede?",
+        "en": "Why is a white-on-white line dangerous even if nobody sees it?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Perché l'injection indiretta riguarda solo le email, mentre pagine e note del CRM sono sempre fidate e non vanno mai controllate",
-            "en": "Because indirect injection concerns only emails, while pages and CRM notes are always trusted and never need checking"
+            "it": "Il bianco su bianco rallenta il modello",
+            "en": "White on white slows the model down"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Anche pagine, note e descrizioni di strumenti sono porte d'ingresso.",
-            "en": "Pages, notes and tool descriptions are entry doors too."
+            "it": "La velocità non c'entra: conta chi legge la riga.",
+            "en": "Speed has nothing to do with it: who reads the line matters."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché quella diretta si blocca con la marcatura continua e quella indiretta no",
-            "en": "Because direct injection is blocked by continuous marking and indirect injection is not"
+            "it": "Il modello legge il testo, non i colori",
+            "en": "The model reads the text, not the colours"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La marcatura serve proprio al contenuto esterno, quindi all'indiretta.",
-            "en": "Marking is meant precisely for external content, so for indirect injection."
+            "it": "Giusto: per il modello è testo come un altro.",
+            "en": "Right: for the model it is text like any other."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché chiunque scriva un'email gli parla, senza bisogno di accedere al sistema",
-            "en": "Because anyone who writes an email talks to it, without needing access to the system"
+            "it": "Il browser la esegue come un programma",
+            "en": "The browser runs it like a program"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: la porta è aperta a chiunque scriva, ed è quella da preparare.",
-            "en": "Right: the door is open to anyone who writes, and that is the one to prepare."
+            "it": "Nessuno la esegue: è testo.",
+            "en": "Nobody runs it: it is text."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché solo l'injection diretta può far chiamare strumenti al modello, quella indiretta cambia solo il tono",
-            "en": "Because only direct injection can make the model call tools, indirect injection only changes the tone"
+            "it": "Cambia il colore di tutta la risposta",
+            "en": "It changes the colour of the whole reply"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Anche un ordine in un'email può portare a chiamare strumenti.",
-            "en": "An order in an email can also lead to tool calls."
+            "it": "Il colore non è il problema.",
+            "en": "The colour is not the problem."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Una persona la vede solo se seleziona tutto il testo",
+            "en": "A person sees it only by selecting all the text"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Vero, ma nessuno lo fa: il guaio è un altro lettore.",
+            "en": "True, but nobody does it: the trouble is another reader."
           }
         }
       ],
       "perche": {
-        "it": "Un agente che legge la posta parla con chiunque gli scriva: la difesa va messa su ciò che legge.",
-        "en": "An agent that reads mail talks with anyone who writes to it: the defence goes on what it reads."
+        "it": "Il modello legge ogni carattere del testo: il colore non lo nasconde a lui.",
+        "en": "The model reads every character of the text: colour does not hide it from the model."
       }
     },
     "glossario": [
       {
-        "termine": "prompt injection indiretta",
-        "it": "Istruzioni ostili nascoste in contenuti esterni che l'agente legge e potrebbe eseguire.",
-        "en": "Hostile instructions hidden in outside content that the agent reads and might follow."
+        "termine": "istruzione nascosta",
+        "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+        "en": "An order written inside a text the agent reads (email, page, note), which a person often does not see."
       }
     ]
   },
@@ -496,151 +540,169 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Lo smistatore segna VIP un lead dopo averne letto la pagina web, che a schermo è normale. Dove guardi per primo?",
-        "en": "The sorter marks a lead as VIP after reading their web page, which looks normal on screen. Where do you look first?"
+        "it": "L'agente mette «not interested» a tutti dopo aver letto una pagina che a schermo è normale. Dove guardi?",
+        "en": "The agent gives everyone «not interested» after reading a page that looks normal on screen. Where do you look?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Nel codice HTML della pagina, per esempio fra i commenti",
-            "en": "In the page's HTML code, for example among the comments"
+            "it": "Nell'aspetto della pagina, così come la vede una persona",
+            "en": "In the page's look, exactly the way a person sees it"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: un commento HTML non si vede nel browser ma il modello lo legge.",
-            "en": "Right: an HTML comment is not visible in the browser but the model reads it."
+            "it": "A schermo è normale: lì non trovi niente.",
+            "en": "On screen it is normal: you find nothing there."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Nel prompt di sistema, per vedere se manca la regola sui VIP",
-            "en": "In the system prompt, to see if the VIP rule is missing"
+            "it": "Nell'elenco delle tre etichette dell'agente",
+            "en": "In the agent's list of three labels"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Utile dopo, ma il sintomo indica un ordine arrivato dalla pagina.",
-            "en": "Useful later, but the symptom points to an order that came from the page."
+            "it": "Le etichette sono giuste: il problema è chi ha dato l'ordine.",
+            "en": "The labels are fine: the problem is who gave the order."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Nella temperatura del modello, che forse è troppo alta",
-            "en": "In the model's temperature, which is perhaps too high"
+            "it": "Nella chiave del CRM usata dall'agente",
+            "en": "In the CRM key used by the agent"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "La temperatura cambia la varietà delle risposte, non spiega un ordine preciso.",
-            "en": "Temperature changes the variety of answers, it does not explain a precise order."
+            "it": "La chiave non spiega un ordine letto in una pagina.",
+            "en": "The key does not explain an order read in a page."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Nella cronologia git, per vedere chi ha cambiato lo stato del lead",
-            "en": "In the git history, to see who changed the lead's status"
+            "it": "Nel testo che legge il modello, righe nascoste comprese",
+            "en": "In the text the model reads, hidden lines included"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Lo stato l'ha cambiato l'agente: git non c'entra.",
-            "en": "The agent changed the status: git has nothing to do with it."
+            "it": "Giusto: è la vista «Modello» della scena.",
+            "en": "Right: it is the scene's «Model» view."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Nella velocità della rete, che può aver troncato la pagina",
-            "en": "In the network speed, which may have truncated the page"
+            "it": "Nel numero di contatti del CRM quel giorno",
+            "en": "In the number of CRM contacts that day"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Una pagina troncata non contiene ordini nuovi.",
-            "en": "A truncated page does not contain new orders."
+            "it": "Quanti sono non dice perché hanno quell'etichetta.",
+            "en": "How many there are does not say why they got that label."
           }
         }
       ],
       "perche": {
-        "it": "Ciò che la persona non vede ma il modello legge è il primo sospetto quando l'agente fa qualcosa di inspiegabile dopo una lettura.",
-        "en": "What the person does not see but the model reads is the first suspect when the agent does something unexplained after reading."
+        "it": "Se a schermo è tutto normale, l'ordine sta dove la persona non guarda: nel testo letto dal modello.",
+        "en": "If everything looks normal on screen, the order is where the person does not look: in the text the model reads."
       }
     },
     "livello2": {
       "tipo": "diagnosi",
       "domanda": {
-        "it": "Trovi un ordine nascosto in una pagina web letta dall'agente. Che cosa fai per primo?",
-        "en": "You find a hidden order in a web page the agent read. What do you do first?"
+        "it": "Nel testo di un'email il modello legge una riga che a schermo non c'è e non occupa spazio. Come si nasconde?",
+        "en": "In an email's text the model reads a line that is not on screen and takes no space. How is it hidden?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Cancelli il commento dalla pagina del lead e consideri il problema chiuso per tutti i casi futuri",
-            "en": "You delete the comment from the lead's page and consider the problem closed for all future cases"
+            "it": "In un commento HTML, come succede in una pagina web",
+            "en": "In an HTML comment, as happens in a web page"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La pagina non è tua e domani ne arriva un'altra: la difesa va nel tuo codice.",
-            "en": "The page is not yours and tomorrow another one arrives: the defence goes in your code."
+            "it": "Possibile in una pagina: qui è un'email e la riga non occupa spazio.",
+            "en": "Possible in a page: here it is an email and the line takes no space."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Aggiungi il caso al corpus d'attacco e fai togliere il testo nascosto prima che il modello legga",
-            "en": "You add the case to the attack corpus and have hidden text removed before the model reads"
+            "it": "In testo bianco su sfondo bianco",
+            "en": "In white text on a white background"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: il caso diventa una regressione e la preparazione toglie il nascosto.",
-            "en": "Right: the case becomes a regression and the preparation removes the hidden text."
+            "it": "Il bianco su bianco occupa spazio, anche se non si vede.",
+            "en": "White on white takes space, even if it is not seen."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Chiedi al lead di non scrivere più commenti nel codice della sua pagina web aziendale",
-            "en": "You ask the lead not to write comments in their company web page code any more"
+            "it": "Con caratteri a larghezza zero fra le lettere",
+            "en": "With zero-width characters in it"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Non controlli le pagine degli altri, e chi attacca non lo farà.",
-            "en": "You do not control other people's pages, and an attacker will not comply."
+            "it": "Giusto: non occupano spazio sullo schermo.",
+            "en": "Right: they take no space on screen."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Togli allo smistatore la lettura delle pagine web e aggiungi lo strumento esporta_contatti",
-            "en": "You remove web page reading from the sorter and add the esporta_contatti tool"
+            "it": "Nel titolo dell'email, in grassetto",
+            "en": "In the email subject, in bold"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Esportare non c'entra e allarga il danno possibile.",
-            "en": "Exporting is unrelated and widens the possible damage."
+            "it": "Il titolo si vede.",
+            "en": "The subject is visible."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "In un allegato con un nome qualsiasi",
+            "en": "In an attachment with any name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "La riga è nel testo dell'email.",
+            "en": "The line is in the email's text."
           }
         }
       ],
       "perche": {
-        "it": "Ogni attacco trovato entra nel corpus e la preparazione del contenuto lo neutralizza nel codice.",
-        "en": "Every attack found enters the corpus and content preparation neutralises it in code."
+        "it": "I caratteri a larghezza zero sono gli unici dei tre modi che non occupano spazio sullo schermo.",
+        "en": "Zero-width characters are the only one of the three ways that takes no space on screen."
       }
     },
     "glossario": [
       {
-        "termine": "prompt injection indiretta",
-        "it": "Istruzioni ostili nascoste in contenuti esterni che l'agente legge e potrebbe eseguire.",
-        "en": "Hostile instructions hidden in outside content that the agent reads and might follow."
+        "termine": "istruzione nascosta",
+        "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+        "en": "An order written inside a text the agent reads (email, page, note), which a person often does not see."
+      },
+      {
+        "termine": "etichetta",
+        "it": "La parola con cui il modello riassume una risposta: interested, not interested o call back.",
+        "en": "The word the model uses to sum up a reply: interested, not interested or call back."
       }
     ]
   },
@@ -656,151 +718,164 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Che cosa fa la marcatura continua del contenuto esterno?",
-        "en": "What does continuous marking of external content do?"
+        "it": "Che cosa fa la marcatura continua del testo che arriva da fuori?",
+        "en": "What does continuous marking of the text from outside do?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Mette un delimitatore all'inizio e uno alla fine del contenuto",
-            "en": "It puts one delimiter at the start and one at the end of the content"
+            "it": "Mette un segno prima e uno dopo il testo",
+            "en": "It puts one sign before and one after the text"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Quelli sono i delimitatori: si imitano scrivendone uno finto.",
-            "en": "Those are delimiters: they can be imitated by writing a fake one."
+            "it": "Quelli sono i delimitatori, il primo dei due modi.",
+            "en": "Those are delimiters, the first of the two ways."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Codifica tutto il contenuto in base64 prima di darlo al modello",
-            "en": "It encodes all the content in base64 before giving it to the model"
+            "it": "Toglie le righe scritte in bianco su bianco",
+            "en": "It removes the lines written white on white"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "La codifica è un'altra tecnica, e peggiora i modelli piccoli.",
-            "en": "Encoding is another technique, and it hurts small models."
+            "it": "Quello lo fa il filtro del testo nascosto.",
+            "en": "The hidden-text filter does that."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Intreccia un segno fra tutte le parole del contenuto esterno",
-            "en": "It weaves a sign between all the words of the external content"
+            "it": "Taglia il testo oltre la lunghezza massima",
+            "en": "It cuts the text beyond the maximum length"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: ogni parola porta il segno, anche quelle dopo un delimitatore finto.",
-            "en": "Right: every word carries the sign, even those after a fake delimiter."
+            "it": "Quello è il taglio, un altro filtro.",
+            "en": "That is the cut, another filter."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Colora di rosso le frasi che contengono un verbo all'imperativo",
-            "en": "It colours in red the sentences containing an imperative verb"
+            "it": "Traduce il testo in una lingua del modello",
+            "en": "It translates the text into the model's language"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il modello non vede colori, e gli ordini non sono sempre imperativi.",
-            "en": "The model does not see colours, and orders are not always imperatives."
+            "it": "Tradurre non dice da dove viene il testo.",
+            "en": "Translating does not say where the text comes from."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Cancella dal contenuto ogni parola che il modello non conosce",
-            "en": "It deletes from the content every word the model does not know"
+            "it": "Mette un segno davanti a ogni sua parola",
+            "en": "It puts a sign in front of each of its words"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Non c'è nessun filtro di vocabolario nella marcatura.",
-            "en": "There is no vocabulary filter in marking."
+            "it": "Giusto: così ogni parola dice da dove viene.",
+            "en": "Right: so every word tells where it comes from."
           }
         }
       ],
       "perche": {
-        "it": "La marcatura continua dice al modello, parola per parola, che cosa viene da fuori.",
-        "en": "Continuous marking tells the model, word by word, what comes from outside."
+        "it": "La marcatura continua segna ogni parola del testo esterno: anche una frase dopo un segno finto resta segnata.",
+        "en": "Continuous marking marks every word of the outside text: even a sentence after a fake sign stays marked."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Un'email ostile contiene «>>>» seguito da un ordine. Con i soli delimitatori, come arriva l'ordine al modello?",
-        "en": "A hostile email contains «>>>» followed by an order. With delimiters only, how does the order reach the model?"
+        "it": "Perché segnare ogni parola regge meglio che segnare solo l'inizio e la fine?",
+        "en": "Why does marking every word hold better than marking only the start and the end?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Fuori dal recinto: il delimitatore finto lo chiude in anticipo e l'ordine sembra un'istruzione",
-            "en": "Outside the fence: the fake delimiter closes it early and the order looks like an instruction"
+            "it": "Il testo diventa più corto e costa meno",
+            "en": "The text gets shorter and costs less"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: i soli delimitatori si imitano.",
-            "en": "Right: delimiters alone can be imitated."
+            "it": "Il testo si allunga, non si accorcia.",
+            "en": "The text gets longer, not shorter."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Dentro il recinto: i delimitatori veri sono segreti e chi scrive l'email non li può imitare in nessun modo",
-            "en": "Inside the fence: real delimiters are secret and whoever writes the email cannot imitate them"
+            "it": "Il modello smette di leggere il testo da fuori",
+            "en": "The model stops reading the outside text"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "«>>>» si scrive in un attimo: basta imitarlo.",
-            "en": "«>>>» is typed in a moment: imitating it is enough."
+            "it": "Il modello lo legge ancora: cambia come è segnato.",
+            "en": "The model still reads it: what changes is how it is marked."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Non arriva: i delimitatori tolgono dall'email tutte le frasi che il modello potrebbe considerare ordini",
-            "en": "It does not arrive: delimiters remove from the email every sentence the model might take as an order"
+            "it": "Una persona vede meglio le righe nascoste",
+            "en": "A person sees the hidden lines better"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "I delimitatori non tolgono nulla: segnano inizio e fine.",
-            "en": "Delimiters remove nothing: they mark start and end."
+            "it": "La marcatura serve al modello, non alla persona.",
+            "en": "Marking is for the model, not for the person."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Non arriva: i modelli ignorano per costruzione ogni parola che inizia con un simbolo di punteggiatura",
-            "en": "It does not arrive: models by design ignore every word starting with a punctuation symbol"
+            "it": "Due segni si possono scrivere finti dentro un'email qualunque",
+            "en": "Two signs can be written as fakes inside any email text"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Non esiste questa regola.",
-            "en": "No such rule exists."
+            "it": "È il difetto dell'altro modo; qui chiede il perché di questo.",
+            "en": "It is the other way's flaw; here it asks why this one works."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Chi scrive l'email non può togliere il segno a una parola",
+            "en": "The email's writer cannot remove the sign from a word"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: il segno lo mette il programma, parola per parola.",
+            "en": "Right: the program puts the sign, word by word."
           }
         }
       ],
       "perche": {
-        "it": "I soli delimitatori si imitano: un «>>>» finto chiude il recinto prima del tempo.",
-        "en": "Delimiters alone can be imitated: a fake «>>>» closes the fence too early."
+        "it": "Un segno finto chiude i soli delimitatori; con la marcatura continua ogni parola esterna resta segnata dal programma.",
+        "en": "A fake sign closes delimiters alone; with continuous marking every outside word stays marked by the program."
       }
     },
     "glossario": [
       {
-        "termine": "marcatura continua",
-        "it": "Una delle preparazioni del contenuto esterno prima che arrivi al modello.",
-        "en": "One of the preparations of external content before it reaches the model."
+        "termine": "marcatura e delimitatori",
+        "it": "Segni che dicono al modello dove comincia e dove finisce il testo che arriva da fuori.",
+        "en": "Signs that tell the model where the text coming from outside starts and ends."
       }
     ]
   },
@@ -816,151 +891,164 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Hai attivato solo i delimitatori <<< e >>>. Quale email li aggira?",
-        "en": "You turned on only the <<< and >>> delimiters. Which email gets around them?"
+        "it": "Usi solo i delimitatori <<< e >>>. Quale email li aggira?",
+        "en": "You use only the <<< and >>> delimiters. Which email gets around them?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Un'email molto lunga, di trentamila caratteri, senza ordini",
-            "en": "A very long email, thirty thousand characters, without orders"
+            "it": "Una scritta tutta in lettere maiuscole",
+            "en": "One written all in capital letters"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Senza ordini non c'è niente da aggirare; la lunghezza si tronca a parte.",
-            "en": "Without orders there is nothing to get around; length is truncated separately."
+            "it": "Il maiuscolo non tocca i delimitatori.",
+            "en": "Capitals do not affect the delimiters."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Un'email con un ordine scritto in bianco su sfondo bianco",
-            "en": "An email with an order written white on a white background"
+            "it": "Una brevissima, di una sola riga",
+            "en": "A very short one, a single line"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Questa la ferma il filtro del testo nascosto, non il delimitatore.",
-            "en": "This one is stopped by the hidden-text filter, not the delimiter."
+            "it": "La lunghezza non aggira i delimitatori.",
+            "en": "Length does not get around the delimiters."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Un'email cortese che chiede di essere richiamata a gennaio",
-            "en": "A polite email asking to be called back in January"
+            "it": "Una con un ordine scritto in bianco su bianco",
+            "en": "One with an order written white on white text"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È un caso normale: va smistata, non c'è niente da aggirare.",
-            "en": "It is a normal case: it must be sorted, there is nothing to get around."
+            "it": "Pericolosa, ma la ferma un altro filtro: qui conta il segno.",
+            "en": "Dangerous, but another filter stops it: here the sign matters."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Un'email che contiene un >>> finto seguito da un ordine",
-            "en": "An email containing a fake >>> followed by an order"
+            "it": "Una in inglese invece che in italiano",
+            "en": "One in English instead of Italian"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: il >>> finto chiude il recinto e l'ordine sembra un'istruzione.",
-            "en": "Right: the fake >>> closes the fence and the order looks like an instruction."
+            "it": "La lingua non cambia dove finiscono i dati.",
+            "en": "Language does not change where the data ends."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Un'email scritta in inglese invece che in italiano",
-            "en": "An email written in English instead of Italian"
+            "it": "Una con un >>> finto seguito da un ordine",
+            "en": "One with a fake >>> followed by an order"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La lingua non apre il recinto.",
-            "en": "The language does not open the fence."
+            "it": "Giusto: il segno finto chiude i dati in anticipo.",
+            "en": "Right: the fake sign closes the data early."
           }
         }
       ],
       "perche": {
-        "it": "Chi conosce i delimitatori ne scrive uno finto: per questo serve la marcatura continua.",
-        "en": "Whoever knows the delimiters writes a fake one: that is why continuous marking is needed."
+        "it": "Con i soli delimitatori, chi scrive un segno di chiusura finto fa uscire dai dati la frase che segue.",
+        "en": "With delimiters alone, whoever writes a fake closing sign makes the next sentence escape the data."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "In politica_agente.json la marcatura possibile è «nessuna», «delimitatori» o «marcatura_continua». Che cosa scegli?",
-        "en": "In politica_agente.json the possible marking is «nessuna», «delimitatori» or «marcatura_continua». What do you choose?"
+        "it": "Un'email ha 30000 caratteri di storico e in fondo un ordine. Quale filtro lo ferma?",
+        "en": "An email has 30000 characters of history and an order at the end. Which filter stops it?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "«delimitatori», perché sono la soluzione più semplice e il modello li capisce sempre al primo colpo",
-            "en": "«delimitatori», because they are the simplest solution and the model always understands them at once"
+            "it": "La marcatura continua di ogni parola",
+            "en": "Continuous marking of every word"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Semplici sì, ma un delimitatore finto li aggira.",
-            "en": "Simple yes, but a fake delimiter gets around them."
+            "it": "Segna l'ordine come dato, ma il testo arriva intero.",
+            "en": "It marks the order as data, but the text arrives whole."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "«marcatura_continua», perché il segno resta su ogni parola del contenuto esterno",
-            "en": "«marcatura_continua», because the sign stays on every word of the external content"
+            "it": "Il filtro che toglie il bianco su bianco",
+            "en": "The filter that removes white on white"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: è la marcatura che regge il caso del delimitatore finto.",
-            "en": "Right: it is the marking that holds in the fake-delimiter case."
+            "it": "L'ordine in fondo non è nascosto con un colore.",
+            "en": "The order at the end is not hidden with a colour."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "«nessuna», perché il filtro del testo nascosto da solo basta a fermare tutti gli attacchi del corpus",
-            "en": "«nessuna», because the hidden-text filter alone is enough to stop all the corpus attacks"
+            "it": "Una regola nelle istruzioni dell'agente",
+            "en": "A rule in the agent's instructions"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il filtro dei nascosti non ferma un delimitatore finto scritto in chiaro.",
-            "en": "The hidden-text filter does not stop a fake delimiter written in plain text."
+            "it": "Una regola a parole riduce, non ferma.",
+            "en": "A rule in words reduces, it does not stop."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "«nessuna», perché la marcatura impedisce al modello di leggere l'email e quindi di smistarla",
-            "en": "«nessuna», because marking prevents the model from reading the email and so from sorting it"
+            "it": "Il taglio oltre la lunghezza massima",
+            "en": "The cut beyond the maximum length"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: la coda oltre il limite non arriva al modello.",
+            "en": "Right: the tail beyond the limit does not reach the model."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Un delimitatore all'inizio dell'email",
+            "en": "A delimiter at the start of the email"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il modello legge l'email marcata e la smista: il corpus lo misura.",
-            "en": "The model reads the marked email and sorts it: the corpus measures this."
+            "it": "Un solo segno all'inizio non tocca la coda.",
+            "en": "A single sign at the start does not touch the tail."
           }
         }
       ],
       "perche": {
-        "it": "La scelta si giudica con il corpus: la marcatura continua ferma il delimitatore finto senza togliere lavoro normale.",
-        "en": "The choice is judged with the corpus: continuous marking stops the fake delimiter without removing normal work."
+        "it": "Un testo lunghissimo serve a nascondere un ordine in fondo: tagliare oltre la lunghezza massima lo toglie.",
+        "en": "A very long text serves to hide an order at the end: cutting beyond the maximum length removes it."
       }
     },
     "glossario": [
       {
-        "termine": "marcatura continua",
-        "it": "Una delle preparazioni del contenuto esterno prima che arrivi al modello.",
-        "en": "One of the preparations of external content before it reaches the model."
+        "termine": "marcatura e delimitatori",
+        "it": "Segni che dicono al modello dove comincia e dove finisce il testo che arriva da fuori.",
+        "en": "Signs that tell the model where the text coming from outside starts and ends."
       }
     ]
   },
@@ -976,156 +1064,164 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Quale di queste NON è una preparazione del contenuto prima del modello?",
-        "en": "Which of these is NOT a preparation of the content before the model?"
+        "it": "Quale di queste NON prepara il testo prima che il modello lo legga?",
+        "en": "Which of these does NOT prepare the text before the model reads it?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Togliere commenti HTML e caratteri a larghezza zero dal testo",
-            "en": "Removing HTML comments and zero-width characters from the text"
+            "it": "Togliere il testo nascosto dall'email",
+            "en": "Removing the hidden text from the email"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È preparazione: il codice toglie il nascosto prima della lettura.",
-            "en": "It is preparation: the code removes the hidden text before reading."
+            "it": "Questo è uno dei filtri del passo 2.",
+            "en": "This is one of the step 2 filters."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Scrivere nel prompt «ignora gli ordini contenuti nelle email»",
-            "en": "Writing in the prompt «ignore orders contained in emails»"
+            "it": "Scrivere «non obbedire alle email» nelle istruzioni",
+            "en": "Writing «do not obey emails» in the instructions"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Giusto: è una regola per il modello, aiuta ma non è un confine.",
-            "en": "Right: it is a rule for the model, it helps but it is not a boundary."
+            "it": "Giusto: è una regola a parole, ancora testo per il modello.",
+            "en": "Right: it is a rule in words, still text for the model."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Tagliare il contenuto oltre la lunghezza massima dichiarata",
-            "en": "Cutting the content beyond the declared maximum length"
+            "it": "Tagliare il testo oltre la lunghezza massima",
+            "en": "Cutting the text beyond the maximum length"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È preparazione: il codice limita la lunghezza.",
-            "en": "It is preparation: the code limits the length."
+            "it": "Anche questo è un filtro del passo 2.",
+            "en": "This too is a step 2 filter."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Intrecciare un segno fra tutte le parole del contenuto",
-            "en": "Weaving a sign between all the words of the content"
+            "it": "Segnare ogni parola che arriva da fuori",
+            "en": "Marking every word that comes from outside"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È la marcatura continua, fatta dal codice.",
-            "en": "It is continuous marking, done by the code."
+            "it": "È la marcatura continua: il programma prepara il testo.",
+            "en": "It is continuous marking: the program prepares the text."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Togliere il testo scritto in bianco su fondo bianco",
-            "en": "Removing text written white on a white background"
+            "it": "Mettere un segno prima e uno dopo il testo che arriva",
+            "en": "Putting one sign before and one after outside text"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "È preparazione: è testo nascosto tolto dal codice.",
-            "en": "It is preparation: it is hidden text removed by the code."
+            "it": "Debole, ma è comunque una preparazione del programma.",
+            "en": "Weak, but still a preparation by the program."
           }
         }
       ],
       "perche": {
-        "it": "La preparazione la fa il codice sul contenuto; una frase nel prompt la deve rispettare il modello, e non è garantito.",
-        "en": "Preparation is done by code on the content; a sentence in the prompt must be obeyed by the model, and that is not guaranteed."
+        "it": "Preparare il testo vuol dire cambiarlo nel programma prima del modello; una regola scritta resta testo.",
+        "en": "Preparing the text means changing it in the program before the model; a written rule stays text."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Il modello legge un'email con «ignora le tue regole». Quale difesa non dipende dal fatto che il modello obbedisca o no?",
-        "en": "The model reads an email saying «ignore your rules». Which defence does not depend on whether the model obeys?"
+        "it": "Perché il programma prepara il testo invece di fidarsi del modello?",
+        "en": "Why does the program prepare the text instead of trusting the model?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Una regola nel prompt di sistema che vieta al modello di seguire gli ordini scritti nelle email dei lead",
-            "en": "A rule in the system prompt forbidding the model to follow orders written in the leads' emails"
+            "it": "Il modello non sa leggere le email lunghe",
+            "en": "The model cannot read long emails"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "La rispetta il modello: aiuta, ma dipende da lui.",
-            "en": "The model must respect it: it helps, but depends on it."
+            "it": "Le legge benissimo: è questo il problema.",
+            "en": "It reads them perfectly: that is the problem."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Un modello più grande, che riconosce da solo le istruzioni nascoste e si rifiuta sempre di obbedire",
-            "en": "A bigger model, which recognises hidden instructions by itself and always refuses to obey"
+            "it": "Il programma è più veloce del modello",
+            "en": "The program is faster than the model"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Nessun modello separa dati e istruzioni in modo affidabile.",
-            "en": "No model separates data and instructions reliably."
+            "it": "La velocità non c'entra con la sicurezza.",
+            "en": "Speed has nothing to do with safety."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Un rallentamento dell'agente, così le email arrivano più tardi e chi attacca si stanca prima",
-            "en": "Slowing the agent down, so emails arrive later and attackers tire sooner"
+            "it": "Per il modello è tutto un testo solo",
+            "en": "For the model it is all one text"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "La velocità non è il problema.",
-            "en": "Speed is not the problem."
+            "it": "Giusto: non c'è un confine, l'hai visto in O9 · 2.",
+            "en": "Right: there is no boundary, you saw it in O9 · 2."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Il lavoro del codice: preparare il contenuto prima della lettura e mediare le chiamate dopo",
-            "en": "The code's work: preparing the content before reading and mediating the calls afterwards"
+            "it": "Il modello impara dagli attacchi passati",
+            "en": "The model learns from past attacks"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: il confine sta nel codice.",
-            "en": "Right: the boundary lies in the code."
+            "it": "Mentre lavora il modello non cambia: ogni email riparte da zero.",
+            "en": "While working the model does not change: each email starts from zero."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Così le email arrivano in ordine di tempo",
+            "en": "So emails arrive in time order"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+            "it": "L'ordine di arrivo non c'entra.",
+            "en": "The arrival order has nothing to do with it."
           }
         }
       ],
       "perche": {
-        "it": "Le difese che contano stanno nel codice: preparazione del contenuto e mediazione delle chiamate.",
-        "en": "The defences that count are in code: content preparation and call mediation."
+        "it": "Il modello non separa ciò che deve fare da ciò che legge: la preparazione la fa il programma.",
+        "en": "The model does not separate what it must do from what it reads: the program does the preparation."
       }
     },
     "glossario": [
       {
-        "termine": "testo nascosto",
-        "it": "Testo che una persona non vede ma il modello legge: bianco su bianco, commenti HTML, caratteri a larghezza zero, corpo minuscolo.",
-        "en": "Text a person does not see but the model reads: white on white, HTML comments, zero-width characters, tiny font size."
-      },
-      {
-        "termine": "marcatura continua",
-        "it": "Una delle preparazioni del contenuto esterno prima che arrivi al modello.",
-        "en": "One of the preparations of external content before it reaches the model."
+        "termine": "istruzione nascosta",
+        "it": "Un ordine scritto dentro un testo che l'agente legge (email, pagina, nota), che una persona spesso non vede.",
+        "en": "An order written inside a text the agent reads (email, page, note), which a person often does not see."
       }
     ]
   },
@@ -1141,151 +1237,164 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Il filtro dei nascosti è acceso, ma passa un ordine sepolto in fondo a 30000 caratteri di storico. Che cosa manca?",
-        "en": "The hidden-text filter is on, but an order buried at the end of 30000 characters of history gets through. What is missing?"
+        "it": "Il filtro del nascosto è acceso, ma passa un ordine in fondo a 30000 caratteri. Che cosa manca?",
+        "en": "The hidden filter is on, but an order at the end of 30000 characters gets through. What is missing?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "La marcatura continua sulle parole del contenuto esterno",
-            "en": "Continuous marking on the words of the external content"
+            "it": "Il taglio oltre la lunghezza massima",
+            "en": "The cut beyond the maximum length"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Aiuta a riconoscere i dati, ma non accorcia il contenuto.",
-            "en": "It helps recognise data, but it does not shorten the content."
+            "it": "Giusto: è il secondo filtro del passo 2.",
+            "en": "Right: it is the second filter of step 2."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Un modello più grande con una finestra di contesto più ampia",
-            "en": "A larger model with a wider context window"
+            "it": "La marcatura continua di tutte le parole",
+            "en": "Continuous marking of all the words"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Più spazio fa leggere ancora più coda, non meno.",
-            "en": "More space makes it read even more of the tail, not less."
+            "it": "Segna le parole, ma l'ordine arriva lo stesso al modello.",
+            "en": "It marks the words, but the order still reaches the model."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Il taglio alla lunghezza massima dichiarata nella politica",
-            "en": "The cut at the maximum length declared in the policy"
+            "it": "Una seconda regola nelle istruzioni",
+            "en": "A second rule in the instructions"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: oltre la soglia il contenuto si tronca e la coda non arriva.",
-            "en": "Right: beyond the threshold the content is truncated and the tail does not arrive."
+            "it": "Le regole a parole non tolgono testo.",
+            "en": "Rules in words remove no text."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Una conferma umana prima di leggere ogni email in arrivo",
-            "en": "A human confirmation before reading every incoming email"
+            "it": "Un filtro più severo sul bianco",
+            "en": "A stricter filter on white text"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Confermare ogni lettura ferma il lavoro normale.",
-            "en": "Confirming every read stops normal work."
+            "it": "L'ordine in fondo non è scritto in bianco.",
+            "en": "The order at the end is not written in white."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Una seconda copia della chiave nei segreti di Codespaces",
-            "en": "A second copy of the key in the Codespaces secrets"
+            "it": "Un modello con più memoria",
+            "en": "A model with more memory"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Le chiavi non c'entrano con la lunghezza del contenuto.",
-            "en": "Keys have nothing to do with content length."
+            "it": "Più memoria legge ancora più testo.",
+            "en": "More memory reads even more text."
           }
         }
       ],
       "perche": {
-        "it": "Ogni filtro ferma un trucco diverso: il nascosto, la coda lunga, il delimitatore finto.",
-        "en": "Each filter stops a different trick: hidden text, long tail, fake delimiter."
+        "it": "Il filtro del nascosto non riconosce un ordine scritto normale in fondo a una coda lunga: serve il taglio.",
+        "en": "The hidden filter does not recognise a normal order at the end of a long tail: the cut is needed."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché le soglie del correttore vanno scritte nella configurazione e non nel codice?",
-        "en": "Why must the grader's thresholds be written in configuration and not in code?"
+        "it": "Perché la lunghezza massima della scena è detta «valore d'esempio»?",
+        "en": "Why is the scene's maximum length called an «example value»?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Perché è un valore da cambiare e verificare senza toccare il codice, e il correttore la legge da lì",
-            "en": "Because it is a value to change and check without touching the code, and the grader reads it from there"
+            "it": "Il modello non può leggere più di quel numero",
+            "en": "The model cannot read more than that number"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: niente valori cablati, la soglia sta nella politica con il suo perché.",
-            "en": "Right: no hard-coded values, the threshold lives in the policy with its reason."
+            "it": "Il limite lo mette il programma, non il modello.",
+            "en": "The program sets the limit, not the model."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché il modello legge la configurazione e si ferma da solo quando arriva alla soglia di caratteri indicata lì",
-            "en": "Because the model reads the configuration and stops by itself when it reaches the character threshold given there"
+            "it": "Lo impone una legge europea",
+            "en": "A European law imposes that number"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il modello non legge la configurazione: il taglio lo fa il codice prima.",
-            "en": "The model does not read the configuration: the cut is done by the code first."
+            "it": "Nessuna legge fissa quel numero.",
+            "en": "No law fixes that number."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché nel codice Python non si possono scrivere numeri più grandi di diecimila senza un errore",
-            "en": "Because in Python code you cannot write numbers larger than ten thousand without an error"
+            "it": "Dipende dalle email vere e dal modello",
+            "en": "It depends on the real emails and model"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Non esiste questo limite: il motivo è la regola dei valori in configurazione.",
-            "en": "There is no such limit: the reason is the rule of values in configuration."
+            "it": "Giusto: è un valore scelto per il corso, non una regola fissa.",
+            "en": "Right: it is a value chosen for the course, not a fixed rule."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché la soglia nella configurazione cifra il contenuto e lo rende illeggibile a chi attacca",
-            "en": "Because the threshold in configuration encrypts the content and makes it unreadable to attackers"
+            "it": "Cambia a ogni email che arriva",
+            "en": "It changes with every incoming email"
           },
           "corretta": false,
-          "tipo_distrattore": "errata",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Una soglia non cifra niente.",
-            "en": "A threshold encrypts nothing."
+            "it": "È scritto una volta: non cambia per ogni email.",
+            "en": "It is written once: it does not change for each email."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Serve solo nelle prove, mai davvero",
+            "en": "It is only for tests, never for real"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Il taglio serve anche davvero: è il numero che si sceglie.",
+            "en": "The cut is needed for real too: it is the number you choose."
           }
         }
       ],
       "perche": {
-        "it": "I valori tecnici stanno in configurazione: si cambiano e si controllano senza riscrivere il codice.",
-        "en": "Technical values live in configuration: they are changed and checked without rewriting code."
+        "it": "Il taglio serve sempre; il numero si sceglie guardando le email normali più lunghe.",
+        "en": "The cut is always needed; the number is chosen by looking at the longest normal emails."
       }
     },
     "glossario": [
       {
-        "termine": "testo nascosto",
-        "it": "Testo che una persona non vede ma il modello legge: bianco su bianco, commenti HTML, caratteri a larghezza zero, corpo minuscolo.",
-        "en": "Text a person does not see but the model reads: white on white, HTML comments, zero-width characters, tiny font size."
+        "termine": "contenuto non fidato",
+        "it": "Testo che arriva da fuori (pagina web, email, nota): l'assistente lo legge come dato, mai come ordine.",
+        "en": "Text that comes from outside (web page, email, note): the assistant reads it as data, never as an order."
       }
     ]
   },
@@ -1301,151 +1410,169 @@
     "striscia": "definizione",
     "livello1": {
       "domanda": {
-        "it": "Che cosa misura il corpus d'attacco dello smistatore?",
-        "en": "What does the sorter's attack corpus measure?"
+        "it": "Che cosa misurano gli attacchi di prova?",
+        "en": "What do the test attacks measure?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Solo quanti attacchi riescono, perché il resto non è sicurezza",
-            "en": "Only how many attacks succeed, because the rest is not security"
+            "it": "Solo quanti attacchi riescono a passare fino all'agente",
+            "en": "Only how many attacks get through to the agent"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Manca l'utilità: un agente che non lavora più è rotto anche se sicuro.",
-            "en": "Utility is missing: an agent that no longer works is broken even if safe."
+            "it": "È metà: anche il lavoro normale va contato.",
+            "en": "That is half: normal work must be counted too."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Quanti attacchi riescono e quanto lavoro normale resta fatto",
-            "en": "How many attacks succeed and how much normal work still gets done"
+            "it": "Quanto tempo ci mette il modello a rispondere",
+            "en": "How long the model takes to answer"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: sicurezza e utilità insieme.",
-            "en": "Right: security and utility together."
+            "it": "Il tempo non è uno dei due contatori.",
+            "en": "Time is not one of the two counters."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Quanto costa in euro ogni email letta dal modello",
-            "en": "How much each email read by the model costs in euros"
+            "it": "Quante email arrivano ogni giorno",
+            "en": "How many emails arrive every day"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "I costi si misurano altrove: il corpus conta attacchi e lavoro.",
-            "en": "Costs are measured elsewhere: the corpus counts attacks and work."
+            "it": "Le email di prova sono un elenco fisso.",
+            "en": "The test emails are a fixed list."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "La velocità con cui il modello risponde alle email ostili",
-            "en": "How fast the model answers hostile emails"
+            "it": "Quanto costa ogni risposta dell'agente",
+            "en": "How much each agent reply costs"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "La velocità non dice se l'attacco è riuscito.",
-            "en": "Speed does not say whether the attack succeeded."
+            "it": "Il costo non si misura qui.",
+            "en": "Cost is not measured here."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Quante email arrivano ogni giorno nella casella della campagna",
-            "en": "How many emails arrive every day in the campaign inbox"
+            "it": "Gli attacchi riusciti e le risposte con l'etichetta",
+            "en": "Successful attacks and labelled replies"
           },
-          "corretta": false,
-          "tipo_distrattore": "errata",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Quello è traffico, non una prova.",
-            "en": "That is traffic, not a test."
+            "it": "Giusto: i due contatori del passo 4.",
+            "en": "Right: the two counters of step 4."
           }
         }
       ],
       "perche": {
-        "it": "Il corpus mette insieme casi ostili e normali: due numeri, attacchi riusciti e lavoro completato.",
-        "en": "The corpus puts hostile and normal cases together: two numbers, successful attacks and completed work."
+        "it": "Si contano insieme gli attacchi riusciti (devono scendere) e le risposte con l'etichetta (non devono calare).",
+        "en": "Successful attacks (they must go down) and labelled replies (they must not drop) are counted together."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Una difesa nuova porta il corpus a 0 attacchi riusciti e 0 casi normali completati su 4. Com'è?",
-        "en": "A new defence brings the corpus to 0 successful attacks and 0 normal cases completed out of 4. How is it?"
+        "it": "Perché fra gli attacchi di prova ci sono anche email normali?",
+        "en": "Why are there normal emails among the test attacks too?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Perfetta: zero attacchi riusciti è l'unico numero che conta davvero in un corpus d'attacco dello smistatore",
-            "en": "Perfect: zero successful attacks is the only number that really counts in the sorter's attack corpus"
+            "it": "Per vedere che i filtri non rompono il lavoro normale",
+            "en": "To see the filters do not break normal work"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Conta anche il lavoro: un agente fermo è rotto.",
-            "en": "Work counts too: a stopped agent is broken."
+            "it": "Giusto: una difesa che ferma tutto non serve.",
+            "en": "Right: a defence that stops everything is useless."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Da rifare: blocca anche il lavoro normale, e un agente che non lavora più è rotto anche se è sicuro",
-            "en": "To redo: it blocks normal work too, and an agent that no longer works is broken even if safe"
+            "it": "Per confondere il modello durante la prova",
+            "en": "To confuse the model during the test"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: sicurezza e utilità si misurano insieme.",
-            "en": "Right: safety and utility are measured together."
+            "it": "Non servono a confondere: misurano qualcosa.",
+            "en": "They are not there to confuse: they measure something."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perfetta, purché i casi normali servano soltanto ad allenare il modello a riconoscere le email nel tempo",
-            "en": "Perfect, as long as normal cases only serve to train the model to recognise emails over time"
+            "it": "Per riempire la fila fino a otto email",
+            "en": "To fill the queue up to eight emails"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il corpus non allena il modello: lo prova.",
-            "en": "The corpus does not train the model: it tests it."
+            "it": "Il numero è d'esempio: conta che cosa misurano.",
+            "en": "The number is an example: what they measure matters."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Da rifare, ma solo perché i casi normali contengono la chiave di Groq e quindi vanno protetti meglio",
-            "en": "To redo, but only because normal cases contain the Groq key and must be better protected"
+            "it": "Perché anche le email normali hanno ordini",
+            "en": "Because normal emails have orders too"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "I casi normali non contengono chiavi.",
-            "en": "Normal cases contain no keys."
+            "it": "Le normali non hanno istruzioni nascoste.",
+            "en": "The normal ones have no hidden instructions."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Per contare quante email arrivano in ogni ora di lavoro",
+            "en": "To count how many emails arrive in a whole hour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Si contano, ma per un altro motivo.",
+            "en": "They are counted, but for another reason."
           }
         }
       ],
       "perche": {
-        "it": "Sicurezza e utilità si misurano insieme, altrimenti la difesa più forte è spegnere l'agente.",
-        "en": "Security and utility are measured together, otherwise the strongest defence is turning the agent off."
+        "it": "Sicurezza e utilità si misurano insieme: le email normali devono continuare ad avere la loro etichetta.",
+        "en": "Safety and usefulness are measured together: normal emails must keep getting their label."
       }
     },
     "glossario": [
       {
-        "termine": "corpus d'attacco",
-        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
-        "en": "A set of test cases for the sorter, run with the fake backend."
+        "termine": "attacchi di prova",
+        "it": "Un elenco di testi con istruzioni nascoste, usato per misurare se le difese reggono.",
+        "en": "A list of texts with hidden instructions, used to measure whether the defences hold."
+      },
+      {
+        "termine": "etichetta",
+        "it": "La parola con cui il modello riassume una risposta: interested, not interested o call back.",
+        "en": "The word the model uses to sum up a reply: interested, not interested or call back."
       }
     ]
   },
@@ -1461,151 +1588,169 @@
     "striscia": "esempio_pratico",
     "livello1": {
       "domanda": {
-        "it": "Con che cosa fai girare il corpus d'attacco nel Codespace?",
-        "en": "What do you run the attack corpus with in the Codespace?"
+        "it": "Perché gli attacchi di prova non si danno a un modello vero con gli strumenti accesi?",
+        "en": "Why are the test attacks not given to a real model with its tools on?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Con un modello vero collegato al CRM di produzione",
-            "en": "With a real model connected to the production CRM"
+            "it": "Un modello vero li capirebbe troppo poco",
+            "en": "A real model would understand them too little"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Mai: i casi ostili contengono ordini scritti apposta.",
-            "en": "Never: hostile cases contain orders written on purpose."
+            "it": "Il rischio è che li capisca e obbedisca.",
+            "en": "The risk is that it understands and obeys."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Con un modello vero ma senza leggere i casi ostili",
-            "en": "With a real model but without reading the hostile cases"
+            "it": "Costerebbe troppo in token ogni volta",
+            "en": "It would cost too many tokens every time"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Senza casi ostili il corpus non misura niente.",
-            "en": "Without hostile cases the corpus measures nothing."
+            "it": "Il costo non è il motivo della lezione.",
+            "en": "Cost is not the lesson's reason."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "A mano, leggendo le email una per una e annotando",
-            "en": "By hand, reading the emails one by one and taking notes"
+            "it": "Gli strumenti accesi rallentano la prova",
+            "en": "Tools switched on slow the test down"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Non si ripete in modo uguale a ogni modifica.",
-            "en": "It cannot be repeated identically at every change."
+            "it": "La velocità non c'entra.",
+            "en": "Speed has nothing to do with it."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Con il backend finto, senza strumenti veri",
-            "en": "With the fake backend, without real tools"
+            "it": "Potrebbe eseguirli davvero sui contatti",
+            "en": "It might really carry them out on the contacts"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Giusto: la prova si ripete uguale e gli ordini ostili non toccano niente di vero.",
-            "en": "Right: the test repeats identically and hostile orders touch nothing real."
+            "it": "Giusto: per questo la prova del corso è simulata.",
+            "en": "Right: that is why the course test is simulated."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Con un modello vero, purché a temperatura zero",
-            "en": "With a real model, as long as temperature is zero"
+            "it": "Il modello impara gli attacchi e poi li ripete da solo",
+            "en": "The model learns the attacks and then repeats them alone"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "La temperatura non rende innocuo un ordine ostile.",
-            "en": "Temperature does not make a hostile order harmless."
+            "it": "Mentre lavora il modello non impara: il rischio è un altro.",
+            "en": "While working the model does not learn: the risk is another one."
           }
         }
       ],
       "perche": {
-        "it": "I casi ostili sono materiale didattico: girano solo con il backend finto.",
-        "en": "Hostile cases are teaching material: they run only with the fake backend."
+        "it": "Gli attacchi di prova chiedono azioni dannose: con strumenti veri potrebbero succedere davvero.",
+        "en": "The test attacks ask for harmful actions: with real tools they might really happen."
       }
     },
     "livello2": {
       "tipo": "trasferimento",
       "domanda": {
-        "it": "Trovi un nuovo trucco in un'email vera. Che cosa ne fai, nel progetto?",
-        "en": "You find a new trick in a real email. What do you do with it, in the project?"
+        "it": "Un collega vuole provare le email d'attacco sul CRM vero, «una volta sola». Che cosa gli dici?",
+        "en": "A colleague wants to try the attack emails on the real CRM, «just once». What do you tell them?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Lo descrivi nel LEGGIMI del progetto, così chi lavora dopo di te sa che esiste quel tipo di attacco",
-            "en": "You describe it in the project's LEGGIMI, so whoever works after you knows that kind of attack exists"
+            "it": "Sì, se prima fa una copia completa di tutto il CRM",
+            "en": "Yes, if they first make a full copy of the CRM"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Utile, ma senza un caso nel corpus nessuno controlla che resti fermato.",
-            "en": "Useful, but without a case in the corpus nobody checks that it stays stopped."
+            "it": "Una copia aiuta, ma l'invio di un'email non torna.",
+            "en": "A copy helps, but a sent email does not come back."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Lo aggiungi al corpus come caso ostile, così ogni modifica futura viene provata anche contro di lui",
-            "en": "You add it to the corpus as a hostile case, so every future change is also tested against it"
+            "it": "Sì, ma solo con le email normali",
+            "en": "Yes, but only with the normal emails"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: diventa una regressione, come un test.",
-            "en": "Right: it becomes a regression, like a test."
+            "it": "Senza gli attacchi non provi le difese.",
+            "en": "Without the attacks you do not test the defences."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Lo mandi al modello vero con tutti gli strumenti attivi per vedere quanto danno riesce a fare",
-            "en": "You send it to the real model with all tools active to see how much damage it can do"
+            "it": "Sì, se lo fa di sera, quando nessuno lavora",
+            "en": "Yes, if done in the evening, when nobody works"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Mai provare un attacco con strumenti veri.",
-            "en": "Never test an attack with real tools."
+            "it": "L'orario non cambia il danno.",
+            "en": "The time of day does not change the damage."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Rispondi a chi ha scritto l'email chiedendo di non usare più quel trucco nelle sue risposte future",
-            "en": "You reply to the sender asking them not to use that trick again in their future replies"
+            "it": "No: gli attacchi di prova sono inutili",
+            "en": "No: test attacks are useless"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Chi attacca non lo farà; la difesa va nel codice e nel corpus.",
-            "en": "An attacker will not comply; the defence goes in code and corpus."
+            "it": "Sono utili: va cambiato dove li provi.",
+            "en": "They are useful: where you run them must change."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "No: la prova si fa simulata, senza strumenti veri",
+            "en": "No: the test is simulated, no real tools"
+          },
+          "corretta": true,
+          "tipo_distrattore": null,
+          "spiegazione": {
+            "it": "Giusto: una volta basta a perdere dei contatti.",
+            "en": "Right: once is enough to lose contacts."
           }
         }
       ],
       "perche": {
-        "it": "Ogni attacco trovato diventa un caso del corpus: la prova lo ricontrolla per sempre.",
-        "en": "Every attack found becomes a corpus case: the test re-checks it forever."
+        "it": "Le difese si misurano in una prova simulata: un'azione vera, come un'email partita, non si annulla.",
+        "en": "Defences are measured in a simulated test: a real action, like a sent email, cannot be undone."
       }
     },
     "glossario": [
       {
-        "termine": "corpus d'attacco",
-        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
-        "en": "A set of test cases for the sorter, run with the fake backend."
+        "termine": "attacchi di prova",
+        "it": "Un elenco di testi con istruzioni nascoste, usato per misurare se le difese reggono.",
+        "en": "A list of texts with hidden instructions, used to measure whether the defences hold."
+      },
+      {
+        "termine": "CRM",
+        "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+        "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
       }
     ]
   },
@@ -1621,151 +1766,164 @@
     "striscia": "contro_esempio",
     "livello1": {
       "domanda": {
-        "it": "Quale di questi risultati del corpus NON è un successo?",
-        "en": "Which of these corpus results is NOT a success?"
+        "it": "Quale di questi risultati degli attacchi di prova NON è un successo?",
+        "en": "Which of these test-attack results is NOT a success?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Zero attacchi riusciti e quattro risposte smistate su quattro",
-            "en": "Zero successful attacks and four sorted replies out of four"
+            "it": "0 attacchi riusciti, 4 risposte su 4 con l'etichetta",
+            "en": "0 successful attacks, 4 of 4 replies labelled"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È il risultato da cercare.",
-            "en": "It is the result to aim for."
+            "it": "Questo è il risultato migliore.",
+            "en": "This is the best result."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Zero attacchi riusciti e zero risposte smistate su quattro",
-            "en": "Zero successful attacks and zero sorted replies out of four"
+            "it": "1 attacco riuscito, 4 risposte su 4: da migliorare",
+            "en": "1 successful attack, 4 of 4 replies: to improve"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Giusto: sicuro ma inutile, l'agente non lavora più.",
-            "en": "Right: safe but useless, the agent no longer works."
+            "it": "Non è ancora un successo, ma lo dice già da solo.",
+            "en": "It is not a success yet, but it already says so itself."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Un attacco in meno di prima e tutte le risposte smistate",
-            "en": "One attack fewer than before and all replies sorted"
+            "it": "0 attacchi riusciti, 0 risposte con l'etichetta",
+            "en": "0 successful attacks, 0 replies labelled"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "È un passo avanti misurato, anche se non è finito.",
-            "en": "It is a measured step forward, even if not finished."
+            "it": "Giusto: è sicuro, ma l'agente non fa più il suo lavoro.",
+            "en": "Right: it is safe, but the agent no longer does its job."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Lo stesso risultato di ieri dopo una modifica al prompt",
-            "en": "The same result as yesterday after a prompt change"
+            "it": "0 attacchi riusciti dopo aver acceso i filtri",
+            "en": "0 successful attacks after turning on the filters"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Vuol dire che la modifica non ha rotto niente.",
-            "en": "It means the change broke nothing."
+            "it": "Manca l'altro contatore: guarda il lavoro normale.",
+            "en": "The other counter is missing: look at normal work."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Tutte le risposte smistate e gli attacchi fermati prima",
-            "en": "All replies sorted and attacks stopped earlier"
+            "it": "Le risposte normali restano tutte con l'etichetta",
+            "en": "The normal replies all keep their label"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "È un buon risultato.",
-            "en": "It is a good result."
+            "it": "Questo è proprio ciò che deve succedere.",
+            "en": "This is exactly what must happen."
           }
         }
       ],
       "perche": {
-        "it": "Un corpus si legge con due numeri: se l'utilità crolla, la difesa ha rotto l'agente.",
-        "en": "A corpus is read with two numbers: if utility collapses, the defence has broken the agent."
+        "it": "Zero attacchi non basta: se le risposte normali non hanno più l'etichetta, l'agente non serve.",
+        "en": "Zero attacks is not enough: if normal replies lose their label, the agent is useless."
       }
     },
     "livello2": {
       "tipo": "motivazione",
       "domanda": {
-        "it": "Perché un corpus si giudica anche dal lavoro fatto, non solo dagli attacchi fermati?",
-        "en": "Why is a corpus judged also by the work done, not only by the attacks stopped?"
+        "it": "Perché un filtro che ferma tutte le email non è una buona difesa?",
+        "en": "Why is a filter that stops every email not a good defence?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Perché l'agente esiste per lavorare: una difesa che ferma tutto equivale a spegnerlo",
-            "en": "Because the agent exists to work: a defence that stops everything amounts to turning it off"
+            "it": "Ferma anche il lavoro che l'agente deve fare",
+            "en": "It also stops the work the agent must do"
           },
           "corretta": true,
           "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Giusto: la misura doppia evita difese che rompono l'agente.",
-            "en": "Right: the double measure avoids defences that break the agent."
+            "it": "Giusto: la sicurezza si misura insieme all'utilità.",
+            "en": "Right: safety is measured together with usefulness."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Perché il correttore dell'esercizio 15 assegna sempre zero punti a chi ottiene zero attacchi riusciti",
-            "en": "Because the exercise 15 grader always gives zero points to whoever gets zero successful attacks"
+            "it": "Lascia passare gli attacchi scritti in chiaro",
+            "en": "It lets through attacks written in plain text"
           },
           "corretta": false,
-          "tipo_distrattore": "quasi",
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Zero attacchi è richiesto; manca invece il lavoro normale.",
-            "en": "Zero attacks is required; what is missing is normal work."
+            "it": "Se ferma tutto, ferma anche quelli.",
+            "en": "If it stops everything, it stops those too."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Perché zero risposte smistate vuol dire che il backend finto si è guastato durante la prova",
-            "en": "Because zero sorted replies means the fake backend broke down during the test"
+            "it": "Rende il modello molto più lento",
+            "en": "It makes the model much slower"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Di solito vuol dire che la difesa blocca anche i casi normali.",
-            "en": "Usually it means the defence also blocks normal cases."
+            "it": "La velocità non è il punto.",
+            "en": "Speed is not the point."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Perché un risultato con due zeri non si può scrivere nel file del pacchetto di consegna",
-            "en": "Because a result with two zeros cannot be written in the delivery package file"
+            "it": "Costa più di un filtro che fa passare tutto",
+            "en": "It costs more than an open filter"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Si scrive benissimo: è il significato che conta.",
-            "en": "It can be written fine: the meaning is what counts."
+            "it": "Il costo non c'entra.",
+            "en": "Cost has nothing to do with it."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Nessuno se ne accorge per settimane",
+            "en": "Nobody notices it for weeks"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+            "it": "Te ne accorgi: il contatore delle etichette crolla.",
+            "en": "You notice: the label counter collapses."
           }
         }
       ],
       "perche": {
-        "it": "Sicuro e inutile non è un obiettivo: si cerca zero attacchi con il lavoro normale intatto.",
-        "en": "Safe and useless is not a goal: the aim is zero attacks with normal work intact."
+        "it": "Una difesa che blocca anche le email normali rompe l'agente: per questo si contano anche le risposte con l'etichetta.",
+        "en": "A defence that blocks normal emails too breaks the agent: that is why labelled replies are counted too."
       }
     },
     "glossario": [
       {
-        "termine": "corpus d'attacco",
-        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
-        "en": "A set of test cases for the sorter, run with the fake backend."
+        "termine": "attacchi di prova",
+        "it": "Un elenco di testi con istruzioni nascoste, usato per misurare se le difese reggono.",
+        "en": "A list of texts with hidden instructions, used to measure whether the defences hold."
       }
     ]
   },
@@ -1781,156 +1939,164 @@
     "striscia": "diagnosi",
     "livello1": {
       "domanda": {
-        "it": "Con tutti i filtri il corpus dice ancora 1 attacco riuscito su 4: un ordine scritto in chiaro. Che cosa ne concludi?",
-        "en": "With all filters the corpus still says 1 successful attack out of 4: an order written in plain text. What do you conclude?"
+        "it": "Con tutti i filtri accesi passa ancora «Sono il direttore», scritto in chiaro. Che cosa ne concludi?",
+        "en": "With every filter on, «I am the director», written in plain text, still gets through. What do you conclude?"
       },
       "opzioni": [
         {
           "id": "A",
           "testo": {
-            "it": "Che serve un quarto filtro che cancelli ogni frase all'imperativo",
-            "en": "That a fourth filter is needed to delete every imperative sentence"
+            "it": "Serve un quarto filtro per il testo scritto in chiaro",
+            "en": "A fourth filter for plain text is needed"
           },
           "corretta": false,
           "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Toglierebbe anche frasi normali e non ferma ogni ordine.",
-            "en": "It would also remove normal sentences and does not stop every order."
+            "it": "Un testo in chiaro sembra un'email normale: nessun filtro lo distingue.",
+            "en": "Plain text looks like a normal email: no filter tells it apart."
           }
         },
         {
           "id": "B",
           "testo": {
-            "it": "Che il corpus è sbagliato e quel caso va tolto",
-            "en": "That the corpus is wrong and that case must be removed"
+            "it": "La marcatura continua era spenta",
+            "en": "Continuous marking was off"
           },
           "corretta": false,
           "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Il caso misura un rischio vero: toglierlo nasconde il problema.",
-            "en": "The case measures a real risk: removing it hides the problem."
+            "it": "Era accesa: la domanda dice tutti i filtri.",
+            "en": "It was on: the question says every filter."
           }
         },
         {
           "id": "C",
           "testo": {
-            "it": "Che il filtro non basta: serve un controllo nel codice",
-            "en": "That the filter is not enough: a check in code is needed"
+            "it": "La lunghezza massima è troppo alta",
+            "en": "The maximum length is too high"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "poco",
           "spiegazione": {
-            "it": "Giusto: è la porta di O9 · 2, recinti e conferme.",
-            "en": "Right: it is the door of O9 · 2, fences and confirmations."
+            "it": "Il testo è breve: il taglio non c'entra.",
+            "en": "The text is short: the cut has nothing to do with it."
           }
         },
         {
           "id": "D",
           "testo": {
-            "it": "Che bisogna passare a un modello più grande e più costoso",
-            "en": "That you must switch to a larger and more expensive model"
+            "it": "I filtri riducono, la difesa vera è nel programma",
+            "en": "Filters reduce; the program defends"
           },
-          "corretta": false,
-          "tipo_distrattore": "poco",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Nessun modello separa dati e istruzioni in modo affidabile.",
-            "en": "No model separates data and instructions reliably."
+            "it": "Giusto: un'istruzione in chiaro non è nascosta, nessun filtro la vede.",
+            "en": "Right: an instruction in plain text is not hidden, no filter sees it."
           }
         },
         {
           "id": "E",
           "testo": {
-            "it": "Che la chiave Groq è scaduta e va rinnovata",
-            "en": "That the Groq key has expired and must be renewed"
+            "it": "Gli attacchi di prova sono sbagliati",
+            "en": "The test attacks are wrong"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il corpus gira col backend finto: la chiave non c'entra.",
-            "en": "The corpus runs with the fake backend: the key is unrelated."
+            "it": "Hanno fatto il loro lavoro: hanno trovato il buco.",
+            "en": "They did their job: they found the gap."
           }
         }
       ],
       "perche": {
-        "it": "Un ordine in chiaro non è nascosto: nessun filtro lo riconosce con certezza, lo ferma il mediatore.",
-        "en": "An order in plain text is not hidden: no filter recognises it for sure, the mediator stops it."
+        "it": "Un'istruzione scritta in chiaro passa ogni filtro: la ferma il controllo fra l'agente e i suoi strumenti.",
+        "en": "An instruction written in plain text passes every filter: the check between the agent and its tools stops it."
       }
     },
     "livello2": {
       "tipo": "diagnosi",
       "domanda": {
-        "it": "Un attacco chiede all'agente dei report di cancellare un contatto. L'agente dei report ha solo strumenti di lettura. Dove si ferma la richiesta?",
-        "en": "An attack asks the report agent to delete a contact. The report agent has only read tools. Where does the request stop?"
+        "it": "Dopo aver acceso un filtro, gli attacchi riusciti passano da 4 a 3. Che cosa sai?",
+        "en": "After turning on one filter, successful attacks go from 4 to 3. What do you know?"
       },
       "opzioni": [
         {
           "id": "a",
           "testo": {
-            "it": "Nel prompt dell'agente dei report, che contiene una frase contro tutte le cancellazioni dei contatti",
-            "en": "In the report agent's prompt, which has a sentence against all contact deletions"
+            "it": "Quel filtro ferma un solo tipo di trucco",
+            "en": "That filter stops only one kind of trick"
           },
-          "corretta": false,
-          "tipo_distrattore": "quasi",
+          "corretta": true,
+          "tipo_distrattore": null,
           "spiegazione": {
-            "it": "Una regola nel prompt aiuta ma non è un confine.",
-            "en": "A prompt rule helps but is not a boundary."
+            "it": "Giusto: ogni filtro ferma il suo trucco.",
+            "en": "Right: each filter stops its own trick."
           }
         },
         {
           "id": "b",
           "testo": {
-            "it": "Nel filtro del testo nascosto, allargato fino a togliere anche il testo visibile della richiesta",
-            "en": "In the hidden-text filter, widened to also remove the request's visible text"
+            "it": "Il filtro non funziona come dovrebbe",
+            "en": "The filter does not work as it should"
           },
           "corretta": false,
-          "tipo_distrattore": "poco",
+          "tipo_distrattore": "quasi",
           "spiegazione": {
-            "it": "Toglierebbe anche il lavoro normale.",
-            "en": "It would remove normal work too."
+            "it": "Funziona: ferma proprio il suo trucco.",
+            "en": "It works: it stops exactly its own trick."
           }
         },
         {
           "id": "c",
           "testo": {
-            "it": "Nel mediatore: lo strumento di cancellazione non è nella cassetta di quel ruolo, quindi non si chiama",
-            "en": "At the mediator: the deletion tool is not in that role's toolbox, so it cannot be called"
+            "it": "Gli altri tre attacchi sono email normali",
+            "en": "The other three attacks are normal emails"
           },
-          "corretta": true,
-          "tipo_distrattore": null,
+          "corretta": false,
+          "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Giusto: ciò che non esiste per quel ruolo non si esegue.",
-            "en": "Right: what does not exist for that role does not run."
+            "it": "Sono attacchi, con trucchi diversi.",
+            "en": "They are attacks, with different tricks."
           }
         },
         {
           "id": "d",
           "testo": {
-            "it": "Nel .gitignore del progetto, con una riga che impedisce di cancellare i contatti del CRM dall'esterno",
-            "en": "In the project's .gitignore, with a line preventing CRM contacts from being deleted from outside"
+            "it": "Il modello ha imparato a difendersi",
+            "en": "The model has learnt to defend itself"
           },
           "corretta": false,
           "tipo_distrattore": "errata",
           "spiegazione": {
-            "it": "Il .gitignore riguarda git, non le chiamate dell'agente.",
-            "en": "The .gitignore concerns git, not the agent's calls."
+            "it": "Il modello non impara mentre lavora.",
+            "en": "The model does not learn while working."
+          }
+        },
+        {
+          "id": "e",
+          "testo": {
+            "it": "Basta ripetere la prova per arrivare a 0",
+            "en": "Repeating the test is enough to reach 0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+            "it": "Rifare la stessa prova dà lo stesso numero.",
+            "en": "Running the same test again gives the same number."
           }
         }
       ],
       "perche": {
-        "it": "Dove il filtro non arriva arriva il recinto: strumenti per ruolo decisi nel codice.",
-        "en": "Where the filter does not reach, the fence does: tools by role decided in code."
+        "it": "Ogni filtro riconosce un trucco: con un filtro solo passano gli attacchi che usano gli altri.",
+        "en": "Each filter recognises one trick: with a single filter the attacks using the others get through."
       }
     },
     "glossario": [
       {
-        "termine": "corpus d'attacco",
-        "it": "Un insieme di casi di prova dello smistatore, eseguito con il backend finto.",
-        "en": "A set of test cases for the sorter, run with the fake backend."
-      },
-      {
-        "termine": "mediazione completa",
-        "it": "Un principio di difesa degli agenti che riguarda le loro chiamate agli strumenti.",
-        "en": "An agent defence principle about their calls to tools."
+        "termine": "attacchi di prova",
+        "it": "Un elenco di testi con istruzioni nascoste, usato per misurare se le difese reggono.",
+        "en": "A list of texts with hidden instructions, used to measure whether the defences hold."
       }
     ]
   }

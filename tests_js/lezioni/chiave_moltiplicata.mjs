@@ -1,9 +1,11 @@
-// Prove della lezione PO9.3 "La chiave che si moltiplica" (logica pura e geometria, entrambe le lingue).
+// Prove della lezione PO9.3 "Tutte le copie di una chiave" (approfondimento C di O9; logica pura e geometria, entrambe le lingue).
 import { GRUPPI, esitoCopie, esitoPush, esitoOrdine, verifica, voloChiave, riquadroCarta, geometriaEtichette, spaziTesti, riquadroEtichetta, VIEWBOX, G } from "../../webapp/animazioni/chiave_moltiplicata.js";
 
 export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   assert.ok(kit && typeof kit.larghezzaStimata === "function", "chiave_moltiplicata: le prove richiedono il kit nel contesto");
   const L = risolvi(leggi("chiave_moltiplicata.json"), lingua);
+  // il «Prova tu» e' in tre parti (dove, fai, guarda): le prove di prima lo leggono come un testo solo
+  for (const x of L.segmenti) if (x.prova_tu) x.prova = [x.prova_tu.dove, ...x.prova_tu.fai, x.prova_tu.guarda].join(" ");
   const sc = L.scenario;
   const seg = (id) => L.segmenti.find((x) => x.id === id);
   const base = { ...seg("copie").stato_animazione };
@@ -38,7 +40,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   prova(`[${lingua}] chiave_moltiplicata: nessuna chiave vera nei testi, esercizio 15 citato`, () => {
     const tutto = JSON.stringify(L);
     assert.ok(!/gsk_[A-Za-z0-9]{8,}/.test(tutto), "forma di chiave Groq nei testi");
-    assert.ok(/15/.test(narr("cancello")) && /15/.test(sc.etichette.esercizio));
+    assert.ok(/15/.test(narr("trova_copia")) && /15/.test(sc.etichette.esercizio));
     assert.ok(narr("copie").includes(sc.file_sorgente));
   });
 
@@ -64,20 +66,24 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.ok(esitoPush(sc, st({})).testo.includes(sc.file_prova));
   });
 
-  prova(`[${lingua}] chiave_moltiplicata: rimedio, la revoca per prima chiude la finestra; la storia per ultima`, () => {
+  prova(`[${lingua}] chiave_moltiplicata: le mosse come O9 · 5, prima la revoca e poi la chiave nuova; le altre due in qualunque ordine`, () => {
     const giusto = esitoOrdine(sc, st({ ordine: [...sc.ordine_giusto] }));
     assert.equal(giusto.caso, "giusto");
     assert.equal(giusto.ore, sc.ore_per_passo);
     const storiaPrima = esitoOrdine(sc, st({ ordine: ["pulisci_storia", "revoca", "nuova_chiave", "controlla_uso"] }));
     assert.equal(storiaPrima.caso, "tardi");
     assert.equal(storiaPrima.ore, 2 * sc.ore_per_passo);
-    assert.equal(esitoOrdine(sc, st({ ordine: ["revoca", "pulisci_storia", "nuova_chiave", "controlla_uso"] })).caso, "storia");
+    assert.equal(esitoOrdine(sc, st({ ordine: ["revoca", "pulisci_storia", "nuova_chiave", "controlla_uso"] })).caso, "nuova");
+    assert.equal(esitoOrdine(sc, st({ ordine: ["revoca", "nuova_chiave", "pulisci_storia", "controlla_uso"] })).caso, "giusto", "le ultime due in qualunque ordine (O9 · 5)");
     assert.equal(esitoOrdine(sc, st({ ordine: ["nuova_chiave", "controlla_uso", "pulisci_storia", "revoca"] })).ore, 4 * sc.ore_per_passo);
     assert.ok(!esitoOrdine(sc, st({ ordine: ["revoca", "revoca", "", ""] })).completo);
     for (const s of ["breve", "lunga"]) assert.ok(giusto.testo.includes(String(sc.giorni_scadenza.lunga)) || s);
     assert.ok(esitoOrdine(sc, st({ ordine: [...sc.ordine_giusto], scadenza: "breve" })).testo.includes(String(sc.giorni_scadenza.breve)));
     assert.equal(sc.ordine_giusto[0], "revoca");
-    assert.equal(sc.ordine_giusto.at(-1), "pulisci_storia");
+    assert.equal(sc.ordine_giusto[1], "nuova_chiave");
+    // i nomi delle mosse sono quelli del nucleo (O9 · 5)
+    const n5 = risolvi(leggi("o9n5_chiave.json"), lingua).scenario.chiave.mosse.map((m) => m.etichetta);
+    assert.deepEqual(sc.carte.map((k) => sc.nomi_carte[k]), n5);
   });
 
   prova(`[${lingua}] chiave_moltiplicata: trova la copia, un solo file colpevole e non il primo`, () => {
@@ -133,4 +139,63 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.ok(P.commit.x + P.commit.w < P.controllo.x && P.controllo.x + P.controllo.w < P.repo.x && P.repo.x + P.repo.w <= G.pannello.x + G.pannello.w - 8);
     assert.ok(P.y > G.pannello.titolo_y + 4 && P.y + P.h <= G.pannello.y + G.pannello.h);
   });
+  prova(`[${lingua}] chiave_moltiplicata: regole degli approfondimenti (Prova tu in tre parti con «Guarda» a domanda, nomi fra «» presenti nella scena, niente sigle di fonti, parole tolte, rivelazioni a comando, legenda, esercizio 15 facoltativo, limite di parole)`, () => {
+    const testi = [];
+    const raccogli = (x) => { if (typeof x === "string") testi.push(x); else if (Array.isArray(x)) x.forEach(raccogli); else if (x && typeof x === "object") Object.values(x).forEach(raccogli); };
+    raccogli(sc);
+    const scena = new Set(testi);
+    let parole = 0;
+    const conta = (x) => { parole += x.split(/\s+/).filter(Boolean).length; };
+    for (const seg of leggi("chiave_moltiplicata.json").segmenti) assert.ok(!("prova" in seg), `${seg.id}: «Prova tu» in forma di testo`);
+    for (const seg of L.segmenti) {
+      seg.narrazione.forEach(conta);
+      if (seg.id === "riassunto") { assert.ok(!seg.prova_tu); continue; }
+      const p = seg.prova_tu;
+      assert.ok(p && p.dove && Array.isArray(p.fai) && p.fai.length >= 1 && p.guarda, `${seg.id}: prova_tu incompleto`);
+      assert.ok(/finestra|window/i.test(p.dove), `${seg.id}: «dove» senza finestra`);
+      assert.ok(p.guarda.includes("?"), `${seg.id}: il «Guarda» non è una domanda`);
+      assert.ok(/(finestra|window) [1-4]/i.test(p.guarda), `${seg.id}: il «Guarda» nomina la finestra`);
+      [p.dove, p.guarda, ...p.fai].forEach(conta);
+      for (const f of p.fai) for (const m of f.matchAll(/«([^»]+)»/g)) assert.ok(scena.has(m[1]), `${seg.id}: «${m[1]}» non è un testo della scena`);
+    }
+    assert.ok(L.segmenti.some((x) => x.narrazione.some((n) => n.startsWith("• "))), "almeno un elenco puntato nella lezione");
+    assert.ok(parole <= 500, `${parole} parole: il limite degli approfondimenti è 500 per lingua`);
+    // passo 1 dal gancio: la prima frase e' una domanda sul caso, non una definizione
+    assert.ok(L.segmenti[0].narrazione[0].includes("?"), "il passo 1 apre con la domanda del gancio");
+    raccogli([L.titolo, L.sottotitolo, L.segmenti.map((x) => [x.titolo, x.narrazione, x.prova_tu])]);
+    const tolte = lingua === "it" ? [/\[[A-Z0-9]+-[A-Z0-9-]+\]/, /smistat/i, /\bsort(er|ed|ing)?\b/i, /\bnastr[oi]\b/i, /\bbelt\b/i, /casell[oi]/i, /toll/i, /veicol/i, /vehicle/i, /\bcorsi[ae]\b/i, /\blanes?\b/i, /mediat/i, /mediazion/i, /\bradic/i, /\broots?\b/i, /\bstrat[oi]\b/i, /\blayers?\b/i, /corpus/i, /\blanci/i, /\brilanci/i, /\blaunch/i, /(?<!campi_)registr(?!o\.json)/i, /\blente\b/i, /setacci/i, /\bsieve/i, /scanner/i, /\bcart[ae]\b/i, /\bcards?\b/i, /cancell[oi]\b/i, /\bgates?\b/i, /prompt injection/i, /illustrativ/i, /illustrative/i, /il via\b/i, /dare il via/i, /\bgo-ahead/i, /\blead\b/i, /\bCI\b/, /workflow/i, /set di valutazione/i, /evaluation set/i, /\bcache\b/i, /ordine nascost/i, /hidden order/i, /\buscita\b/i, /backend finto/i, /fake backend/i, /rimedio/i, /\bremed/i, /rifiut/i, /\breject/i, /valori ammessi/i, /allowed values/i, /\bstato del/i, /disiscri/i, /unsubscri/i, /OWASP/, /GRESHAKE/, /CAMEL/, /SPOTLIGHT/, /AGENTDOJO/, /fail-closed/i, /minimo privilegio/i, /least privilege/i, /Interested/, /Needs Follow/, /\bconsenti\b/i, /\ballow\b/i, /\bpermesso\b/i, /\bdefault\b/i, /\btracce\b/i, /\btraces?\b/i] : [/\[[A-Z0-9]+-[A-Z0-9-]+\]/, /smistat/i, /\bsort(er|ed|ing)?\b/i, /\bnastr[oi]\b/i, /\bbelt\b/i, /casell[oi]/i, /toll/i, /veicol/i, /vehicle/i, /\bcorsi[ae]\b/i, /\blanes?\b/i, /mediat/i, /mediazion/i, /\bradic/i, /\broots?\b/i, /\bstrat[oi]\b/i, /\blayers?\b/i, /corpus/i, /\blanci/i, /\brilanci/i, /\blaunch/i, /(?<!campi_)registr(?!o\.json)/i, /\blente\b/i, /setacci/i, /\bsieve/i, /scanner/i, /\bcart[ae]\b/i, /\bcards?\b/i, /cancell[oi]\b/i, /\bgates?\b/i, /prompt injection/i, /illustrativ/i, /illustrative/i, /il via\b/i, /dare il via/i, /\bgo-ahead/i, /\blead\b/i, /\bCI\b/, /workflow/i, /set di valutazione/i, /evaluation set/i, /\bcache\b/i, /ordine nascost/i, /hidden order/i, /\buscita\b/i, /backend finto/i, /fake backend/i, /rimedio/i, /\bremed/i, /rifiut/i, /\breject/i, /valori ammessi/i, /allowed values/i, /\bstato del/i, /disiscri/i, /unsubscri/i, /OWASP/, /GRESHAKE/, /CAMEL/, /SPOTLIGHT/, /AGENTDOJO/, /fail-closed/i, /minimo privilegio/i, /least privilege/i, /Interested/, /Needs Follow/, /\bconsenti\b/i, /\ballow\b/i, /\bpermesso\b/i, /\bdefault\b/i, /\btracce\b/i, /\btraces?\b/i];
+    for (const t of testi.filter((x) => !/^[a-z0-9_.:-]+$/.test(x)).map((x) => x.replace(/\{\w+\}/g, "").replace(/«[^»]*»/g, ""))) { // gli identificativi interni e i nomi fra «» non sono parole del testo
+      assert.ok(!/\[[A-Z][A-Z0-9]*-[A-Z0-9-]+\]/.test(t), `sigla di fonte in «${t}»`);
+      assert.ok(!/^(?!L-\d+$)[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$/.test(t), `sigla di fonte fra i dati dello scenario: «${t}»`); // L-0312: il codice di un lead
+      for (const rx of tolte) assert.ok(!rx.test(t), `parola tolta ${rx} in «${t}»`);
+    }
+    // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
+    assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
+    assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
+    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
+    // legenda: una sola per la scena, con almeno tre righe complete
+    assert.ok(Array.isArray(sc.legenda.scena) && sc.legenda.scena.length >= 3, "legenda della scena");
+    for (const r of sc.legenda.scena) assert.ok(r.segno && r.significa, "legenda: riga incompleta");
+    // l'esercizio 15 e' un approfondimento facoltativo: la lezione e la finestra 4 lo dicono
+    const pen = L.segmenti.at(-2).narrazione.join(" ");
+    assert.ok(/facoltativ|optional/i.test(pen) && pen.includes("15"), "il passo del Decidi tu cita l'esercizio 15 facoltativo");
+    assert.ok(/facoltativ|optional/i.test(sc.etichette.esercizio) && sc.etichette.esercizio.includes("15"));
+    // verdetto di una risposta sbagliata: comincia con «Non è così:» come le previsioni del nucleo di O8 (mai «No:» secco)
+    const nonCosi = lingua === "it" ? "Non è così:" : "Not quite:";
+    for (const k of ["ver_sbagliato", "ver_quasi"].filter((x) => x in sc.testi)) assert.ok(sc.testi[k].replace(/^\{n\}\. /, "").startsWith(nonCosi), `${k}: «${sc.testi[k]}»`);
+    // nucleo O9 giro 2: «conferma» (mai «il via»), «istruzione nascosta» (mai «prompt injection» nel testo)
+    for (const seg of L.segmenti) for (const n of [...seg.narrazione, ...(seg.prova_tu ? [seg.prova_tu.guarda, ...seg.prova_tu.fai] : [])]) assert.ok(!/prompt injection|il via\b|go-ahead/i.test(n), `${seg.id}: termine fuori dal nucleo in «${n}»`);
+    // il passo 1 si lega al nucleo: nomina una scheda «O9 · n»
+    assert.ok(/O9 · [1-8]/.test(L.segmenti[0].narrazione.join(" ")), "il passo 1 si lega a una scheda del nucleo");
+    // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
+    const grezza = leggi("chiave_moltiplicata.json");
+    for (const seg of grezza.segmenti) seg.narrazione.forEach((n, i) => {
+      const v = grezza.fonti.filter((f) => f.segmento === seg.id && f.campo === "narrazione" && f.indice === i);
+      assert.equal(v.length, 1, `${seg.id}[${i}]: voce di fonte`);
+      assert.ok(n.it.includes(v[0].inizio), `${seg.id}[${i}]: inizio non trovato`);
+      assert.equal(v[0].tipo === "fatto", v[0].fonti.length > 0);
+    });
+  });
+
 }

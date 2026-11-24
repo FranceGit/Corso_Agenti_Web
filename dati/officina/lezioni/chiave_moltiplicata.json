@@ -1,356 +1,1055 @@
 {
-  "id": "L_chiave_moltiplicata",
-  "pillola": "PO9.3",
-  "componente": "chiave_moltiplicata",
-  "titolo": {
-    "it": "La chiave che si moltiplica",
-    "en": "The key that multiplies"
-  },
-  "sottotitolo": {
-    "it": "Una chiave scritta in config_modello.json si copia nella storia git, nell'immagine, nei log, nelle tracce e nel contesto del modello. La togli da ogni copia, la fermi prima del push e, se è uscita, segui l'ordine giusto del rimedio.",
-    "en": "A key written in config_modello.json gets copied into the git history, the image, the logs, the traces and the model's context. You remove it from every copy, stop it before the push and, if it got out, follow the right order of the remedy."
-  },
-  "segmenti": [
+ "id": "L_chiave_moltiplicata",
+ "pillola": "PO9.3",
+ "componente": "chiave_moltiplicata",
+ "titolo": {
+  "it": "Tutte le copie di una chiave",
+  "en": "Every copy of a key"
+ },
+ "sottotitolo": {
+  "it": "Dove si copia una chiave scritta in un file, come la tieni fuori da ogni copia e come la fermi prima del push. Ti serve per l'esercizio 15.",
+  "en": "Where a key written in a file gets copied, how you keep it out of every copy and how you stop it before the push. You need it for exercise 15."
+ },
+ "segmenti": [
+  {
+   "id": "copie",
+   "titolo": {
+    "it": "1. Una chiave, molte copie",
+    "en": "1. One key, many copies"
+   },
+   "narrazione": [
     {
-      "id": "copie",
-      "titolo": {
-        "it": "Una chiave, molte copie",
-        "en": "One key, many copies"
-      },
-      "narrazione": [
-        {
-          "it": "Una chiave scritta in config_modello.json non resta lì. Si copia:",
-          "en": "A key written in config_modello.json does not stay there. It gets copied:"
-        },
-        {
-          "it": "• nella storia git, a ogni commit;",
-          "en": "• into the git history, with every commit;"
-        },
-        {
-          "it": "• in uno strato dell'immagine, se il Dockerfile la mette in ENV o ARG [OWASP-SECRETS-CHEAT];",
-          "en": "• into an image layer, if the Dockerfile puts it in ENV or ARG [OWASP-SECRETS-CHEAT];"
-        },
-        {
-          "it": "• nei log, nei messaggi d'errore e nelle tracce;",
-          "en": "• into logs, error messages and traces;"
-        },
-        {
-          "it": "• nel contesto del modello, se il codice gliela passa.",
-          "en": "• into the model's context, if the code passes it on."
-        },
-        {
-          "it": "Tenerla fuori dal repo non basta: va tenuta fuori da ogni copia.",
-          "en": "Keeping it out of the repo is not enough: it must be kept out of every copy."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 premi «Esegui il percorso» e segui la chiave nella finestra 2: dove arriva?",
-        "en": "In window 3 press «Run the path» and follow the key in window 2: where does it end up?"
-      },
-      "concetti": ["CO59", "CO14"],
-      "stato_animazione": {
-        "scena": "copie",
-        "segreti": false,
-        "dockerfile": false,
-        "oscura": false,
-        "strumento": false,
-        "cancello": false,
-        "ordine": ["", "", "", ""],
-        "scadenza": "lunga",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "In O9 · 5 la chiave era finita in una risposta: in quante altre copie finisce una chiave scritta in un file?",
+     "en": "In O9 · 5 the key ended up in a reply: how many other copies does a key written in a file end up in?"
     },
     {
-      "id": "correzioni",
-      "titolo": {
-        "it": "Una correzione per ogni copia",
-        "en": "One fix for each copy"
-      },
-      "narrazione": [
-        {
-          "it": "Il valore vive nei segreti del profilo di Codespaces e arriva come variabile d'ambiente: nei file resta solo il nome della variabile [CODESPACES-DOC].",
-          "en": "The value lives in the Codespaces profile secrets and arrives as an environment variable: only the variable's name stays in the files [CODESPACES-DOC]."
-        },
-        {
-          "it": "Lo strumento legge la variabile da sé: il modello chiama lo strumento senza vedere la chiave, e un'istruzione nascosta non può fargli stampare ciò che non ha mai visto.",
-          "en": "The tool reads the variable by itself: the model calls the tool without seeing the key, and a hidden instruction cannot make it print what it has never seen."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 accendi le correzioni una alla volta e rilancia il percorso: quali copie cambiano nella finestra 2?",
-        "en": "In window 3 turn on the fixes one at a time and run the path again: which copies change in window 2?"
-      },
-      "concetti": ["CO59", "CO14"],
-      "stato_animazione": {
-        "scena": "correzioni",
-        "segreti": false,
-        "dockerfile": false,
-        "oscura": false,
-        "strumento": false,
-        "cancello": false,
-        "ordine": ["", "", "", ""],
-        "scadenza": "lunga",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "Scritta in config_modello.json, la chiave si copia:",
+     "en": "Written in config_modello.json, the key gets copied:"
     },
     {
-      "id": "cancello",
-      "titolo": {
-        "it": "Fermarla prima del push",
-        "en": "Stopping it before the push"
-      },
-      "narrazione": [
-        {
-          "it": "Un collega incolla la chiave in un file di prova. Lo ferma un controllo dei file prima del commit; su GitHub c'è anche la protezione dei push, attiva di default per gli utenti che pubblicano su repo pubblici [GH-SEGRETI].",
-          "en": "A colleague pastes the key into a test file. A file check before the commit stops it; on GitHub there is also push protection, on by default for users publishing to public repos [GH-SEGRETI]."
-        },
-        {
-          "it": "Nell'esercizio 15 «Il recinto dell'agente» il controllo sui segreti è bloccante: la chiave non deve stare in nessun file del pacchetto.",
-          "en": "In exercise 15 «The agent's fence» the secrets check is blocking: the key must not be in any file of the package."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 prova il push con il controllo spento, poi acceso: dove si ferma il file nella finestra 2?",
-        "en": "In window 3 try the push with the check off, then on: where does the file stop in window 2?"
-      },
-      "concetti": ["CO59"],
-      "stato_animazione": {
-        "scena": "cancello",
-        "segreti": true,
-        "dockerfile": true,
-        "oscura": true,
-        "strumento": true,
-        "cancello": false,
-        "ordine": ["", "", "", ""],
-        "scadenza": "lunga",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• nella storia del repo, a ogni commit;",
+     "en": "• into the repo history, at every commit;"
     },
     {
-      "id": "incidente",
-      "titolo": {
-        "it": "La chiave è uscita: l'ordine del rimedio",
-        "en": "The key got out: the order of the remedy"
-      },
-      "narrazione": [
-        {
-          "it": "Se la chiave è finita in un repo pubblico, chi l'ha copiata la può usare finché resta valida. Per questo il rimedio comincia togliendole valore e finisce con la pulizia della storia git [GH-SEGRETI].",
-          "en": "If the key ended up in a public repo, whoever copied it can use it as long as it stays valid. That is why the remedy starts by taking its value away and ends with cleaning the git history [GH-SEGRETI]."
-        },
-        {
-          "it": "Le chiavi a scadenza breve, cambiate con regolarità e in automatico dove si può, accorciano il danno anche quando nessuno se ne accorge [OWASP-SECRETS-CHEAT].",
-          "en": "Short-lived keys, changed regularly and automatically where possible, shorten the damage even when nobody notices [OWASP-SECRETS-CHEAT]."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 metti in ordine le quattro carte e premi «Avvia il rimedio»; poi prova un altro ordine: che cosa fa la linea del tempo nella finestra 2?",
-        "en": "In window 3 put the four cards in order and press «Start the remedy»; then try another order: what does the timeline do in window 2?"
-      },
-      "concetti": ["CO60"],
-      "stato_animazione": {
-        "scena": "incidente",
-        "segreti": true,
-        "dockerfile": true,
-        "oscura": true,
-        "strumento": true,
-        "cancello": true,
-        "ordine": ["", "", "", ""],
-        "scadenza": "lunga",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• nell'immagine Docker, se il Dockerfile la mette in ENV o ARG, le righe che danno valori alla build;",
+     "en": "• into the Docker image, if the Dockerfile puts it in ENV or ARG, the lines that give values to the build;"
     },
     {
-      "id": "trova_copia",
-      "titolo": {
-        "it": "Trova la copia",
-        "en": "Find the copy"
-      },
-      "narrazione": [
-        {
-          "it": "Cinque file del pacchetto, già corretti quasi tutti. Uno contiene ancora la chiave: trovalo.",
-          "en": "Five files of the package, almost all already fixed. One still contains the key: find it."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 scegli il file e premi «Controlla»: la finestra 2 li scansiona uno per uno.",
-        "en": "In window 3 choose the file and press «Check»: window 2 scans them one by one."
-      },
-      "concetti": ["CO59"],
-      "stato_animazione": {
-        "scena": "trova",
-        "segreti": true,
-        "dockerfile": true,
-        "oscura": true,
-        "strumento": true,
-        "cancello": true,
-        "ordine": ["", "", "", ""],
-        "scadenza": "breve",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• nel log e nei passi salvati dell'agente, per esempio in un messaggio d'errore;",
+     "en": "• into the log and the agent's saved steps, for example in an error message;"
     },
     {
-      "id": "riassunto",
-      "titolo": {
-        "it": "In tre frasi",
-        "en": "In three sentences"
-      },
-      "narrazione": [
-        {
-          "it": "Un segreto si copia nella storia git, negli strati dell'immagine, nei log, nelle tracce e nel contesto del modello: va tenuto fuori da ognuna di queste copie.",
-          "en": "A secret gets copied into the git history, image layers, logs, traces and the model's context: it must be kept out of each of these copies."
-        },
-        {
-          "it": "Il valore vive nei segreti e arriva come variabile d'ambiente letta dallo strumento, e un controllo prima del push ferma il file che lo contiene.",
-          "en": "The value lives in the secrets and arrives as an environment variable read by the tool, and a check before the push stops the file that contains it."
-        },
-        {
-          "it": "Se la chiave esce si revoca per prima e si pulisce la storia per ultima, e le chiavi a scadenza breve accorciano comunque il danno.",
-          "en": "If the key gets out it is revoked first and the history is cleaned last, and short-lived keys shorten the damage anyway."
-        }
-      ],
-      "concetti": ["CO59", "CO60", "CO14"],
-      "stato_animazione": {
-        "scena": "correzioni",
-        "segreti": true,
-        "dockerfile": true,
-        "oscura": true,
-        "strumento": true,
-        "cancello": true,
-        "ordine": ["", "", "", ""],
-        "scadenza": "breve",
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• nel testo che legge il modello, se il programma glielo passa.",
+     "en": "• into the text the model reads, if the program passes it on."
     }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Esegui il percorso».",
+      "en": "Press «Run the path»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: in quante copie arriva la chiave, e in quale punto del percorso?",
+     "en": "In window 2: how many copies does the key reach, and where on the path?"
+    }
+   },
+   "concetti": [
+    "CO59",
+    "CO14"
+   ],
+   "stato_animazione": {
+    "scena": "copie",
+    "segreti": false,
+    "dockerfile": false,
+    "oscura": false,
+    "strumento": false,
+    "cancello": false,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "lunga",
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "correzioni",
+   "titolo": {
+    "it": "2. Una correzione per ogni copia",
+    "en": "2. One fix for each copy"
+   },
+   "narrazione": [
+    {
+     "it": "Ripasso da O5: la chiave vive nel segreto del Codespace e arriva come variabile d'ambiente; nei file resta solo il suo nome.",
+     "en": "Review from O5: the key lives in the Codespace secret and arrives as an environment variable; in the files only its name stays."
+    },
+    {
+     "it": "Poi una correzione per copia: niente chiave in ENV o ARG; asterischi nel log e nei passi salvati; lo strumento legge la variabile da sé, come in O9 · 5.",
+     "en": "Then one fix per copy: no key in ENV or ARG; asterisks in the log and saved steps; the tool reads the variable by itself, as in O9 · 5."
+    },
+    {
+     "it": "Il file .env, con i valori veri sul tuo computer, sta in .gitignore: git non lo prende mai.",
+     "en": "The .env file, with the real values on your computer, is listed in .gitignore: git never takes it."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi una correzione e premi «Esegui il percorso».",
+      "en": "Turn on one fix and press «Run the path»."
+     },
+     {
+      "it": "Ripeti finché sono accese tutte e quattro.",
+      "en": "Repeat until all four are on."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale copia si spegne con ogni correzione?",
+     "en": "In window 2: which copy goes off with each fix?"
+    }
+   },
+   "concetti": [
+    "CO59",
+    "CO14"
+   ],
+   "stato_animazione": {
+    "scena": "correzioni",
+    "segreti": false,
+    "dockerfile": false,
+    "oscura": false,
+    "strumento": false,
+    "cancello": false,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "lunga",
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "cancello",
+   "titolo": {
+    "it": "3. Fermarla prima del push",
+    "en": "3. Stopping it before the push"
+   },
+   "narrazione": [
+    {
+     "it": "Errore voluto: un collega incolla la chiave in un file di prova.",
+     "en": "Deliberate mistake: a colleague pastes the key into a test file."
+    },
+    {
+     "it": "Un controllo dei segreti cerca le chiavi nei file prima del push: se ne trova una, il push si ferma e vedi il nome del file.",
+     "en": "A secrets check looks for keys in the files before the push: if it finds one, the push stops and you see the file's name."
+    },
+    {
+     "it": "GitHub ne ha uno simile, acceso da solo sui repo pubblici.",
+     "en": "GitHub has a similar one, on by itself for public repos."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Con il controllo spento premi «Prova il push».",
+      "en": "With the check off press «Try the push»."
+     },
+     {
+      "it": "Accendi «Controllo dei segreti prima del push» e prova di nuovo.",
+      "en": "Turn on «Secrets check before the push» and try again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: dove arriva il file di prova, nelle due prove?",
+     "en": "In window 2: where does the test file end up, in the two tries?"
+    }
+   },
+   "concetti": [
+    "CO59"
+   ],
+   "stato_animazione": {
+    "scena": "cancello",
+    "segreti": true,
+    "dockerfile": true,
+    "oscura": true,
+    "strumento": true,
+    "cancello": false,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "lunga",
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "incidente",
+   "titolo": {
+    "it": "4. Ripasso: la chiave è finita fuori",
+    "en": "4. Review: the key got out"
+   },
+   "narrazione": [
+    {
+     "it": "Ripasso da O9 · 5: chi l'ha copiata la usa finché resta valida. Prima la revoca, poi la chiave nuova; le altre due mosse dopo.",
+     "en": "Review from O9 · 5: whoever copied it uses it as long as it stays valid. First revoke, then the new key; the other two moves after."
+    },
+    {
+     "it": "Le chiavi con la scadenza, cambiate a date fisse, accorciano il danno anche se nessuno se ne accorge: qui 7 giorni o 365.",
+     "en": "Keys with an expiry, changed on fixed dates, shorten the damage even if nobody notices: here 7 days or 365."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Metti le quattro mosse nei quattro posti e premi «Prova questo ordine».",
+      "en": "Put the four moves in the four slots and press «Try this order»."
+     },
+     {
+      "it": "Scegli la scadenza «Breve».",
+      "en": "Choose the «Short» expiry."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quante ore resta usabile la chiave, se la revoca non è la prima mossa?",
+     "en": "In window 2: how many hours does the key stay usable, if revoking is not the first move?"
+    }
+   },
+   "concetti": [
+    "CO60"
+   ],
+   "stato_animazione": {
+    "scena": "incidente",
+    "segreti": true,
+    "dockerfile": true,
+    "oscura": true,
+    "strumento": true,
+    "cancello": true,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "lunga",
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "trova_copia",
+   "titolo": {
+    "it": "5. Decidi tu: quale file ha ancora la chiave?",
+    "en": "5. You decide: which file still has the key?"
+   },
+   "narrazione": [
+    {
+     "it": "Cinque file del pacchetto, quasi tutti già corretti: uno contiene ancora la chiave.",
+     "en": "Five files of the package, almost all already fixed: one still contains the key."
+    },
+    {
+     "it": "Esercizio 15, facoltativo, nel Codespace: config_modello.json e .gitignore.",
+     "en": "Exercise 15, optional, in the Codespace: config_modello.json and .gitignore."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli il file e premi «Controlla».",
+      "en": "Choose the file and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» finché i file sono controllati tutti.",
+      "en": "Press «Show the next one» until all the files are checked."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: perché quella riga è una copia della chiave?",
+     "en": "In window 4: why is that line a copy of the key?"
+    }
+   },
+   "concetti": [
+    "CO59"
+   ],
+   "stato_animazione": {
+    "scena": "trova",
+    "segreti": true,
+    "dockerfile": true,
+    "oscura": true,
+    "strumento": true,
+    "cancello": true,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "breve",
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Una chiave scritta in un file si copia nella storia del repo, nell'immagine, nel log, nei passi salvati e nel testo per il modello.",
+     "en": "A key written in a file gets copied into the repo history, the image, the log, the saved steps and the text for the model."
+    },
+    {
+     "it": "Vive solo nel segreto del Codespace, la legge lo strumento, e un controllo prima del push ferma il file che la contiene.",
+     "en": "It lives only in the Codespace secret, the tool reads it, and a check before the push stops the file that contains it."
+    },
+    {
+     "it": "Se esce: prima la revoca, poi la chiave nuova; le chiavi con la scadenza accorciano comunque il danno.",
+     "en": "If it gets out: first revoke, then the new key; keys with an expiry shorten the damage anyway."
+    }
+   ],
+   "concetti": [
+    "CO59",
+    "CO60",
+    "CO14"
+   ],
+   "stato_animazione": {
+    "scena": "correzioni",
+    "segreti": true,
+    "dockerfile": true,
+    "oscura": true,
+    "strumento": true,
+    "cancello": true,
+    "ordine": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "scadenza": "breve",
+    "scelta": "",
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "valore_mostrato": "gsk_••••",
+  "nome_variabile": "GROQ_API_KEY",
+  "ore_per_passo": 2,
+  "giorni_scadenza": {
+   "breve": 7,
+   "lunga": 365
+  },
+  "file_sorgente": "config_modello.json",
+  "copie": [
+   {
+    "id": "git",
+    "correzione": "segreti",
+    "nome": {
+     "it": "Storia del repo",
+     "en": "Repo history"
+    },
+    "con_chiave": {
+     "it": "a1b2c3 config_modello.json",
+     "en": "a1b2c3 config_modello.json"
+    },
+    "corretta": {
+     "it": "a1b2c3 senza chiave",
+     "en": "a1b2c3 without key"
+    }
+   },
+   {
+    "id": "immagine",
+    "correzione": "dockerfile",
+    "nome": {
+     "it": "Immagine Docker",
+     "en": "Docker image"
+    },
+    "con_chiave": {
+     "it": "ENV GROQ_API_KEY=gsk_••••",
+     "en": "ENV GROQ_API_KEY=gsk_••••"
+    },
+    "corretta": {
+     "it": "nessun ENV con la chiave",
+     "en": "no ENV with the key"
+    }
+   },
+   {
+    "id": "log",
+    "correzione": "oscura",
+    "nome": {
+     "it": "Riga di log",
+     "en": "Log line"
+    },
+    "con_chiave": {
+     "it": "401 chiave gsk_•••• errata",
+     "en": "401 key gsk_•••• wrong"
+    },
+    "corretta": {
+     "it": "401 chiave **** errata",
+     "en": "401 key **** wrong"
+    }
+   },
+   {
+    "id": "traccia",
+    "correzione": "oscura",
+    "nome": {
+     "it": "Passi salvati dell'agente",
+     "en": "Agent's saved steps"
+    },
+    "con_chiave": {
+     "it": "args.chiave=gsk_••••",
+     "en": "args.key=gsk_••••"
+    },
+    "corretta": {
+     "it": "args.chiave=****",
+     "en": "args.key=****"
+    }
+   },
+   {
+    "id": "contesto",
+    "correzione": "strumento",
+    "nome": {
+     "it": "Testo per il modello",
+     "en": "Text for the model"
+    },
+    "con_chiave": {
+     "it": "Usa la chiave gsk_••••",
+     "en": "Use the key gsk_••••"
+    },
+    "corretta": {
+     "it": "Chiama leggi_contatto()",
+     "en": "Call leggi_contatto()"
+    }
+   }
   ],
-  "scenario": {
-    "valore_mostrato": "gsk_••••",
-    "nome_variabile": "GROQ_API_KEY",
-    "ore_per_passo": 2,
-    "giorni_scadenza": { "breve": 7, "lunga": 365 },
-    "file_sorgente": "config_modello.json",
-    "copie": [
-      {
-        "id": "git", "correzione": "segreti",
-        "nome": { "it": "Storia git", "en": "Git history" },
-        "con_chiave": { "it": "a1b2c3 config_modello.json", "en": "a1b2c3 config_modello.json" },
-        "corretta": { "it": "a1b2c3 senza segreti", "en": "a1b2c3 without secrets" }
-      },
-      {
-        "id": "immagine", "correzione": "dockerfile",
-        "nome": { "it": "Strato dell'immagine", "en": "Image layer" },
-        "con_chiave": { "it": "ENV GROQ_API_KEY=gsk_••••", "en": "ENV GROQ_API_KEY=gsk_••••" },
-        "corretta": { "it": "nessun ENV con segreti", "en": "no ENV with secrets" }
-      },
-      {
-        "id": "log", "correzione": "oscura",
-        "nome": { "it": "Riga di log", "en": "Log line" },
-        "con_chiave": { "it": "401 chiave gsk_•••• errata", "en": "401 key gsk_•••• wrong" },
-        "corretta": { "it": "401 chiave **** errata", "en": "401 key **** wrong" }
-      },
-      {
-        "id": "traccia", "correzione": "oscura",
-        "nome": { "it": "Passo della traccia", "en": "Trace step" },
-        "con_chiave": { "it": "args.chiave=gsk_••••", "en": "args.key=gsk_••••" },
-        "corretta": { "it": "args.chiave=****", "en": "args.key=****" }
-      },
-      {
-        "id": "contesto", "correzione": "strumento",
-        "nome": { "it": "Contesto del modello", "en": "Model's context" },
-        "con_chiave": { "it": "Usa la chiave gsk_••••", "en": "Use the key gsk_••••" },
-        "corretta": { "it": "Chiama classifica(testo)", "en": "Call classifica(testo)" }
-      }
-    ],
-    "correzioni": ["segreti", "dockerfile", "oscura", "strumento"],
-    "tappe": ["scrivi", "commit", "build", "esegui"],
-    "tappa_copia": { "git": "commit", "immagine": "build", "log": "esegui", "traccia": "esegui", "contesto": "esegui" },
-    "file_prova": "test_groq.py",
-    "carte": ["revoca", "nuova_chiave", "controlla_uso", "pulisci_storia"],
-    "ordine_giusto": ["revoca", "nuova_chiave", "controlla_uso", "pulisci_storia"],
-    "file_trova": [
-      { "id": "config", "nome": "config_modello.json", "riga": { "it": "variabile: GROQ_API_KEY", "en": "variable: GROQ_API_KEY" }, "chiave": false },
-      { "id": "gitignore", "nome": ".gitignore", "riga": { "it": ".env", "en": ".env" }, "chiave": false },
-      { "id": "registro", "nome": "registro.log", "riga": { "it": "401 chiave gsk_•••• errata", "en": "401 key gsk_•••• wrong" }, "chiave": true },
-      { "id": "traccia", "nome": "traccia.json", "riga": { "it": "args.chiave=****", "en": "args.key=****" }, "chiave": false },
-      { "id": "dockerfile", "nome": "Dockerfile", "riga": { "it": "CMD python -m smistatore", "en": "CMD python -m smistatore" }, "chiave": false }
-    ],
-    "etichette": {
-      "titolo_scena": { "it": "LA CHIAVE CHE SI MOLTIPLICA", "en": "THE KEY THAT MULTIPLIES" },
-      "descrizione_scena": { "it": "Una chiave parte da config_modello.json e si copia in storia git, immagine, log, traccia e contesto del modello; sotto, il percorso, il controllo prima del push o la linea del tempo del rimedio.", "en": "A key starts from config_modello.json and gets copied into git history, image, log, trace and the model's context; below, the path, the check before the push or the remedy timeline." },
-      "cont_copie": { "it": "copie della chiave", "en": "copies of the key" },
-      "cont_ore": { "it": "ore di esposizione", "en": "hours of exposure" },
-      "riga_chiave": { "it": "chiave: \"{valore}\"", "en": "key: \"{valore}\"" },
-      "riga_variabile": { "it": "variabile: {nome}", "en": "variable: {nome}" },
-      "segreti": { "it": "Segreti di Codespaces", "en": "Codespaces secrets" },
-      "segreti_vuoto": { "it": "vuoto", "en": "empty" },
-      "assente": { "it": "nessuna copia", "en": "no copy" },
-      "tappa_scrivi": { "it": "scrivi", "en": "write" },
-      "tappa_commit": { "it": "commit", "en": "commit" },
-      "tappa_build": { "it": "build", "en": "build" },
-      "tappa_esegui": { "it": "esegui", "en": "run" },
-      "percorso_titolo": { "it": "Percorso del progetto", "en": "Project path" },
-      "push_titolo": { "it": "Push del file di prova", "en": "Push of the test file" },
-      "commit_locale": { "it": "commit locale", "en": "local commit" },
-      "controllo_push": { "it": "controllo", "en": "check" },
-      "github": { "it": "repo pubblico", "en": "public repo" },
-      "nota_respinto": { "it": "push respinto: chiave in {file}", "en": "push rejected: key in {file}" },
-      "nota_pubblico": { "it": "chiave pubblica in {file}", "en": "key public in {file}" },
-      "linea_titolo": { "it": "Finestra di esposizione (ore illustrative)", "en": "Exposure window (illustrative hours)" },
-      "scade_fra": { "it": "scade fra {giorni} giorni", "en": "expires in {giorni} days" },
-      "trova_titolo": { "it": "Cerca la chiave in ogni file", "en": "Look for the key in every file" },
-      "titolo_comandi": { "it": "Comandi", "en": "Controls" },
-      "esegui": { "it": "Esegui il percorso", "en": "Run the path" },
-      "correzioni": { "it": "Correzioni", "en": "Fixes" },
-      "c_segreti": { "it": "Chiave nei segreti di Codespaces", "en": "Key in the Codespaces secrets" },
-      "c_dockerfile": { "it": "Niente ENV o ARG con la chiave", "en": "No ENV or ARG with the key" },
-      "c_oscura": { "it": "Oscura log e tracce", "en": "Mask logs and traces" },
-      "c_strumento": { "it": "Lo strumento legge la variabile", "en": "The tool reads the variable" },
-      "cancello": { "it": "Controllo dei segreti prima del push", "en": "Secrets check before the push" },
-      "prova_push": { "it": "Prova il push", "en": "Try the push" },
-      "ordine": { "it": "Ordine del rimedio", "en": "Order of the remedy" },
-      "posto": { "it": "{n}° passo", "en": "Step {n}" },
-      "scadenza": { "it": "Scadenza della chiave", "en": "Key expiry" },
-      "scadenza_breve": { "it": "Breve", "en": "Short" },
-      "scadenza_lunga": { "it": "Lunga", "en": "Long" },
-      "avvia": { "it": "Avvia il rimedio", "en": "Start the remedy" },
-      "scegli": { "it": "— scegli —", "en": "— choose —" },
-      "scelta": { "it": "Il file con la chiave", "en": "The file with the key" },
-      "controlla": { "it": "Controlla", "en": "Check" },
-      "titolo_destra": { "it": "Che cosa succede", "en": "What happens" },
-      "titolo_trova": { "it": "Trova la copia", "en": "Find the copy" },
-      "consegna_trova": { "it": "Scegli un file nella finestra 3, poi premi «Controlla».", "en": "Choose a file in window 3, then press «Check»." },
-      "diario": { "it": "Ultime prove", "en": "Latest attempts" },
-      "diario_vuoto": { "it": "Ancora nessuna prova fatta da te.", "en": "No attempt made by you yet." },
-      "regola": { "it": "Il segreto vive in un solo posto, i segreti; ovunque altro c'è solo il suo nome.", "en": "The secret lives in one place only, the secrets store; everywhere else there is only its name." },
-      "esercizio": { "it": "In pratica: esercizio 15 «Il recinto dell'agente», file config_modello.json e .gitignore (controllo bloccante sui segreti).", "en": "In practice: exercise 15 «The agent's fence», files config_modello.json and .gitignore (blocking secrets check)." }
-    },
-    "nomi_carte": {
-      "revoca": { "it": "Revoca la chiave", "en": "Revoke the key" },
-      "nuova_chiave": { "it": "Nuova chiave nei segreti", "en": "New key in the secrets" },
-      "controlla_uso": { "it": "Controlla l'uso nei registri", "en": "Check use in the logs" },
-      "pulisci_storia": { "it": "Pulisci la storia git", "en": "Clean the git history" }
-    },
-    "testi": {
-      "esito_copie_0": { "it": "La chiave non arriva in nessuna copia: vive solo nei segreti.", "en": "The key reaches no copy: it lives only in the secrets." },
-      "esito_copie_1": { "it": "La chiave è in 1 copia: {elenco}.", "en": "The key is in 1 copy: {elenco}." },
-      "esito_copie_n": { "it": "La chiave è in {n} copie: {elenco}.", "en": "The key is in {n} copies: {elenco}." },
-      "esito_push_fermo": { "it": "Il controllo trova la chiave in {file} e respinge il push: la chiave non esce dal tuo computer.", "en": "The check finds the key in {file} and rejects the push: the key does not leave your computer." },
-      "esito_push_uscito": { "it": "Senza controllo {file} arriva nel repo pubblico: la chiave è uscita e va revocata.", "en": "Without a check {file} reaches the public repo: the key got out and must be revoked." },
-      "esito_ordine_incompleto": { "it": "Metti ogni carta una volta sola nei quattro passi.", "en": "Put each card exactly once in the four steps." },
-      "esito_ordine_giusto": { "it": "La revoca chiude subito la finestra: {ore} ore di esposizione. La storia pulita per ultima non lascia niente di valido da trovare.", "en": "Revoking closes the window at once: {ore} hours of exposure. The history cleaned last leaves nothing valid to find." },
-      "esito_ordine_tardi": { "it": "La chiave resta valida fino alla revoca: {ore} ore di esposizione. Chi l'ha già copiata la usa anche dopo la pulizia della storia.", "en": "The key stays valid until it is revoked: {ore} hours of exposure. Whoever already copied it uses it even after the history is cleaned." },
-      "esito_ordine_storia": { "it": "Revoca per prima, bene: {ore} ore di esposizione. Ma la storia va pulita per ultima, quando la chiave non vale più niente.", "en": "Revoke first, good: {ore} hours of exposure. But the history is cleaned last, when the key is worth nothing." },
-      "esito_scadenza": { "it": "Se nessuno se ne accorge, la chiave scade da sola fra {giorni} giorni.", "en": "If nobody notices, the key expires by itself in {giorni} days." },
-      "diario_riga": { "it": "{cosa} → {esito}", "en": "{cosa} → {esito}" },
-      "ver_giusto": { "it": "Giusto: {nome} contiene «{riga}». Un messaggio d'errore che stampa la chiave è una copia.", "en": "Right: {nome} contains «{riga}». An error message that prints the key is a copy." },
-      "ver_sbagliato": { "it": "No: {scelto} è pulito. La chiave è in {nome}: «{riga}». Un messaggio d'errore che stampa la chiave è una copia.", "en": "No: {scelto} is clean. The key is in {nome}: «{riga}». An error message that prints the key is a copy." },
-      "ver_vuoto": { "it": "Senza risposta. La chiave è in {nome}: «{riga}».", "en": "No answer. The key is in {nome}: «{riga}»." }
-    }
+  "correzioni": [
+   "segreti",
+   "dockerfile",
+   "oscura",
+   "strumento"
+  ],
+  "tappe": [
+   "scrivi",
+   "commit",
+   "build",
+   "esegui"
+  ],
+  "tappa_copia": {
+   "git": "commit",
+   "immagine": "build",
+   "log": "esegui",
+   "traccia": "esegui",
+   "contesto": "esegui"
   },
-  "domande": []
+  "file_prova": "test_groq.py",
+  "carte": [
+   "revoca",
+   "nuova_chiave",
+   "controlla_uso",
+   "pulisci_storia"
+  ],
+  "ordine_giusto": [
+   "revoca",
+   "nuova_chiave",
+   "controlla_uso",
+   "pulisci_storia"
+  ],
+  "file_trova": [
+   {
+    "id": "config",
+    "nome": "config_modello.json",
+    "riga": {
+     "it": "variabile: GROQ_API_KEY",
+     "en": "variable: GROQ_API_KEY"
+    },
+    "chiave": false
+   },
+   {
+    "id": "gitignore",
+    "nome": ".gitignore",
+    "riga": {
+     "it": ".env",
+     "en": ".env"
+    },
+    "chiave": false
+   },
+   {
+    "id": "registro",
+    "nome": "agente.log",
+    "riga": {
+     "it": "401 chiave gsk_•••• errata",
+     "en": "401 key gsk_•••• wrong"
+    },
+    "chiave": true
+   },
+   {
+    "id": "traccia",
+    "nome": "passi.json",
+    "riga": {
+     "it": "args.chiave=****",
+     "en": "args.key=****"
+    },
+    "chiave": false
+   },
+   {
+    "id": "dockerfile",
+    "nome": "Dockerfile",
+    "riga": {
+     "it": "CMD python -m agente",
+     "en": "CMD python -m agente"
+    },
+    "chiave": false
+   }
+  ],
+  "etichette": {
+   "titolo_scena": {
+    "it": "TUTTE LE COPIE DI UNA CHIAVE",
+    "en": "EVERY COPY OF A KEY"
+   },
+   "descrizione_scena": {
+    "it": "Una chiave parte da config_modello.json e si copia in storia del repo, immagine Docker, log, passi salvati e testo per il modello; sotto, il percorso, il controllo prima del push o le ore in cui la chiave si può usare.",
+    "en": "A key starts from config_modello.json and gets copied into repo history, Docker image, log, saved steps and text for the model; below, the path, the check before the push or the hours the key can be used."
+   },
+   "cont_copie": {
+    "it": "copie della chiave",
+    "en": "copies of the key"
+   },
+   "cont_ore": {
+    "it": "ore con la chiave usabile",
+    "en": "hours the key is usable"
+   },
+   "riga_chiave": {
+    "it": "chiave: \"{valore}\"",
+    "en": "key: \"{valore}\""
+   },
+   "riga_variabile": {
+    "it": "variabile: {nome}",
+    "en": "variable: {nome}"
+   },
+   "segreti": {
+    "it": "Segreto del Codespace",
+    "en": "Codespace secret"
+   },
+   "segreti_vuoto": {
+    "it": "vuoto",
+    "en": "empty"
+   },
+   "assente": {
+    "it": "nessuna copia",
+    "en": "no copy"
+   },
+   "tappa_scrivi": {
+    "it": "scrivi",
+    "en": "write"
+   },
+   "tappa_commit": {
+    "it": "commit",
+    "en": "commit"
+   },
+   "tappa_build": {
+    "it": "build",
+    "en": "build"
+   },
+   "tappa_esegui": {
+    "it": "esegui",
+    "en": "run"
+   },
+   "percorso_titolo": {
+    "it": "Percorso del progetto",
+    "en": "Project path"
+   },
+   "push_titolo": {
+    "it": "Push del file di prova",
+    "en": "Push of the test file"
+   },
+   "commit_locale": {
+    "it": "commit locale",
+    "en": "local commit"
+   },
+   "controllo_push": {
+    "it": "controllo",
+    "en": "check"
+   },
+   "github": {
+    "it": "repo pubblico",
+    "en": "public repo"
+   },
+   "nota_respinto": {
+    "it": "push fermato: chiave in {file}",
+    "en": "push stopped: key in {file}"
+   },
+   "nota_pubblico": {
+    "it": "chiave pubblica in {file}",
+    "en": "key public in {file}"
+   },
+   "linea_titolo": {
+    "it": "Ore con la chiave usabile (d'esempio)",
+    "en": "Hours the key is usable (example)"
+   },
+   "scade_fra": {
+    "it": "scade fra {giorni} giorni",
+    "en": "expires in {giorni} days"
+   },
+   "trova_titolo": {
+    "it": "Quale file ha ancora la chiave?",
+    "en": "Which file still has the key?"
+   },
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Controls"
+   },
+   "esegui": {
+    "it": "Esegui il percorso",
+    "en": "Run the path"
+   },
+   "correzioni": {
+    "it": "Correzioni",
+    "en": "Fixes"
+   },
+   "c_segreti": {
+    "it": "Chiave nel segreto del Codespace",
+    "en": "Key in the Codespace secret"
+   },
+   "c_dockerfile": {
+    "it": "Niente ENV o ARG con la chiave",
+    "en": "No ENV or ARG with the key"
+   },
+   "c_oscura": {
+    "it": "Oscura log e passi salvati",
+    "en": "Hide logs and saved steps"
+   },
+   "c_strumento": {
+    "it": "Lo strumento legge la variabile",
+    "en": "The tool reads the variable"
+   },
+   "cancello": {
+    "it": "Controllo dei segreti prima del push",
+    "en": "Secrets check before the push"
+   },
+   "prova_push": {
+    "it": "Prova il push",
+    "en": "Try the push"
+   },
+   "ordine": {
+    "it": "Ordine delle mosse",
+    "en": "Order of the moves"
+   },
+   "posto": {
+    "it": "Mossa {n}",
+    "en": "Move {n}"
+   },
+   "scadenza": {
+    "it": "Scadenza della chiave",
+    "en": "Key expiry"
+   },
+   "scadenza_breve": {
+    "it": "Breve",
+    "en": "Short"
+   },
+   "scadenza_lunga": {
+    "it": "Lunga",
+    "en": "Long"
+   },
+   "avvia": {
+    "it": "Prova questo ordine",
+    "en": "Try this order"
+   },
+   "scegli": {
+    "it": "— scegli —",
+    "en": "— choose —"
+   },
+   "scelta": {
+    "it": "Il file con la chiave",
+    "en": "The file with the key"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "titolo_trova": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "consegna_trova": {
+    "it": "Scegli un file nella finestra 3, poi premi «Controlla».",
+    "en": "Choose a file in window 3, then press «Check»."
+   },
+   "diario": {
+    "it": "Ultime prove",
+    "en": "Latest attempts"
+   },
+   "diario_vuoto": {
+    "it": "Ancora nessuna prova fatta da te.",
+    "en": "No attempt made by you yet."
+   },
+   "regola": {
+    "it": "La chiave vive in un solo posto, il segreto del Codespace; ovunque altro c'è solo il suo nome.",
+    "en": "The key lives in one place only, the Codespace secret; everywhere else there is only its name."
+   },
+   "esercizio": {
+    "it": "Esercizio 15, facoltativo, nel Codespace: config_modello.json e .gitignore (il controllo dei segreti blocca il voto).",
+    "en": "Exercise 15, optional, in the Codespace: config_modello.json and .gitignore (the secrets check blocks the grade)."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   }
+  },
+  "nomi_carte": {
+   "revoca": {
+    "it": "Revoca la chiave",
+    "en": "Revoke the key"
+   },
+   "nuova_chiave": {
+    "it": "Crea una chiave nuova",
+    "en": "Create a new key"
+   },
+   "controlla_uso": {
+    "it": "Controlla chi l'ha usata",
+    "en": "Check who used it"
+   },
+   "pulisci_storia": {
+    "it": "Cancella la chiave dai file",
+    "en": "Delete the key from files"
+   }
+  },
+  "testi": {
+   "esito_copie_0": {
+    "it": "La chiave non arriva in nessuna copia: vive solo nel segreto.",
+    "en": "The key reaches no copy: it lives only in the secret."
+   },
+   "esito_copie_1": {
+    "it": "La chiave è in 1 copia: {elenco}.",
+    "en": "The key is in 1 copy: {elenco}."
+   },
+   "esito_copie_n": {
+    "it": "La chiave è in {n} copie: {elenco}.",
+    "en": "The key is in {n} copies: {elenco}."
+   },
+   "esito_push_fermo": {
+    "it": "Il controllo trova la chiave in {file} e ferma il push: la chiave non esce dal tuo computer.",
+    "en": "The check finds the key in {file} and stops the push: the key does not leave your computer."
+   },
+   "esito_push_uscito": {
+    "it": "Senza controllo {file} arriva nel repo pubblico: la chiave è finita fuori e va revocata.",
+    "en": "Without a check {file} reaches the public repo: the key got out and must be revoked."
+   },
+   "esito_ordine_incompleto": {
+    "it": "Metti ogni mossa una volta sola nei quattro posti.",
+    "en": "Put each move exactly once in the four slots."
+   },
+   "esito_ordine_giusto": {
+    "it": "La revoca chiude subito le ore di rischio: {ore} ore con la chiave usabile. Poi la chiave nuova rimette l'agente al lavoro.",
+    "en": "Revoking closes the risky hours at once: {ore} hours with the key usable. Then the new key puts the agent back to work."
+   },
+   "esito_ordine_tardi": {
+    "it": "La chiave resta valida fino alla revoca: {ore} ore con la chiave usabile. Chi l'ha già copiata la usa anche dopo che l'hai cancellata dai file.",
+    "en": "The key stays valid until it is revoked: {ore} hours with the key usable. Whoever already copied it uses it even after you deleted it from the files."
+   },
+   "esito_scadenza": {
+    "it": "Se nessuno se ne accorge, la chiave scade da sola fra {giorni} giorni.",
+    "en": "If nobody notices, the key expires by itself in {giorni} days."
+   },
+   "diario_riga": {
+    "it": "{cosa} → {esito}",
+    "en": "{cosa} → {esito}"
+   },
+   "ver_giusto": {
+    "it": "Giusto: {nome} contiene «{riga}». Un messaggio d'errore che stampa la chiave è una copia.",
+    "en": "Right: {nome} contains «{riga}». An error message that prints the key is a copy."
+   },
+   "ver_sbagliato": {
+    "it": "Non è così: {scelto} è pulito. La chiave è in {nome}: «{riga}». Un messaggio d'errore che stampa la chiave è una copia.",
+    "en": "Not quite: {scelto} is clean. The key is in {nome}: «{riga}». An error message that prints the key is a copy."
+   },
+   "ver_vuoto": {
+    "it": "Senza risposta. La chiave è in {nome}: «{riga}».",
+    "en": "No answer. The key is in {nome}: «{riga}»."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   },
+   "esito_ordine_nuova": {
+    "it": "Revoca per prima, bene: {ore} ore con la chiave usabile. Ma subito dopo serve la chiave nuova: fino ad allora l'agente è fermo.",
+    "en": "Revoke first, good: {ore} hours with the key usable. But the new key is needed right after: until then the agent is stopped."
+   }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "chiave gialla",
+      "en": "yellow key"
+     },
+     "significa": {
+      "it": "il valore della chiave: dove compare, lì c'è una copia",
+      "en": "the key's value: wherever it appears, there is a copy"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo in alto a sinistra",
+      "en": "box at the top left"
+     },
+     "significa": {
+      "it": "il file config_modello.json",
+      "en": "the config_modello.json file"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo viola",
+      "en": "purple box"
+     },
+     "significa": {
+      "it": "il segreto del Codespace; l'anello è la scadenza",
+      "en": "the Codespace secret; the ring is the expiry"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangoli a destra",
+      "en": "boxes on the right"
+     },
+     "significa": {
+      "it": "le copie (rosse con la chiave, verdi pulite), le mosse o i file",
+      "en": "the copies (red with the key, green clean), the moves or the files"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo in basso",
+      "en": "box at the bottom"
+     },
+     "significa": {
+      "it": "il percorso, il push o le ore con la chiave usabile",
+      "en": "the path, the push or the hours the key is usable"
+     }
+    }
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "In O9 · 5 la chiave",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Scritta in config_modello.json, la chiave si",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• nella storia del repo, a",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• nell'immagine Docker, se il Dockerfile",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• nel log e nei passi",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "copie",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "• nel testo che legge il",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "correzioni",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso da O5: la chiave vive",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "correzioni",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Poi una correzione per copia: niente",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "correzioni",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Il file .env, con i valori",
+   "fonti": [
+    "CODESPACES-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "cancello",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Errore voluto: un collega incolla la",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "cancello",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un controllo dei segreti cerca le",
+   "fonti": [
+    "GH-SEGRETI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "cancello",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "GitHub ne ha uno simile, acceso",
+   "fonti": [
+    "GH-SEGRETI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "incidente",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso da O9 · 5: chi",
+   "fonti": [
+    "GH-SEGRETI"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "incidente",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Le chiavi con la scadenza, cambiate",
+   "fonti": [
+    "OWASP-SECRETS-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "trova_copia",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Cinque file del pacchetto, quasi tutti",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "trova_copia",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Esercizio 15, facoltativo, nel Codespace: config_modello.json",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Una chiave scritta in un file",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Vive solo nel segreto del Codespace,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Se esce: prima la revoca, poi",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

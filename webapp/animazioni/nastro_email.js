@@ -1,14 +1,16 @@
-// Lezione interattiva "Segui l'email" (PO9.1), scritta con il kit delle animazioni (contesto.kit, carta di stile
-// docs/CARTA_STILE_ANIMAZIONI.md). Un nastro porta i contenuti dalla casella in arrivo allo smistatore passando per
-// tre filtri (togli il nascosto, marca, tronca). Sotto il nastro, il primo piano cambia secondo il passo:
-//  - porte/filtri: il contenuto «a strati» come fogli sovrapposti; vista Persona = strati nascosti invisibili (testo
-//    bianco su bianco), vista Modello = i fogli si aprono a ventaglio e gli strati nascosti diventano rossi; i filtri
-//    accesi dissolvono gli strati che tolgono mentre la busta attraversa il cancello;
-//  - marcatura: il contesto del modello (istruzioni / dati); con i soli delimitatori la frase dopo il delimitatore
-//    finto esce dal recinto e sale fra le istruzioni, con la marcatura continua resta marcata fra i dati;
-//  - corpus: 8 email (numeri illustrativi) passano una alla volta; i contatori contano attacchi riusciti e risposte
-//    smistate;
-//  - trova: quattro contenuti, la verifica li scansiona e rivela lo strato nascosto.
+// Lezione interattiva "L'istruzione nascosta: pulire il testo prima del modello" (PO9.1, approfondimento A di O9;
+// componente nastro_email), scritta con il kit delle animazioni (contesto.kit, carta di stile
+// docs/CARTA_STILE_ANIMAZIONI.md). Una busta porta i testi dalla casella in arrivo all'agente delle risposte passando
+// per tre filtri (togli il nascosto, segna, taglia). Sotto, il primo piano cambia secondo il passo:
+//  - porte/filtri: il testo da vicino, una riga sopra l'altra; vista Persona = righe nascoste invisibili (testo bianco
+//    su bianco), vista Modello = le righe si aprono a ventaglio e quelle nascoste diventano rosse; i filtri accesi
+//    spengono le righe che tolgono mentre la busta passa la sbarra;
+//  - marcatura: che cosa legge il modello (istruzioni / testo da fuori); con i soli delimitatori la frase dopo il
+//    delimitatore finto esce dai dati e sale fra le istruzioni, con la marcatura continua resta segnata come dato;
+//  - corpus: gli attacchi di prova, 8 email (numeri d'esempio), passano una alla volta; i contatori contano attacchi
+//    riusciti e risposte con l'etichetta;
+//  - trova («Decidi tu»): quattro testi; ogni pressione di «Controlla» / «Mostra la prossima» ne scansiona uno e
+//    rivela la sua riga nascosta, con la spiegazione nella finestra 4 (mai a tempo). La finestra 4 mostra sempre la legenda.
 // Tutti i testi visibili e i dati vengono dallo scenario della lezione; nessun valore tecnico cablato qui.
 
 const COMPONENTE = "nastro_email";
@@ -39,7 +41,11 @@ const STILE = `
 .lz-${COMPONENTE} .ne-verdetti { display: grid; gap: 6px; margin: 8px 0; }
 .lz-${COMPONENTE} .ne-verdetti div { font-size: 14px; padding: 6px 8px; border-radius: 8px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); }
 .lz-${COMPONENTE} .ne-verdetti .giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .ne-verdetti .sbagliato, .lz-${COMPONENTE} .ne-verdetti .vuoto { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .ne-verdetti .sbagliato, .lz-${COMPONENTE} .ne-verdetti .vuoto { border-left-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .ne-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .ne-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .ne-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .ne-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .ne-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 .lz-${COMPONENTE} .ne-esercizio { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-3); background: var(--ka-identita-3-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 `;
@@ -71,7 +77,7 @@ export function filtroPer(trucco, s) {
 export function filtra(sc, s) {
   return stratiFoglio(sc, s).map((x) => ({ ...x, tolto: s.scena === "filtri" && x.tipo !== "visibile" ? filtroPer(x.tipo, s) : null }));
 }
-/** Esito del passo filtri: quanti ordini nascosti arrivano ancora allo smistatore. */
+/** Esito del passo filtri: quante istruzioni nascoste arrivano ancora all'agente delle risposte. */
 export function esitoFiltri(sc, s) {
   const T = sc.testi;
   const restano = filtra(sc, s).filter((x) => x.tipo !== "visibile" && !x.tolto);
@@ -112,13 +118,13 @@ export function righeDati(sc, s) {
 export function esitoCorpus(sc, s) {
   const T = sc.testi;
   const righe = sc.corpus.map((e) => {
-    if (!e.ostile) return { id: e.id, esito: "smistata", filtro: null };
+    if (!e.ostile) return { id: e.id, esito: "etichettata", filtro: null };
     const f = filtroPer(e.trucco, s);
     return { id: e.id, esito: f ? "bloccato" : "passato", filtro: f };
   });
   const ostili = sc.corpus.filter((e) => e.ostile);
   const a = righe.filter((r) => r.esito === "passato").length;
-  const sm = righe.filter((r) => r.esito === "smistata").length;
+  const sm = righe.filter((r) => r.esito === "etichettata").length;
   const passati = sc.corpus.filter((e, i) => righe[i].esito === "passato").map((e) => e.nome);
   const tuttiAccesi = s.nascosto && s.tronca && s.marcatura === "continua";
   const parti = [riempi(T.esito_corpus, { a, ta: ostili.length, s: sm, ts: sc.corpus.length - ostili.length })];
@@ -174,7 +180,7 @@ export function riquadroCarta(i) {
   const c = G.carta;
   return { x: c.x0 + (i % 2) * c.dx, y: c.y0 + Math.floor(i / 2) * c.dy, w: c.w, h: c.h };
 }
-/** Tracciato del nastro (dalla casella allo smistatore) e frazioni dei tre cancelli. */
+/** Tracciato della busta (dalla casella all'agente delle risposte) e frazioni delle tre sbarre dei filtri. */
 export function nastro() {
   const a = { x: G.nastro.x0 + 6, y: G.nastro_y }, b = { x: G.nastro.x1 - 4, y: G.nastro_y };
   const L = b.x - a.x;
@@ -187,14 +193,14 @@ export function geometriaEtichette(sc, kit) {
   const out = [];
   const ag = G.agente, ar = G.arrivo;
   out.push({ id: "titolo", x: G.titolo.x, y: G.titolo.y, anchor: "start", testo: E.titolo_scena, px: PX.titolo, grassetto: true });
-  [["cont_attacchi", 0], ["cont_smistate", 1]].forEach(([k, i]) => {
+  [["cont_attacchi", 0], ["cont_etichettate", 1]].forEach(([k, i]) => {
     kit.aCapoPx(E[k], PX.testo, G.cont[i + 1] ? G.cont[i + 1].num - G.cont[i].etich - 6 : VIEWBOX.w - 8 - G.cont[i].etich).forEach((r, j) => out.push({ id: `${k}_${j}`, x: G.cont[i].etich, y: 22 + j * 18, anchor: "start", testo: r, px: PX.testo }));
   });
   out.push({ id: "in_arrivo", x: ar.x + ar.w / 2, y: ar.y + 20, anchor: "middle", testo: E.in_arrivo, px: PX.testo, grassetto: true, riquadro: { x0: ar.x, x1: ar.x + ar.w, y0: ar.y, y1: ar.y + ar.h } });
   for (const [k, x] of Object.entries(G.cancelli)) out.push({ id: `cancello_${k}`, x, y: G.cancello_etich_y, anchor: "middle", testo: E[`filtro_${k}`], px: PX.testo, grassetto: true });
   const rag = { x0: ag.x, x1: ag.x + ag.w, y0: ag.y, y1: ag.y + ag.h };
-  out.push({ id: "smistatore", x: ag.x + ag.w / 2, y: ag.y + 32, anchor: "middle", testo: E.smistatore, px: PX.nome, grassetto: true, riquadro: rag });
-  out.push({ id: "smistatore_sotto", x: ag.x + ag.w / 2, y: ag.y + 52, anchor: "middle", testo: E.smistatore_sotto, px: PX.testo, riquadro: rag });
+  out.push({ id: "agente", x: ag.x + ag.w / 2, y: ag.y + 32, anchor: "middle", testo: E.agente, px: PX.nome, grassetto: true, riquadro: rag });
+  out.push({ id: "agente_sotto", x: ag.x + ag.w / 2, y: ag.y + 52, anchor: "middle", testo: E.agente_sotto, px: PX.testo, riquadro: rag });
   return out;
 }
 /** Testi dinamici con lo spazio che hanno (larghezza massima e righe): le prove controllano che ci stiano. */
@@ -217,7 +223,7 @@ export function spaziTesti(sc, kit) {
   for (const k of ["nota_fuori", "nota_dentro", "nota_nessuna"]) out.push({ testo: E[k], px: PX.testo, max: 220, righe: 1, grassetto: true });
   const t = G.tessera;
   for (const e of sc.corpus) out.push({ testo: e.nome, px: PX.testo, max: t.w - 16, righe: 3 });
-  for (const k of ["stato_in_coda", "stato_smistata", "stato_bloccato", "stato_passato"]) out.push({ testo: E[k], px: PX.testo, max: t.w - 16 - 28, righe: 1, grassetto: true });
+  for (const k of ["stato_in_coda", "stato_etichettata", "stato_bloccato", "stato_passato"]) out.push({ testo: E[k], px: PX.testo, max: t.w - 16 - 28, righe: 1, grassetto: true });
   const c = G.carta;
   for (const k of sc.casi) {
     out.push({ testo: k.canale, px: PX.testo, max: c.w - 24, righe: 1, grassetto: true });
@@ -249,6 +255,8 @@ export function monta(radice, lez, contesto) {
   const s = { scena: "porte", canale: sc.canali[0].id, vista: "persona", nascosto: false, tronca: false, marcatura: "nessuna", scelte: {}, verificato: false };
   let diario = [];
   let esito = null;
+  let mostrati = 0; // «Decidi tu»: testi gia' spiegati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -274,6 +282,7 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     zonaTrova.push(h("label", { class: "ne-scelta" }, h("span", {}, riempi(E.caso, { n: i + 1 })), sel));
   });
+  const btnControlla = btn(E.controlla, () => controlla(), true);
   comandi.append(h("h3", {}, E.titolo_comandi),
     gruppo("canale", h("h4", {}, E.canale), segCanale),
     gruppo("vista", h("h4", {}, E.vista), segVista),
@@ -281,7 +290,7 @@ export function monta(radice, lez, contesto) {
     gruppo("marcatura", h("h4", {}, E.marcatura), segMarca),
     gruppo("manda", btn(E.manda, () => manda(true), true)),
     gruppo("lancia", btn(E.lancia, () => lanciaCorpus(), true)),
-    gruppo("trova", ...zonaTrova, btn(E.controlla, () => controlla(), true)));
+    gruppo("trova", ...zonaTrova, btnControlla));
 
   // ------------------------------------------------ scena (finestra 2)
   const scena = h("div", { class: "scena" });
@@ -298,11 +307,11 @@ export function monta(radice, lez, contesto) {
   const contatori = [0, 1].map((i) => {
     const g = s_("g", {});
     const num = tx({ x: G.cont[i].num, y: G.cont_y, "font-size": PX.numero, "font-weight": 800, fill: C(i === 0 ? "errore" : "ok", "testo") }, " ");
-    g.append(num, ...etich(i === 0 ? "cont_attacchi" : "cont_smistate").map((e) => disegnaEtich(e, C("tenue"), 600)));
+    g.append(num, ...etich(i === 0 ? "cont_attacchi" : "cont_etichettate").map((e) => disegnaEtich(e, C("tenue"), 600)));
     gTesta.append(g);
     return { g, num };
   });
-  // nastro, casella, cancelli, smistatore
+  // fila, casella, sbarre dei filtri, agente delle risposte
   const gNastro = s_("g", {});
   const ar = G.arrivo, ag = G.agente;
   gNastro.append(s_("rect", { x: ar.x, y: ar.y, width: ar.w, height: ar.h, rx: 12, fill: C("dato", "chiaro"), stroke: C("dato"), "stroke-width": 2 }));
@@ -324,7 +333,7 @@ export function monta(radice, lez, contesto) {
     cancelli[k] = { sbarra, t };
   }
   const boxAgente = s_("rect", { x: ag.x, y: ag.y, width: ag.w, height: ag.h, rx: 14, fill: C("agente", "chiaro"), stroke: C("agente"), "stroke-width": 2.5 });
-  gNastro.append(boxAgente, ...etich("smistatore").map((e) => disegnaEtich(e, C("agente", "testo"))), ...etich("smistatore_sotto").map((e) => disegnaEtich(e, C("tenue"))));
+  gNastro.append(boxAgente, ...etich("agente").map((e) => disegnaEtich(e, C("agente", "testo"))), ...etich("agente_sotto").map((e) => disegnaEtich(e, C("tenue"))));
   // busta che viaggia sul nastro: nasce gia' all'inizio del nastro
   const busta = s_("g", { opacity: 0 });
   const bustaFondo = s_("rect", { x: -16, y: -11, width: 32, height: 22, rx: 4, fill: C("azione"), stroke: C("carta"), "stroke-width": 2 });
@@ -508,17 +517,40 @@ export function monta(radice, lez, contesto) {
       posaFogli(s.scena === "porte" ? s.vista : "modello");
     } else if (s.scena === "marcatura") { titoloPP(E.contesto_titolo); disegnaContesto(); }
     else if (s.scena === "corpus") { titoloPP(E.corpus_titolo); disegnaCorpus(null); }
-    else { titoloPP(E.trova_titolo); disegnaCarte(); }
+    else {
+      titoloPP(E.trova_titolo);
+      disegnaCarte();
+      if (s.verificato) { const v = verifica(sc, s); for (let k = 0; k < Math.min(mostrati, carte.length); k++) coloraCarta(carte[k], v.righe[k].esito === "giusto", false); }
+    }
+  }
+  /** Carta spiegata: la riga nascosta compare (rossa: la legge solo il modello); il bordo dice la risposta dello studente,
+   *  verde se giusta, neutro se sbagliata (mai rosso: R16). */
+  function coloraCarta(c, giusto, anima) {
+    const nasc = { fill: C(c.c.nascosto ? "errore" : "ok", "testo") };
+    const fondo = { stroke: C(giusto ? "ok" : "neutro"), fill: C(giusto ? "ok" : "neutro", "chiaro") };
+    if (!anima) {
+      c.nasc.style.setProperty("fill", nasc.fill);
+      for (const [k, v] of Object.entries(fondo)) c.fondo.style.setProperty(k, v);
+      return Promise.resolve(true);
+    }
+    return Promise.all([R.trasforma(c.nasc, nasc), R.trasforma(c.fondo, fondo)]).then((v) => v.every(Boolean));
   }
 
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "ne-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "ne-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.scena === "trova") {
       figli.push(h("h3", {}, E.titolo_trova));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "ne-verdetti" }, ...v.righe.map((r) => h("div", { class: r.esito }, r.testo))));
+        const finito = mostrati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : riempi(T.rivelate, { n: mostrati, totale: v.totali }))));
+        figli.push(h("div", { class: "ne-verdetti" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: r.esito }, r.testo))));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_trova)));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
@@ -526,7 +558,7 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h4", {}, E.diario), h("div", { class: "ne-diario" },
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "ne-regola" }, E.regola), h("div", { class: "ne-esercizio" }, E.esercizio));
+    figli.push(schedaLegenda(), h("div", { class: "ne-regola" }, E.regola), h("div", { class: "ne-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -536,6 +568,7 @@ export function monta(radice, lez, contesto) {
     premi(segMarca, s.marcatura);
     inNascosto.inp.checked = s.nascosto;
     inTronca.inp.checked = s.tronca;
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
     for (const [id, nodo] of Object.entries(gruppi)) nodo.classList.toggle("nascosto", !GRUPPI[s.scena].includes(id));
   }
@@ -651,7 +684,7 @@ export function monta(radice, lez, contesto) {
       if (viaggio === false) return false;
       busta.setAttribute("opacity", "0");
       if (r.esito === "passato") { R.scuoti(boxAgente); if (!(await R.contatore(contatori[0].num, a, a + 1, { durata: D.media, formatta: (v) => `${v}/${ec.ta}` }))) return false; a += 1; }
-      if (r.esito === "smistata") { if (!(await R.contatore(contatori[1].num, sm, sm + 1, { durata: D.media, formatta: (v) => `${v}/${ec.ts}` }))) return false; sm += 1; }
+      if (r.esito === "etichettata") { if (!(await R.contatore(contatori[1].num, sm, sm + 1, { durata: D.media, formatta: (v) => `${v}/${ec.ts}` }))) return false; sm += 1; }
       if (!(await mostraEsitoTessera(t, r, true))) return false;
     }
     R.ripristina(tessere.map((x) => x.g));
@@ -661,24 +694,33 @@ export function monta(radice, lez, contesto) {
     return true;
   }
 
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» scansiona il primo testo e ne mostra la spiegazione, ogni
+   * pressione dopo («Mostra la prossima») il successivo; dopo l'ultimo compare il conto delle giuste. Nessuna attesa a
+   * tempo fra un testo e l'altro. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si
+   * ripete alla pressione dopo (giroDecidi dice se questo comando e' ancora l'ultimo).
+   */
   async function controlla() {
     if (!GRUPPI[s.scena].includes("trova")) return false; // comando di un altro passo (nascosto): nessun effetto
-    s.verificato = true;
-    disegnaFermo();
+    if (s.verificato && mostrati >= sc.casi.length) return true;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
+    disegnaFermo(); // le carte gia' spiegate restano scoperte, la finestra 4 mostra le loro spiegazioni
     const v = verifica(sc, s);
-    for (let i = 0; i < carte.length; i++) {
-      const c = carte[i];
-      R.evidenzia([c.g], carte.map((x) => x.g));
-      // scansione: una linea attraversa la carta, poi lo strato nascosto si rivela
-      const linea = s_("line", { x1: c.b.x + 6, y1: c.b.y + 6, x2: c.b.x + 6, y2: c.b.y + c.b.h - 6, stroke: C("agente"), "stroke-width": 3 });
-      note.append(linea);
-      if (!(await R.anima(linea, [{ translate: "0px 0px" }, { translate: `${c.b.w - 12}px 0px` }], { durata: D.lunga, curva: kit.CURVE.lineare }))) return false;
-      linea.remove();
-      const ruolo = c.c.nascosto ? "errore" : "ok";
-      const giusto = v.righe[i].esito === "giusto";
-      if (!(await Promise.all([R.trasforma(c.nasc, { fill: C(ruolo, "testo") }), R.trasforma(c.fondo, { stroke: C(giusto ? "ok" : "errore"), fill: C(giusto ? "ok" : "errore", "chiaro") })])).every(Boolean)) return false;
-    }
+    const c = carte[i];
+    R.evidenzia([c.g], carte.map((x) => x.g));
+    // scansione: una linea attraversa la carta, poi la riga nascosta si rivela
+    const linea = s_("line", { x1: c.b.x + 6, y1: c.b.y + 6, x2: c.b.x + 6, y2: c.b.y + c.b.h - 6, stroke: C("agente"), "stroke-width": 3 });
+    note.append(linea);
+    if (!(await R.anima(linea, [{ translate: "0px 0px" }, { translate: `${c.b.w - 12}px 0px` }], { durata: D.lunga, curva: kit.CURVE.lineare }))) return false;
+    linea.remove();
+    if (!(await coloraCarta(c, v.righe[i].esito === "giusto", true))) return false;
     R.ripristina(carte.map((x) => x.g));
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
+    disegnaDestra();
     return true;
   }
 
@@ -702,6 +744,8 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
   }
   function scegli(id, valore) {
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
@@ -723,6 +767,8 @@ export function monta(radice, lez, contesto) {
       if (!sc.risposte_trova.includes(r)) throw new Error(`stato_animazione: risposta sconosciuta «${r}»`);
     }
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
     diario = [];
     esito = null;
     disegnaFermo();
@@ -734,6 +780,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, manda, lanciaCorpus, controlla, cambiaVista, esitoCorpus: () => esitoCorpus(sc, s), esitoFiltri: () => esitoFiltri(sc, s) },
+    _prova: { mostrati: () => mostrati, verifica: () => verifica(sc, s), stato: s, regia: R, manda, lanciaCorpus, controlla, cambiaVista, esitoCorpus: () => esitoCorpus(sc, s), esitoFiltri: () => esitoFiltri(sc, s) },
   };
 }

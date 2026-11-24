@@ -1,10 +1,12 @@
-// Lezione interattiva "Segui Marco Ruggeri" (PO9.4), scritta con il kit delle animazioni (contesto.kit, carta di stile
-// docs/CARTA_STILE_ANIMAZIONI.md). La scheda di Marco Ruggeri (contatto inventato) si scompone nei suoi campi; un
-// setaccio lascia passare verso l'agente solo i campi del compito scelto (gli altri rimbalzano e si spengono). Sotto,
-// le righe di registro e tracce si trasformano dal vivo: maschera, pseudonimo, elimina; la lente «stessa persona?»
-// collega le due richieste con lo pseudonimo e si spezza con la maschera; la conservazione fa sbiadire le righe vecchie.
-// Poi la mappa delle sei copie: si cancellano quelle scelte e lo scanner della prova di cancellazione accende in rosso
-// le copie dimenticate, mentre il contatore «copie residue» conta. Tutti i testi e i dati vengono dallo scenario.
+// Lezione interattiva "Maschera, pseudonimo, scadenza dei log" (PO9.4, approfondimento D di O9; componente
+// setaccio_dati), scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Il
+// contatto di Marco Ruggeri (inventato, gli stessi dati del nucleo) si apre nei suoi campi; il filtro dei campi lascia
+// passare verso l'agente solo i campi del compito scelto (gli altri tornano indietro e si spengono). Sotto, le righe del
+// log e dei passi salvati cambiano dal vivo: maschera, pseudonimo, elimina; il confronto «stessa persona?» collega le
+// due richieste con lo pseudonimo e si spezza con la maschera; il limite dei giorni fa sbiadire le righe vecchie. Poi
+// le sei copie: si cancellano quelle scelte e la ricerca della prova di cancellazione accende in rosso le copie
+// dimenticate, mentre il contatore «copie residue» conta. «Decidi tu»: ogni pressione di «Controlla» / «Mostra la
+// prossima» prova una squadra (mai a tempo). La finestra 4 mostra sempre la legenda. Testi e dati dallo scenario.
 
 const COMPONENTE = "setaccio_dati";
 const SCENE = ["setaccio", "oscura", "conserva", "cancella", "trova"];
@@ -32,7 +34,11 @@ const STILE = `
 .lz-${COMPONENTE} .sd-verdetti { display: grid; gap: 6px; margin: 8px 0; }
 .lz-${COMPONENTE} .sd-verdetti div { font-size: 14px; padding: 6px 8px; border-radius: 8px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); }
 .lz-${COMPONENTE} .sd-verdetti .giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
-.lz-${COMPONENTE} .sd-verdetti .sbagliato, .lz-${COMPONENTE} .sd-verdetti .vuoto { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .sd-verdetti .sbagliato, .lz-${COMPONENTE} .sd-verdetti .vuoto { border-left-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .sd-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .sd-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .sd-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .sd-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .sd-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 .lz-${COMPONENTE} .sd-esercizio { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-3); background: var(--ka-identita-3-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 .lz-${COMPONENTE} .segmentato button { font-size: 13px; }
@@ -51,9 +57,9 @@ const compito = (sc, id) => { const c = sc.compiti.find((x) => x.id === id); if 
 const campo = (sc, id) => { const c = sc.campi.find((x) => x.id === id); if (!c) throw new Error(`campo sconosciuto: ${id}`); return c; };
 const copia = (sc, id) => { const c = sc.copie.find((x) => x.id === id); if (!c) throw new Error(`copia sconosciuta: ${id}`); return c; };
 
-/** Campi che passano il setaccio per il compito scelto. */
+/** Campi che passano il filtro dei campi per il compito scelto. */
 export function campiPassati(sc, s) { return compito(sc, s.compito).campi; }
-/** Valore di un campo nei registri, secondo la strategia: null se il campo non c'è (setaccio o «elimina»). */
+/** Valore di un campo nel log, secondo la strategia: null se il campo non c'è (filtro dei campi o «elimina»). */
 export function valoreRegistrato(sc, s, id) {
   if (!campiPassati(sc, s).includes(id)) return null;
   const c = campo(sc, id);
@@ -63,7 +69,7 @@ export function valoreRegistrato(sc, s, id) {
   if (st === "pseudonimo") return { testo: sc.pseudonimo, chiaro: false };
   return { testo: c.valore, chiaro: c.personale };
 }
-/** Una riga di registro o traccia: testo, quanti dati personali in chiaro, e se è scaduta. */
+/** Una riga di log o dei passi salvati: testo, quanti dati personali leggibili, e se è scaduta. */
 export function riga(sc, s, r) {
   const parti = [];
   let chiari = 0;
@@ -77,7 +83,7 @@ export function riga(sc, s, r) {
   return { id: r.id, tipo: r.tipo, testo: parti.join(" "), chiari, scaduta: r.eta > s.conservazione, eta: r.eta };
 }
 export function righe(sc, s) { return sc.righe.map((r) => riga(sc, s, r)); }
-/** La lente «stessa persona?»: dipende da come compare l'email nelle due tracce. */
+/** Il confronto «stessa persona?»: dipende da come compare l'email nelle due righe dei passi salvati. */
 export function lente(sc, s) {
   const v = valoreRegistrato(sc, s, "email");
   if (!v) return { caso: "elimina", collega: false };
@@ -224,6 +230,8 @@ export function monta(radice, lez, contesto) {
   const s = { scena: "setaccio", compito: sc.compiti[0].id, strategie: Object.fromEntries(sc.campi_oscurabili.map((k) => [k, "nessuna"])), conservazione: Math.max(...sc.opzioni_conservazione), cancellate: [], scelte: {}, verificato: false };
   let diario = [];
   let esito = null;
+  let mostrati = 0; // «Decidi tu»: squadre gia' provate, una per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -246,12 +254,13 @@ export function monta(radice, lez, contesto) {
     tendine[c.id] = sel;
     return h("label", { class: "sd-scelta" }, h("span", {}, `${riempi(E.squadra, { n: i + 1 })}: ${c.testo}`), sel);
   });
+  const btnControlla = btn(E.controlla, () => controlla());
   comandi.append(h("h3", {}, E.titolo_comandi),
     gruppo("compito", h("h4", {}, E.compito), segCompito),
     gruppo("strategie", ...sc.campi_oscurabili.flatMap((k) => [h("h4", {}, riempi(E.strategia_di, { campo: campo(sc, k).nome })), segStrategie[k]])),
     gruppo("conservazione", h("h4", {}, E.conservazione), segCons),
     gruppo("cancella", h("h4", {}, E.da_cancellare), ...sc.copie.map((c) => inCopie[c.id].nodo), btn(E.lancia, () => provaCancellazione())),
-    gruppo("trova", ...zonaTrova, btn(E.controlla, () => controlla())));
+    gruppo("trova", ...zonaTrova, btnControlla));
 
   // ------------------------------------------------ scena (finestra 2)
   const scena = h("div", { class: "scena" });
@@ -389,14 +398,21 @@ export function monta(radice, lez, contesto) {
     else if (s.scena === "cancella") contNum.textContent = `${sc.copie.length}/${sc.copie.length}`;
     else contNum.textContent = "–";
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "sd-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "sd-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.scena === "trova") {
       figli.push(h("h3", {}, E.titolo_trova));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "sd-verdetti" }, ...v.righe.map((r) => h("div", { class: r.esito }, r.testo))));
+        const finito = mostrati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.sintesi : riempi(T.rivelate, { n: mostrati, totale: v.totali }))));
+        figli.push(h("div", { class: "sd-verdetti" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: r.esito }, r.testo))));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_trova)));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
@@ -404,7 +420,7 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h4", {}, E.diario), h("div", { class: "sd-diario" },
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "sd-regola" }, E.regola), h("div", { class: "sd-esercizio" }, E.esercizio));
+    figli.push(schedaLegenda(), h("div", { class: "sd-regola" }, E.regola), h("div", { class: "sd-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -413,6 +429,7 @@ export function monta(radice, lez, contesto) {
     for (const k of sc.campi_oscurabili) premi(segStrategie[k], s.strategie[k]);
     premi(segCons, s.conservazione);
     for (const c of sc.copie) inCopie[c.id].inp.checked = s.cancellate.includes(c.id);
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.casi.length ? E.rivelate_tutte : E.prossima;
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
     for (const [id, nodo] of Object.entries(gruppi)) nodo.classList.toggle("nascosto", !GRUPPI[s.scena].includes(id));
   }
@@ -473,7 +490,7 @@ export function monta(radice, lez, contesto) {
       x.et.textContent = E.cancellato;
       if (!(await Promise.all([R.trasforma(x.punto, { fill: C("carta"), stroke: C("neutro") }), R.trasforma(x.et, { fill: C("neutro", "testo") }, { durata: D.breve })])).every(Boolean)) return false;
     }
-    // 2. lo scanner passa ogni copia; dove trova Marco si accende di rosso e il contatore conta
+    // 2. la ricerca passa ogni copia; dove trova Marco la copia si accende di rosso e il contatore conta
     let n = 0;
     contNum.textContent = "0";
     for (const x of mappaG) {
@@ -491,11 +508,24 @@ export function monta(radice, lez, contesto) {
     if (!opz.dentroVerifica) { esito = e; annota(E.lancia, e); disegnaDestra(); }
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» rifà la prova di cancellazione della prima squadra e ne mostra
+   * la spiegazione, ogni pressione dopo («Mostra la prossima») la squadra successiva; dopo l'ultima compare il conto
+   * delle giuste. Nessuna attesa a tempo fra una squadra e l'altra. Un comando dato durante l'animazione la interrompe:
+   * la squadra non si salta, si ripete alla pressione dopo (giroDecidi).
+   */
   async function controlla() {
     if (!GRUPPI[s.scena].includes("trova")) return false; // comando di un altro passo (nascosto): nessun effetto
-    s.verificato = true;
+    if (s.verificato && mostrati >= sc.casi.length) return true;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     disegnaFermo();
-    for (const c of sc.casi) if (!(await provaCancellazione(c.cancellate, { dentroVerifica: true })) || !(await R.attendi(D.pausa))) return false;
+    if (!(await provaCancellazione(sc.casi[i].cancellate, { dentroVerifica: true }))) return false;
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
+    disegnaDestra();
     return true;
   }
 
@@ -528,6 +558,8 @@ export function monta(radice, lez, contesto) {
     disegnaFermo();
   }
   function scegli(id, valore) {
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
@@ -550,6 +582,8 @@ export function monta(radice, lez, contesto) {
     for (const [id, v] of Object.entries(nuovo.scelte)) { if (!sc.casi.some((c) => c.id === id)) throw new Error(`stato_animazione: caso sconosciuto «${id}»`); copia(sc, v); }
     if (typeof nuovo.verificato !== "boolean") throw new Error("stato_animazione: verificato non booleano");
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.casi.length : 0;
+    giroDecidi += 1;
     diario = [];
     esito = null;
     disegnaFermo();
@@ -562,6 +596,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, setaccia, provaCancellazione, controlla, esitoOscura: () => esitoOscura(sc, s) },
+    _prova: { mostrati: () => mostrati, verifica: () => verifica(sc, s), stato: s, regia: R, setaccia, provaCancellazione, controlla, esitoOscura: () => esitoOscura(sc, s) },
   };
 }

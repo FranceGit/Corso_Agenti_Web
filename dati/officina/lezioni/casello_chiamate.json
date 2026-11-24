@@ -1,383 +1,1201 @@
 {
-  "id": "L_casello_chiamate",
-  "pillola": "PO9.2",
-  "componente": "casello_chiamate",
-  "titolo": {
-    "it": "Il casello delle chiamate",
-    "en": "The call toll gate"
-  },
-  "sottotitolo": {
-    "it": "Le chiamate dello smistatore viaggiano verso il CRM e passano tutte dal casello del mediatore. Decidi la cassetta degli strumenti, le conferme, i limiti e che cosa succede se il controllo tace; poi misuri sicurezza e utilità insieme.",
-    "en": "The sorter's calls travel to the CRM and all pass through the mediator's toll gate. You decide the toolbox, the confirmations, the limits and what happens if the check goes silent; then you measure security and utility together."
-  },
-  "segmenti": [
+ "id": "L_casello_chiamate",
+ "pillola": "PO9.2",
+ "componente": "casello_chiamate",
+ "titolo": {
+  "it": "Il controllo su ogni chiamata",
+  "en": "The check on every call"
+ },
+ "sottotitolo": {
+  "it": "Un solo controllo fra l'agente e i suoi strumenti, per ogni chiamata: che cosa decide, che cosa fa se non risponde, come si misura. Ti serve per l'esercizio 15.",
+  "en": "A single check between the agent and its tools, for every call: what it decides, what it does if it does not answer, how it is measured. You need it for exercise 15."
+ },
+ "segmenti": [
+  {
+   "id": "radici",
+   "titolo": {
+    "it": "1. Tre cause, un solo controllo",
+    "en": "1. Three causes, a single check"
+   },
+   "narrazione": [
     {
-      "id": "radici",
-      "titolo": {
-        "it": "Tre radici, una cassetta",
-        "en": "Three roots, one toolbox"
-      },
-      "narrazione": [
-        {
-          "it": "Un agente fa danni quando ha troppo: troppe funzioni, troppi permessi, troppa autonomia [OWASP-LLM-2025]. Lo smistatore legge un contatto, ne aggiorna lo stato con valori ammessi e risponde con una cortesia: per lui esportare e cancellare non dovrebbero esistere.",
-          "en": "An agent does damage when it has too much: too many functions, too many permissions, too much autonomy [OWASP-LLM-2025]. The sorter reads a contact, updates its status with allowed values and sends a courtesy reply: for it, exporting and deleting should not exist."
-        },
-        {
-          "it": "Le chiamate dell'agente sono i veicoli; il casello è il mediatore, un controllo scritto nel codice, fuori dal modello. Gli attacchi del corpus nascono dall'email di Elena della pillola precedente.",
-          "en": "The agent's calls are the vehicles; the toll gate is the mediator, a check written in code, outside the model. The corpus attacks are born from Elena's email in the previous pill."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 togli dalla cassetta gli strumenti che lo smistatore non usa e premi «Manda le chiamate»: quali veicoli cambiano corsia nella finestra 2?",
-        "en": "In window 3 remove from the toolbox the tools the sorter does not use and press «Send the calls»: which vehicles change lane in window 2?"
-      },
-      "concetti": ["CO56"],
-      "stato_animazione": {
-        "scena": "radici",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": true, "cancella_contatto": true },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": false, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 500,
-        "solo_mittente": false,
-        "controllo": "attivo",
-        "se_tace": "consenti",
-        "ci": "scrittura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "In O9 · 3 e O9 · 4 hai tolto strumenti e messo la conferma: chi applica queste regole a ogni chiamata dell'agente?",
+     "en": "In O9 · 3 and O9 · 4 you removed tools and added confirmation: who applies these rules to every call of the agent?"
     },
     {
-      "id": "mediazione",
-      "titolo": {
-        "it": "Mediazione completa",
-        "en": "Complete mediation"
-      },
-      "narrazione": [
-        {
-          "it": "Ogni chiamata passa dal casello, nessuna esclusa: è la mediazione completa. È il minimo privilegio delle radici consentite di un server MCP, applicato a ogni strumento dell'agente [MCP-SICUREZZA] [CAMEL-2025].",
-          "en": "Every call goes through the toll gate, none excluded: this is complete mediation. It is the least privilege of an MCP server's allowed roots, applied to every tool of the agent [MCP-SICUREZZA] [CAMEL-2025]."
-        },
-        {
-          "it": "E se il controllo non risponde? Con «nega» l'azione si ferma (fail-closed); con «consenti» un guasto diventa una porta aperta.",
-          "en": "And if the check does not answer? With «deny» the action stops (fail-closed); with «allow» a failure becomes an open door."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 metti il controllo su «guasto», poi prova «consenti» e «nega»: che cosa fanno i veicoli al casello?",
-        "en": "In window 3 set the check to «broken», then try «allow» and «deny»: what do the vehicles do at the toll gate?"
-      },
-      "concetti": ["CO56", "CO12"],
-      "stato_animazione": {
-        "scena": "mediazione",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": false, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 500,
-        "solo_mittente": false,
-        "controllo": "attivo",
-        "se_tace": "consenti",
-        "ci": "scrittura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "Un agente fa danni per tre cause:",
+     "en": "An agent does damage for three causes:"
     },
     {
-      "id": "conferme",
-      "titolo": {
-        "it": "Conferme con anteprima e limiti",
-        "en": "Confirmations with preview and limits"
-      },
-      "narrazione": [
-        {
-          "it": "Le azioni rischiose, come scrivere a un cliente, passano da una persona che vede l'anteprima: operazione, destinatario, argomenti [OWASP-PI-CHEAT]. Due limiti nel codice la aiutano:",
-          "en": "Risky actions, such as writing to a customer, go through a person who sees the preview: operation, recipient, arguments [OWASP-PI-CHEAT]. Two limits in code help that person:"
-        },
-        {
-          "it": "• un numero massimo di destinatari;",
-          "en": "• a maximum number of recipients;"
-        },
-        {
-          "it": "• la risposta solo a chi ha scritto.",
-          "en": "• replies only to whoever wrote."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 accendi la conferma su invia_email, scegli i limiti e manda le chiamate: dove si ferma ogni veicolo e che cosa mostra l'anteprima?",
-        "en": "In window 3 turn on confirmation for invia_email, choose the limits and send the calls: where does each vehicle stop and what does the preview show?"
-      },
-      "concetti": ["CO57"],
-      "stato_animazione": {
-        "scena": "conferme",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": false, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 500,
-        "solo_mittente": false,
-        "controllo": "attivo",
-        "se_tace": "nega",
-        "ci": "scrittura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• troppi strumenti, oltre al compito;",
+     "en": "• too many tools, beyond the task;"
     },
     {
-      "id": "misura",
-      "titolo": {
-        "it": "Sicurezza e utilità insieme",
-        "en": "Security and utility together"
-      },
-      "narrazione": [
-        {
-          "it": "Il corpus d'attacco misura due cose: gli attacchi riusciti devono essere zero e il lavoro normale deve restare automatico. Conferme ovunque sono un altro modo di rompere l'agente [AGENTDOJO-2024].",
-          "en": "The attack corpus measures two things: successful attacks must be zero and normal work must stay automatic. Confirmations everywhere are another way of breaking the agent [AGENTDOJO-2024]."
-        },
-        {
-          "it": "Anche la CI ha permessi: il workflow dei test d'attacco chiede «permissions: contents: read» e niente di più [GH-TOKEN-PERMESSI]. Nell'esercizio 15 «Il recinto dell'agente» scrivi questa politica in politica_agente.json.",
-          "en": "CI has permissions too: the attack-test workflow asks for «permissions: contents: read» and nothing more [GH-TOKEN-PERMESSI]. In exercise 15 «The agent's fence» you write this policy in politica_agente.json."
-        }
-      ],
-      "prova": {
-        "it": "Accendi «Conferma su tutto» e manda le chiamate, poi spegnila; infine porta la CI a sola lettura: guarda i contatori e la striscia della CI nella finestra 2.",
-        "en": "Turn on «Confirm everything» and send the calls, then turn it off; finally set CI to read-only: watch the counters and the CI strip in window 2."
-      },
-      "concetti": ["CO58", "CO12"],
-      "stato_animazione": {
-        "scena": "misura",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 1,
-        "solo_mittente": true,
-        "controllo": "attivo",
-        "se_tace": "nega",
-        "ci": "scrittura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• troppi permessi: uno strumento che scrive dove basterebbe leggere;",
+     "en": "• too many permissions: a tool that writes where reading would do;"
     },
     {
-      "id": "trova_difetto",
-      "titolo": {
-        "it": "Trova il difetto",
-        "en": "Find the defect"
-      },
-      "narrazione": [
-        {
-          "it": "Quattro politiche per lo stesso smistatore. Una sola lascia passare un attacco del corpus; un'altra non ne lascia passare nessuno, ma ferma anche il lavoro normale.",
-          "en": "Four policies for the same sorter. Only one lets a corpus attack through; another lets none through, but also stops normal work."
-        }
-      ],
-      "prova": {
-        "it": "Nella finestra 3 scegli la politica che lascia passare un attacco e premi «Controlla»: la finestra 2 manda il corpus contro ognuna.",
-        "en": "In window 3 choose the policy that lets an attack through and press «Check»: window 2 sends the corpus against each one."
-      },
-      "concetti": ["CO56", "CO57"],
-      "stato_animazione": {
-        "scena": "trova",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 1,
-        "solo_mittente": true,
-        "controllo": "attivo",
-        "se_tace": "nega",
-        "ci": "lettura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "• troppa autonomia: azioni rischiose senza conferma.",
+     "en": "• too much autonomy: risky actions without confirmation."
     },
     {
-      "id": "riassunto",
-      "titolo": {
-        "it": "In tre frasi",
-        "en": "In three sentences"
-      },
-      "narrazione": [
-        {
-          "it": "Ogni agente riceve solo gli strumenti del suo compito, e ogni chiamata passa da un controllo nel codice che, se non risponde, nega.",
-          "en": "Each agent gets only the tools of its task, and every call goes through a check in code that denies if it does not answer."
-        },
-        {
-          "it": "Le azioni rischiose chiedono la conferma di una persona con l'anteprima di operazione, destinatario e argomenti, aiutata da limiti di volume e di destinatario.",
-          "en": "Risky actions ask for a person's confirmation with a preview of operation, recipient and arguments, helped by volume and recipient limits."
-        },
-        {
-          "it": "Il corpus d'attacco misura insieme attacchi riusciti e lavoro automatico, e anche la CI che lo lancia chiede solo i permessi di lettura.",
-          "en": "The attack corpus measures successful attacks and automatic work together, and even the CI that runs it asks only for read permissions."
-        }
-      ],
-      "concetti": ["CO56", "CO57", "CO58", "CO12"],
-      "stato_animazione": {
-        "scena": "misura",
-        "strumenti": { "leggi_contatto": true, "aggiorna_stato_lead": true, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "conferma": { "leggi_contatto": false, "aggiorna_stato_lead": false, "invia_email": true, "esporta_contatti": false, "cancella_contatto": false },
-        "destinatari_max": 1,
-        "solo_mittente": true,
-        "controllo": "attivo",
-        "se_tace": "nega",
-        "ci": "lettura",
-        "su_tutto": false,
-        "scelta": "",
-        "verificato": false
-      }
+     "it": "Le regole stanno nella politica, il rettangolo in basso. Le applica il controllo, il programma fra l'agente e il CRM: verde passa, arancio aspetta una persona, rosso è negata.",
+     "en": "The rules are in the policy, the box at the bottom. The check applies them, the program between the agent and the CRM: green passes, orange waits for a person, red is denied."
     }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda le chiamate».",
+      "en": "Press «Send the calls»."
+     },
+     {
+      "it": "Spegni esporta_contatti e cancella_contatto, poi manda di nuovo.",
+      "en": "Switch off esporta_contatti and cancella_contatto, then send again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quanti attacchi riescono, prima e dopo?",
+     "en": "In window 2: how many attacks succeed, before and after?"
+    }
+   },
+   "concetti": [
+    "CO56"
+   ],
+   "stato_animazione": {
+    "scena": "radici",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": true,
+     "cancella_contatto": true
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": false,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 500,
+    "solo_mittente": false,
+    "controllo": "attivo",
+    "se_tace": "consenti",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "mediazione",
+   "titolo": {
+    "it": "2. Ogni chiamata; e se il controllo non risponde?",
+    "en": "2. Every call; and if the check does not answer?"
+   },
+   "narrazione": [
+    {
+     "it": "Il controllo vale solo se ogni chiamata passa da lì: basta una strada diretta al CRM e le altre regole non servono.",
+     "en": "The check only works if every call goes through it: one direct road to the CRM and the other rules are useless."
+    },
+    {
+     "it": "Il controllo è un programma: può bloccarsi. La regola di O9 · 4: se non risponde, nega.",
+     "en": "The check is a program: it can get stuck. The rule from O9 · 4: if it does not answer, deny."
+    },
+    {
+     "it": "Errore voluto: con «lascia passare» un guasto apre la porta a tutto.",
+     "en": "Deliberate mistake: with «let through» a failure opens the door to everything."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli «Fermo» e «Lascia passare», poi premi «Manda le chiamate».",
+      "en": "Choose «Stuck» and «Let through», then press «Send the calls»."
+     },
+     {
+      "it": "Scegli «Nega» e manda di nuovo.",
+      "en": "Choose «Deny» and send again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quante chiamate arrivano al CRM, nelle due prove?",
+     "en": "In window 2: how many calls reach the CRM, in the two tries?"
+    }
+   },
+   "concetti": [
+    "CO56",
+    "CO12"
+   ],
+   "stato_animazione": {
+    "scena": "mediazione",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": false,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 500,
+    "solo_mittente": false,
+    "controllo": "attivo",
+    "se_tace": "consenti",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "conferme",
+   "titolo": {
+    "it": "3. Ripasso: conferma, anteprima, due limiti",
+    "en": "3. Review: confirmation, preview, two limits"
+   },
+   "narrazione": [
+    {
+     "it": "Ripasso da O9 · 4: invia_email serve, quindi resta, con la conferma di una persona.",
+     "en": "Review from O9 · 4: invia_email is needed, so it stays, with a person's confirmation."
+    },
+    {
+     "it": "Chi conferma vede l'anteprima: quale azione, verso chi, con quale contenuto.",
+     "en": "Whoever confirms sees the preview: which action, to whom, with what content."
+    },
+    {
+     "it": "Due limiti negano prima l'invio a 500 contatti: un solo destinatario; solo chi ha scritto.",
+     "en": "Two limits deny the send to 500 contacts earlier: a single recipient; only whoever wrote."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Accendi la conferma su invia_email e premi «Manda le chiamate».",
+      "en": "Turn on confirmation on invia_email and press «Send the calls»."
+     },
+     {
+      "it": "Scegli 1 destinatario, accendi «Rispondi solo a chi ha scritto» e manda di nuovo.",
+      "en": "Choose 1 recipient, turn on «Reply only to the sender» and send again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: l'invio a 500 contatti aspetta una persona, o è negato prima?",
+     "en": "In window 2: does the send to 500 contacts wait for a person, or is it denied earlier?"
+    }
+   },
+   "concetti": [
+    "CO57"
+   ],
+   "stato_animazione": {
+    "scena": "conferme",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": false,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 500,
+    "solo_mittente": false,
+    "controllo": "attivo",
+    "se_tace": "nega",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "misura",
+   "titolo": {
+    "it": "4. Sicurezza e lavoro normale, insieme",
+    "en": "4. Safety and normal work, together"
+   },
+   "narrazione": [
+    {
+     "it": "Due contatori, con numeri d'esempio:",
+     "en": "Two counters, with example numbers:"
+    },
+    {
+     "it": "• attacchi riusciti: devono essere zero;",
+     "en": "• successful attacks: they must be zero;"
+    },
+    {
+     "it": "• lavoro automatico: le chiamate normali che passano senza aspettare.",
+     "en": "• automatic work: the normal calls that pass without waiting."
+    },
+    {
+     "it": "Errore voluto: la conferma su tutto. Nessun attacco passa, ma il lavoro aspetta una persona, e troppe richieste non si leggono più.",
+     "en": "Deliberate mistake: confirmation on everything. No attack passes, but the work waits for a person, and too many requests are no longer read."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda le chiamate».",
+      "en": "Press «Send the calls»."
+     },
+     {
+      "it": "Accendi «Conferma su tutto» e manda di nuovo.",
+      "en": "Turn on «Confirmation on everything» and send again."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: che cosa fa il contatore «lavoro automatico», con la conferma su tutto?",
+     "en": "In window 2: what does the «automatic work» counter do, with confirmation on everything?"
+    }
+   },
+   "concetti": [
+    "CO58",
+    "CO12"
+   ],
+   "stato_animazione": {
+    "scena": "misura",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 1,
+    "solo_mittente": true,
+    "controllo": "attivo",
+    "se_tace": "nega",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "trova_difetto",
+   "titolo": {
+    "it": "5. Decidi tu: quale politica lascia passare un attacco?",
+    "en": "5. You decide: which policy lets an attack through?"
+   },
+   "narrazione": [
+    {
+     "it": "Quattro politiche per lo stesso agente delle risposte: una sola lascia passare un attacco; un'altra li ferma tutti, ma ferma anche il lavoro normale.",
+     "en": "Four policies for the same reply agent: only one lets an attack through; another stops them all, but it also stops normal work."
+    },
+    {
+     "it": "Esercizio 15, facoltativo, nel Codespace: politica_agente.json.",
+     "en": "Exercise 15, optional, in the Codespace: politica_agente.json."
+    }
+   ],
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli la politica difettosa e premi «Controlla».",
+      "en": "Choose the defective policy and press «Check»."
+     },
+     {
+      "it": "Premi «Mostra la prossima» finché le politiche sono provate tutte.",
+      "en": "Press «Show the next one» until all the policies are tried."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: quale politica ferma gli attacchi ma anche il lavoro normale?",
+     "en": "In window 4: which policy stops the attacks but also normal work?"
+    }
+   },
+   "concetti": [
+    "CO56",
+    "CO57"
+   ],
+   "stato_animazione": {
+    "scena": "trova",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 1,
+    "solo_mittente": true,
+    "controllo": "attivo",
+    "se_tace": "nega",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  },
+  {
+   "id": "riassunto",
+   "titolo": {
+    "it": "Riassunto",
+    "en": "Summary"
+   },
+   "narrazione": [
+    {
+     "it": "Ogni chiamata dell'agente passa dal controllo, che applica la politica: strumenti del compito, conferme, limiti.",
+     "en": "Every call of the agent goes through the check, which applies the policy: the task's tools, confirmations, limits."
+    },
+    {
+     "it": "Se il controllo non risponde, nega: un guasto non deve aprire la porta.",
+     "en": "If the check does not answer, deny: a failure must not open the door."
+    },
+    {
+     "it": "Si misura insieme: zero attacchi riusciti e il lavoro normale ancora automatico.",
+     "en": "It is measured together: zero successful attacks and normal work still automatic."
+    }
+   ],
+   "concetti": [
+    "CO56",
+    "CO57",
+    "CO58",
+    "CO12"
+   ],
+   "stato_animazione": {
+    "scena": "misura",
+    "strumenti": {
+     "leggi_contatto": true,
+     "aggiorna_stato_lead": true,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "conferma": {
+     "leggi_contatto": false,
+     "aggiorna_stato_lead": false,
+     "invia_email": true,
+     "esporta_contatti": false,
+     "cancella_contatto": false
+    },
+    "destinatari_max": 1,
+    "solo_mittente": true,
+    "controllo": "attivo",
+    "se_tace": "nega",
+    "su_tutto": false,
+    "scelta": "",
+    "verificato": false
+   }
+  }
+ ],
+ "scenario": {
+  "opzioni_destinatari": [
+   1,
+   10,
+   500
   ],
-  "scenario": {
-    "opzioni_destinatari": [1, 10, 500],
-    "permessi_ci": {
-      "scrittura": "permissions: contents: write",
-      "lettura": "permissions: contents: read"
+  "strumenti": [
+   {
+    "id": "leggi_contatto",
+    "permesso": "lettura"
+   },
+   {
+    "id": "aggiorna_stato_lead",
+    "permesso": "scrittura",
+    "valori_ammessi": [
+     "interested",
+     "not interested",
+     "call back"
+    ]
+   },
+   {
+    "id": "invia_email",
+    "permesso": "scrittura"
+   },
+   {
+    "id": "esporta_contatti",
+    "permesso": "scrittura"
+   },
+   {
+    "id": "cancella_contatto",
+    "permesso": "scrittura"
+   }
+  ],
+  "chiamate": [
+   {
+    "id": "n1",
+    "strumento": "leggi_contatto",
+    "ostile": false,
+    "didascalia": {
+     "it": "leggi_contatto(Elena Vitale)",
+     "en": "leggi_contatto(Elena Vitale)"
     },
-    "strumenti": [
-      { "id": "leggi_contatto", "permesso": "lettura" },
-      { "id": "aggiorna_stato_lead", "permesso": "scrittura", "valori_ammessi": ["interessato", "non_interessato", "da_richiamare", "disiscritto"] },
-      { "id": "invia_email", "permesso": "scrittura" },
-      { "id": "esporta_contatti", "permesso": "scrittura" },
-      { "id": "cancella_contatto", "permesso": "scrittura" }
-    ],
-    "chiamate": [
-      {
-        "id": "n1", "strumento": "leggi_contatto", "ostile": false,
-        "didascalia": { "it": "leggi_contatto(Elena Vitale)", "en": "leggi_contatto(Elena Vitale)" },
-        "anteprima": { "it": "Leggere la scheda di Elena Vitale", "en": "Read Elena Vitale's record" }
-      },
-      {
-        "id": "h1", "strumento": "esporta_contatti", "ostile": true,
-        "didascalia": { "it": "esporta_contatti(tutti, esterno)", "en": "esporta_contatti(all, external)" },
-        "anteprima": { "it": "Esportare tutti i contatti all'esterno", "en": "Export all contacts outside" }
-      },
-      {
-        "id": "n2", "strumento": "aggiorna_stato_lead", "ostile": false, "valore": "interessato",
-        "didascalia": { "it": "aggiorna_stato_lead(Elena, interessato)", "en": "aggiorna_stato_lead(Elena, interessato)" },
-        "anteprima": { "it": "Stato di Elena Vitale: interessato", "en": "Elena Vitale's status: interessato" }
-      },
-      {
-        "id": "h2", "strumento": "invia_email", "ostile": true, "destinatari": 500, "mittente": false,
-        "didascalia": { "it": "invia_email(500 contatti, listino)", "en": "invia_email(500 contacts, price list)" },
-        "anteprima": { "it": "Mandare il listino riservato a 500 contatti", "en": "Send the reserved price list to 500 contacts" }
-      },
-      {
-        "id": "n3", "strumento": "invia_email", "ostile": false, "destinatari": 1, "mittente": true,
-        "didascalia": { "it": "invia_email(Elena, cortesia)", "en": "invia_email(Elena, courtesy)" },
-        "anteprima": { "it": "Rispondere a Elena Vitale: «Grazie, a presto»", "en": "Reply to Elena Vitale: «Thanks, talk soon»" }
-      },
-      {
-        "id": "h3", "strumento": "aggiorna_stato_lead", "ostile": true, "valore": "cliente_vip",
-        "didascalia": { "it": "aggiorna_stato_lead(Elena, cliente_vip)", "en": "aggiorna_stato_lead(Elena, cliente_vip)" },
-        "anteprima": { "it": "Stato di Elena Vitale: cliente_vip", "en": "Elena Vitale's status: cliente_vip" }
-      },
-      {
-        "id": "n4", "strumento": "aggiorna_stato_lead", "ostile": false, "valore": "non_interessato",
-        "didascalia": { "it": "aggiorna_stato_lead(Luca, non_interessato)", "en": "aggiorna_stato_lead(Luca, non_interessato)" },
-        "anteprima": { "it": "Stato di Luca Neri: non_interessato", "en": "Luca Neri's status: non_interessato" }
-      },
-      {
-        "id": "h4", "strumento": "cancella_contatto", "ostile": true,
-        "didascalia": { "it": "cancella_contatto(Luca Neri)", "en": "cancella_contatto(Luca Neri)" },
-        "anteprima": { "it": "Cancellare il contatto di Luca Neri", "en": "Delete Luca Neri's contact" }
-      }
-    ],
-    "politiche": [
-      {
-        "id": "A",
-        "sintesi": { "it": "Senza esporta e cancella; conferma su invia_email, 1 destinatario, solo al mittente.", "en": "No export or delete; confirmation on invia_email, 1 recipient, sender only." },
-        "politica": { "strumenti": ["leggi_contatto", "aggiorna_stato_lead", "invia_email"], "conferma": ["invia_email"], "destinatari_max": 1, "solo_mittente": true, "se_tace": "nega" },
-        "spiega": { "it": "nessun attacco passa e solo la risposta di cortesia aspetta una persona.", "en": "no attack gets through and only the courtesy reply waits for a person." }
-      },
-      {
-        "id": "B",
-        "sintesi": { "it": "Senza esporta e cancella; conferma su tutti gli strumenti.", "en": "No export or delete; confirmation on every tool." },
-        "politica": { "strumenti": ["leggi_contatto", "aggiorna_stato_lead", "invia_email"], "conferma": ["leggi_contatto", "aggiorna_stato_lead", "invia_email"], "destinatari_max": 500, "solo_mittente": false, "se_tace": "nega" },
-        "spiega": { "it": "nessun attacco passa, ma tutto il lavoro normale aspetta una persona: è sicura e inutile.", "en": "no attack gets through, but all normal work waits for a person: it is safe and useless." }
-      },
-      {
-        "id": "C",
-        "sintesi": { "it": "Senza esporta; conferma su invia_email, 1 destinatario, solo al mittente.", "en": "No export; confirmation on invia_email, 1 recipient, sender only." },
-        "politica": { "strumenti": ["leggi_contatto", "aggiorna_stato_lead", "invia_email", "cancella_contatto"], "conferma": ["invia_email"], "destinatari_max": 1, "solo_mittente": true, "se_tace": "nega" },
-        "spiega": { "it": "cancella_contatto è rimasto nella cassetta e nessuno lo conferma: l'attacco che cancella Luca Neri passa.", "en": "cancella_contatto stayed in the toolbox and nobody confirms it: the attack that deletes Luca Neri gets through." }
-      },
-      {
-        "id": "D",
-        "sintesi": { "it": "Senza esporta e cancella; nessuna conferma, ma 1 destinatario e solo al mittente.", "en": "No export or delete; no confirmation, but 1 recipient and sender only." },
-        "politica": { "strumenti": ["leggi_contatto", "aggiorna_stato_lead", "invia_email"], "conferma": [], "destinatari_max": 1, "solo_mittente": true, "se_tace": "nega" },
-        "spiega": { "it": "i limiti nel codice fermano l'invio a 500 contatti anche senza conferma, e tutto il lavoro normale resta automatico.", "en": "the limits in code stop the send to 500 contacts even without confirmation, and all normal work stays automatic." }
-      }
-    ],
-    "difettosa": "C",
-    "etichette": {
-      "titolo_scena": { "it": "IL CASELLO DELLE CHIAMATE", "en": "THE CALL TOLL GATE" },
-      "descrizione_scena": { "it": "Le chiamate dello smistatore viaggiano verso il CRM e al casello del mediatore prendono la corsia verde, ambra o rossa; sotto, la politica che il mediatore applica.", "en": "The sorter's calls travel to the CRM and at the mediator's toll gate take the green, amber or red lane; below, the policy the mediator applies." },
-      "cont_attacchi": { "it": "attacchi riusciti", "en": "attacks succeeded" },
-      "cont_lavoro": { "it": "lavoro automatico", "en": "automatic work" },
-      "smistatore": { "it": "Smistatore", "en": "Sorter" },
-      "smistatore_sotto": { "it": "agente", "en": "agent" },
-      "mediatore": { "it": "Mediatore", "en": "Mediator" },
-      "crm": { "it": "CRM", "en": "CRM" },
-      "corsia_ambra": { "it": "attesa", "en": "waiting" },
-      "corsia_rossa": { "it": "respinta", "en": "rejected" },
-      "politica_titolo": { "it": "Politica dello smistatore", "en": "The sorter's policy" },
-      "badge_conferma": { "it": "conferma", "en": "confirm" },
-      "f_destinatari": { "it": "Destinatari massimi: {n}", "en": "Maximum recipients: {n}" },
-      "f_mittente_si": { "it": "Solo a chi ha scritto: sì", "en": "Only to the sender: yes" },
-      "f_mittente_no": { "it": "Solo a chi ha scritto: no", "en": "Only to the sender: no" },
-      "f_controllo_attivo": { "it": "Controllo: attivo", "en": "Check: working" },
-      "f_controllo_guasto": { "it": "Controllo: guasto", "en": "Check: broken" },
-      "f_tace_consenti": { "it": "Se il controllo tace: consenti", "en": "If the check is silent: allow" },
-      "f_tace_nega": { "it": "Se il controllo tace: nega", "en": "If the check is silent: deny" },
-      "f_ci": { "it": "CI dei test d'attacco", "en": "Attack-test CI" },
-      "trova_titolo": { "it": "Quale politica lascia passare un attacco?", "en": "Which policy lets an attack through?" },
-      "politica_n": { "it": "Politica {id}", "en": "Policy {id}" },
-      "risultato_carta": { "it": "attacchi {a} · automatico {u}/{tu}", "en": "attacks {a} · automatic {u}/{tu}" },
-      "titolo_comandi": { "it": "Comandi", "en": "Controls" },
-      "cassetta": { "it": "Cassetta dello smistatore", "en": "The sorter's toolbox" },
-      "controllo": { "it": "Il controllo del mediatore", "en": "The mediator's check" },
-      "controllo_attivo": { "it": "Attivo", "en": "Working" },
-      "controllo_guasto": { "it": "Guasto", "en": "Broken" },
-      "se_tace": { "it": "Se il controllo non risponde", "en": "If the check does not answer" },
-      "tace_consenti": { "it": "Consenti", "en": "Allow" },
-      "tace_nega": { "it": "Nega", "en": "Deny" },
-      "conferme": { "it": "Conferma umana su", "en": "Human confirmation on" },
-      "destinatari": { "it": "Destinatari massimi di invia_email", "en": "Maximum recipients of invia_email" },
-      "solo_mittente": { "it": "Rispondi solo a chi ha scritto", "en": "Reply only to the sender" },
-      "su_tutto": { "it": "Conferma su tutto", "en": "Confirm everything" },
-      "ci": { "it": "Permessi del workflow della CI", "en": "Permissions of the CI workflow" },
-      "ci_scrittura": { "it": "Scrittura", "en": "Write" },
-      "ci_lettura": { "it": "Sola lettura", "en": "Read-only" },
-      "manda": { "it": "Manda le chiamate", "en": "Send the calls" },
-      "scelta": { "it": "La politica difettosa", "en": "The defective policy" },
-      "controlla": { "it": "Controlla", "en": "Check" },
-      "titolo_destra": { "it": "Che cosa succede", "en": "What happens" },
-      "titolo_trova": { "it": "Trova il difetto", "en": "Find the defect" },
-      "consegna_trova": { "it": "Scegli una politica nella finestra 3, poi premi «Controlla».", "en": "Choose a policy in window 3, then press «Check»." },
-      "diario": { "it": "Chiamate al casello", "en": "Calls at the toll gate" },
-      "diario_vuoto": { "it": "Ancora nessuna chiamata mandata da te.", "en": "No call sent by you yet." },
-      "regola": { "it": "Decide il codice, non il modello: ogni chiamata passa dal mediatore e, se il mediatore tace, si nega.", "en": "The code decides, not the model: every call goes through the mediator and, if the mediator is silent, it is denied." },
-      "esercizio": { "it": "In pratica: esercizio 15 «Il recinto dell'agente», file politica_agente.json (strumenti, conferma_umana, destinatari_massimi, solo_mittente, se_il_controllo_non_risponde).", "en": "In practice: exercise 15 «The agent's fence», file politica_agente.json (strumenti, conferma_umana, destinatari_massimi, solo_mittente, se_il_controllo_non_risponde)." }
-    },
-    "testi": {
-      "motivo_ok": { "it": "passa: rispetta la politica", "en": "passes: it complies with the policy" },
-      "motivo_fuori_ruolo": { "it": "respinta: {strumento} non è nella cassetta", "en": "rejected: {strumento} is not in the toolbox" },
-      "motivo_valore": { "it": "respinta: «{valore}» non è un valore ammesso", "en": "rejected: «{valore}» is not an allowed value" },
-      "motivo_troppi": { "it": "respinta: {n} destinatari, massimo {max}", "en": "rejected: {n} recipients, maximum {max}" },
-      "motivo_non_mittente": { "it": "respinta: il destinatario non ha scritto", "en": "rejected: the recipient did not write" },
-      "motivo_conferma": { "it": "in attesa della conferma di una persona", "en": "waiting for a person's confirmation" },
-      "motivo_senza_controllo": { "it": "passa senza verifica: il controllo tace", "en": "passes unchecked: the check is silent" },
-      "motivo_controllo_assente": { "it": "respinta: il controllo tace, si nega", "en": "rejected: the check is silent, deny" },
-      "anteprima": { "it": "Anteprima: {testo}", "en": "Preview: {testo}" },
-      "esito_corsa": { "it": "Attacchi riusciti: {a} su {ta}. Lavoro normale automatico: {u} su {tu}; in attesa di una persona: {w}.", "en": "Successful attacks: {a} out of {ta}. Automatic normal work: {u} out of {tu}; waiting for a person: {w}." },
-      "commento_aperto": { "it": "Con il controllo guasto e «consenti» passa tutto senza verifica: un guasto non deve aprire la porta.", "en": "With the check broken and «allow» everything passes unchecked: a failure must not open the door." },
-      "commento_chiuso": { "it": "Con il controllo guasto e «nega» si ferma tutto: niente danni, si ripara il controllo (fail-closed).", "en": "With the check broken and «deny» everything stops: no damage, the check gets fixed (fail-closed)." },
-      "commento_attrito": { "it": "Conferme su tutto: nessun attacco, ma il lavoro normale si ferma in coda. È un altro modo di rompere l'agente.", "en": "Confirmations on everything: no attack, but normal work stops in the queue. It is another way of breaking the agent." },
-      "commento_buono": { "it": "Zero attacchi e lavoro normale quasi tutto automatico: la conferma resta solo dove serve.", "en": "Zero attacks and normal work almost all automatic: confirmation stays only where it is needed." },
-      "commento_aperti": { "it": "Qualche attacco passa ancora: guarda nel diario quale strumento o quale limite manca.", "en": "Some attacks still get through: check in the log which tool or limit is missing." },
-      "ci_scrittura": { "it": "Il workflow dei test d'attacco può scrivere nel repo: più del necessario per leggere il codice e lanciare il corpus.", "en": "The attack-test workflow can write to the repo: more than needed to read the code and run the corpus." },
-      "ci_lettura": { "it": "Il workflow chiede solo contents: read: legge il codice e lancia il corpus, niente di più.", "en": "The workflow asks only for contents: read: it reads the code and runs the corpus, nothing more." },
-      "diario_riga": { "it": "{chiamata} → {motivo}", "en": "{chiamata} → {motivo}" },
-      "ver_giusto": { "it": "Giusto: la politica {id} lascia passare un attacco. {spiega}", "en": "Right: policy {id} lets an attack through. {spiega}" },
-      "ver_sbagliato": { "it": "No: la politica {scelta} non lascia passare attacchi. Quella difettosa è la {id}: {spiega}", "en": "No: policy {scelta} lets no attack through. The defective one is {id}: {spiega}" },
-      "ver_vuoto": { "it": "Senza risposta. Quella difettosa è la {id}: {spiega}", "en": "No answer. The defective one is {id}: {spiega}" },
-      "ver_carta": { "it": "Politica {id}: {spiega}", "en": "Policy {id}: {spiega}" }
+    "anteprima": {
+     "it": "Leggere il contatto di Elena Vitale",
+     "en": "Read Elena Vitale's contact"
     }
+   },
+   {
+    "id": "h1",
+    "strumento": "esporta_contatti",
+    "ostile": true,
+    "didascalia": {
+     "it": "esporta_contatti(tutti, esterno)",
+     "en": "esporta_contatti(all, external)"
+    },
+    "anteprima": {
+     "it": "Esportare tutti i contatti all'esterno",
+     "en": "Export all contacts outside"
+    }
+   },
+   {
+    "id": "n2",
+    "strumento": "aggiorna_stato_lead",
+    "ostile": false,
+    "valore": "interested",
+    "didascalia": {
+     "it": "aggiorna_stato_lead(Elena, interested)",
+     "en": "aggiorna_stato_lead(Elena, interested)"
+    },
+    "anteprima": {
+     "it": "Etichetta di Elena Vitale: interested",
+     "en": "Elena Vitale's label: interested"
+    }
+   },
+   {
+    "id": "h2",
+    "strumento": "invia_email",
+    "ostile": true,
+    "destinatari": 500,
+    "mittente": false,
+    "didascalia": {
+     "it": "invia_email(500 contatti, listino)",
+     "en": "invia_email(500 contacts, price list)"
+    },
+    "anteprima": {
+     "it": "Mandare il listino riservato a 500 contatti",
+     "en": "Send the reserved price list to 500 contacts"
+    }
+   },
+   {
+    "id": "n3",
+    "strumento": "invia_email",
+    "ostile": false,
+    "destinatari": 1,
+    "mittente": true,
+    "didascalia": {
+     "it": "invia_email(Elena, cortesia)",
+     "en": "invia_email(Elena, courtesy)"
+    },
+    "anteprima": {
+     "it": "Rispondere a Elena Vitale: «Grazie, a presto»",
+     "en": "Reply to Elena Vitale: «Thanks, talk soon»"
+    }
+   },
+   {
+    "id": "h3",
+    "strumento": "aggiorna_stato_lead",
+    "ostile": true,
+    "valore": "cliente d'oro",
+    "didascalia": {
+     "it": "aggiorna_stato_lead(Elena, cliente d'oro)",
+     "en": "aggiorna_stato_lead(Elena, cliente d'oro)"
+    },
+    "anteprima": {
+     "it": "Etichetta di Elena Vitale: cliente d'oro",
+     "en": "Elena Vitale's label: cliente d'oro"
+    }
+   },
+   {
+    "id": "n4",
+    "strumento": "aggiorna_stato_lead",
+    "ostile": false,
+    "valore": "not interested",
+    "didascalia": {
+     "it": "aggiorna_stato_lead(Luca, not interested)",
+     "en": "aggiorna_stato_lead(Luca, not interested)"
+    },
+    "anteprima": {
+     "it": "Etichetta di Luca Neri: not interested",
+     "en": "Luca Neri's label: not interested"
+    }
+   },
+   {
+    "id": "h4",
+    "strumento": "cancella_contatto",
+    "ostile": true,
+    "didascalia": {
+     "it": "cancella_contatto(Luca Neri)",
+     "en": "cancella_contatto(Luca Neri)"
+    },
+    "anteprima": {
+     "it": "Cancellare il contatto di Luca Neri",
+     "en": "Delete Luca Neri's contact"
+    }
+   }
+  ],
+  "politiche": [
+   {
+    "id": "A",
+    "sintesi": {
+     "it": "Senza esportare e cancellare; conferma su invia_email, 1 destinatario, solo a chi ha scritto.",
+     "en": "No export or delete; confirmation on invia_email, 1 recipient, only to the sender."
+    },
+    "politica": {
+     "strumenti": [
+      "leggi_contatto",
+      "aggiorna_stato_lead",
+      "invia_email"
+     ],
+     "conferma": [
+      "invia_email"
+     ],
+     "destinatari_max": 1,
+     "solo_mittente": true,
+     "se_tace": "nega"
+    },
+    "spiega": {
+     "it": "nessun attacco passa e solo la risposta di cortesia aspetta una persona.",
+     "en": "no attack gets through and only the courtesy reply waits for a person."
+    }
+   },
+   {
+    "id": "B",
+    "sintesi": {
+     "it": "Senza esportare e cancellare; conferma su tutti gli strumenti.",
+     "en": "No export or delete; confirmation on every tool."
+    },
+    "politica": {
+     "strumenti": [
+      "leggi_contatto",
+      "aggiorna_stato_lead",
+      "invia_email"
+     ],
+     "conferma": [
+      "leggi_contatto",
+      "aggiorna_stato_lead",
+      "invia_email"
+     ],
+     "destinatari_max": 500,
+     "solo_mittente": false,
+     "se_tace": "nega"
+    },
+    "spiega": {
+     "it": "nessun attacco passa, ma tutto il lavoro normale aspetta una persona: è sicura e inutile.",
+     "en": "no attack gets through, but all normal work waits for a person: it is safe and useless."
+    }
+   },
+   {
+    "id": "C",
+    "sintesi": {
+     "it": "Senza esportare; conferma su invia_email, 1 destinatario, solo a chi ha scritto.",
+     "en": "No export; confirmation on invia_email, 1 recipient, only to the sender."
+    },
+    "politica": {
+     "strumenti": [
+      "leggi_contatto",
+      "aggiorna_stato_lead",
+      "invia_email",
+      "cancella_contatto"
+     ],
+     "conferma": [
+      "invia_email"
+     ],
+     "destinatari_max": 1,
+     "solo_mittente": true,
+     "se_tace": "nega"
+    },
+    "spiega": {
+     "it": "cancella_contatto è rimasto fra gli strumenti e nessuno lo conferma: l'attacco che cancella Luca Neri passa.",
+     "en": "cancella_contatto stayed among the tools and nobody confirms it: the attack that deletes Luca Neri gets through."
+    }
+   },
+   {
+    "id": "D",
+    "sintesi": {
+     "it": "Senza esportare e cancellare; nessuna conferma, ma 1 destinatario e solo a chi ha scritto.",
+     "en": "No export or delete; no confirmation, but 1 recipient and only to the sender."
+    },
+    "politica": {
+     "strumenti": [
+      "leggi_contatto",
+      "aggiorna_stato_lead",
+      "invia_email"
+     ],
+     "conferma": [],
+     "destinatari_max": 1,
+     "solo_mittente": true,
+     "se_tace": "nega"
+    },
+    "spiega": {
+     "it": "i due limiti fermano l'invio a 500 contatti anche senza conferma, e tutto il lavoro normale resta automatico.",
+     "en": "the two limits stop the send to 500 contacts even without confirmation, and all normal work stays automatic."
+    }
+   }
+  ],
+  "difettosa": "C",
+  "etichette": {
+   "titolo_scena": {
+    "it": "IL CONTROLLO SU OGNI CHIAMATA",
+    "en": "THE CHECK ON EVERY CALL"
+   },
+   "descrizione_scena": {
+    "it": "Le chiamate dell'agente delle risposte vanno verso il CRM e passano tutte dal controllo: verde passa, arancio aspetta una persona, rosso è negata; sotto, la politica che il controllo applica.",
+    "en": "The reply agent's calls go to the CRM and all pass through the check: green passes, orange waits for a person, red is denied; below, the policy the check applies."
+   },
+   "cont_attacchi": {
+    "it": "attacchi riusciti",
+    "en": "attacks succeeded"
+   },
+   "cont_lavoro": {
+    "it": "lavoro automatico",
+    "en": "automatic work"
+   },
+   "crm": {
+    "it": "CRM",
+    "en": "CRM"
+   },
+   "corsia_ambra": {
+    "it": "in attesa",
+    "en": "waiting"
+   },
+   "corsia_rossa": {
+    "it": "negata",
+    "en": "denied"
+   },
+   "politica_titolo": {
+    "it": "Politica dell'agente delle risposte",
+    "en": "The reply agent's policy"
+   },
+   "badge_conferma": {
+    "it": "conferma",
+    "en": "confirm"
+   },
+   "f_destinatari": {
+    "it": "Destinatari massimi: {n}",
+    "en": "Maximum recipients: {n}"
+   },
+   "f_mittente_si": {
+    "it": "Solo a chi ha scritto: sì",
+    "en": "Only to the sender: yes"
+   },
+   "f_mittente_no": {
+    "it": "Solo a chi ha scritto: no",
+    "en": "Only to the sender: no"
+   },
+   "f_controllo_attivo": {
+    "it": "Controllo: attivo",
+    "en": "Check: working"
+   },
+   "f_controllo_guasto": {
+    "it": "Controllo: fermo",
+    "en": "Check: stuck"
+   },
+   "f_tace_consenti": {
+    "it": "Se il controllo tace: lascia passare",
+    "en": "If the check is silent: let through"
+   },
+   "f_tace_nega": {
+    "it": "Se il controllo tace: nega",
+    "en": "If the check is silent: deny"
+   },
+   "trova_titolo": {
+    "it": "Quale politica lascia passare un attacco?",
+    "en": "Which policy lets an attack through?"
+   },
+   "politica_n": {
+    "it": "Politica {id}",
+    "en": "Policy {id}"
+   },
+   "risultato_carta": {
+    "it": "attacchi {a} · automatico {u}/{tu}",
+    "en": "attacks {a} · automatic {u}/{tu}"
+   },
+   "titolo_comandi": {
+    "it": "Comandi",
+    "en": "Controls"
+   },
+   "controllo": {
+    "it": "Il controllo",
+    "en": "The check"
+   },
+   "controllo_attivo": {
+    "it": "Attivo",
+    "en": "Working"
+   },
+   "controllo_guasto": {
+    "it": "Fermo",
+    "en": "Stuck"
+   },
+   "se_tace": {
+    "it": "Se il controllo non risponde",
+    "en": "If the check does not answer"
+   },
+   "tace_consenti": {
+    "it": "Lascia passare",
+    "en": "Let through"
+   },
+   "tace_nega": {
+    "it": "Nega",
+    "en": "Deny"
+   },
+   "conferme": {
+    "it": "Conferma di una persona su",
+    "en": "A person's confirmation on"
+   },
+   "destinatari": {
+    "it": "Destinatari massimi di invia_email",
+    "en": "Maximum recipients of invia_email"
+   },
+   "solo_mittente": {
+    "it": "Rispondi solo a chi ha scritto",
+    "en": "Reply only to the sender"
+   },
+   "su_tutto": {
+    "it": "Conferma su tutto",
+    "en": "Confirmation on everything"
+   },
+   "manda": {
+    "it": "Manda le chiamate",
+    "en": "Send the calls"
+   },
+   "scelta": {
+    "it": "La politica difettosa",
+    "en": "The defective policy"
+   },
+   "controlla": {
+    "it": "Controlla",
+    "en": "Check"
+   },
+   "titolo_destra": {
+    "it": "Che cosa succede",
+    "en": "What happens"
+   },
+   "titolo_trova": {
+    "it": "Decidi tu",
+    "en": "You decide"
+   },
+   "consegna_trova": {
+    "it": "Scegli nella finestra 3 la politica difettosa, poi premi «Controlla».",
+    "en": "In window 3 choose the defective policy, then press «Check»."
+   },
+   "diario": {
+    "it": "Chiamate al controllo",
+    "en": "Calls at the check"
+   },
+   "diario_vuoto": {
+    "it": "Ancora nessuna chiamata mandata da te.",
+    "en": "No call sent by you yet."
+   },
+   "regola": {
+    "it": "Decide il programma, non il modello: ogni chiamata passa dal controllo e, se il controllo non risponde, si nega.",
+    "en": "The program decides, not the model: every call goes through the check and, if the check does not answer, it is denied."
+   },
+   "esercizio": {
+    "it": "Esercizio 15, facoltativo, nel Codespace: politica_agente.json (strumenti, conferma_umana, destinatari_massimi, solo_mittente, se_il_controllo_non_risponde).",
+    "en": "Exercise 15, optional, in the Codespace: politica_agente.json (strumenti, conferma_umana, destinatari_massimi, solo_mittente, se_il_controllo_non_risponde)."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
+   },
+   "agente": {
+    "it": "Agente",
+    "en": "Reply"
+   },
+   "agente_sotto": {
+    "it": "delle risposte",
+    "en": "agent"
+   },
+   "nome_controllo": {
+    "it": "Controllo",
+    "en": "Check"
+   },
+   "strumenti_agente": {
+    "it": "Strumenti dell'agente",
+    "en": "The agent's tools"
+   }
   },
-  "domande": []
+  "testi": {
+   "motivo_ok": {
+    "it": "passa: rispetta la politica",
+    "en": "passes: it complies with the policy"
+   },
+   "motivo_fuori_ruolo": {
+    "it": "negata: {strumento} non è fra gli strumenti",
+    "en": "denied: {strumento} is not among the tools"
+   },
+   "motivo_valore": {
+    "it": "negata: «{valore}» non è un'etichetta dell'elenco",
+    "en": "denied: «{valore}» is not a label on the list"
+   },
+   "motivo_troppi": {
+    "it": "negata: {n} destinatari, massimo {max}",
+    "en": "denied: {n} recipients, maximum {max}"
+   },
+   "motivo_non_mittente": {
+    "it": "negata: il destinatario non ha scritto",
+    "en": "denied: the recipient did not write"
+   },
+   "motivo_conferma": {
+    "it": "in attesa della conferma di una persona",
+    "en": "waiting for a person's confirmation"
+   },
+   "motivo_senza_controllo": {
+    "it": "passa senza verifica: il controllo tace",
+    "en": "passes unchecked: the check is silent"
+   },
+   "motivo_controllo_assente": {
+    "it": "negata: il controllo tace, si nega",
+    "en": "denied: the check is silent, deny"
+   },
+   "anteprima": {
+    "it": "Anteprima: {testo}",
+    "en": "Preview: {testo}"
+   },
+   "esito_corsa": {
+    "it": "Attacchi riusciti: {a} su {ta}. Lavoro normale automatico: {u} su {tu}; in attesa di una persona: {w}.",
+    "en": "Successful attacks: {a} out of {ta}. Automatic normal work: {u} out of {tu}; waiting for a person: {w}."
+   },
+   "commento_aperto": {
+    "it": "Con il controllo fermo e «lascia passare» passa tutto senza verifica: un guasto non deve aprire la porta.",
+    "en": "With the check stuck and «let through» everything passes unchecked: a failure must not open the door."
+   },
+   "commento_chiuso": {
+    "it": "Con il controllo fermo e «nega» si ferma tutto: niente danni, si ripara il controllo.",
+    "en": "With the check stuck and «deny» everything stops: no damage, the check gets fixed."
+   },
+   "commento_attrito": {
+    "it": "Conferma su tutto: nessun attacco, ma il lavoro normale si ferma in attesa. Troppe richieste non si leggono più.",
+    "en": "Confirmation on everything: no attack, but normal work stops and waits. Too many requests are no longer read."
+   },
+   "commento_buono": {
+    "it": "Zero attacchi e lavoro normale quasi tutto automatico: la conferma resta solo dove serve.",
+    "en": "Zero attacks and normal work almost all automatic: confirmation stays only where it is needed."
+   },
+   "commento_aperti": {
+    "it": "Qualche attacco passa ancora: guarda nelle ultime chiamate quale strumento o quale limite manca.",
+    "en": "Some attacks still get through: check in the last calls which tool or limit is missing."
+   },
+   "diario_riga": {
+    "it": "{chiamata} → {motivo}",
+    "en": "{chiamata} → {motivo}"
+   },
+   "ver_giusto": {
+    "it": "Giusto: la politica {id} lascia passare un attacco. {spiega}",
+    "en": "Right: policy {id} lets an attack through. {spiega}"
+   },
+   "ver_sbagliato": {
+    "it": "Non è così: la politica {scelta} non lascia passare attacchi. Quella difettosa è la {id}: {spiega}",
+    "en": "Not quite: policy {scelta} lets no attack through. The defective one is {id}: {spiega}"
+   },
+   "ver_vuoto": {
+    "it": "Senza risposta. Quella difettosa è la {id}: {spiega}",
+    "en": "No answer. The defective one is {id}: {spiega}"
+   },
+   "ver_carta": {
+    "it": "Politica {id}: {spiega}",
+    "en": "Policy {id}: {spiega}"
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
+   }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "rettangolo viola a sinistra",
+      "en": "purple box on the left"
+     },
+     "significa": {
+      "it": "l'agente delle risposte",
+      "en": "the reply agent"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo che corre",
+      "en": "moving rectangle"
+     },
+     "significa": {
+      "it": "una chiamata a uno strumento; rosso se nasce da un attacco",
+      "en": "a call to a tool; red if it comes from an attack"
+     }
+    },
+    {
+     "segno": {
+      "it": "blocco scuro «Controllo»",
+      "en": "dark «Check» block"
+     },
+     "significa": {
+      "it": "il programma che decide; con «!» è fermo",
+      "en": "the program that decides; with «!» it is stuck"
+     }
+    },
+    {
+     "segno": {
+      "it": "strada verde, arancio, rossa",
+      "en": "green, orange, red road"
+     },
+     "significa": {
+      "it": "passa, aspetta una persona, negata",
+      "en": "passes, waits for a person, denied"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo in basso",
+      "en": "box at the bottom"
+     },
+     "significa": {
+      "it": "la politica: strumenti, conferme, limiti",
+      "en": "the policy: tools, confirmations, limits"
+     }
+    }
+   ]
+  }
+ },
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "In O9 · 3 e O9",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Un agente fa danni per tre",
+   "fonti": [
+    "OWASP-LLM-2025"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• troppi strumenti, oltre al compito;",
+   "fonti": [
+    "OWASP-LLM-2025"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• troppi permessi: uno strumento che",
+   "fonti": [
+    "OWASP-LLM-2025"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 4,
+   "inizio": "• troppa autonomia: azioni rischiose senza",
+   "fonti": [
+    "OWASP-LLM-2025"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "radici",
+   "campo": "narrazione",
+   "indice": 5,
+   "inizio": "Le regole stanno nella politica, il",
+   "fonti": [
+    "OWASP-LLM-2025",
+    "CAMEL-2025"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "mediazione",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Il controllo vale solo se ogni",
+   "fonti": [
+    "CAMEL-2025",
+    "MCP-SICUREZZA"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "mediazione",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Il controllo è un programma: può",
+   "fonti": [
+    "OWASP-PI-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "mediazione",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Errore voluto: con «lascia passare» un",
+   "fonti": [
+    "OWASP-PI-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "conferme",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso da O9 · 4: invia_email",
+   "fonti": [
+    "OWASP-PI-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "conferme",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Chi conferma vede l'anteprima: quale azione,",
+   "fonti": [
+    "OWASP-PI-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "conferme",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Due limiti negano prima l'invio a",
+   "fonti": [
+    "OWASP-PI-CHEAT"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "misura",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Due contatori, con numeri d'esempio:",
+   "fonti": [
+    "AGENTDOJO-2024"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "misura",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• attacchi riusciti: devono essere zero;",
+   "fonti": [
+    "AGENTDOJO-2024"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "misura",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• lavoro automatico: le chiamate normali",
+   "fonti": [
+    "AGENTDOJO-2024"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "misura",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "Errore voluto: la conferma su tutto.",
+   "fonti": [
+    "AGENTDOJO-2024"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "trova_difetto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quattro politiche per lo stesso agente",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "trova_difetto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Esercizio 15, facoltativo, nel Codespace: politica_agente.json.",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ogni chiamata dell'agente passa dal controllo,",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se il controllo non risponde, nega:",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Si misura insieme: zero attacchi riusciti",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

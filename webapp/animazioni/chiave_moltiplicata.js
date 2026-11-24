@@ -1,10 +1,12 @@
-// Lezione interattiva "La chiave che si moltiplica" (PO9.3), scritta con il kit delle animazioni (contesto.kit, carta
-// di stile docs/CARTA_STILE_ANIMAZIONI.md). Una chiave dorata parte da config_modello.json e, lungo il percorso del
-// progetto (scrivi → commit → build → esegui), vola nelle sue copie: storia git, strato dell'immagine, riga di log,
-// passo della traccia, contesto del modello; il contatore «copie della chiave» conta. Le correzioni spengono le copie
-// (la chiave scivola nei segreti di Codespaces, i log mostrano gli asterischi). Il controllo prima del push respinge
-// il file di prova con il banner rosso. L'incidente: quattro carte in ordine, la barra dell'esposizione cresce finché
-// la revoca non la ferma; l'anello di scadenza mostra la rotazione. «Trova la copia»: lo scanner passa i cinque file.
+// Lezione interattiva "Tutte le copie di una chiave" (PO9.3, approfondimento C di O9; componente chiave_moltiplicata),
+// scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Una chiave gialla
+// parte da config_modello.json e, lungo il percorso del progetto (scrivi → commit → build → esegui), vola nelle sue
+// copie: storia del repo, immagine Docker, riga di log, passi salvati dell'agente, testo per il modello; il contatore
+// «copie della chiave» conta. Le correzioni spengono le copie (la chiave scivola nel segreto del Codespace, i log
+// mostrano gli asterischi). Il controllo prima del push ferma il file di prova. Il ripasso di O9 · 5: quattro mosse in
+// ordine, la barra delle ore con la chiave usabile cresce finché la revoca non la ferma; l'anello mostra la scadenza.
+// «Decidi tu»: ogni pressione di «Controlla» / «Mostra la prossima» controlla uno dei cinque file (mai a tempo). La
+// finestra 4 mostra sempre la legenda.
 // Tutti i testi visibili e i dati vengono dallo scenario della lezione; nessun valore tecnico cablato qui.
 
 const COMPONENTE = "chiave_moltiplicata";
@@ -32,6 +34,10 @@ const STILE = `
 .lz-${COMPONENTE} .km-diario .male { background: var(--ka-errore-chiaro); color: var(--ka-errore-testo); }
 .lz-${COMPONENTE} .km-diario .vuoto { color: var(--ka-tenue); }
 .lz-${COMPONENTE} .km-nota { margin: 8px 0; font-size: 14px; padding: 6px 8px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 8px 8px 0; }
+.lz-${COMPONENTE} .km-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .km-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .km-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .km-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .km-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 .lz-${COMPONENTE} .km-esercizio { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-3); background: var(--ka-identita-3-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 `;
@@ -69,11 +75,11 @@ export function esitoOrdine(sc, s) {
   const completo = ord.length === sc.carte.length && [...ord].sort().join() === [...sc.carte].sort().join();
   const scad = riempi(T.esito_scadenza, { giorni: sc.giorni_scadenza[s.scadenza] });
   if (!completo) return { completo: false, testo: T.esito_ordine_incompleto, classe: "avviso", ore: null };
-  const posRevoca = ord.indexOf("revoca") + 1;
+  const [prima, seconda] = sc.ordine_giusto; // la revoca, poi la chiave nuova (O9 · 5); le altre due in qualunque ordine
+  const posRevoca = ord.indexOf(prima) + 1;
   const ore = posRevoca * sc.ore_per_passo;
-  const storiaUltima = ord.at(-1) === "pulisci_storia";
-  const caso = posRevoca === 1 ? (storiaUltima ? "giusto" : "storia") : "tardi";
-  return { completo: true, caso, ore, posRevoca, testo: `${riempi(T[`esito_ordine_${caso}`], { ore })} ${scad}`, classe: caso === "giusto" ? "ok" : caso === "storia" ? "avviso" : "male" };
+  const caso = posRevoca === 1 ? (ord[1] === seconda ? "giusto" : "nuova") : "tardi";
+  return { completo: true, caso, ore, posRevoca, testo: `${riempi(T[`esito_ordine_${caso}`], { ore })} ${scad}`, classe: caso === "giusto" ? "ok" : caso === "nuova" ? "avviso" : "male" };
 }
 /** Riscontro di «Trova la copia». */
 export function verifica(sc, s) {
@@ -171,6 +177,8 @@ export function monta(radice, lez, contesto) {
   const s = { scena: "copie", segreti: false, dockerfile: false, oscura: false, strumento: false, cancello: false, ordine: ["", "", "", ""], scadenza: "lunga", scelta: "", verificato: false };
   let diario = [];
   let esito = null;
+  let mostrati = 0; // «Decidi tu»: file gia' controllati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
   let notaScadenza = null;
 
   // ------------------------------------------------ comandi (finestra 3)
@@ -188,13 +196,14 @@ export function monta(radice, lez, contesto) {
     h("option", { value: "" }, E.scegli), ...sc.carte.map((k) => h("option", { value: k }, sc.nomi_carte[k]))));
   const segScad = h("div", { class: "segmentato", role: "group" }, ...SCADENZE.map((v) => h("button", { "data-v": v, onclick: () => cambiaScadenza(v) }, E[`scadenza_${v}`])));
   const selFile = h("select", { class: "scelta", "aria-label": E.scelta, onchange: (e) => scegli(e.target.value) }, h("option", { value: "" }, E.scegli), ...sc.file_trova.map((f) => h("option", { value: f.id }, f.nome)));
+  const btnControlla = btn(E.controlla, () => controlla());
   comandi.append(h("h3", {}, E.titolo_comandi),
     gruppo("correzioni", h("h4", {}, E.correzioni), ...sc.correzioni.map((k) => inCorr[k].nodo)),
     gruppo("esegui", btn(E.esegui, () => percorso())),
     gruppo("cancello", inCancello.nodo, btn(E.prova_push, () => push())),
     gruppo("ordine", h("h4", {}, E.ordine), ...tendineOrdine.map((t, i) => h("label", { class: "km-scelta" }, h("span", {}, riempi(E.posto, { n: i + 1 })), t)),
       h("h4", {}, E.scadenza), segScad, btn(E.avvia, () => rimedio())),
-    gruppo("trova", h("label", { class: "km-scelta" }, h("span", {}, E.scelta), selFile), btn(E.controlla, () => controlla())));
+    gruppo("trova", h("label", { class: "km-scelta" }, h("span", {}, E.scelta), selFile), btnControlla));
 
   // ------------------------------------------------ scena (finestra 2)
   const scena = h("div", { class: "scena" });
@@ -361,11 +370,21 @@ export function monta(radice, lez, contesto) {
     contEt.copie.setAttribute("opacity", ore ? "0" : "1");
     contEt.ore.setAttribute("opacity", ore ? "1" : "0");
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "km-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "km-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.scena === "trova") {
       figli.push(h("h3", {}, E.titolo_trova));
-      if (s.verificato) { const v = verifica(sc, s); figli.push(h("div", { class: `esito-scheda ${v.giusto ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.testo))); }
+      if (s.verificato) {
+        const v = verifica(sc, s);
+        const finito = mostrati >= sc.file_trova.length;
+        figli.push(h("div", { class: `esito-scheda ${finito ? (v.giusto ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.testo : riempi(T.rivelate, { n: mostrati, totale: sc.file_trova.length }))));
+      }
       else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_trova)));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
@@ -374,7 +393,7 @@ export function monta(radice, lez, contesto) {
       figli.push(h("h4", {}, E.diario), h("div", { class: "km-diario" },
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "km-regola" }, E.regola), h("div", { class: "km-esercizio" }, E.esercizio));
+    figli.push(schedaLegenda(), h("div", { class: "km-regola" }, E.regola), h("div", { class: "km-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -383,6 +402,7 @@ export function monta(radice, lez, contesto) {
     tendineOrdine.forEach((t, i) => { t.value = s.ordine[i] || ""; });
     segScad.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.scadenza)));
     selFile.value = s.scelta;
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.file_trova.length ? E.rivelate_tutte : E.prossima;
     for (const [id, nodo] of Object.entries(gruppi)) nodo.classList.toggle("nascosto", !GRUPPI[s.scena].includes(id));
   }
   function disegnaFermo() {
@@ -396,7 +416,10 @@ export function monta(radice, lez, contesto) {
       if (s.scena === "cancello") disegnaPush(); else disegnaTappe();
       scriviContatore(s.scena === "cancello" || s.segreti ? 0 : 1); // prima del percorso la chiave sta solo nel file (o nei segreti)
     } else if (s.scena === "incidente") { disegnaPassi(false); disegnaLinea(); scriviContatore(0); }
-    else { disegnaFile(); titoloPannello(E.trova_titolo); panCorpo.replaceChildren(); scriviContatore(null); }
+    else {
+      disegnaFile(); titoloPannello(E.trova_titolo); panCorpo.replaceChildren(); scriviContatore(null);
+      if (s.verificato) carte.slice(0, mostrati).forEach((c) => coloraFile(c, false)); // i file gia' controllati restano scoperti
+    }
     aggiornaComandi();
     disegnaDestra();
   }
@@ -517,7 +540,7 @@ export function monta(radice, lez, contesto) {
       c.fondo.style.setProperty("stroke-dasharray", "none");
       // la carta cade nel suo posto mentre, se la chiave vale ancora, la barra dell'esposizione cresce
       const fasi = [R.anima(c.nome, [{ opacity: 0, translate: "-24px 0px" }, { opacity: 1, translate: "0px 0px" }], { durata: D.media, curva: kit.CURVE.rimbalzo }),
-        R.trasforma(c.fondo, { fill: C(k === "revoca" ? "ok" : "agente", "chiaro"), stroke: C(k === "revoca" ? "ok" : "agente") })];
+        R.trasforma(c.fondo, { fill: C(k === sc.ordine_giusto[0] ? "ok" : "agente", "chiaro"), stroke: C(k === sc.ordine_giusto[0] ? "ok" : "agente") })];
       if (!revocata) {
         const nuove = ore + sc.ore_per_passo;
         fasi.push(R.anima(linea.barra, [{ width: `${ore * pxOra() + 0.01}px` }, { width: `${nuove * pxOra()}px` }], { durata: D.lunga, curva: kit.CURVE.lineare }));
@@ -526,36 +549,50 @@ export function monta(radice, lez, contesto) {
       }
       if (!(await Promise.all(fasi)).every(Boolean)) return false;
       linea.barra.setAttribute("width", String(ore * pxOra()));
-      if (k === "revoca") {
+      if (k === sc.ordine_giusto[0]) {
         revocata = true;
         await Promise.all([R.trasforma(linea.barra, { fill: C("ok") }), R.trasforma(anello, { opacity: 0.2 }), R.pulsa(c.g, { scala: 1.04 })]);
         chiaveSegreti.style.setProperty("opacity", "0.3");
       }
-      if (k === "pulisci_storia" && !revocata) await R.scuoti(c.g);
+      if (k === sc.ordine_giusto.at(-1) && !revocata) await R.scuoti(c.g); // cancellare dai file prima della revoca non basta
       if (!(await R.attendi(D.pausa * 0.6))) return false;
     }
     annota(E.avvia, e);
     disegnaDestra();
     return true;
   }
+  /** File controllato: rosso se contiene la chiave (una copia: e' il danno della scena), verde se pulito; il file scelto
+   *  dallo studente ha il bordo spesso. */
+  function coloraFile(c, anima) {
+    statoCarta(c, c.file.chiave ? "chiave" : "corretta", c.file.riga, anima);
+    if (c.file.id === s.scelta) c.fondo.style.setProperty("stroke-width", "3.5");
+  }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» passa il primo file, ogni pressione dopo («Mostra la prossima»)
+   * il successivo; dopo l'ultimo compare il verdetto sulla scelta dello studente. Nessuna attesa a tempo fra un file e
+   * l'altro. Un comando dato durante l'animazione la interrompe: il file non si salta, si ripete alla pressione dopo.
+   */
   async function controlla() {
     if (!GRUPPI[s.scena].includes("trova")) return false; // comando di un altro passo (nascosto): nessun effetto
-    s.verificato = true;
+    if (s.verificato && mostrati >= sc.file_trova.length) return verifica(sc, s);
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     disegnaFermo();
-    const v = verifica(sc, s);
-    for (const c of carte) {
-      R.evidenzia([c.g], carte.map((x) => x.g));
-      const lineaScan = s_("line", { x1: c.b.x + 6, y1: c.b.y + 4, x2: c.b.x + 6, y2: c.b.y + c.b.h - 4, stroke: C("agente"), "stroke-width": 3 });
-      gDx.append(lineaScan);
-      if (!(await R.anima(lineaScan, [{ translate: "0px 0px" }, { translate: `${c.b.w - 12}px 0px` }], { durata: D.lunga * 0.8, curva: kit.CURVE.lineare }))) return false;
-      lineaScan.remove();
-      if (c.file.chiave) { statoCarta(c, "chiave", c.file.riga, true); await R.scuoti(c.g); }
-      else statoCarta(c, "corretta", c.file.riga, true);
-      if (c.file.id === s.scelta) c.fondo.style.setProperty("stroke-width", "3.5");
-    }
+    const c = carte[i];
+    R.evidenzia([c.g], carte.map((x) => x.g));
+    const lineaScan = s_("line", { x1: c.b.x + 6, y1: c.b.y + 4, x2: c.b.x + 6, y2: c.b.y + c.b.h - 4, stroke: C("agente"), "stroke-width": 3 });
+    gDx.append(lineaScan);
+    if (!(await R.anima(lineaScan, [{ translate: "0px 0px" }, { translate: `${c.b.w - 12}px 0px` }], { durata: D.lunga * 0.8, curva: kit.CURVE.lineare }))) return false;
+    lineaScan.remove();
+    coloraFile(c, true);
+    if (c.file.chiave) await R.scuoti(c.g);
     R.ripristina(carte.map((x) => x.g));
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
-    return v;
+    return verifica(sc, s);
   }
 
   // ------------------------------------------------ comandi -> stato -> animazione
@@ -574,7 +611,7 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     await Promise.all([R.trasforma(anello, { stroke: C(v === "breve" ? "ok" : "avviso") }), R.pulsa(anello, { scala: 1.2 }), R.pulsa(rigaScadenza, { scala: 1.05 })]);
   }
-  function scegli(v) { s.scelta = v; s.verificato = false; disegnaFermo(); }
+  function scegli(v) { mostrati = 0; giroDecidi += 1; s.scelta = v; s.verificato = false; disegnaFermo(); }
   function applica(stato) {
     const ammessi = Object.keys(s);
     for (const k of Object.keys(stato || {})) if (!ammessi.includes(k)) throw new Error(`stato_animazione: chiave non prevista «${k}»`);
@@ -586,6 +623,8 @@ export function monta(radice, lez, contesto) {
     if (nuovo.ordine.length !== sc.carte.length || nuovo.ordine.some((x) => x && !sc.carte.includes(x))) throw new Error("stato_animazione: ordine non valido");
     if (nuovo.scelta && !sc.file_trova.some((f) => f.id === nuovo.scelta)) throw new Error(`stato_animazione: file sconosciuto «${nuovo.scelta}»`);
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.file_trova.length : 0;
+    giroDecidi += 1;
     diario = [];
     esito = null;
     notaScadenza = null;
@@ -599,6 +638,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, percorso, push, rimedio, controlla, esitoCopie: () => esitoCopie(sc, s), esitoOrdine: () => esitoOrdine(sc, s) },
+    _prova: { mostrati: () => mostrati, verifica: () => verifica(sc, s), stato: s, regia: R, percorso, push, rimedio, controlla, esitoCopie: () => esitoCopie(sc, s), esitoOrdine: () => esitoOrdine(sc, s) },
   };
 }

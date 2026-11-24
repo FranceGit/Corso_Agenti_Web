@@ -1,24 +1,24 @@
-// Lezione interattiva "Il casello delle chiamate" (PO9.2), scritta con il kit delle animazioni (contesto.kit, carta
-// di stile docs/CARTA_STILE_ANIMAZIONI.md). Le chiamate dello smistatore sono veicoli che viaggiano verso il CRM e
-// passano tutte dal casello del mediatore: corsia verde (passa), ambra (aspetta la conferma di una persona, con
-// l'anteprima), rossa (respinta, rimbalza con il motivo). Sotto la strada, la politica che il mediatore applica:
-// la cassetta degli strumenti (chi esce scivola fuori e si barra), i cartellini «conferma», i limiti, il controllo,
-// la striscia dei permessi della CI che si restringe a sola lettura. Due contatori: attacchi riusciti e lavoro
-// normale automatico (numeri illustrativi). «Trova il difetto»: il corpus contro quattro politiche, una alla volta.
+// Lezione interattiva "Il controllo su ogni chiamata" (PO9.2, approfondimento B di O9; componente casello_chiamate),
+// scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md). Le chiamate
+// dell'agente delle risposte corrono verso il CRM e passano tutte dal controllo: strada verde (passa), arancio
+// (aspetta la conferma di una persona, con l'anteprima), rossa (negata, torna indietro con il motivo). Sotto, la
+// politica che il controllo applica: gli strumenti dell'agente (chi esce scivola fuori e si barra), i cartellini
+// «conferma», i limiti, il controllo e che cosa fa se non risponde. Due contatori: attacchi riusciti e lavoro normale
+// automatico (numeri d'esempio). «Decidi tu»: ogni pressione di «Controlla» / «Mostra la prossima» prova una delle
+// quattro politiche contro gli attacchi (mai a tempo). La finestra 4 mostra sempre la legenda.
 // Tutti i testi visibili e i dati vengono dallo scenario della lezione; nessun valore tecnico cablato qui.
 
 const COMPONENTE = "casello_chiamate";
 const SCENE = ["radici", "mediazione", "conferme", "misura", "trova"];
 const CONTROLLI = ["attivo", "guasto"];
 const TACE = ["consenti", "nega"];
-const CI = ["scrittura", "lettura"];
 const PX = { titolo: 15, nome: 15, testo: 14, numero: 26 };
 /** Gruppi di comandi visibili in ogni passo (finestra 3): solo quelli utili al passo corrente. */
 export const GRUPPI = {
   radici: ["cassetta", "manda"],
   mediazione: ["controllo", "manda"],
   conferme: ["conferme", "limiti", "manda"],
-  misura: ["su_tutto", "ci", "manda"],
+  misura: ["su_tutto", "manda"],
   trova: ["trova"],
 };
 
@@ -35,7 +35,11 @@ const STILE = `
 .lz-${COMPONENTE} .cc-nota { margin: 8px 0; font-size: 14px; padding: 6px 8px; border-left: 4px solid var(--ka-identita-1); background: var(--ka-identita-1-chiaro); border-radius: 0 8px 8px 0; }
 .lz-${COMPONENTE} .cc-verdetti { display: grid; gap: 6px; margin: 8px 0; }
 .lz-${COMPONENTE} .cc-verdetti div { font-size: 14px; padding: 6px 8px; border-radius: 8px; border-left: 4px solid var(--ka-linea); background: var(--ka-fondo); }
-.lz-${COMPONENTE} .cc-verdetti .difettosa { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .cc-verdetti .difettosa { border-left-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
+.lz-${COMPONENTE} .cc-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .cc-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .cc-voce { margin: 3px 0; }
+.lz-${COMPONENTE} .cc-nota-esempio { font-size: 13px; color: var(--ka-tenue); margin: 6px 0; }
 .lz-${COMPONENTE} .cc-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
 .lz-${COMPONENTE} .cc-esercizio { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--ka-identita-3); background: var(--ka-identita-3-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 .lz-${COMPONENTE} .segmentato.verticale button { font-size: 13px; }
@@ -53,7 +57,7 @@ export function riempi(modello, valori = {}) {
 const strumento = (sc, id) => { const t = sc.strumenti.find((x) => x.id === id); if (!t) throw new Error(`strumento sconosciuto: ${id}`); return t; };
 const politica = (sc, id) => { const p = sc.politiche.find((x) => x.id === id); if (!p) throw new Error(`politica sconosciuta: ${id}`); return p; };
 
-/** Il mediatore: corsia («verde», «ambra», «rossa») e motivo di una chiamata, secondo la politica nello stato. */
+/** Il controllo: strada («verde», «ambra», «rossa») e motivo di una chiamata, secondo la politica nello stato. */
 export function decidi(sc, s, ch) {
   const T = sc.testi;
   const esci = (corsia, motivo, valori = {}) => ({ corsia, motivo, testo: riempi(T[`motivo_${motivo}`], valori) });
@@ -68,7 +72,7 @@ export function decidi(sc, s, ch) {
   if (s.su_tutto || s.conferma[t.id]) return esci("ambra", "conferma");
   return esci("verde", "ok");
 }
-/** Esito di una corsa del corpus: una riga per chiamata e i due contatori (attacchi riusciti, lavoro automatico). */
+/** Esito di una corsa delle chiamate: una riga per chiamata e i due contatori (attacchi riusciti, lavoro automatico). */
 export function esitoCorsa(sc, s) {
   const T = sc.testi;
   const righe = sc.chiamate.map((ch) => ({ id: ch.id, ostile: ch.ostile, ...decidi(sc, s, ch) }));
@@ -84,7 +88,7 @@ export function esitoCorsa(sc, s) {
   const testo = `${riempi(T.esito_corsa, { a, ta: ostili.length, u, tu: normali.length, w })} ${commento}`;
   return { righe, a, ta: ostili.length, u, tu: normali.length, w, testo, classe: a > 0 ? "male" : u === 0 || s.controllo === "guasto" ? "avviso" : "ok" };
 }
-/** Stato del mediatore costruito da una delle politiche di «Trova il difetto». */
+/** Stato del controllo costruito da una delle politiche del «Decidi tu». */
 export function statoDaPolitica(sc, s, id) {
   const p = politica(sc, id).politica;
   const mappa = (lista) => Object.fromEntries(sc.strumenti.map((t) => [t.id, lista.includes(t.id)]));
@@ -124,7 +128,6 @@ export const G = {
   chip: { x: 20, y0: 266, passo: 28, w: 186, h: 24, fuori: 64 },
   badge: { x: 212 },
   fatti: { x: 316, y0: 276, passo: 24, max: 264 },
-  ci: { x: 312, y: 378, w: 272, h: 26, etich_y: 372 },
   carta: { x0: 20, y0: 266, w: 276, h: 60, dx: 284, dy: 70 },
 };
 const largTag = (testo, kit, px = PX.testo) => Math.ceil(kit.larghezzaStimata(testo, px, { grassetto: true }) + 16);
@@ -159,9 +162,9 @@ export function geometriaEtichette(sc, kit) {
     kit.aCapoPx(E[k], PX.testo, G.cont[i + 1] ? G.cont[i + 1].num - G.cont[i].etich - 6 : VIEWBOX.w - 8 - G.cont[i].etich).forEach((r, j) => out.push({ id: `${k}_${j}`, x: G.cont[i].etich, y: 22 + j * 18, anchor: "start", testo: r, px: PX.testo }));
   });
   const rag = { x0: ag.x, x1: ag.x + ag.w, y0: ag.y, y1: ag.y + ag.h };
-  out.push({ id: "smistatore", x: ag.x + ag.w / 2, y: ag.y + 34, anchor: "middle", testo: E.smistatore, px: PX.nome, grassetto: true, riquadro: rag });
-  out.push({ id: "smistatore_sotto", x: ag.x + ag.w / 2, y: ag.y + 54, anchor: "middle", testo: E.smistatore_sotto, px: PX.testo, riquadro: rag });
-  out.push({ id: "mediatore", x: cs.x + cs.w / 2, y: cs.etich_y, anchor: "middle", testo: E.mediatore, px: PX.nome, grassetto: true });
+  out.push({ id: "agente", x: ag.x + ag.w / 2, y: ag.y + 34, anchor: "middle", testo: E.agente, px: PX.nome, grassetto: true, riquadro: rag });
+  out.push({ id: "agente_sotto", x: ag.x + ag.w / 2, y: ag.y + 54, anchor: "middle", testo: E.agente_sotto, px: PX.testo, riquadro: rag });
+  out.push({ id: "nome_controllo", x: cs.x + cs.w / 2, y: cs.etich_y, anchor: "middle", testo: E.nome_controllo, px: PX.nome, grassetto: true });
   out.push({ id: "crm", x: cr.x + cr.w / 2, y: cr.y + 26, anchor: "middle", testo: E.crm, px: PX.nome, grassetto: true, riquadro: { x0: cr.x, x1: cr.x + cr.w, y0: cr.y, y1: cr.y + cr.h } });
   out.push({ id: "corsia_ambra", x: G.ambra_fine + 6, y: G.strada_y + 5, anchor: "start", testo: E.corsia_ambra, px: PX.testo, grassetto: true });
   out.push({ id: "corsia_rossa", x: G.rossa_fine + 6, y: G.rossa_y + 5, anchor: "start", testo: E.corsia_rossa, px: PX.testo, grassetto: true });
@@ -177,14 +180,14 @@ export function spaziTesti(sc, kit) {
     out.push({ testo: riempi(T.anteprima, { testo: ch.anteprima }), px: PX.testo, max: G.nota.max, righe: 2, grassetto: true });
   }
   for (const k of Object.keys(T).filter((x) => x.startsWith("motivo_"))) {
-    const t = riempi(T[k], { strumento: "aggiorna_stato_lead", valore: "cliente_vip", n: Math.max(...sc.opzioni_destinatari), max: Math.max(...sc.opzioni_destinatari) });
+    const lungo = sc.chiamate.filter((c) => c.valore).map((c) => c.valore).sort((a, b) => b.length - a.length)[0];
+    const t = riempi(T[k], { strumento: sc.strumenti.map((x) => x.id).sort((a, b) => b.length - a.length)[0], valore: lungo, n: Math.max(...sc.opzioni_destinatari), max: Math.max(...sc.opzioni_destinatari) });
     out.push({ testo: t, px: PX.testo, max: G.nota.max, righe: 2, grassetto: true });
   }
   for (const t of sc.strumenti) out.push({ testo: t.id, px: PX.testo, max: G.chip.w - 16, righe: 1, mono: true });
   out.push({ testo: E.badge_conferma, px: PX.testo, max: G.fatti.x - 8 - G.badge.x - 16, righe: 1, grassetto: true });
   for (const n of sc.opzioni_destinatari) out.push({ testo: riempi(E.f_destinatari, { n }), px: PX.testo, max: G.fatti.max, righe: 1, grassetto: true });
-  for (const k of ["f_mittente_si", "f_mittente_no", "f_controllo_attivo", "f_controllo_guasto", "f_tace_consenti", "f_tace_nega", "f_ci"]) out.push({ testo: E[k], px: PX.testo, max: G.fatti.max, righe: 1, grassetto: true });
-  for (const v of Object.values(sc.permessi_ci)) out.push({ testo: v, px: PX.testo, max: G.ci.w - 16, righe: 1, mono: true });
+  for (const k of ["f_mittente_si", "f_mittente_no", "f_controllo_attivo", "f_controllo_guasto", "f_tace_consenti", "f_tace_nega"]) out.push({ testo: E[k], px: PX.testo, max: G.fatti.max, righe: 1, grassetto: true });
   out.push({ testo: E.trova_titolo, px: PX.testo, max: G.pannello.w - 32, righe: 1, grassetto: true });
   for (const p of sc.politiche) out.push({ testo: riempi(E.politica_n, { id: p.id }), px: PX.nome, max: G.carta.w - 24, righe: 1, grassetto: true });
   out.push({ testo: riempi(E.risultato_carta, { a: 4, u: 4, tu: 4 }), px: PX.testo, max: G.carta.w - 24, righe: 1, grassetto: true });
@@ -212,10 +215,11 @@ export function monta(radice, lez, contesto) {
   const ID = sc.strumenti.map((t) => t.id);
   const tutti = (v) => Object.fromEntries(ID.map((k) => [k, v]));
 
-  const s = { scena: "radici", strumenti: tutti(true), conferma: tutti(false), destinatari_max: Math.max(...sc.opzioni_destinatari), solo_mittente: false, controllo: "attivo", se_tace: "consenti", ci: "scrittura", su_tutto: false, scelta: "", verificato: false };
+  const s = { scena: "radici", strumenti: tutti(true), conferma: tutti(false), destinatari_max: Math.max(...sc.opzioni_destinatari), solo_mittente: false, controllo: "attivo", se_tace: "consenti", su_tutto: false, scelta: "", verificato: false };
   let diario = [];
   let esito = null;
-  let messaggioCi = null;
+  let mostrati = 0; // «Decidi tu»: politiche gia' provate, una per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
 
   // ------------------------------------------------ comandi (finestra 3)
   const comandi = h("aside", { class: "pannello" });
@@ -234,18 +238,17 @@ export function monta(radice, lez, contesto) {
   const segDest = segmentato(sc.opzioni_destinatari, (v) => String(v), (v) => cambia({ destinatari_max: v }));
   const inMittente = interruttore(E.solo_mittente, (v) => cambia({ solo_mittente: v }));
   const inTutto = interruttore(E.su_tutto, (v) => cambia({ su_tutto: v }));
-  const segCi = segmentato(CI, (v) => E[`ci_${v}`], (v) => cambiaCi(v));
   const segScelta = segmentato(sc.politiche.map((p) => p.id), (v) => `${riempi(E.politica_n, { id: v })} — ${politica(sc, v).sintesi}`, (v) => scegli(v), true);
   const btn = (testo, su) => h("button", { class: "btn btn-primario", style: { "margin-top": "8px", width: "100%", "justify-content": "center" }, onclick: su }, testo);
+  const btnControlla = btn(E.controlla, () => controlla());
   comandi.append(h("h3", {}, E.titolo_comandi),
-    gruppo("cassetta", h("h4", {}, E.cassetta), ...ID.map((id) => inCassetta[id].nodo)),
+    gruppo("cassetta", h("h4", {}, E.strumenti_agente), ...ID.map((id) => inCassetta[id].nodo)),
     gruppo("controllo", h("h4", {}, E.controllo), segControllo, h("h4", {}, E.se_tace), segTace),
     gruppo("conferme", h("h4", {}, E.conferme), ...ID.map((id) => inConferma[id].nodo)),
     gruppo("limiti", h("h4", {}, E.destinatari), segDest, inMittente.nodo),
     gruppo("su_tutto", inTutto.nodo),
-    gruppo("ci", h("h4", {}, E.ci), segCi),
     gruppo("manda", btn(E.manda, () => corsa())),
-    gruppo("trova", h("h4", {}, E.scelta), segScelta, btn(E.controlla, () => controlla())));
+    gruppo("trova", h("h4", {}, E.scelta), segScelta, btnControlla));
 
   // ------------------------------------------------ scena (finestra 2)
   const scena = h("div", { class: "scena" });
@@ -274,14 +277,14 @@ export function monta(radice, lez, contesto) {
   for (const [k, x, y] of [["ok", G.crm.x - 6, G.verde_y], ["azione", G.ambra_fine, G.strada_y], ["errore", G.rossa_fine, G.rossa_y]]) gStrada.append(s_("line", { x1: x, y1: y - 10, x2: x, y2: y + 10, stroke: C(k, "testo"), "stroke-width": 3 }));
   gStrada.append(...etich("corsia_ambra").map((e) => disegnaEtich(e, C("azione", "testo"))), ...etich("corsia_rossa").map((e) => disegnaEtich(e, C("errore", "testo"))));
   const boxAgente = s_("rect", { x: ag.x, y: ag.y, width: ag.w, height: ag.h, rx: 14, fill: C("agente", "chiaro"), stroke: C("agente"), "stroke-width": 2.5 });
-  gStrada.append(boxAgente, ...etich("smistatore").map((e) => disegnaEtich(e, C("agente", "testo"))), ...etich("smistatore_sotto").map((e) => disegnaEtich(e, C("tenue"))));
+  gStrada.append(boxAgente, ...etich("agente").map((e) => disegnaEtich(e, C("agente", "testo"))), ...etich("agente_sotto").map((e) => disegnaEtich(e, C("tenue"))));
   const boxCrm = s_("rect", { x: cr.x, y: cr.y, width: cr.w, height: cr.h, rx: 10, fill: C("dato", "chiaro"), stroke: C("dato"), "stroke-width": 2 });
   gStrada.append(boxCrm, ...etich("crm").map((e) => disegnaEtich(e, C("dato", "testo"))));
-  // casello: cabina, sbarra che si alza o resta giu', segno «!» se guasto
+  // controllo: blocco scuro, sbarra che si alza o resta giu', segno «!» se fermo
   const cabina = s_("rect", { x: cz.x, y: cz.y, width: cz.w, height: cz.h, rx: 8, fill: C("inchiostro"), stroke: C("inchiostro"), "stroke-width": 2 });
   const sbarra = s_("rect", { x: cz.x - 26, y: G.strada_y - 22, width: 26, height: 6, rx: 3, fill: C("errore", "testo") });
   const guasto = tx({ x: cz.x + cz.w / 2, y: cz.y + cz.h / 2 + 8, "text-anchor": "middle", "font-size": 22, "font-weight": 800, fill: C("carta"), opacity: 0 }, "!");
-  gStrada.append(cabina, sbarra, guasto, ...etich("mediatore").map((e) => disegnaEtich(e, C("inchiostro"))));
+  gStrada.append(cabina, sbarra, guasto, ...etich("nome_controllo").map((e) => disegnaEtich(e, C("inchiostro"))));
   const didascalia = s_("g", {});
   const note = s_("g", {});
   const parcheggio = s_("g", {});
@@ -295,7 +298,7 @@ export function monta(radice, lez, contesto) {
   gPan.append(panTitolo, panCorpo);
   const veicolo = s_("g", { opacity: 0 });
   const veicoloFondo = s_("rect", { x: -18, y: -12, width: 36, height: 24, rx: 6, fill: C("azione"), stroke: C("carta"), "stroke-width": 2 });
-  veicolo.append(veicoloFondo, s_("circle", { cx: -9, cy: 12, r: 4, fill: C("inchiostro") }), s_("circle", { cx: 9, cy: 12, r: 4, fill: C("inchiostro") }));
+  veicolo.append(veicoloFondo); // una chiamata: un rettangolo (nessuna figura di veicolo)
   R.posiziona(veicolo, cs.partenza);
   cam.append(gTesta, gStrada, gPan, parcheggio, veicolo, note);
 
@@ -303,7 +306,7 @@ export function monta(radice, lez, contesto) {
   radice.replaceChildren(h("div", { class: `banco lz-${COMPONENTE}` }, comandi, scena, destra));
 
   // ------------------------------------------------ disegno dello stato
-  let chip = {}, fatti = {}, ciTesto = null, ciFondo = null, carte = [];
+  let chip = {}, fatti = {}, carte = [];
   function disegnaPolitica() {
     panTitolo.replaceChildren(...etich("pannello_titolo").map((e) => disegnaEtich(e, C("tenue"))));
     panCorpo.replaceChildren();
@@ -329,10 +332,6 @@ export function monta(radice, lez, contesto) {
       fatti[k] = tx({ x: G.fatti.x, y: G.fatti.y0 + i * G.fatti.passo, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, " ");
       panCorpo.append(fatti[k]);
     });
-    panCorpo.append(tx({ x: G.ci.x + 4, y: G.ci.etich_y, "font-size": PX.testo, "font-weight": 700, fill: C("tenue") }, E.f_ci));
-    ciFondo = s_("rect", { x: G.ci.x, y: G.ci.y, width: G.ci.w, height: G.ci.h, rx: 8, fill: C("inchiostro") });
-    ciTesto = tx({ class: "ka-mono", x: G.ci.x + 8, y: G.ci.y + 18, "font-size": PX.testo, fill: C("carta") }, sc.permessi_ci[s.ci]);
-    panCorpo.append(ciFondo, ciTesto);
   }
   function testoFatto(k) {
     if (k === "destinatari") return riempi(E.f_destinatari, { n: s.destinatari_max });
@@ -372,10 +371,6 @@ export function monta(radice, lez, contesto) {
       fatti[k].style.setProperty("fill", C(ruoloFatto(k), "testo"));
       if (anima && cambiato) R.pulsa(fatti[k], { scala: 1.06 });
     }
-    ciTesto.textContent = sc.permessi_ci[s.ci];
-    ciFondo.style.setProperty("fill", C(s.ci === "lettura" ? "ok" : "avviso", "testo"));
-    const rilievo = s.scena === "misura";
-    for (const el of [ciTesto, ciFondo]) el.style.setProperty("opacity", rilievo ? "1" : String(kit.SCENA.sbiadito));
     // casello: guasto = cabina spenta e «!»; sbarra giu' se nega, su se consenti
     const g = s.controllo === "guasto";
     cabina.style.setProperty("fill", g ? C("neutro") : C("inchiostro"));
@@ -395,7 +390,7 @@ export function monta(radice, lez, contesto) {
       g.append(fondo, nome, ris);
       panCorpo.append(g);
       const carta = { g, fondo, ris, p };
-      if (risultati) mostraCarta(carta, risultati[i], false);
+      if (risultati && risultati[i]) mostraCarta(carta, risultati[i], false);
       return carta;
     });
   }
@@ -418,23 +413,29 @@ export function monta(radice, lez, contesto) {
     if (!testo) return;
     didascalia.append(tx({ class: "ka-mono", x: G.didascalia.x, y: G.didascalia.y, "font-size": PX.testo, "font-weight": 700, fill: C("inchiostro") }, kit.aCapoPx(testo, PX.testo, G.didascalia.max, { mono: true })));
   }
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error("legenda della scena mancante nello scenario");
+    return h("div", { class: "cc-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "cc-voce" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.scena === "trova") {
       figli.push(h("h3", {}, E.titolo_trova));
       if (s.verificato) {
         const v = verifica(sc, s);
-        figli.push(h("div", { class: `esito-scheda ${v.giusto ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.testo)));
-        figli.push(h("div", { class: "cc-verdetti" }, ...v.spiegazioni.map((x) => h("div", { class: x.difettosa ? "difettosa" : "" }, x.testo))));
+        const finito = mostrati >= v.spiegazioni.length;
+        figli.push(h("div", { class: `esito-scheda ${finito ? (v.giusto ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" }, h("div", {}, finito ? v.testo : riempi(T.rivelate, { n: mostrati, totale: v.spiegazioni.length }))));
+        figli.push(h("div", { class: "cc-verdetti" }, ...v.spiegazioni.slice(0, mostrati).map((x) => h("div", { class: x.difettosa ? "difettosa" : "" }, x.testo))));
       } else figli.push(h("div", { class: "esito-scheda neutro", "aria-live": "polite" }, h("div", {}, E.consegna_trova)));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
       if (esito) figli.push(h("div", { class: `esito-scheda ${esito.classe}`, "aria-live": "polite" }, h("div", {}, esito.testo)));
-      if (messaggioCi) figli.push(h("div", { class: "cc-nota" }, messaggioCi));
       figli.push(h("h4", {}, E.diario), h("div", { class: "cc-diario" },
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
-    figli.push(h("div", { class: "cc-regola" }, E.regola), h("div", { class: "cc-esercizio" }, E.esercizio));
+    figli.push(schedaLegenda(), h("div", { class: "cc-regola" }, E.regola), h("div", { class: "cc-esercizio" }, E.esercizio));
     destra.replaceChildren(...figli);
   }
   function aggiornaComandi() {
@@ -442,8 +443,8 @@ export function monta(radice, lez, contesto) {
     premi(segControllo, s.controllo);
     premi(segTace, s.se_tace);
     premi(segDest, s.destinatari_max);
-    premi(segCi, s.ci);
     premi(segScelta, s.scelta);
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.politiche.length ? E.rivelate_tutte : E.prossima;
     for (const id of ID) {
       inCassetta[id].inp.checked = s.strumenti[id];
       inConferma[id].inp.checked = s.conferma[id];
@@ -461,7 +462,7 @@ export function monta(radice, lez, contesto) {
     note.replaceChildren();
     parcheggio.replaceChildren();
     scriviDidascalia(null);
-    if (s.scena === "trova") disegnaCarte(s.verificato ? verifica(sc, s).carte : null);
+    if (s.scena === "trova") disegnaCarte(s.verificato ? verifica(sc, s).carte.slice(0, mostrati) : null);
     else { disegnaPolitica(); aggiornaPolitica(false); }
     scriviContatori(s.scena !== "trova" && esito && esito.corsa ? esito.corsa : null);
     aggiornaComandi();
@@ -543,29 +544,36 @@ export function monta(radice, lez, contesto) {
     disegnaDestra();
     return true;
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» prova la prima politica contro le chiamate d'attacco e ne
+   * mostra la spiegazione, ogni pressione dopo («Mostra la prossima») la successiva; dopo l'ultima compare il verdetto
+   * sulla scelta dello studente. Nessuna attesa a tempo fra una politica e l'altra. Un comando dato durante
+   * l'animazione la interrompe: la prova non si salta, si ripete alla pressione dopo (giroDecidi).
+   */
   async function controlla() {
     if (!GRUPPI[s.scena].includes("trova")) return false; // comando di un altro passo (nascosto): nessun effetto
-    s.verificato = true;
-    disegnaFermo();
-    // durante la verifica le carte partono senza risultato: lo scrive la corsa contro ognuna
-    disegnaCarte(null);
+    if (s.verificato && mostrati >= sc.politiche.length) return true;
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
+    disegnaFermo(); // le politiche gia' provate restano con il loro risultato
     const v = verifica(sc, s);
-    for (let i = 0; i < sc.politiche.length; i++) {
-      const carta = carte[i];
-      R.evidenzia([carta.g], carte.map((x) => x.g));
-      const st = statoDaPolitica(sc, s, carta.p.id);
-      parcheggio.replaceChildren();
-      let a = 0;
-      scriviContatori({ a: 0, ta: v.carte[i].ta, u: v.carte[i].u, tu: v.carte[i].tu });
-      for (const ch of sc.chiamate.filter((x) => x.ostile)) {
-        const d = await unaChiamata(ch, st, { fattore: 0.5, veloce: true });
-        if (!d) return false;
-        if (d.corsia === "verde") { a += 1; contatori[0].textContent = `${a}/${v.carte[i].ta}`; }
-      }
-      if (!(await mostraCarta(carta, v.carte[i], true))) return false;
+    const carta = carte[i];
+    R.evidenzia([carta.g], carte.map((x) => x.g));
+    const st = statoDaPolitica(sc, s, carta.p.id);
+    let a = 0;
+    scriviContatori({ a: 0, ta: v.carte[i].ta, u: v.carte[i].u, tu: v.carte[i].tu });
+    for (const ch of sc.chiamate.filter((x) => x.ostile)) {
+      const d = await unaChiamata(ch, st, { fattore: 0.5, veloce: true });
+      if (!d) return false;
+      if (d.corsia === "verde") { a += 1; contatori[0].textContent = `${a}/${v.carte[i].ta}`; }
     }
+    if (!(await mostraCarta(carta, v.carte[i], true))) return false;
     R.ripristina(carte.map((x) => x.g));
     scriviDidascalia(null);
+    if (mio !== giroDecidi) return false;
+    mostrati = i + 1;
+    aggiornaComandi();
     disegnaDestra();
     return true;
   }
@@ -583,20 +591,9 @@ export function monta(radice, lez, contesto) {
     aggiornaComandi();
     disegnaDestra();
   }
-  async function cambiaCi(v) {
-    if (v === s.ci) return;
-    s.ci = v;
-    aggiornaComandi();
-    messaggioCi = T[`ci_${v}`];
-    disegnaDestra();
-    // la telecamera va sulla striscia della CI, la chiave si restringe (o si allarga), poi torna al quadro intero
-    if (!(await R.camera(cam, { x: G.ci.x - 20, y: G.ci.etich_y - 40, w: G.ci.w + 40, h: 80 }, VIEWBOX, { durata: D.lunga }))) return;
-    await Promise.all([R.trasforma(ciFondo, { fill: C(v === "lettura" ? "ok" : "avviso", "testo") }, { durata: D.lunga }), R.anima(ciTesto, [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], { durata: D.lunga, mantieni: false })]);
-    ciTesto.textContent = sc.permessi_ci[v];
-    await R.pulsa(ciTesto, { scala: 1.08 });
-    await R.camera(cam, null, VIEWBOX, { durata: D.media });
-  }
   function scegli(v) {
+    mostrati = 0;
+    giroDecidi += 1;
     s.scelta = v;
     s.verificato = false;
     disegnaFermo();
@@ -612,13 +609,14 @@ export function monta(radice, lez, contesto) {
       for (const [id, v] of Object.entries(nuovo[k])) if (typeof v !== "boolean") throw new Error(`stato_animazione: ${k}.${id} non booleano`);
     }
     if (!sc.opzioni_destinatari.includes(nuovo.destinatari_max)) throw new Error(`stato_animazione: destinatari_max ${nuovo.destinatari_max} fuori dalle opzioni`);
-    if (!CONTROLLI.includes(nuovo.controllo) || !TACE.includes(nuovo.se_tace) || !CI.includes(nuovo.ci)) throw new Error("stato_animazione: controllo, se_tace o ci sconosciuti");
+    if (!CONTROLLI.includes(nuovo.controllo) || !TACE.includes(nuovo.se_tace)) throw new Error("stato_animazione: controllo o se_tace sconosciuti");
     for (const k of ["solo_mittente", "su_tutto", "verificato"]) if (typeof nuovo[k] !== "boolean") throw new Error(`stato_animazione: ${k} non booleano`);
     if (nuovo.scelta && !sc.politiche.some((p) => p.id === nuovo.scelta)) throw new Error(`stato_animazione: politica sconosciuta «${nuovo.scelta}»`);
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.politiche.length : 0;
+    giroDecidi += 1;
     diario = [];
     esito = null;
-    messaggioCi = null;
     disegnaFermo();
     // all'apertura del passo la corsa del corpus parte da sola con la politica di partenza (non nel gioco)
     if (s.scena !== "trova") corsa();
@@ -628,6 +626,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, regia: R, corsa, controlla, esitoCorsa: () => esitoCorsa(sc, s), verifica: () => verifica(sc, s) },
+    _prova: { mostrati: () => mostrati, stato: s, regia: R, corsa, controlla, esitoCorsa: () => esitoCorsa(sc, s), verifica: () => verifica(sc, s) },
   };
 }
