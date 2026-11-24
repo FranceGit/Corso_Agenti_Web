@@ -2065,7 +2065,7 @@
    "id": "radice",
    "termine": "radice",
    "forme_regex": [
-    "\\bradic[ei]\\b"
+    "(?<!causa )\\bradic[ei]\\b"
    ],
    "livello": "bonus",
    "scheda_introduzione": "PO4.2",
@@ -2078,7 +2078,7 @@
    "nome_inglese": "root (MCP)",
    "note": null,
    "forme_regex_en": [
-    "\\broots?\\b"
+    "\\broots?\\b(?! causes?)"
    ]
   },
   {
@@ -2578,16 +2578,22 @@
     "\\btracc[ei]a?\\b"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O8-N1",
+   "scheda_introduzione": "PO8.N1",
    "definizione": {
-    "it": "Il racconto passo per passo di una richiesta: che cosa ha fatto l'agente, quanto tempo e quanti token.",
-    "en": null
+    "it": "Il racconto riga per riga di una richiesta: che cosa ha fatto l'agente, quanto tempo e quanti token.",
+    "en": "The row-by-row story of one request: what the agent did, how long it took and how many tokens."
    },
-   "paragone": "Come il tracking di un pacco: ogni tappa con l'orario.",
-   "sinonimi_vietati": [],
+   "paragone": "Come il tracciamento di una spedizione: per ogni pacco, l'elenco dei passaggi con l'ora.",
+   "sinonimi_vietati": [
+    "tracciato",
+    "trace"
+   ],
    "nome_inglese": "trace",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "\\btraces?\\b",
+    "\\btracing\\b"
+   ]
   },
   {
    "id": "allarme",
@@ -2596,28 +2602,33 @@
     "\\ballarm[ei]\\b"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O8-N2",
+   "scheda_introduzione": "PO8.N4",
    "definizione": {
     "it": "Un avviso automatico quando un numero supera una soglia per un certo tempo; dice a chi va e che cosa fare.",
-    "en": null
+    "en": "An automatic warning when a number stays over a threshold for some time; it says who gets it and what to do."
    },
    "paragone": null,
-   "sinonimi_vietati": [],
+   "sinonimi_vietati": [
+    "alert",
+    "allerta"
+   ],
    "nome_inglese": null,
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "\\balerts?\\b"
+   ]
   },
   {
    "id": "giro_a_vuoto",
    "termine": "giro a vuoto",
    "forme_regex": [
-    "giri? a vuoto"
+    "gir\\w+ a vuoto"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O8-N2",
+   "scheda_introduzione": "PO8.N3",
    "definizione": {
-    "it": "Quando l'agente ripete le stesse chiamate senza arrivare a una risposta, consumando soldi.",
-    "en": null
+    "it": "Quando l'agente ripete la stessa riga senza arrivare a una risposta: consuma tempo, token e soldi.",
+    "en": "When the agent repeats the same row without reaching an answer: it burns time, tokens and money."
    },
    "paragone": null,
    "sinonimi_vietati": [
@@ -2625,7 +2636,9 @@
    ],
    "nome_inglese": null,
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "go(?:es|ing)? in circles"
+   ]
   },
   {
    "id": "causa_radice",
@@ -2634,34 +2647,40 @@
     "causa radice"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O8-N3",
+   "scheda_introduzione": "PO8.N5",
    "definizione": {
     "it": "Il motivo vero di un guasto, da cui partono tutti i sintomi.",
-    "en": null
+    "en": "The real reason for a fault, from which all the symptoms come."
    },
    "paragone": null,
    "sinonimi_vietati": [],
    "nome_inglese": null,
    "note": "Non confondere con «radice» (O4-B1): si usa sempre la parola intera.",
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "root causes?"
+   ]
   },
   {
    "id": "post_mortem",
-   "termine": "post mortem senza colpe",
+   "termine": "post mortem",
    "forme_regex": [
     "post mortem"
    ],
    "livello": "nucleo",
-   "scheda_introduzione": "O8-N4",
+   "scheda_introduzione": "PO8.N7",
    "definizione": {
     "it": "Il resoconto scritto dopo un incidente: che cosa è successo, perché, e quali azioni con responsabile e scadenza.",
-    "en": null
+    "en": "The report written after an incident: what happened, why, and which actions with an owner and a deadline."
    },
    "paragone": null,
-   "sinonimi_vietati": [],
+   "sinonimi_vietati": [
+    "retrospettiva"
+   ],
    "nome_inglese": "blameless post-mortem",
    "note": null,
-   "forme_regex_en": []
+   "forme_regex_en": [
+    "post-mortems?"
+   ]
   },
   {
    "id": "span",
@@ -2673,7 +2692,7 @@
     "\\botlp\\b"
    ],
    "livello": "bonus",
-   "scheda_introduzione": "O8-B1",
+   "scheda_introduzione": "PO8.1",
    "definizione": {
     "it": "Ogni passo di una traccia, con il suo inizio, la sua fine e i suoi cartellini.",
     "en": null
@@ -3911,6 +3930,46 @@
    "sinonimi_vietati": [],
    "nome_inglese": "stop criteria",
    "note": "Non è «arresto per inattività» (O6) né «allarme» (O8: avvisa una persona; il criterio ferma da solo)."
+  },
+  {
+   "id": "costo_stimato",
+   "termine": "costo stimato",
+   "forme_regex": [
+    "cost[oi] stimat[oi]"
+   ],
+   "forme_regex_en": [
+    "estimated costs?"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO8.N3",
+   "definizione": {
+    "it": "I token usati moltiplicati per il loro prezzo, scritto nella configurazione (qui, un prezzo ogni 1000 token).",
+    "en": "The tokens used times their price, written in the configuration (here, a price per 1000 tokens)."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "estimated cost",
+   "note": "Usa «token» (PO5.N6) e «configurazione» (PO0.7) con il loro significato. Il prezzo nelle scene è sempre un esempio dichiarato."
+  },
+  {
+   "id": "incidente",
+   "termine": "incidente",
+   "forme_regex": [
+    "\\bincident[ei]\\b"
+   ],
+   "forme_regex_en": [
+    "\\bincidents?\\b"
+   ],
+   "livello": "nucleo",
+   "scheda_introduzione": "PO8.N6",
+   "definizione": {
+    "it": "Un guasto che ha toccato clienti o costi, e che si chiude con un resoconto scritto.",
+    "en": "A fault that has touched customers or costs, and that ends with a written report."
+   },
+   "paragone": null,
+   "sinonimi_vietati": [],
+   "nome_inglese": "incident",
+   "note": "La definizione di «post mortem» lo nomina: coerente."
   }
  ]
 }

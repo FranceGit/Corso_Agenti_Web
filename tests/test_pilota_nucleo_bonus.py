@@ -47,9 +47,9 @@ def supera(m: Motore, pid: str) -> None:
 def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, orologio):
     m = motore_l2(dati_pilota, tmp_path, orologio)
     assert {pid: m.cat.fascia(pid) for pid in pilota_dati.BONUS_O1} == {pid: "bonus" for pid in pilota_dati.BONUS_O1}
-    assert m.cat.fascia("PO8.1") == "nucleo"  # dal default di config (O8 non e' ancora riscritto: nessuna fascia nei dati)
+    assert m.cat.fascia("PO9.1") == "nucleo"  # dal default di config (O9 non e' ancora riscritto: nessuna fascia nei dati)
     # LOTTO 1: in O3, O4, O5 la fascia e' scritta nei dati, come in O1 e O2; LOTTO 2 (RIPRESA O6): anche in O6
-    for u in (3, 4, 5, 6, 7):  # LOTTO 2 (RIPRESA O7): anche in O7
+    for u in (3, 4, 5, 6, 7, 8):  # LOTTO 2 (RIPRESA O7, O8): anche in O7 e O8
         assert m.cat.nucleo(f"O{u}") == [f"PO{u}.N{k}" for k in range(1, 9)]
         assert [m.cat.fascia(f"PO{u}.{k}") for k in range(1, 5)] == ["bonus"] * 4
     # V5: in O2 la fascia e' scritta nei dati, come in O1
@@ -62,7 +62,7 @@ def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, oro
 def test_senza_fascia_e_senza_default_errore_che_nomina_la_pillola(dati_pilota):
     dati = copy.deepcopy(dati_pilota)
     del dati["percorso"]["fascia_predefinita"]
-    with pytest.raises(ErroreConfigurazione, match=r"pillola PO8\.1 senza 'fascia'.*fascia_predefinita"):
+    with pytest.raises(ErroreConfigurazione, match=r"pillola PO9\.1 senza 'fascia'.*fascia_predefinita"):
         Catalogo(config_officina(config_da(dati)))
 
 
@@ -170,8 +170,8 @@ def test_punti_bonus_separati_mai_sottratti_e_una_volta_per_domanda(dati_pilota,
     pulite = len(m.stato(EMAIL).bonus_domande_pulite)
     assert pulite > 0
     # V5: gli approfondimenti erano 8 (4 di O1 + 4 di O2); LOTTO 1: 20 (4 per ognuna delle unita' O1-O5); LOTTO 2 (RIPRESA O6): 24
-    # LOTTO 2 (RIPRESA O7): 28
-    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 28, "pillole_bonus_superate": 1}
+    # LOTTO 2 (RIPRESA O7): 28; (RIPRESA O8): 32
+    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 32, "pillole_bonus_superate": 1}
     m.ricomincia(EMAIL)  # un nuovo giro non toglie punti
     assert m.vista_percorso(EMAIL, "it")["punti_bonus"]["punti"] == pb["punti"]
 

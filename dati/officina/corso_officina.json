@@ -106568,10 +106568,4607 @@
    "anello": 8,
    "pillole": [
     {
-     "id": "PO8.1",
+     "id": "PO8.N1",
      "codice_visibile": {
       "it": "O8 · 1",
       "en": "O8 · 1"
+     },
+     "titolo": {
+      "it": "La traccia di una richiesta",
+      "en": "The trace of one request"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO7.N8"
+     ],
+     "concetti": [
+      "CO180"
+     ],
+     "fonti": [
+      "OTEL-GENAI",
+      "AGENTOPS-SURVEY"
+     ],
+     "obiettivo": {
+      "it": "sapere che una traccia mette in fila, per una sola richiesta, tutto ciò che l'agente ha fatto, con il tempo e i token, e distinguerla dal log.",
+      "en": "know that a trace lines up, for one single request, everything the agent did, with time and tokens, and tell it from the log."
+     },
+     "scaletta": [
+      {
+       "it": "Una riga per ogni cosa fatta",
+       "en": "One row for each thing done"
+      },
+      {
+       "it": "Il log mescola, la traccia no",
+       "en": "The log mixes, the trace does not"
+      },
+      {
+       "it": "I totali della richiesta",
+       "en": "The request's totals"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Che cosa ha fatto l'agente per una richiesta",
+       "en": "What the agent did for one request"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «racconto»: la richiesta, la sua traccia che cresce una riga per pressione (nome, barra del tempo, token) con la legenda; il log di tre richieste mescolate che si filtra; i tre totali.",
+       "en": "banco_sorveglianza, «racconto» layout: the request, its trace growing one row per press (name, time bar, tokens) with a caption; the log of three mixed requests that gets filtered; the three totals."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "traccia"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N1-1",
+       "origine": "autori",
+       "pillola": "PO8.N1",
+       "concetti": [
+        "CO180"
+       ],
+       "concetto_principale": "CO180",
+       "segmento_aiuto": "righe",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "In una traccia, che cosa dice ogni riga?",
+         "en": "In a trace, what does each row say?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Una cosa fatta dall'agente, quanto è durata, i token",
+           "en": "One thing the agent did, how long it took, its tokens"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: è la legenda della traccia.",
+           "en": "Right: that is the trace's caption."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Una cosa fatta dall'agente, ma non quanto tempo è durata",
+           "en": "One thing the agent did, but not how much time it took"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla legenda: che cosa dice la barra?",
+           "en": "Think of the caption: what does the bar say?"
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il messaggio che il lead ha scritto all'agente",
+           "en": "The message the lead wrote to the agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il testo del lead non è ciò che racconta una riga.",
+           "en": "The lead's text is not what a row tells."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Una richiesta di un lead diverso a ogni riga",
+           "en": "A request from a different lead on each row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Una traccia segue una sola richiesta.",
+           "en": "A trace follows one single request."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Il prezzo pagato dal lead per quella risposta",
+           "en": "The price the lead paid for that reply"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Nella legenda non c'è un prezzo, e il lead non paga.",
+           "en": "The caption has no price, and the lead does not pay."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla legenda del passo 1.",
+         "en": "Think of the caption in step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Nella traccia leggi «usa lo strumento crea_bozza». Che cos'è uno strumento?",
+         "en": "In the trace you read «uses the crea_bozza tool». What is a tool?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un pezzo della ricetta che il modello legge",
+           "en": "A part of the recipe the model reads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa all'ultima frase del passo 1.",
+           "en": "Think of the last sentence of step 1."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Il programma che scrive le tracce",
+           "en": "The program that writes the traces"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le tracce non sono il lavoro di uno strumento dell'agente.",
+           "en": "Traces are not the work of an agent's tool."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Un'azione dell'agente nel CRM",
+           "en": "An action of the agent in the CRM"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: per esempio cercare un lead o creare una bozza.",
+           "en": "Right: for example looking a lead up or creating a draft."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Il modello che scrive la risposta al lead",
+           "en": "The model writing the reply to the lead"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella traccia le righe del modello e quelle degli strumenti sono diverse.",
+           "en": "In the trace the model's rows and the tools' rows are different."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Un lead che aspetta una risposta",
+           "en": "A lead waiting for a reply"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il lead è chi scrive all'agente, non qualcosa dell'agente.",
+           "en": "The lead is whoever writes to the agent, not something of the agent."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'ultima frase del passo 1.",
+         "en": "Think of the last sentence of step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N1-2",
+       "origine": "autori",
+       "pillola": "PO8.N1",
+       "concetti": [
+        "CO180"
+       ],
+       "concetto_principale": "CO180",
+       "segmento_aiuto": "log",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Nel log leggi le righe di tre lead diversi, mescolate. Perché la traccia di Sara Conti non è così?",
+         "en": "In the log you read the rows of three different leads, mixed together. Why is Sara Conti's trace not like that?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Tiene solo le righe che sono finite con un errore",
+           "en": "It keeps only the rows that ended in an error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Nella traccia di Sara Conti non ci sono righe rosse, eppure le righe ci sono.",
+           "en": "Sara Conti's trace has no red rows, yet it has rows."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Mostra soltanto le righe del modello",
+           "en": "It shows only the model's rows"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella traccia ci sono anche le righe degli strumenti.",
+           "en": "The trace has the tools' rows too."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il log è di ieri, la traccia è di oggi",
+           "en": "The log is from yesterday, the trace today"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Log e traccia parlano delle stesse richieste.",
+           "en": "Log and trace talk about the same requests."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Sara Conti ha scritto una volta sola",
+           "en": "Sara Conti wrote to the agent only once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Anche con un solo messaggio, nel log le righe si mescolano.",
+           "en": "Even with one message, the rows get mixed in the log."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Tiene insieme solo le righe di una richiesta",
+           "en": "It keeps only one request's rows together"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il log mescola, la traccia segue una richiesta.",
+           "en": "Right: the log mixes, the trace follows one request."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2: che cosa fa il filtro sul log?",
+         "en": "Think back to step 2: what does the filter do to the log?"
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché nel log le righe di molti lead finiscono mescolate?",
+         "en": "Why do the rows of many leads end up mixed in the log?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il log mette in ordine le righe per lead, non per ora",
+           "en": "The log puts rows in order by lead, not by time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Se le ordinasse per lead non sarebbero mescolate.",
+           "en": "If it sorted them by lead they would not be mixed."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "L'agente serve molti lead nello stesso momento",
+           "en": "The agent serves many leads at the same time"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: le righe si scrivono man mano, di tutti.",
+           "en": "Right: the rows are written as they come, everyone's."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il modello scrive le righe in ordine sparso",
+           "en": "The model writes the rows in random order"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le righe le scrive il programma mentre lavora, in ordine di tempo.",
+           "en": "The program writes the rows as it works, in time order."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Ogni lead ha un suo agente diverso",
+           "en": "Each lead has its own separate agent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella scheda c'è un agente solo.",
+           "en": "In the lesson there is one agent only."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Le righe dei lead si copiano a vicenda",
+           "en": "The leads' rows copy one another"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Ogni riga è scritta una volta sola.",
+           "en": "Each row is written once only."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla seconda frase del passo 2.",
+         "en": "Think of the second sentence of step 2."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "log",
+         "it": "Le righe che un programma scrive mentre lavora, una dopo l'altra, in ordine di tempo.",
+         "en": "The lines a program writes while working, one after the other, in time order."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N1-3",
+       "origine": "autori",
+       "pillola": "PO8.N1",
+       "concetti": [
+        "CO180"
+       ],
+       "concetto_principale": "CO180",
+       "segmento_aiuto": "totali",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Ieri un lead ha avuto una risposta strana. Nei totali della sua traccia, che cosa ti dice quale ricetta ha risposto?",
+         "en": "Yesterday a lead got an odd reply. In the totals of their trace, what tells you which recipe answered?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il tempo totale di tutta la richiesta",
+           "en": "The total time of the whole request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il tempo dice quanto è durata, non con quale ricetta.",
+           "en": "Time says how long it took, not with which recipe."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "I token totali di tutta la richiesta",
+           "en": "The total tokens of the whole request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I token dicono quanto ha lavorato il modello.",
+           "en": "Tokens say how much the model worked."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La riga che ha la barra più lunga",
+           "en": "The row that has the longest bar"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La barra dice quanto è durata una riga.",
+           "en": "The bar says how long a row took."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La versione della ricetta usata",
+           "en": "The version of the recipe used"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: per questo la traccia la scrive.",
+           "en": "Right: that is why the trace writes it."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nessuno: la traccia non lo dice mai",
+           "en": "None: the trace never says it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Ripensa al passo 3: i totali dicono tre cose.",
+           "en": "Think back to step 3: the totals say three things."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3: che cosa dice la traccia, oltre alle somme?",
+         "en": "Think back to step 3: what does the trace say, besides the sums?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Nei totali di una traccia leggi 2,8 secondi e 890 token. Che cosa misurano?",
+         "en": "In a trace's totals you read 2.8 seconds and 890 tokens. What do they measure?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il tempo e i token di tutta la richiesta",
+           "en": "Time and tokens of the whole request"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: sono le somme di tutte le righe.",
+           "en": "Right: they are the sums of all the rows."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Il tempo e i token della riga più lunga",
+           "en": "Time and tokens of the longest row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Una riga sola ha il suo numero accanto, nella traccia.",
+           "en": "A single row has its own number beside it, in the trace."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il tempo e i token di tutti i lead di oggi",
+           "en": "Time and tokens of all of today's leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La traccia segue una richiesta sola.",
+           "en": "The trace follows one request only."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Il costo in euro e le righe scritte",
+           "en": "Cost in euros and rows written"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "In secondi e token non c'è un prezzo.",
+           "en": "Seconds and tokens hold no price."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Quanto il lead ha aspettato per scrivere",
+           "en": "How long the lead waited to write"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La traccia guarda ciò che fa l'agente, non il lead.",
+           "en": "The trace looks at what the agent does, not the lead."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla prima frase del passo 3.",
+         "en": "Think of the first sentence of step 3."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N2",
+     "codice_visibile": {
+      "it": "O8 · 2",
+      "en": "O8 · 2"
+     },
+     "titolo": {
+      "it": "Niente testi dei clienti nella traccia",
+      "en": "No customer texts in the trace"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N1"
+     ],
+     "concetti": [
+      "CO181"
+     ],
+     "fonti": [
+      "OTEL-GENAI"
+     ],
+     "obiettivo": {
+      "it": "sapere che nella traccia si scrive il codice del lead, non il suo messaggio, e perché: un testo copiato nella traccia ha più lettori.",
+      "en": "know that the trace holds the lead's code, not the lead's message, and why: a text copied into the trace has more readers."
+     },
+     "scaletta": [
+      {
+       "it": "Nella traccia va il codice",
+       "en": "The trace holds the code"
+      },
+      {
+       "it": "Se registri i testi",
+       "en": "If you record the texts"
+      },
+      {
+       "it": "Chi lo può leggere",
+       "en": "Who can read it"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Che cosa esce dal CRM con la traccia?",
+       "en": "What leaves the CRM with the trace?"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «dati»: una linea divide il CRM dal servizio delle tracce; nella riga del modello c'è il codice del lead oppure, con «Registra i testi» acceso, il messaggio; sotto, chi può aprire l'uno e l'altro.",
+       "en": "banco_sorveglianza, «dati» layout: a line separates the CRM from the tracing service; the model's row holds the lead's code or, with «Record texts» on, the message; below, who can open each."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [],
+     "domande": [
+      {
+       "id": "DO8.N2-1",
+       "origine": "autori",
+       "pillola": "PO8.N2",
+       "concetti": [
+        "CO181"
+       ],
+       "concetto_principale": "CO181",
+       "segmento_aiuto": "codice",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Che cosa si scrive nella traccia per dire di quale lead si tratta?",
+         "en": "What is written in the trace to say which lead it is about?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il suo nome e cognome, per comodità",
+           "en": "Their full name, for convenience"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il nome dice chi è il cliente a chiunque apra la traccia.",
+           "en": "The name tells anyone who opens the trace who the customer is."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Il messaggio che il lead ha scritto",
+           "en": "The message the lead wrote"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il messaggio è un testo del cliente.",
+           "en": "The message is a customer's text."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il suo codice, l'id del lead",
+           "en": "Their code, the lead id"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il codice, non il messaggio.",
+           "en": "Right: the code, not the message."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La sua email, che non cambia mai",
+           "en": "Their email, which never changes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'email è un dato del cliente.",
+           "en": "The email is a customer's detail."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Niente: la traccia non sa di quale lead",
+           "en": "Nothing: no lead is named in it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Senza un riferimento al lead non potresti ritrovare la sua traccia.",
+           "en": "With no reference to the lead you could not find their trace."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 1.",
+         "en": "Think back to step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Sara Conti ha scritto all'agente. Con «Registra i testi» spento, dove resta il suo messaggio?",
+         "en": "Sara Conti wrote to the agent. With «Record texts» off, where does her message stay?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Nel CRM e anche nella traccia, per maggiore sicurezza",
+           "en": "In the CRM and in the trace too, to be extra safe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa al passo 3: che cosa contiene la riga del modello, a impostazione spenta?",
+           "en": "Think back to step 3: what does the model's row hold, with the setting off?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Solo nella traccia, che lo conserva a lungo",
+           "en": "Only in the trace, which keeps it for long"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il messaggio arriva da dove il cliente l'ha scritto.",
+           "en": "The message comes from where the customer wrote it."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Nel modello, che se lo ricorda",
+           "en": "In the model, which remembers it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il modello legge e scrive: non è un archivio di messaggi.",
+           "en": "The model reads and writes: it is not a store of messages."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Da nessuna parte: viene buttato via",
+           "en": "Nowhere: it gets thrown away at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un messaggio del cliente non sparisce da solo.",
+           "en": "A customer's message does not vanish by itself."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Solo nel CRM, dove lo apre chi segue il lead",
+           "en": "Only in the CRM, opened by the lead's handler"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: a impostazione spenta il testo non esce dal CRM.",
+           "en": "Right: with the setting off the text does not leave the CRM."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla scena: a sinistra il CRM, a destra il servizio delle tracce.",
+         "en": "Think of the scene: the CRM on the left, the tracing service on the right."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N2-2",
+       "origine": "autori",
+       "pillola": "PO8.N2",
+       "concetti": [
+        "CO181"
+       ],
+       "concetto_principale": "CO181",
+       "segmento_aiuto": "testi",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Accendi «Registra i testi» e mandi la richiesta di Sara Conti. Che cosa contiene adesso la traccia?",
+         "en": "You turn «Record texts» on and send Sara Conti's request. What does the trace hold now?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Solo il nome di Sara Conti, in più",
+           "en": "Only Sara Conti's name, as well"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "L'impostazione copia più di un nome.",
+           "en": "The setting copies more than a name."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Anche ciò che l'agente legge e scrive",
+           "en": "Also what the agent reads and writes"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: così il messaggio di Sara Conti esce dal CRM.",
+           "en": "Right: so Sara Conti's message leaves the CRM."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Niente di nuovo: l'impostazione è per il CRM",
+           "en": "Nothing new: the setting is for the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'impostazione cambia proprio la traccia.",
+           "en": "The setting changes the trace itself."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Solo i token di ogni riga, più precisi",
+           "en": "Only each row's tokens, more precise"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I token c'erano già, prima dell'impostazione.",
+           "en": "The tokens were there already, before the setting."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "La traccia si svuota per proteggere i dati",
+           "en": "The trace empties to protect the data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le righe restano: l'impostazione aggiunge, non toglie.",
+           "en": "The rows stay: the setting adds, it does not remove."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2.",
+         "en": "Think back to step 2."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Un collega ha acceso «Registra i testi» per capire un errore. L'errore è risolto. Che cosa fai?",
+         "en": "A colleague turned «Record texts» on to understand an error. The error is solved. What do you do?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Lo lascio acceso per il prossimo errore",
+           "en": "I leave it on for the next error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Acceso, ogni testo copiato ha più lettori.",
+           "en": "When on, every copied text has more readers."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Lo lascio acceso, ma solo di notte",
+           "en": "I leave it on, but only at night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Anche di notte i testi escono dal CRM.",
+           "en": "At night too the texts leave the CRM."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Lo accendo anche per gli altri agenti",
+           "en": "I turn it on for the other agents too"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Più tracce con i testi vuol dire più testi fuori dal CRM.",
+           "en": "More traces with texts means more texts outside the CRM."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Lo spengo: di norma resta spento",
+           "en": "I turn it off: as a rule it stays off"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: acceso solo quando serve, poi spento.",
+           "en": "Right: on only when needed, then off."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Niente: l'impostazione si spegne da sola",
+           "en": "Nothing: the setting turns itself off"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un'impostazione resta com'è finché qualcuno non la cambia.",
+           "en": "A setting stays as it is until someone changes it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al riassunto.",
+         "en": "Think of the summary."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N2-3",
+       "origine": "autori",
+       "pillola": "PO8.N2",
+       "concetti": [
+        "CO181"
+       ],
+       "concetto_principale": "CO181",
+       "segmento_aiuto": "lettori",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Un collega: «Copiare i testi nella traccia non cambia niente: sono già nel CRM». Che cosa gli rispondi?",
+         "en": "A colleague: «Copying texts into the trace changes nothing: they are already in the CRM». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Nella traccia li legge tutta la squadra tecnica",
+           "en": "In the trace the whole tech team reads them"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: più lettori, e ci restano a lungo.",
+           "en": "Right: more readers, and they stay there for long."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Ha ragione, ma solo per i lead nuovi",
+           "en": "He is right, but only for new leads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La scheda non distingue lead nuovi e vecchi.",
+           "en": "The lesson does not tell new and old leads apart."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Ha ragione: CRM e tracce hanno gli stessi lettori",
+           "en": "He is right: CRM and traces share their readers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ripensa a chi apre il CRM e chi il servizio delle tracce.",
+           "en": "Think of who opens the CRM and who opens the tracing service."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Nella traccia i testi spariscono dopo un'ora",
+           "en": "In the trace texts vanish after an hour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella scheda nessun testo sparisce dopo un'ora.",
+           "en": "In the lesson no text vanishes after an hour."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nella traccia i testi costano più token",
+           "en": "In the trace texts cost more tokens"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il problema della scheda non sono i token.",
+           "en": "The lesson's problem is not tokens."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3.",
+         "en": "Think back to step 3."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Per capire un errore un collega vuole leggere il messaggio di un lead. Dove lo legge, senza copiarlo nella traccia?",
+         "en": "To understand an error a colleague wants to read a lead's message. Where does he read it, without copying it into the trace?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Nella traccia, dopo aver acceso «Registra i testi»",
+           "en": "In the trace, after turning «Record texts» on"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Così il testo verrebbe copiato nella traccia.",
+           "en": "That way the text would be copied into the trace."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Nel log, dove i testi ci sono sempre",
+           "en": "In the log, where the texts always are"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il log ha le righe del programma, non i messaggi dei clienti.",
+           "en": "The log has the program's rows, not customers' messages."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Nel CRM, partendo dall'id scritto nella traccia",
+           "en": "In the CRM, starting from the id in the trace"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: la traccia dà il codice, il CRM ha il testo.",
+           "en": "Right: the trace gives the code, the CRM has the text."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Lo chiede al modello, che lo ricorda",
+           "en": "He asks the model, which remembers it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il modello non è un archivio di messaggi.",
+           "en": "The model is not a store of messages."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Da nessuna parte: non si può mai leggere",
+           "en": "Nowhere: nobody can ever read it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il messaggio esiste: ripensa a dove stanno i messaggi dei clienti.",
+           "en": "The message exists: think of where customers' messages are kept."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alle due parti della scena, divise dalla linea.",
+         "en": "Think of the two parts of the scene, split by the line."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        },
+        {
+         "termine": "log",
+         "it": "Le righe che un programma scrive mentre lavora, una dopo l'altra, in ordine di tempo.",
+         "en": "The lines a program writes while working, one after the other, in time order."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N3",
+     "codice_visibile": {
+      "it": "O8 · 3",
+      "en": "O8 · 3"
+     },
+     "titolo": {
+      "it": "Il giro a vuoto e il suo costo",
+      "en": "Going in circles, and what it costs"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N2"
+     ],
+     "concetti": [
+      "CO182"
+     ],
+     "fonti": [
+      "OTEL-GENAI",
+      "AGENTOPS-SURVEY"
+     ],
+     "obiettivo": {
+      "it": "riconoscere in una traccia un agente che ripete la stessa riga, e sapere come si calcola quanto costa.",
+      "en": "spot in a trace an agent that repeats the same row, and know how its cost is worked out."
+     },
+     "scaletta": [
+      {
+       "it": "Quanto costa una richiesta",
+       "en": "What a request costs"
+      },
+      {
+       "it": "La stessa riga, ancora",
+       "en": "The same row, again"
+      },
+      {
+       "it": "Fino alla fine",
+       "en": "To the end"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Una richiesta normale e una che gira a vuoto",
+       "en": "A normal request and one going in circles"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «giro»: la traccia della richiesta normale e di quella che ripete la stessa riga rossa; tre contatori (righe, token, costo stimato) con il conto scritto; le ripetizioni scorrono una alla volta.",
+       "en": "banco_sorveglianza, «giro» layout: the trace of the normal request and of the one repeating the same red row; three counters (rows, tokens, estimated cost) with the sum written out; the repetitions come one at a time."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "giro_a_vuoto",
+      "costo_stimato"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N3-1",
+       "origine": "autori",
+       "pillola": "PO8.N3",
+       "concetti": [
+        "CO182"
+       ],
+       "concetto_principale": "CO182",
+       "segmento_aiuto": "costo",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Come si calcola il costo stimato di una richiesta?",
+         "en": "How is a request's estimated cost worked out?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Le righe della traccia per il prezzo di ogni riga",
+           "en": "The trace's rows times the price of each row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Nel conto sotto il contatore non ci sono righe.",
+           "en": "The sum under the counter has no rows in it."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Secondi della richiesta per un prezzo all'ora",
+           "en": "Seconds of the request times an hourly price"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nel conto sotto il contatore non c'è il tempo.",
+           "en": "The sum under the counter has no time in it."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il prezzo che il lead paga per la risposta",
+           "en": "The price the lead pays for the reply"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il lead non paga le risposte dell'agente.",
+           "en": "The lead does not pay for the agent's replies."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Un numero fisso, uguale per ogni richiesta",
+           "en": "A fixed number, the same for every request"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La richiesta normale e quella del lead senza email non costano uguale.",
+           "en": "The normal request and the one with no email do not cost the same."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Token usati per il prezzo della configurazione",
+           "en": "Tokens used times the configured price"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: è il conto scritto sotto il contatore.",
+           "en": "Right: it is the sum written under the counter."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al conto scritto sotto il contatore, passo 1.",
+         "en": "Think of the sum written under the counter, step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Il prezzo scritto nella configurazione raddoppia. Che cosa succede al costo stimato della stessa richiesta?",
+         "en": "The price written in the configuration doubles. What happens to the same request's estimated cost?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Sale, ma solo di pochi centesimi",
+           "en": "It rises, but only by a few cents"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa al conto: il prezzo è uno dei due numeri.",
+           "en": "Think of the sum: the price is one of its two numbers."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Raddoppia anche lui, come il prezzo",
+           "en": "It doubles, just like the price"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: a parità di token, prezzo doppio vuol dire conto doppio.",
+           "en": "Right: same tokens, double price means a double sum."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Resta uguale: contano solo i token",
+           "en": "It stays the same: only tokens count"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I token restano uguali, ma il prezzo è nel conto.",
+           "en": "The tokens stay the same, but the price is in the sum."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Si dimezza, come i token usati",
+           "en": "It halves, like the tokens used"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I token non cambiano: è cambiato il prezzo.",
+           "en": "The tokens do not change: the price did."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Cambia solo il numero di righe scritte",
+           "en": "Only the number of written rows changes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il prezzo non cambia quello che fa l'agente.",
+           "en": "The price does not change what the agent does."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al conto del passo 1: quali due numeri si moltiplicano?",
+         "en": "Think of the sum in step 1: which two numbers are multiplied?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "modello",
+         "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+         "en": "The artificial intelligence program that reads a text and writes an answer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N3-2",
+       "origine": "autori",
+       "pillola": "PO8.N3",
+       "concetti": [
+        "CO182"
+       ],
+       "concetto_principale": "CO182",
+       "segmento_aiuto": "ripete",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Nella traccia di un lead la stessa riga rossa compare 23 volte di fila. Che cosa sta succedendo?",
+         "en": "In a lead's trace the same red row appears 23 times in a row. What is going on?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "L'agente sta finendo: la risposta arriva presto",
+           "en": "The agent is finishing: the reply comes soon"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla previsione del passo 3: quando si ferma?",
+           "en": "Think of the prediction in step 3: when does it stop?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "La traccia ha scritto la stessa riga più volte, per sbaglio",
+           "en": "The trace wrote the same row several times by mistake"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ogni riga della traccia è una cosa fatta davvero dall'agente.",
+           "en": "Each trace row is something the agent really did."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il lead ha mandato 23 messaggi tutti uguali",
+           "en": "The lead sent 23 identical messages"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "È una sola richiesta, di un solo lead.",
+           "en": "It is one request, from one lead."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Un giro a vuoto: riprova senza arrivare a una risposta",
+           "en": "Going in circles: retrying, no answer reached"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: la stessa riga, molte volte, e nessuna risposta.",
+           "en": "Right: the same row, many times, and no reply."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Tutto normale: le richieste lunghe fanno così",
+           "en": "All normal: long requests do this"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La richiesta normale della scheda ha quattro righe, nessuna rossa.",
+           "en": "The lesson's normal request has four rows, none red."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2: che cosa fa l'agente dopo la riga rossa?",
+         "en": "Think back to step 2: what does the agent do after the red row?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Lo strumento cerca_lead risponde con un errore. Che cosa vuol dire una riga rossa nella traccia?",
+         "en": "The cerca_lead tool answers with an error. What does a red row mean in the trace?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Una riga finita male, con un errore",
+           "en": "A row that ended badly, with an error"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: rossa vuol dire finita male.",
+           "en": "Right: red means it ended badly."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Una riga lenta, che è durata molto",
+           "en": "A row that took a long time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La durata la dice la barra, non il colore.",
+           "en": "The bar tells the duration, not the colour."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Una riga in cui lavora il modello",
+           "en": "A row where the model works"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella traccia normale ci sono righe del modello, e nessuna è rossa.",
+           "en": "The normal trace has model rows, and none is red."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Una riga che costa molto più delle altre",
+           "en": "A row costing a lot more than others"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il costo si legge nel contatore, non nel colore della riga.",
+           "en": "The cost is read in the counter, not in the row's colour."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Una riga scritta dal lead",
+           "en": "A row written by the lead"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le righe della traccia sono cose fatte dall'agente.",
+           "en": "Trace rows are things the agent did."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2.",
+         "en": "Think back to step 2."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N3-3",
+       "origine": "autori",
+       "pillola": "PO8.N3",
+       "concetti": [
+        "CO182"
+       ],
+       "concetto_principale": "CO182",
+       "segmento_aiuto": "fine",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Un collega: «Se l'agente gira a vuoto, prima o poi trova l'email e si ferma da solo». Che cosa gli rispondi?",
+         "en": "A colleague: «If the agent goes in circles, sooner or later it finds the email and stops by itself». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Si ferma quando il costo arriva al massimo",
+           "en": "It stops when the cost reaches its maximum"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Nella scheda il limite non è sul costo.",
+           "en": "In the lesson the limit is not on cost."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Ha ragione: riprova finché trova l'email",
+           "en": "He is right: it retries till it finds the email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'email non c'è: cercarla ancora non la fa comparire.",
+           "en": "The email is not there: looking again does not make it appear."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Si ferma solo al numero massimo di righe",
+           "en": "It stops only at the maximum number of rows"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: è il solo freno, scritto nella configurazione.",
+           "en": "Right: it is the only brake, written in the configuration."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Si ferma quando il lead risponde di nuovo",
+           "en": "It stops when the lead replies again"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il lead aspetta la risposta: non scrive di nuovo.",
+           "en": "The lead is waiting for the reply: they do not write again."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Non si ferma mai, nemmeno di notte",
+           "en": "It never stops, not even at night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Nella scheda, alla fine, il contatore delle righe si ferma.",
+           "en": "In the lesson, in the end, the rows counter stops."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3: dove si ferma l'agente?",
+         "en": "Think back to step 3: where does the agent stop?"
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Una richiesta normale costa poco. Perché un lead senza email può costare molte volte di più?",
+         "en": "A normal request costs little. Why can a lead with no email cost many times more?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "La riga rossa costa più di una riga normale",
+           "en": "A red row costs more than a normal row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il costo si conta sui token, non sul colore.",
+           "en": "Cost is counted on tokens, not on colour."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Il lead senza email paga una tariffa molto più alta",
+           "en": "A lead with no email pays a much higher rate"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I lead non pagano le risposte dell'agente.",
+           "en": "Leads do not pay for the agent's replies."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Cercare l'email nel CRM costa molto",
+           "en": "Looking up the email in the CRM costs a lot"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le righe degli strumenti non usano token.",
+           "en": "The tools' rows use no tokens."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Di notte il prezzo per token è più alto",
+           "en": "At night the price per token is higher"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il prezzo è scritto nella configurazione e non cambia di notte.",
+           "en": "The price is written in the configuration and does not change at night."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Ogni ripetizione fa lavorare di nuovo il modello",
+           "en": "Each repeat makes the model work again"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: ogni giro consuma altri token.",
+           "en": "Right: each round uses more tokens."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al riassunto della scheda.",
+         "en": "Think of the lesson's summary."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N4",
+     "codice_visibile": {
+      "it": "O8 · 4",
+      "en": "O8 · 4"
+     },
+     "titolo": {
+      "it": "L'allarme: quando suona e a chi",
+      "en": "The alert: when it goes off, and for whom"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N3"
+     ],
+     "concetti": [
+      "CO183"
+     ],
+     "fonti": [
+      "PROM-ALERT"
+     ],
+     "obiettivo": {
+      "it": "sapere le quattro cose che un allarme deve dire, e perché deve aspettare un poco prima di suonare.",
+      "en": "know the four things an alert must say, and why it must wait a little before going off."
+     },
+     "scaletta": [
+      {
+       "it": "Le quattro righe di un allarme",
+       "en": "The four rows of an alert"
+      },
+      {
+       "it": "Troppo presto, troppo tardi",
+       "en": "Too early, too late"
+      },
+      {
+       "it": "Un allarme senza destinatario",
+       "en": "An alert with no recipient"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Una notte, un allarme: quando suona e a chi",
+       "en": "One night, one alert: when it goes off and for whom"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «allarme»: la notte come linea del tempo con soglia, picco e giro a vuoto; la scheda dell'allarme in quattro righe spiegate; la luce con tre stati scritti; la notte passa un momento alla volta.",
+       "en": "banco_sorveglianza, «allarme» layout: the night as a timeline with threshold, spike and going in circles; the alert card in four explained rows; the light with three written states; the night passes one moment at a time."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "allarme"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N4-1",
+       "origine": "autori",
+       "pillola": "PO8.N4",
+       "concetti": [
+        "CO183"
+       ],
+       "concetto_principale": "CO183",
+       "segmento_aiuto": "scheda",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Quali quattro cose dice la scheda di un allarme?",
+         "en": "Which four things does an alert card say?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Numero, soglia, per quanto tempo, quanto costa ogni ora",
+           "en": "Number, threshold, for how long, hourly cost"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa all'ultima riga della scheda, quella senza numeri.",
+           "en": "Think of the card's last row, the one with no numbers."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Numero, soglia, per quanto tempo, a chi arriva",
+           "en": "Number, threshold, for how long, who gets it"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: sono le quattro righe della scheda.",
+           "en": "Right: they are the card's four rows."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Lead, ricetta, versione, prima risposta",
+           "en": "Lead, recipe, version, first reply"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Quelle sono cose della traccia di una richiesta.",
+           "en": "Those belong to a request's trace."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Soglia, picco, ora di inizio, ora di fine",
+           "en": "Threshold, spike, start time, end time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il picco e gli orari sono nella notte, non nella scheda.",
+           "en": "The spike and the times are in the night, not on the card."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Costo, token, righe, durata della notte",
+           "en": "Cost, tokens, rows, length of the night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Sono numeri della notte, non le righe della scheda.",
+           "en": "Those are numbers of the night, not the card's rows."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'elenco del passo 1.",
+         "en": "Think of the list in step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "La luce dell'allarme dice «in attesa». Che cosa vuol dire?",
+         "en": "The alert light says «pending». What does it mean?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Sopra la soglia, e già da molto",
+           "en": "Above the threshold, for a long time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa ai tre stati: quale viene prima di «attivo»?",
+           "en": "Think of the three states: which comes before «active»?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Sotto la soglia: tutto normale",
+           "en": "Below the threshold: all normal"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Sotto la soglia la luce è spenta.",
+           "en": "Below the threshold the light is off."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "L'allarme aspetta chi lo riceva",
+           "en": "The alert waits for a recipient"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il destinatario non cambia lo stato della luce.",
+           "en": "The recipient does not change the light's state."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Sopra la soglia, ma da poco tempo",
+           "en": "Above the threshold, but only briefly"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: se ci resta abbastanza, diventa attivo.",
+           "en": "Right: if it stays there long enough, it turns active."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "L'allarme si è rotto e va riavviato",
+           "en": "The alert has broken and needs a restart"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "«In attesa» è uno dei tre stati normali della luce.",
+           "en": "«Pending» is one of the light's three normal states."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'ultima frase del passo 1.",
+         "en": "Think of the last sentence of step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N4-2",
+       "origine": "autori",
+       "pillola": "PO8.N4",
+       "concetti": [
+        "CO183"
+       ],
+       "concetto_principale": "CO183",
+       "segmento_aiuto": "attesa",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Stanotte c'è stato un picco di un minuto, senza danni per i lead. Con «Per quanto tempo» a 0 minuti, che cosa succede?",
+         "en": "Last night there was a one-minute spike, with no harm to leads. With «For how long» at 0 minutes, what happens?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "L'allarme suona anche per il picco: inutile",
+           "en": "The alert goes off for the spike too: useless"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: senza attesa, ogni picco fa suonare l'allarme.",
+           "en": "Right: with no wait, every spike sets the alert off."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "L'allarme suona solo per il giro a vuoto",
+           "en": "The alert goes off only when going in circles"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla previsione del passo 1: quante volte si accende la luce?",
+           "en": "Think of the prediction in step 1: how many times does the light come on?"
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "L'allarme non suona per niente stanotte",
+           "en": "The alert does not go off at all tonight"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Stanotte il numero è salito sopra la soglia.",
+           "en": "Tonight the number went above the threshold."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "L'allarme suona tardi, dopo un'ora",
+           "en": "The alert goes off late, after an hour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Con 0 minuti l'allarme non aspetta.",
+           "en": "With 0 minutes the alert does not wait."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Il picco sparisce dalla linea del tempo della notte",
+           "en": "The spike vanishes from the night's time line"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "L'allarme non cambia i numeri della notte.",
+           "en": "The alert does not change the night's numbers."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2: che cosa succede se l'allarme non aspetta?",
+         "en": "Think back to step 2: what happens if the alert does not wait?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Metti «Per quanto tempo» a 60 minuti. Che cosa succede quando comincia il giro a vuoto?",
+         "en": "You set «For how long» to 60 minutes. What happens when going in circles starts?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Arriva subito, appena comincia",
+           "en": "It comes at once, as soon as it starts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Con 60 minuti, quanto deve restare sopra la soglia il numero?",
+           "en": "With 60 minutes, how long must the number stay above the threshold?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Suona anche per il picco che dura un minuto",
+           "en": "It also goes off for the spike lasting a minute"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Un picco di un minuto non dura 60 minuti.",
+           "en": "A one-minute spike does not last 60 minutes."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Arriva tardi, e intanto il costo sale",
+           "en": "It comes late, and the cost rises meanwhile"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: aspettare troppo costa.",
+           "en": "Right: waiting too long costs money."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Non suona mai, il giro dura poco",
+           "en": "It never goes off: the fault is short"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Stanotte il giro a vuoto dura ore.",
+           "en": "Tonight going in circles lasts hours."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Suona solo se c'è un destinatario",
+           "en": "It goes off only if there is a recipient"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il destinatario dice a chi arriva, non quando suona.",
+           "en": "The recipient says who gets it, not when it goes off."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'ultima frase del passo 2.",
+         "en": "Think of the last sentence of step 2."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N4-3",
+       "origine": "autori",
+       "pillola": "PO8.N4",
+       "concetti": [
+        "CO183"
+       ],
+       "concetto_principale": "CO183",
+       "segmento_aiuto": "nessuno",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Un collega: «Stanotte l'allarme era attivo, quindi ha protetto i lead». Che cosa gli rispondi?",
+         "en": "A colleague: «Last night the alert was active, so it protected the leads». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Ha funzionato, ma la soglia era troppo alta",
+           "en": "It worked, but the threshold was too high"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla scritta sotto la luce, passo 3.",
+           "en": "Think of the words under the light, step 3."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Ha ragione: attivo vuol dire che qualcuno agisce",
+           "en": "He is right: active means someone acts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "«Attivo» dice solo lo stato della luce.",
+           "en": "«Active» only says the light's state."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Non è stato attivo: c'era solo un picco",
+           "en": "It was not active: there was only a spike"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Stanotte la luce è diventata attiva per il giro a vuoto.",
+           "en": "Last night the light turned active for going in circles."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "L'allarme ha spento da solo l'agente",
+           "en": "The alert switched the agent off itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un allarme avvisa: non spegne l'agente.",
+           "en": "An alert warns: it does not switch the agent off."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Non arrivava a nessuno: non ha fermato niente",
+           "en": "It reached nobody: it stopped nothing"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: senza destinatario un allarme attivo non ferma niente.",
+           "en": "Right: with no recipient an active alert stops nothing."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3: che cosa cambia con il destinatario?",
+         "en": "Think back to step 3: what changes with the recipient?"
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché la soglia si mette più in alto del costo normale?",
+         "en": "Why is the threshold set above the normal cost?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Per suonare solo quando il guasto è finito",
+           "en": "To go off only once the fault is over"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Un allarme serve mentre il guasto è in corso.",
+           "en": "An alert is needed while the fault is under way."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Per non suonare in una notte senza guasti",
+           "en": "So it stays quiet on a night with no faults"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il costo normale non è un guasto.",
+           "en": "Right: the normal cost is not a fault."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Per risparmiare token nella notte",
+           "en": "To save tokens during the night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La soglia non cambia i token che l'agente usa.",
+           "en": "The threshold does not change the tokens the agent uses."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Perché lo chiede chi è di turno",
+           "en": "Because whoever is on duty asks for it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La soglia dipende dal numero, non da una persona.",
+           "en": "The threshold depends on the number, not on a person."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Per far suonare l'allarme più spesso",
+           "en": "To make the alert go off more often"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Più in alto, l'allarme suona meno spesso.",
+           "en": "Higher up, the alert goes off less often."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alle prime due frasi del passo 1.",
+         "en": "Think of the first two sentences of step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N5",
+     "codice_visibile": {
+      "it": "O8 · 5",
+      "en": "O8 · 5"
+     },
+     "titolo": {
+      "it": "Dal sintomo alla causa radice",
+      "en": "From symptom to root cause"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N4"
+     ],
+     "concetti": [
+      "CO184"
+     ],
+     "fonti": [
+      "SRE-POSTMORTEM",
+      "AGENTOPS-SURVEY",
+      "OTEL-GENAI"
+     ],
+     "obiettivo": {
+      "it": "distinguere ciò che si vede del guasto, il primo errore, e ciò che è cambiato e lo ha reso possibile.",
+      "en": "tell apart what you see of the fault, the first error, and what changed and made it possible."
+     },
+     "scaletta": [
+      {
+       "it": "Trova la traccia giusta",
+       "en": "Find the right trace"
+      },
+      {
+       "it": "Scendi fino alla prima riga rossa",
+       "en": "Go down to the first red row"
+      },
+      {
+       "it": "Che cosa è cambiato",
+       "en": "What has changed"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Dal sintomo alla causa radice, una casella alla volta",
+       "en": "From symptom to root cause, one box at a time"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «diagnosi»: tre caselle (sintomo, primo errore, causa radice) che si riempiono; tre filtri sulle tracce; il segno che scende fino alla prima riga rossa; le due ricette a confronto con la riga che manca.",
+       "en": "banco_sorveglianza, «diagnosi» layout: three boxes (symptom, first error, root cause) that fill in; three filters on the traces; the mark going down to the first red row; the two recipes side by side with the missing line."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "causa_radice"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N5-1",
+       "origine": "autori",
+       "pillola": "PO8.N5",
+       "concetti": [
+        "CO184"
+       ],
+       "concetto_principale": "CO184",
+       "segmento_aiuto": "filtri",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Che differenza c'è fra sintomo e causa radice?",
+         "en": "What is the difference between symptom and root cause?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il sintomo è la prima riga rossa; la causa viene dopo",
+           "en": "The symptom is the first red row; the cause comes later"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La prima riga rossa ha un suo nome nella scheda: «primo errore».",
+           "en": "The first red row has its own name in the lesson: «first error»."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Nessuna: sono due nomi della stessa cosa",
+           "en": "None: they are two names for one thing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella scena sono due caselle diverse.",
+           "en": "In the scene they are two different boxes."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il sintomo è nella ricetta, la causa nella traccia",
+           "en": "The symptom is in the recipe, the cause in the trace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ripensa alle tre caselle in alto, passo 1.",
+           "en": "Think of the three boxes at the top, step 1."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Il sintomo si vede; la causa radice è il motivo vero",
+           "en": "The symptom is seen; the root cause is the real reason"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: dalla causa radice partono tutti i sintomi.",
+           "en": "Right: all the symptoms come from the root cause."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Il sintomo è del lead, la causa dell'agente",
+           "en": "The symptom is the lead's, the cause the agent's"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Sintomo e causa sono tutti e due del guasto.",
+           "en": "Symptom and cause both belong to the fault."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alle tre caselle del passo 1.",
+         "en": "Think of the three boxes in step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Le tracce di stanotte sono migliaia. A che cosa servono i filtri?",
+         "en": "Last night's traces run into thousands. What are the filters for?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "A tenere solo le tracce con una caratteristica",
+           "en": "To keep only the traces with a certain feature"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: ogni filtro lascia meno tracce da guardare.",
+           "en": "Right: each filter leaves fewer traces to look at."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "A buttare via le tracce che non servono più a niente",
+           "en": "To throw away the traces no longer needed at all"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Un filtro sceglie quali guardare: non butta via niente.",
+           "en": "A filter picks which to look at: it throws nothing away."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "A trovare subito la causa radice",
+           "en": "To find the root cause right away"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Con i filtri arrivi a una traccia: la causa si cerca dopo.",
+           "en": "Filters get you to one trace: the cause is looked for later."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "A mettere in ordine le tracce per ora",
+           "en": "To sort the traces by the hour"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ripensa a quante tracce restano dopo ogni filtro.",
+           "en": "Think of how many traces are left after each filter."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "A scrivere meno tracce la notte dopo",
+           "en": "To write fewer traces the next night"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "I filtri guardano le tracce già scritte.",
+           "en": "Filters look at traces already written."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'ultima frase del passo 1.",
+         "en": "Think of the last sentence of step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N5-2",
+       "origine": "autori",
+       "pillola": "PO8.N5",
+       "concetti": [
+        "CO184"
+       ],
+       "concetto_principale": "CO184",
+       "segmento_aiuto": "rossa",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Nella traccia rimasta ci sono molte righe rosse. Quale guardi per trovare dove comincia il guasto?",
+         "en": "The remaining trace has many red rows. Which one do you look at to find where the fault starts?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "L'ultima riga rossa, la più recente",
+           "en": "The last red row, the most recent one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa al segno ▶: da dove parte, e dove si ferma?",
+           "en": "Think of the ▶ mark: where does it start, and where does it stop?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "La riga rossa che si ripete di più",
+           "en": "The red row that repeats the most"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ripetersi non dice dove il guasto comincia.",
+           "en": "Repeating does not say where the fault starts."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La prima riga rossa, leggendo dall'alto",
+           "en": "The first red row, reading from the top"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: è il primo errore.",
+           "en": "Right: it is the first error."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La riga rossa con la barra più lunga",
+           "en": "The red row with the longest bar"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La barra dice quanto è durata una riga.",
+           "en": "The bar says how long a row took."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Tutte insieme: contano tutte allo stesso modo",
+           "en": "All of them: they all count the same"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Nella scheda una sola riga rossa è l'inizio del guasto.",
+           "en": "In the lesson only one red row is where the fault starts."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2: dove si ferma il segno ▶?",
+         "en": "Think back to step 2: where does the ▶ mark stop?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Nella riga rossa leggi «cerca_lead: campo email mancante». Che cosa vuol dire?",
+         "en": "In the red row you read «cerca_lead: campo email mancante». What does it mean?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il lead ha scritto un'email sbagliata",
+           "en": "The lead wrote a wrong email address"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il messaggio dice «mancante», non «sbagliata».",
+           "en": "The message says «missing», not «wrong»."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Lo strumento cerca_lead non esiste più nel CRM",
+           "en": "The cerca_lead tool no longer exists in the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Lo strumento risponde: quindi c'è.",
+           "en": "The tool answers: so it exists."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Il modello ha dimenticato la sua email",
+           "en": "The model forgot its own email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'email di cui si parla è del lead.",
+           "en": "The email in question is the lead's."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La traccia non ha registrato l'email",
+           "en": "The trace did not record the email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La traccia non deve avere i dati del cliente.",
+           "en": "The trace must not hold the customer's details."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nel CRM il campo email del lead è vuoto",
+           "en": "In the CRM the lead's email field is empty"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: «mancante» vuol dire che non c'è.",
+           "en": "Right: «mancante» means it is missing."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla riga rossa del passo 2 e alla sua spiegazione.",
+         "en": "Think of the red row in step 2 and its explanation."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        },
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N5-3",
+       "origine": "autori",
+       "pillola": "PO8.N5",
+       "concetti": [
+        "CO184"
+       ],
+       "concetto_principale": "CO184",
+       "segmento_aiuto": "cambiato",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Il primo errore dice dove il guasto comincia. Come trovi perché è successo?",
+         "en": "The first error says where the fault starts. How do you find why it happened?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Rileggo tutta la traccia dall'alto un'altra volta",
+           "en": "I read the whole trace from the top once more"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La traccia dice dove, non perché.",
+           "en": "The trace says where, not why."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Chiedo che cosa è cambiato da quando andava bene",
+           "en": "I ask what changed since it was working"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: qui è cambiata la ricetta.",
+           "en": "Right: here the recipe changed."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Cerco chi ha scritto la ricetta nuova",
+           "en": "I look for who wrote the new recipe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Cercare una persona non dice il perché del guasto.",
+           "en": "Looking for a person does not say why the fault happened."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Aspetto che l'allarme suoni di nuovo",
+           "en": "I wait for the alert to go off again"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Un nuovo allarme dice che il guasto c'è ancora, non perché.",
+           "en": "A new alert says the fault is still there, not why."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Spengo l'agente e lo riaccendo",
+           "en": "I switch the agent off and on"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Spegnere e riaccendere non spiega niente.",
+           "en": "Switching off and on explains nothing."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3.",
+         "en": "Think back to step 3."
+        }
+       },
+       "livello2": {
+        "tipo": "contro-esempio",
+        "domanda": {
+         "it": "Hai trovato il primo errore, «campo email mancante». Un collega: «Ecco la causa radice». Che cosa gli rispondi?",
+         "en": "You found the first error, «campo email mancante». A colleague: «There is the root cause». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Ha ragione: il primo errore è la causa",
+           "en": "He is right: the first error is the cause"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alle tre caselle: quante sono?",
+           "en": "Think of the three boxes: how many are there?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "La causa radice è sempre l'ultima riga rossa in basso",
+           "en": "The root cause is always the last red row at the bottom"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La causa radice non è una riga della traccia.",
+           "en": "The root cause is not a row of the trace."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La causa radice è il lead senza email",
+           "en": "The root cause is the lead with no email"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I lead senza email arrivavano anche prima, senza guasti.",
+           "en": "Leads with no email came before too, with no fault."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "È dove il guasto comincia, non ancora il perché",
+           "en": "It is where the fault starts, not yet why"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: primo errore e causa radice sono due caselle diverse.",
+           "en": "Right: first error and root cause are two different boxes."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Il primo errore e il sintomo sono uguali",
+           "en": "The first error and the symptom are the same"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Nella scena sono due caselle diverse.",
+           "en": "In the scene they are two different boxes."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla prima frase del passo 3.",
+         "en": "Think of the first sentence of step 3."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N6",
+     "codice_visibile": {
+      "it": "O8 · 6",
+      "en": "O8 · 6"
+     },
+     "titolo": {
+      "it": "Prima fermi il danno, poi correggi",
+      "en": "First stop the damage, then fix"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N5"
+     ],
+     "concetti": [
+      "CO185"
+     ],
+     "fonti": [
+      "SRE-POSTMORTEM",
+      "AGENTOPS-SURVEY"
+     ],
+     "obiettivo": {
+      "it": "sapere qual è la prima mossa con l'allarme attivo, e come si prova che la causa trovata è quella giusta.",
+      "en": "know the first move with the alert active, and how to prove that the cause found is the right one."
+     },
+     "scaletta": [
+      {
+       "it": "La prima mossa",
+       "en": "The first move"
+      },
+      {
+       "it": "Prova che la causa è quella",
+       "en": "Prove that this is the cause"
+      },
+      {
+       "it": "Correggi, e il caso resta",
+       "en": "Fix it, and the case stays"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "L'allarme è attivo: qual è la prima mossa?",
+       "en": "The alert is active: what is the first move?"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «danno»: due contatori (costo speso, lead che aspettano), le due ricette con i lead che ricevono, tre prime mosse; i casi di prova con il caso nuovo, rosso sulla ricetta nuova e verde su quella corretta.",
+       "en": "banco_sorveglianza, «danno» layout: two counters (cost spent, leads waiting), the two recipes with the leads they get, three first moves; the test cases with the new case, red on the new recipe and green on the fixed one."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "incidente"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N6-1",
+       "origine": "autori",
+       "pillola": "PO8.N6",
+       "concetti": [
+        "CO185"
+       ],
+       "concetto_principale": "CO185",
+       "segmento_aiuto": "mossa",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "L'allarme è attivo e il costo sale ogni minuto. Qual è la prima mossa?",
+         "en": "The alert is active and the cost rises every minute. What is the first move?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Il ritorno indietro alla ricetta in uso",
+           "en": "Roll back to the recipe in use"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: ferma il costo e i lead hanno risposta.",
+           "en": "Right: it stops the cost and the leads get replies."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Correggere subito la ricetta nuova guasta",
+           "en": "Fix the broken new recipe straight away"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Mentre scrivi la correzione, la ricetta nuova continua a lavorare.",
+           "en": "While you write the fix, the new recipe keeps working."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Spegnere tutto l'agente subito",
+           "en": "Switch the whole agent off at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Così nessun lead riceve più risposta, nemmeno chi era servito bene.",
+           "en": "Then no lead gets a reply, not even those served well."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Leggere prima tutte le tracce",
+           "en": "Read all the traces first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Mentre leggi, il costo continua a salire.",
+           "en": "While you read, the cost keeps rising."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Alzare la soglia dell'allarme",
+           "en": "Raise the alert's threshold"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La soglia cambia l'allarme, non il guasto.",
+           "en": "The threshold changes the alert, not the fault."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 1 e alle tre mosse.",
+         "en": "Think back to step 1 and the three moves."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Un guasto ha fatto aspettare dei lead per un'ora. È un incidente?",
+         "en": "A fault made some leads wait for an hour. Is it an incident?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "No: un incidente c'è solo se si spendono più soldi",
+           "en": "No: it is only one if more money gets spent"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla definizione: clienti o costi.",
+           "en": "Think of the definition: customers or costs."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "No: è un incidente solo se l'agente si spegne",
+           "en": "No: only if the agent switches off"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La definizione non parla di spegnere l'agente.",
+           "en": "The definition says nothing about switching the agent off."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Sì: ha toccato clienti, si chiude con un resoconto",
+           "en": "Yes: it touched customers, it ends with a report"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: clienti o costi toccati, e un resoconto scritto.",
+           "en": "Right: customers or costs touched, and a written report."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Sì, ma si chiude senza scrivere niente",
+           "en": "Yes, but it closes with nothing written"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Ripensa alla fine della definizione di incidente.",
+           "en": "Think of the end of the definition of incident."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "No: i lead non hanno perso niente",
+           "en": "No: the waiting leads lost nothing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un'ora senza risposta tocca i clienti.",
+           "en": "An hour with no reply touches the customers."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla definizione di incidente, passo 1.",
+         "en": "Think of the definition of incident, step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N6-2",
+       "origine": "autori",
+       "pillola": "PO8.N6",
+       "concetti": [
+        "CO185"
+       ],
+       "concetto_principale": "CO185",
+       "segmento_aiuto": "prova",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Pensi che la causa sia la riga persa sul lead senza email. Come lo provi?",
+         "en": "You think the cause is the lost line about leads with no email. How do you prove it?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Avvio i casi di prova così come sono",
+           "en": "I start the test cases as they are"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Fra quei casi nessuno ha un lead senza email.",
+           "en": "None of those cases has a lead with no email."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Rilascio la ricetta corretta e aspetto",
+           "en": "I release the fixed recipe and wait"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Così la prova la fanno i lead veri.",
+           "en": "That way the real leads do the testing."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Chiedo a chi ha scritto la ricetta",
+           "en": "I ask whoever wrote the recipe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Una persona può pensarlo, ma non lo prova.",
+           "en": "A person may think so, but does not prove it."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Rileggo la traccia: se la riga si vede, è provata",
+           "en": "I reread the trace: if the line shows, it is proven"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Rileggere la traccia ti dà l'idea, non la prova.",
+           "en": "Rereading the trace gives you the idea, not the proof."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Aggiungo quel caso ai casi di prova e li avvio",
+           "en": "I add that case to the test cases and start them"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: se diventano rossi, il caso vede il guasto.",
+           "en": "Right: if they turn red, the case sees the fault."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2.",
+         "en": "Think back to step 2."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Fermato il danno, perché non correggi subito, senza provare la causa?",
+         "en": "With the damage stopped, why not fix straight away, without proving the cause?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Perché il costo salirebbe di nuovo subito, e tanto",
+           "en": "Because the cost would rise again at once, and a lot"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il danno è già fermo: il costo non sale.",
+           "en": "The damage is already stopped: the cost is not rising."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Potresti correggere una cosa che non c'entra",
+           "en": "You might fix something that is not the cause"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: finché non è provata, la causa è un'idea.",
+           "en": "Right: until it is proven, the cause is an idea."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Perché correggere è vietato dopo un allarme",
+           "en": "Because fixing is forbidden after an alert"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Correggere si può: la scheda lo fa con la 1.4.1.",
+           "en": "Fixing is allowed: the lesson does it with 1.4.1."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Perché prima va scritto il resoconto",
+           "en": "Because the report must be written first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il resoconto si scrive a incidente chiuso.",
+           "en": "The report is written once the incident is closed."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Perché i lead devono approvarla",
+           "en": "Because the leads must approve it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "I lead non approvano le ricette.",
+           "en": "Leads do not approve recipes."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alle prime due frasi del passo 2.",
+         "en": "Think of the first two sentences of step 2."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N6-3",
+       "origine": "autori",
+       "pillola": "PO8.N6",
+       "concetti": [
+        "CO185"
+       ],
+       "concetto_principale": "CO185",
+       "segmento_aiuto": "resta",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "La 1.4.1 passa tutti i casi. Un collega: «Ora il caso del lead senza email si può togliere». Che cosa gli rispondi?",
+         "en": "1.4.1 passes all the cases. A colleague: «Now the case of the lead with no email can go». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Va tolto: ormai la riga c'è di nuovo, non serve più",
+           "en": "Remove it: the line is back again, it is not needed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa al passo 3: e se un giorno la riga sparisse di nuovo?",
+           "en": "Think back to step 3: and if one day the line vanished again?"
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Va tolto: rallenta i casi di prova",
+           "en": "Remove it: it slows down the test cases"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella scheda nessuno parla della durata dei casi.",
+           "en": "In the lesson nobody talks about how long the cases take."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Resta, ma solo fino al prossimo rilascio",
+           "en": "It stays, but only until the next release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il prossimo rilascio è proprio quando serve.",
+           "en": "The next release is exactly when it is needed."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Resta: se la riga sparisce di nuovo, lo vedi prima",
+           "en": "It stays: if the line vanishes again, you see it first"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: lo vedi prima del rilascio.",
+           "en": "Right: you see it before the release."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Va spostato nella ricetta come istruzione",
+           "en": "Move it into the recipe as an instruction"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un caso di prova sta fra i casi, non nella ricetta.",
+           "en": "A test case belongs with the cases, not in the recipe."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3.",
+         "en": "Think back to step 3."
+        }
+       },
+       "livello2": {
+        "tipo": "contro-esempio",
+        "domanda": {
+         "it": "Dopo il ritorno indietro, «Costo in più» segna zero. Vuol dire che la notte non è costata niente?",
+         "en": "After the roll back, «Extra cost» shows zero. Does it mean the night cost nothing?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "No: conta solo i minuti dopo la mossa",
+           "en": "No: it counts only the minutes after the move"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: quello che è già speso resta speso.",
+           "en": "Right: what is already spent stays spent."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "No: il costo della notte si azzera da solo",
+           "en": "No: the night's cost resets by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ciò che è già speso non torna indietro.",
+           "en": "What is already spent does not come back."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Sì: il ritorno indietro rimborsa il costo",
+           "en": "Yes: rolling back refunds the cost"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il ritorno indietro ferma il costo, non lo restituisce.",
+           "en": "Rolling back stops the cost, it does not return it."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Sì: il giro a vuoto non costava niente",
+           "en": "Yes: going in circles cost nothing"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il giro a vuoto costa: ripensa al suo conto.",
+           "en": "Going in circles costs: think of its sum."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Sì: zero vuol dire che il guasto non c'è mai stato",
+           "en": "Yes: zero means there never was a fault"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il guasto c'è stato: l'allarme era attivo.",
+           "en": "There was a fault: the alert was active."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'ultima frase del passo 1.",
+         "en": "Think of the last sentence of step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N7",
+     "codice_visibile": {
+      "it": "O8 · 7",
+      "en": "O8 · 7"
+     },
+     "titolo": {
+      "it": "Il resoconto dopo un incidente, senza colpe",
+      "en": "A blameless report after an incident"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N6"
+     ],
+     "concetti": [
+      "CO186"
+     ],
+     "fonti": [
+      "SRE-POSTMORTEM"
+     ],
+     "obiettivo": {
+      "it": "sapere di quali parti è fatto un post mortem e riconoscere un'azione vera da un buon proposito.",
+      "en": "know the parts of a post-mortem and tell a real action from a good intention."
+     },
+     "scaletta": [
+      {
+       "it": "Un foglio, quattro sezioni",
+       "en": "One sheet, four sections"
+      },
+      {
+       "it": "Senza colpe, non senza responsabili",
+       "en": "Blameless, not ownerless"
+      },
+      {
+       "it": "Azione vera o buon proposito?",
+       "en": "Real action or good intention?"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Il foglio del post mortem",
+       "en": "The post-mortem sheet"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «registro»: il foglio del post mortem in quattro sezioni con il nome e da dove vengono; due frasi da cui nascono un buon proposito o un'azione vera; quattro voci da classificare.",
+       "en": "banco_sorveglianza, «registro» layout: the post-mortem sheet in four sections with their names and where they come from; two sentences yielding a good intention or a real action; four items to classify."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [
+      "post_mortem"
+     ],
+     "domande": [
+      {
+       "id": "DO8.N7-1",
+       "origine": "autori",
+       "pillola": "PO8.N7",
+       "concetti": [
+        "CO186"
+       ],
+       "concetto_principale": "CO186",
+       "segmento_aiuto": "foglio",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Quale sezione del post mortem va decisa adesso, invece di prenderla da contatori, allarme o ricette?",
+         "en": "Which section of the post-mortem must be decided now, instead of taken from counters, alert or recipes?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "La sezione «Causa radice» del foglio",
+           "en": "The sheet's «Root cause» section"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Quella viene dal confronto fra le ricette.",
+           "en": "That one comes from comparing the recipes."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "La sezione «Danni» del foglio",
+           "en": "The sheet's «Damage» section"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I danni vengono dai contatori.",
+           "en": "The damage comes from the counters."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La sezione «Azioni» del foglio",
+           "en": "The sheet's «Actions» section"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: è quella che cambia le cose.",
+           "en": "Right: it is the one that changes things."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La sezione «Che cosa è successo»",
+           "en": "The «What happened» section"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Gli orari vengono dall'allarme e dalla traccia.",
+           "en": "The times come from the alert and the trace."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nessuna: si copiano tutte",
+           "en": "None: they are all copied"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Ripensa a da dove viene ogni sezione.",
+           "en": "Think of where each section comes from."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'elenco delle quattro sezioni, passo 1.",
+         "en": "Think of the list of four sections, step 1."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Nel post mortem scrivi gli orari della notte. Da dove li prendi?",
+         "en": "In the post-mortem you write the night's times. Where do you take them from?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Solo dai contatori in alto nella scena",
+           "en": "Only from the counters at the top"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "I contatori danno i danni, non gli orari.",
+           "en": "The counters give the damage, not the times."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Dalle righe della ricetta nuova 1.4.0",
+           "en": "From the lines of new recipe 1.4.0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La ricetta non ha orari.",
+           "en": "The recipe has no times."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Dal ricordo di chi era di turno, stanotte",
+           "en": "From the on-duty person's memory of it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Gli orari si prendono da ciò che è registrato.",
+           "en": "Times are taken from what is recorded."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Dai messaggi scritti dai lead nel CRM",
+           "en": "From the messages the leads wrote in the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "I messaggi dei lead non hanno gli orari dell'agente.",
+           "en": "The leads' messages do not hold the agent's times."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Dall'allarme e dalla traccia della notte",
+           "en": "From the alert and the night's trace"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: lì gli orari sono registrati.",
+           "en": "Right: the times are recorded there."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alla seconda sezione del foglio.",
+         "en": "Think of the sheet's second section."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N7-2",
+       "origine": "autori",
+       "pillola": "PO8.N7",
+       "concetti": [
+        "CO186"
+       ],
+       "concetto_principale": "CO186",
+       "segmento_aiuto": "colpe",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Un collega: «Senza colpe vuol dire che nessuno risponde di niente». Che cosa gli rispondi?",
+         "en": "A colleague: «Blameless means nobody answers for anything». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Sì: senza colpe vuol dire senza responsabili",
+           "en": "Yes: blameless means with no owners"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alla seconda frase del passo 2.",
+           "en": "Think of the second sentence of step 2."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "No: ogni azione ha chi la fa e una scadenza",
+           "en": "No: every action has an owner and a deadline"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: si toglie la colpa, non la responsabilità.",
+           "en": "Right: you remove the blame, not the responsibility."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "No: si cerca comunque chi ha sbagliato",
+           "en": "No: you still look for who got it wrong"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Senza colpe non si cerca chi punire.",
+           "en": "Blameless means not looking for someone to punish."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Sì: per questo non si scrivono azioni",
+           "en": "Yes: that is why no actions are written"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il foglio ha una sezione «Azioni».",
+           "en": "The sheet has an «Actions» section."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Dipende da quanto è costato l'incidente",
+           "en": "It depends on what the incident cost"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La regola non cambia con il costo.",
+           "en": "The rule does not change with the cost."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2.",
+         "en": "Think back to step 2."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Per la causa hai due frasi: «Chi ha scritto la 1.4.0 non ha fatto attenzione» e «Fra i casi di prova mancava un lead senza email». Quale porta a un'azione vera?",
+         "en": "For the cause you have two sentences: «Whoever wrote 1.4.0 was not careful» and «The test cases had no lead with no email». Which leads to a real action?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "La prima: indica chi deve stare attento",
+           "en": "The first: it says who must be careful"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Da quella frase nasce solo «stare più attenti».",
+           "en": "That sentence only yields «be more careful»."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Tutte e due allo stesso modo",
+           "en": "Both, in exactly the same way"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Nella scheda le due frasi danno due azioni diverse.",
+           "en": "In the lesson the two sentences give two different actions."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Nessuna: le azioni vengono dai contatori",
+           "en": "Neither: actions come from the counters"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I contatori danno i danni.",
+           "en": "The counters give the damage."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La seconda: dice che cosa mancava",
+           "en": "The second: it says what was missing"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: ne nasce «aggiungere il caso», con chi e quando.",
+           "en": "Right: it yields «add the case», with who and when."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "La prima, perché è più breve",
+           "en": "The first, because it is shorter"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "La lunghezza della frase non c'entra.",
+           "en": "The sentence's length has nothing to do with it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa alle frasi A e B del passo 2.",
+         "en": "Think of sentences A and B in step 2."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N7-3",
+       "origine": "autori",
+       "pillola": "PO8.N7",
+       "concetti": [
+        "CO186"
+       ],
+       "concetto_principale": "CO186",
+       "segmento_aiuto": "vera",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Quale di queste voci è un'azione vera?",
+         "en": "Which of these items is a real action?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Caso nuovo: lo aggiunge chi cura la ricetta, entro venerdì",
+           "en": "New case: added by the recipe owner, by Friday"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: che cosa cambia, chi lo fa, entro quando.",
+           "en": "Right: what changes, who does it, by when."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Caso nuovo: lo aggiunge chi cura la ricetta, quando ne ha tempo",
+           "en": "New case: added by the recipe owner, when there is time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Ripensa alle tre cose di un'azione vera: ci sono tutte?",
+           "en": "Think of the three things in a real action: are they all there?"
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Staremo tutti più attenti con le ricette",
+           "en": "We will all be more careful with recipes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Chi lo fa? Entro quando?",
+           "en": "Who does it? By when?"
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Tutta la squadra rilegge le ricette, entro maggio",
+           "en": "The whole team rereads recipes, by May"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "«Tutta la squadra» non è una persona.",
+           "en": "«The whole team» is not a person."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Chi ha scritto la 1.4.0 non lo rifarà",
+           "en": "Whoever wrote 1.4.0 will not do it again"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Questa frase accusa una persona e non cambia niente.",
+           "en": "This sentence blames a person and changes nothing."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3: che cosa dice un'azione vera?",
+         "en": "Think back to step 3: what does a real action say?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Che cosa scrivi nella sezione «Danni» del post mortem?",
+         "en": "What do you write in the post-mortem's «Damage» section?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "I nomi di chi ha sbagliato, uno per uno",
+           "en": "The names of who got it wrong, one by one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Senza colpe: nel foglio non si cercano nomi da punire.",
+           "en": "Blameless: the sheet looks for no names to punish."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Le righe rosse della traccia del lead",
+           "en": "The red rows of the lead's trace"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le righe rosse servono a trovare dove comincia il guasto.",
+           "en": "Red rows help find where the fault starts."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "I numeri presi dai contatori della scena",
+           "en": "The numbers taken from the scene's counters"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: lead coinvolti, costo, durata.",
+           "en": "Right: leads involved, cost, duration."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Le istruzioni della ricetta nuova, riga per riga",
+           "en": "The new recipe's instructions, line by line"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le ricette servono alla sezione della causa.",
+           "en": "The recipes serve the cause section."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "I messaggi dei lead coinvolti nel guasto",
+           "en": "The messages of the leads hit by the fault"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "I messaggi dei clienti restano nel CRM.",
+           "en": "Customers' messages stay in the CRM."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa all'elenco del passo 1.",
+         "en": "Think of the list in step 1."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.N8",
+     "codice_visibile": {
+      "it": "O8 · 8",
+      "en": "O8 · 8"
+     },
+     "titolo": {
+      "it": "La prova guidata: una notte di sorveglianza",
+      "en": "Guided practice: a night on watch"
+     },
+     "durata_min": 4,
+     "prerequisiti": [
+      "PO8.N7"
+     ],
+     "concetti": [
+      "CO187"
+     ],
+     "fonti": [
+      "OTEL-GENAI",
+      "PROM-ALERT",
+      "SRE-POSTMORTEM"
+     ],
+     "obiettivo": {
+      "it": "rifare da soli il percorso completo: leggere la traccia, sistemare l'allarme, scegliere la prima mossa, trovare la causa, scegliere la frase del post mortem.",
+      "en": "go through the whole path alone: read the trace, put the alert right, choose the first move, find the cause, choose the post-mortem sentence."
+     },
+     "scaletta": [
+      {
+       "it": "Capire che cosa è successo",
+       "en": "Understanding what happened"
+      },
+      {
+       "it": "Quando c'è di mezzo un allarme",
+       "en": "When an alert is involved"
+      },
+      {
+       "it": "Quando il guasto ritorna",
+       "en": "When the fault comes back"
+      }
+     ],
+     "animazione": {
+      "titolo": {
+       "it": "Una situazione alla volta: da dove cominci?",
+       "en": "One situation at a time: where do you start?"
+      },
+      "progetto": {
+       "it": "banco_sorveglianza, formato «casi»: cinque situazioni, una alla volta, e quattro possibilità (le tracce, la scheda dell'allarme, il ritorno indietro, il post mortem); il giusto si mostra a comando.",
+       "en": "banco_sorveglianza, «casi» layout: five situations, one at a time, and four options (the traces, the alert card, the roll back, the post-mortem); the right one shows on command."
+      }
+     },
+     "fascia": "nucleo",
+     "regole": "pilota_v1",
+     "termini_introdotti": [],
+     "esercizio_guidato": "o8_notte_di_sorveglianza",
+     "domande": [
+      {
+       "id": "DO8.N8-1",
+       "origine": "autori",
+       "pillola": "PO8.N8",
+       "concetti": [
+        "CO187"
+       ],
+       "concetto_principale": "CO187",
+       "segmento_aiuto": "capire",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Da ieri le risposte ai lead arrivano con molto ritardo, ma nessun allarme è attivo. Da dove cominci a capire?",
+         "en": "Since yesterday replies to leads come very late, but no alert is active. Where do you start to understand?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Dal ritorno indietro, fatto subito",
+           "en": "From a roll back, done at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Non c'è un costo che sale né un allarme: prima devi capire.",
+           "en": "No cost is rising and no alert is on: first you must understand."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Dalla scheda dell'allarme notturno",
+           "en": "From the night alert's card"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La scheda dice quando suona l'avviso, non che cosa fa l'agente.",
+           "en": "The card says when the warning goes off, not what the agent does."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Dal post mortem, da scrivere subito",
+           "en": "From a post-mortem, written at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il post mortem si scrive quando sai già che cosa è successo.",
+           "en": "The post-mortem is written when you already know what happened."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Dai messaggi dei lead, dentro il CRM",
+           "en": "From the leads' messages, in the CRM"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "I messaggi dicono che cosa scrivono i lead, non che cosa fa l'agente.",
+           "en": "The messages say what leads write, not what the agent does."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Dalle tracce di quelle richieste",
+           "en": "From the traces of those requests"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: dicono che cosa ha fatto l'agente, riga per riga.",
+           "en": "Right: they say what the agent did, row by row."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 1 e al riassunto.",
+         "en": "Think back to step 1 and the summary."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Ogni notte un allarme suona per un picco di un minuto, e nessuno lo guarda più. Dove intervieni?",
+         "en": "Every night an alert goes off for a one-minute spike, and nobody looks at it any more. Where do you act?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Nella scheda dell'allarme, «A chi arriva»",
+           "en": "In the alert card, «Who gets it»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il destinatario c'è: il difetto è che suona per un picco.",
+           "en": "The recipient is there: the flaw is that it goes off for a spike."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Nella scheda dell'allarme, «Per quanto tempo»",
+           "en": "In the alert card, «For how long»"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: aspettando un poco, l'allarme ignora i picchi.",
+           "en": "Right: by waiting a little, the alert ignores spikes."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Nelle tracce di ogni notte, una per una",
+           "en": "In each night's traces, one by one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le tracce dicono che cosa fa l'agente; qui il difetto è nell'avviso.",
+           "en": "Traces say what the agent does; here the flaw is in the warning."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Nel ritorno indietro della ricetta",
+           "en": "In rolling the recipe back"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La ricetta lavora bene: è l'avviso che suona per niente.",
+           "en": "The recipe works well: it is the warning that goes off for nothing."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "In un post mortem scritto per ogni singolo picco",
+           "en": "In a post-mortem for every single spike"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un picco che passa da solo non è un incidente.",
+           "en": "A spike that passes by itself is not an incident."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2 della scheda «L'allarme: quando suona e a chi».",
+         "en": "Think of step 2 of the lesson «The alert: when it goes off, and for whom»."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N8-2",
+       "origine": "autori",
+       "pillola": "PO8.N8",
+       "concetti": [
+        "CO187"
+       ],
+       "concetto_principale": "CO187",
+       "segmento_aiuto": "allarmi",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "L'allarme è attivo adesso, il costo sale e alcuni lead aspettano. Un collega: «Prima leggiamo le tracce, poi decidiamo». Che cosa gli rispondi?",
+         "en": "The alert is active now, the cost is rising and some leads are waiting. A colleague: «Let's read the traces first, then decide». What do you answer?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Sì, ma leggiamo solo le tracce rosse",
+           "en": "Yes, but only the red traces"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Mentre leggi, qualunque traccia sia, il costo sale.",
+           "en": "While you read, whatever the trace, the cost rises."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Prima scriviamo il post mortem",
+           "en": "First we write the post-mortem"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il post mortem si scrive a incidente chiuso.",
+           "en": "The post-mortem is written once the incident is closed."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Prima alziamo la soglia dell'allarme",
+           "en": "First we raise the alert's threshold"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Alzare la soglia spegne l'avviso, non il guasto.",
+           "en": "Raising the threshold silences the warning, not the fault."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Prima il ritorno indietro, poi le tracce",
+           "en": "Roll back first, then the traces"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: prima si ferma il danno, poi si cerca la causa.",
+           "en": "Right: first you stop the damage, then look for the cause."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Sì: senza le tracce non si può fare niente",
+           "en": "Yes: without the traces nothing can be done"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Una mossa che ferma il danno non ha bisogno delle tracce.",
+           "en": "A move that stops the damage does not need the traces."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 2: c'è un danno in corso, adesso?",
+         "en": "Think back to step 2: is there damage under way, right now?"
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Un allarme è attivo da ore e nessuno se n'è accorto. Che cosa controlli nella sua scheda?",
+         "en": "An alert has been active for hours and nobody noticed. What do you check on its card?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "La riga «A chi arriva» della scheda",
+           "en": "The card's «Who gets it» row"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: un allarme che non arriva a nessuno non ferma niente.",
+           "en": "Right: an alert that reaches nobody stops nothing."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "La riga «Per quanto tempo» della scheda",
+           "en": "The card's «For how long» row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il tempo dice quando suona: qui ha già suonato.",
+           "en": "The time says when it goes off: here it already has."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La riga «Soglia» della scheda",
+           "en": "The card's «Threshold» row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La soglia è stata superata: l'allarme si è acceso.",
+           "en": "The threshold was passed: the alert came on."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "La riga «Numero sorvegliato»",
+           "en": "The «Number watched» row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il numero è giusto: l'allarme si è acceso per il costo.",
+           "en": "The number is right: the alert came on for the cost."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nessuna: la scheda non c'entra",
+           "en": "None: it is not about the card"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Ripensa alle quattro righe della scheda.",
+           "en": "Think of the card's four rows."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3 della scheda «L'allarme: quando suona e a chi».",
+         "en": "Think of step 3 of the lesson «The alert: when it goes off, and for whom»."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      },
+      {
+       "id": "DO8.N8-3",
+       "origine": "autori",
+       "pillola": "PO8.N8",
+       "concetti": [
+        "CO187"
+       ],
+       "concetto_principale": "CO187",
+       "segmento_aiuto": "dopo",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Il guasto del lead senza email torna, tre mesi dopo l'incidente. Che cosa controlli per primo?",
+         "en": "The fault of the lead with no email comes back, three months after the incident. What do you check first?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Se allora la causa radice era scritta",
+           "en": "Whether the root cause was written then"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Sapere la causa non basta a impedire che torni.",
+           "en": "Knowing the cause is not enough to stop it coming back."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Chi ha scritto la ricetta, tre mesi fa",
+           "en": "Who wrote the recipe, three months ago"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Senza colpe: non si cerca chi punire.",
+           "en": "Blameless: you do not look for someone to punish."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Se le azioni decise allora sono state fatte",
+           "en": "Whether the actions decided then were done"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: un'azione vera ha chi la fa e una data: si può controllare.",
+           "en": "Right: a real action has an owner and a date: it can be checked."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Se l'allarme ha ancora la stessa soglia di allora",
+           "en": "Whether the alert still has the same threshold as then"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'allarme avvisa: non impedisce al guasto di tornare.",
+           "en": "The alert warns: it does not stop the fault coming back."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Niente: un guasto che torna è sfortuna",
+           "en": "Nothing: a fault coming back is bad luck"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "«Sfortuna» non cambia niente: il guasto torna uguale.",
+           "en": "«Bad luck» changes nothing: the fault comes back the same."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al riassunto della scheda.",
+         "en": "Think of the lesson's summary."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Tre mesi dopo, il caso «lead senza email» è ancora fra i casi di prova. Che cosa succede se una ricetta nuova perde di nuovo la riga?",
+         "en": "Three months on, the «lead with no email» case is still among the test cases. What happens if a new recipe loses the line again?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Lo vedi soltanto dalle tracce, dopo il rilascio",
+           "en": "You only see it in the traces, after release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il caso lavora prima che la ricetta arrivi ai lead.",
+           "en": "The case works before the recipe reaches the leads."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "L'allarme suona prima del rilascio",
+           "en": "The alert goes off before the release"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'allarme guarda l'agente al lavoro, non i casi di prova.",
+           "en": "The alert watches the agent at work, not the test cases."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "La ricetta si corregge da sola",
+           "en": "The recipe puts the line back itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Una ricetta non si corregge da sola.",
+           "en": "A recipe does not fix itself."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Niente: il caso vale solo per la 1.4.0",
+           "en": "Nothing: the case only applies to 1.4.0"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un caso di prova vale per ogni ricetta nuova.",
+           "en": "A test case applies to every new recipe."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "I casi diventano rossi prima del rilascio",
+           "en": "The cases turn red before the release"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il guasto si ferma prima di arrivare ai lead.",
+           "en": "Right: the fault is stopped before it reaches the leads."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Ripensa al passo 3 della scheda «Prima fermi il danno, poi correggi».",
+         "en": "Think of step 3 of the lesson «First stop the damage, then fix»."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "lead",
+         "it": "Contatto commerciale che potrebbe diventare cliente.",
+         "en": "A sales contact who might become a customer."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "PO8.1",
+     "codice_visibile": {
+      "it": "O8 · Approfondimento A",
+      "en": "O8 · Deep dive A"
      },
      "titolo": {
       "it": "Seguire una richiesta nella traccia",
@@ -106579,8 +111176,7 @@
      },
      "durata_min": 7,
      "prerequisiti": [
-      "PO7.N8",
-      "PO1.N8"
+      "PO8.N8"
      ],
      "concetti": [
       "CO48",
@@ -109536,13 +114132,14 @@
         }
        ]
       }
-     ]
+     ],
+     "fascia": "bonus"
     },
     {
      "id": "PO8.2",
      "codice_visibile": {
-      "it": "O8 · 2",
-      "en": "O8 · 2"
+      "it": "O8 · Approfondimento B",
+      "en": "O8 · Deep dive B"
      },
      "titolo": {
       "it": "Metriche e allarmi: giri a vuoto e costi",
@@ -109550,7 +114147,7 @@
      },
      "durata_min": 7,
      "prerequisiti": [
-      "PO8.1"
+      "PO8.N8"
      ],
      "concetti": [
       "CO50",
@@ -112518,13 +117115,14 @@
         }
        ]
       }
-     ]
+     ],
+     "fascia": "bonus"
     },
     {
      "id": "PO8.3",
      "codice_visibile": {
-      "it": "O8 · 3",
-      "en": "O8 · 3"
+      "it": "O8 · Approfondimento C",
+      "en": "O8 · Deep dive C"
      },
      "titolo": {
       "it": "Diagnosi guidata da una traccia",
@@ -112532,7 +117130,7 @@
      },
      "durata_min": 7,
      "prerequisiti": [
-      "PO8.2"
+      "PO8.N8"
      ],
      "concetti": [
       "CO52"
@@ -113977,13 +118575,14 @@
         }
        ]
       }
-     ]
+     ],
+     "fascia": "bonus"
     },
     {
      "id": "PO8.4",
      "codice_visibile": {
-      "it": "O8 · 4",
-      "en": "O8 · 4"
+      "it": "O8 · Approfondimento D",
+      "en": "O8 · Deep dive D"
      },
      "titolo": {
       "it": "Risolvere e scrivere il post mortem",
@@ -113991,8 +118590,7 @@
      },
      "durata_min": 7,
      "prerequisiti": [
-      "PO8.3",
-      "PO7.N8"
+      "PO8.N8"
      ],
      "concetti": [
       "CO53"
@@ -115427,7 +120025,8 @@
         }
        ]
       }
-     ]
+     ],
+     "fascia": "bonus"
     }
    ]
   },
@@ -144598,7 +149197,7 @@
       "PO10.2",
       "PO6.N8",
       "PO7.N8",
-      "PO8.4"
+      "PO8.N8"
      ],
      "concetti": [
       "CO65",

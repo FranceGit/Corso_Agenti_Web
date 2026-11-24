@@ -1,0 +1,80 @@
+{
+ "_why": "Dati della storia unica del nucleo di O8 «AgentOps 2: sorvegliare e diagnosticare» (LOTTO2-O8-NUCLEO, 23/11/2026; PROGETTO_O8_v01 §2.0.1 e §7.1): l'agente delle risposte, la ricetta nuova 1.4.0 data a pochi lead, il lead senza email, la stessa riga ripetuta 23 volte, l'allarme senza destinatario. È l'unica fonte dei numeri per le 8 lezioni o8n*.json e per l'esercizio guidato o8_notte_di_sorveglianza (li generano gli strumenti d'autore in _lavoro/v5/lotto2/strumenti_o8_nucleo leggendo questo file) e, più avanti, per l'esercizio 14. TUTTI i valori sono d'esempio, inventati per il corso: nessun prezzo vero, nessun cliente vero.",
+ "agente": {
+  "_why": "Nome ed etichette decisi dal mandato del lotto 2: «agente delle risposte»; etichette di campagne-crm (mai quelle del repo vecchio).",
+  "nome": {"it": "agente delle risposte", "en": "reply agent"},
+  "etichette": ["interested", "not interested", "call back"],
+  "strumenti": ["cerca_lead", "crea_bozza"]
+ },
+ "ricette": {
+  "_why": "Stessi numeri del nucleo di O7 (ricetta in uso 1.3.0, ricetta nuova 1.4.0). La 1.4.0 nasce per accorciare le bozze e, riscrivendo le istruzioni, perde la riga sul lead senza email: è la causa radice. La 1.4.1 rimette la riga. «quota_nuova_su_100» = parte dei lead che riceve la ricetta nuova (canarino di O7).",
+  "in_uso": "1.3.0", "nuova": "1.4.0", "corretta": "1.4.1",
+  "quota_nuova_su_100": 10,
+  "righe": {
+   "leggi": {"it": "Leggi la risposta del lead.", "en": "Read the lead's reply."},
+   "cerca": {"it": "Cerca il lead nel CRM con lo strumento cerca_lead.", "en": "Look the lead up in the CRM with the cerca_lead tool."},
+   "senza_email": {"it": "Se il lead è senza email: etichetta call back e fermati.", "en": "If the lead has no email: label call back and stop."},
+   "etichetta": {"it": "Scegli una etichetta: interested, not interested, call back.", "en": "Choose one label: interested, not interested, call back."},
+   "bozza": {"it": "Scrivi una bozza di risposta breve.", "en": "Write a short draft reply."}
+  },
+  "riga_persa": "senza_email",
+  "istruzioni": {
+   "1.3.0": ["leggi", "cerca", "senza_email", "etichetta"],
+   "1.4.0": ["leggi", "cerca", "etichetta", "bozza"],
+   "1.4.1": ["leggi", "cerca", "senza_email", "etichetta", "bozza"]
+  },
+  "casi_di_prova_iniziali": 10
+ },
+ "prezzo": {
+  "_why": "PREZZO D'ESEMPIO, non di un fornitore vero (PROGETTO_O8 §8.7): serve solo a mostrare il conto «token × prezzo = costo». Nei testi non compare nessun prezzo: lo legge la scena.",
+  "valuta": "€", "per_mille_token": 0.02, "decimali": 3
+ },
+ "lead_normale": {
+  "_why": "La richiesta che va bene: lead L-0312, Sara Conti (cast). 4 righe; «ms» = durata della riga in millesimi di secondo, «token» solo dove la riga chiede al modello.",
+  "id": "L-0312", "nome": "Sara Conti",
+  "messaggio": {"it": "Sì, mi interessa. Possiamo sentirci giovedì?", "en": "Yes, I am interested. Can we talk on Thursday?"},
+  "ricetta": "1.3.0",
+  "righe": [
+   {"id": "piano", "tipo": "modello", "ms": 900, "token": 410},
+   {"id": "cerca", "tipo": "strumento", "strumento": "cerca_lead", "ms": 200, "token": null},
+   {"id": "risposta", "tipo": "modello", "ms": 1400, "token": 480},
+   {"id": "bozza", "tipo": "strumento", "strumento": "crea_bozza", "ms": 300, "token": null}
+  ]
+ },
+ "lead_incidente": {
+  "_why": "Il lead del guasto: L-0457, senza email e senza nome nelle lezioni (coerente con la scheda N2). La riga «cerca_lead: campo email mancante» si ripete 23 volte (numero della storia, PROGETTO_O8 §2.0.1); dopo ogni errore l'agente richiede al modello che cosa fare. L'agente si ferma al numero massimo di righe scritto nella sua configurazione: 1 + 23 × 2 = 47.",
+  "id": "L-0457", "ricetta": "1.4.0",
+  "ripetizioni": 23, "numero_massimo_righe": 47,
+  "messaggio_errore": "cerca_lead: campo email mancante",
+  "riga_modello": {"ms": 900, "token": 450},
+  "riga_strumento": {"strumento": "cerca_lead", "ms": 150}
+ },
+ "notte": {
+  "_why": "La notte dell'incidente, valori d'esempio. Il numero sorvegliato è il costo stimato all'ora di tutto l'agente (non della singola richiesta: i due conti non si ricavano l'uno dall'altro). Normale 5 all'ora; soglia 10; un picco di un minuto all'1:10; dalle 2:30 il giro a vuoto porta il costo a 15 all'ora (il triplo) fino alle 7:00, quando una persona se ne accorge. Minuti contati da mezzanotte.",
+  "inizio_min": 0, "fine_min": 420,
+  "costo_ora_normale": 5.0, "soglia_costo_ora": 10.0,
+  "picco": {"inizio_min": 70, "durata_min": 1, "costo_ora": 12.0},
+  "giro": {"inizio_min": 150, "costo_ora": 15.0},
+  "attese_min": [0, 15, 2],
+  "attesa_scelta_min": 2,
+  "decimali_costo": 2,
+  "rilascio_min": -80, "scoperta_min": 420, "ritorno_indietro_min": 425
+ },
+ "tracce_notte": {
+  "_why": "Le 2400 tracce della notte divise in gruppi, per i tre filtri della scheda N5: comunque si applichino, con tutti e tre resta 1 traccia (quella di L-0457 all'ora dell'allarme). Le tracce della ricetta nuova sono 240 su 2400 (la quota 10 su 100); 37 hanno molte righe (i lead senza email della notte). Anche la ricetta in uso ha 7 richieste lunghe, ma normali: così ogni filtro, in qualunque ordine, toglie qualcosa.",
+  "gruppi": [
+   {"n": 2035, "ricetta": "1.3.0", "ora_allarme": false, "molte_righe": false},
+   {"n": 118, "ricetta": "1.3.0", "ora_allarme": true, "molte_righe": false},
+   {"n": 5, "ricetta": "1.3.0", "ora_allarme": false, "molte_righe": true},
+   {"n": 2, "ricetta": "1.3.0", "ora_allarme": true, "molte_righe": true},
+   {"n": 174, "ricetta": "1.4.0", "ora_allarme": false, "molte_righe": false},
+   {"n": 29, "ricetta": "1.4.0", "ora_allarme": true, "molte_righe": false},
+   {"n": 36, "ricetta": "1.4.0", "ora_allarme": false, "molte_righe": true},
+   {"n": 1, "ricetta": "1.4.0", "ora_allarme": true, "molte_righe": true}
+  ]
+ },
+ "mezzora": {
+  "_why": "I 30 minuti dopo l'allarme (scheda N6), valori d'esempio coerenti con la notte: il guasto costa 10 all'ora in più (15 − 5); in 30 minuti arrivano 140 lead, 14 alla ricetta nuova (10 su 100), 4 dei quali senza email.",
+  "minuti": 30, "lead_arrivati": 140, "lead_senza_email_alla_nuova": 4
+ }
+}
