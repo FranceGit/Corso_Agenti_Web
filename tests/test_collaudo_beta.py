@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+from corso import permessi_file
 from corso.config import RADICE_PROGETTO
 from corso.errori import ErroreConfigurazione
 from corso.config import carica_config
@@ -82,6 +83,8 @@ def test_tutto_verde_con_avvisi(radice):
 def test_senza_protezioni_mancanti_nessun_avviso_di_protezione(radice, monkeypatch):
     cartella, amb = radice
     monkeypatch.setattr(cb, "NON_ANCORA_REALIZZATE", ())
+    # sistema con permessi POSIX simulato: su Windows l'avviso dei permessi c'e' sempre (lo prova test_permessi_file)
+    monkeypatch.setattr(permessi_file, "sistema", lambda: permessi_file.SISTEMA_POSIX)
     assert cb.avvisi_protezioni() == []
     assert cb.main([], esegui=Finto(flusso=(0, "ok")), ambiente=amb, node="node", stampa=lambda s: None) == 0
     assert esito(cartella)[-1] == "ESITO: VERDE"

@@ -26,6 +26,16 @@ def windows(monkeypatch):
     monkeypatch.setattr(P, "sistema", lambda: "nt")
 
 
+@pytest.fixture
+def posix(monkeypatch):
+    monkeypatch.setattr(P, "sistema", lambda: P.SISTEMA_POSIX)
+
+
+# I bit dei permessi si possono verificare davvero solo dove il sistema li ha: su Windows (collaudo_beta.ps1 sul PC)
+# queste prove si saltano in modo dichiarato (pytest -rs le elenca); il comportamento Windows ha le sue prove qui sotto.
+solo_posix_vero = pytest.mark.skipif(os.name != P.SISTEMA_POSIX, reason="servono i permessi POSIX veri (os.name = 'posix')")
+
+
 def test_il_sistema_si_riconosce_da_os_name(monkeypatch):
     assert P.permessi_posix() is (os.name == "posix")
     monkeypatch.setattr(os, "name", "nt")
@@ -34,6 +44,7 @@ def test_il_sistema_si_riconosce_da_os_name(monkeypatch):
     assert P.permessi_posix() is True and P.avviso() is None
 
 
+@solo_posix_vero
 def test_posix_applica_i_permessi_e_non_avvisa(tmp_path, caplog):
     f = tmp_path / "dati.json"
     f.write_text("{}", encoding="utf-8")
@@ -88,6 +99,7 @@ def test_server_alpha_su_windows_non_ha_file_personali_e_non_avvisa(tmp_path, wi
     assert app.state.avviso_permessi is None and not caplog.records
 
 
+@solo_posix_vero
 def test_server_beta_su_linux_applica_i_permessi_senza_avviso(dati_config, tmp_path, orologio):
     app, cfg, _ = app_beta(dati_config, tmp_path, orologio)
     try:
@@ -108,7 +120,7 @@ def test_controllo_delle_prove_su_windows_pretende_l_avviso(tmp_path, windows, m
         controlla_permessi(f, 0o600)
 
 
-def test_collaudo_beta_mette_l_avviso_dei_permessi_solo_su_windows(monkeypatch):
+def test_collaudo_beta_mette_l_avviso_dei_permessi_solo_su_windows(monkeypatch, posix):
     monkeypatch.setattr(cb, "NON_ANCORA_REALIZZATE", ())
     assert cb.avvisi_protezioni() == []
     monkeypatch.setattr(P, "sistema", lambda: "nt")
