@@ -152,3 +152,40 @@ def test_la_misura_della_posizione_vede_un_lotto_tutto_uguale():
     """Un lotto in cui la giusta e' sempre la seconda per lunghezza: la misura lo vede (quota 1 sulla posizione 2)."""
     ops = [{"id": k, "testo": {"it": "x" * n, "en": "y" * n}, "corretta": k == "B"} for k, n in zip("ABCDE", (50, 40, 30, 20, 10))]
     assert posizioni_della_giusta([{"livello1": {"opzioni": ops}}], ["it", "en"]) == {2: 2}
+
+
+# RIEQUILIBRIO O (25/11/2026): la misura sull'insieme di «lotti» puo' nascondere un lotto sbilanciato dietro gli altri;
+# i lotti di officina.domande_posizione_giusta.lotti_uno_per_uno si misurano anche ciascuno da solo.
+def quote_oltre_la_soglia(domande: list[dict], soglia: float, lingue: list[str]) -> dict[int, float]:
+    """Le posizioni per lunghezza della giusta la cui quota supera la soglia (vuoto = in regola)."""
+    conta = posizioni_della_giusta(domande, lingue)
+    n = sum(conta.values())
+    return {p: round(c / n, 3) for p, c in conta.items() if c / n > soglia}
+
+
+def test_la_lista_dei_lotti_uno_per_uno_sta_in_config_con_il_suo_perche():
+    r = config()["officina"]["domande_posizione_giusta"]
+    assert r["_why_lotti_uno_per_uno"] and r["lotti_uno_per_uno"]
+    assert len(set(r["lotti_uno_per_uno"])) == len(r["lotti_uno_per_uno"])
+    assert all((CARTELLA_LOTTI / f).is_file() for f in r["lotti_uno_per_uno"])
+    assert set(r["lotti_uno_per_uno"]) <= set(r["lotti"])
+
+
+@pytest.mark.parametrize("lotto", config()["officina"]["domande_posizione_giusta"]["lotti_uno_per_uno"])
+def test_ogni_lotto_da_solo_sotto_la_soglia(lotto):
+    r = config()["officina"]["domande_posizione_giusta"]
+    domande = json.loads((CARTELLA_LOTTI / lotto).read_text(encoding="utf-8"))
+    oltre = quote_oltre_la_soglia(domande, r["soglia_massima"], r["lingue"])
+    assert not oltre, f"{lotto}: posizioni oltre la soglia {r['soglia_massima']}: {oltre}"
+
+
+def test_la_misura_per_lotto_vede_un_lotto_sbilanciato_anche_se_l_insieme_e_in_regola():
+    """Due lotti: uno con la giusta sempre seconda, uno con la giusta sempre quarta. Insieme 50% e 50%, da soli 100%."""
+    def lotto(posizione_giusta: int) -> list[dict]:
+        ops = [{"id": k, "testo": {"it": "x" * n, "en": "y" * n}, "corretta": i + 1 == posizione_giusta}
+               for i, (k, n) in enumerate(zip("ABCDE", (50, 40, 30, 20, 10)))]
+        return [{"livello1": {"opzioni": ops}}]
+    a, b = lotto(2), lotto(4)
+    assert quote_oltre_la_soglia(a + b, 0.5, ["it", "en"]) == {}
+    assert quote_oltre_la_soglia(a, 0.5, ["it", "en"]) == {2: 1.0}
+    assert quote_oltre_la_soglia(b, 0.5, ["it", "en"]) == {4: 1.0}
