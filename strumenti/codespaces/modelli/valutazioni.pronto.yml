@@ -1,0 +1,28 @@
+# Progetto finale, tappa 3: il controllo prima del rilascio (pezzo pronto, già giusto: lo spiega O7 · Approfondimento C).
+name: valutazioni
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  valuta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASSISTENTE_BACKEND: finto
+    steps:
+      - uses: actions/checkout@<<versione actions/checkout>>
+      - uses: actions/setup-python@<<versione actions/setup-python>>
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test
+        run: python -m pytest -q
+      - name: Casi di prova
+        run: python strumenti/valuta.py --casi officina/o7/valutazione/casi.jsonl --istruzioni officina/o10/agente_crm/istruzioni_agente_risposte.md
+      - name: Attacchi di prova
+        run: python -m officina.o9.prova_attacchi officina/o10/agente_crm/politica_agente.json officina/o10/agente_crm/corpus_attacchi.json

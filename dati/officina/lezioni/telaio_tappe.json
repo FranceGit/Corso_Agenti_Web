@@ -3,41 +3,49 @@
  "pillola": "PO10.1",
  "componente": "telaio_tappe",
  "titolo": {
-  "it": "Il cantiere a tappe",
-  "en": "The staged worksite"
+  "it": "Tappa 1 dietro le quinte",
+  "en": "Stage 1 behind the scenes"
  },
  "sottotitolo": {
-  "it": "Tappa 1 del progetto finale: container, repo corretto e schema del lead, consegnati e verificati.",
-  "en": "Stage 1 of the final project: container, fixed repo and lead schema, handed in and verified."
+  "it": "Che cosa c'è dentro i pezzi pronti delle fondamenta: immagine, utente, controllo di salute, versioni e replies.py. Ti serve per l'esercizio 16.",
+  "en": "What is inside the foundations' ready-made pieces: image, user, health check, versions and replies.py. You need it for exercise 16."
  },
  "segmenti": [
   {
    "id": "tappe",
    "titolo": {
-    "it": "Un agente in quattro tappe",
-    "en": "An agent in four stages"
+    "it": "1. I pezzi pronti della tappa 1",
+    "en": "1. The stage 1 ready-made pieces"
    },
    "narrazione": [
     {
-     "it": "Il progetto finale costruisce l'agente CRM completo, un pezzo alla volta, in quattro tappe: fondamenta, strumenti, cloud e CI, difese.",
-     "en": "The final project builds the complete CRM agent, one piece at a time, in four stages: foundations, tools, cloud and CI, defences."
+     "it": "In O10 · 3 alcuni pezzi delle fondamenta arrivavano già fatti: che cosa c'è dentro, e perché sono giusti?",
+     "en": "In O10 · 3 some foundation pieces arrived already done: what is inside them, and why are they right?"
     },
     {
-     "it": "• Ogni tappa ha i suoi file, i controlli del correttore e una consegna.",
-     "en": "• Each stage has its files, the grader's checks and a delivery."
+     "it": "Qui li apri uno per uno. Per farli serve un approfondimento: il codice accanto dice quale.",
+     "en": "Here you open them one by one. Making them takes a deep dive: the code next to each says which."
     },
     {
-     "it": "• Un pezzo verde accende il suo quadratino sulla linea: l'agente cresce.",
-     "en": "• A green piece lights its square on the line: the agent grows."
-    },
-    {
-     "it": "• La tappa dopo si apre solo quando la consegna è dimostrata.",
-     "en": "• The next stage opens only when the delivery is proven."
+     "it": "Premi un pezzo nella finestra 2 per vedere le sue righe.",
+     "en": "Press a piece in window 2 to see its lines."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Fai partire la richiesta» e segui il gettone nella finestra 2: quali pezzi attraversa prima della riga del CRM?",
-    "en": "In window 3 press «Start the request» and follow the token in window 2: which pieces does it cross before the CRM row?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quali pezzi attraversa la richiesta prima della riga del CRM?",
+     "en": "In window 2: which pieces does the request cross before the CRM row?"
+    }
    },
    "concetti": [
     "CO64"
@@ -48,14 +56,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "marco",
@@ -70,22 +78,46 @@
   {
    "id": "container",
    "titolo": {
-    "it": "Container e compose: il CRM deve essere sano",
-    "en": "Container and compose: the CRM must be healthy"
+    "it": "2. Dockerfile e compose: immagine, utente, CRM partito",
+    "en": "2. Dockerfile and compose: image, user, started CRM"
    },
    "narrazione": [
     {
-     "it": "Il Dockerfile ripete le regole di O1: tag fisso, utente non root, requisiti installati prima del codice [DOCKER-DOC].",
-     "en": "The Dockerfile repeats the O1 rules: pinned tag, non-root user, requirements installed before the code [DOCKER-DOC]."
+     "it": "Tre pezzi pronti, con il loro approfondimento:",
+     "en": "Three ready-made pieces, with their deep dive:"
     },
     {
-     "it": "Il compose avvia l'app accanto al database del CRM con un volume nominato per i lead e un controllo di salute: l'app parte solo quando il CRM è sano (depends_on con service_healthy).",
-     "en": "The compose starts the app next to the CRM database with a named volume for the leads and a health check: the app starts only when the CRM is healthy (depends_on with service_healthy)."
+     "it": "• immagine con versione fissa: python:3.12-slim e non latest, che domani cambia (O1 · Approfondimento A);",
+     "en": "• image with a fixed version: python:3.12-slim and not latest, which changes tomorrow (O1 · Deep dive A);"
+    },
+    {
+     "it": "• utente con pochi poteri: la riga USER; senza, il container gira come root, l'utente con tutti i poteri (O1 · Approfondimento A);",
+     "en": "• low-power user: the USER line; without it the container runs as root, the user with every power (O1 · Deep dive A);"
+    },
+    {
+     "it": "• controllo di salute sul CRM: l'app parte solo quando il CRM risponde (depends_on con service_healthy, O1 · Approfondimento B).",
+     "en": "• health check on the CRM: the app starts only when the CRM answers (depends_on with service_healthy, O1 · Deep dive B)."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli il compose «app e crm partono insieme» e fai partire la richiesta: dove si ferma il gettone, e che cosa dice il riquadro del correttore?",
-    "en": "In window 3 choose the compose «app and crm start together» and start the request: where does the token stop, and what does the grader's box say?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli il compose «app e crm partono insieme».",
+      "en": "Choose the compose «app and crm start together»."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: dove si ferma la richiesta? Che cosa dice il verdetto del correttore?",
+     "en": "In window 2: where does the request stop? What does the checker's verdict say?"
+    }
    },
    "concetti": [
     "CO04"
@@ -96,14 +128,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "marco",
@@ -120,22 +152,42 @@
   {
    "id": "repo",
    "titolo": {
-    "it": "Il repo adottato: versioni fissate, difetto corretto",
-    "en": "The adopted repo: pinned versions, defect fixed"
+    "it": "3. replies.py e le versioni delle dipendenze",
+    "en": "3. replies.py and the dependency versions"
    },
    "narrazione": [
     {
-     "it": "Il repo adottato in O2 entra con le dipendenze fissate (==) e il classificatore corretto [CAMPAGNE-CRM].",
-     "en": "The repo adopted in O2 comes in with pinned dependencies (==) and the classifier fixed [CAMPAGNE-CRM]."
+     "it": "replies.py arriva corretto (O2 · Approfondimento A): la regola su «not interested» viene prima di quella su «interested».",
+     "en": "replies.py arrives fixed (O2 · Deep dive A): the «not interested» rule comes before the «interested» rule."
     },
     {
-     "it": "Il difetto: «not interested» contiene «interested», e il controllo guarda prima la parola corta. Nessun errore: solo un dato sbagliato nel CRM. Il test di regressione fallisce col codice originale e passa con la correzione.",
-     "en": "The defect: «not interested» contains «interested», and the check looks at the short word first. No error: just a wrong value in the CRM. The regression test fails with the original code and passes with the fix."
+     "it": "L'originale sbaglia senza errori: «not interested» contiene «interested» e vince il primo controllo. Gli 8 casi del banco lo provano.",
+     "en": "The original is wrong with no error: «not interested» contains «interested» and the first check wins. The bench's 8 cases prove it."
+    },
+    {
+     "it": "requirements.txt arriva con le versioni fissate (==): stessa installazione oggi e fra sei mesi (O2 · Approfondimento B).",
+     "en": "requirements.txt arrives with pinned versions (==): the same install today and in six months (O2 · Deep dive B)."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 rimetti il classificatore originale e fai partire la risposta di Marco: di che colore arriva la riga del CRM nella finestra 2?",
-    "en": "In window 3 put back the original classifier and start Marco's reply: what colour does the CRM row arrive in, in window 2?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli replies.py «originale: interested per primo».",
+      "en": "Choose replies.py «original: interested first»."
+     },
+     {
+      "it": "Premi «Manda la richiesta».",
+      "en": "Press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: di che colore arriva la riga del CRM? Compare un errore?",
+     "en": "In window 2: what colour does the CRM row arrive in? Does an error show?"
+    }
    },
    "concetti": [
     "CO06",
@@ -147,20 +199,20 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "marco",
     "comandi": [
      "requisiti",
-     "classificatore",
+     "replies",
      "corsa"
     ],
     "avvio": "corsa",
@@ -171,30 +223,46 @@
   {
    "id": "schema",
    "titolo": {
-    "it": "Lo schema del lead è il contratto",
-    "en": "The lead schema is the contract"
+    "it": "4. Lo schema del lead: la regola comune",
+    "en": "4. The lead schema: the shared rule"
    },
    "narrazione": [
     {
-     "it": "schema/lead.schema.json dice che cos'è un lead per tutti i pezzi delle tappe dopo:",
-     "en": "schema/lead.schema.json says what a lead is for all the pieces of the later stages:"
+     "it": "Ripasso da O3 · 3: lo schema del lead vale per tutti i pezzi delle tappe dopo.",
+     "en": "Review from O3 · 3: the lead schema holds for every piece of the later stages."
     },
     {
-     "it": "• required: id, email e stato ci sono sempre;",
-     "en": "• required: id, email and status are always there;"
+     "it": "• required: nome, email, azienda, stato;",
+     "en": "• required: nome, email, azienda, stato;"
     },
     {
-     "it": "• enum: lo stato ha solo i valori ammessi;",
-     "en": "• enum: the status has only the allowed values;"
+     "it": "• lo stato prende una delle tre etichette: interested, not interested, call back;",
+     "en": "• the status takes one of the three labels: interested, not interested, call back;"
     },
     {
      "it": "• additionalProperties false: nessun campo in più.",
      "en": "• additionalProperties false: no extra field."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 scegli la richiesta con stato «caldo»; poi scegli lo schema «stato: qualsiasi testo» e rifalla partire: dove finisce il lead?",
-    "en": "In window 3 choose the request with status «caldo»; then choose the schema «status: any text» and start it again: where does the lead end up?"
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Scegli la richiesta «Lead dal modulo web con stato caldo».",
+      "en": "Choose the request «Lead from the web form with status hot»."
+     },
+     {
+      "it": "Scegli lo schema «stato: qualsiasi testo» e premi «Manda la richiesta».",
+      "en": "Choose the schema «status: any text» and press «Send the request»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: dove finisce il lead, prima e dopo?",
+     "en": "In window 2: where does the lead end up, before and after?"
+    }
    },
    "concetti": [
     "CO09"
@@ -205,14 +273,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "caldo",
@@ -229,22 +297,42 @@
   {
    "id": "consegna",
    "titolo": {
-    "it": "La consegna: spunta solo ciò che è vero",
-    "en": "The delivery: tick only what is true"
+    "it": "5. I pezzi pronti nella lista di consegna",
+    "en": "5. The ready-made pieces in the hand-in list"
    },
    "narrazione": [
     {
-     "it": "In CONSEGNA.json si spunta ogni voce vera. Il correttore confronta ogni spunta con il controllo che la dimostra: una voce spuntata ma falsa diventa rossa.",
-     "en": "In CONSEGNA.json you tick every true item. The grader compares each tick with the check that proves it: an item ticked but false turns red."
+     "it": "Ripasso da O10 · 2: si spunta solo ciò che il correttore dimostra, anche per un pezzo pronto.",
+     "en": "Review from O10 · 2: you tick only what the checker proves, ready-made pieces included."
     },
     {
-     "it": "Lo metti in pratica nell'esercizio 16 «Progetto finale: l'agente CRM completo», tappa 1: dal Codespace crei il pacchetto della tappa (comando nella finestra 4).",
-     "en": "You practise it in exercise 16 «Final project: the complete CRM agent», stage 1: from the Codespace you create the stage package (command in window 4)."
+     "it": "Se rompi un pezzo pronto, la sua voce spuntata diventa falsa.",
+     "en": "If you break a ready-made piece, its ticked item becomes false."
+    },
+    {
+     "it": "Esercizio 16, tappa 1: il comando della consegna è nella finestra 4.",
+     "en": "Exercise 16, stage 1: the hand-in command is in window 4."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 spunta tutte le voci, lascia i requisiti senza versione e premi «Consegna la tappa»: guarda la checklist e la linea in alto.",
-    "en": "In window 3 tick all the items, leave the requirements without version and press «Hand in the stage»: watch the checklist and the line at the top."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Spunta tutte le voci.",
+      "en": "Tick all the items."
+     },
+     {
+      "it": "Premi «Consegna la tappa».",
+      "en": "Press «Hand in the stage»."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 2: quale voce diventa rossa? Quale controllo la smentisce?",
+     "en": "In window 2: which item turns red? Which check contradicts it?"
+    }
    },
    "concetti": [
     "CO64"
@@ -255,14 +343,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "sciolti",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "marco",
@@ -279,18 +367,34 @@
   {
    "id": "trova_difetto",
    "titolo": {
-    "it": "Decidi tu: trova il difetto",
-    "en": "You decide: find the defect"
+    "it": "6. Decidi tu: trova il pezzo difettoso",
+    "en": "6. You decide: find the faulty piece"
    },
    "narrazione": [
     {
-     "it": "Quattro telai, quattro sintomi: in ognuno un solo pezzo è difettoso. Il sintomo si vede in fondo, ma il difetto nasce spesso molto prima.",
-     "en": "Four chassis, four symptoms: in each one only one piece is faulty. The symptom shows at the end, but the defect is often born much earlier."
+     "it": "Quattro sintomi: in ognuno un solo pezzo è difettoso. Il sintomo si vede in fondo, ma il difetto nasce spesso molto prima.",
+     "en": "Four symptoms: in each one only one piece is faulty. The symptom shows at the end, but the fault often starts much earlier."
     }
    ],
-   "prova": {
-    "it": "Nella finestra 3 premi «Mostra nella finestra 2» per ogni caso, scegli il pezzo e premi «Controlla»: la finestra 2 rifà ogni corsa.",
-    "en": "In window 3 press «Show in window 2» for each case, choose the piece and press «Check»: window 2 replays each run."
+   "prova_tu": {
+    "dove": {
+     "it": "Finestra 3 Prova.",
+     "en": "Window 3 Try."
+    },
+    "fai": [
+     {
+      "it": "Per ogni caso premi «Mostra nella finestra 2» e scegli il pezzo.",
+      "en": "For each case press «Show in window 2» and choose the piece."
+     },
+     {
+      "it": "Premi «Controlla», poi «Mostra la prossima» fino all'ultima spiegazione.",
+      "en": "Press «Check», then «Show the next one» until the last explanation."
+     }
+    ],
+    "guarda": {
+     "it": "Nella finestra 4: quale caso hai sbagliato? La spiegazione ti convince?",
+     "en": "In window 4: which case did you get wrong? Does the explanation convince you?"
+    }
    },
    "concetti": [
     "CO64",
@@ -302,14 +406,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": false,
      "v_compose": false,
      "v_requisiti": false,
-     "v_classif": false,
+     "v_replies": false,
      "v_schema": false
     },
     "richiesta": "marco",
@@ -322,21 +426,21 @@
   {
    "id": "riassunto",
    "titolo": {
-    "it": "In tre frasi",
-    "en": "In three sentences"
+    "it": "Riassunto",
+    "en": "Summary"
    },
    "narrazione": [
     {
-     "it": "Il progetto finale costruisce l'agente CRM in quattro tappe, ognuna con file, controlli e una consegna verificata.",
-     "en": "The final project builds the CRM agent in four stages, each with files, checks and a verified delivery."
+     "it": "I pezzi pronti della tappa 1 sono immagine fissa, utente con pochi poteri, controllo di salute, versioni fissate e replies.py corretto.",
+     "en": "The stage 1 ready-made pieces are fixed image, low-power user, health check, pinned versions and fixed replies.py."
     },
     {
-     "it": "Le fondamenta sono un container con tag fisso e utente non root, un compose che aspetta il CRM sano, dipendenze fissate e il classificatore corretto con il suo test.",
-     "en": "The foundations are a container with a pinned tag and a non-root user, a compose that waits for a healthy CRM, pinned dependencies and the fixed classifier with its test."
+     "it": "Lo schema del lead, con le tre etichette dello stato, è la regola comune di tutti i pezzi.",
+     "en": "The lead schema, with the status's three labels, is the rule shared by every piece."
     },
     {
-     "it": "Lo schema del lead è il contratto di tutti i pezzi, e in CONSEGNA.json si spunta solo ciò che un controllo dimostra.",
-     "en": "The lead schema is the contract of every piece, and in CONSEGNA.json you tick only what a check proves."
+     "it": "Anche un pezzo pronto si spunta solo se il correttore lo dimostra.",
+     "en": "A ready-made piece too is ticked only if the checker proves it."
     }
    ],
    "concetti": [
@@ -349,14 +453,14 @@
      "dockerfile": "giusto",
      "compose": "sano",
      "requisiti": "fissati",
-     "classificatore": "corretto",
-     "schema": "contratto"
+     "replies": "corretto",
+     "schema": "chiuso"
     },
     "spunte": {
      "v_docker": true,
      "v_compose": true,
      "v_requisiti": true,
-     "v_classif": true,
+     "v_replies": true,
      "v_schema": true
     },
     "richiesta": "marco",
@@ -389,8 +493,8 @@
    {
     "id": "t3",
     "nome": {
-     "it": "3 · Cloud e CI",
-     "en": "3 · Cloud and CI"
+     "it": "3 · Codespace",
+     "en": "3 · Codespace"
     },
     "pezzi": 5
    },
@@ -409,12 +513,12 @@
     "ruolo": "errore",
     "pericolo": true,
     "testo": {
-     "it": "Marco ha scritto «Not interested», ma nel CRM risulta interessato: riceverà un follow-up che non vuole. Nessun errore lo segnala.",
-     "en": "Marco wrote «Not interested», but in the CRM he shows up as interested: he will get a follow-up he does not want. No error reports it."
+     "it": "Marco ha scritto «not interested», ma nel CRM risulta interested: riceverà un'email che non vuole. Nessun errore lo segnala.",
+     "en": "Marco wrote «not interested», but the CRM says interested: he will get an email he does not want. No error reports it."
     },
     "breve": {
-     "it": "Marco «interessato», senza errori",
-     "en": "Marco «interested», no error raised"
+     "it": "Marco «interested», senza errori",
+     "en": "Marco «interested», with no error"
     }
    },
    {
@@ -422,12 +526,12 @@
     "ruolo": "errore",
     "pericolo": true,
     "testo": {
-     "it": "Nel CRM entra uno stato «caldo» che nessun pezzo successivo conosce: strumenti e report lo tratteranno a caso.",
-     "en": "A «caldo» status that no later piece knows enters the CRM: tools and reports will handle it at random."
+     "it": "Nel CRM entra lo stato «caldo», che non è fra le tre etichette: strumenti e report lo tratteranno a caso.",
+     "en": "The status «hot» gets into the CRM, and it is not one of the three labels: tools and reports will treat it at random."
     },
     "breve": {
      "it": "Stato «caldo» entrato nel CRM",
-     "en": "«caldo» status entered the CRM"
+     "en": "«hot» status entered the CRM"
     }
    }
   ],
@@ -440,12 +544,12 @@
       "id": "giusto",
       "etichetta": {
        "it": "python:3.12-slim, utente app",
-       "en": "python:3.12-slim, user app"
+       "en": "python:3.12-slim, utente app"
       },
       "lampada": "ok",
       "motivo": {
-       "it": "Tag fisso, utente non root, requisiti prima del codice.",
-       "en": "Pinned tag, non-root user, requirements before code."
+       "it": "Versione fissa, utente con pochi poteri, requisiti prima del codice.",
+       "en": "Fixed version, low-power user, requirements before the code."
       },
       "controllo": "t1_dockerfile",
       "righe": [
@@ -466,8 +570,8 @@
       },
       "lampada": "avviso",
       "motivo": {
-       "it": "Tag mobile: domani l'immagine può cambiare.",
-       "en": "Moving tag: tomorrow the image may change."
+       "it": "Versione mobile: domani l'immagine può cambiare.",
+       "en": "Moving version: tomorrow the image can change."
       },
       "controllo": "t1_dockerfile",
       "righe": [
@@ -483,13 +587,13 @@
      {
       "id": "root",
       "etichetta": {
-       "it": "python:3.12-slim, gira come root",
-       "en": "python:3.12-slim, runs as root"
+       "it": "python:3.12-slim, utente root",
+       "en": "python:3.12-slim, root user"
       },
       "lampada": "avviso",
       "motivo": {
-       "it": "Funziona, ma il container gira come root.",
-       "en": "It works, but the container runs as root."
+       "it": "Funziona, ma il container gira come root, l'utente con tutti i poteri.",
+       "en": "It works, but the container runs as root, the user with every power."
       },
       "controllo": "t1_dockerfile",
       "righe": [
@@ -510,15 +614,15 @@
      {
       "id": "sano",
       "etichetta": {
-       "it": "app attende il crm sano, volume dati",
-       "en": "app waits for healthy crm, volume"
+       "it": "volume, l'app aspetta il CRM",
+       "en": "volume, app waits for the CRM"
       },
       "lampada": "ok",
       "motivo": {
-       "it": "Salute sul crm, service_healthy, volume nominato.",
-       "en": "Health on crm, service_healthy, named volume."
+       "it": "Volume con un nome; l'app aspetta il CRM pronto.",
+       "en": "Named volume; the app waits for the ready CRM."
       },
-      "controllo": "t1_compose",
+      "controllo": "t1_salute",
       "righe": [
        "services:",
        "  crm:",
@@ -542,7 +646,7 @@
        "it": "Nessun controllo di salute: l'app non aspetta il CRM.",
        "en": "No health check: the app does not wait for the CRM."
       },
-      "controllo": "t1_compose",
+      "controllo": "t1_salute",
       "righe": [
        "services:",
        "  crm:",
@@ -558,8 +662,8 @@
         "fa": "ferma",
         "classe": "avviso",
         "testo": {
-         "it": "L'app parte prima che il CRM sia pronto: «connessione rifiutata» al primo salvataggio. depends_on senza service_healthy aspetta solo l'avvio del container, non che il CRM risponda.",
-         "en": "The app starts before the CRM is ready: «connection refused» on the first save. depends_on without service_healthy only waits for the container to start, not for the CRM to answer."
+         "it": "L'app parte prima che il CRM sia pronto: «connessione rifiutata» alla prima scrittura. depends_on senza service_healthy aspetta solo l'avvio del container, non che il CRM risponda.",
+         "en": "The app starts before the CRM is ready: «connection refused» at the first write. depends_on without service_healthy only waits for the container to start, not for the CRM to answer."
         },
         "breve": {
          "it": "Connessione rifiutata: il CRM non era ancora pronto.",
@@ -576,10 +680,10 @@
       },
       "lampada": "avviso",
       "motivo": {
-       "it": "I lead spariscono quando il container si ricrea.",
-       "en": "Leads vanish when the container is recreated."
+       "it": "I lead spariscono con docker compose down.",
+       "en": "The leads disappear with docker compose down."
       },
-      "controllo": "t1_compose",
+      "controllo": "t1_volume",
       "righe": [
        "services:",
        "  crm:",
@@ -638,21 +742,21 @@
     ]
    },
    {
-    "id": "classificatore",
+    "id": "replies",
     "nome": "replies.py",
     "varianti": [
      {
       "id": "corretto",
       "etichetta": {
-       "it": "corretto, con il suo test",
-       "en": "fixed, with its test"
+       "it": "pezzo pronto: not interested per primo",
+       "en": "ready-made piece: not interested first"
       },
       "lampada": "ok",
       "motivo": {
        "it": "Gli 8 casi del banco tornano verdi.",
        "en": "The 8 bench cases come back green."
       },
-      "controllo": "t1_classificatore",
+      "controllo": "t1_etichette",
       "righe": [
        "$ python -m pytest officina/o2 -q",
        "banco del correttore: 8 casi su 8 verdi",
@@ -664,15 +768,15 @@
      {
       "id": "originale",
       "etichetta": {
-       "it": "originale: «interested» per primo",
-       "en": "original: «interested» checked first"
+       "it": "originale: interested per primo",
+       "en": "original: interested first"
       },
       "lampada": "errore",
       "motivo": {
        "it": "Ogni «not interested» diventa interested.",
        "en": "Every «not interested» becomes interested."
       },
-      "controllo": "t1_classificatore",
+      "controllo": "t1_etichette",
       "righe": [
        "def status_from_label(label):",
        "    if \"interested\" in label:",
@@ -699,26 +803,54 @@
     "nome": "schema/lead.schema.json",
     "varianti": [
      {
-      "id": "contratto",
+      "id": "chiuso",
       "etichetta": {
-       "it": "campi obbligatori e stati ammessi",
-       "en": "required fields and allowed statuses"
+       "it": "campi obbligatori e tre etichette",
+       "en": "required fields and three labels"
       },
       "lampada": "ok",
       "motivo": {
-       "it": "required, enum dello stato e additionalProperties false.",
-       "en": "required, status enum and additionalProperties false."
+       "it": "required, le tre etichette dello stato e additionalProperties false.",
+       "en": "required, the status's three labels and additionalProperties false."
       },
       "controllo": "t1_schema",
       "righe": [
-       "{",
-       "  \"type\": \"object\",",
-       "  \"required\": [\"id\", \"email\", \"stato\"],",
-       "  \"properties\": {",
-       "    \"stato\": { \"enum\": [ … valori della configurazione … ] }, …",
-       "  },",
-       "  \"additionalProperties\": false",
-       "}"
+       {
+        "it": "{",
+        "en": "{"
+       },
+       {
+        "it": "  \"type\": \"object\",",
+        "en": "  \"type\": \"object\","
+       },
+       {
+        "it": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],",
+        "en": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],"
+       },
+       {
+        "it": "  \"properties\": {",
+        "en": "  \"properties\": {"
+       },
+       {
+        "it": "    \"stato\": { \"enum\": [\"interested\", \"not interested\",",
+        "en": "    \"stato\": { \"enum\": [\"interested\", \"not interested\","
+       },
+       {
+        "it": "               \"call back\"] }, …",
+        "en": "               \"call back\"] }, …"
+       },
+       {
+        "it": "  },",
+        "en": "  },"
+       },
+       {
+        "it": "  \"additionalProperties\": false",
+        "en": "  \"additionalProperties\": false"
+       },
+       {
+        "it": "}",
+        "en": "}"
+       }
       ],
       "effetti": [
        {
@@ -726,12 +858,12 @@
         "fa": "ferma",
         "classe": "ok",
         "testo": {
-         "it": "Lo schema respinge il lead: «stato: 'caldo' non è fra i valori ammessi». L'errore nomina il campo e il CRM resta pulito.",
-         "en": "The schema rejects the lead: «status: 'caldo' is not among the allowed values». The error names the field and the CRM stays clean."
+         "it": "Lo schema respinge il lead: «stato: 'caldo' non è fra le tre etichette». L'errore nomina il campo e il CRM resta pulito.",
+         "en": "The schema rejects the lead: «stato: 'hot' is not one of the three labels». The error names the field and the CRM stays clean."
         },
         "breve": {
-         "it": "Respinto: «caldo» non è fra gli stati ammessi.",
-         "en": "Rejected: «caldo» is not an allowed status."
+         "it": "Respinto: «caldo» non è fra le tre etichette.",
+         "en": "Rejected: «hot» is not one of the three labels."
         }
        }
       ]
@@ -744,19 +876,43 @@
       },
       "lampada": "errore",
       "motivo": {
-       "it": "Manca l'elenco degli stati ammessi.",
-       "en": "The list of allowed statuses is missing."
+       "it": "Mancano le tre etichette dello stato.",
+       "en": "The status's three labels are missing."
       },
       "controllo": "t1_schema",
       "righe": [
-       "{",
-       "  \"type\": \"object\",",
-       "  \"required\": [\"id\", \"email\", \"stato\"],",
-       "  \"properties\": {",
-       "    \"stato\": { \"type\": \"string\" }, …",
-       "  },",
-       "  \"additionalProperties\": false",
-       "}"
+       {
+        "it": "{",
+        "en": "{"
+       },
+       {
+        "it": "  \"type\": \"object\",",
+        "en": "  \"type\": \"object\","
+       },
+       {
+        "it": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],",
+        "en": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],"
+       },
+       {
+        "it": "  \"properties\": {",
+        "en": "  \"properties\": {"
+       },
+       {
+        "it": "    \"stato\": { \"type\": \"string\" }, …",
+        "en": "    \"stato\": { \"type\": \"string\" }, …"
+       },
+       {
+        "it": "  },",
+        "en": "  },"
+       },
+       {
+        "it": "  \"additionalProperties\": false",
+        "en": "  \"additionalProperties\": false"
+       },
+       {
+        "it": "}",
+        "en": "}"
+       }
       ],
       "effetti": [
        {
@@ -765,7 +921,7 @@
         "segno": "dato_invalido",
         "testo": {
          "it": "Lo schema accetta qualsiasi testo come stato: «caldo» passa.",
-         "en": "The schema accepts any text as status: «caldo» goes through."
+         "en": "The schema accepts any text as status: «hot» goes through."
         }
        }
       ]
@@ -783,13 +939,38 @@
       },
       "controllo": "t1_schema",
       "righe": [
-       "{",
-       "  \"type\": \"object\",",
-       "  \"required\": [\"id\", \"email\", \"stato\"],",
-       "  \"properties\": {",
-       "    \"stato\": { \"enum\": [ … valori della configurazione … ] }, …",
-       "  }",
-       "}"
+       {
+        "it": "{",
+        "en": "{"
+       },
+       {
+        "it": "  \"type\": \"object\",",
+        "en": "  \"type\": \"object\","
+       },
+       {
+        "it": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],",
+        "en": "  \"required\": [\"nome\", \"email\", \"azienda\", \"stato\"],"
+       },
+       {
+        "it": "  \"properties\": {",
+        "en": "  \"properties\": {"
+       },
+       {
+        "it": "    \"stato\": { \"enum\": [\"interested\", \"not interested\",",
+        "en": "    \"stato\": { \"enum\": [\"interested\", \"not interested\","
+       },
+       {
+        "it": "               \"call back\"] }, …",
+        "en": "               \"call back\"] }, …"
+       },
+       {
+        "it": "  }",
+        "en": "  }"
+       },
+       {
+        "it": "}",
+        "en": "}"
+       }
       ],
       "effetti": [
        {
@@ -797,12 +978,12 @@
         "fa": "ferma",
         "classe": "ok",
         "testo": {
-         "it": "Lo stato «caldo» è comunque respinto dall'elenco degli stati: questo lead si ferma. Ma un campo inventato passerebbe.",
-         "en": "The «caldo» status is still rejected by the status list: this lead stops. But an invented field would go through."
+         "it": "Lo stato «caldo» è respinto dalle tre etichette: questo lead si ferma. Ma un campo inventato passerebbe.",
+         "en": "The status «hot» is rejected by the three labels: this lead stops. But an invented field would get through."
         },
         "breve": {
-         "it": "Respinto: «caldo» non è fra gli stati ammessi.",
-         "en": "Rejected: «caldo» is not an allowed status."
+         "it": "Respinto: «caldo» non è fra le tre etichette.",
+         "en": "Rejected: «hot» is not one of the three labels."
         }
        }
       ]
@@ -814,37 +995,37 @@
    {
     "id": "marco",
     "testo": {
-     "it": "Marco Ferrante risponde «Not interested»",
-     "en": "Marco Ferrante replies «Not interested»"
+     "it": "Marco Ferrante risponde «not interested»",
+     "en": "Marco Ferrante replies «not interested»"
     },
     "gettone": "Marco",
     "natura": "valida",
     "segni": [],
     "arrivo": {
-     "it": "Riga del CRM: Marco Ferrante · non interessato. Nessun follow-up: è quello che ha chiesto.",
-     "en": "CRM row: Marco Ferrante · not interested. No follow-up: that is what he asked for."
+     "it": "Riga del CRM: Marco Ferrante · not interested. Nessuna email in più: è quello che ha chiesto.",
+     "en": "CRM row: Marco Ferrante · not interested. No extra email: it is what he asked for."
     },
     "arrivo_breve": {
-     "it": "Marco Ferrante · non interessato",
+     "it": "Marco Ferrante · not interested",
      "en": "Marco Ferrante · not interested"
     }
    },
    {
     "id": "caldo",
     "testo": {
-     "it": "Lead dal modulo web con stato «caldo»",
-     "en": "Web form lead with status «caldo»"
+     "it": "Lead dal modulo web con stato caldo",
+     "en": "Lead from the web form with status hot"
     },
     "gettone": "Lead",
     "natura": "da_fermare",
     "segni": [],
     "arrivo": {
-     "it": "Il lead è registrato.",
-     "en": "The lead is saved."
+     "it": "Il lead entra nel CRM.",
+     "en": "The lead gets into the CRM."
     },
     "arrivo_breve": {
-     "it": "Lead registrato",
-     "en": "Lead saved"
+     "it": "Lead entrato nel CRM",
+     "en": "Lead in the CRM"
     }
    }
   ],
@@ -852,8 +1033,8 @@
    {
     "id": "v_docker",
     "testo": {
-     "it": "Dockerfile fissato",
-     "en": "Pinned Dockerfile"
+     "it": "Immagine e utente",
+     "en": "Image and user"
     },
     "pezzo": "dockerfile",
     "controllo": "t1_dockerfile"
@@ -861,29 +1042,29 @@
    {
     "id": "v_compose",
     "testo": {
-     "it": "Compose con salute",
-     "en": "Compose with health"
+     "it": "Volume e salute del CRM",
+     "en": "CRM volume and health"
     },
     "pezzo": "compose",
-    "controllo": "t1_compose"
+    "controllo": "t1_salute"
    },
    {
     "id": "v_requisiti",
     "testo": {
-     "it": "Requisiti fissati",
-     "en": "Pinned requirements"
+     "it": "Versioni delle dipendenze",
+     "en": "Dependency versions"
     },
     "pezzo": "requisiti",
     "controllo": "t1_requisiti"
    },
    {
-    "id": "v_classif",
+    "id": "v_replies",
     "testo": {
-     "it": "Classificatore corretto",
-     "en": "Classifier fixed"
+     "it": "replies.py corretto",
+     "en": "replies.py fixed"
     },
-    "pezzo": "classificatore",
-    "controllo": "t1_classificatore"
+    "pezzo": "replies",
+    "controllo": "t1_etichette"
    },
    {
     "id": "v_schema",
@@ -901,26 +1082,26 @@
     {
      "id": "k1",
      "testo": {
-      "it": "Nel CRM compaiono stati «caldo» e «hot» che nessun report conosce.",
-      "en": "«caldo» and «hot» statuses that no report knows show up in the CRM."
+      "it": "Nel CRM compaiono stati «caldo» e «tiepido» che nessun report conosce.",
+      "en": "States «hot» and «warm» that no report knows appear in the CRM."
      },
      "varianti": {
       "schema": "senza_enum"
      },
      "richiesta": "caldo",
      "quasi": [
-      "classificatore"
+      "replies"
      ],
      "spiega": {
-      "it": "Lo schema senza elenco degli stati lascia entrare qualsiasi testo.",
-      "en": "The schema without a status list lets any text in."
+      "it": "Lo schema senza le tre etichette lascia entrare qualsiasi testo.",
+      "en": "The schema without the three labels lets any text in."
      }
     },
     {
      "id": "k2",
      "testo": {
       "it": "Al primo avvio l'app si spegne con «connessione rifiutata».",
-      "en": "On the first start the app dies with «connection refused»."
+      "en": "On the first start the app shuts down with «connection refused»."
      },
      "varianti": {
       "compose": "insieme"
@@ -937,26 +1118,26 @@
     {
      "id": "k3",
      "testo": {
-      "it": "Il report dice: 5 interessati, 0 non interessati.",
+      "it": "Il report dice: 5 interested, 0 not interested.",
       "en": "The report says: 5 interested, 0 not interested."
      },
      "varianti": {
-      "classificatore": "originale"
+      "replies": "originale"
      },
      "richiesta": "marco",
      "quasi": [
       "schema"
      ],
      "spiega": {
-      "it": "È il difetto del repo adottato: il rifiuto diventa interesse senza errori.",
-      "en": "It is the adopted repo's defect: the refusal becomes interest with no error."
+      "it": "È il difetto di campagne-crm: il «no» diventa interesse senza errori. Per questo replies.py arriva già corretto.",
+      "en": "It is the campagne-crm defect: the «no» becomes interest with no error. That is why replies.py arrives already fixed."
      }
     },
     {
      "id": "k4",
      "testo": {
-      "it": "Sei mesi dopo, nel Codespace, la stessa build installa librerie diverse.",
-      "en": "Six months later, in the Codespace, the same build installs different libraries."
+      "it": "Sei mesi dopo, nel Codespace, la stessa build installa dipendenze diverse.",
+      "en": "Six months later, in the Codespace, the same build installs different dependencies."
      },
      "varianti": {
       "requisiti": "sciolti"
@@ -966,8 +1147,8 @@
       "dockerfile"
      ],
      "spiega": {
-      "it": "Senza versioni pip prende le ultime: l'immagine fissata non basta.",
-      "en": "Without versions pip takes the latest ones: a pinned image is not enough."
+      "it": "Senza versioni pip prende le ultime: l'immagine fissa non basta.",
+      "en": "Without versions pip takes the latest: the fixed image is not enough."
      }
     }
    ]
@@ -986,16 +1167,16 @@
     "en": "The other pieces stay fixed in this step."
    },
    "spunte_titolo": {
-    "it": "Spunta in CONSEGNA.json",
-    "en": "Tick in CONSEGNA.json"
+    "it": "Spunta nella lista di consegna",
+    "en": "Tick in the hand-in list"
    },
    "richiesta_titolo": {
     "it": "Richiesta",
     "en": "Request"
    },
    "fai_partire": {
-    "it": "Fai partire la richiesta",
-    "en": "Start the request"
+    "it": "Manda la richiesta",
+    "en": "Send the request"
    },
    "consegna_tappa": {
     "it": "Consegna la tappa",
@@ -1003,11 +1184,11 @@
    },
    "consegna_in_corso": {
     "it": "Il correttore confronta ogni voce con il suo controllo…",
-    "en": "The grader compares each item with its check…"
+    "en": "The checker compares each item with its check…"
    },
    "consegna_decidi": {
-    "it": "Per ogni caso premi «Mostra nella finestra 2», leggi le varianti dei pezzi e scegli la risposta; poi premi «Controlla».",
-    "en": "For each case press «Show in window 2», read the variants of the pieces and choose the answer; then press «Check»."
+    "it": "Per ogni caso premi «Mostra nella finestra 2», leggi i pezzi e scegli la risposta; poi premi «Controlla».",
+    "en": "For each case press «Show in window 2», read the pieces and choose the answer; then press «Check»."
    },
    "scegli": {
     "it": "— scegli —",
@@ -1046,16 +1227,16 @@
     "en": "proven items"
    },
    "esito_vuoto": {
-    "it": "Il correttore aspetta: cambia un pezzo o fai partire la richiesta.",
-    "en": "The grader is waiting: change a piece or start the request."
+    "it": "Il correttore aspetta: cambia un pezzo o manda la richiesta.",
+    "en": "The checker is waiting: change a piece or send the request."
    },
    "titolo_destra": {
     "it": "Verdetto e diario",
     "en": "Verdict and log"
    },
    "correttore_titolo": {
-    "it": "Lampade del correttore",
-    "en": "Grader's lamps"
+    "it": "Luci del correttore",
+    "en": "The checker's lights"
    },
    "lampada_ok": {
     "it": "verde",
@@ -1075,15 +1256,15 @@
    },
    "motivo_attesa": {
     "it": "Il correttore non l'ha ancora provato.",
-    "en": "The grader has not checked it yet."
+    "en": "The checker has not tried it yet."
    },
    "diario_titolo": {
-    "it": "Corse e consegne",
-    "en": "Runs and hand-ins"
+    "it": "Richieste e consegne",
+    "en": "Requests and hand-ins"
    },
    "diario_vuoto": {
-    "it": "Nessuna corsa ancora.",
-    "en": "No run yet."
+    "it": "Nessuna richiesta ancora.",
+    "en": "No request yet."
    },
    "opzione_fondo": {
     "it": "arriva in fondo",
@@ -1094,28 +1275,40 @@
     "en": "CRM row"
    },
    "descrizione_scena": {
-    "it": "La linea delle quattro tappe del progetto finale e il telaio della tappa 1: Dockerfile, compose, requisiti, classificatore e schema del lead lungo un binario; una richiesta lo percorre fino alla riga del CRM; a destra la checklist di consegna e il verdetto del correttore.",
-    "en": "The line of the four stages of the final project and the stage 1 chassis: Dockerfile, compose, requirements, classifier and lead schema along a track; a request travels it to the CRM row; on the right the delivery checklist and the grader's verdict."
+    "it": "In alto le quattro tappe; a sinistra i cinque pezzi della tappa 1 (Dockerfile, compose, requisiti, replies.py, schema del lead) uno sotto l'altro: una richiesta li attraversa fino alla riga del CRM; a destra la lista di consegna e il verdetto del correttore.",
+    "en": "At the top the four stages; on the left the five stage 1 pieces (Dockerfile, compose, requirements, replies.py, lead schema) one under the other: a request goes through them to the CRM row; on the right the hand-in list and the checker's verdict."
    },
    "titolo_decidi": {
-    "it": "Decidi tu: trova il difetto",
-    "en": "You decide: find the defect"
+    "it": "Decidi tu: trova il pezzo difettoso",
+    "en": "You decide: find the faulty piece"
    },
    "esercizio_titolo": {
     "it": "Esercizio 16 · Progetto finale: l'agente CRM completo · tappa 1",
     "en": "Exercise 16 · Final project: the complete CRM agent · stage 1"
    },
    "esercizio_testo": {
-    "it": "Nel Codespace, cartella officina/o10/agente_crm/: sistema i cinque file della tappa, spunta in CONSEGNA.json solo ciò che è vero e crea il pacchetto:",
-    "en": "In the Codespace, folder officina/o10/agente_crm/: fix the five files of the stage, tick in CONSEGNA.json only what is true and create the package:"
+    "it": "Nel Codespace, cartella officina/o10/agente_crm/: questi pezzi arrivano già giusti (pezzi pronti); tu sistemi volume, chiave e schema, poi prepari la consegna:",
+    "en": "In the Codespace, folder officina/o10/agente_crm/: these pieces arrive already right (ready-made pieces); you fix volume, key and schema, then prepare the hand-in:"
    },
    "esercizio_comando": {
     "it": "python strumenti/pacchetto.py o10 --tappa 1",
     "en": "python strumenti/pacchetto.py o10 --tappa 1"
    },
    "regola": {
-    "it": "Funziona non vuol dire consegnato: ogni voce spuntata deve avere un controllo verde che la dimostra.",
-    "en": "Working does not mean handed in: every ticked item needs a green check that proves it."
+    "it": "Un pezzo pronto è già giusto, ma la lista lo dichiara: ogni voce spuntata ha un controllo verde che la dimostra.",
+    "en": "A ready-made piece is already right, but the list declares it: every ticked item has a green check that proves it."
+   },
+   "prossima": {
+    "it": "Mostra la prossima",
+    "en": "Show the next one"
+   },
+   "rivelate_tutte": {
+    "it": "Spiegazioni mostrate tutte",
+    "en": "All explanations shown"
+   },
+   "titolo_legenda": {
+    "it": "Legenda della scena",
+    "en": "Scene legend"
    }
   },
   "testi": {
@@ -1132,12 +1325,12 @@
     "en": "Case {n}"
    },
    "caso_corrente": {
-    "it": "Caso {n} di {totale} · {gettone}",
-    "en": "Case {n} of {totale} · {gettone}"
+    "it": "Caso {n} di {totale} · {richiesta}",
+    "en": "Case {n} of {totale} · {richiesta}"
    },
    "caso_mostrato": {
-    "it": "Caso {n}: lampade e contatori restano coperti (—). Leggi le varianti dei pezzi, poi scegli nella finestra 3.",
-    "en": "Case {n}: lamps and counters stay covered (—). Read the variants of the pieces, then choose in window 3."
+    "it": "Caso {n}: luci e contatori restano coperti (—). Leggi i pezzi, poi scegli nella finestra 3.",
+    "en": "Case {n}: lights and counters stay covered (—). Read the pieces, then choose in window 3."
    },
    "contatore": {
     "it": "{n}/{totale}",
@@ -1152,16 +1345,16 @@
     "en": "stage {tappa}: {variante}"
    },
    "verdetto_pezzo": {
-    "it": "{pezzo}: lampada {lampada}. {motivo}",
-    "en": "{pezzo}: {lampada} lamp. {motivo}"
+    "it": "{pezzo}: luce {lampada}. {motivo}",
+    "en": "{pezzo}: {lampada} light. {motivo}"
    },
    "controllo_del_pezzo": {
     "it": "Controllo del correttore: {controllo}",
-    "en": "Grader's check: {controllo}"
+    "en": "The checker's check: {controllo}"
    },
    "voce_falsa": {
-    "it": "«{voce}» è spuntata, ma {controllo} non è verde: dichiarato, non dimostrato.",
-    "en": "«{voce}» is ticked, but {controllo} is not green: declared, not proven."
+    "it": "«{voce}» spuntata, ma {controllo} non è verde.",
+    "en": "«{voce}» ticked, but {controllo} is not green."
    },
    "voce_vera": {
     "it": "«{voce}»: dimostrata da {controllo}.",
@@ -1212,12 +1405,12 @@
     "en": "Case {n}: right, «{giusta}». {spiega}"
    },
    "ver_quasi": {
-    "it": "Caso {n}: quasi. Era «{giusta}». {spiega}",
-    "en": "Case {n}: almost. It was «{giusta}». {spiega}"
+    "it": "Caso {n}: Non è così, ma ci sei vicino: era «{giusta}». {spiega}",
+    "en": "Case {n}: Not quite, but close: it was «{giusta}». {spiega}"
    },
    "ver_sbagliato": {
-    "it": "Caso {n}: no, era «{giusta}». {spiega}",
-    "en": "Case {n}: no, it was «{giusta}». {spiega}"
+    "it": "Caso {n}: Non è così: era «{giusta}». {spiega}",
+    "en": "Case {n}: Not quite: it was «{giusta}». {spiega}"
    },
    "ver_tutto_giusto": {
     "it": "Tutti i casi giusti.",
@@ -1238,8 +1431,267 @@
    "verbale_ok": {
     "it": "Tappa 1 consegnata: ogni voce è dimostrata. Si apre la tappa 2.",
     "en": "Stage 1 handed in: every item is proven. Stage 2 opens."
+   },
+   "rivelate": {
+    "it": "Spiegazioni mostrate: {n} su {totale}. Leggi con calma, poi premi «Mostra la prossima».",
+    "en": "Explanations shown: {n} of {totale}. Read calmly, then press «Show the next one»."
    }
+  },
+  "legenda": {
+   "scena": [
+    {
+     "segno": {
+      "it": "cerchi in alto",
+      "en": "circles at the top"
+     },
+     "significa": {
+      "it": "le quattro tappe; le caselline piene sono i pezzi già verdi",
+      "en": "the four stages; the filled small boxes are the pieces already green"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangoli a sinistra",
+      "en": "boxes on the left"
+     },
+     "significa": {
+      "it": "i pezzi della tappa: nome del file e variante scelta",
+      "en": "the stage's pieces: file name and chosen variant"
+     }
+    },
+    {
+     "segno": {
+      "it": "cerchio accanto a un pezzo",
+      "en": "circle next to a piece"
+     },
+     "significa": {
+      "it": "la luce del correttore: verde dimostrato, arancione da sistemare, rossa sbagliato",
+      "en": "the checker's light: green proven, orange to fix, red wrong"
+     }
+    },
+    {
+     "segno": {
+      "it": "pillola che scende",
+      "en": "pill moving down"
+     },
+     "significa": {
+      "it": "la richiesta; i segni colorati sopra dicono che cosa porta con sé",
+      "en": "the request; the coloured marks on it say what it carries"
+     }
+    },
+    {
+     "segno": {
+      "it": "rettangolo in fondo",
+      "en": "box at the bottom"
+     },
+     "significa": {
+      "it": "la riga del CRM, dove arriva la richiesta",
+      "en": "the CRM row, where the request arrives"
+     }
+    },
+    {
+     "segno": {
+      "it": "colonna a destra",
+      "en": "column on the right"
+     },
+     "significa": {
+      "it": "la lista di consegna (CONSEGNA.json) e il verdetto del correttore",
+      "en": "the hand-in list (CONSEGNA.json) and the checker's verdict"
+     }
+    }
+   ]
   }
  },
- "domande": []
+ "domande": [],
+ "fonti": [
+  {
+   "segmento": "tappe",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "In O10 · 3 alcuni pezzi",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "tappe",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Qui li apri uno per uno.",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "tappe",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Premi un pezzo nella finestra 2",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "container",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Tre pezzi pronti, con il loro",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "container",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• immagine con versione fissa: python:3.12-slim",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "container",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• utente con pochi poteri: la",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "container",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• controllo di salute sul CRM:",
+   "fonti": [
+    "DOCKER-DOC"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "repo",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "replies.py arriva corretto (O2 · Approfondimento",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "repo",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "L'originale sbaglia senza errori: «not interested»",
+   "fonti": [
+    "CAMPAGNE-CRM",
+    "LAB-L1"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "repo",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "requirements.txt arriva con le versioni fissate",
+   "fonti": [
+    "CAMPAGNE-CRM"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "schema",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso da O3 · 3: lo",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "schema",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "• required: nome, email, azienda, stato;",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "schema",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "• lo stato prende una delle",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "schema",
+   "campo": "narrazione",
+   "indice": 3,
+   "inizio": "• additionalProperties false: nessun campo in",
+   "fonti": [
+    "CRM-AZIENDALE"
+   ],
+   "tipo": "fatto"
+  },
+  {
+   "segmento": "consegna",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Ripasso da O10 · 2: si",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "consegna",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Se rompi un pezzo pronto, la",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "consegna",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Esercizio 16, tappa 1: il comando",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "trova_difetto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "Quattro sintomi: in ognuno un solo",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 0,
+   "inizio": "I pezzi pronti della tappa 1",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 1,
+   "inizio": "Lo schema del lead, con le",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "riassunto",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Anche un pezzo pronto si spunta",
+   "fonti": [],
+   "tipo": "didattica"
+  }
+ ]
 }

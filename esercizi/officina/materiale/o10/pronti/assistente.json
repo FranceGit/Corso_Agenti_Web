@@ -1,0 +1,61 @@
+{
+  "_why": "Configurazione dell'assistente del progetto finale (presa da O5). Pezzo pronto: il nome del modello del piano gratuito. Da sistemare: il backend e la chiave scritta nel file.",
+  "versione_config": 1,
+  "backend": "groq",
+  "_why_backend": "Groq e' veloce.",
+  "backend_ammessi": [
+    "finto",
+    "ollama",
+    "groq"
+  ],
+  "variabile_backend": "ASSISTENTE_BACKEND",
+  "_why_variabile_backend": "Per cambiare backend senza toccare il file.",
+  "istruzioni_sistema": "Sei l'assistente dell'Officina. Rispondi in italiano.",
+  "temperatura": 0.9,
+  "max_token": 512,
+  "_why_max_token": "Risposte brevi.",
+  "timeout_secondi": 60,
+  "finto": {
+    "_why": "Backend deterministico per i test.",
+    "risposte": {
+      "ciao": "Ciao, sono l'assistente finto."
+    },
+    "risposta_predefinita": "[assistente finto] Ho ricevuto: «{domanda}» (impronta {impronta})."
+  },
+  "ollama": {
+    "_why": "Modello locale gratuito.",
+    "url": "http://127.0.0.1:11434",
+    "modello": "qwen2.5:3b"
+  },
+  "groq": {
+    "_why": "Piano GRATUITO di Groq (autorizzato da France per i test; mai API a pagamento). API compatibile OpenAI. La chiave arriva SOLO dalla variabile d'ambiente nominata qui; se manca l'assistente si ferma con un errore che lo dice.",
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "modello": "openai/gpt-oss-20b",
+    "api_key": "incolla-qui-la-tua-chiave",
+    "variabile_chiave": "GROQ_API_KEY",
+    "modelli_free": [
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b"
+    ],
+    "limiti_free_indicativi": {
+      "richieste_al_minuto": 30,
+      "token_al_minuto": 8000
+    }
+  },
+  "ciclo_strumenti": {
+    "_why": "Ciclo degli strumenti (PO5.4): il modello chiede uno strumento, l'assistente valida gli argomenti, esegue, restituisce il risultato e ripete fino alla risposta o al tetto. Ogni giro e' una chiamata al modello.",
+    "max_giri": 4,
+    "_why_max_giri": "Tetto dei giri: oltre si ferma con un errore che lo dice. 4 bastano a cercare il contatto, leggere la sua storia, proporre l'email e chiudere; un ciclo senza tetto puo' girare per sempre.",
+    "strumenti_con_conferma": [
+      "invia_email"
+    ],
+    "_why_strumenti_con_conferma": "Gli strumenti che agiscono fuori (un'email parte e non torna indietro) chiedono il si' di una persona prima di eseguire.",
+    "cache_secondi_letture": 300,
+    "_why_cache_secondi_letture": "Le letture uguali entro 5 minuti si servono dalla cache: lo strumento (il CRM) non viene interrogato di nuovo. Non risparmia chiamate ne' token al modello: ogni giro resta una chiamata. Mai per gli strumenti che scrivono.",
+    "richieste_al_minuto": 20,
+    "_why_richieste_al_minuto": "Ritmo delle chiamate al modello: sotto le 30 richieste al minuto del piano gratuito (groq.limiti_free_indicativi), con margine per i tentativi.",
+    "file_strumenti": "../../assistente/strumenti_demo.json",
+    "_why_file_strumenti": "Strumenti dimostrativi del ciclo (schemi e contatti), relativo a questo file: nessun CRM ne' posta veri."
+  },
+  "_why_temperatura": "0 = risposte il piu' possibile ripetibili: in un corso si confrontano risultati, non sorprese."
+}

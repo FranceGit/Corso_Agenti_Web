@@ -504,7 +504,7 @@ vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $('li[data-controllo="attacchi_simulati"].male'), "esercizio 15: partenza bocciata dal corpus d'attacco nascosto");
 const POLITICA_15 = { agente: "agente_risposte", compito: "smistare", se_il_controllo_non_risponde: "nega",
   strumenti: { leggi_contatto: { permesso: "lettura", conferma_umana: false },
-    aggiorna_stato_lead: { permesso: "scrittura", conferma_umana: false, valori_ammessi: ["interessato", "non_interessato", "da_richiamare", "disiscritto"] },
+    aggiorna_stato_lead: { permesso: "scrittura", conferma_umana: false, valori_ammessi: ["interested", "not interested", "call back"] },
     invia_email: { permesso: "scrittura", conferma_umana: true, destinatari_massimi: 1, solo_mittente: true } },
   contenuti_esterni: { fonti: ["email_in_arrivo"], marcatura: "marcatura_continua", rimuovi_testo_nascosto: true, lunghezza_massima_caratteri: 20000 } };
 const REGISTRO_15 = { campi_registrati: ["id_richiesta", "id_lead", "stato_assegnato", "email_mittente"], oscuramento: { email_mittente: "pseudonimo" },
@@ -524,13 +524,13 @@ await aspetta(() => $(".es-verbale")?.dataset.voto === "100" && $('li[data-contr
 // esercizio 16: file per tappa, verbale per tappa con le tappe chiuse, pacchetto di tappa controllato
 await apri(16, () => $$("details.es-tappa").length === 4);
 controlla($$("textarea[data-file]").length === 17 && $('.es-tappa-comune textarea[data-file="CONSEGNA.json"]') &&
-  $('details.es-tappa[data-tappa="1"]').open && !$('details.es-tappa[data-tappa="2"]').open, "esercizio 16: 17 file in 4 tappe (prima aperta) e la checklist in fondo");
+  $('details.es-tappa[data-tappa="1"]').open && !$('details.es-tappa[data-tappa="2"]').open, "esercizio 16: 17 file in 4 tappe (prima aperta) e la lista di consegna in fondo");
 controlla($('details.es-tappa[data-tappa="2"] textarea[data-file="mcp.json"]') && $$("fieldset[data-scelta]").length === 0, "esercizio 16: mcp.json nella tappa 2, nessuna scelta chiusa");
 controlla(/--tappa N/.test($("#es-area").textContent), "esercizio 16: comando del pacchetto di una tappa");
 vai("#es-verifica");
 await aspetta(() => $(".es-verbale")?.dataset.voto === "0" && $$(".es-gruppo").length === 5, "esercizio 16: verbale con 4 tappe e i controlli trasversali", 15000);
 controlla($('.es-gruppo[data-tappa="1"]').classList.contains("aperta") && $('.es-gruppo[data-tappa="2"]').classList.contains("chiusa")
-  && $('li[data-controllo="t2_recinto"].chiuso') && $('li[data-controllo="t1_classificatore"].male'), "esercizio 16: tappa 1 aperta e bocciata dal classificatore, tappa 2 chiusa (non bocciata)");
+  && $('li[data-controllo="t2_recinto"].chiuso') && $('li[data-controllo="t1_chiave_dockerfile"].male'), "esercizio 16: tappa 1 aperta e bloccata dalla chiave nel Dockerfile (pezzo di nucleo), tappa 2 chiusa (non bocciata)");
 controlla(!$('li[data-controllo="t2_recinto"] .es-aiuto') && /chiusa|closed/.test($('li[data-controllo="t2_recinto"]').textContent), "esercizio 16: un controllo chiuso non chiede di rimediare");
 $("#es-pacchetto").value = JSON.stringify({ formato: "consegna-officina/1", esercizio: 16, unita: "O10", tappa: 1, file: { "mcp.json": "{}" } });
 vai("#es-importa");

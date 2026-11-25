@@ -199,9 +199,9 @@ def test_materiale_generato_segue_la_config(tmp_path):
     finta.write_text(json.dumps(cfg), encoding="utf-8")
     testo = m.materiale_generato(finta)["o7/valuta_agente.iniziale.yml"].decode("utf-8")
     assert "actions/checkout@v99.0.0" in testo and "actions/setup-python@v98.0.0" in testo
-    # O10: setup-python dalla stessa config; checkout resta sul ramo main (difetto voluto dell'esercizio 16)
-    o10 = m.materiale_generato(finta)["o10/partenza/valutazioni.yml"].decode("utf-8")
-    assert "actions/setup-python@v98.0.0" in o10 and "actions/checkout@main" in o10
+    # O10 (LOTTO 3): il file del controllo prima del rilascio e' un pezzo pronto, con entrambe le versioni dalla stessa config
+    o10 = m.materiale_generato(finta)["o10/pronti/valutazioni.yml"].decode("utf-8")
+    assert "actions/setup-python@v98.0.0" in o10 and "actions/checkout@v99.0.0" in o10 and "@main" not in o10
     assert m.differenze_materiale() == []
 
 

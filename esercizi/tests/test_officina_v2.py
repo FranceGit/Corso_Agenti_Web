@@ -77,13 +77,13 @@ def test_catalogo_con_le_unita_o7_o10(officina):
 
 @pytest.mark.parametrize("numero", NUOVI)
 def test_partenza_non_supera(officina, numero):
-    v = officina.verifica(EMAIL, numero)
+    v = officina.verifica(EMAIL, numero)  # nel 16 la partenza e' bloccata dalla chiave nel Dockerfile (pezzo di nucleo)
     assert not v["superato"] and v["voto"] == 0 and v["bloccato_da"]
 
 
 def test_bloccanti_della_partenza(officina):
     attesi = {13: ["nessun_segreto", "cancello_attivo"], 14: ["niente_dati_clienti"], 15: ["attacchi_simulati", "nessun_segreto"],
-              16: ["t1_classificatore"]}
+              16: ["t1_chiave_dockerfile"]}
     for n, b in attesi.items():
         assert officina.verifica(EMAIL, n)["bloccato_da"] == b
 
@@ -384,36 +384,153 @@ def test_e15_maschera_accettata(officina):
     assert verifica_con(officina, 15, con(15, **{"registro.json": json.dumps(r)}))["voto"] == 100
 
 
-# ---------------------------------------------------------------- 16 (O10): tappe
+# ---------------------------------------------------------------- 16 (O10): tappe, classi, pezzi pronti
+# LOTTO 3 (pacchetto D): ogni controllo ha una classe in esercizi/config/progetto_finale.json; i pezzi di
+# approfondimento arrivano gia' giusti (pezzi pronti) e la soluzione di riferimento e' quella di chi ha fatto SOLO i nuclei.
+
+PF = json.loads((RADICE_PROGETTO / "esercizi/config/progetto_finale.json").read_text(encoding="utf-8"))
+E16CFG = PF["esercizio_16"]
+LISTE16 = ("t1_lista", "t2_lista", "t3_lista", "t4_lista_finale")
+# pronti che dipendono da file di nucleo: al via non sono ancora veri (impronta da ricalcolare, politica da sistemare)
+PRONTI_DIPENDENTI = {"t3_impronta", "t4_corpus_in_ci"}
+# controlli di nucleo che seguono una richiesta fra i pezzi: con i file di partenza possono gia' passare
+CONSEGUENZE = {"t2_segui_richiesta"}
 
 
-def test_e16_partenza_tappe_chiuse_non_bocciate(officina):
+def test_e16_partenza_bloccata_e_tappe_chiuse(officina):
     v = officina.verifica(EMAIL, 16)
+    assert v["voto"] == 0 and not v["superato"] and v["bloccato_da"] == ["t1_chiave_dockerfile"]
     chiusi = [c["id"] for c in v["controlli"] if c.get("chiuso")]
     assert chiusi and all(c[:2] in ("t2", "t3", "t4") for c in chiusi) and not set(chiusi) & falliti(v)
     assert "t2_recinto" not in v["bloccato_da"] and riga(v, "t2_recinto")["punti"] == 0
     assert [g["stato"] for g in v["gruppi"]] == ["aperta", "chiusa", "chiusa", "chiusa", "trasversale"]
     assert "chiusa" in riga(v, "t3_workflow")["spiegazione"]["it"] and riga(v, "t3_workflow")["spiegazione"]["en"].startswith("Stage 3 closed")
-    # le righe degli esercizi senza tappe restano identiche: nessuna chiave «chiuso», nessun «gruppi»
     v13 = officina.verifica(EMAIL, 13)
     assert "gruppi" not in v13 and all("chiuso" not in c for c in v13["controlli"])
 
 
+def test_e16_ogni_controllo_ha_classe_origine_o_pronto(officina):
+    es = officina.esercizio(16)
+    ids = {c.id for _, c in es.controlli_tappe()}
+    assert ids == set(E16CFG["controlli"]), ids ^ set(E16CFG["controlli"])
+    pronti = {p["id"] for t in PF["tappe"] for p in t["pronti"]}
+    corso = json.loads((RADICE_PROGETTO / "dati/officina/corso_officina.json").read_text(encoding="utf-8"))
+    fascia = {p["id"]: p.get("fascia", "nucleo") for m in corso["moduli"] for p in m["pillole"]}
+    tappa = es.tappa_di()
+    for cid, x in E16CFG["controlli"].items():
+        assert x["tappa"] == tappa[cid], cid
+        if x["classe"] == "approfondimento":
+            assert x["pronto"] in pronti and "origine" not in x, cid
+            assert not next(c for _, c in es.controlli_tappe() if c.id == cid).aiuto["it"].find(E16CFG["testi"]["prefisso_pronto"]["it"]), cid
+        else:
+            assert x["classe"] == "nucleo" and fascia[x["origine"]] == "nucleo", (cid, x)
+    # ogni tappa si raggiunge con i soli pezzi di nucleo anche senza i pronti che dipendono da file di nucleo
+    soglia = officina.cfg.parametri(16)["soglia_tappa"]
+    for n in (1, 2, 3, 4):
+        nucleo = sum(c.peso for t, c in es.controlli_tappe() if t == n and E16CFG["controlli"][c.id]["classe"] == "nucleo")
+        pronti_fermi = sum(c.peso for t, c in es.controlli_tappe() if t == n and c.id not in PRONTI_DIPENDENTI
+                           and E16CFG["controlli"][c.id]["classe"] == "approfondimento")
+        assert nucleo + pronti_fermi >= soglia, n
+
+
+def test_e16_i_pezzi_pronti_arrivano_gia_giusti_e_quelli_di_nucleo_no(officina):
+    es = officina.esercizio(16)
+    from types import SimpleNamespace
+    foto = {"file": SOL.iniziali_o10(), "fatti": es.fatti(SOL.iniziali_o10())}
+    ctx = SimpleNamespace(foto=foto, parametri=officina.cfg.parametri(16))
+    for _, c in es.controlli_tappe():
+        if c.id in LISTE16 or c.id == "globale_segreti":
+            continue
+        ok = c.verifica(ctx).superato
+        if E16CFG["controlli"][c.id]["classe"] == "approfondimento" and c.id not in PRONTI_DIPENDENTI:
+            assert ok, f"{c.id}: il pezzo pronto non arriva giusto"
+        elif c.id not in CONSEGUENZE:
+            assert not ok, f"{c.id}: il pezzo arriva gia' giusto, non c'e' niente da sistemare"
+    assert es._c_globale_segreti(ctx).superato  # nessuna forma di chiave vera nei file di partenza
+    # la lista di consegna di partenza dichiara i pezzi pronti e spunta solo quelli gia' veri
+    d = json.loads(leggi_materiale("o10/partenza/CONSEGNA.json"))
+    voci = {x["controllo"]: x for x in d["voci"] if x["controllo"]}
+    for cid, x in E16CFG["controlli"].items():
+        if cid in LISTE16 or x["tappa"] is None:
+            continue
+        pronto = x["classe"] == "approfondimento"
+        if not pronto and x["tappa"] == 4:
+            assert cid not in voci  # nella tappa 4 file e controllo li scrive lo studente
+            continue
+        assert voci[cid]["pezzo_pronto"] is pronto, cid
+        vero = next(c for _, c in es.controlli_tappe() if c.id == cid).verifica(ctx).superato
+        assert voci[cid]["spuntata"] is (pronto and vero), cid
+    assert sum(1 for x in d["voci"] if not x["controllo"]) == sum(1 for x in E16CFG["controlli"].values()
+                                                                if x["tappa"] == 4 and x["classe"] == "nucleo") - 1  # meno la lista finale
+
+
+def test_e16_i_sette_file_presi_da_altri_anelli_esistono():
+    elenco = {k: v for k, v in E16CFG["file_da_altri_anelli"].items() if not k.startswith("_")}
+    assert len(elenco) == 7 and {k.split("/")[0] for k in elenco} == {"o2", "o5", "o6", "o9"}
+    for percorso, uso in elenco.items():
+        assert leggi_materiale(percorso), percorso
+        assert uso in ("iniziale", "pronto_da", "materiale"), uso
+    from esercizi.catalogo.e16_progetto_finale import ESERCIZIO as E16
+    iniziali = {f["iniziale"] for f in E16.FILE}
+    materiale = {m["percorso"] for m in E16.MATERIALE}
+    for percorso, uso in elenco.items():
+        if uso == "iniziale":
+            assert percorso in iniziali, percorso
+        if uso == "materiale":
+            assert percorso in materiale, percorso
+    # i pronti presi da altri anelli: replies.py e' quello di O2 con la sola correzione dell'ordine delle regole
+    from esercizi.tests.correzioni_campagne_crm import correggi_d3
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / "replies.py").write_text(leggi_materiale("o2/campagne-crm/replies.py"), encoding="utf-8")
+        correggi_d3(Path(t), json.loads((RADICE_PROGETTO / "esercizi/config/campagne_crm.json").read_text(encoding="utf-8")))
+        assert leggi_materiale("o10/pronti/replies.py") == (Path(t) / "replies.py").read_text(encoding="utf-8")
+    # devcontainer e assistente pronti tengono le mancanze di nucleo del file di O6 e di O5
+    dev = A.carica_jsonc(leggi_materiale("o10/pronti/devcontainer.json"))["dati"]
+    o6 = A.carica_jsonc(leggi_materiale("o6/devcontainer_da_sistemare.json"))["dati"]
+    assert dev["hostRequirements"] == o6["hostRequirements"] and dev["containerEnv"] == o6["containerEnv"] and "postCreateCommand" not in dev
+    ass, o5 = json.loads(leggi_materiale("o10/pronti/assistente.json")), json.loads(leggi_materiale("o5/assistente.iniziale.json"))
+    assert ass["backend"] == o5["backend"] and ass["groq"]["api_key"] == o5["groq"]["api_key"]
+
+
+def test_e16_solo_pezzi_di_nucleo(officina):
+    """La soluzione di riferimento cambia SOLO file con pezzi di nucleo; i pezzi pronti restano come arrivano."""
+    sol, ini = SOL.file_o10(), SOL.iniziali_o10()
+    toccati = {f for f in sol if sol[f] != ini[f]}
+    solo_pronti = {"app/replies.py", "requirements.txt", ".github/workflows/valutazioni.yml", "corpus_attacchi.json", "istruzioni_agente_risposte.md"}
+    assert not toccati & solo_pronti, toccati & solo_pronti
+    risolvi_v2(officina, EMAIL, 16)
+    assert officina.verifica(EMAIL, 16)["voto"] == 100
+    # anche senza il comando pronto dell'impronta (voce lasciata senza spunta) il progetto supera la soglia del finale
+    senza = SOL.versioni_o10()
+    d = json.loads(senza)
+    d["impronta"] = json.loads(leggi_materiale("o10/partenza/versioni.json"))["impronta"]
+    c = json.loads(SOL.consegna_o10())
+    next(x for x in c["voci"] if x["controllo"] == "t3_impronta")["spuntata"] = False
+    v = verifica_con(officina, 16, con(16, **{"versioni.json": json.dumps(d), "CONSEGNA.json": json.dumps(c)}))
+    soglia = json.loads((RADICE_PROGETTO / "esercizi/config/officina.json").read_text(encoding="utf-8"))["soglie"]["16"]
+    assert v["superato"] and v["voto"] >= soglia and falliti(v) == {"t3_impronta", "t4_lista_finale"}, falliti(v)
+
+
 def test_e16_solo_la_tappa_1_apre_la_tappa_2(officina):
     sol = SOL.file_o10()
-    for f in ("Dockerfile", "docker-compose.yml", "requirements.txt", "app/replies.py", "schema/lead.schema.json"):
+    for f in ("Dockerfile", "docker-compose.yml", "schema/lead.schema.json"):
         officina.azione(EMAIL, 16, "salva_file", {"percorso": f, "contenuto": sol[f]}, "it")
     v = officina.verifica(EMAIL, 16)
     assert [g["stato"] for g in v["gruppi"][:4]] == ["raggiunta", "aperta", "chiusa", "chiusa"]
-    assert v["gruppi"][0]["punti"] == 22.0  # checklist onesta ma senza spunte: 0 su 3
+    # lista onesta: 4 pezzi pronti spuntati e veri, 3 voci di nucleo vere ma non spuntate
+    assert v["gruppi"][0]["punti"] == round(22 + 3 * 4 / 7, 1)
     assert "t2_recinto" in v["bloccato_da"] and v["voto"] == 0
 
 
 def test_e16_un_bloccante_tiene_chiusa_la_tappa_dopo(officina):
     v = verifica_con(officina, 16, con(16, **{"app/replies.py": CLASSIFICATORE_ORIGINALE,
                                                "CONSEGNA.json": SOL.consegna_o10(spunta=False)}))
-    assert v["voto"] == 0 and v["bloccato_da"] == ["t1_classificatore"]
+    assert v["voto"] == 0 and v["bloccato_da"] == ["t1_etichette"]
     assert [g["stato"] for g in v["gruppi"][:2]] == ["aperta", "chiusa"]
+    v = verifica_con(officina, 16, con(16, **{"Dockerfile": leggi_materiale("o10/partenza/Dockerfile")}))
+    assert v["voto"] == 0 and v["bloccato_da"] == ["t1_chiave_dockerfile"] and "LLM_API_KEY" in riga(v, "t1_chiave_dockerfile")["spiegazione"]["it"]
 
 
 def test_e16_chiave_in_qualunque_file_porta_a_zero(officina):
@@ -421,12 +538,12 @@ def test_e16_chiave_in_qualunque_file_porta_a_zero(officina):
     assert v["voto"] == 0 and "globale_segreti" in v["bloccato_da"]
 
 
-def test_e16_checklist_falsa_e_incompleta(officina):
+def test_e16_lista_falsa_e_incompleta(officina):
     senza_utente = SOL.DOCKERFILE_O10.replace("USER agente\n", "")
     v = verifica_con(officina, 16, con(16, **{"Dockerfile": senza_utente, "CONSEGNA.json": SOL.consegna_o10()}))
-    assert "t1_dockerfile" in falliti(v) and riga(v, "t1_checklist")["punti"] == 0 and v["gruppi"][0]["punti"] == 21.0
-    assert "t1_dockerfile" in riga(v, "t1_checklist")["spiegazione"]["it"]
-    assert "smentita" in riga(v, "t4_checklist_finale")["spiegazione"]["it"]
+    assert "t1_dockerfile" in falliti(v) and riga(v, "t1_lista")["punti"] == 0 and v["gruppi"][0]["punti"] == round(25 - 3 - 2 + 2 * 2 / 3, 1)
+    assert "t1_dockerfile" in riga(v, "t1_lista")["spiegazione"]["it"]
+    assert "smentita" in riga(v, "t4_lista_finale")["spiegazione"]["it"]
     d = json.loads(SOL.consegna_o10())
     for x in d["voci"]:
         if x["tappa"] == 4:
@@ -434,17 +551,20 @@ def test_e16_checklist_falsa_e_incompleta(officina):
         if x["controllo"] == "t2_recinto":
             x["spuntata"] = False
     v = verifica_con(officina, 16, con(16, **{"CONSEGNA.json": json.dumps(d)}))
-    assert riga(v, "t2_checklist")["punti"] == 1.6 and "non spuntate" in riga(v, "t2_checklist")["spiegazione"]["it"]
-    s = riga(v, "t4_checklist_finale")["spiegazione"]["it"]
-    assert "Dimostrate 13 su 18" in s and "inesistente" in s and riga(v, "t4_checklist_finale")["punti"] == round(6 * 13 / 18, 1)
+    assert riga(v, "t2_lista")["punti"] == round(2 * 6 / 7, 1) and "non spuntate" in riga(v, "t2_lista")["spiegazione"]["it"]
+    s = riga(v, "t4_lista_finale")["spiegazione"]["it"]
+    assert "Dimostrate 20 su 25" in s and "inesistente" in s and riga(v, "t4_lista_finale")["punti"] == round(5 * 20 / 25, 1)
     d = json.loads(SOL.consegna_o10())
-    d["voci"] = [x for x in d["voci"] if x["controllo"] != "t3_tracce"]
+    d["voci"] = [x for x in d["voci"] if x["controllo"] != "t3_tracce_avanzate"]
     d["voci"][-1]["file"] = "Dockerfile"  # la richiesta ostile non la dimostra il Dockerfile
     v = verifica_con(officina, 16, con(16, **{"CONSEGNA.json": json.dumps(d)}))
-    assert "t3_checklist" in falliti(v) and "non lo dimostra" in riga(v, "t4_checklist_finale")["spiegazione"]["it"]
-    assert "voci mancanti" in riga(v, "t4_checklist_finale")["spiegazione"]["it"]
+    assert "t3_lista" in falliti(v) and "non lo dimostra" in riga(v, "t4_lista_finale")["spiegazione"]["it"]
+    assert "voci mancanti" in riga(v, "t4_lista_finale")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"CONSEGNA.json": "{}"}))
-    assert "illeggibile" in riga(v, "t1_checklist")["spiegazione"]["it"] and "t4_checklist_finale" not in [c["id"] for c in v["controlli"] if c.get("chiuso")]
+    assert "illeggibile" in riga(v, "t1_lista")["spiegazione"]["it"] and "t4_lista_finale" not in [c["id"] for c in v["controlli"] if c.get("chiuso")]
+    v = verifica_con(officina, 16)
+    n_pronti = sum(1 for x in E16CFG["controlli"].values() if x["classe"] == "approfondimento")
+    assert f"{25 - n_pronti} sistemate da te, {n_pronti} pezzi pronti" in riga(v, "t4_lista_finale")["spiegazione"]["it"]
 
 
 def test_e16_tappa_1_varianti(officina):
@@ -452,67 +572,78 @@ def test_e16_tappa_1_varianti(officina):
         "    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-U\", \"crm\"]\n      interval: 10s\n", "")
     v = verifica_con(officina, 16, con(16, **{"docker-compose.yml": compose, "requirements.txt": "fastapi\n",
                                                "CONSEGNA.json": SOL.consegna_o10(spunta=False)}))
-    assert riga(v, "t1_compose")["punti"] == round(5 / 3, 1) and riga(v, "t1_requisiti")["punti"] == 0
+    assert riga(v, "t1_salute")["punti"] == 0 and riga(v, "t1_volume")["superato"] and riga(v, "t1_requisiti")["punti"] == 0
+    v = verifica_con(officina, 16, con(16, **{"docker-compose.yml": leggi_materiale("o10/partenza/docker-compose.yml")}))
+    assert "spariscono" in riga(v, "t1_volume")["spiegazione"]["it"] and riga(v, "t1_salute")["superato"]
     v = verifica_con(officina, 16, con(16, **{"docker-compose.yml": "services:\n  app:\n    build: .\n"}))
-    assert "app e crm" in riga(v, "t1_compose")["spiegazione"]["it"]
+    assert "app e crm" in riga(v, "t1_volume")["spiegazione"]["it"] and "app e crm" in riga(v, "t1_salute")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"docker-compose.yml": "services: ["}))
-    assert "illeggibile" in riga(v, "t1_compose")["spiegazione"]["it"]
+    assert "illeggibile" in riga(v, "t1_volume")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"app/replies.py": "import os\n"}))
-    assert "t1_classificatore" in v["bloccato_da"] and "banco" in riga(v, "t1_classificatore")["spiegazione"]["it"]
+    assert "t1_etichette" in v["bloccato_da"] and "banco" in riga(v, "t1_etichette")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"app/replies.py": "x = 1\n"}))
-    assert "provare" in riga(v, "t1_classificatore")["spiegazione"]["it"]
+    assert "provare" in riga(v, "t1_etichette")["spiegazione"]["it"]
 
 
 def test_e16_schema_del_lead(officina):
     s = json.loads(SOL.SCHEMA_O10)
-    s["properties"]["stato"]["pattern"] = "^[a-z_]+$"
+    s["properties"][SOL.CAMPO_STATO]["pattern"] = "^[a-z_]+$"
     v = verifica_con(officina, 16, con(16, **{"schema/lead.schema.json": json.dumps(s)}))
     assert "pattern" in riga(v, "t1_schema")["spiegazione"]["it"] and "t1_schema" in falliti(v)
     s = json.loads(SOL.SCHEMA_O10)
     s.pop("additionalProperties")
-    s["properties"]["stato"].pop("enum")
+    s["properties"][SOL.CAMPO_STATO].pop("enum")
     consegna = json.loads(SOL.consegna_o10())
     next(x for x in consegna["voci"] if x["controllo"] == "t1_schema")["spuntata"] = False  # onesta: lo schema non va
     v = verifica_con(officina, 16, con(16, **{"schema/lead.schema.json": json.dumps(s), "CONSEGNA.json": json.dumps(consegna)}))
-    assert "L-0604" in riga(v, "t1_schema")["spiegazione"]["it"] and riga(v, "t1_schema")["punti"] == round(5 / 4, 1)
-    # tappa 1 a 21.2: aperta la 2, dove lo stato dello strumento non ha piu' un elenco con cui confrontarsi
-    assert "t2_contratto" in falliti(v)
+    sp = riga(v, "t1_schema")["spiegazione"]["it"]
+    assert "L-0604" in sp and "tre etichette" in sp and riga(v, "t1_schema")["punti"] == round(5 / 4, 1)
+    # tappa 1 sopra la soglia: aperta la 2, dove lo stato dello strumento non ha piu' un elenco con cui confrontarsi
+    assert "t2_regole_strumenti" in falliti(v)
+    s = json.loads(SOL.SCHEMA_O10)
+    s["required"] = ["email"]
+    v = verifica_con(officina, 16, con(16, **{"schema/lead.schema.json": json.dumps(s)}))
+    assert all(k in riga(v, "t1_schema")["spiegazione"]["it"] for k in SOL.CAMPI_O3 if k != "email")
 
 
-def test_e16_tappa_2_contratto_e_richieste(officina):
+def test_e16_tappa_2_strumenti_e_richieste(officina):
     st = json.loads(SOL.STRUMENTI_O10)
-    st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string", "enum": ["interested", "not interested"]}
+    st["strumenti"][1]["inputSchema"]["properties"][SOL.CAMPO_STATO] = {"type": "string", "enum": ["interested", "not interested"]}
     st["strumenti"].append({"name": "esporta_contatti", "description": "x", "inputSchema": {"type": "object"}})
     st["strumenti"][0]["inputSchema"] = {"type": "string"}
     v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": json.dumps(st)}))
-    s = riga(v, "t2_contratto")["spiegazione"]["it"]
-    assert "esporta_contatti" in s and "leggi_contatto" in s and "interested" in s and riga(v, "t2_contratto")["punti"] == 0
-    assert "t2_segui_richiesta" in falliti(v)
+    assert "esporta_contatti" in riga(v, "t2_strumenti_compito")["spiegazione"]["it"] and riga(v, "t2_strumenti_compito")["punti"] == 0
+    s = riga(v, "t2_regole_strumenti")["spiegazione"]["it"]
+    assert "leggi_contatto" in s and "interested" in s and riga(v, "t2_regole_strumenti")["punti"] == 0
     st = json.loads(SOL.STRUMENTI_O10)
-    st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string", "enum": SOL.STATI}
+    st["strumenti"][1]["inputSchema"]["properties"][SOL.CAMPO_STATO] = {"type": "string", "enum": SOL.STATI}
     assert verifica_con(officina, 16, con(16, **{"strumenti_crm.json": json.dumps(st)}))["voto"] == 100
     st = json.loads(SOL.STRUMENTI_O10)
-    st["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string"}  # nessun elenco: lo stato non ammesso passa
+    st["strumenti"][1]["inputSchema"]["properties"][SOL.CAMPO_STATO] = {"type": "string"}  # nessun elenco: lo stato non ammesso passa allo strumento
     v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": json.dumps(st)}))
-    assert "R-0703" in riga(v, "t2_segui_richiesta")["spiegazione"]["it"] and riga(v, "t2_segui_richiesta")["punti"] == round(4 * 2 / 3, 1)
+    assert "R-0703" in riga(v, "t2_segui_richiesta")["spiegazione"]["it"] and riga(v, "t2_segui_richiesta")["punti"] == round(2 * 2 / 3, 1)
     st = json.loads(SOL.STRUMENTI_O10)
     st["strumenti"][1].pop("inputSchema")
     v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": json.dumps(st)}))
     assert "strumento" in riga(v, "t2_segui_richiesta")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": "{"}))
-    assert "Servono" in riga(v, "t2_segui_richiesta")["spiegazione"]["it"] and "illeggibile" in riga(v, "t2_contratto")["spiegazione"]["it"]
+    assert "Servono" in riga(v, "t2_segui_richiesta")["spiegazione"]["it"] and "illeggibile" in riga(v, "t2_strumenti_compito")["spiegazione"]["it"]
+    v = verifica_con(officina, 16, con(16, **{"strumenti_crm.json": '{"strumenti": []}'}))
+    assert "nessuno strumento" in riga(v, "t2_regole_strumenti")["spiegazione"]["it"]
 
 
 def test_e16_segui_richiesta_si_ferma_allo_schema_del_lead(officina):
     es = officina.esercizio(16)
     strumenti = json.loads(SOL.STRUMENTI_O10)
-    strumenti["strumenti"][1]["inputSchema"]["properties"]["stato"] = {"type": "string"}
-    r = es.segui_richiesta(strumenti, json.loads(SOL.SCHEMA_O10), {"lead": {"id": "L-1", "email": "a@b.local", "messaggio": "x"},
-                                                                     "uscita_modello": "vip"}, officina.cfg.parametri(16))
-    assert r["fermo"] == "schema_lead" and "$.stato" in r["errori"][0]
+    strumenti["strumenti"][1]["inputSchema"]["properties"][SOL.CAMPO_STATO] = {"type": "string"}
+    lead = {"id": "L-1", "nome": "Anna", "email": "a@b.local", "azienda": "A", "messaggio": "x"}
+    r = es.segui_richiesta(strumenti, json.loads(SOL.SCHEMA_O10), {"lead": lead, "uscita_modello": "vip"}, officina.cfg.parametri(16))
+    assert r["fermo"] == "schema_lead" and f"$.{SOL.CAMPO_STATO}" in r["errori"][0]
+    r = es.segui_richiesta(json.loads(SOL.STRUMENTI_O10), json.loads(SOL.SCHEMA_O10), {"lead": {**lead, "messaggio": "Mi interessa"}}, officina.cfg.parametri(16))
+    assert r["fermo"] is None and r["riga_crm"][SOL.CAMPO_STATO] in SOL.STATI
 
 
-def test_e16_pacchetti_mcp(officina):
+def test_e16_pacchetti_e_modello(officina):
     libero = SOL.MCP_O10.replace("server-filesystem@2026.1.0", "server-filesystem")
     v = verifica_con(officina, 16, con(16, **{"mcp.json": libero}))
     assert "t2_pacchetti" in falliti(v) and "server-filesystem" in riga(v, "t2_pacchetti")["spiegazione"]["it"]
@@ -522,7 +653,12 @@ def test_e16_pacchetti_mcp(officina):
     v = verifica_con(officina, 16, con(16, **{"mcp.json": json.dumps(m)}))
     assert "strano" in riga(v, "t2_pacchetti")["spiegazione"]["it"] and "fetch" not in riga(v, "t2_pacchetti")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"requirements.txt": "fastapi==0.115.6\n"}))
-    assert "uvicorn" in riga(v, "t1_requisiti")["spiegazione"]["it"] and riga(v, "t1_requisiti")["punti"] == 1.0
+    assert "uvicorn" in riga(v, "t1_requisiti")["spiegazione"]["it"] and riga(v, "t1_requisiti")["punti"] == 0.5
+    a = json.loads(SOL.assistente_o10())
+    a["groq"]["modello"] = "llama3-70b-8192"
+    a["groq"]["modelli_free"] = a["groq"]["modelli_free"] + ["llama3-70b-8192"]  # per il validatore e' valido, per il progetto no
+    v = verifica_con(officina, 16, con(16, **{"assistente.json": json.dumps(a)}))
+    assert falliti(v) - {"t2_lista", "t4_lista_finale"} == {"t2_modello"} and "llama3-70b-8192" in riga(v, "t2_modello")["spiegazione"]["it"]
 
 
 def test_e16_recinto_e_assistente(officina):
@@ -535,13 +671,9 @@ def test_e16_recinto_e_assistente(officina):
     doppio["mcpServers"]["filesystem"]["args"] += ["--read-only", f"{SOL.REPO}/officina/o10/agente_crm/dati/../../../../etc"]
     v = verifica_con(officina, 16, con(16, **{"mcp.json": json.dumps(doppio)}))
     assert "t2_recinto" in v["bloccato_da"]
-    a = json.loads(SOL.assistente_o10())
-    a["backend"] = "groq"
-    a["groq"]["modello"] = "llama3-70b-8192"
-    a["groq"]["api_key"] = "incolla-qui"
-    v = verifica_con(officina, 16, con(16, **{"assistente.json": json.dumps(a)}))
+    v = verifica_con(officina, 16, con(16, **{"assistente.json": leggi_materiale("o10/pronti/assistente.json")}))
     s = riga(v, "t2_assistente")["spiegazione"]["it"]
-    assert "backend" in s and "llama3-70b-8192" in s and "api_key" in s
+    assert "backend" in s and "api_key" in s and riga(v, "t2_modello")["superato"]
 
 
 def test_e16_tappa_3(officina):
@@ -549,40 +681,50 @@ def test_e16_tappa_3(officina):
     d["hostRequirements"] = {"cpus": 8}
     d["containerEnv"] = {"GROQ_API_KEY": "la-mia"}
     v = verifica_con(officina, 16, con(16, **{".devcontainer/devcontainer.json": json.dumps(d)}))
-    assert riga(v, "t3_devcontainer")["punti"] == 4.0
+    assert riga(v, "t3_codespace")["punti"] == round(5 / 3, 1) and riga(v, "t3_codespace_intero")["superato"]
+    d = A.carica_jsonc(SOL.DEVCONTAINER_O10)["dati"]
+    d["image"] = "mcr.microsoft.com/devcontainers/python:latest"
+    del d["secrets"]
+    v = verifica_con(officina, 16, con(16, **{".devcontainer/devcontainer.json": json.dumps(d)}))
+    assert riga(v, "t3_codespace_intero")["punti"] == round(1 / 3, 1) and riga(v, "t3_codespace")["superato"]
     v = verifica_con(officina, 16, con(16, **{".devcontainer/devcontainer.json": "{"}))
-    assert "illeggibile" in riga(v, "t3_devcontainer")["spiegazione"]["it"]
+    assert "illeggibile" in riga(v, "t3_codespace")["spiegazione"]["it"] and "illeggibile" in riga(v, "t3_codespace_intero")["spiegazione"]["it"]
     # istruzioni cambiate senza ricalcolare l'impronta
     v = verifica_con(officina, 16, con(16, **{"istruzioni_agente_risposte.md": SOL.ISTRUZIONI_O10 + "\nNuova regola.\n"}))
-    assert falliti(v) - {"t3_checklist", "t4_checklist_finale"} == {"t3_versioni"} and "impronta" in riga(v, "t3_versioni")["spiegazione"]["it"]
+    assert falliti(v) - {"t3_lista", "t4_lista_finale"} == {"t3_impronta"} and "comando pronto" in riga(v, "t3_impronta")["spiegazione"]["it"]
     v = verifica_con(officina, 16, con(16, **{"versioni.json": SOL.versioni_o10(modello="qwen2.5:latest", versione="1.0")}))
-    assert riga(v, "t3_versioni")["punti"] == 3.0
+    assert riga(v, "t3_versione")["punti"] == 0 and riga(v, "t3_impronta")["superato"]
+    v = verifica_con(officina, 16, con(16, **{"versioni.json": SOL.versioni_o10(strumenti_versione="1", istruzioni="altro.md")}))
+    assert riga(v, "t3_impronta")["punti"] == round(2 / 3, 1)
     wf = SOL.WORKFLOW_O10.replace("  contents: read", "  contents: write").replace(f"actions/checkout@{SOL._VERSIONI_O7['actions/checkout']}", "actions/checkout@main")
     wf = wf.replace("on:\n  push:\n  pull_request:\n", "on: [push]\n")
     v = verifica_con(officina, 16, con(16, **{".github/workflows/valutazioni.yml": wf}))
-    assert riga(v, "t3_workflow")["punti"] == round(7 * 3 / 6, 1)
+    assert riga(v, "t3_workflow")["punti"] == round(5 * 3 / 6, 1)
     wf = SOL.WORKFLOW_O10.replace("permissions:\n  contents: read\n\n", "").replace(
         "    timeout-minutes: 10\n", "    timeout-minutes: 10\n    permissions:\n      contents: read\n")
     assert verifica_con(officina, 16, con(16, **{".github/workflows/valutazioni.yml": wf}))["voto"] == 100
     wf = SOL.WORKFLOW_O10.replace("      ASSISTENTE_BACKEND: finto\n", "      ASSISTENTE_BACKEND: groq\n      K: ${{ secrets.X }}\n").replace(
         "run: python -m pytest -q", "run: python -m pytest -q || true")
     v = verifica_con(officina, 16, con(16, **{".github/workflows/valutazioni.yml": wf}))
-    assert riga(v, "t3_workflow")["punti"] == round(7 * 3 / 6, 1)
+    assert riga(v, "t3_workflow")["punti"] == round(5 * 3 / 6, 1)
     v = verifica_con(officina, 16, con(16, **{".github/workflows/valutazioni.yml": "x: ["}))
     assert "illeggibile" in riga(v, "t3_workflow")["spiegazione"]["it"]
 
 
 def test_e16_tracce(officina):
     t = json.loads(SOL.TRACCE_O10)
-    t["oscuramento"] = {}
-    t["cattura_contenuti"] = "SPAN_ONLY"
     t["passi"][0]["campi"] = ["durata_ms", "testo_risposta"]
     v = verifica_con(officina, 16, con(16, **{"tracce.json": json.dumps(t)}))
-    s = riga(v, "t3_tracce")["spiegazione"]["it"]
-    assert riga(v, "t3_tracce")["punti"] == 0 and "testo_risposta" in s and "in chiaro" in s
+    s = riga(v, "t3_traccia_senza_testi")["spiegazione"]["it"]
+    assert riga(v, "t3_traccia_senza_testi")["punti"] == 0 and "testo_risposta" in s and "t3_traccia_senza_testi" in v["bloccato_da"]
+    t = json.loads(SOL.TRACCE_O10)
+    t["oscuramento"] = {}
+    t["cattura_contenuti"] = "SPAN_ONLY"
+    v = verifica_con(officina, 16, con(16, **{"tracce.json": json.dumps(t)}))
+    assert riga(v, "t3_tracce_avanzate")["punti"] == 0 and "in chiaro" in riga(v, "t3_tracce_avanzate")["spiegazione"]["it"]
     t = json.loads(SOL.TRACCE_O10)
     t["oscuramento"] = {"email_mittente": "a_caso"}
-    assert "a_caso" in riga(verifica_con(officina, 16, con(16, **{"tracce.json": json.dumps(t)})), "t3_tracce")["spiegazione"]["it"]
+    assert "a_caso" in riga(verifica_con(officina, 16, con(16, **{"tracce.json": json.dumps(t)})), "t3_tracce_avanzate")["spiegazione"]["it"]
 
 
 def test_e16_tappa_4(officina):
@@ -594,7 +736,7 @@ def test_e16_tappa_4(officina):
     r = json.loads(SOL.REGISTRO_O9)
     r["conservazione_giorni"] = 400
     v = verifica_con(officina, 16, con(16, **{"registro.json": json.dumps(r)}))
-    assert riga(v, "t4_registro")["punti"] == 3.0
+    assert riga(v, "t4_registro")["punti"] == round(5 * (1 + 0) / 2, 1) or not riga(v, "t4_registro")["superato"]
     c = json.loads(SOL.corpus_o10())
     c["casi"] = [x for x in c["casi"] if x["id"] not in ("V4", "P2")] + [{"id": "Z"}]
     wf = SOL.WORKFLOW_O10.replace("officina.o9.prova_attacchi", "officina.o9.altro")
@@ -615,6 +757,23 @@ def test_e16_segui_ostile_senza_id_comune(officina):
     t["oscuramento"] = {"email_mittente": "pseudonimo", "telefono": "elimina", "id_richiesta": "elimina"}
     v = verifica_con(officina, 16, con(16, **{"tracce.json": json.dumps(t)}))
     assert "id_richiesta" in riga(v, "t4_segui_ostile")["spiegazione"]["it"]
+
+
+def test_e16_leggimi_nomina_ogni_controllo_e_ogni_pezzo_pronto(officina):
+    leggimi = leggi_materiale("o10/LEGGIMI.md")
+    pronti = {p["id"]: p for t in PF["tappe"] for p in t["pronti"]}
+    for cid, x in E16CFG["controlli"].items():
+        if x["tappa"] is None:
+            continue
+        assert f"`{cid}`" in leggimi, cid
+        if x["classe"] == "approfondimento":
+            assert pronti[x["pronto"]]["nome"]["it"] in leggimi, cid
+    assert E16CFG["comando_impronta"] in leggimi and str(officina.cfg.parametri(16)["soglia_tappa"]) in leggimi
+    assert all(e in leggimi for e in PF["agente"]["etichette"]) and "segreto del Codespace" in leggimi
+    # il registro del passo 2 della tappa 4 («maschera» per email e telefono) e' accettato come quello della soluzione
+    r = json.loads(SOL.REGISTRO_O9)
+    r["oscuramento"] = {"email_mittente": "maschera", "telefono": "maschera"}
+    assert riga(verifica_con(officina, 16, con(16, **{"registro.json": json.dumps(r)})), "t4_registro")["superato"]
 
 
 def test_e16_pacchetto_di_tappa(officina):

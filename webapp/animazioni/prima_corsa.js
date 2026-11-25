@@ -1,17 +1,21 @@
-// Lezione interattiva «Segui una richiesta, prima corsa» (PO10.2), unità O10 «Progetto finale». Scritta con il kit delle animazioni
-// (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md).
-// Le quattro lezioni di O10 (telaio_tappe, prima_corsa, catena_versioni, collaudo_finale) condividono lo stesso
-// motore: l'agente CRM che si compone pezzo per pezzo lungo la linea delle quattro tappe. Cambia solo lo scenario.
+// Lezione interattiva «Tappa 2 dietro le quinte» (PO10.2, O10 · Approfondimento B; componente prima_corsa), unità O10
+// «Progetto finale». Scritta con il kit delle animazioni (contesto.kit, carta di stile docs/CARTA_STILE_ANIMAZIONI.md).
+// Le quattro lezioni di approfondimento di O10 (telaio_tappe, prima_corsa, catena_versioni, collaudo_finale) condividono
+// lo stesso motore: i pezzi di una tappa dell'agente delle risposte, uno sotto l'altro. Cambia solo lo scenario.
 // Che cosa si vede (finestra 2):
-//  - in alto la linea delle 4 tappe (stazioni); i quadratini di ogni stazione sono i pezzi dell'agente: si riempiono
-//    quando il pezzo passa il controllo del correttore e la tappa si accende quando la consegna è dimostrata;
-//  - a sinistra il telaio della tappa: i pezzi in fila lungo un binario; ogni pezzo ha la variante scelta e la lampada
-//    del correttore (verde, arancione, rossa, con un segno dentro: il colore non è mai l'unico segnale);
-//  - una richiesta (gettone) percorre il binario: ogni pezzo la lascia passare, le toglie o le aggiunge un segno, o la
-//    ferma con un errore che parla; arriva in fondo pulita (verde) o sporca (rossa, errore silenzioso o attacco riuscito);
-//  - a destra la checklist di consegna (CONSEGNA.json): una voce spuntata ma falsa diventa rossa e trema; i contatori
+//  - in alto le quattro tappe; i quadratini di ogni tappa sono i suoi pezzi: si riempiono quando il pezzo passa il
+//    controllo del correttore e la tappa si accende quando la consegna è dimostrata;
+//  - a sinistra i pezzi della tappa in colonna, collegati da una linea; ogni pezzo ha la variante scelta e la luce del
+//    correttore (verde, arancione, rossa, con un segno dentro: il colore non è mai l'unico segnale);
+//  - una richiesta (la pillola con il suo nome) scende lungo la linea: ogni pezzo la lascia passare, le toglie o le
+//    aggiunge un segno, o la ferma con un errore che parla; arriva in fondo pulita (verde) o sporca (rossa: errore
+//    silenzioso o attacco riuscito);
+//  - a destra la lista di consegna (CONSEGNA.json): una voce spuntata ma falsa diventa rossa e trema; i contatori
 //    «controlli verdi» e «voci dimostrate» contano; sotto, il riquadro con il verdetto del correttore.
-// Comandi (finestra 3): varianti dei pezzi, spunte, richiesta, «Fai partire», «Consegna la tappa», «Decidi tu».
+// Comandi (finestra 3): varianti dei pezzi, spunte, richiesta, «Manda la richiesta», «Consegna la tappa», «Decidi tu».
+// «Decidi tu» a comando: «Controlla» mostra il primo caso e la sua spiegazione, ogni pressione dopo («Mostra la
+// prossima») il successivo; nessuna attesa a tempo. La risposta sbagliata dello studente resta grigia, mai rossa.
+// La finestra 4 mostra sempre la legenda della scena.
 // Tutti i testi visibili, i pezzi, le varianti e le regole vengono dallo scenario della lezione: niente nel JS.
 
 const COMPONENTE = "prima_corsa";
@@ -69,7 +73,10 @@ const STILE = `
 .lz-${COMPONENTE} .cn-lista code { font-family: var(--mono, monospace); font-size: 13px; }
 .lz-${COMPONENTE} .cn-verdetti div.giusto { border-left-color: var(--ka-ok); background: var(--ka-ok-chiaro); }
 .lz-${COMPONENTE} .cn-verdetti div.quasi { border-left-color: var(--ka-avviso); background: var(--ka-avviso-chiaro); }
-.lz-${COMPONENTE} .cn-verdetti div.sbagliato, .lz-${COMPONENTE} .cn-verdetti div.vuoto { border-left-color: var(--ka-errore); background: var(--ka-errore-chiaro); }
+.lz-${COMPONENTE} .cn-verdetti div.sbagliato, .lz-${COMPONENTE} .cn-verdetti div.vuoto { border-left-color: var(--ka-neutro); background: var(--ka-neutro-chiaro); }
+.lz-${COMPONENTE} .cn-legenda { margin-top: 10px; font-size: 14px; }
+.lz-${COMPONENTE} .cn-legenda h4 { margin: 0 0 4px; font-size: 13px; }
+.lz-${COMPONENTE} .cn-voce-legenda { margin: 3px 0; }
 .lz-${COMPONENTE} .cn-esercizio { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-azione); background: var(--ka-azione-chiaro); border-radius: 0 10px 10px 0; font-size: 14px; }
 .lz-${COMPONENTE} .cn-esercizio code { font-family: var(--mono, monospace); font-size: 13px; }
 .lz-${COMPONENTE} .cn-regola { margin-top: 10px; padding: 8px 10px; border-left: 4px solid var(--ka-agente); background: var(--ka-agente-chiaro); border-radius: 0 10px 10px 0; font-weight: 700; font-size: 14px; }
@@ -393,6 +400,8 @@ export function monta(radice, lez, contesto) {
   let consegnata = false;
   let primoPiano = null;
   let casoMostrato = null;
+  let mostrati = 0; // «Decidi tu»: casi gia' spiegati, uno per comando dello studente (mai a tempo)
+  let giroDecidi = 0; // numero dell'ultimo comando del «Decidi tu»: un comando superato non conta piu'
   let baseDecidi = null; // stato del passo «Decidi tu»: i casi si calcolano sempre da qui (mai dallo stato di un altro caso)
   const statoDecidi = () => (baseDecidi ? { ...s, varianti: { ...baseDecidi.varianti }, spunte: { ...baseDecidi.spunte }, richiesta: baseDecidi.richiesta } : s);
   const tornaBase = () => { if (baseDecidi) Object.assign(s, { varianti: { ...baseDecidi.varianti }, spunte: { ...baseDecidi.spunte }, richiesta: baseDecidi.richiesta }); };
@@ -433,7 +442,8 @@ export function monta(radice, lez, contesto) {
     schede[c.id] = h("div", { class: "cn-caso" }, h("b", {}, riempi(T.caso, { n: i + 1 })), h("span", {}, c.testo), btnMostra, sel);
     zonaDecidi.append(schede[c.id]);
   });
-  zonaDecidi.append(h("div", { class: "cn-azioni" }, h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla)));
+  const btnControlla = h("button", { class: "btn btn-primario", onclick: () => controlla() }, E.controlla);
+  zonaDecidi.append(h("div", { class: "cn-azioni" }, btnControlla));
   comandi.append(h("h3", {}, E.titolo_comandi), zonaBanco, zonaDecidi);
 
   // ------------------------------------------------ scena (finestra 2)
@@ -443,7 +453,7 @@ export function monta(radice, lez, contesto) {
   scena.append(S.svg);
   const V = { pezzi: {}, voci: {}, pip: [], stazioni: [], tratti: [] };
 
-  // linea delle tappe
+  // le quattro tappe in alto
   const gMetro = s_("g", {});
   for (let j = 0; j < sc.tappe.length - 1; j++) {
     const a = centroStazione(j), b = centroStazione(j + 1);
@@ -474,7 +484,7 @@ export function monta(radice, lez, contesto) {
   gMetro.append(s_("line", { x1: 8, y1: G.separatore_y, x2: VB.w - 8, y2: G.separatore_y, stroke: C("linea"), "stroke-width": 1.5 }));
   cam.append(gMetro);
 
-  // binario, sorgente, pezzi, destinazione
+  // linea dei pezzi, sorgente, pezzi, destinazione
   const gTelaio = s_("g", {});
   const binario = s_("line", { x1: G.binario_x, y1: G.sorgente.y, x2: G.binario_x, y2: PUNTO_ARRIVO.y, stroke: C("linea"), "stroke-width": 5, "stroke-linecap": "round" });
   gTelaio.append(binario);
@@ -504,7 +514,7 @@ export function monta(radice, lez, contesto) {
   gTelaio.append(V.destAggancio, V.destBox, V.destTitolo, V.destRiga);
   cam.append(gTelaio);
 
-  // checklist di consegna, contatori, verdetto
+  // lista di consegna, contatori, verdetto
   const gConsegna = s_("g", {});
   for (const e of geometriaEtichette(sc, kit, s).filter((x) => x.id === "consegna_titolo")) gConsegna.append(tx({ class: "ka-mono", x: e.x, y: e.y, "font-size": e.px, "font-weight": 800, fill: C("inchiostro") }, e.testo));
   sc.voci.forEach((v, k) => {
@@ -529,7 +539,7 @@ export function monta(radice, lez, contesto) {
   V.collegamenti = s_("g", {});
   cam.append(V.collegamenti);
 
-  // gettone (nasce gia' sul binario, mai in 0,0) e segni
+  // la richiesta (pillola: nasce gia' sulla linea, mai in 0,0) e i suoi segni
   V.gettone = s_("g", { opacity: 0 });
   V.gettoneFondo = s_("rect", { x: -20, y: -10, width: 40, height: 20, rx: 10, fill: C("azione", "testo"), stroke: C("carta"), "stroke-width": 2 });
   V.gettoneTesto = tx({ x: 0, y: 5, "text-anchor": "middle", "font-size": PX.gettone, "font-weight": 800, fill: C("carta") }, " ");
@@ -690,14 +700,22 @@ export function monta(radice, lez, contesto) {
   }
 
   // ------------------------------------------------ finestra 4: risultati
+  /** Legenda della scena (finestra 4): una riga per figura, testi dallo scenario (sc.legenda.scena). Senza la voce si ferma. */
+  function schedaLegenda() {
+    const righe = sc.legenda && sc.legenda.scena;
+    if (!Array.isArray(righe) || !righe.length) throw new Error(`${COMPONENTE}: legenda della scena mancante nello scenario`);
+    return h("div", { class: "cn-legenda" }, h("h4", {}, E.titolo_legenda), ...righe.map((r) => h("div", { class: "cn-voce-legenda" }, h("b", {}, `${r.segno}: `), r.significa)));
+  }
   function disegnaDestra() {
     const figli = [];
     if (s.vista === "decidi") {
       figli.push(h("h3", {}, E.titolo_decidi));
       if (s.verificato) {
         const v = verificaDecidi(sc, statoDecidi());
-        figli.push(h("div", { class: `esito-scheda ${v.giuste === v.totali ? "ok" : "avviso"}`, "aria-live": "polite" }, h("div", {}, v.sintesi)));
-        figli.push(h("div", { class: "cn-lista cn-verdetti" }, ...v.righe.map((r) => h("div", { class: r.esito }, r.testo))));
+        const finito = mostrati >= v.totali;
+        figli.push(h("div", { class: `esito-scheda ${finito ? (v.giuste === v.totali ? "ok" : "avviso") : "neutro"}`, "aria-live": "polite" },
+          h("div", {}, finito ? v.sintesi : riempi(T.rivelate, { n: mostrati, totale: v.totali }))));
+        figli.push(h("div", { class: "cn-lista cn-verdetti" }, ...v.righe.slice(0, mostrati).map((r) => h("div", { class: r.esito }, r.testo))));
       } else figli.push(h("p", {}, E.consegna_decidi));
     } else {
       figli.push(h("h3", {}, E.titolo_destra));
@@ -709,6 +727,7 @@ export function monta(radice, lez, contesto) {
         ...(diario.length ? diario.map((d) => h("div", { class: d.classe }, d.testo)) : [h("div", { class: "vuoto" }, E.diario_vuoto)])));
     }
     figli.push(h("div", { class: "cn-esercizio" }, h("b", {}, E.esercizio_titolo), h("div", {}, E.esercizio_testo), h("code", {}, E.esercizio_comando)));
+    figli.push(schedaLegenda());
     figli.push(h("div", { class: "cn-regola" }, E.regola));
     destra.replaceChildren(...figli);
   }
@@ -732,6 +751,7 @@ export function monta(radice, lez, contesto) {
     btnCorsa.classList.toggle("nascosto", !s.comandi.includes("corsa"));
     btnConsegna.classList.toggle("nascosto", !s.comandi.includes("consegna"));
     for (const [id, sel] of Object.entries(tendine)) sel.value = s.scelte[id] || "";
+    btnControlla.textContent = !s.verificato || mostrati === 0 ? E.controlla : mostrati >= sc.decidi.casi.length ? E.rivelate_tutte : E.prossima;
   }
 
   // ------------------------------------------------ movimento
@@ -814,7 +834,7 @@ export function monta(radice, lez, contesto) {
     return ok;
   }
 
-  /** Apertura del passo: i pezzi della tappa entrano nel telaio uno per uno, le lampade si accendono. */
+  /** Apertura del passo: i pezzi della tappa entrano uno per uno, le luci del correttore si accendono. */
   async function montaPezzi() {
     const tp = sc.pezzi;
     let verdiAccesi = 0;
@@ -841,7 +861,7 @@ export function monta(radice, lez, contesto) {
     return true;
   }
 
-  /** La corsa animata di una richiesta lungo il binario: ogni pezzo agisce, il gettone si ferma o arriva. */
+  /** La corsa animata di una richiesta lungo la linea dei pezzi: ogni pezzo agisce, la richiesta si ferma o arriva. */
   async function viaggio(esito, opz = {}) {
     const r = richiesta(sc, esito.richiesta);
     V.collegamenti.replaceChildren();
@@ -860,7 +880,7 @@ export function monta(radice, lez, contesto) {
         const p = pezzo(sc, passo.pezzo);
         R.evidenzia([v.g], tuttiPezzi());
         if (passo.fa === "ferma") {
-          // rifiuto (carta §6.5): il gettone arriva, rimbalza, cambia colore, accanto compare il perché
+          // rifiuto (carta §6.5): la richiesta arriva, rimbalza, cambia colore, accanto compare il perché
           const tr = kit.tracciato(trattoBinario(y, v.cy));
           const ok = await R.rimbalza(V.gettone, tr, { fino: 1, ritorno: 0.55, suUrto: () => { V.gettoneFondo.style.setProperty("fill", C(ruoloLampada[esito.classe], "testo")); R.scuoti(v.g); } });
           if (!ok) return false;
@@ -1055,6 +1075,8 @@ export function monta(radice, lez, contesto) {
   }
   function scegli(id, valore) {
     if (s.vista !== "decidi") return;
+    mostrati = 0;
+    giroDecidi += 1;
     const scelte = { ...s.scelte };
     if (valore) scelte[id] = valore; else delete scelte[id];
     s.scelte = scelte;
@@ -1069,40 +1091,51 @@ export function monta(radice, lez, contesto) {
     const c = sc.decidi.casi[i];
     tornaBase();
     Object.assign(s, statoCaso(sc, s, c));
-    disegnaFermo({ coperte: true, sorgente: riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, gettone: richiesta(sc, s.richiesta).gettone }), tieniEsito: true });
+    disegnaFermo({ coperte: true, sorgente: riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, richiesta: richiesta(sc, s.richiesta).gettone }), tieniEsito: true });
     scriviEsito(riempi(T.caso_mostrato, { n: i + 1 }), null);
     for (const [id, sk] of Object.entries(schede)) sk.classList.toggle("cn-corrente", id === c.id);
     tornaBase();
     aggiornaComandi();
   }
+  /**
+   * «Decidi tu» a comando (segnalazione B5): «Controlla» fa vedere il primo caso nella scena (la richiesta che scende, il
+   * pezzo difettoso che trema o la voce che mente) e ne scrive la spiegazione nella finestra 4; ogni pressione dopo
+   * («Mostra la prossima») il caso successivo; dopo l'ultimo compare il conto delle giuste. Nessuna attesa a tempo fra
+   * un caso e l'altro. Un comando dato durante l'animazione la interrompe: la spiegazione non si salta, si ripete alla
+   * pressione dopo (giroDecidi dice se questo comando e' ancora l'ultimo). Il riquadro del verdetto e' verde se la
+   * risposta e' giusta, arancio se quasi, neutro se sbagliata o vuota (mai rosso: R16).
+   */
   async function controlla() {
     if (s.vista !== "decidi" || !baseDecidi) return false; // comando nascosto nella vista del banco
+    if (s.verificato && mostrati >= sc.decidi.casi.length) return true;
     R.annulla();
+    if (!s.verificato) { s.verificato = true; mostrati = 0; }
+    const i = mostrati;
+    const mio = ++giroDecidi;
     tornaBase();
-    s.verificato = true;
     const v = verificaDecidi(sc, statoDecidi());
     disegnaDestra();
     const gen = R.generazione;
     try {
-      for (let i = 0; i < sc.decidi.casi.length; i++) {
-        const c = sc.decidi.casi[i];
-        tornaBase();
-        Object.assign(s, statoCaso(sc, s, c));
-        for (const [id, sk] of Object.entries(schede)) sk.classList.toggle("cn-corrente", id === c.id);
-        disegnaFermo({ sorgente: riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, gettone: richiesta(sc, s.richiesta).gettone }), tieniEsito: true });
-        let ok;
-        if (sc.decidi.tipo === "voce") ok = await verificaVoci();
-        else if (sc.decidi.tipo === "difetto") {
-          const rotto = V.pezzi[v.righe[i].giusta];
-          ok = await viaggio(corsa(sc, s, s.richiesta), { senzaCamera: true });
-          if (ok) { R.evidenzia([rotto.g], tuttiPezzi()); ok = await R.scuoti(rotto.g, { ampiezza: 5 }); }
-        } else ok = await viaggio(corsa(sc, s, s.richiesta), { senzaCamera: true });
-        if (!ok) return false;
-        const breveV = riempi(T.ver_breve, { n: i + 1, giusta: opzioniDecidi(sc).find((o) => o.id === v.righe[i].giusta).nome });
-        await scriviEsito(breveV, v.righe[i].esito === "giusto" ? "ok" : v.righe[i].esito === "quasi" ? "avviso" : "errore");
-        if (!(await R.attendi(D.pausa * 2))) return false;
-        finisciViaggio();
-      }
+      const c = sc.decidi.casi[i];
+      Object.assign(s, statoCaso(sc, s, c));
+      for (const [id, sk] of Object.entries(schede)) sk.classList.toggle("cn-corrente", id === c.id);
+      disegnaFermo({ sorgente: riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, richiesta: richiesta(sc, s.richiesta).gettone }), tieniEsito: true });
+      let ok;
+      if (sc.decidi.tipo === "voce") ok = await verificaVoci();
+      else if (sc.decidi.tipo === "difetto") {
+        const rotto = V.pezzi[v.righe[i].giusta];
+        ok = await viaggio(corsa(sc, s, s.richiesta), { senzaCamera: true });
+        if (ok) { R.evidenzia([rotto.g], tuttiPezzi()); ok = await R.scuoti(rotto.g, { ampiezza: 5 }); }
+      } else ok = await viaggio(corsa(sc, s, s.richiesta), { senzaCamera: true });
+      if (!ok || mio !== giroDecidi) return false;
+      const breveV = riempi(T.ver_breve, { n: i + 1, giusta: opzioniDecidi(sc).find((o) => o.id === v.righe[i].giusta).nome });
+      await scriviEsito(breveV, v.righe[i].esito === "giusto" ? "ok" : v.righe[i].esito === "quasi" ? "avviso" : null);
+      finisciViaggio();
+      if (mio !== giroDecidi) return false;
+      mostrati = i + 1;
+      aggiornaComandi();
+      disegnaDestra();
       return true;
     } finally {
       if (gen === R.generazione) { tornaBase(); for (const sk of Object.values(schede)) sk.classList.remove("cn-corrente"); }
@@ -1125,6 +1158,8 @@ export function monta(radice, lez, contesto) {
     if (typeof nuovo.verificato !== "boolean") throw new Error("stato_animazione: verificato non booleano");
     R.annulla();
     Object.assign(s, nuovo);
+    mostrati = s.verificato ? sc.decidi.casi.length : 0;
+    giroDecidi += 1;
     diario = [];
     ultimo = null;
     consegnata = false;
@@ -1145,6 +1180,6 @@ export function monta(radice, lez, contesto) {
   return {
     applica,
     distruggi() { R.annulla(); },
-    _prova: { stato: s, corsa: () => corsa(sc, s, s.richiesta), conteggi: () => conteggi(sc, s), verbale: () => verbale(sc, s), verifica: () => verificaDecidi(sc, s), partire, consegna, controlla, regia: R, caso: () => casoMostrato },
+    _prova: { mostrati: () => mostrati, stato: s, corsa: () => corsa(sc, s, s.richiesta), conteggi: () => conteggi(sc, s), verbale: () => verbale(sc, s), verifica: () => verificaDecidi(sc, s), partire, consegna, controlla, regia: R, caso: () => casoMostrato },
   };
 }

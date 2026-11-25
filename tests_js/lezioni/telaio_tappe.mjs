@@ -17,27 +17,38 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
   const righe = (testo, lim, opz = {}) => kit.aCapoPx(testo, lim.px, lim.max, opz).length;
   const C = "telaio_tappe";
   const narr = (id) => L.segmenti.find((x) => x.id === id).narrazione.join(" ");
+  // «Prova tu» in tre parti (O10-APPROFONDIMENTI): dove, fai, guarda
+  const pt = (seg) => (seg.prova_tu ? [seg.prova_tu.dove, ...seg.prova_tu.fai, seg.prova_tu.guarda].join(" ") : null);
+  const GANCIO = "3";
 
   prova(`[${lingua}] ${C}: segmenti validi, stesse chiavi, riassunto in 3 frasi senza prova, stato coerente`, () => {
     const chiavi = Object.keys(base).sort().join();
     for (const seg of L.segmenti) {
       const s = seg.stato_animazione;
       assert.equal(Object.keys(s).sort().join(), chiavi, seg.id);
-      if (seg.id !== "riassunto") assert.ok(seg.prova, `${seg.id}: manca la prova`);
+      if (seg.id !== "riassunto") assert.ok(seg.prova_tu, `${seg.id}: manca il «Prova tu»`);
       for (const [p, v] of Object.entries(s.varianti)) assert.ok(sc.pezzi.find((x) => x.id === p).varianti.some((x) => x.id === v), `${seg.id}: ${p}=${v}`);
       for (const c of s.comandi) assert.ok(["spunte", "richiesta", "corsa", "consegna"].includes(c) || pezziTappa(sc).some((p) => p.id === c), `${seg.id}: comando ${c}`);
       assert.ok(corsa(sc, s, s.richiesta).testo);
       // i comandi citati dal «Prova tu» ci sono: chi deve premere «Fai partire» o «Consegna» trova il bottone
-      if (seg.prova && s.vista === "banco") {
-        if (seg.prova.includes(E.fai_partire) || /fai partire|start /i.test(seg.prova)) assert.ok(s.comandi.includes("corsa") || s.comandi.includes("richiesta"), `${seg.id}: manca «Fai partire»`);
-        if (seg.prova.includes(E.consegna_tappa)) assert.ok(s.comandi.includes("consegna"), `${seg.id}: manca «Consegna la tappa»`);
-        if (seg.prova.includes(E.spunte_titolo.split(" ")[0]) || /spunta|tick/i.test(seg.prova)) assert.ok(s.comandi.includes("spunte"), `${seg.id}: mancano le spunte`);
+      if (seg.prova_tu && s.vista === "banco") {
+        const p = pt(seg);
+        if (p.includes(E.fai_partire)) assert.ok(s.comandi.includes("corsa") || s.comandi.includes("richiesta"), `${seg.id}: manca «${E.fai_partire}»`);
+        if (p.includes(E.consegna_tappa)) assert.ok(s.comandi.includes("consegna"), `${seg.id}: manca «${E.consegna_tappa}»`);
+        if (/spunta|tick/i.test(p)) assert.ok(s.comandi.includes("spunte"), `${seg.id}: mancano le spunte`);
+        // ogni pulsante nominato fra «» nel «fai» c'è nei comandi del passo: variante, richiesta o comando
+        for (const nome of seg.prova_tu.fai.flatMap((f) => [...f.matchAll(/«([^»]+)»/g)].map((m) => m[1]))) {
+          const variante = pezziTappa(sc).find((q) => q.varianti.some((x) => x.etichetta === nome));
+          const rich = sc.richieste.find((x) => x.testo === nome);
+          if (variante) assert.ok(s.comandi.includes(variante.id), `${seg.id}: «${nome}» non si può scegliere in questo passo`);
+          if (rich) assert.ok(s.comandi.includes("richiesta"), `${seg.id}: la richiesta «${nome}» non si può scegliere`);
+        }
       }
     }
     const r = L.segmenti.at(-1);
     assert.equal(r.id, "riassunto");
     assert.equal(r.narrazione.length, 3);
-    assert.ok(!r.prova);
+    assert.ok(!r.prova_tu && !r.prova);
     assert.ok(L.segmenti.some((x) => x.stato_animazione.vista === "decidi"), "manca il passo «Decidi tu»");
   });
 
@@ -46,9 +57,9 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     for (const p of sc.pezzi) for (const v of p.varianti) for (const e of v.effetti || []) { esiti.push(e.breve || e.testo); }
     for (const r of sc.richieste) esiti.push(r.arrivo_breve);
     for (const g of sc.segni) esiti.push(g.breve || g.testo);
-    for (const seg of L.segmenti.filter((x) => x.prova)) {
-      assert.match(seg.prova, /finestr|window/i, `${seg.id}: il «Prova tu» cita le finestre per numero`);
-      for (const e of esiti) assert.ok(!seg.prova.includes(e), `${seg.id}: il «Prova tu» anticipa «${e}»`);
+    for (const seg of L.segmenti.filter((x) => x.prova_tu)) {
+      assert.match(pt(seg), /finestr|window/i, `${seg.id}: il «Prova tu» cita le finestre per numero`);
+      for (const e of esiti) assert.ok(!pt(seg).includes(e), `${seg.id}: il «Prova tu» anticipa «${e}»`);
     }
   });
 
@@ -103,7 +114,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
       assert.ok(larghezzaGettone(r.gettone, kit) <= LIM.gettone.max, `gettone: «${r.gettone}»`);
       assert.equal(righe(r.arrivo_breve, LIM.destinazione), 1, `arrivo: «${r.arrivo_breve}»`);
     }
-    sc.decidi.casi.forEach((c, i) => assert.equal(righe(riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, gettone: richiestaDi(c).gettone }), LIM.sorgente, { grassetto: true }), 1));
+    sc.decidi.casi.forEach((c, i) => assert.equal(righe(riempi(T.caso_corrente, { n: i + 1, totale: sc.decidi.casi.length, richiesta: richiestaDi(c).gettone }), LIM.sorgente, { grassetto: true }), 1));
     function richiestaDi(c) { return sc.richieste.find((r) => r.id === (c.richiesta || base.richiesta)); }
     const esito = [E.esito_vuoto, E.consegna_in_corso, T.verbale_ok];
     sc.decidi.casi.forEach((c, i) => { esito.push(riempi(T.caso_mostrato, { n: i + 1 })); for (const o of opzioniDecidi(sc)) esito.push(riempi(T.ver_breve, { n: i + 1, giusta: o.nome })); });
@@ -261,14 +272,14 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     for (const c of sc.decidi.casi) statoCaso(sc, s, c);
   });
 
-  prova(`[${lingua}] telaio_tappe: ogni pezzo difettoso si vede dove deve (compose, classificatore, schema)`, () => {
+  prova(`[${lingua}] telaio_tappe: ogni pezzo difettoso si vede dove deve (compose, replies.py, schema)`, () => {
     const g = st({ varianti: giuste });
     const insieme = corsa(sc, st({ varianti: { ...giuste, compose: "insieme" } }), "marco");
     assert.equal(insieme.fermata, "compose");
     assert.equal(insieme.classe, "avviso", "errore che parla: fermata arancione, non arrivo sbagliato");
-    const orig = corsa(sc, st({ varianti: { ...giuste, classificatore: "originale" } }), "marco");
+    const orig = corsa(sc, st({ varianti: { ...giuste, replies: "originale" } }), "marco");
     assert.ok(orig.arrivata && orig.classe === "errore" && orig.segni.includes("stato_sbagliato"), "errore silenzioso: arriva rosso");
-    assert.equal(corsa(sc, st({ varianti: { ...giuste, classificatore: "originale" } }), "caldo").fermata, "schema");
+    assert.equal(corsa(sc, st({ varianti: { ...giuste, replies: "originale" } }), "caldo").fermata, "schema");
     assert.equal(corsa(sc, g, "caldo").fermata, "schema");
     const libero = corsa(sc, st({ varianti: { ...giuste, schema: "senza_enum" } }), "caldo");
     assert.ok(libero.arrivata && libero.classe === "errore");
@@ -276,8 +287,34 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     assert.equal(variante(sc, st({ varianti: { ...giuste, schema: "aperto" } }), "schema").lampada, "avviso", "funziona ma il controllo non passa");
     for (const v of ["latest", "root"]) { const s = st({ varianti: { ...giuste, dockerfile: v } }); assert.equal(corsa(sc, s, "marco").classe, "ok"); assert.equal(variante(sc, s, "dockerfile").lampada, "avviso"); }
     assert.ok(narr("container").includes("service_healthy") && narr("schema").includes("additionalProperties false"));
-    assert.ok(sc.pezzi.find((p) => p.id === "classificatore").varianti[0].righe.some((r) => r.includes("8")), "banco da 8 casi");
-    // la lezione non mostra il classificatore corretto riga per riga (CONTRATTO: niente soluzione dell'esercizio)
-    assert.ok(!sc.pezzi.find((p) => p.id === "classificatore").varianti[0].righe.some((r) => /if .*in status_str/.test(r)));
+    assert.ok(sc.pezzi.find((p) => p.id === "replies").varianti[0].righe.some((r) => r.includes("8")), "banco da 8 casi");
+    // la lezione non mostra replies.py corretto riga per riga (CONTRATTO: niente soluzione dell'esercizio 8)
+    assert.ok(!sc.pezzi.find((p) => p.id === "replies").varianti[0].righe.some((r) => /if .*in label/.test(r)));
+    // lo schema del lead: campi di O3 piu' lo stato, che prende le tre etichette (le stesse dell'agente delle risposte)
+    const righeSchema = sc.pezzi.find((p) => p.id === "schema").varianti[0].righe.join(" ");
+    for (const e of ["interested", "not interested", "call back"]) assert.ok(righeSchema.includes(`"${e}"`), e);
+    for (const c of ["nome", "email", "azienda", "stato"]) assert.ok(righeSchema.includes(`"${c}"`), c);
+  });
+
+  prova(`[${lingua}] ${C}: legenda, «Decidi tu» a comando, verdetti mai rossi, passo 1 dal gancio, parole del nucleo`, () => {
+    assert.ok(Array.isArray(sc.legenda?.scena) && sc.legenda.scena.length >= 4, "legenda della scena");
+    for (const r of sc.legenda.scena) assert.ok(r.segno && r.significa, "voce di legenda incompleta");
+    assert.ok(E.titolo_legenda && E.prossima && E.rivelate_tutte && T.rivelate, "testi del «Decidi tu» a comando");
+    assert.ok(riempi(T.rivelate, { n: 1, totale: 3 }).includes(E.prossima), "la riga delle spiegazioni nomina il pulsante");
+    const nonCosi = lingua === "it" ? "Non è così" : "Not quite";
+    for (const k of ["ver_sbagliato", "ver_quasi"]) assert.ok(riempi(T[k], { n: 1, giusta: "x", spiega: "y" }).includes(nonCosi), `${k}: «${nonCosi}»`);
+    assert.match(L.segmenti[0].narrazione[0], new RegExp(`^(In|Nel) O10 · ${GANCIO}\\b`), "il passo 1 riparte dal gancio della scheda di nucleo");
+    for (const seg of L.segmenti) if (seg.prova_tu) assert.match(seg.prova_tu.guarda, /\?/, `${seg.id}: «Guarda» senza domanda`);
+    // solo i testi che lo studente vede: niente chiavi, id, nomi di file e di controlli, segnaposto, pulsanti fra «»
+    const testi = [];
+    const NON_TESTI = ["id", "pezzo", "controllo", "lampada", "se", "fa", "segno", "classe", "ruolo", "tipo", "natura", "vista", "avvio", "richiesta"];
+    const raccogli = (x, k) => {
+      if (typeof x === "string") { if (!NON_TESTI.includes(k)) testi.push(x); }
+      else if (Array.isArray(x)) x.forEach((v) => raccogli(v, k));
+      else if (x && typeof x === "object") for (const [kk, v] of Object.entries(x)) if (!["stato_animazione", "concetti", "quasi", "spunte"].includes(kk)) raccogli(v, kk);
+    };
+    raccogli({ t: L.titolo, s: L.sottotitolo, g: L.segmenti, e: E, x: T, p: sc.pezzi, r: sc.richieste, v: sc.voci, d: sc.decidi, n: sc.segni, l: sc.legenda }, "");
+    const visibile = testi.join(" ").replace(/«[^»]*»/g, "").replace(/\{\w+\}/g, "").replace(/corpus_attacchi\.json|\bt\d_[a-z_]+/g, "");
+    assert.doesNotMatch(visibile, /gettone|\btoken\b|telai|binari|stazion|lampad|quadratin|checklist|corpus|mediat|smistat|classificat|classifier|repo adottat|adopted repo|Needs Follow|Not Interested|contratt|\bcontract|cervell|\bbrain\b|disiscri|interessat|\bCI\b|set di valutazione|evaluation set|amministrator|illustrativ|\[[A-Z]+-[A-Z0-9-]+\]/, `${C}: parola vietata o del repo vecchio`);
   });
 }

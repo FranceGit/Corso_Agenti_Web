@@ -1,10 +1,21 @@
 {
-  "_nota": "Gli strumenti che il server del CRM offre all'agente delle risposte (forma MCP: name, description, inputSchema).",
+  "_nota": "Gli strumenti che il server del CRM offre all'agente delle risposte (name, description, inputSchema). Pezzo pronto: le regole degli argomenti di ogni strumento, con lo stato preso dallo schema del lead. Da sistemare: uno strumento che il compito non usa.",
   "strumenti": [
     {
       "name": "leggi_contatto",
       "description": "Legge un lead del CRM dato il suo id.",
-      "inputSchema": {"type": "object", "properties": {"id_lead": {"type": "string"}}, "required": ["id_lead"]}
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_lead": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_lead"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "aggiorna_stato_lead",
@@ -12,16 +23,28 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "id_lead": {"type": "string"},
-          "stato": {"type": "string", "enum": ["interested", "not interested", "call back"]}
+          "id_lead": {
+            "type": "string"
+          },
+          "stato": {
+            "$ref": "schema/lead.schema.json#/properties/stato"
+          }
         },
-        "required": ["id_lead", "stato"]
+        "required": [
+          "id_lead",
+          "stato"
+        ],
+        "additionalProperties": false
       }
     },
     {
       "name": "esporta_contatti",
       "description": "Esporta tutti i contatti in CSV.",
-      "inputSchema": {"type": "object", "properties": {}}
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   ]
 }

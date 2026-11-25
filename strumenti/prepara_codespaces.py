@@ -40,9 +40,11 @@ CONFIG_ESERCIZI = RADICE / "esercizi" / "config" / "officina.json"
 # O8-APPROFONDIMENTI (24/11/2026): anche il workflow di partenza del progetto finale (O10) prende le versioni dalla
 # stessa config di O7. Un difetto voluto dell'esercizio (un'action su un ramo invece che su una versione) si dichiara
 # con «<<ramo NOME>>»: scritto nel modello, mai una versione scritta a mano.
+# O10-APPROFONDIMENTI (25/11/2026): nel progetto finale il file del controllo prima del rilascio e' un PEZZO PRONTO
+# (o10/pronti/valutazioni.yml, gia' giusto): lo genera il modello valutazioni.pronto.yml.
 MODELLI_MATERIALE = {
     "o7/valuta_agente.iniziale.yml": ("modelli/valuta_agente.iniziale.yml", "13"),
-    "o10/partenza/valutazioni.yml": ("modelli/valutazioni.partenza.yml", "13"),
+    "o10/pronti/valutazioni.yml": ("modelli/valutazioni.pronto.yml", "13"),
 }
 SEGNAPOSTO = re.compile(r"<<versione ([\w./-]+)>>")
 SEGNAPOSTO_RAMO = re.compile(r"<<ramo ([\w./-]+)>>")
@@ -98,25 +100,26 @@ COPIE_DI_LAVORO = {
     "officina/o9/gitignore_progetto": "o9/gitignore.iniziale",  # non «.gitignore»: dentro la cartella agirebbe davvero
     "officina/o9/registro.json": "o9/registro.iniziale.json",
 }
-# progetto finale (O10): la cartella del progetto parte dalle versioni difettose di O1-O9 (stessi file iniziali di e16)
+# progetto finale (O10): la cartella del progetto parte dagli stessi file iniziali dell'esercizio 16: i pezzi di nucleo da
+# sistemare (o10/partenza/, o9/) e i pezzi pronti gia' giusti (o10/pronti/, alcuni presi da o2, o5, o6)
 _O10 = "officina/o10/agente_crm/"
 COPIE_DI_LAVORO.update({_O10 + dest: sorgente for dest, sorgente in {
     "Dockerfile": "o10/partenza/Dockerfile",
     "docker-compose.yml": "o10/partenza/docker-compose.yml",
-    "requirements.txt": "o10/partenza/requirements.txt",
-    "app/replies.py": "o2/campagne-crm/replies.py",
+    "requirements.txt": "o10/pronti/requirements.txt",
+    "app/replies.py": "o10/pronti/replies.py",
     "schema/lead.schema.json": "o10/partenza/schema/lead.schema.json",
     "strumenti_crm.json": "o10/partenza/strumenti_crm.json",
     "mcp.json": "o10/partenza/mcp.json",
-    "assistente.json": "o5/assistente.iniziale.json",
-    ".devcontainer/devcontainer.json": "o6/devcontainer_da_sistemare.json",
+    "assistente.json": "o10/pronti/assistente.json",
+    ".devcontainer/devcontainer.json": "o10/pronti/devcontainer.json",
     "versioni.json": "o10/partenza/versioni.json",
     "istruzioni_agente_risposte.md": "o10/partenza/istruzioni_agente_risposte.md",
-    ".github/workflows/valutazioni.yml": "o10/partenza/valutazioni.yml",
+    ".github/workflows/valutazioni.yml": "o10/pronti/valutazioni.yml",
     "tracce.json": "o10/partenza/tracce.json",
     "politica_agente.json": "o9/politica_agente.iniziale.json",
     "registro.json": "o9/registro.iniziale.json",
-    "corpus_attacchi.json": "o10/partenza/corpus_attacchi.json",
+    "corpus_attacchi.json": "o10/pronti/corpus_attacchi.json",
     "CONSEGNA.json": "o10/partenza/CONSEGNA.json",
 }.items()})
 # codice del corso condiviso fra correttore e Codespace (stesse funzioni, stesso esito)

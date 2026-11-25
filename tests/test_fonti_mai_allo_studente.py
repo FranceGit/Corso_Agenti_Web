@@ -193,7 +193,9 @@ def test_nessuna_risposta_della_shell_contiene_fonti_o_bibliografia(tmp_path, li
 
 
 def test_i_dati_hanno_davvero_le_sigle_che_il_server_toglie(app_vera):
-    """Senza sigle nei dati la prova generale non proverebbe niente: le citazioni ci sono (L1 e Officina)."""
+    """Senza sigle nei dati la prova generale non proverebbe niente: le citazioni ci sono nel Livello 1. O10-APPROFONDIMENTI
+    (25/11/2026): le ultime lezioni dell'Officina con le sigle nel testo (PO10.1-PO10.4) sono riscritte senza: l'Officina
+    non ne ha piu' (lo controlla anche questa prova), e il Livello 1 basta a provare il ripulitore sui dati veri."""
     app, _ = app_vera
     rip: Ripulitore = app.state.ripulitore
     contate = {"l1": 0, "officina": 0}
@@ -204,7 +206,7 @@ def test_i_dati_hanno_davvero_le_sigle_che_il_server_toglie(app_vera):
         dati = json.loads(f.read_text(encoding="utf-8"))
         dati.pop("fonti", None)
         contate["officina"] += sum(1 for t in _testi(dati) for m in re.finditer(r"\[([^\[\]\n]{1,200})\]", t) if rip._e_citazione(m.group(1)))
-    assert contate["l1"] > 0 and contate["officina"] > 0, contate
+    assert contate["l1"] > 0 and contate["officina"] == 0, contate
 
 
 def test_bibliografia_non_e_una_pagina_dello_studente(app_vera):

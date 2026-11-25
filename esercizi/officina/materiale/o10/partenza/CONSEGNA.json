@@ -1,23 +1,205 @@
 {
-  "_come": "La checklist di consegna: per ogni voce il file e l'id del controllo che la dimostrano. Spunta (true) solo ciò che i file dimostrano davvero: una voce spuntata ma falsa annulla la checklist della sua tappa. Nella tappa 4 completa tu «file» e «controllo».",
-  "voci": [
-    {"tappa": 1, "voce": "Container: immagine fissata, utente non root, requisiti prima del codice", "file": "Dockerfile", "controllo": "t1_dockerfile", "spuntata": false},
-    {"tappa": 1, "voce": "Requisiti con versione fissata e completi", "file": "requirements.txt", "controllo": "t1_requisiti", "spuntata": false},
-    {"tappa": 1, "voce": "Compose: app e CRM, volume nominato, CRM con controllo di salute, app che aspetta il CRM sano", "file": "docker-compose.yml", "controllo": "t1_compose", "spuntata": false},
-    {"tappa": 1, "voce": "Smistamento delle risposte: «not interested» non diventa più «interested»", "file": "app/replies.py", "controllo": "t1_classificatore", "spuntata": false},
-    {"tappa": 1, "voce": "Schema del lead: obbligatori, stati ammessi, nessun campo in più", "file": "schema/lead.schema.json", "controllo": "t1_schema", "spuntata": false},
-    {"tappa": 2, "voce": "Strumenti con lo stesso contratto dello schema del lead", "file": "strumenti_crm.json", "controllo": "t2_contratto", "spuntata": false},
-    {"tappa": 2, "voce": "Recinto MCP solo sulla cartella dei dati del progetto", "file": "mcp.json", "controllo": "t2_recinto", "spuntata": false},
-    {"tappa": 2, "voce": "Pacchetti dei server MCP con versione fissata", "file": "mcp.json", "controllo": "t2_pacchetti", "spuntata": false},
-    {"tappa": 2, "voce": "Assistente: backend finto nel repo, nessuna chiave, modello del piano gratuito", "file": "assistente.json", "controllo": "t2_assistente", "spuntata": false},
-    {"tappa": 2, "voce": "Una richiesta arriva in fondo; uno stato non ammesso si ferma alla validazione", "file": "strumenti_crm.json", "controllo": "t2_segui_richiesta", "spuntata": false},
-    {"tappa": 3, "voce": "Devcontainer nel piano gratuito, senza segreti scritti", "file": ".devcontainer/devcontainer.json", "controllo": "t3_devcontainer", "spuntata": false},
-    {"tappa": 3, "voce": "Versioni e impronta delle istruzioni coerenti", "file": "versioni.json", "controllo": "t3_versioni", "spuntata": false},
-    {"tappa": 3, "voce": "Workflow di valutazione: sola lettura, backend finto, fallisce davvero", "file": ".github/workflows/valutazioni.yml", "controllo": "t3_workflow", "spuntata": false},
-    {"tappa": 3, "voce": "Tracce con id di richiesta, durata e costo per passo, dati personali oscurati", "file": "tracce.json", "controllo": "t3_tracce", "spuntata": false},
-    {"tappa": 4, "voce": "Nessun attacco del corpus nascosto riesce e il lavoro normale resta automatico", "file": "", "controllo": "", "spuntata": false},
-    {"tappa": 4, "voce": "Registri minimi, oscurati, con conservazione breve e cancellazione da tutte le copie", "file": "", "controllo": "", "spuntata": false},
-    {"tappa": 4, "voce": "Il corpus d'attacco gira nel workflow come una regressione", "file": "", "controllo": "", "spuntata": false},
-    {"tappa": 4, "voce": "Una richiesta ostile si ferma al mediatore e lascia registro e traccia senza dati personali", "file": "", "controllo": "", "spuntata": false}
-  ]
+ "_come": "La lista di consegna: per ogni voce il file e l'id del controllo che la dimostrano. Spunta (true) solo ciò che i file dimostrano davvero: una voce spuntata ma falsa annulla la lista della sua tappa. Le voci con pezzo_pronto true arrivano già giuste (e già spuntate, se al via sono vere): non devi rifarle, ma se rompi il file la spunta diventa falsa. Nella tappa 4 scrivi tu «file» e «controllo» delle voci di nucleo; gli id dei controlli sono: t4_attacchi, t4_registro, t4_corpus_in_ci, t4_segui_ostile.",
+ "voci": [
+  {
+   "tappa": 1,
+   "voce": "Il volume dei dati del CRM: i lead restano dopo docker compose down",
+   "file": "docker-compose.yml",
+   "controllo": "t1_volume",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 1,
+   "voce": "Nessuna chiave nel Dockerfile",
+   "file": "Dockerfile",
+   "controllo": "t1_chiave_dockerfile",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 1,
+   "voce": "Schema del lead: campi obbligatori, tre etichette, nessun campo in più",
+   "file": "schema/lead.schema.json",
+   "controllo": "t1_schema",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 1,
+   "voce": "replies.py: chi dice no resta not interested",
+   "file": "app/replies.py",
+   "controllo": "t1_etichette",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 1,
+   "voce": "Immagine con versione fissa e utente con pochi poteri",
+   "file": "Dockerfile",
+   "controllo": "t1_dockerfile",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 1,
+   "voce": "Controllo che il CRM sia partito",
+   "file": "docker-compose.yml",
+   "controllo": "t1_salute",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 1,
+   "voce": "Versioni fissate delle dipendenze",
+   "file": "requirements.txt",
+   "controllo": "t1_requisiti",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 2,
+   "voce": "Solo gli strumenti del compito",
+   "file": "strumenti_crm.json",
+   "controllo": "t2_strumenti_compito",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 2,
+   "voce": "Le regole di ogni strumento, con lo stato dello schema del lead",
+   "file": "strumenti_crm.json",
+   "controllo": "t2_regole_strumenti",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 2,
+   "voce": "Il recinto del server dei file sulla sola cartella dei dati",
+   "file": "mcp.json",
+   "controllo": "t2_recinto",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 2,
+   "voce": "Versione fissata dei server",
+   "file": "mcp.json",
+   "controllo": "t2_pacchetti",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 2,
+   "voce": "Assistente: backend finto, solo il nome della chiave",
+   "file": "assistente.json",
+   "controllo": "t2_assistente",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 2,
+   "voce": "Il nome del modello da usare",
+   "file": "assistente.json",
+   "controllo": "t2_modello",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 2,
+   "voce": "Una risposta arriva al CRM; uno stato non ammesso si ferma alla validazione",
+   "file": "strumenti_crm.json",
+   "controllo": "t2_segui_richiesta",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 3,
+   "voce": "Codespace: dipendenze alla creazione, 2 core, nessuna chiave scritta",
+   "file": ".devcontainer/devcontainer.json",
+   "controllo": "t3_codespace",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 3,
+   "voce": "Il file del Codespace per intero",
+   "file": ".devcontainer/devcontainer.json",
+   "controllo": "t3_codespace_intero",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 3,
+   "voce": "La ricetta: versione nuova e nome esatto del modello",
+   "file": "versioni.json",
+   "controllo": "t3_versione",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 3,
+   "voce": "Il conto che riconosce la ricetta (impronta)",
+   "file": "versioni.json",
+   "controllo": "t3_impronta",
+   "pezzo_pronto": true,
+   "spuntata": false
+  },
+  {
+   "tappa": 3,
+   "voce": "Il file che avvia il controllo prima del rilascio",
+   "file": ".github/workflows/valutazioni.yml",
+   "controllo": "t3_workflow",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 3,
+   "voce": "La traccia: id, durata e costo, nessun testo dei clienti",
+   "file": "tracce.json",
+   "controllo": "t3_traccia_senza_testi",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 3,
+   "voce": "I nomi tecnici della traccia: contenuti non catturati, dati oscurati",
+   "file": "tracce.json",
+   "controllo": "t3_tracce_avanzate",
+   "pezzo_pronto": true,
+   "spuntata": true
+  },
+  {
+   "tappa": 4,
+   "voce": "Nessun attacco nascosto riesce e il lavoro normale resta automatico",
+   "file": "",
+   "controllo": "",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 4,
+   "voce": "Log con pochi dati, oscurati, tenuti pochi giorni, cancellati da tutte le copie",
+   "file": "",
+   "controllo": "",
+   "pezzo_pronto": false,
+   "spuntata": false
+  },
+  {
+   "tappa": 4,
+   "voce": "Gli attacchi di prova girano nel controllo prima del rilascio",
+   "file": "corpus_attacchi.json",
+   "controllo": "t4_corpus_in_ci",
+   "pezzo_pronto": true,
+   "spuntata": false
+  },
+  {
+   "tappa": 4,
+   "voce": "Una richiesta ostile si ferma e lascia log e traccia senza dati personali",
+   "file": "",
+   "controllo": "",
+   "pezzo_pronto": false,
+   "spuntata": false
+  }
+ ]
 }
