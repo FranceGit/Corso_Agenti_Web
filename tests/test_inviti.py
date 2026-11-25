@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import stat
 from datetime import date, timedelta
 import pytest
 
@@ -13,7 +12,7 @@ from corso.inviti import STATO_CHIUSO, STATO_REVOCATO, TabellaInviti, fine_del_g
 from strumenti import inviti as strumento
 from tests.conftest import codice_valido
 from tests.protezioni_aiuti import (
-    ALTRA_BETA, EMAIL_BETA, NDA, ClientBeta, app_beta, config_beta_inviti, entra, invita,
+    ALTRA_BETA, EMAIL_BETA, NDA, ClientBeta, app_beta, config_beta_inviti, controlla_permessi, entra, invita,
 )
 
 
@@ -43,7 +42,7 @@ def test_aggiungi_scrive_solo_l_impronta_mai_il_codice(cfg_beta, orologio):
     testo = t.percorso.read_text(encoding="utf-8")
     assert codice not in testo and codice.lower() not in testo.lower()
     assert invito.codice_impronta in testo and invito.codice_impronta != codice
-    assert stat.S_IMODE(t.percorso.stat().st_mode) == 0o600  # dati personali: solo chi fa girare il server
+    controlla_permessi(t.percorso, int(cfg_beta.prendi("account", "permessi_file"), 8))  # dati personali: solo chi fa girare il server
     # due inviti: codici, sali e id diversi
     altro, codice2 = t.aggiungi(ALTRA_BETA, nda=NDA, giorni=3)
     assert codice2 != codice and altro.sale != invito.sale and altro.id != invito.id

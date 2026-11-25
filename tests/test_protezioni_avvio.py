@@ -15,11 +15,14 @@ from corso.app import crea_app
 from corso.config import RADICE_PROGETTO, Config
 from corso.errori import ErroreConfigurazione
 from corso.protezioni import (
-    NON_ANCORA_REALIZZATE, PROFILO_ALPHA, PROFILO_BETA, VARIABILE_SEGRETO_FILIGRANA, config_di_profilo, profilo,
+    NON_ANCORA_REALIZZATE, PROFILO_ALPHA, PROFILO_BETA, config_di_profilo, profilo, variabile_segreto_filigrana,
     verifica_avvio,
 )
-from tests.conftest import EMAIL, codice_valido, config_da
+from tests.conftest import EMAIL, VARIABILE_SEGRETO_FILIGRANA, codice_valido, config_da
 from tests.protezioni_aiuti import config_beta
+
+# il profilo beta pretende la filigrana invisibile (P5) e quindi il suo segreto: ambiente con un segreto di prova
+AMB = {VARIABILE_SEGRETO_FILIGRANA: "s" * 64}
 
 # condizione violata -> chiave che l'errore deve nominare
 CONDIZIONI = [
@@ -29,6 +32,7 @@ CONDIZIONI = [
     ("protezioni.consegna.attiva", False),
     ("protezioni.registro.attivo", False),
     ("protezioni.filigrana_visibile.attiva", False),
+    ("protezioni.filigrana_invisibile.attiva", False),
     ("account.cookie_secure", False),
     ("account.sessioni_per_utente", None),
     ("account.sessioni_per_utente", 2),
@@ -49,13 +53,13 @@ def test_config_di_oggi_e_profilo_alpha_e_parte_senza_vincoli(cfg):
 
 
 def test_config_beta_vera_supera_il_controllo(dati_config):
-    assert verifica_avvio(config_beta(dati_config), {}) == PROFILO_BETA
+    assert verifica_avvio(config_beta(dati_config), AMB) == PROFILO_BETA
 
 
 @pytest.mark.parametrize("chiave,valore", CONDIZIONI)
 def test_beta_non_parte_con_una_condizione_violata(dati_config, chiave, valore):
     with pytest.raises(ErroreConfigurazione) as e:
-        verifica_avvio(config_beta(dati_config, **{chiave: valore}), {})
+        verifica_avvio(config_beta(dati_config, **{chiave: valore}), AMB)
     assert chiave in str(e.value) and "non parte" in str(e.value)
 
 
@@ -77,8 +81,17 @@ def test_segreto_della_filigrana_invisibile(dati_config):
         verifica_avvio(cfg, {VARIABILE_SEGRETO_FILIGRANA: "x" * (minimo - 1)})
     assert "byte_minimi_segreto" in str(e.value)
     assert verifica_avvio(cfg, {VARIABILE_SEGRETO_FILIGRANA: "x" * minimo}) == PROFILO_BETA
-    # filigrana invisibile spenta: il segreto non serve (il lotto P5 puo' seguire)
-    assert verifica_avvio(config_beta(dati_config), {}) == PROFILO_BETA
+    # P5: il nome della variabile sta in config, il profilo beta accende la filigrana e il segreto vuoto non vale
+    assert variabile_segreto_filigrana(cfg) == VARIABILE_SEGRETO_FILIGRANA
+    assert config_beta(dati_config).prendi("protezioni", "filigrana_invisibile", "attiva") is True
+    with pytest.raises(ErroreConfigurazione, match="manca la variabile"):
+        verifica_avvio(cfg, {VARIABILE_SEGRETO_FILIGRANA: ""})
+    dati = copy.deepcopy(dati_config)
+    dati["protezioni"]["filigrana_invisibile"]["variabile_segreto"] = "ALTRA_VARIABILE_DI_PROVA"
+    altra = config_beta(dati)
+    with pytest.raises(ErroreConfigurazione, match="ALTRA_VARIABILE_DI_PROVA"):
+        verifica_avvio(altra, AMB)
+    assert verifica_avvio(altra, {"ALTRA_VARIABILE_DI_PROVA": "s" * minimo}) == PROFILO_BETA
 
 
 def test_segreto_letto_dall_ambiente_vero(dati_config, monkeypatch):
@@ -92,7 +105,7 @@ def test_segreto_letto_dall_ambiente_vero(dati_config, monkeypatch):
 
 def test_protezioni_non_ancora_realizzate_dichiarate_nel_log(dati_config, caplog):
     with caplog.at_level("WARNING", logger="corso.protezioni"):
-        verifica_avvio(config_beta(dati_config), {})
+        verifica_avvio(config_beta(dati_config), AMB)
     accese = [c for c in NON_ANCORA_REALIZZATE if config_beta(dati_config).prendi(*c)]
     assert len(caplog.records) == len(accese)
     for chiavi in accese:

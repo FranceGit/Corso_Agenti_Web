@@ -98,15 +98,15 @@ def test_beta_due_inviti_testi_diversi_e_data_che_cambia(dati_config, tmp_path, 
 def test_profilo_beta_vero_accende_la_filigrana_e_la_pretende(dati_config):
     cfg = config_beta(dati_config)
     assert cfg.prendi("protezioni", "filigrana_visibile", "attiva") is True
-    assert verifica_avvio(cfg, {}) == "beta"
+    assert verifica_avvio(cfg) == "beta"
     with pytest.raises(ErroreConfigurazione, match="protezioni.filigrana_visibile.attiva"):
-        verifica_avvio(config_beta(dati_config, **{f"{SEZIONE}.attiva": False}), {})
+        verifica_avvio(config_beta(dati_config, **{f"{SEZIONE}.attiva": False}))
     assert ("protezioni", "filigrana_visibile", "attiva") not in NON_ANCORA_REALIZZATE
 
 
 def test_beta_senza_piu_avviso_di_protezione_mancante(dati_config, caplog):
     with caplog.at_level("WARNING", logger="corso.protezioni"):
-        verifica_avvio(config_beta(dati_config), {})
+        verifica_avvio(config_beta(dati_config))
     assert not any("filigrana_visibile" in r.getMessage() for r in caplog.records)
 
 

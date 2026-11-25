@@ -272,10 +272,12 @@ try {
     const cb = client();
     controlla((await ca.entra(A.email, A.codice)).status === 200 && (await cb.entra(B.email, B.codice)).status === 200, "(P5) tester A e B entrano");
     const lezione = async (c) => JSON.stringify((await (await c.fetch(`/api/pillole/${conLezione}?lingua=it`)).json()).lezione);
-    controlla((await lezione(ca)) !== (await lezione(cb)), `(P5) la stessa scheda ${conLezione} arriva con testi diversi ai due inviti`);
+    const primaA = await lezione(ca);
+    controlla(primaA !== (await lezione(cb)), `(P5) la stessa scheda ${conLezione} arriva con testi diversi ai due inviti`);
+    controlla(primaA === (await lezione(ca)), `(P5) lo stesso invito riceve sempre lo stesso testo della scheda ${conLezione}`);
     dopoLeFinestre();
   } else {
-    avvisi.push("P5 filigrana invisibile non ancora realizzata: prova «testi diversi per due inviti» saltata (si accende con protezioni.filigrana_invisibile.attiva in esercizi/collaudo/flusso_beta.json)");
+    avvisi.push("P5 filigrana invisibile spenta in esercizi/collaudo/flusso_beta.json (protezioni.filigrana_invisibile.attiva): prova «testi diversi per due inviti» saltata");
   }
 
   // ---------------------------------------------------------------- 10. invito revocato durante l'uso

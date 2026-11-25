@@ -97,3 +97,21 @@ def chiudi_officina(app, email: str = EMAIL_BETA) -> None:
     st = motore.stato(email)
     st.percorsi_completati = 0
     motore.archivio.salva(st)
+
+
+# ------------------------------------------------------------ permessi dei file (Windows; corso/permessi_file.py)
+
+import stat  # noqa: E402
+
+from corso import permessi_file  # noqa: E402
+
+
+def controlla_permessi(percorso: Path, atteso: int, app=None) -> None:
+    """Dove il sistema ha permessi POSIX: il file ha esattamente i permessi attesi. Dove non li ha (Windows) il codice
+    non li puo' applicare: si controlla che l'avviso esista e, se c'e' il server, che l'abbia scritto all'avvio."""
+    if permessi_file.permessi_posix():
+        assert oct(stat.S_IMODE(percorso.stat().st_mode)) == oct(atteso)
+    else:
+        assert "accessibile solo all'utente" in permessi_file.avviso()
+        if app is not None:
+            assert app.state.avviso_permessi and "accessibile solo all'utente" in app.state.avviso_permessi

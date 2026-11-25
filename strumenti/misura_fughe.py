@@ -18,6 +18,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
+import secrets
 import shutil
 import sys
 import tempfile
@@ -35,7 +37,7 @@ import uvicorn  # noqa: E402
 from corso.app import crea_app  # noqa: E402
 from corso.config import Config, carica_config  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
-from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo  # noqa: E402
+from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
 
 EMAIL_ESTRANEO = "chiunque@esempio.invalid"
 EMAIL_TESTER = "tester.misura@esempio.invalid"
@@ -59,6 +61,17 @@ def ha_chiave(x, chiavi) -> bool:
     return isinstance(x, list) and any(ha_chiave(v, chiavi) for v in x)
 
 
+def prepara_segreto_di_misura(cfg: Config) -> bool:
+    """Profilo beta con la filigrana invisibile accesa (PROTEZIONI P5): il server pretende il segreto. Se la variabile
+    d'ambiente manca, per la sola misura si genera un segreto casuale in memoria (mai su disco) e lo si dichiara
+    nell'uscita (filigrana_invisibile.segreto_di_misura_generato). Restituisce True se l'ha generato."""
+    variabile = variabile_segreto_filigrana(cfg)
+    if not cfg.prendi("protezioni", "filigrana_invisibile", "attiva", tipo=bool) or os.environ.get(variabile):
+        return False
+    os.environ[variabile] = secrets.token_hex(cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int))
+    return True
+
+
 def main(argomenti: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--profilo", choices=PROFILI, required=True)
@@ -74,10 +87,12 @@ def main(argomenti: list[str] | None = None) -> int:
         dati = copy.deepcopy(config_di_profilo(base_cfg, PROFILO_BETA)._dati)
         dati["percorsi_file"]["inviti"] = str(tmp / "inviti" / "inviti.json")  # tabella di prova, mai quella vera
         cfg = Config(dati, "config di misura [beta]")
+        segreto_generato = prepara_segreto_di_misura(cfg)
         codice = TabellaInviti(cfg, orologio, crea_se_manca=True).aggiungi(EMAIL_TESTER, nda=date.today())[1]
         email = EMAIL_TESTER
     else:
         cfg, codice, email = base_cfg, codice_condiviso, EMAIL_ESTRANEO
+        segreto_generato = False
     app = crea_app(cfg, orologio=orologio, cartella_stato=tmp / "stato", cartella_esercizi=tmp / "esercizi")
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.porta, log_level="error"))
     filo = threading.Thread(target=server.run, daemon=True)
@@ -91,7 +106,8 @@ def main(argomenti: list[str] | None = None) -> int:
     pausa = 2 * max(cfg.prendi("protezioni", "limiti", n, "finestra_secondi", tipo=int)
                     for n in ("richieste_per_utente", "richieste_per_ip", "accesso_per_ip"))
     R: dict = {"profilo": a.profilo, "limiti_attivi": cfg.prendi("protezioni", "limiti", "attivi"),
-               "consegna_attiva": cfg.prendi("protezioni", "consegna", "attiva")}
+               "consegna_attiva": cfg.prendi("protezioni", "consegna", "attiva"),
+               "filigrana_invisibile": {**app.state.filigrana_invisibile, "segreto_di_misura_generato": segreto_generato}}
 
     def entra(email: str, codice: str) -> tuple[int, httpx.Client, str]:
         c = httpx.Client(base_url=base, timeout=60)

@@ -7,7 +7,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
 from datetime import date, timedelta
 
 import pytest
@@ -23,7 +22,7 @@ from corso.protezioni import NON_ANCORA_REALIZZATE, verifica_avvio
 from corso.registro import EVENTI, Registro, cartella_del_registro, file_del_giorno, giorno_del_file
 from tests.conftest import EMAIL, codice_valido, config_da
 from tests.protezioni_aiuti import (
-    ALTRA_BETA, EMAIL_BETA, ClientBeta, app_beta, apri_officina, config_beta, config_beta_inviti, invita, metti,
+    ALTRA_BETA, EMAIL_BETA, ClientBeta, app_beta, apri_officina, config_beta, config_beta_inviti, controlla_permessi, invita, metti,
     pillole_del_percorso,
 )
 
@@ -106,7 +105,7 @@ def test_eventi_di_una_persona_senza_email_ne_indirizzo_intero(beta, orologio):
     # un solo file, quello del giorno (UTC), leggibile solo dall'utente del server
     (f,) = app.state.registro.cartella.glob("*.jsonl")
     assert f == file_del_giorno(app.state.registro.cartella, orologio().date())
-    assert oct(os.stat(f).st_mode & 0o777) == oct(int(cfg.prendi("protezioni", "registro", "permessi_file"), 8))
+    controlla_permessi(f, int(cfg.prendi("protezioni", "registro", "permessi_file"), 8), app)
 
 
 def test_rifiuti_scadenze_sostituzioni_e_limiti(beta, dati_config, tmp_path, orologio):
@@ -253,9 +252,9 @@ def test_alpha_nessun_file_di_registro(tmp_path, orologio):
 def test_beta_pretende_il_registro_e_non_lo_segnala_piu_come_mancante(dati_config, caplog):
     assert ("protezioni", "registro", "attivo") not in NON_ANCORA_REALIZZATE
     with pytest.raises(ErroreConfigurazione, match="protezioni.registro.attivo"):
-        verifica_avvio(config_beta(dati_config, **{"protezioni.registro.attivo": False}), {})
+        verifica_avvio(config_beta(dati_config, **{"protezioni.registro.attivo": False}))
     with caplog.at_level(logging.WARNING):
-        verifica_avvio(config_beta(dati_config), {})
+        verifica_avvio(config_beta(dati_config))
     assert "protezioni.registro" not in caplog.text
 
 

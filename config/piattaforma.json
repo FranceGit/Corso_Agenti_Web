@@ -127,6 +127,8 @@
     "_why_cookie_secure": "PROTEZIONI (F9): true = il cookie di sessione viaggia solo su HTTPS (attributo Secure). false in alpha perche' il server locale di France e' su http://127.0.0.1; il profilo beta lo pretende true (corso/protezioni.py).",
     "sessioni_per_utente": null,
     "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 sessione_sostituita.",
+    "permessi_file": "600",
+    "_why_permessi_file": "Permessi (ottale) della tabella degli inviti e del file delle sessioni quando li scrive il server: leggibili solo dall'utente del server (dati personali). Su un sistema senza permessi POSIX (Windows) il codice non puo' applicarli: il server lo scrive nel log all'avvio e il collaudo beta nella riga AVVISI (corso/permessi_file.py).",
     "persistenza_sessioni": false,
     "cartella_sessioni": "sessioni",
     "file_sessioni": "sessioni_attive.json",
@@ -180,7 +182,7 @@
   "protezioni": {
     "_why": "Protezioni del corso per la beta (PROGETTO_PROTEZIONI_v01, approvate da France il 23/11/2026: copia faticosa, poco utile, rintracciabile). Ogni protezione ha il suo interruttore esplicito; 'profilo' serve solo al controllo d'avvio (corso/protezioni.py).",
     "profilo": "alpha",
-    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1 e (se filigrana_invisibile.attiva) la variabile d'ambiente CORSO_FILIGRANA_SEGRETO.",
+    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1, filigrana_invisibile.attiva e il segreto nella variabile d'ambiente filigrana_invisibile.variabile_segreto.",
     "file_profili": {
       "_why": "File di sole differenze applicate sopra questa config quando si avvia con 'python server.py --profilo beta' (percorso relativo alla radice). Una chiave del file che non esiste qui e' un errore. Senza --profilo vale questa config cosi' com'e'.",
       "beta": "config/profilo_beta.json"
@@ -283,9 +285,52 @@
       "_why_dimensione_carattere_px": "Corpo del testo della filigrana in pixel CSS (carattere: quello della pagina)."
     },
     "filigrana_invisibile": {
-      "_why": "Filigrana invisibile nei testi (sinonimi scelti per invito). Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P5. Il profilo beta NON la pretende accesa (puo' seguire di qualche giorno), ma se e' accesa pretende il segreto nella variabile d'ambiente CORSO_FILIGRANA_SEGRETO, lungo almeno byte_minimi_segreto: mai in un file del repo.",
+      "_why": "Filigrana invisibile nei testi (PROTEZIONI P5, progetto §2.2.2, corso/filigrana.py): in profilo beta ogni invito riceve i testi delle schede e gli enunciati delle domande con alcune parole in una forma equivalente scelta per lui (tabella approvata da France il 25/11/2026, dati/filigrana_varianti.json); strumenti/rintraccia_estratto.py risale all'invito da un estratto copiato. In alpha e' spenta (testi identici byte per byte) e il server lo dichiara nel log. Il profilo beta la accende e il controllo d'avvio la pretende, con il segreto nella variabile d'ambiente variabile_segreto: mai in un file del repo.",
       "attiva": false,
-      "byte_minimi_segreto": 32
+      "_why_attiva": "Interruttore della sola filigrana invisibile. Conta solo in profilo beta (config/profilo_beta.json la mette a true); in alpha resta spenta anche se true.",
+      "variabile_segreto": "CORSO_FILIGRANA_SEGRETO",
+      "_why_variabile_segreto": "Nome della variabile d'ambiente che porta il segreto. Il segreto NON sta mai in un file del progetto: chi lo conosce puo' calcolare la filigrana di chiunque. Va conservato (copia offline): senza il segreto usato in beta le copie non si rintracciano piu'.",
+      "byte_minimi_segreto": 32,
+      "_why_byte_minimi_segreto": "Un segreto corto si indovina per tentativi: 32 byte (256 bit) e' la misura della funzione HMAC-SHA256 usata.",
+      "file_varianti": "dati/filigrana_varianti.json",
+      "_why_file_varianti": "Tabella delle forme equivalenti IT ed EN e delle regole di testo (approvata da France il 25/11/2026; copia leggibile in TABELLA_SINONIMI_v01.md, rigenerabile con strumenti/filigrana_tabella.py). Va congelata durante la beta: cambiarla rende meno leggibili le copie gia' consegnate.",
+      "forza_forma": null,
+      "_why_forza_forma": "Solo per il collaudo dell'impaginazione: «prima» o «piu_lunga» danno a tutti la stessa forma (il caso peggiore di lunghezza). null = scelta per invito (uso normale). Con un valore diverso da null nessuna copia e' rintracciabile e il server lo scrive nel log come avviso.",
+      "parametro_lingua": "lingua",
+      "_why_parametro_lingua": "Nome del parametro della richiesta che dice la lingua (lo stesso delle rotte /api).",
+      "campi_esclusi": ["scenario", "comando", "comandi", "codice", "riga", "righe", "opzioni", "glossario", "titolo",
+                        "codice_visibile", "stato_animazione", "componente", "id", "concetti", "perche", "spiegazione",
+                        "risposta_giusta", "laboratorio"],
+      "_why_campi_esclusi": "Cintura di sicurezza sopra la lista dei campi ammessi: se un campo di «rotte» passa da uno di questi nomi il server non parte. Qui stanno i dati delle scene (scenario: comandi, codice, file, soluzioni delle attivita'), le opzioni e le risposte delle domande, il glossario e i titoli.",
+      "rotte": [
+        {
+          "tipo": "pillola",
+          "metodo": "GET",
+          "rotta": "/api(/officina)?/pillole/[^/]+",
+          "campi": ["obiettivo", "lezione.sottotitolo", "lezione.segmenti[].narrazione[]", "lezione.segmenti[].prova",
+                    "lezione.segmenti[].prova_tu.dove", "lezione.segmenti[].prova_tu.fai[]", "lezione.segmenti[].prova_tu.guarda"],
+          "_why": "Testi di prosa della scheda: obiettivo, sottotitolo, narrazione (finestra 1) e «Prova tu». I nomi dei pulsanti fra «» restano intatti (regole_testo della tabella)."
+        },
+        {
+          "tipo": "domanda",
+          "metodo": "GET",
+          "rotta": "/api(/officina)?/(spicchi/[^/]+|debriefing)/domanda",
+          "campi": ["testo"],
+          "_why": "Solo l'enunciato della domanda: opzioni, risposte giuste e spiegazioni non si toccano (restano valide le regole sulla lunghezza delle opzioni)."
+        }
+      ],
+      "_why_rotte": "Lista degli AMMESSI: la filigrana entra solo nelle risposte di queste rotte e solo in questi campi («.» fra le chiavi, «[]» per gli elementi di una lista). Tutto il resto esce byte per byte come senza filigrana. La scelta si calcola al momento della consegna sul testo di quel momento: vale per qualunque testo, anche dopo una revisione dei contenuti.",
+      "parole_contesto_minime": 3,
+      "_why_parole_contesto_minime": "Rintraccio: un punto dell'estratto si riconosce solo se almeno 3 parole di contesto (fra prima e dopo) combaciano con un punto del corso. Meno = troppi scambi fra frasi simili.",
+      "punti_minimi_attribuzione": 5,
+      "_why_punti_minimi_attribuzione": "Sotto 5 punti letti lo strumento non indica nessuno (progetto §2.2.2 punto 7.5).",
+      "probabilita_caso_massima": 0.01,
+      "_why_probabilita_caso_massima": "Attribuzione FORTE solo se la probabilita' che un invito qualunque dell'elenco arrivi per caso agli stessi punti concordi e' al massimo l'1%. Sopra, il verdetto e' DEBOLE (indizio, non prova).",
+      "campo_id_inviti": "id",
+      "chiave_elenco_inviti": "inviti",
+      "_why_campo_id_inviti": "Come leggere il file degli inviti passato a strumenti/rintraccia_estratto.py: elenco di stringhe, elenco di oggetti con questo campo, oppure oggetto con l'elenco sotto chiave_elenco_inviti (e' il formato della tabella degli inviti del server, account.inviti.file: si passa quella).",
+      "righe_classifica": 10,
+      "_why_righe_classifica": "Quante righe della classifica stampa lo strumento di rintraccio."
     }
   },
 

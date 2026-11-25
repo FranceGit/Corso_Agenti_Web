@@ -29,6 +29,7 @@ from pydantic import ValidationError
 from .config import Config
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .modello import Base
+from .permessi_file import applica as applica_permessi, ottale
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MODALITA_STUB = "stub"
@@ -97,6 +98,7 @@ class Sessioni:
             raise ErroreConfigurazione(f"{cfg.origine}: account.sessioni_per_utente deve essere null (nessun "
                                        f"vincolo) o un intero >= 1, trovato {massimo!r}")
         self.massimo: int | None = massimo
+        self.permessi = ottale(cfg, "account", "permessi_file")
         self._attive: dict[str, Sessione] = {}
         self._sostituite: dict[str, datetime] = {}
         self._inviti_sostituite: dict[str, str | None] = {}
@@ -134,7 +136,7 @@ class Sessioni:
         tmp.write_text(FileSessioni(attive=self._attive, sostituite=self._sostituite, progressivo=self._progressivo,
                                     inviti_sostituite=self._inviti_sostituite).model_dump_json(indent=1),
                        encoding="utf-8")
-        os.chmod(tmp, 0o600)
+        applica_permessi(tmp, self.permessi)  # dove il sistema non ha permessi POSIX lo dichiara l'avvio (corso/permessi_file.py)
         os.replace(tmp, self._file)
 
     def _togli_scadute(self, adesso: datetime) -> None:

@@ -16,7 +16,8 @@ import pytest
 
 from corso.config import RADICE_PROGETTO
 from corso.errori import ErroreConfigurazione
-from corso.protezioni import VARIABILE_SEGRETO_FILIGRANA
+from corso.config import carica_config
+from corso.protezioni import variabile_segreto_filigrana
 from strumenti import collaudo_beta as cb
 from tests.protezioni_aiuti import ClientBeta
 
@@ -113,10 +114,11 @@ def test_senza_node_o_senza_jsdom_il_flusso_e_saltato_e_dichiarato(radice):
     cartella, amb = radice
     finto = Finto()
     assert cb.main([], esegui=finto, ambiente=amb, node=None, cerca_node=False, stampa=lambda s: None) == 0
-    assert len(finto.comandi) == 2 and any("Node non installato" in r for r in esito(cartella) if r.startswith("AVVISI:"))
+    assert len(finto.comandi) == 2 and any("Node non installato" in r and CFG["come_installare_node"] in r
+                                           for r in esito(cartella) if r.startswith("AVVISI:"))
     # jsdom: ne' JSDOM_DIR ne' node_modules/jsdom nella radice
     assert cb.main([], esegui=Finto(), ambiente={}, node="node", stampa=lambda s: None) == 0
-    assert any("jsdom non trovato" in r for r in esito(cartella) if r.startswith("AVVISI:"))
+    assert any("jsdom non trovato" in r and CFG["come_installare_jsdom"] in r for r in esito(cartella) if r.startswith("AVVISI:"))
     # node_modules/jsdom nella radice del progetto: usata quella
     (cartella / "node_modules" / "jsdom").mkdir(parents=True)
     assert cb.cartella_jsdom({}) == str(cartella)
@@ -164,7 +166,7 @@ def test_esegui_comando_vero_e_tetto_di_tempo():
 
 def test_flusso_beta_json_ha_le_sezioni(tmp_path):
     beta = sc.leggi_beta()
-    assert beta["modifiche"]["protezioni.filigrana_invisibile.attiva"] is False  # P5 non ancora realizzata
+    assert beta["modifiche"]["protezioni.filigrana_invisibile.attiva"] is True  # P5 accesa nel collaudo
     f = tmp_path / "x.json"
     f.write_text(json.dumps({"modifiche": {}}), encoding="utf-8")
     with pytest.raises(ErroreConfigurazione, match="flusso"):
@@ -196,7 +198,7 @@ def test_server_beta_vero_con_inviti_e_informazioni(tmp_path, monkeypatch):
         info = json.loads((cartella / flusso["file_info"]).read_text(encoding="utf-8"))
         a, b = info["inviti"]
         assert [a["email"], b["email"]] == [i["email"] for i in flusso["inviti"]] and a["codice"] != b["codice"]
-        assert info["quota"] == 8 and info["filigrana_invisibile_attiva"] is False
+        assert info["quota"] == 8 and info["filigrana_invisibile_attiva"] is True
         assert len(info["pillole_l1"]) == len(info["modulo_di"]) and set(info["componente_di"]) <= set(info["pillole_l1"])
         assert info["cartella_registro"] == str(cartella / "registro_accessi")
         tabella = json.loads((cartella / "inviti" / "inviti.json").read_text(encoding="utf-8"))
@@ -217,10 +219,8 @@ def test_server_beta_vero_con_inviti_e_informazioni(tmp_path, monkeypatch):
         app.state.esercizi.chiudi()
 
 
-def test_p5_si_accende_con_una_riga_e_il_segreto_di_collaudo(tmp_path, monkeypatch):
-    beta = sc.leggi_beta()
-    beta["modifiche"]["protezioni.filigrana_invisibile.attiva"] = True
-    monkeypatch.setattr(sc, "leggi_beta", lambda: beta)
+def test_p5_accesa_e_segreto_di_collaudo_generato_se_manca(tmp_path, monkeypatch):
+    VARIABILE_SEGRETO_FILIGRANA = variabile_segreto_filigrana(carica_config())
     prima = os.environ.pop(VARIABILE_SEGRETO_FILIGRANA, None)
     try:
         cfg, _, base = sc.prepara_beta(tmp_path)

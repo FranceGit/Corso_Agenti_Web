@@ -10,7 +10,9 @@ Passi (valori in esercizi/collaudo/flusso_beta.json, sezione "collaudo_beta"):
      il passo e' SALTATO e lo dice la riga AVVISI (come i test delle animazioni in collaudo.ps1);
   3. le prove pytest delle protezioni ("prove_pytest").
 Scrive tutto nel file "file_esito" (radice del progetto). Ultime righe: "ESITO: VERDE" o "ESITO: ROSSO" e, se serve,
-"AVVISI: ..." (cio' che manca senza essere un guasto, per esempio una protezione non ancora realizzata).
+"AVVISI: ..." (cio' che manca senza essere un guasto: Node o jsdom assenti, con il modo di installarli; una protezione
+non ancora realizzata; un sistema senza permessi POSIX, cioe' Windows, dove i file con dati personali non ricevono
+permessi ristretti dal codice: corso/permessi_file.py).
 Codice d'uscita: 0 = verde (anche con avvisi), 1 = rosso.
 """
 from __future__ import annotations
@@ -30,6 +32,7 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 from corso.errori import ErroreConfigurazione  # noqa: E402
+from corso.permessi_file import avviso as avviso_permessi  # noqa: E402
 from corso.protezioni import NON_ANCORA_REALIZZATE  # noqa: E402
 
 FILE_BETA = RADICE / "esercizi" / "collaudo" / "flusso_beta.json"
@@ -65,7 +68,7 @@ def leggi_config(file: Path = FILE_BETA) -> dict:
     if not isinstance(sezione, dict):
         raise ErroreConfigurazione(f"{file}: manca la sezione 'collaudo_beta'")
     chiavi = ("fughe_da_chiudere", "esito_chiusa", "porta_misura", "porta_flusso", "raffica_accessi", "prove_pytest",
-              "file_esito", "secondi_massimi_passo")
+              "file_esito", "secondi_massimi_passo", "come_installare_node", "come_installare_jsdom")
     mancanti = [k for k in chiavi if k not in sezione]
     if mancanti:
         raise ErroreConfigurazione(f"{file}: collaudo_beta senza le chiavi {mancanti}")
@@ -102,7 +105,8 @@ def passo_flusso(cfg: dict, python: str, esegui: Esegui, ambiente: dict, node: s
     titolo = "FLUSSO DEL TESTER NEL BROWSER SIMULATO (flusso_beta.mjs)"
     jsdom = cartella_jsdom(ambiente)
     if node is None or jsdom is None:
-        motivo = "Node non installato" if node is None else "jsdom non trovato (JSDOM_DIR o node_modules/jsdom nella radice)"
+        motivo = (f"Node non installato: {cfg['come_installare_node']}" if node is None
+                  else f"jsdom non trovato (JSDOM_DIR o node_modules/jsdom nella radice): {cfg['come_installare_jsdom']}")
         return Passo(titolo, 0, f"SALTATO: {motivo}", [f"flusso nel browser simulato saltato: {motivo}"])
     codice, testo = esegui([node, str(FLUSSO), "--porta", str(cfg["porta_flusso"]), "--python", python],
                            cfg["secondi_massimi_passo"], {**ambiente, VARIABILE_JSDOM: jsdom})
@@ -117,9 +121,12 @@ def passo_pytest(cfg: dict, python: str, esegui: Esegui, ambiente: dict) -> Pass
 
 
 def avvisi_protezioni() -> list[str]:
-    """Protezioni pretese dal profilo beta ma non ancora realizzate (corso/protezioni.py, NON_ANCORA_REALIZZATE)."""
-    return [f"protezione {'.'.join(c[:-1])} non ancora realizzata (il controllo d'avvio la segnala nel log)"
-            for c in NON_ANCORA_REALIZZATE]
+    """Protezioni pretese dal profilo beta ma non ancora realizzate (corso/protezioni.py, NON_ANCORA_REALIZZATE) e,
+    su un sistema senza permessi POSIX (Windows), l'avviso sui file con dati personali (corso/permessi_file.py)."""
+    avvisi = [f"protezione {'.'.join(c[:-1])} non ancora realizzata (il controllo d'avvio la segnala nel log)"
+              for c in NON_ANCORA_REALIZZATE]
+    permessi = avviso_permessi()
+    return avvisi + ([permessi] if permessi else [])
 
 
 def scrivi_esito(file: Path, passi: list[Passo], avvisi: list[str]) -> bool:

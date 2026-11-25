@@ -30,6 +30,7 @@ from pydantic import ValidationError
 from .config import Config
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .modello import Base
+from .permessi_file import applica as applica_permessi, ottale
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 STATO_ATTIVO = "attivo"
@@ -79,6 +80,7 @@ class TabellaInviti:
         self.lunghezza_codice = _intero_positivo(cfg, "account", "inviti", "lunghezza_codice")
         self.byte_id = _intero_positivo(cfg, "account", "inviti", "byte_id")
         self.alfabeto = cfg.prendi("account", "inviti", "alfabeto_codice", tipo=str)
+        self.permessi = ottale(cfg, "account", "permessi_file")
         if len(set(self.alfabeto)) < 2 or len(set(self.alfabeto)) != len(self.alfabeto) or any(c.isspace() for c in self.alfabeto):
             raise ErroreConfigurazione(f"{cfg.origine}: account.inviti.alfabeto_codice deve avere almeno 2 caratteri "
                                        "diversi, senza ripetizioni e senza spazi")
@@ -135,7 +137,7 @@ class TabellaInviti:
     def _scrivi(self, inviti: list[Invito]) -> None:
         tmp = self.percorso.with_suffix(".tmp")
         tmp.write_text(FileInviti(inviti=inviti).model_dump_json(indent=1), encoding="utf-8")
-        os.chmod(tmp, 0o600)  # dati personali (email): leggibile solo da chi fa girare il server
+        applica_permessi(tmp, self.permessi)  # dati personali (email): solo chi fa girare il server (corso/permessi_file.py)
         os.replace(tmp, self.percorso)
         self._impronta_file = None
 

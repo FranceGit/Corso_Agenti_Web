@@ -1,0 +1,1407 @@
+{
+ "_why": "Tabella delle varianti della filigrana invisibile (PROTEZIONI P5, progetto §2.2.2). Ogni gruppo elenca forme equivalenti: il server, in profilo beta, sceglie per ogni punto la forma che spetta all'invito (corso/filigrana.py), e strumenti/rintraccia_estratto.py risale all'invito da un estratto copiato. E' una PROPOSTA che France puo' rivedere: per togliere un gruppo si mette attivo false (non si cancella, cosi' i contesti degli altri punti non cambiano). ATTENZIONE: la tabella va congelata prima di consegnare la beta; cambiare forme o gruppi dopo rende meno leggibili le copie gia' in giro (lo strumento stampa l'impronta della tabella usata).",
+ "versione_schema": 1,
+ "regole_testo": {
+  "_why": "Dove la filigrana NON entra mai, qualunque sia il campo: dentro le coppie protette (nomi di pulsanti fra «», codice fra backtick, testo fra virgolette o apici), attaccata a caratteri da codice o da nome di file, nelle parole tutte maiuscole, dentro un termine del vocabolario controllato.",
+  "coppie_protette": [
+   {
+    "apre": "«",
+    "chiude": "»",
+    "solo_a_confine_di_parola": false
+   },
+   {
+    "apre": "`",
+    "chiude": "`",
+    "solo_a_confine_di_parola": false
+   },
+   {
+    "apre": "\"",
+    "chiude": "\"",
+    "solo_a_confine_di_parola": false
+   },
+   {
+    "apre": "“",
+    "chiude": "”",
+    "solo_a_confine_di_parola": false
+   },
+   {
+    "apre": "‘",
+    "chiude": "’",
+    "solo_a_confine_di_parola": true
+   },
+   {
+    "apre": "'",
+    "chiude": "'",
+    "solo_a_confine_di_parola": true
+   }
+  ],
+  "_why_coppie_protette": "solo_a_confine_di_parola true = il segno apre solo se non segue una lettera e chiude solo se non precede una lettera: cosi' l'apostrofo di «l'agente» o «agents' tools» non apre una citazione. Una coppia aperta e mai chiusa protegge fino alla fine del testo (scelta prudente).",
+  "incollati_prima": "_-/\\@$=<{[#.'’`~+*%&|^",
+  "incollati_dopo": "_-/\\@=>}]('’`~+*%&|^$",
+  "incollati_dopo_se_segue_testo": ".:",
+  "_why_incollati": "Una forma attaccata a uno di questi caratteri non e' prosa (percorso, nome di file, variabile, opzione di un comando, apostrofo di «un'ora») e non si tocca. Punto e due punti contano solo se subito dopo c'e' un carattere che non e' uno spazio (file.txt, chiave:valore): a fine frase sono punteggiatura normale.",
+  "salta_tutto_maiuscolo": true,
+  "_why_salta_tutto_maiuscolo": "Una parola tutta maiuscola di piu' lettere e' una sigla o un'etichetta, non prosa.",
+  "mai_piu_lunga_in_parole": true,
+  "_why_mai_piu_lunga_in_parole": "In un punto si sceglie solo fra le forme che NON hanno piu' parole di quella scritta dall'autore («di nuovo» puo' diventare «nuovamente», mai il contrario). Cosi' la filigrana non allunga mai un testo e i limiti di parole delle schede (regole_schede, regole_lezioni) restano rispettati per costruzione. Un punto con una sola forma possibile non si usa. false = tutte le forme del gruppo (piu' punti, ma una scheda al limite puo' superarlo).",
+  "parole_contesto": 3,
+  "_why_parole_contesto": "Il punto si riconosce dalle 3 parole prima e dalle 3 dopo (minuscole, senza punteggiatura, con le varianti ridotte al nome del gruppo): la scelta della forma dipende da invito + lingua + gruppo + contesto, non dalla posizione nel file. Cosi' una frase che non cambia tiene la sua filigrana anche se il resto della lezione viene riscritto, e la ribattitura (maiuscole, spazi, a capo) non la cancella."
+ },
+ "lingue": {
+  "it": [
+   {
+    "id": "per_esempio",
+    "forme": [
+     "per esempio",
+     "ad esempio"
+    ],
+    "sorgenti": [
+     "per esempio",
+     "ad esempio"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Una pausa umana ferma il flusso, per esempio prima di un invio.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "quindi",
+    "forme": [
+     "quindi",
+     "perciò"
+    ],
+    "sorgenti": [
+     "quindi",
+     "perciò"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il mittente ritenta, quindi una busta può arrivare due volte.",
+    "_why": "Conseguenza: stesso senso, stesso registro."
+   },
+   {
+    "id": "pero",
+    "forme": [
+     "però",
+     "tuttavia"
+    ],
+    "sorgenti": [
+     "però",
+     "tuttavia"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Da solo però non tocca niente.",
+    "_why": "Avversativa: stesso senso anche in posizione interna alla frase."
+   },
+   {
+    "id": "un_solo",
+    "forme": [
+     "un solo",
+     "un unico"
+    ],
+    "sorgenti": [
+     "un solo",
+     "un unico"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "fetch ha un solo strumento.",
+    "_why": "«un solo X» = «un unico X» (maschile, davanti al nome)."
+   },
+   {
+    "id": "solo",
+    "forme": [
+     "solo",
+     "soltanto"
+    ],
+    "sorgenti": [
+     "solo",
+     "soltanto"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "da",
+      "il",
+      "lo",
+      "al",
+      "del",
+      "dal",
+      "nel",
+      "sul",
+      "col",
+      "un",
+      "uno",
+      "ogni",
+      "suo",
+      "tuo",
+      "mio",
+      "questo",
+      "quel",
+      "quello",
+      "di",
+      "tutto"
+     ]
+    },
+    "esempio": "Il modello sa solo ciò che c'è nella finestra di contesto.",
+    "_why": "Vale per «solo» avverbio. Le condizioni tolgono «solo» aggettivo: «da solo», «il solo», «di solo testo» («un solo» ha il suo gruppo)."
+   },
+   {
+    "id": "subito",
+    "forme": [
+     "subito",
+     "immediatamente"
+    ],
+    "sorgenti": [
+     "subito",
+     "immediatamente"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "da",
+      "fin"
+     ]
+    },
+    "esempio": "Un agente in produzione deve potersi fermare subito.",
+    "_why": "Stesso senso; si salta «da subito» e «fin subito»."
+   },
+   {
+    "id": "di_solito",
+    "forme": [
+     "di solito",
+     "in genere",
+     "di norma"
+    ],
+    "sorgenti": [
+     "di solito",
+     "in genere",
+     "di norma"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Di solito il difetto nasce molto prima.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "cioe",
+    "forme": [
+     "cioè",
+     "ossia"
+    ],
+    "sorgenti": [
+     "cioè",
+     "ossia"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Una rubrica, cioè una griglia di criteri scritti.",
+    "_why": "Introduce una spiegazione: stesso senso."
+   },
+   {
+    "id": "per_ora",
+    "forme": [
+     "per ora",
+     "per adesso"
+    ],
+    "sorgenti": [
+     "per ora",
+     "per adesso"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "La priorità bassa per ora si lascia.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "ora",
+    "forme": [
+     "ora",
+     "adesso"
+    ],
+    "sorgenti": [
+     "ora",
+     "adesso"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "^\\d+$",
+      "ogni",
+      "che",
+      "qualche",
+      "stessa",
+      "una",
+      "mezza",
+      "quale",
+      "prima",
+      "ultima",
+      "sola",
+      "questa",
+      "quella",
+      "la",
+      "e",
+      "data"
+     ],
+     "non_prima": [
+      "di"
+     ]
+    },
+    "esempio": "Ora la chiave è scaduta.",
+    "_why": "Vale per «ora» avverbio di tempo. Le condizioni tolgono «ora» nome (un'ora, ogni ora, 2 ore dopo…): mai dopo un apostrofo (regola generale), un numero o una delle parole elencate («e» compresa: «data e ora»); mai prima di «di»."
+   },
+   {
+    "id": "davvero",
+    "forme": [
+     "davvero",
+     "veramente"
+    ],
+    "sorgenti": [
+     "davvero",
+     "veramente"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "per"
+     ]
+    },
+    "esempio": "Il log dice che cosa è successo davvero.",
+    "_why": "Stesso senso; si salta «per davvero»."
+   },
+   {
+    "id": "insieme",
+    "forme": [
+     "insieme",
+     "assieme"
+    ],
+    "sorgenti": [
+     "insieme",
+     "assieme"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "un",
+      "il",
+      "minimo",
+      "questo",
+      "quel",
+      "stesso",
+      "ogni",
+      "nuovo",
+      "intero",
+      "solo"
+     ],
+     "non_prima": [
+      "di"
+     ]
+    },
+    "esempio": "Docker Compose accende insieme tutti i pezzi di un programma.",
+    "_why": "Vale per l'avverbio. Le condizioni tolgono «insieme» nome («il minimo insieme di azioni»)."
+   },
+   {
+    "id": "tra",
+    "forme": [
+     "tra",
+     "fra"
+    ],
+    "sorgenti": [
+     "tra",
+     "fra"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "^(tr|fr)"
+     ]
+    },
+    "esempio": "L'isolamento tra clienti va imposto nei dati.",
+    "_why": "Varianti della stessa preposizione. Si salta quando la parola dopo comincia per «tr» o «fr» (regola di eufonia: mai «tra tre», «fra fratelli»)."
+   },
+   {
+    "id": "a_volte",
+    "forme": [
+     "a volte",
+     "qualche volta",
+     "talvolta"
+    ],
+    "sorgenti": [
+     "a volte",
+     "qualche volta",
+     "talvolta"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A volte il modello sceglie lo strumento sbagliato.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "soprattutto",
+    "forme": [
+     "soprattutto",
+     "specialmente"
+    ],
+    "sorgenti": [
+     "soprattutto",
+     "specialmente"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Conta soprattutto il risultato di business.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "spesso",
+    "forme": [
+     "spesso",
+     "di frequente"
+    ],
+    "sorgenti": [
+     "spesso",
+     "di frequente"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Un programma vero ha di frequente più pezzi.",
+    "_why": "Stesso senso anche dopo «più» e «molto». Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "ogni_volta",
+    "forme": [
+     "ogni volta",
+     "tutte le volte"
+    ],
+    "sorgenti": [
+     "ogni volta",
+     "tutte le volte"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Dove si ferma la richiesta tutte le volte?",
+    "_why": "Stesso senso, anche seguito da «che». Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "finche",
+    "forme": [
+     "finché",
+     "fino a quando"
+    ],
+    "sorgenti": [
+     "finché",
+     "fino a quando"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il flusso si ferma fino a quando una persona approva.",
+    "_why": "Stesso senso, anche con «non». Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "accanto",
+    "forme": [
+     "accanto",
+     "di fianco"
+    ],
+    "sorgenti": [
+     "accanto",
+     "di fianco"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il file .env sta di fianco al progetto.",
+    "_why": "Tutte e due le forme reggono «a». Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "di_nuovo",
+    "forme": [
+     "di nuovo",
+     "nuovamente"
+    ],
+    "sorgenti": [
+     "di nuovo",
+     "nuovamente"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "qualcosa",
+      "niente",
+      "nulla",
+      "cosa",
+      "che",
+      "po"
+     ]
+    },
+    "esempio": "Premi di nuovo «Avvia».",
+    "_why": "Stesso senso; si salta «qualcosa di nuovo», «niente di nuovo»."
+   },
+   {
+    "id": "alla_volta",
+    "forme": [
+     "alla volta",
+     "per volta"
+    ],
+    "sorgenti": [
+     "alla volta",
+     "per volta"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "di"
+     ]
+    },
+    "esempio": "Cambia un blocco alla volta.",
+    "_why": "«uno alla volta» = «uno per volta»; si salta «alla volta di»."
+   },
+   {
+    "id": "nemmeno",
+    "forme": [
+     "nemmeno",
+     "neanche",
+     "neppure"
+    ],
+    "sorgenti": [
+     "nemmeno",
+     "neanche",
+     "neppure"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il modello non vede nemmeno la chiave.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "comunque",
+    "forme": [
+     "comunque",
+     "in ogni caso"
+    ],
+    "sorgenti": [
+     "comunque",
+     "in ogni caso"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Al limite l'agente si ferma in ogni caso.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "intanto",
+    "forme": [
+     "intanto",
+     "nel frattempo"
+    ],
+    "sorgenti": [
+     "intanto",
+     "nel frattempo"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Nel frattempo il mittente ritenta.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "resta",
+    "forme": [
+     "resta",
+     "rimane"
+    ],
+    "sorgenti": [
+     "resta",
+     "rimane"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il test nuovo resta nel repo.",
+    "_why": "Terza persona singolare (nel corso «resta» non è mai un imperativo)."
+   },
+   {
+    "id": "restano",
+    "forme": [
+     "restano",
+     "rimangono"
+    ],
+    "sorgenti": [
+     "restano",
+     "rimangono"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "I segreti restano fuori dal testo che il modello vede.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "restare",
+    "forme": [
+     "restare",
+     "rimanere"
+    ],
+    "sorgenti": [
+     "restare",
+     "rimanere"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "La chiave deve restare fuori dal repo.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "torna",
+    "forme": [
+     "torna",
+     "ritorna"
+    ],
+    "sorgenti": [
+     "torna",
+     "ritorna"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "utile",
+      "comodo"
+     ],
+     "non_dopo": [
+      "conto"
+     ]
+    },
+    "esempio": "Il messaggio d'errore torna al modello.",
+    "_why": "Stessa forma per terza persona e imperativo; si saltano «torna utile» e «il conto torna»."
+   },
+   {
+    "id": "tornano",
+    "forme": [
+     "tornano",
+     "ritornano"
+    ],
+    "sorgenti": [
+     "tornano",
+     "ritornano"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "conti",
+      "non"
+     ]
+    },
+    "esempio": "Le risposte tornano al coordinatore.",
+    "_why": "Si salta «i conti (non) tornano»."
+   },
+   {
+    "id": "tornare",
+    "forme": [
+     "tornare",
+     "ritornare"
+    ],
+    "sorgenti": [
+     "tornare",
+     "ritornare"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Puoi tornare alla versione di prima.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "vuol_dire",
+    "forme": [
+     "vuol dire",
+     "significa"
+    ],
+    "sorgenti": [
+     "vuol dire",
+     "significa"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il codice di esito 0 vuol dire tutto bene.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "cio_che",
+    "forme": [
+     "ciò che",
+     "quello che"
+    ],
+    "sorgenti": [
+     "ciò che"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Il modello sa solo ciò che c'è nella finestra di contesto.",
+    "_why": "Solo da «ciò che» a «quello che»: il contrario non vale sempre («il file, quello che hai aperto»)."
+   },
+   {
+    "id": "ognuno",
+    "forme": [
+     "ognuno",
+     "ciascuno"
+    ],
+    "sorgenti": [
+     "ognuno"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Quattro agenti, e ognuno ha un registro in ordine.",
+    "_why": "Solo da «ognuno»: «ciascuno» può essere aggettivo («ciascuno strumento»)."
+   },
+   {
+    "id": "ognuna",
+    "forme": [
+     "ognuna",
+     "ciascuna"
+    ],
+    "sorgenti": [
+     "ognuna"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Tre regole: per ognuna scegli il caso.",
+    "_why": "Solo da «ognuna»: «ciascuna» può essere aggettivo («ciascuna riga»)."
+   },
+   {
+    "id": "bisogna",
+    "forme": [
+     "bisogna",
+     "occorre"
+    ],
+    "sorgenti": [
+     "bisogna",
+     "occorre"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Prima bisogna leggere il README.",
+    "_why": "Tutte e due reggono l'infinito."
+   },
+   {
+    "id": "piu_volte",
+    "forme": [
+     "più volte",
+     "diverse volte"
+    ],
+    "sorgenti": [
+     "più volte",
+     "diverse volte"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Premi più volte «Un passo».",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "a_mano",
+    "forme": [
+     "a mano",
+     "manualmente"
+    ],
+    "sorgenti": [
+     "a mano",
+     "manualmente"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "a"
+     ],
+     "non_dopo": [
+      "mano"
+     ]
+    },
+    "esempio": "Il chatbot può solo spiegarti come farlo a mano.",
+    "_why": "Si salta «a mano a mano»."
+   },
+   {
+    "id": "ovunque",
+    "forme": [
+     "ovunque",
+     "dappertutto"
+    ],
+    "sorgenti": [
+     "ovunque",
+     "dappertutto"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "La stessa regola vale ovunque.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "qui",
+    "forme": [
+     "qui",
+     "qua"
+    ],
+    "sorgenti": [
+     "qui",
+     "qua"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "Qui l'agente scrive la prima email.",
+    "_why": "DA VALUTARE (spento): stesso senso, ma «qua» è più colloquiale. 46 punti in più se acceso."
+   },
+   {
+    "id": "li",
+    "forme": [
+     "lì",
+     "là"
+    ],
+    "sorgenti": [
+     "lì",
+     "là"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "Lì il suo lavoro finisce.",
+    "_why": "DA VALUTARE (spento): quasi uguali, «là» è meno preciso. 21 punti in più se acceso."
+   },
+   {
+    "id": "scegli",
+    "forme": [
+     "scegli",
+     "seleziona"
+    ],
+    "sorgenti": [
+     "scegli",
+     "seleziona"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "Scegli «logger».",
+    "_why": "DA VALUTARE (spento): verbo delle istruzioni «Prova tu», scritto sempre uguale nel corso. 200 punti in più se acceso."
+   }
+  ],
+  "en": [
+   {
+    "id": "for_example",
+    "forme": [
+     "for example",
+     "for instance"
+    ],
+    "sorgenti": [
+     "for example",
+     "for instance"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A human pause stops the flow, for example before a send.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "usually",
+    "forme": [
+     "usually",
+     "typically"
+    ],
+    "sorgenti": [
+     "usually",
+     "typically"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The defect usually starts much earlier.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "often",
+    "forme": [
+     "often",
+     "frequently"
+    ],
+    "sorgenti": [
+     "often",
+     "frequently"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A real program often has several pieces.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "almost",
+    "forme": [
+     "almost",
+     "nearly"
+    ],
+    "sorgenti": [
+     "almost",
+     "nearly"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "never",
+      "no",
+      "none",
+      "nothing",
+      "nobody",
+      "any",
+      "anything",
+      "anyone",
+      "certainly"
+     ]
+    },
+    "esempio": "The model almost always picks the most likely piece.",
+    "_why": "Stesso senso; si salta davanti a negazioni e indefiniti («almost never», «almost no», «almost any»)."
+   },
+   {
+    "id": "exactly",
+    "forme": [
+     "exactly",
+     "precisely"
+    ],
+    "sorgenti": [
+     "exactly",
+     "precisely"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The test checks exactly this case.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "maybe",
+    "forme": [
+     "maybe",
+     "perhaps"
+    ],
+    "sorgenti": [
+     "maybe",
+     "perhaps"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Maybe not: more is sold in December anyway.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "right_away",
+    "forme": [
+     "right away",
+     "straight away",
+     "immediately"
+    ],
+    "sorgenti": [
+     "right away",
+     "straight away",
+     "immediately"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "An agent in production must be able to stop right away.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "each_time",
+    "forme": [
+     "each time",
+     "every time"
+    ],
+    "sorgenti": [
+     "each time",
+     "every time"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Where does the request stop each time?",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "every",
+    "forme": [
+     "every",
+     "each"
+    ],
+    "sorgenti": [
+     "every"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "almost",
+      "nearly",
+      "not",
+      "practically",
+      "virtually",
+      "hardly",
+      "and",
+      "each"
+     ],
+     "non_prima": [
+      "^\\d+$",
+      "other",
+      "single",
+      "few",
+      "now",
+      "so",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "ten",
+      "second",
+      "third",
+      "bit"
+     ]
+    },
+    "esempio": "Every agent has a model inside.",
+    "_why": "Solo da «every» a «each» davanti a un nome singolare. Si salta dopo «almost/nearly/not» e prima di numeri, «other», «single», «few», «one»."
+   },
+   {
+    "id": "again",
+    "forme": [
+     "again",
+     "once again",
+     "once more"
+    ],
+    "sorgenti": [
+     "again",
+     "once again",
+     "once more"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "over",
+      "yet",
+      "never",
+      "and",
+      "then",
+      "back"
+     ],
+     "non_prima": [
+      "and"
+     ]
+    },
+    "esempio": "Then it starts once again.",
+    "_why": "Stesso senso; si saltano «over again», «yet again», «never again», «again and again». Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "stays",
+    "forme": [
+     "stays",
+     "remains"
+    ],
+    "sorgenti": [
+     "stays",
+     "remains"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The new test stays in the repo.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "stay",
+    "forme": [
+     "stay",
+     "remain"
+    ],
+    "sorgenti": [
+     "stay",
+     "remain"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Secrets stay out of the text the model sees.",
+    "_why": "Stessa forma per plurale, infinito e imperativo."
+   },
+   {
+    "id": "whole",
+    "forme": [
+     "whole",
+     "entire"
+    ],
+    "sorgenti": [
+     "whole",
+     "entire"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "solo_dopo": [
+      "the",
+      "its",
+      "their",
+      "your",
+      "this",
+      "that",
+      "our"
+     ]
+    },
+    "esempio": "Every round resends the whole conversation.",
+    "_why": "Solo dopo un determinante che non cambia fra le due forme (the, its, their, your, this, that, our): mai dopo «a/an», mai «whole» nome."
+   },
+   {
+    "id": "inside",
+    "forme": [
+     "inside",
+     "within"
+    ],
+    "sorgenti": [
+     "inside"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "solo_prima": [
+      "the",
+      "a",
+      "an",
+      "each",
+      "its",
+      "your",
+      "their",
+      "this",
+      "that",
+      "another",
+      "one"
+     ]
+    },
+    "esempio": "localhost, inside a container, is the container itself.",
+    "_why": "Solo da «inside» preposizione (seguita da un determinante) a «within»."
+   },
+   {
+    "id": "next_to",
+    "forme": [
+     "next to",
+     "beside"
+    ],
+    "sorgenti": [
+     "next to",
+     "beside"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The .env file sits next to the project.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "such_as",
+    "forme": [
+     "such as",
+     "like"
+    ],
+    "sorgenti": [
+     "such as"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A writing tool, such as invia_email, waits for a person's approval.",
+    "_why": "Solo da «such as» a «like» (il contrario non vale: «like» è anche verbo e paragone)."
+   },
+   {
+    "id": "twice",
+    "forme": [
+     "twice",
+     "two times"
+    ],
+    "sorgenti": [
+     "twice",
+     "two times"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A message can arrive two times.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "one_at_a_time",
+    "forme": [
+     "one at a time",
+     "one by one"
+    ],
+    "sorgenti": [
+     "one at a time",
+     "one by one"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Switch the rules on one at a time.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "on_its_own",
+    "forme": [
+     "on its own",
+     "by itself"
+    ],
+    "sorgenti": [
+     "on its own",
+     "by itself"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The loop on its own does not know when to stop.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "on_their_own",
+    "forme": [
+     "on their own",
+     "by themselves"
+    ],
+    "sorgenti": [
+     "on their own",
+     "by themselves"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The agents on their own do not coordinate.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "anyway",
+    "forme": [
+     "anyway",
+     "in any case"
+    ],
+    "sorgenti": [
+     "anyway",
+     "in any case"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "At the limit the agent stops in any case.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "sometimes",
+    "forme": [
+     "sometimes",
+     "at times"
+    ],
+    "sorgenti": [
+     "sometimes",
+     "at times"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "At times the model picks the wrong tool.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "really",
+    "forme": [
+     "really",
+     "actually"
+    ],
+    "sorgenti": [
+     "really"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "not"
+     ]
+    },
+    "esempio": "The log tells what really happened.",
+    "_why": "Solo da «really» nel senso di «davvero» (tutti i casi del corso); si salta «not really»."
+   },
+   {
+    "id": "at_most",
+    "forme": [
+     "at most",
+     "no more than"
+    ],
+    "sorgenti": [
+     "at most",
+     "no more than"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "Each card introduces no more than 3 new terms.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso. Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "chooses",
+    "forme": [
+     "chooses",
+     "picks"
+    ],
+    "sorgenti": [
+     "chooses",
+     "picks"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "up"
+     ]
+    },
+    "esempio": "The model chooses a tool by reading its name.",
+    "_why": "Si salta «picks up» (riprende)."
+   },
+   {
+    "id": "by_hand",
+    "forme": [
+     "by hand",
+     "manually"
+    ],
+    "sorgenti": [
+     "by hand",
+     "manually"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The chatbot can only explain how to do it by hand.",
+    "_why": "Forme equivalenti in ogni contesto trovato nel corso."
+   },
+   {
+    "id": "that_is",
+    "forme": [
+     "that is",
+     "in other words"
+    ],
+    "sorgenti": [
+     "that is",
+     "in other words"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "solo_dopo_carattere": [
+      ",",
+      ":",
+      ";",
+      "("
+     ],
+     "solo_prima_carattere": [
+      ","
+     ]
+    },
+    "esempio": "It reads tokens, in other words, pieces of words.",
+    "_why": "Solo l'inciso esplicativo: preceduto da virgola, due punti, punto e virgola o parentesi e seguito da virgola. Mai il relativo («a model that is too small»). Con la regola «mai più parole» lavora solo dove l'autore ha scritto la forma lunga (oggi nel corso: nessun punto o quasi)."
+   },
+   {
+    "id": "a_single",
+    "forme": [
+     "a single",
+     "just one",
+     "only one"
+    ],
+    "sorgenti": [
+     "a single"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_dopo": [
+      "not",
+      "without",
+      "even",
+      "by"
+     ]
+    },
+    "esempio": "fetch has a single tool.",
+    "_why": "Solo da «a single X» a «just one X» / «only one X» (il contrario non vale: «only one follows»). Si salta dopo «not», «without», «even», «by» («not by a single euro»)."
+   },
+   {
+    "id": "receives",
+    "forme": [
+     "receives",
+     "gets"
+    ],
+    "sorgenti": [
+     "receives"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "The model receives the result of the tool.",
+    "_why": "Solo da «receives» a «gets» (il contrario non vale: «gets worse», «gets to»)."
+   },
+   {
+    "id": "whether",
+    "forme": [
+     "whether",
+     "if"
+    ],
+    "sorgenti": [
+     "whether"
+    ],
+    "attivo": true,
+    "condizioni": {
+     "non_prima": [
+      "or",
+      "to"
+     ],
+     "non_dopo": [
+      "on",
+      "of",
+      "about",
+      "to",
+      "as",
+      "in",
+      "over",
+      "and",
+      "or"
+     ]
+    },
+    "esempio": "Check whether the port is open.",
+    "_why": "Solo da «whether» a «if». Si salta «whether or not», «whether to» e dopo una preposizione."
+   },
+   {
+    "id": "instead_of",
+    "forme": [
+     "instead of",
+     "rather than"
+    ],
+    "sorgenti": [
+     "instead of",
+     "rather than"
+    ],
+    "attivo": true,
+    "condizioni": {},
+    "esempio": "A fixed rule instead of an agent.",
+    "_why": "Stesso senso davanti a un nome o a un verbo in -ing."
+   },
+   {
+    "id": "choose",
+    "forme": [
+     "choose",
+     "pick"
+    ],
+    "sorgenti": [
+     "choose",
+     "pick"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "Choose «logger».",
+    "_why": "DA VALUTARE (spento): verbo delle istruzioni «Try it», scritto sempre uguale nel corso. 194 punti in più se acceso."
+   },
+   {
+    "id": "towards",
+    "forme": [
+     "towards",
+     "toward"
+    ],
+    "sorgenti": [
+     "towards",
+     "toward"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "MCP towards the tools.",
+    "_why": "DA VALUTARE (spento): variante americana in un testo britannico. 5 punti in più se acceso."
+   },
+   {
+    "id": "until",
+    "forme": [
+     "until",
+     "till"
+    ],
+    "sorgenti": [
+     "until",
+     "till"
+    ],
+    "attivo": false,
+    "condizioni": {},
+    "esempio": "The flow stops until a person approves.",
+    "_why": "DA VALUTARE (spento): «till» è più colloquiale. 20 punti in più se acceso."
+   }
+  ]
+ }
+}

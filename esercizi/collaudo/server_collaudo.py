@@ -29,7 +29,7 @@ import uvicorn  # noqa: E402
 from corso.app import crea_app  # noqa: E402
 from corso.config import Config  # noqa: E402
 from corso.errori import ErroreConfigurazione  # noqa: E402
-from corso.protezioni import PROFILO_BETA, PREFISSO_DOCUMENTAZIONE, VARIABILE_SEGRETO_FILIGRANA, config_di_profilo  # noqa: E402
+from corso.protezioni import PROFILO_BETA, PREFISSO_DOCUMENTAZIONE, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
 from esercizi.tests.conftest import config_portale  # noqa: E402
 
 FILE_FILIGRANA = Path(__file__).with_name("filigrana_collaudo.json")
@@ -110,9 +110,10 @@ def prepara_beta(cartella: Path) -> tuple[Config, OrologioCollaudo, dict]:
     orologio = OrologioCollaudo(cartella / flusso["file_orologio"])
     orologio.file.write_text("0", encoding="utf-8")
     cfg = config_beta(cartella, beta)
-    if cfg.prendi("protezioni", "filigrana_invisibile", "attiva", tipo=bool) and VARIABILE_SEGRETO_FILIGRANA not in os.environ:
+    variabile = variabile_segreto_filigrana(cfg)
+    if cfg.prendi("protezioni", "filigrana_invisibile", "attiva", tipo=bool) and not os.environ.get(variabile):
         # solo collaudo: segreto casuale lungo quanto chiede la config, mai scritto su disco (il server vero lo pretende)
-        os.environ[VARIABILE_SEGRETO_FILIGRANA] = secrets.token_hex(
+        os.environ[variabile] = secrets.token_hex(
             cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int))
     inviti = []
     for voce in flusso["inviti"]:

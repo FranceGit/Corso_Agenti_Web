@@ -33,6 +33,8 @@ from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
 from .filigrana_visibile import FiligranaVisibile
+from .filigrana import installa as installa_filigrana_invisibile
+from .permessi_file import dichiara_all_avvio as dichiara_permessi_file
 from .officina import Cancello, config_officina, vista_livelli
 from .protezioni import verifica_avvio
 from .registro import SEPARATORE_OGGETTO, Registro
@@ -198,6 +200,10 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     # PROTEZIONI P3: registro degli accessi (corso/registro.py); spento in alpha: non scrive nulla
     registro = Registro(cfg, orologio, archivio.cartella)
     registro.collega(limiti, consegna, lambda token: getattr(sessioni.sessione_se_valida(token), "invito", None))
+    # file con dati personali su un sistema senza permessi POSIX (Windows): una riga d'avviso nel log, mai in silenzio
+    avviso_permessi = dichiara_permessi_file([nome for nome, in_uso in (
+        ("inviti", inviti is not None), ("sessioni", cfg.prendi("account", "persistenza_sessioni", tipo=bool)),
+        ("registro", registro.attivo)) if in_uso])
     if ERRORE_TROPPE_RICHIESTE not in interfaccia:
         raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{ERRORE_TROPPE_RICHIESTE}' (serve a protezioni.limiti)")
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
@@ -216,6 +222,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     app.state.limiti = limiti
     app.state.consegna = consegna
     app.state.registro = registro
+    app.state.avviso_permessi = avviso_permessi
 
     def lingua_della_richiesta(request: Request) -> str:
         """Lingua dei messaggi dei limiti: quella chiesta (?lingua=) se e' prevista, altrimenti la predefinita."""
@@ -581,5 +588,11 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             pulita.raw_headers = [(k, v) for k, v in risposta.raw_headers if k.lower() != b"content-length"] + \
                 [(b"content-length", str(len(nuovo)).encode("latin-1"))]
             return pulita
+
+    # ------------------------------------------------------------ filigrana invisibile (PROTEZIONI P5; corso/filigrana.py)
+    # DOPO il filtro delle fonti: l'ultimo filtro aggiunto lavora per ultimo, sul testo gia' ripulito (quello che lo
+    # studente vede). In alpha non aggiunge nulla e lo dichiara nel log e in app.state.filigrana_invisibile.
+    installa_filigrana_invisibile(
+        app, cfg, lambda request: getattr(sessioni.sessione_se_valida(request.cookies.get(nome_cookie)), "invito", None))
 
     return app

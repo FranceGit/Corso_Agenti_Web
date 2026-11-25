@@ -11,7 +11,9 @@ from corso.account import Sessioni, impronta_token
 from corso.app import crea_app
 from corso.errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from tests.conftest import EMAIL, codice_valido, config_da
-from tests.protezioni_aiuti import ALTRA_BETA, EMAIL_BETA, ClientBeta, app_beta, config_beta_inviti, entra, invita, metti
+from tests.protezioni_aiuti import (
+    ALTRA_BETA, EMAIL_BETA, ClientBeta, app_beta, config_beta_inviti, controlla_permessi, entra, invita, metti,
+)
 
 
 def cfg_con(dati_config, **modifiche):
@@ -99,7 +101,7 @@ def test_sessioni_ritrovate_dopo_il_riavvio_senza_token_su_disco(dati_config, tm
     testo = f.read_text(encoding="utf-8")
     assert token not in testo and token_chiuso not in testo  # mai il token: solo l'impronta
     assert impronta_token(token) in testo and impronta_token(token_chiuso) in testo
-    assert f.stat().st_mode & 0o077 == 0
+    controlla_permessi(f, int(cfg.prendi("account", "permessi_file"), 8), app)
     # riavvio: una nuova app sulla stessa cartella di stato
     riavviata = crea_app(cfg, orologio=orologio, cartella_stato=tmp_path / "stato", cartella_esercizi=tmp_path / "esercizi")
     dopo = ClientBeta(riavviata)

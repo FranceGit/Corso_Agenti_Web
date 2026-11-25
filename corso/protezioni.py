@@ -24,15 +24,17 @@ PROFILO_ALPHA = "alpha"
 PROFILO_BETA = "beta"
 PROFILI = (PROFILO_ALPHA, PROFILO_BETA)
 MODALITA_INVITI = "inviti"
-VARIABILE_SEGRETO_FILIGRANA = "CORSO_FILIGRANA_SEGRETO"
 PREFISSO_DOCUMENTAZIONE = "_why"  # chiavi di documentazione: ammesse nei file di differenze, mai applicate
-# Interruttori che il controllo d'avvio pretende accesi in beta ma il cui effetto arriva con un lotto successivo
-# (P5 filigrana invisibile; realizzati: P3 registro, corso/registro.py; P4 filigrana visibile, corso/filigrana_visibile.py).
+# Interruttori che il controllo d'avvio pretende accesi in beta ma il cui effetto arriva con un lotto successivo.
 # Finche' restano in questo elenco il server lo scrive nel log a ogni avvio: mai un interruttore acceso che non fa nulla in silenzio.
-# Chi realizza il lotto toglie la sua voce.
-NON_ANCORA_REALIZZATE = (
-    ("protezioni", "filigrana_invisibile", "attiva"),
-)
+# Chi realizza il lotto toglie la sua voce. Oggi vuoto: realizzati P3 registro (corso/registro.py), P4 filigrana visibile
+# (corso/filigrana_visibile.py), P5 filigrana invisibile (corso/filigrana.py).
+NON_ANCORA_REALIZZATE: tuple[tuple[str, ...], ...] = ()
+
+
+def variabile_segreto_filigrana(cfg: Config) -> str:
+    """Nome della variabile d'ambiente con il segreto della filigrana invisibile (protezioni.filigrana_invisibile)."""
+    return cfg.prendi("protezioni", "filigrana_invisibile", "variabile_segreto", tipo=str)
 
 
 def profilo(cfg: Config) -> str:
@@ -113,17 +115,18 @@ def verifica_avvio(cfg: Config, ambiente: Mapping[str, str] | None = None) -> st
     _pretendi(cfg, ("protezioni", "filigrana_visibile", "attiva"), True)
     _pretendi(cfg, ("account", "cookie_secure"), True)
     _pretendi(cfg, ("account", "sessioni_per_utente"), 1)
-    if cfg.prendi("protezioni", "filigrana_invisibile", "attiva", tipo=bool):
-        minimo = cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int)
-        segreto = ambiente.get(VARIABILE_SEGRETO_FILIGRANA)
-        if segreto is None:
-            raise ErroreConfigurazione(
-                f"manca la variabile d'ambiente {VARIABILE_SEGRETO_FILIGRANA} (serve a "
-                "protezioni.filigrana_invisibile.attiva = true): il server non parte")
-        if len(segreto.encode("utf-8")) < minimo:
-            raise ErroreConfigurazione(
-                f"la variabile d'ambiente {VARIABILE_SEGRETO_FILIGRANA} e' piu' corta di "
-                f"protezioni.filigrana_invisibile.byte_minimi_segreto = {minimo} byte: il server non parte")
+    _pretendi(cfg, ("protezioni", "filigrana_invisibile", "attiva"), True)  # PROTEZIONI P5
+    variabile = variabile_segreto_filigrana(cfg)
+    minimo = cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int)
+    segreto = ambiente.get(variabile)
+    if not segreto:
+        raise ErroreConfigurazione(
+            f"manca la variabile d'ambiente {variabile} (serve a "
+            "protezioni.filigrana_invisibile.attiva = true): il server non parte")
+    if len(segreto.encode("utf-8")) < minimo:
+        raise ErroreConfigurazione(
+            f"la variabile d'ambiente {variabile} e' piu' corta di "
+            f"protezioni.filigrana_invisibile.byte_minimi_segreto = {minimo} byte: il server non parte")
     for chiavi in NON_ANCORA_REALIZZATE:
         if cfg.prendi(*chiavi, tipo=bool):
             log.warning("protezione %s accesa in config ma NON ancora realizzata in questo codice (lotto successivo)",

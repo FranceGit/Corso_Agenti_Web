@@ -34,7 +34,6 @@ import hashlib
 import ipaddress
 import json
 import logging
-import os
 import re
 import threading
 from contextvars import ContextVar, Token
@@ -47,6 +46,7 @@ from .account import MODALITA_INVITI
 from .config import Config
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .limiti import intero_positivo
+from .permessi_file import applica as applica_permessi, ottale
 
 log = logging.getLogger(__name__)
 
@@ -112,12 +112,7 @@ class Registro:
                                            f"{massimo - 1} (un indirizzo intero non si scrive mai), trovato {valore!r}")
         self.caratteri_dispositivo = intero_positivo(cfg, "protezioni", "registro", "caratteri_dispositivo")
         self.intestazione_dispositivo = cfg.prendi("protezioni", "registro", "intestazione_dispositivo", tipo=str)
-        permessi = cfg.prendi("protezioni", "registro", "permessi_file", tipo=str)
-        try:
-            self.permessi = int(permessi, 8)
-        except ValueError as e:
-            raise ErroreConfigurazione(f"{cfg.origine}: protezioni.registro.permessi_file deve essere un numero "
-                                       f"ottale (es. '600'), trovato {permessi!r}") from e
+        self.permessi = ottale(cfg, "protezioni", "registro", "permessi_file")
         self.pausa_limiti = timedelta(seconds=intero_positivo(cfg, "protezioni", "registro", "secondi_fra_righe_limite"))
         self._ultima_riga_limite: dict[tuple, datetime] = {}
         self._blocco = threading.Lock()
@@ -200,7 +195,7 @@ class Registro:
                 with percorso.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(riga, ensure_ascii=False) + "\n")
                 if nuovo:
-                    os.chmod(percorso, self.permessi)
+                    applica_permessi(percorso, self.permessi)  # senza permessi POSIX: dichiarato all'avvio
             except OSError as e:
                 raise ErroreDati(f"registro degli accessi: scrittura fallita in {percorso} ({e})") from e
 

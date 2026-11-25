@@ -31,6 +31,17 @@ class Orologio:
         self.ora += timedelta(hours=ore)
 
 
+# PROTEZIONI P5: il profilo beta pretende il segreto della filigrana invisibile in una variabile d'ambiente. Nelle prove
+# c'e' sempre un segreto DI PROVA (mai quello vero); le prove dell'assenza lo tolgono con monkeypatch.delenv.
+SEGRETO_FILIGRANA_DI_PROVA = "segreto-di-prova-della-filigrana-" + "z" * 32
+VARIABILE_SEGRETO_FILIGRANA = json.loads(FILE_CONFIG.read_text(encoding="utf-8"))["protezioni"]["filigrana_invisibile"]["variabile_segreto"]
+
+
+@pytest.fixture(autouse=True)
+def segreto_filigrana_di_prova(monkeypatch):
+    monkeypatch.setenv(VARIABILE_SEGRETO_FILIGRANA, SEGRETO_FILIGRANA_DI_PROVA)
+
+
 @pytest.fixture
 def dati_config() -> dict:
     return json.loads(FILE_CONFIG.read_text(encoding="utf-8"))
