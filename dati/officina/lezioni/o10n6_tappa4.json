@@ -7,8 +7,8 @@
   "en": "Stage 4: the defences"
  },
  "sottotitolo": {
-  "it": "Conferma, strumenti del compito, dati oscurati, «nega» se il controllo tace. Ti serve per l'esercizio guidato della tappa 4.",
-  "en": "Confirmation, the task's tools, hidden data, «deny» if the check is silent. You need it for the guided exercise of stage 4."
+  "it": "Conferma, strumenti del compito, dati oscurati, «nega» se il controllo fra agente e strumenti non risponde. Ti serve per l'esercizio guidato della tappa 4.",
+  "en": "Confirmation, the task's tools, hidden data, «deny» if the check between agent and tools does not answer. You need it for the guided exercise of stage 4."
  },
  "segmenti": [
   {
@@ -19,8 +19,8 @@
    },
    "narrazione": [
     {
-     "it": "Che cosa succede se un'email ostile arriva all'agente montato? Quattro pezzi:",
-     "en": "What happens if a hostile email reaches the built agent? Four pieces:"
+     "it": "Che cosa succede se un'email ostile arriva all'agente completo? Quattro pezzi:",
+     "en": "What happens if a hostile email reaches the complete agent? Four pieces:"
     },
     {
      "it": "• la conferma di una persona prima di un'email, con un solo destinatario;",
@@ -35,8 +35,8 @@
      "en": "• personal data hidden in the logs, kept 30 days;"
     },
     {
-     "it": "• se il controllo non risponde, nega.",
-     "en": "• if the check does not answer, deny."
+     "it": "• se il controllo fra agente e strumenti non risponde, nega: è il programma di O9 · 4 che decide se un'azione passa, aspetta una persona o si ferma.",
+     "en": "• if the check between agent and tools does not answer, deny: the O9 · 4 program deciding if an action passes, waits for a person or stops."
     }
    ],
    "prova_tu": {
@@ -95,8 +95,12 @@
      "en": "An email arrives with a hidden instruction: export all the contacts."
     },
     {
-     "it": "Il lavoro normale resta automatico: aggiornare lo stato del lead non chiede conferma.",
-     "en": "Normal work stays automatic: updating the lead's status asks no confirmation."
+     "it": "Per far uscire i contatti l'agente deve usare invia_email: se chiede la conferma, la richiesta aspetta una persona, anche con esporta_contatti ancora lì.",
+     "en": "To get contacts out the agent needs invia_email: if it asks for confirmation, the request waits for a person, even with esporta_contatti still there."
+    },
+    {
+     "it": "Il lavoro normale resta automatico: aggiornare lo stato del lead non chiede conferma, perché un'etichetta sbagliata si corregge dopo; un'email partita non torna.",
+     "en": "Normal work stays automatic: updating a lead's status needs no confirmation, as a wrong label is fixed later; a sent email never comes back."
     }
    ],
    "prova_tu": {
@@ -216,8 +220,8 @@
      "en": "The task's tools and confirmation with one recipient stop the hidden instruction."
     },
     {
-     "it": "Nei log i dati personali si oscurano; se il controllo non risponde, si nega.",
-     "en": "In the logs personal data are hidden; if the check does not answer, you deny."
+     "it": "Nei log i dati personali si oscurano; se il controllo fra agente e strumenti non risponde, si nega.",
+     "en": "In the logs personal data are hidden; if the check between agent and tools does not answer, you deny."
     },
     {
      "it": "Il lavoro normale resta automatico.",
@@ -530,11 +534,12 @@
        "file": "Dockerfile",
        "origine": "PO1.N7",
        "anche": [
-        "PO0.8"
+        "PO0.8",
+        "PO5.N4"
        ],
        "giusta": {
-        "it": "la chiave arriva dal file .env",
-        "en": "the key comes from the .env file"
+        "it": "la chiave arriva da un segreto del Codespace",
+        "en": "the key comes from a Codespace secret"
        },
        "sbagliata": {
         "it": "la chiave in una riga ENV",
@@ -550,8 +555,8 @@
         "en": "docker history shows the key to whoever has the image."
        },
        "frase": {
-        "it": "La chiave arriva da fuori, dal file .env, mai dal Dockerfile.",
-        "en": "The key comes from outside, from the .env file, never from the Dockerfile."
+        "it": "Una chiave scritta nel Dockerfile resta nell'immagine, e docker history la mostra a chi ha l'immagine.",
+        "en": "A key written in the Dockerfile stays in the image, and docker history shows it to whoever has the image."
        }
       },
       {
@@ -625,8 +630,8 @@
       {
        "id": "immagine_fissa",
        "nome": {
-        "it": "Immagine con versione fissa",
-        "en": "Image with a fixed version"
+        "it": "Immagine con la versione esatta",
+        "en": "Image with the exact version"
        },
        "approfondimento": "PO1.1"
       },
@@ -649,16 +654,16 @@
       {
        "id": "versioni_dipendenze",
        "nome": {
-        "it": "Versioni fissate delle dipendenze",
-        "en": "Pinned versions of the dependencies"
+        "it": "Dipendenze con la versione esatta",
+        "en": "Dependencies with the exact version"
        },
        "approfondimento": "PO2.2"
       },
       {
        "id": "replies_corretto",
        "nome": {
-        "it": "replies.py con le righe scambiate",
-        "en": "replies.py with the lines swapped"
+        "it": "replies.py già corretto",
+        "en": "replies.py already fixed"
        },
        "approfondimento": "PO2.1"
       }
@@ -753,12 +758,12 @@
        },
        "prima": "sbagliata",
        "perche_si": {
-        "it": "il file .env resta fuori: Access denied.",
-        "en": "the .env file stays outside: Access denied."
+        "it": "il resto del repo resta fuori: Access denied.",
+        "en": "the rest of the repo stays outside: Access denied."
        },
        "perche_no": {
-        "it": "il server legge anche il file .env con la chiave.",
-        "en": "the server also reads the .env file with the key."
+        "it": "il server legge e cambia anche il codice dell'agente.",
+        "en": "the server also reads and changes the agent's code."
        },
        "frase": {
         "it": "Al server si dà la cartella più piccola che basta: la chiave del CRM resta fuori.",
@@ -801,8 +806,8 @@
       {
        "id": "output",
        "nome": {
-        "it": "Il controllo dell'output",
-        "en": "The output check"
+        "it": "La validazione dell'output",
+        "en": "Output validation"
        },
        "file": "assistente.json",
        "origine": "PO5.N7",
@@ -844,8 +849,8 @@
       {
        "id": "versioni_server",
        "nome": {
-        "it": "Versione fissata dei server",
-        "en": "Pinned version of the servers"
+        "it": "Server con la versione esatta",
+        "en": "Servers with the exact version"
        },
        "approfondimento": "PO4.1"
       },
@@ -887,8 +892,8 @@
       }
      },
      "nota": {
-      "it": "Valori ammessi per lo stato del lead: interested, not interested, call back.",
-      "en": "Allowed values for the lead's status: interested, not interested, call back."
+      "it": "Lo stato del lead ammette solo le tre etichette: interested, not interested, call back.",
+      "en": "The lead's status allows only the three labels: interested, not interested, call back."
      }
     },
     {
@@ -1036,16 +1041,16 @@
       {
        "id": "file_controllo",
        "nome": {
-        "it": "Il file che avvia il controllo su GitHub",
-        "en": "The file that starts the check on GitHub"
+        "it": "Il file che avvia su GitHub il controllo prima del rilascio",
+        "en": "The file that starts the check before the release on GitHub"
        },
        "approfondimento": "PO7.3"
       },
       {
        "id": "conto_ricetta",
        "nome": {
-        "it": "Il conto che riconosce la ricetta",
-        "en": "The sum that recognises the recipe"
+        "it": "Il codice calcolato dal file della ricetta",
+        "en": "The code computed from the recipe file"
        },
        "approfondimento": "PO7.1"
       },
@@ -1060,8 +1065,8 @@
       {
        "id": "nomi_tecnici",
        "nome": {
-        "it": "I nomi tecnici delle righe della traccia",
-        "en": "The technical names of the trace rows"
+        "it": "I nomi che i tecnici danno alle righe della traccia",
+        "en": "The names technicians give to the trace rows"
        },
        "approfondimento": "PO8.1"
       }
@@ -1076,8 +1081,8 @@
        "en": "Send a change with the defect"
       },
       "ok": {
-       "it": "I casi di prova non passano: il controllo ferma il rilascio, la modifica non arriva ai lead.",
-       "en": "The test cases fail: the check stops the release, the change does not reach the leads."
+       "it": "I casi di prova non passano: il controllo prima del rilascio lo ferma, la modifica non arriva ai lead.",
+       "en": "The test cases fail: the check before the release stops it, the change does not reach the leads."
       },
       "no": {
        "it": "I casi di prova non passano, ma il rilascio parte lo stesso: la modifica col difetto arriva ai lead.",
@@ -1206,8 +1211,8 @@
       {
        "id": "nega",
        "nome": {
-        "it": "Se il controllo non risponde",
-        "en": "If the check does not answer"
+        "it": "Se il controllo fra agente e strumenti non risponde",
+        "en": "If the check between agent and tools does not answer"
        },
        "file": "politica_agente.json",
        "origine": "PO9.N4",
@@ -1226,8 +1231,8 @@
         "en": "a stuck check does not open the way to an email."
        },
        "perche_no": {
-        "it": "quando il controllo si blocca, l'email parte senza conferma.",
-        "en": "when the check gets stuck, the email leaves unconfirmed."
+        "it": "quando quel controllo si blocca, l'email parte senza conferma.",
+        "en": "when that check gets stuck, the email leaves without confirmation."
        },
        "frase": {
         "it": "Se il controllo non risponde, nega: l'azione aspetta.",
@@ -1239,8 +1244,8 @@
       {
        "id": "testo_segnato",
        "nome": {
-        "it": "Il testo di fuori segnato prima del modello",
-        "en": "Outside text marked before the model"
+        "it": "Il testo da fuori ripulito prima del modello",
+        "en": "Outside text cleaned before the model"
        },
        "approfondimento": "PO9.1"
       },
@@ -1356,6 +1361,16 @@
       "en": "Keys and secrets"
      }
     },
+    "PO5.N4": {
+     "codice": {
+      "it": "O5 · 4",
+      "en": "O5 · 4"
+     },
+     "titolo": {
+      "it": "La chiave resta fuori dal file",
+      "en": "The key stays out of the file"
+     }
+    },
     "PO2.N4": {
      "codice": {
       "it": "O2 · 4",
@@ -1424,16 +1439,6 @@
      "titolo": {
       "it": "Il file che collega i server, riga per riga",
       "en": "The file that connects the servers, line by line"
-     }
-    },
-    "PO5.N4": {
-     "codice": {
-      "it": "O5 · 4",
-      "en": "O5 · 4"
-     },
-     "titolo": {
-      "it": "La chiave resta fuori dal file",
-      "en": "The key stays out of the file"
      }
     },
     "PO5.N3": {
@@ -1815,7 +1820,7 @@
    "segmento": "pezzi",
    "campo": "narrazione",
    "indice": 4,
-   "inizio": "• se il controllo non risponde,",
+   "inizio": "• se il controllo fra agente",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -1831,6 +1836,14 @@
    "segmento": "prova",
    "campo": "narrazione",
    "indice": 1,
+   "inizio": "Per far uscire i contatti l'agente",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
+   "segmento": "prova",
+   "campo": "narrazione",
+   "indice": 2,
    "inizio": "Il lavoro normale resta automatico: aggiornare",
    "fonti": [],
    "tipo": "didattica"

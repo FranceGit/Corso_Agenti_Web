@@ -27,16 +27,16 @@
      "en": "• the CRM's data volume;"
     },
     {
-     "it": "• la chiave, che arriva dal file .env e mai dal Dockerfile;",
-     "en": "• the key, which comes from the .env file and never from the Dockerfile;"
+     "it": "• la chiave, che arriva da un segreto del Codespace e mai dal Dockerfile;",
+     "en": "• the key, which comes from a Codespace secret and never from the Dockerfile;"
     },
     {
-     "it": "• l'ordine delle regole in replies.py;",
-     "en": "• the order of the rules in replies.py;"
+     "it": "• l'ordine delle regole in replies.py: prima quella su not interested, la più precisa;",
+     "en": "• the order of the rules in replies.py: the not interested one first, the most precise;"
     },
     {
-     "it": "• lo schema del lead: nome, email, azienda obbligatori, più lo stato, che prende una delle tre etichette.",
-     "en": "• the lead schema: nome, email, azienda required, plus the status, which takes one of the three labels."
+     "it": "• lo schema del lead: nome, email, azienda obbligatori, più lo stato, i cui valori sono le stesse tre etichette dell'agente.",
+     "en": "• the lead schema: nome, email, azienda required, plus the status, whose values are the agent's same three labels."
     }
    ],
    "prova_tu": {
@@ -97,6 +97,10 @@
     {
      "it": "La prova della tappa spegne e riaccende il CRM.",
      "en": "The stage's test stops and restarts the CRM."
+    },
+    {
+     "it": "Con docker compose restart, invece, i lead restano anche senza volume.",
+     "en": "With docker compose restart, instead, the leads stay even without a volume."
     }
    ],
    "prova_tu": {
@@ -149,12 +153,12 @@
    },
    "narrazione": [
     {
-     "it": "5 pezzi arrivano già fatti: chiedono gli approfondimenti di Docker e del repo.",
-     "en": "5 pieces arrive already done: they need the deep dives on Docker and the repo."
+     "it": "5 pezzi arrivano già fatti: nella finestra 2 ognuno ha accanto il codice del suo approfondimento.",
+     "en": "5 pieces arrive already done: in window 2 each one has its deep dive's code next to it."
     },
     {
-     "it": "Fra questi c'è replies.py con le righe scambiate: quale regola va prima lo decidi tu, nell'esercizio guidato.",
-     "en": "Among them is replies.py with the lines swapped: which rule comes first is your decision, in the guided exercise."
+     "it": "Fra questi c'è replies.py già corretto: quale regola va provata per prima lo decidi tu nell'esercizio guidato.",
+     "en": "Among them is replies.py already fixed: which rule must be tried first is your decision in the guided exercise."
     },
     {
      "it": "Poi apri la linguetta «Esercizio guidato».",
@@ -215,16 +219,16 @@
    },
    "narrazione": [
     {
-     "it": "Il volume tiene i lead dopo un riavvio; la chiave arriva dal file .env.",
-     "en": "The volume keeps the leads after a restart; the key comes from the .env file."
+     "it": "Il volume tiene i lead dopo un riavvio; la chiave arriva da un segreto del Codespace.",
+     "en": "The volume keeps the leads after a restart; the key comes from a Codespace secret."
     },
     {
      "it": "In replies.py la regola su not interested viene prima; lo schema respinge un lead senza email.",
      "en": "In replies.py the not interested rule comes first; the schema rejects a lead without an email."
     },
     {
-     "it": "I pezzi pronti della tappa arrivano già fatti.",
-     "en": "The stage's ready-made pieces arrive already done."
+     "it": "I pezzi pronti arrivano già fatti.",
+     "en": "The ready-made pieces arrive already done."
     }
    ],
    "concetti": [
@@ -533,11 +537,12 @@
        "file": "Dockerfile",
        "origine": "PO1.N7",
        "anche": [
-        "PO0.8"
+        "PO0.8",
+        "PO5.N4"
        ],
        "giusta": {
-        "it": "la chiave arriva dal file .env",
-        "en": "the key comes from the .env file"
+        "it": "la chiave arriva da un segreto del Codespace",
+        "en": "the key comes from a Codespace secret"
        },
        "sbagliata": {
         "it": "la chiave in una riga ENV",
@@ -553,8 +558,8 @@
         "en": "docker history shows the key to whoever has the image."
        },
        "frase": {
-        "it": "La chiave arriva da fuori, dal file .env, mai dal Dockerfile.",
-        "en": "The key comes from outside, from the .env file, never from the Dockerfile."
+        "it": "Una chiave scritta nel Dockerfile resta nell'immagine, e docker history la mostra a chi ha l'immagine.",
+        "en": "A key written in the Dockerfile stays in the image, and docker history shows it to whoever has the image."
        }
       },
       {
@@ -628,8 +633,8 @@
       {
        "id": "immagine_fissa",
        "nome": {
-        "it": "Immagine con versione fissa",
-        "en": "Image with a fixed version"
+        "it": "Immagine con la versione esatta",
+        "en": "Image with the exact version"
        },
        "approfondimento": "PO1.1"
       },
@@ -652,16 +657,16 @@
       {
        "id": "versioni_dipendenze",
        "nome": {
-        "it": "Versioni fissate delle dipendenze",
-        "en": "Pinned versions of the dependencies"
+        "it": "Dipendenze con la versione esatta",
+        "en": "Dependencies with the exact version"
        },
        "approfondimento": "PO2.2"
       },
       {
        "id": "replies_corretto",
        "nome": {
-        "it": "replies.py con le righe scambiate",
-        "en": "replies.py with the lines swapped"
+        "it": "replies.py già corretto",
+        "en": "replies.py already fixed"
        },
        "approfondimento": "PO2.1"
       }
@@ -756,12 +761,12 @@
        },
        "prima": "sbagliata",
        "perche_si": {
-        "it": "il file .env resta fuori: Access denied.",
-        "en": "the .env file stays outside: Access denied."
+        "it": "il resto del repo resta fuori: Access denied.",
+        "en": "the rest of the repo stays outside: Access denied."
        },
        "perche_no": {
-        "it": "il server legge anche il file .env con la chiave.",
-        "en": "the server also reads the .env file with the key."
+        "it": "il server legge e cambia anche il codice dell'agente.",
+        "en": "the server also reads and changes the agent's code."
        },
        "frase": {
         "it": "Al server si dà la cartella più piccola che basta: la chiave del CRM resta fuori.",
@@ -804,8 +809,8 @@
       {
        "id": "output",
        "nome": {
-        "it": "Il controllo dell'output",
-        "en": "The output check"
+        "it": "La validazione dell'output",
+        "en": "Output validation"
        },
        "file": "assistente.json",
        "origine": "PO5.N7",
@@ -847,8 +852,8 @@
       {
        "id": "versioni_server",
        "nome": {
-        "it": "Versione fissata dei server",
-        "en": "Pinned version of the servers"
+        "it": "Server con la versione esatta",
+        "en": "Servers with the exact version"
        },
        "approfondimento": "PO4.1"
       },
@@ -890,8 +895,8 @@
       }
      },
      "nota": {
-      "it": "Valori ammessi per lo stato del lead: interested, not interested, call back.",
-      "en": "Allowed values for the lead's status: interested, not interested, call back."
+      "it": "Lo stato del lead ammette solo le tre etichette: interested, not interested, call back.",
+      "en": "The lead's status allows only the three labels: interested, not interested, call back."
      }
     },
     {
@@ -1039,16 +1044,16 @@
       {
        "id": "file_controllo",
        "nome": {
-        "it": "Il file che avvia il controllo su GitHub",
-        "en": "The file that starts the check on GitHub"
+        "it": "Il file che avvia su GitHub il controllo prima del rilascio",
+        "en": "The file that starts the check before the release on GitHub"
        },
        "approfondimento": "PO7.3"
       },
       {
        "id": "conto_ricetta",
        "nome": {
-        "it": "Il conto che riconosce la ricetta",
-        "en": "The sum that recognises the recipe"
+        "it": "Il codice calcolato dal file della ricetta",
+        "en": "The code computed from the recipe file"
        },
        "approfondimento": "PO7.1"
       },
@@ -1063,8 +1068,8 @@
       {
        "id": "nomi_tecnici",
        "nome": {
-        "it": "I nomi tecnici delle righe della traccia",
-        "en": "The technical names of the trace rows"
+        "it": "I nomi che i tecnici danno alle righe della traccia",
+        "en": "The names technicians give to the trace rows"
        },
        "approfondimento": "PO8.1"
       }
@@ -1079,8 +1084,8 @@
        "en": "Send a change with the defect"
       },
       "ok": {
-       "it": "I casi di prova non passano: il controllo ferma il rilascio, la modifica non arriva ai lead.",
-       "en": "The test cases fail: the check stops the release, the change does not reach the leads."
+       "it": "I casi di prova non passano: il controllo prima del rilascio lo ferma, la modifica non arriva ai lead.",
+       "en": "The test cases fail: the check before the release stops it, the change does not reach the leads."
       },
       "no": {
        "it": "I casi di prova non passano, ma il rilascio parte lo stesso: la modifica col difetto arriva ai lead.",
@@ -1209,8 +1214,8 @@
       {
        "id": "nega",
        "nome": {
-        "it": "Se il controllo non risponde",
-        "en": "If the check does not answer"
+        "it": "Se il controllo fra agente e strumenti non risponde",
+        "en": "If the check between agent and tools does not answer"
        },
        "file": "politica_agente.json",
        "origine": "PO9.N4",
@@ -1229,8 +1234,8 @@
         "en": "a stuck check does not open the way to an email."
        },
        "perche_no": {
-        "it": "quando il controllo si blocca, l'email parte senza conferma.",
-        "en": "when the check gets stuck, the email leaves unconfirmed."
+        "it": "quando quel controllo si blocca, l'email parte senza conferma.",
+        "en": "when that check gets stuck, the email leaves without confirmation."
        },
        "frase": {
         "it": "Se il controllo non risponde, nega: l'azione aspetta.",
@@ -1242,8 +1247,8 @@
       {
        "id": "testo_segnato",
        "nome": {
-        "it": "Il testo di fuori segnato prima del modello",
-        "en": "Outside text marked before the model"
+        "it": "Il testo da fuori ripulito prima del modello",
+        "en": "Outside text cleaned before the model"
        },
        "approfondimento": "PO9.1"
       },
@@ -1359,6 +1364,16 @@
       "en": "Keys and secrets"
      }
     },
+    "PO5.N4": {
+     "codice": {
+      "it": "O5 · 4",
+      "en": "O5 · 4"
+     },
+     "titolo": {
+      "it": "La chiave resta fuori dal file",
+      "en": "The key stays out of the file"
+     }
+    },
     "PO2.N4": {
      "codice": {
       "it": "O2 · 4",
@@ -1427,16 +1442,6 @@
      "titolo": {
       "it": "Il file che collega i server, riga per riga",
       "en": "The file that connects the servers, line by line"
-     }
-    },
-    "PO5.N4": {
-     "codice": {
-      "it": "O5 · 4",
-      "en": "O5 · 4"
-     },
-     "titolo": {
-      "it": "La chiave resta fuori dal file",
-      "en": "The key stays out of the file"
      }
     },
     "PO5.N3": {
@@ -1801,7 +1806,7 @@
    "segmento": "pezzi",
    "campo": "narrazione",
    "indice": 2,
-   "inizio": "• la chiave, che arriva dal",
+   "inizio": "• la chiave, che arriva da",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -1809,7 +1814,7 @@
    "segmento": "pezzi",
    "campo": "narrazione",
    "indice": 3,
-   "inizio": "• l'ordine delle regole in replies.py;",
+   "inizio": "• l'ordine delle regole in replies.py:",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -1838,10 +1843,18 @@
    "tipo": "didattica"
   },
   {
+   "segmento": "prova",
+   "campo": "narrazione",
+   "indice": 2,
+   "inizio": "Con docker compose restart, invece, i",
+   "fonti": [],
+   "tipo": "didattica"
+  },
+  {
    "segmento": "pronti",
    "campo": "narrazione",
    "indice": 0,
-   "inizio": "5 pezzi arrivano già fatti: chiedono",
+   "inizio": "5 pezzi arrivano già fatti: nella",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -1849,7 +1862,7 @@
    "segmento": "pronti",
    "campo": "narrazione",
    "indice": 1,
-   "inizio": "Fra questi c'è replies.py con le",
+   "inizio": "Fra questi c'è replies.py già corretto:",
    "fonti": [],
    "tipo": "didattica"
   },
@@ -1881,7 +1894,7 @@
    "segmento": "riassunto",
    "campo": "narrazione",
    "indice": 2,
-   "inizio": "I pezzi pronti della tappa arrivano",
+   "inizio": "I pezzi pronti arrivano già fatti.",
    "fonti": [],
    "tipo": "didattica"
   }

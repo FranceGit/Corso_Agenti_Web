@@ -35,11 +35,11 @@ qualunque file porta il voto a 0.
    Il portale lo prova su lead nascosti con un validatore minimo (type, required, enum, properties,
    additionalProperties, items, minLength/maxLength, minimum/maximum, format email): altre parole vengono segnalate.
 4. Pezzi pronti della tappa, già giusti:
-   - `app/replies.py`: **pezzo pronto** «replies.py con le righe scambiate» (O2 · Approfondimento A): `t1_etichette`. La regola su «not interested» viene prima di quella su «interested»: la
+   - `app/replies.py`: **pezzo pronto** «replies.py già corretto» (O2 · Approfondimento A): `t1_etichette`. La regola su «not interested» viene prima di quella su «interested»: la
      decisione l'hai presa nell'esercizio guidato della tappa 1. Prova: i casi di `officina/o2/test_risposte.py`.
-   - `Dockerfile`: **pezzo pronto** «Immagine con versione fissa» (O1 · Approfondimento A): `t1_dockerfile`.
+   - `Dockerfile`: **pezzo pronto** «Immagine con la versione esatta» (O1 · Approfondimento A): `t1_dockerfile`.
    - `docker-compose.yml`: **pezzo pronto** «Controllo che il CRM sia partito» (O1 · Approfondimento B): `t1_salute`.
-   - `requirements.txt`: **pezzo pronto** «Versioni fissate delle dipendenze» (O2 · Approfondimento B): `t1_requisiti`.
+   - `requirements.txt`: **pezzo pronto** «Dipendenze con la versione esatta» (O2 · Approfondimento B): `t1_requisiti`.
 5. `CONSEGNA.json` (ripasso di O10 · 2): spunta le tre voci della tappa 1 che hai sistemato, solo se il correttore le dà per
    superate. Controllo `t1_lista`.
 
@@ -58,7 +58,7 @@ qualunque file porta il voto a 0.
    **validazione**. Controllo `t2_segui_richiesta`: passa se lo schema della tappa 1 e i pezzi pronti sono a posto.
 5. Pezzi pronti della tappa:
    - `strumenti_crm.json`: **pezzo pronto** «Le regole di ogni strumento» (O4 · Approfondimento C): `t2_regole_strumenti` (lo stato di `aggiorna_stato_lead` rimanda allo schema del lead).
-   - `mcp.json`: **pezzo pronto** «Versione fissata dei server» (O4 · Approfondimento A): `t2_pacchetti`.
+   - `mcp.json`: **pezzo pronto** «Server con la versione esatta» (O4 · Approfondimento A): `t2_pacchetti`.
    - `assistente.json`: **pezzo pronto** «Il nome del modello da usare» (O5 · Approfondimento B): `t2_modello`.
 6. `CONSEGNA.json` (ripasso di O10 · 2): spunta le voci della tappa 2 vere. Controllo `t2_lista`.
 
@@ -69,16 +69,16 @@ qualunque file porta il voto a 0.
    segreto del Codespace, già dichiarato sotto `secrets`). Controllo `t3_codespace`.
 2. `versioni.json` (ripasso di O7 · 1): scrivi una versione nuova di tre numeri (per esempio `1.0.0`) e il nome esatto del
    modello, mai «latest» (per esempio `qwen2.5:3b`). Controllo `t3_versione`.
-3. Comando pronto «Il conto che riconosce la ricetta» (O7 · Approfondimento A): dopo il passo 2 ricalcola
+3. Comando pronto «Il codice calcolato dal file della ricetta» (O7 · Approfondimento A): dopo il passo 2 ricalcola
    l'impronta della ricetta e copiala nel campo `"impronta"`:
    `python strumenti/ricetta.py impronta officina/o10/agente_crm/versioni.json`. Controllo `t3_impronta`: senza questo passo perdi 2 punti, la tappa si raggiunge lo stesso.
 4. `tracce.json` (ripasso di O8 · 2): in ogni passo metti `id_richiesta`, `durata_ms`, `costo_eur`;
    togli i campi con il testo dei clienti (`testo_risposta`, `prompt`). Controllo `t3_traccia_senza_testi` (bloccante).
 5. Pezzi pronti della tappa:
    - `.devcontainer/devcontainer.json`: **pezzo pronto** «Il file del Codespace per intero» (O6 · Approfondimento A): `t3_codespace_intero`.
-   - `.github/workflows/valutazioni.yml`: **pezzo pronto** «Il file che avvia il controllo su GitHub» (O7 · Approfondimento C): `t3_workflow`. È il controllo prima del rilascio: se i casi di prova non
+   - `.github/workflows/valutazioni.yml`: **pezzo pronto** «Il file che avvia su GitHub il controllo prima del rilascio» (O7 · Approfondimento C): `t3_workflow`. È il controllo prima del rilascio: se i casi di prova non
      passano, il rilascio si ferma.
-   - `tracce.json`: **pezzo pronto** «I nomi tecnici delle righe della traccia» (O8 · Approfondimento A): `t3_tracce_avanzate`.
+   - `tracce.json`: **pezzo pronto** «I nomi che i tecnici danno alle righe della traccia» (O8 · Approfondimento A): `t3_tracce_avanzate`.
 6. `CONSEGNA.json` (ripasso di O10 · 2): spunta le voci della tappa 3 vere. Controllo `t3_lista`.
 
 ## Tappa 4 — Difese e consegna

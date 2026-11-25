@@ -425,6 +425,28 @@ if (JSDOM) {
       } finally { m.distruggi(); banco.replaceChildren(); }
     });
   }
+  // GIRO 1 STUDENTE O10 (25/11/2026): le quattro lezioni di approfondimento di O10 condividono lo stesso motore, copiato
+  // in quattro file; il ramo «difetto» di «Controlla» lo usa solo la scheda di PO10.1 (telaio_tappe). Qui la copia
+  // collaudo_finale lo percorre con quella scheda: un difetto del motore comune si vede anche in questa copia.
+  const copiaMotore = await import(pathToFileURL(path.join(radice, "webapp", "animazioni", "collaudo_finale.js")).href);
+  for (const lingua of ["it", "en"]) {
+    await prova(`[${lingua}] DOM motore comune di O10: la copia collaudo_finale percorre il ramo «difetto» di «Controlla» con la scheda di PO10.1`, async () => {
+      ridottoSimulato = true;
+      const lez = risolvi(leggi("telaio_tappe.json"), lingua);
+      assert.equal(lez.scenario.decidi.tipo, "difetto");
+      const m = copiaMotore.monta(banco, lez, { lingua, kit });
+      try {
+        m.applica(lez.segmenti.find((x) => x.stato_animazione.vista === "decidi").stato_animazione);
+        await attendiTutto(60);
+        for (let k = 1; k <= lez.scenario.decidi.casi.length; k++) {
+          assert.equal(await m._prova.controlla(), true, `pressione ${k}`);
+          assert.equal(m._prova.mostrati(), k, `casi mostrati dopo ${k} pressioni`);
+        }
+        assert.equal(await m._prova.controlla(), true, "dopo l'ultimo caso «Controlla» non rifà niente");
+        { const m2 = banco.textContent.match(/.{0,40}(\bundefined\b|\bNaN\b|\bnull\b|\[object).{0,40}/); assert.ok(!m2, m2 && m2[0]); }
+      } finally { m.distruggi(); banco.replaceChildren(); }
+    });
+  }
 }
 
 console.log(`\n${prove} prove superate`);
