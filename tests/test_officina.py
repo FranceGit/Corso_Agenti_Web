@@ -32,10 +32,10 @@ PILLOLE_PILOTA = {"O0": [f"PO0.{n}" for n in range(1, 9)],
                   "O1": [f"PO1.N{n}" for n in range(1, 9)] + [f"PO1.{n}" for n in range(1, 5)],
                   "O2": [f"PO2.N{n}" for n in range(1, 9)] + [f"PO2.{n}" for n in range(1, 5)]}
 # LOTTO 1 (23/11/2026): anche O3, O4, O5; LOTTO 2 (RIPRESA O6, 24/11/2026): anche il nucleo di O6
-for _u in (3, 4, 5, 6, 7, 8, 9):  # LOTTO 2 (RIPRESA O7 e O8, 24/11/2026): anche i nuclei di O7 e O8; LOTTO 3: O9
+for _u in (3, 4, 5, 6, 7, 8, 9, 10):  # LOTTO 2 (RIPRESA O7 e O8, 24/11/2026): anche i nuclei di O7 e O8; LOTTO 3: O9 e O10
     PILLOLE_PILOTA[f"O{_u}"] = [f"PO{_u}.N{n}" for n in range(1, 9)] + [f"PO{_u}.{n}" for n in range(1, 5)]
-N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values()) + 4 * 1  # 8 + 9 x 12 + O10 da 4 = 120
-assert N_PILLOLE_OFFICINA == 120
+N_PILLOLE_OFFICINA = sum(len(v) for v in PILLOLE_PILOTA.values())  # 8 + 10 x 12 = 128 (LOTTO 3: anche O10 riscritto)
+assert N_PILLOLE_OFFICINA == 128
 
 
 def test_struttura_officina_10_unita_da_4_pillole():

@@ -176,7 +176,9 @@ def test_override_officina_di_default(dati_config):
                                   # LOTTO 2 (RIPRESA O8): lo stesso per O8
                                   {"modulo": "O8", "pillole": ["PO8.1", "PO8.2", "PO8.3", "PO8.4"]},
                                   # LOTTO 3 (RIPRESA O9): lo stesso per O9
-                                  {"modulo": "O9", "pillole": ["PO9.1", "PO9.2", "PO9.3", "PO9.4"]}]}}
+                                  {"modulo": "O9", "pillole": ["PO9.1", "PO9.2", "PO9.3", "PO9.4"]},
+                                  # LOTTO 3 (NUCLEO O10): lo stesso per O10
+                                  {"modulo": "O10", "pillole": ["PO10.1", "PO10.2", "PO10.3", "PO10.4"]}]}}
     cfg = config_da(dati_config)
     assert cfg.prendi("percorso", "politica_sblocco") == "libero"  # il Livello 1 resta com'e'
     assert cfg.prendi("percorso", "moduli_aperti_dopo_tutti") == [] and cfg.prendi("percorso", "deroga_alpha_sblocco") is False
@@ -227,8 +229,9 @@ def test_studente_nuovo_vede_solo_le_pillole_senza_prerequisiti(dati_config, tmp
     assert not s["apribile"] and s["si_apre_dopo"]["tipo"] == "prerequisiti"
     assert s["si_apre_dopo"]["pillole"] == [{"id": A, "codice": m.cat.codice(A, "it"), "titolo": m.cat.pillola(A).titolo.it}]  # V5: anche il codice visibile
     assert s["si_apre_dopo"]["moduli"] == []
-    finale = spicchi(v)["PO10.1"]["si_apre_dopo"]
-    assert [x["id"] for x in finale["pillole"]] == ["PO1.N8", "PO2.N8", "PO3.N8"]  # PILOTA: PO1.2 e' diventata bonus; V5: anche PO2.2; LOTTO 1: anche PO3.2
+    # LOTTO 3 (NUCLEO O10): la scheda della tappa 1 chiede la scheda prima e l'ultima scheda di nucleo di O1, O2, O3
+    finale = spicchi(v)["PO10.N3"]["si_apre_dopo"]
+    assert [x["id"] for x in finale["pillole"]] == ["PO10.N2", "PO1.N8", "PO2.N8", "PO3.N8"]
     assert [x["id"] for x in finale["moduli"]] == [f"O{i}" for i in range(0, 10)]
     with pytest.raises(ErroreFlusso, match=f"{B} si apre dopo") as e:
         m.inizia_spicchio(EMAIL, B)
@@ -320,14 +323,15 @@ def test_o10_si_apre_solo_dopo_o1_o9(dati_config, tmp_path, orologio):
     # PO9.4 non vale nemmeno l'equivalenza dello storico di O9): O9 resta da finire
     st.storico_superati = sorted(p for p in tutte if p not in ("PO9.N8", "PO9.4"))
     m.archivio.salva(st)
-    s = spicchi(m.vista_percorso(EMAIL, "it"))["PO10.1"]
+    # LOTTO 3 (NUCLEO O10): la prima scheda di O10 non ha prerequisiti propri: la apre solo la fine di O0-O9
+    s = spicchi(m.vista_percorso(EMAIL, "it"))["PO10.N1"]
     assert not s["sbloccato"] and s["si_apre_dopo"]["pillole"] == [] and [x["id"] for x in s["si_apre_dopo"]["moduli"]] == ["O9"]
     st = m.stato(EMAIL)
     st.storico_superati = sorted(tutte)
     m.archivio.salva(st)
     s = spicchi(m.vista_percorso(EMAIL, "it"))
-    assert s["PO10.1"]["sbloccato"] and not s["PO10.2"]["sbloccato"]
-    assert [x["id"] for x in s["PO10.2"]["si_apre_dopo"]["pillole"]] == ["PO10.1"] and s["PO10.2"]["si_apre_dopo"]["moduli"] == []
+    assert s["PO10.N1"]["sbloccato"] and not s["PO10.N2"]["sbloccato"] and not s["PO10.1"]["sbloccato"]
+    assert [x["id"] for x in s["PO10.N2"]["si_apre_dopo"]["pillole"]] == ["PO10.N1"] and s["PO10.N2"]["si_apre_dopo"]["moduli"] == []
 
 
 def test_pillola_in_preparazione_non_blocca(dati_config, tmp_path, orologio):
@@ -340,7 +344,7 @@ def test_pillola_in_preparazione_non_blocca(dati_config, tmp_path, orologio):
     st = m.stato(EMAIL)
     st.storico_superati = sorted(p for p in moduli_tranne(m, "O10") if p != A)
     m.archivio.salva(st)
-    assert spicchi(m.vista_percorso(EMAIL, "it"))["PO10.1"]["sbloccato"]
+    assert spicchi(m.vista_percorso(EMAIL, "it"))["PO10.N1"]["sbloccato"]  # LOTTO 3: la prima scheda di O10
 
 
 def test_deroga_alpha_apre_tutto_e_lo_dichiara(dati_config, tmp_path, orologio):

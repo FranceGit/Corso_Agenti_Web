@@ -38,6 +38,7 @@ from .registro import SEPARATORE_OGGETTO, Registro
 from .stato import Archivio
 from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
+from .finale import Finale
 from .fonti_studente import Ripulitore, registro_sigle
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
@@ -540,6 +541,21 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
                 consegna.collega_esercizi(
                     LIVELLO_OFFICINA, catalogo_l2, unita_per_esercizio_da_config(cfg, "officina", "esercizi_per_unita", inverti=True),
                     sorted(app.state.esercizi_officina.esercizi), "officina.esercizi_per_unita")
+
+    # ------------------------------------------------------------ i due finali dell'Officina (LOTTO 3, O10; corso/finale.py)
+    if officina_attiva:
+        esercizi_l2 = getattr(app.state, "esercizi_officina", None)
+        lingua_finale = cfg.prendi("lingue", "predefinita", tipo=str)
+
+        def superati_l2(email: str) -> set[int]:
+            return {v["numero"] for v in esercizi_l2.elenco(email, lingua_finale) if v["superato"]}
+
+        finale = Finale(cfg, catalogo_l2, motore_l2, guidati, superati_l2 if esercizi_l2 is not None else None)
+        app.state.finale_officina = finale
+
+        @app.get("/api/officina/finale")
+        def api_finale(lingua: str = Depends(lingua_valida), email: str = Depends(studente_officina)):
+            return finale.stato(email, lingua)
 
     # ------------------------------------------------------------ fonti mai allo studente (V5, R1; corso/fonti_studente.py)
     if cfg.prendi("fonti_studente", "togli_sigle", tipo=bool):

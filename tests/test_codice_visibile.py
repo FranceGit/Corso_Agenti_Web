@@ -53,12 +53,12 @@ def test_codici_di_o1_nucleo_numerato_e_approfondimenti_a_lettere(dati_pilota):
     assert it == [f"O1 · {k}" for k in range(1, 9)]
     assert [cat.codice(p, "it") for p in pilota_dati.BONUS_O1] == [f"O1 · Approfondimento {x}" for x in "ABCD"]
     assert [cat.codice(p, "en") for p in pilota_dati.BONUS_O1] == [f"O1 · Deep dive {x}" for x in "ABCD"]
-    # LOTTO 1: una pillola non ancora riscritta (O10 dopo i nuclei di O6-O9) tiene il numero; O0 non ha approfondimenti
-    assert cat.codice("PO10.3", "it") == "O10 · 3" and cat.codice("PO0.4", "en") == "O0 · 4"
+    # LOTTO 3 (NUCLEO O10): non resta nessuna unita' da riscrivere; O0 non ha approfondimenti
+    assert cat.codice("PO10.3", "it") == "O10 · Approfondimento C" and cat.codice("PO0.4", "en") == "O0 · 4"
     # LOTTO 1 (23/11/2026): O3, O4, O5 riscritti come O1 e O2 (8 schede numerate, 4 approfondimenti a lettere);
     # LOTTO 2 (RIPRESA O6, 24/11/2026): anche O6 (gli approfondimenti A-D aspettano la riscrittura del testo)
-    # LOTTO 2 (RIPRESA O7, 24/11/2026): anche O7; (RIPRESA O8): anche O8; LOTTO 3 (RIPRESA O9): anche O9
-    for u in (3, 4, 5, 6, 7, 8, 9):
+    # LOTTO 2 (RIPRESA O7, 24/11/2026): anche O7; (RIPRESA O8): anche O8; LOTTO 3 (RIPRESA O9): anche O9; (NUCLEO O10): O10
+    for u in (3, 4, 5, 6, 7, 8, 9, 10):
         assert [cat.codice(f"PO{u}.N{k}", "it") for k in range(1, 9)] == [f"O{u} · {k}" for k in range(1, 9)]
         assert [cat.codice(f"PO{u}.{k}", "it") for k in range(1, 5)] == [f"O{u} · Approfondimento {x}" for x in "ABCD"]
         assert [cat.codice(f"PO{u}.{k}", "en") for k in range(1, 5)] == [f"O{u} · Deep dive {x}" for x in "ABCD"]

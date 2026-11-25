@@ -47,9 +47,10 @@ def supera(m: Motore, pid: str) -> None:
 def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, orologio):
     m = motore_l2(dati_pilota, tmp_path, orologio)
     assert {pid: m.cat.fascia(pid) for pid in pilota_dati.BONUS_O1} == {pid: "bonus" for pid in pilota_dati.BONUS_O1}
-    assert m.cat.fascia("PO10.1") == "nucleo"  # dal default di config (O10 non e' ancora riscritto: nessuna fascia nei dati)
+    # LOTTO 3 (NUCLEO O10): tutte le pillole dichiarano la fascia; il default di config vale per una pillola che non la dice
+    assert all("fascia" in p for p in json.loads(open(dati_pilota["officina"]["file_corso"], encoding="utf-8").read())["moduli"][-1]["pillole"])
     # LOTTO 1: in O3, O4, O5 la fascia e' scritta nei dati, come in O1 e O2; LOTTO 2 (RIPRESA O6): anche in O6
-    for u in (3, 4, 5, 6, 7, 8, 9):  # LOTTO 2 (RIPRESA O7, O8): anche in O7 e O8; LOTTO 3: O9
+    for u in (3, 4, 5, 6, 7, 8, 9, 10):  # LOTTO 2 (RIPRESA O7, O8): anche in O7 e O8; LOTTO 3: O9 e O10
         assert m.cat.nucleo(f"O{u}") == [f"PO{u}.N{k}" for k in range(1, 9)]
         assert [m.cat.fascia(f"PO{u}.{k}") for k in range(1, 5)] == ["bonus"] * 4
     # V5: in O2 la fascia e' scritta nei dati, come in O1
@@ -59,10 +60,27 @@ def test_fascia_predefinita_esplicita_e_pillole_bonus(dati_pilota, tmp_path, oro
     assert m.cat.nucleo("O0") == list(pilota_dati.PILLOLE_O0)
 
 
+def senza_fascia(dati: dict, pid: str) -> dict:
+    """LOTTO 3: nessuna pillola dei dati veri e' piu' senza fascia; la prova la toglie da una copia del corso."""
+    f = dati["officina"]["file_corso"]
+    corso = json.loads(open(f, encoding="utf-8").read())
+    for m in corso["moduli"]:
+        for p in m["pillole"]:
+            if p["id"] == pid:
+                del p["fascia"]
+    open(f, "w", encoding="utf-8").write(json.dumps(corso, ensure_ascii=False))
+    return dati
+
+
+def test_fascia_predefinita_vale_per_la_pillola_che_non_la_dice(dati_pilota, tmp_path, orologio):
+    m = motore_l2(senza_fascia(dati_pilota, "PO10.N1"), tmp_path, orologio)
+    assert m.cat.fascia("PO10.N1") == "nucleo"  # dal default di config (una scheda di nucleo: il codice resta «O10 · 1»)
+
+
 def test_senza_fascia_e_senza_default_errore_che_nomina_la_pillola(dati_pilota):
-    dati = copy.deepcopy(dati_pilota)
+    dati = copy.deepcopy(senza_fascia(dati_pilota, "PO10.N1"))
     del dati["percorso"]["fascia_predefinita"]
-    with pytest.raises(ErroreConfigurazione, match=r"pillola PO10\.1 senza 'fascia'.*fascia_predefinita"):
+    with pytest.raises(ErroreConfigurazione, match=r"pillola PO10\.N1 senza 'fascia'.*fascia_predefinita"):
         Catalogo(config_officina(config_da(dati)))
 
 
@@ -157,7 +175,7 @@ def test_o10_guarda_solo_il_nucleo(dati_pilota, tmp_path, orologio):
     st.storico_superati = sorted(pid for pid in tutte if m.cat.fascia(pid) == "nucleo")
     m.archivio.salva(st)
     chiusure = m._chiusure(m.stato(EMAIL))
-    assert chiusure["PO10.1"] is None or chiusure["PO10.1"]["moduli"] == []
+    assert chiusure["PO10.N1"] is None or chiusure["PO10.N1"]["moduli"] == []  # LOTTO 3: la prima scheda di O10
 
 
 def test_punti_bonus_separati_mai_sottratti_e_una_volta_per_domanda(dati_pilota, tmp_path, orologio):
@@ -170,8 +188,8 @@ def test_punti_bonus_separati_mai_sottratti_e_una_volta_per_domanda(dati_pilota,
     pulite = len(m.stato(EMAIL).bonus_domande_pulite)
     assert pulite > 0
     # V5: gli approfondimenti erano 8 (4 di O1 + 4 di O2); LOTTO 1: 20 (4 per ognuna delle unita' O1-O5); LOTTO 2 (RIPRESA O6): 24
-    # LOTTO 2 (RIPRESA O7): 28; (RIPRESA O8): 32; LOTTO 3 (RIPRESA O9): 36
-    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 36, "pillole_bonus_superate": 1}
+    # LOTTO 2 (RIPRESA O7): 28; (RIPRESA O8): 32; LOTTO 3 (RIPRESA O9): 36; (NUCLEO O10): 40
+    assert pb == {"attivo": True, "punti": pulite * 1 + 5, "pillole_bonus": 40, "pillole_bonus_superate": 1}
     m.ricomincia(EMAIL)  # un nuovo giro non toglie punti
     assert m.vista_percorso(EMAIL, "it")["punti_bonus"]["punti"] == pb["punti"]
 
@@ -403,8 +421,8 @@ def test_id_di_pillola_con_n_solo_nel_livello_2_e_numero_del_modulo(dati_pilota)
     corso = json.loads(open(dati_pilota["officina"]["file_corso"], encoding="utf-8").read())
     Corso.model_validate(corso)
     sbagliato = copy.deepcopy(corso)
-    sbagliato["moduli"][1]["pillole"][0]["id"] = "PO10.N1"  # sta in O1 (PO2.N1-PO6.N1 esistono gia': sarebbero doppioni)
+    sbagliato["moduli"][1]["pillole"][0]["id"] = "PO11.N1"  # sta in O1 (LOTTO 3: anche PO10.N1 esiste gia': sarebbe un doppione)
     for d in sbagliato["moduli"][1]["pillole"][0]["domande"]:
-        d["pillola"] = "PO10.N1"
+        d["pillola"] = "PO11.N1"
     with pytest.raises(ValueError, match="sta nel modulo O1 ma il numero non coincide"):
         Corso.model_validate(sbagliato)

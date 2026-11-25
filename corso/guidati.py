@@ -183,6 +183,11 @@ class EserciziGuidati:
         self.motore._verifica_sbloccato(st, e.pillola)  # stessa porta della pillola che lo collega
         return st
 
+    def completato(self, st, eid: str) -> bool:
+        """Tutti i passi dell'esercizio guidato risultano superati nello stato dello studente (finali dell'Officina)."""
+        e = self._esercizio(eid)
+        return {p.id for p in e.passi} <= set(st.guidati.get(eid, []))
+
     def vista(self, email: str, eid: str, lingua: str) -> dict:
         e = self._esercizio(eid)
         st = self._verifica_aperto(email, e)

@@ -30,9 +30,11 @@ const DURATA_L2 = CORSO_L2.moduli.reduce((s, m) => s + m.pillole.reduce((x, p) =
 const PILLOLE_DI = Object.fromEntries(CORSO_L2.moduli.map((m) => [m.id, m.pillole]));
 const UNITA_DI = Object.fromEntries(CORSO_L2.moduli.flatMap((m) => m.pillole.map((p) => [p.id, m.id])));
 const UNITA_FINALE = CONFIG.officina.unita_progetto_finale;
-// tappe del progetto finale: le pillole dell'unita' finale; ogni unita' contribuisce alla prima tappa che la cita nei prerequisiti
+// tappe del progetto finale: le pillole dell'unita' finale con prerequisiti in altre unita' (LOTTO 3: le schede di tappa di O10);
+// ogni unita' contribuisce alla prima tappa che la cita nei prerequisiti
+const TAPPE = PILLOLE_DI[UNITA_FINALE].filter((p) => p.prerequisiti.some((pre) => UNITA_DI[pre] !== UNITA_FINALE));
 const TAPPA_DI = {};
-PILLOLE_DI[UNITA_FINALE].forEach((p, i) => { for (const pre of p.prerequisiti) { const u = UNITA_DI[pre]; if (u !== UNITA_FINALE && !(u in TAPPA_DI)) TAPPA_DI[u] = i + 1; } });
+TAPPE.forEach((p, i) => { for (const pre of p.prerequisiti) { const u = UNITA_DI[pre]; if (u !== UNITA_FINALE && !(u in TAPPA_DI)) TAPPA_DI[u] = i + 1; } });
 const CONCETTI_DI = (u) => [...new Set(PILLOLE_DI[u].flatMap((p) => p.concetti))];
 const ESERCIZIO_DI = (u) => CONFIG.officina.esercizi_per_unita[u];
 const PRIMA_UNITA = CORSO_L2.moduli[0].id;
@@ -198,8 +200,8 @@ controlla($("#briefing-durata")?.textContent.includes(testo("briefing_durata", "
 controlla($$("#briefing-unita li").map((li) => li.dataset.unita).join(",") === CORNICE.unita.map((u) => u.id).join(",")
   && $$("#briefing-unita .briefing-unita-esercizio").map((x) => x.textContent).join("|") === CORNICE.unita.filter((u) => ESERCIZIO_DI(u.id) !== null).map((u) => testo("esercizio_n", "it", { n: ESERCIZIO_DI(u.id) })).join("|"),
   "(a) briefing: unita' nell'ordine della cornice, ciascuna con il suo esercizio");
-controlla($$("#briefing-progetto li").length === PILLOLE_DI[UNITA_FINALE].length && $("#briefing").textContent.includes(CORNICE.livello.promessa.it),
-  `(a) briefing: promessa del livello e ${PILLOLE_DI[UNITA_FINALE].length} tappe del progetto finale`);
+controlla($$("#briefing-progetto li").length === TAPPE.length && $("#briefing").textContent.includes(CORNICE.livello.promessa.it),
+  `(a) briefing: promessa del livello e ${TAPPE.length} tappe del progetto finale`);
 controlla($("#briefing-inizia")?.textContent.includes(testo("briefing_inizia", "it", { unita: PRIMA_UNITA })), `(a) briefing: pulsante «Inizia da ${PRIMA_UNITA}»`);
 // V4-REGOLE (A.3.2): nel briefing le unita' chiuse dicono che lo sono e perche'
 controlla(OVERRIDE_PERCORSO.politica_sblocco === "prerequisiti" && MODULI_DOPO_TUTTI.includes(UNITA_FINALE), "(h) config: Officina con sblocco per prerequisiti e progetto finale dopo le altre unita'");

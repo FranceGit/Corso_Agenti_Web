@@ -326,6 +326,11 @@ class Motore:
                 for pid in contano)
         return esito
 
+    def moduli_superati(self, email: str) -> dict[str, bool]:
+        """Per ogni modulo, se e' superato (stessa regola di _moduli_superati): serve ai finali dell'Officina."""
+        st = self.stato(email)
+        return self._moduli_superati(st, self._erogabili(st))
+
     def _vista_moduli(self, chiusure: dict[str, dict | None], apribile: bool, lingua: str,
                       superati: dict[str, bool]) -> list[dict]:
         """Stato di ogni modulo (unita'): aperto se almeno una sua pillola e' aperta; se chiuso, il motivo e' quello

@@ -6,7 +6,7 @@ File (PIANO_IMPLEMENTAZIONE_v01 §2.1-§2.2), percorsi in config `officina.file_
   - cast: personaggi ricorrenti (un solo lead d'esempio) e nomi vietati.
 
 Tutto cio' che si puo' derivare dal corso NON sta nella cornice e si calcola qui (mai a mano): durata delle
-lezioni, esercizio dell'unita', tappe del progetto finale (le pillole dell'unita' finale, nell'ordine del corso),
+lezioni, esercizio dell'unita', tappe del progetto finale (le pillole dell'unita' finale con prerequisiti in altre unita'),
 unita' che alimentano ogni tappa (dai prerequisiti), tappa a cui contribuisce ogni unita', concetti dell'unita'.
 
 Errori: un file mancante, una chiave in piu', un'unita' o una pillola mancante, in piu' o fuori ordine, un testo
@@ -208,17 +208,23 @@ def carica_cast(cfg: Config) -> FileCast:
 def deriva_tappe(corso: Corso, finale: str) -> tuple[list[dict], dict[str, int | None]]:
     """Tappe del progetto finale e tappa a cui contribuisce ogni unita'.
 
-    Tappe = pillole dell'unita' finale nell'ordine del corso, numerate da 1; unita_fonte di una tappa = unita'
-    (diverse da quella finale) delle pillole nei suoi prerequisiti, nell'ordine del corso; tappa_progetto di
-    un'unita' = numero della prima tappa che la elenca, None se nessuna (e per l'unita' finale).
+    Tappe = pillole dell'unita' finale che hanno prerequisiti in ALTRE unita', nell'ordine del corso, numerate da 1
+    (LOTTO 3, nucleo di O10: le schede di tappa PO10.N3-N6 dichiarano le unita' da cui vengono i loro pezzi; le schede
+    di quadro, di prova e gli approfondimenti dipendono solo da schede di O10 e non sono tappe); unita_fonte di una
+    tappa = unita' (diverse da quella finale) delle pillole nei suoi prerequisiti, nell'ordine del corso;
+    tappa_progetto di un'unita' = numero della prima tappa che la elenca, None se nessuna (e per l'unita' finale).
     """
     modulo_di = {p.id: m.id for m in corso.moduli for p in m.pillole}
     ordine_unita = [m.id for m in corso.moduli]
     modulo_finale = next(m for m in corso.moduli if m.id == finale)
     tappe: list[dict] = []
     tappa_di: dict[str, int | None] = {u: None for u in ordine_unita}
-    for numero, p in enumerate(modulo_finale.pillole, start=1):
+    numero = 0
+    for p in modulo_finale.pillole:
         fonti = {modulo_di[pre] for pre in p.prerequisiti if modulo_di[pre] != finale}
+        if not fonti:
+            continue
+        numero += 1
         unita_fonte = [u for u in ordine_unita if u in fonti]
         tappe.append({"numero": numero, "pillola": p.id, "titolo": p.titolo.model_dump(), "unita_fonte": unita_fonte})
         for u in unita_fonte:

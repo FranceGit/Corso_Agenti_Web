@@ -1,0 +1,408 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O10 (LOTTO3-O10-NUCLEO, 24/11/2026; PROGETTO_O10_v01 §4.1), dentro il portale senza Codespace: una consegna della tappa del progetto finale. Ogni passo rimanda alla scheda di nucleo che ha insegnato il pezzo. Valori da esercizi/config/progetto_finale.json (e crm_aziendale.json per lo schema del lead), tramite lo strumento d'autore scrivi_guidati.py (_lavoro/v5/lotto3/strumenti_o10_nucleo). Conta per il finale teorico (config/piattaforma.json, officina.finali).",
+ "versione_schema": 1,
+ "id": "o10_tappa1_fondamenta",
+ "pillola": "PO10.N3",
+ "titolo": {
+  "it": "Tappa 1: le fondamenta, nel portale",
+  "en": "Stage 1: the foundations, in the portal"
+ },
+ "introduzione": {
+  "it": "5 passi, circa 8 minuti, tutto dentro il portale (questo sito del corso). Ripassi i quattro pezzi della tappa 1 e consegni la tappa. Ogni passo ha una casella bianca in cui scrivi una parola, un nome o un numero, nella forma che il passo ti dice; poi premi «Verifica». Se la risposta è giusta la casella diventa verde; se non lo è ancora, sotto compare un indizio per riprovare. Puoi riprovare quante volte vuoi: non si perde niente. Se non ricordi una cosa, riapri la scheda indicata nel passo: la trovi nella barra a sinistra.",
+  "en": "5 steps, about 8 minutes, all inside the portal (this course site). You review the four pieces of stage 1 and hand in the stage. Each step has a white box where you type a word, a name or a number, in the form the step tells you; then press «Check». If the answer is right the box turns green; if not yet, a hint appears below to try again. You can try as many times as you like: nothing is lost. If you do not remember something, reopen the lesson shown in the step: you find it in the bar on the left."
+ },
+ "passi": [
+  {
+   "id": "volume",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "docker-compose.yml del progetto",
+     "en": "The project's docker-compose.yml"
+    },
+    "righe": [
+     {
+      "it": "crm: il CRM, che scrive i lead in una cartella dentro il suo container",
+      "en": "crm: the CRM, which writes the leads in a folder inside its container"
+     },
+     {
+      "it": "agente: l'agente delle risposte",
+      "en": "agente: the reply agent"
+     },
+     {
+      "it": "(nessuna riga volumes)",
+      "en": "(no volumes line)"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO1.N4",
+    "segmento": "volume"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra c'è il file docker-compose.yml del progetto. Hai spento e riacceso con docker compose down e poi up: i lead sono spariti.",
+     "en": "Above is the project's docker-compose.yml file. You stopped and restarted with docker compose down and then up: the leads are gone."
+    },
+    {
+     "it": "Scrivi in una parola che cosa manca nel file.",
+     "en": "Type in one word what is missing in the file."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Che cosa manca",
+     "en": "What is missing"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "volum"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: un volume tiene i dati fuori dal container, e docker compose down non lo cancella.",
+     "en": "Right: a volume keeps the data outside the container, and docker compose down does not delete it."
+    },
+    "esito_no": {
+     "it": "Scrivi una parola sola: lo spazio dei dati fuori dal container.",
+     "en": "Type one word only: the data space outside the container."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "restart",
+     "spiega": {
+      "it": "restart spegne e riaccende gli stessi container, ma down li cancella con i dati scritti dentro.",
+      "en": "restart stops and starts the same containers, but down deletes them with the data written inside."
+     },
+     "fai": {
+      "it": "Cerca il posto dove i dati restano anche se il container sparisce.",
+      "en": "Look for the place where the data stays even if the container disappears."
+     }
+    }
+   ]
+  },
+  {
+   "id": "dockerfile",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "Il Dockerfile",
+     "en": "The Dockerfile"
+    },
+    "righe": [
+     {
+      "it": "FROM python:3.12",
+      "en": "FROM python:3.12"
+     },
+     {
+      "it": "ENV LLM_API_KEY=gsk_••••",
+      "en": "ENV LLM_API_KEY=gsk_••••"
+     },
+     {
+      "it": "COPY . /app",
+      "en": "COPY . /app"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO1.N7",
+    "segmento": "chiave"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra ci sono tre righe del Dockerfile: una contiene la chiave.",
+     "en": "Above are three lines of the Dockerfile: one contains the key."
+    },
+    {
+     "it": "Che cosa fai di quella riga? Scrivi una parola: tengo oppure cancello (nella pagina inglese: keep oppure delete).",
+     "en": "What do you do with that line? Type one word: keep or delete."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La tua scelta",
+     "en": "Your choice"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(cancell\\w*|delete\\w*)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: la chiave arriva da fuori, dal file .env, mai dal Dockerfile.",
+     "en": "Right: the key comes from outside, from the .env file, never from the Dockerfile."
+    },
+    "esito_no": {
+     "it": "Scrivi una parola sola, fra le due del passo.",
+     "en": "Type one word only, between the two of the step."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(tengo|keep)\\W*$",
+     "spiega": {
+      "it": "chi ha l'immagine legge la chiave con docker history.",
+      "en": "whoever has the image reads the key with docker history."
+     },
+     "fai": {
+      "it": "Pensa a chi riceve l'immagine.",
+      "en": "Think of who receives the image."
+     }
+    }
+   ]
+  },
+  {
+   "id": "regole",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "Le regole di replies.py, oggi",
+     "en": "The rules of replies.py, today"
+    },
+    "righe": [
+     {
+      "it": "Regola A: se l'etichetta contiene interested → cesto interested",
+      "en": "Rule A: if the label contains interested → interested basket"
+     },
+     {
+      "it": "Regola B: se l'etichetta contiene not interested → cesto not interested",
+      "en": "Rule B: if the label contains not interested → not interested basket"
+     },
+     {
+      "it": "Regola C: se l'etichetta contiene call back → cesto call back",
+      "en": "Rule C: if the label contains call back → call back basket"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO2.N4",
+    "segmento": "scambia"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra ci sono le tre regole di replies.py, nell'ordine di oggi. Si provano dall'alto e vince la prima che va bene.",
+     "en": "Above are the three rules of replies.py, in today's order. They are tried from the top and the first that fits wins."
+    },
+    {
+     "it": "Scrivi l'etichetta della regola che va provata per prima, come è scritta qui sopra.",
+     "en": "Type the label of the rule that must be tried first, as written above."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "L'etichetta da provare per prima",
+     "en": "The label to try first"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(not interested)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: la regola più precisa va prima, così chi dice no non risulta interessato.",
+     "en": "Right: the more precise rule goes first, so whoever says no does not count as interested."
+    },
+    "esito_no": {
+     "it": "Scrivi un'etichetta sola, così come è scritta nell'elenco.",
+     "en": "Type one label only, exactly as written in the list."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(interested)\\W*$",
+     "spiega": {
+      "it": "le sue lettere stanno anche dentro l'etichetta di chi dice no: provata prima, prende anche lui.",
+      "en": "its letters also sit inside the label of whoever says no: tried first, it catches them too."
+     },
+     "fai": {
+      "it": "Cerca l'etichetta che contiene un'altra etichetta.",
+      "en": "Look for the label that contains another label."
+     }
+    },
+    {
+     "se_compare": "^\\W*(call back)\\W*$",
+     "spiega": {
+      "it": "quella regola non si confonde con le altre: il problema è fra le altre due.",
+      "en": "that rule is not confused with the others: the problem is between the other two."
+     },
+     "fai": {
+      "it": "Guarda le due etichette che si somigliano.",
+      "en": "Look at the two labels that look alike."
+     }
+    }
+   ]
+  },
+  {
+   "id": "test",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "scheda": {
+    "pillola": "PO2.N5",
+    "segmento": "verde"
+   },
+   "fai": [
+    {
+     "it": "Il pezzo pronto «L'ordine delle regole in replies.py» è già corretto: hai riacceso il test.",
+     "en": "The ready-made piece «The rule order in replies.py» is already fixed: you restarted the test."
+    },
+    {
+     "it": "Scrivi le due parole che il test risponde quando è verde.",
+     "en": "Type the two words the test answers when it is green."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La risposta del test verde",
+     "en": "The green test's answer"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "\\b1\\s+passed\\b"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: lo stesso test, prima rosso, adesso è verde.",
+     "en": "Right: the same test, red before, is now green."
+    },
+    "esito_no": {
+     "it": "Scrivi un numero e una parola in inglese, come li scrive il test.",
+     "en": "Type a number and an English word, as the test writes them."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "failed",
+     "spiega": {
+      "it": "è la risposta del test rosso: la correzione non c'è ancora.",
+      "en": "it is the red test's answer: the fix is not there yet."
+     },
+     "fai": {
+      "it": "Cerca la parola che vuol dire «superato».",
+      "en": "Look for the word that means «passed»."
+     }
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "Schema e lead",
+     "en": "Schema and lead"
+    },
+    "righe": [
+     {
+      "it": "Lo schema: nome, email, azienda obbligatori, più lo stato",
+      "en": "The schema: nome, email, azienda required, plus the status"
+     },
+     {
+      "it": "Il lead che mandi: nome Elena Vitale, azienda Nord Impianti, stato not interested",
+      "en": "The lead you send: name Elena Vitale, company Nord Impianti, status not interested"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO3.N4",
+    "segmento": "codice"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra c'è lo schema del lead e il lead che mandi: gli manca un campo obbligatorio.",
+     "en": "Above are the lead schema and the lead you send: it lacks a required field."
+    },
+    {
+     "it": "Scrivi il codice di risposta del CRM: un numero di tre cifre.",
+     "en": "Type the CRM's response code: a three-digit number."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il codice di risposta",
+     "en": "The response code"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(400)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: senza un campo obbligatorio il CRM respinge il lead e non salva niente.",
+     "en": "Right: without a required field the CRM rejects the lead and saves nothing."
+    },
+    "esito_no": {
+     "it": "Scrivi solo le tre cifre.",
+     "en": "Type the three digits only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(201)\\W*$",
+     "spiega": {
+      "it": "quel codice vuol dire creato: il lead sarebbe salvato.",
+      "en": "that code means created: the lead would be saved."
+     },
+     "fai": {
+      "it": "Cerca il codice dei dati sbagliati.",
+      "en": "Look for the code for wrong data."
+     }
+    },
+    {
+     "se_compare": "^\\W*(403)\\W*$",
+     "spiega": {
+      "it": "quel codice vuol dire vietato: qui il permesso c'è, è il dato che non va.",
+      "en": "that code means forbidden: here the permission is there, it is the data that is wrong."
+     },
+     "fai": {
+      "it": "Cerca il codice dei dati sbagliati.",
+      "en": "Look for the code for wrong data."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Tappa 1 consegnata: volume, chiave fuori dal Dockerfile, regole nell'ordine giusto, schema che respinge. I pezzi pronti li apri negli approfondimenti.",
+  "en": "Stage 1 handed in: volume, key out of the Dockerfile, rules in the right order, a schema that rejects. You open the ready-made pieces in the deep dives."
+ }
+}

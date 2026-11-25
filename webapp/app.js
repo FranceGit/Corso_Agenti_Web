@@ -2142,7 +2142,8 @@ function disegnaConclusione(e) {
       rp ? h("div", { class: "scheda", style: "margin:16px auto;max-width:460px" },
         h("p", {}, h("b", {}, t("percorso_completo"))),
         rp.nuovo_record ? h("p", { style: "color:var(--avviso);font-weight:800" }, icona("coppa"), " ", t("nuovo_record")) : null,
-        h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale }))) : null,
+        h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
+        S.livello === 2 ? bloccoFinale("finale-conclusione") : null) : null,
       h("div", { class: "azioni-quiz", style: "justify-content:center" },
         h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
         riepilogoDisponibile(sp) ? h("button", { class: "btn", id: "riepilogo-fine", onclick: () => apriRiepilogo(sp.pillola) }, icona("libro"), t("apri_riepilogo")) : null,
@@ -2154,6 +2155,29 @@ function disegnaConclusione(e) {
     // livello 1: nessuna chiusura di modulo, si celebra il percorso completo (presentazione.celebrazione.su_percorso)
     else if (rp && acceso("celebrazione.su_percorso")) coriandoli();
   });
+}
+
+/** I due finali dell'Officina (LOTTO 3, O10; corso/finale.py): il server dice quale finale (GET /api/officina/finale),
+ *  con etichetta e testo dalla config (officina.finali): pieno, ridotto (con il pulsante per riprendere il progetto
+ *  pratico) oppure quanto manca. Il riquadro compare subito e si riempie alla risposta; un errore lo dice a schermo. */
+function bloccoFinale(id) {
+  const box = h("div", { class: "finale-attestato", id, "aria-live": "polite" }, h("p", { class: "finale-attesa" }, t("finale_caricamento")));
+  api("GET", conLingua("/api/officina/finale")).then((r) => {
+    if (!r.ok) { box.replaceChildren(h("p", { role: "alert" }, t("finale_non_disponibile"))); return; }
+    const f = r.dati;
+    box.dataset.tipo = f.tipo || "in_corso";
+    box.replaceChildren(
+      h("p", { class: "finale-etichetta" }, icona(f.tipo ? "coppa" : "orologio"), " ", h("b", {}, f.etichetta)),
+      h("p", { class: "finale-testo" }, f.testo),
+      f.tipo === "ridotto" && f.pratico.disponibile ? h("button", { class: "btn btn-primario", id: `${id}-riprendi`, onclick: () => apriEsercizi(f.pratico.esercizio) },
+        icona("lampo"), t("finale_riprendi", { n: f.pratico.esercizio })) : null);
+  }).catch((e) => { console.error("finale dell'Officina:", e); box.replaceChildren(h("p", { role: "alert" }, t("finale_non_disponibile"))); });
+  return box;
+}
+
+/** Vero se pid e' una pillola dell'unita' del progetto finale (livello 2, cornice caricata). */
+function eUnitaFinale(unita) {
+  return S.livello === 2 && Boolean(S.cornice && S.cornice.progetto_finale) && unita === S.cornice.progetto_finale.unita;
 }
 
 /** Scheda di chiusura d'unita' (livello 2): che cosa hai fatto, che cosa sai fare ora, il passo successivo. */
@@ -2229,7 +2253,8 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
     rp ? h("div", { class: "scheda chiusura-percorso" },
       h("p", {}, h("b", {}, t("percorso_completo"))),
       rp.nuovo_record ? h("p", { style: "color:var(--avviso);font-weight:800" }, icona("coppa"), " ", t("nuovo_record")) : null,
-      h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale }))) : null,
+      h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
+      S.livello === 2 ? bloccoFinale("finale-chiusura") : null) : eUnitaFinale(u.id) ? h("div", { class: "scheda chiusura-percorso" }, bloccoFinale("finale-chiusura")) : null,
     h("div", { class: "azioni-quiz chiusura-piede" },
       h("button", { class: "btn", id: "chiusura-mappa", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
       riepilogoDisponibile(spicchio(pid) && spicchio(pid).spicchio) ? h("button", { class: "btn", onclick: () => apriRiepilogo(pid) }, icona("libro"), t("apri_riepilogo")) : null,

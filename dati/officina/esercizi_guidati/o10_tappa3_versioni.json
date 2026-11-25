@@ -1,0 +1,301 @@
+{
+ "_why": "Esercizio guidato del NUCLEO di O10 (LOTTO3-O10-NUCLEO, 24/11/2026; PROGETTO_O10_v01 §4.1), dentro il portale senza Codespace: una consegna della tappa del progetto finale. Ogni passo rimanda alla scheda di nucleo che ha insegnato il pezzo. Valori da esercizi/config/progetto_finale.json (e crm_aziendale.json per lo schema del lead), tramite lo strumento d'autore scrivi_guidati.py (_lavoro/v5/lotto3/strumenti_o10_nucleo). Conta per il finale teorico (config/piattaforma.json, officina.finali).",
+ "versione_schema": 1,
+ "id": "o10_tappa3_versioni",
+ "pillola": "PO10.N5",
+ "titolo": {
+  "it": "Tappa 3: Codespace, versione, tracce",
+  "en": "Stage 3: Codespace, version, traces"
+ },
+ "introduzione": {
+  "it": "4 passi, circa 6 minuti, tutto dentro il portale (questo sito del corso). Ripassi i quattro pezzi della tappa 3 e consegni la tappa. Ogni passo ha una casella bianca in cui scrivi una parola, un nome o un numero, nella forma che il passo ti dice; poi premi «Verifica». Se la risposta è giusta la casella diventa verde; se non lo è ancora, sotto compare un indizio per riprovare. Puoi riprovare quante volte vuoi: non si perde niente. Se non ricordi una cosa, riapri la scheda indicata nel passo: la trovi nella barra a sinistra.",
+  "en": "4 steps, about 6 minutes, all inside the portal (this course site). You review the four pieces of stage 3 and hand in the stage. Each step has a white box where you type a word, a name or a number, in the form the step tells you; then press «Check». If the answer is right the box turns green; if not yet, a hint appears below to try again. You can try as many times as you like: nothing is lost. If you do not remember something, reopen the lesson shown in the step: you find it in the bar on the left."
+ },
+ "passi": [
+  {
+   "id": "codespace",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "Il file devcontainer.json",
+     "en": "The devcontainer.json file"
+    },
+    "righe": [
+     {
+      "it": "\"image\": \"…python…\",",
+      "en": "\"image\": \"…python…\","
+     },
+     {
+      "it": "\"postCreateCommand\": \"pip install --user -r requirements.txt\",",
+      "en": "\"postCreateCommand\": \"pip install --user -r requirements.txt\","
+     },
+     {
+      "it": "\"forwardPorts\": [8000],",
+      "en": "\"forwardPorts\": [8000],"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO6.N1",
+    "segmento": "manca"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra ci sono tre righe del file devcontainer.json. Una installa le dipendenze appena il Codespace è creato.",
+     "en": "Above are three lines of the devcontainer.json file. One installs the dependencies as soon as the Codespace is created."
+    },
+    {
+     "it": "Scrivi il nome del campo di quella riga, come è scritto fra virgolette.",
+     "en": "Type that line's field name, as written in quotes."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il nome del campo",
+     "en": "The field name"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(postCreateCommand)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: senza quella riga il Codespace nasce senza dipendenze.",
+     "en": "Right: without that line the Codespace is born without dependencies."
+    },
+    "esito_no": {
+     "it": "Scrivi un nome di campo solo, come nel file.",
+     "en": "Type one field name only, as in the file."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(image|forwardPorts)\\W*$",
+     "spiega": {
+      "it": "quel campo sceglie l'immagine di partenza o le porte: non installa niente.",
+      "en": "that field picks the starting image or the ports: it installs nothing."
+     },
+     "fai": {
+      "it": "Cerca la riga con un comando che installa.",
+      "en": "Look for the line with a command that installs."
+     }
+    }
+   ]
+  },
+  {
+   "id": "versione",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "scheda": {
+    "pillola": "PO7.N1",
+    "segmento": "numero"
+   },
+   "fai": [
+    {
+     "it": "La ricetta in uso è la 1.3.0. Hai cambiato le istruzioni dell'agente.",
+     "en": "The recipe in use is 1.3.0. You changed the agent's instructions."
+    },
+    {
+     "it": "Scrivi il numero della ricetta nuova: tre numeri separati da punti.",
+     "en": "Type the new recipe's number: three numbers separated by dots."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Il numero nuovo",
+     "en": "The new number"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*\\d+\\.\\d+\\.\\d+\\W*$",
+      "^(?!\\W*1\\.3\\.0\\W*$)"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: ricetta diversa, numero diverso.",
+     "en": "Right: a different recipe, a different number."
+    },
+    "esito_no": {
+     "it": "Scrivi tre numeri separati da due punti, senza altro.",
+     "en": "Type three numbers separated by two dots, nothing else."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(1\\.3\\.0)\\W*$",
+     "spiega": {
+      "it": "è il numero della ricetta di prima: ogni modifica dà un numero nuovo.",
+      "en": "it is the previous recipe's number: every change gives a new number."
+     },
+     "fai": {
+      "it": "Fai salire una delle cifre.",
+      "en": "Make one of the digits go up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "passa",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "La risposta del programma",
+     "en": "The program's answer"
+    },
+    "righe": [
+     {
+      "it": "8 giusti su 10 · codice di esito 1",
+      "en": "8 right out of 10 · exit code 1"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO7.N4",
+    "segmento": "strade"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra c'è la risposta del programma che applica il criterio di passaggio ai casi di prova.",
+     "en": "Above is the answer of the program that applies the pass criterion to the test cases."
+    },
+    {
+     "it": "La ricetta nuova si può rilasciare? Scrivi la tua risposta: passa oppure non passa (nella pagina inglese: pass oppure fail).",
+     "en": "Can the new recipe be released? Type your answer: pass or fail."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "Passa o non passa",
+     "en": "Pass or fail"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(non passa|fail\\w*)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: un codice di esito diverso da 0 vuol dire che non passa, e il rilascio si ferma.",
+     "en": "Right: an exit code other than 0 means it fails, and the release stops."
+    },
+    "esito_no": {
+     "it": "Scrivi una delle due risposte del passo.",
+     "en": "Type one of the step's two answers."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(passa|pass)\\W*$",
+     "spiega": {
+      "it": "0 vuol dire passa; qui il codice di esito è un altro.",
+      "en": "0 means pass; here the exit code is another one."
+     },
+     "fai": {
+      "it": "Guarda il codice di esito.",
+      "en": "Look at the exit code."
+     }
+    }
+   ]
+  },
+  {
+   "id": "traccia",
+   "dove": {
+    "it": "Nella casella qui sotto, dentro questa pagina del portale.",
+    "en": "In the box below, inside this portal page."
+   },
+   "riquadro": {
+    "titolo": {
+     "it": "Due righe di traccia",
+     "en": "Two trace rows"
+    },
+    "righe": [
+     {
+      "it": "A: lead L-0417 · etichetta not interested",
+      "en": "A: lead L-0417 · label not interested"
+     },
+     {
+      "it": "B: «Grazie, ma per ora non ci interessa.» · etichetta not interested",
+      "en": "B: «Thanks, but we are not interested for now.» · label not interested"
+     }
+    ]
+   },
+   "scheda": {
+    "pillola": "PO8.N2",
+    "segmento": "codice"
+   },
+   "fai": [
+    {
+     "it": "Qui sopra ci sono due righe di traccia per la risposta di Elena Vitale.",
+     "en": "Above are two trace rows for Elena Vitale's reply."
+    },
+    {
+     "it": "Scrivi la lettera della riga da tenere: una lettera.",
+     "en": "Type the letter of the row to keep: one letter."
+    }
+   ],
+   "guarda": {
+    "it": "La casella diventa verde.",
+    "en": "The box turns green."
+   },
+   "consegna": {
+    "etichetta": {
+     "it": "La riga da tenere",
+     "en": "The row to keep"
+    },
+    "controllo": {
+     "tipo": "contiene_tutti",
+     "schemi": [
+      "^\\W*(A)\\W*$"
+     ]
+    },
+    "esito_ok": {
+     "it": "Giusto: nella traccia va l'id del lead; il messaggio resta nel CRM.",
+     "en": "Right: the trace holds the lead id; the message stays in the CRM."
+    },
+    "esito_no": {
+     "it": "Scrivi una lettera sola.",
+     "en": "Type one letter only."
+    }
+   },
+   "errori": [
+    {
+     "se_compare": "^\\W*(B)\\W*$",
+     "spiega": {
+      "it": "quella riga copia il testo del cliente: esce dal CRM e ha più lettori.",
+      "en": "that row copies the customer's text: it leaves the CRM and has more readers."
+     },
+     "fai": {
+      "it": "Tieni la riga che dice di chi è la richiesta, non che cosa ha scritto.",
+      "en": "Keep the row that says whose request it is, not what they wrote."
+     }
+    }
+   ]
+  }
+ ],
+ "conclusione": {
+  "it": "Tappa 3 consegnata: Codespace pronto, numero nuovo, il controllo che ferma, la traccia senza testi. I pezzi pronti li apri negli approfondimenti.",
+  "en": "Stage 3 handed in: Codespace ready, new number, the check that stops, the trace without texts. You open the ready-made pieces in the deep dives."
+ }
+}

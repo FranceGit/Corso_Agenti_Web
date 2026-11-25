@@ -97,11 +97,13 @@ def _stringhe(o):
 
 
 def _tappe_derivate(corso: dict, finale: str) -> dict[str, int]:
-    """unità -> numero della prima tappa del progetto finale che usa una sua pillola come prerequisito."""
+    """unità -> numero della prima tappa del progetto finale che usa una sua pillola come prerequisito (tappe = pillole
+    dell'unità finale con prerequisiti in altre unità, LOTTO 3)."""
     modulo_di = {p["id"]: m["id"] for m in corso["moduli"] for p in m["pillole"]}
     tappa_di: dict[str, int] = {}
     m_fin = next(m for m in corso["moduli"] if m["id"] == finale)
-    for numero, p in enumerate(m_fin["pillole"], start=1):
+    di_tappa = [p for p in m_fin["pillole"] if any(modulo_di[pre] != finale for pre in p["prerequisiti"])]
+    for numero, p in enumerate(di_tappa, start=1):
         for pre in p["prerequisiti"]:
             u = modulo_di[pre]
             if u != finale:

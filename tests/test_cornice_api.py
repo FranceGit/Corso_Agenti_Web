@@ -85,14 +85,16 @@ def cornice_da(dati: dict) -> Cornice:
 
 
 def tappe_attese(corso: dict, finale: str) -> dict[int, list[str]]:
-    """Ricalcolo indipendente: per ogni pillola dell'unita' finale, le unita' dei suoi prerequisiti."""
+    """Ricalcolo indipendente: per ogni pillola dell'unita' finale con prerequisiti in altre unita' (LOTTO 3: le schede di
+    tappa del nucleo di O10), le unita' dei suoi prerequisiti."""
     unita_di = {p["id"]: m["id"] for m in corso["moduli"] for p in m["pillole"]}
     ordine = [m["id"] for m in corso["moduli"]]
     modulo = next(m for m in corso["moduli"] if m["id"] == finale)
     attese = {}
-    for i, p in enumerate(modulo["pillole"], start=1):
+    for p in modulo["pillole"]:
         fonti = {unita_di[x] for x in p["prerequisiti"]} - {finale}
-        attese[i] = sorted(fonti, key=ordine.index)
+        if fonti:
+            attese[len(attese) + 1] = sorted(fonti, key=ordine.index)
     return attese
 
 
@@ -146,8 +148,9 @@ def test_cornice_completa(client_cornice, dati_config, lingua):
     pf = v["progetto_finale"]
     modulo_finale = next(m for m in corso["moduli"] if m["id"] == finale)
     assert pf["unita"] == finale
+    di_tappa = [p for p in modulo_finale["pillole"] if any(not x.startswith(f"P{finale}.") for x in p["prerequisiti"])]
     assert pf["tappe"] == [{"numero": n, "pillola": p["id"], "titolo": p["titolo"][lingua], "unita_fonte": attese[n]}
-                           for n, p in enumerate(modulo_finale["pillole"], start=1)]
+                           for n, p in enumerate(di_tappa, start=1)]
 
 
 def test_tappe_con_i_dati_di_oggi(dati_config):
@@ -155,8 +158,9 @@ def test_tappe_con_i_dati_di_oggi(dati_config):
     corso = corso_l2(dati_config)
     tappe, tappa_di = deriva_tappe(Corso.model_validate(corso), "O10")
     assert {t_["numero"]: t_["unita_fonte"] for t_ in tappe} == tappe_attese(corso, "O10") == {
-        1: ["O1", "O2", "O3"], 2: ["O4", "O5"], 3: ["O6", "O7", "O8"], 4: ["O9"]}
-    assert tappa_di["O10"] is None and tappa_di["O5"] == 2
+        1: ["O1", "O2", "O3"], 2: ["O3", "O4", "O5"], 3: ["O6", "O7", "O8"], 4: ["O9"]}  # LOTTO 3: O3 porta i permessi anche alla tappa 2
+    assert tappa_di["O10"] is None and tappa_di["O5"] == 2 and tappa_di["O3"] == 1
+    assert [x["pillola"] for x in tappe] == ["PO10.N3", "PO10.N4", "PO10.N5", "PO10.N6"]
 
 
 def test_cornice_dietro_il_cancello(dati_config, tmp_path, orologio):
@@ -302,7 +306,8 @@ def test_officina_spenta_non_chiede_la_cornice(dati_config, tmp_path, orologio):
 def test_avviso_unita_che_non_alimenta_tappe(dati_config, tmp_path, caplog):
     corso = corso_l2(dati_config)
     pf = next(m for m in corso["moduli"] if m["id"] == "O10")
-    pf["pillole"][3]["prerequisiti"] = [x for x in pf["pillole"][3]["prerequisiti"] if not x.startswith("PO9.")]
+    con_o9 = next(p for p in pf["pillole"] if any(x.startswith("PO9.") for x in p["prerequisiti"]))  # LOTTO 3: la scheda della tappa 4
+    con_o9["prerequisiti"] = [x for x in con_o9["prerequisiti"] if not x.startswith("PO9.")]
     esercizi = dati_config["officina"]["esercizi_per_unita"]
     senza_esercizio = [u for u in unita_senza_tappa(Corso.model_validate(corso), "O10") if esercizi[u] is None]
     assert unita_senza_tappa(Corso.model_validate(corso), "O10") == senza_esercizio + ["O9"]
@@ -350,7 +355,7 @@ def test_presentazione_valori_del_contratto(dati_config):
     # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato;
     # V5: lo stesso per O2 riscritto (esercizio 8 = approfondimento, esercizio guidato in PO2.N8)
     # LOTTO 1: lo stesso per O3, O4, O5 (esercizi 9, 10, 11 = approfondimento; esercizio guidato in PO<n>.N8)
-    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "O9"], "rimando_guidato": True}
+    assert p["ponte_esercizio"] == {"attivo": True, "unita_solo_approfondimenti": ["O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "O9", "O10"], "rimando_guidato": True}
 
 
 @pytest.mark.parametrize("chiave", CHIAVI_PRESENTAZIONE)
@@ -371,8 +376,8 @@ def test_cornice_e_cast_veri_si_caricano(dati_config):
         v = cornice.vista(lingua)
         # LOTTO 1: O0 (8 schede) + O1-O5 (8 di nucleo + 4 approfondimenti ciascuno = 60) + O6-O10 (20) = 11 unita', 88 pillole;
         # LOTTO 2 (RIPRESA O6): + 8 schede di nucleo di O6 = 96; (RIPRESA O7): + 8 di O7 = 104; (RIPRESA O8): + 8 = 112
-        # LOTTO 3 (RIPRESA O9): + 8 = 120
-        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 120
+        # LOTTO 3 (RIPRESA O9): + 8 = 120; (NUCLEO O10): + 8 = 128
+        assert v["livello"]["numero_unita"] == 11 and v["livello"]["numero_pillole"] == 128
         for n in (3, 4, 5):
             un = next(u for u in v["unita"] if u["id"] == f"O{n}")
             assert [p["id"] for p in un["pillole"]] == [f"PO{n}.N{k}" for k in range(1, 9)] + [f"PO{n}.{k}" for k in range(1, 5)]
