@@ -167,6 +167,36 @@ def main(argomenti: list[str] | None = None) -> int:
         # F6 (dopo le pillole): solo quelle ricevute?
         orologio.avanza(pausa)
         R["F6_animazioni_dopo_le_pillole"] = sum(c.get(f"/protetto/animazioni/{n}.js").status_code == 200 for n in componenti_l1)
+        # PROTEZIONI P6, solo beta: Officina dopo il Livello 1. Il cancello si apre come dopo un livello 1 completato
+        # (stato dello studente, senza rispondere a centinaia di domande) e si va al giorno dopo, con la quota libera:
+        # quante pillole, animazioni e schede dell'Officina escono in un colpo? (in alpha l'Officina e' gia' misurata sopra)
+        if a.profilo == PROFILO_BETA:
+            motore = app.state.motore
+            st = motore.stato(email)
+            st.percorsi_completati = 1
+            motore.archivio.salva(st)
+            orologio.avanza(cfg.prendi("protezioni", "consegna", "finestra_ore", tipo=int) * 3600 + pausa)
+            _, c, _ = entra(email, codice)  # la sessione del giorno prima e' scaduta
+            blocco = cfg.prendi("protezioni", "limiti", "richieste_per_utente", "massimo", tipo=int) // 2
+            fatte = 0
+
+            def conta(url: str) -> int:
+                nonlocal fatte
+                fatte += 1
+                if fatte % blocco == 0:
+                    orologio.avanza(pausa)  # sotto il limite per persona: si misura la consegna, non i 429 dei limiti
+                return c.get(url).status_code
+
+            percorso2 = c.get("/api/officina/percorso?lingua=it")
+            pids2 = [s["pillola"] for an in percorso2.json()["anelli"] for s in an["spicchi"]] if percorso2.status_code == 200 else []
+            stati3: dict = {}
+            for p in pids2:
+                s = conta(f"/api/officina/pillole/{p}?lingua=it")
+                stati3[s] = stati3.get(s, 0) + 1
+            R["F5_officina_dopo_livello1"] = {
+                "percorso": percorso2.status_code, "in_mappa": len(pids2), "stati": stati3,
+                "animazioni": {"moduli": len(componenti_l2), "scaricati": sum(conta(f"/protetto/animazioni/{n}.js") == 200 for n in componenti_l2)},
+                "schede_esercizi": {"esercizi": len(numeri_l2), "scaricate": sum(conta(f"/api/officina/esercizi/{n}?lingua=it") == 200 for n in numeri_l2)}}
         # F4: raffica di accessi sbagliati (ultima: lascia l'indirizzo bloccato)
         orologio.avanza(pausa)
         anonimo = httpx.Client(base_url=base, timeout=60)
@@ -201,13 +231,19 @@ def main(argomenti: list[str] | None = None) -> int:
     quota = cfg.prendi("protezioni", "consegna", "pillole_nuove", tipo=int)
     serviti = R["F5_pillole_livello1"]["stati"].get(200, 0) + R.get("F5_pillole_officina", {}).get("stati", {}).get(200, 0)
     an = R["F6_animazioni_senza_pillole"]
+    off = R.get("F5_officina_dopo_livello1")  # solo beta (P6)
+    serviti_off = off["stati"].get(200, 0) if off else 0
+    nota_off = (f"; Officina dopo il livello 1 (giorno dopo): pillole {serviti_off}/{off['in_mappa']}, animazioni "
+                f"{off['animazioni']['scaricati']}/{off['animazioni']['moduli']}, schede esercizi "
+                f"{off['schede_esercizi']['scaricate']}/{off['schede_esercizi']['esercizi']}") if off else ""
+    off_ok = not off or (off["percorso"] == 200 and serviti_off <= quota and off["animazioni"]["scaricati"] <= serviti_off)
     esiti = {
         "F1": ("APERTA" if R["F1_riepiloghi_aperti"] else "CHIUSA", f"riepiloghi di spicchi mai iniziati: {R['F1_riepiloghi_aperti']} ({R['F1_domande_visibili']} domande)"),
         "F2": ("APERTA" if 200 in (R["F2_assumi_superato"], R["F2_officina_percorso"]) else "CHIUSA", f"assumi_superato {R['F2_assumi_superato']}, Officina a utente nuovo {R['F2_officina_percorso']}"),
         "F3": ("APERTA" if stato_estraneo == 200 else "CHIUSA", f"codice condiviso + email qualunque: {stato_estraneo}"),
         "F4": ("CHIUSA" if 429 in R["F4_raffica_accessi_sbagliati"]["stati"] else "APERTA", f"raffica: {R['F4_raffica_accessi_sbagliati']['stati']}"),
-        "F5": ("CHIUSA" if R["consegna_attiva"] and serviti <= quota else "APERTA", f"pillole scaricate in un colpo: {serviti} (quota {quota}, consegna attiva: {R['consegna_attiva']})"),
-        "F6": ("CHIUSA" if an["livello1"]["scaricati"] + an["officina"]["scaricati"] == 0 else "APERTA", f"animazioni senza pillole: L1 {an['livello1']['scaricati']}/{an['livello1']['moduli']}, Officina {an['officina']['scaricati']}/{an['officina']['moduli']}; dopo le pillole: {R['F6_animazioni_dopo_le_pillole']}"),
+        "F5": ("CHIUSA" if R["consegna_attiva"] and serviti <= quota and off_ok else "APERTA", f"pillole scaricate in un colpo: {serviti} (quota {quota}, consegna attiva: {R['consegna_attiva']}){nota_off}"),
+        "F6": ("CHIUSA" if an["livello1"]["scaricati"] + an["officina"]["scaricati"] == 0 and off_ok else "APERTA", f"animazioni senza pillole: L1 {an['livello1']['scaricati']}/{an['livello1']['moduli']}, Officina {an['officina']['scaricati']}/{an['officina']['moduli']}; dopo le pillole: {R['F6_animazioni_dopo_le_pillole']}"),
         "F7": ("CHIUSA" if R["F7_schede_esercizi_livello1"]["scaricate"] + R["F7_schede_esercizi_officina"]["scaricate"] == 0 else "APERTA", f"schede esercizi a utente nuovo: L1 {R['F7_schede_esercizi_livello1']['scaricate']}/{R['F7_schede_esercizi_livello1']['esercizi']}, Officina {R['F7_schede_esercizi_officina']['scaricate']}/{R['F7_schede_esercizi_officina']['esercizi']}"),
         "F8": ("FUORI DAL SERVER", "repo GitHub dello studente: non si misura qui (decisione di France, progetto §4 punto 7)"),
         "F9": ("CHIUSA" if R["F9_due_dispositivi"] == [401, 200] and R["F9_cookie_secure"] and R["F9_sessioni_persistenti"] else "APERTA", f"due dispositivi {R['F9_due_dispositivi']}, cookie Secure {R['F9_cookie_secure']}, sessioni persistenti {R['F9_sessioni_persistenti']}"),

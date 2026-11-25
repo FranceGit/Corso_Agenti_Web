@@ -291,6 +291,12 @@ python strumenti/misura_gaming.py --semi 50 --uscita C:\temp\misura_gaming
 Stampa, per ogni combinazione dei tre parametri dell'anti-memorizzazione, la quota di spicchi superati da un bot casuale e da un bot che ricorda le risposte rivelate; scrive `misura_gaming.json`. Fra un tentativo e l'altro l'orologio simulato avanza di `verifica_robustezza.ore_simulate_fra_tentativi` ore (24), così i ripassi a scadenza vengono fatti. Numeri del 22/11/2026 a fine V4 INTEGRAZIONE-2 in `ARCHITETTURA.md` §4 (rimisurati identici il 23/11/2026 a fine V4 DOMANDE-CHIUSURA, tutte e 16 le righe), con i default attuali (A.3.3 attivo: livello 2 anche dopo un errore): bot memoria **42,25%** (soglia 5%), `solo_perche` 42,25-75,45%, `opzione_e_perche` 100%; bot casuale 0,00-0,20%. Prima di A.3.3 (fine V4 DOMANDE-PIÙ): 25,10% con i default, 22,70-45,05% con `solo_perche`; ancora prima, con 316 domande, 54,30%. Il calo da 54,30% a 25,10% viene dalle domande per concetto dell'Officina, passate da circa 4-5 ad almeno 8 (316 → 638 domande); la salita a 42,25% dal livello 2 posto anche dopo un livello 1 sbagliato (il bot vede e ricorda una risposta in più). **Con i punti della scheda** (France, 24/11/2026: 100/50/20/0/0, soglia 70%; misura del 24/11/2026, 50 semi, 511 s, 782 domande, JSON nei rapporti del cantiere `misura_gaming_punteggio.json`): bot memoria **79,66%** con i default (era 42,25%), `solo_perche` 79,66-90,25%, `opzione_e_perche` 100%; bot casuale **2,30-4,02%** (4,02% con i default; era 0,00-0,20%), sotto la quota accettata da France il 24/11/2026, `quota_massima_bot_casuale` 0.05 (era 0.01). Motivo: un livello 2 giusto dopo un livello 1 sbagliato vale metà dei punti, e il livello 2 si pone sempre (A.3.3). Nella suite, `tests/test_anti_gaming.py` usa 3 semi; la prova del bot memoria sotto soglia è `xfail(strict=True)` (quella del bot casuale è tornata una prova normale con la quota 0.05) finché l'obiettivo non è raggiunto: quando diventano rosse («XPASS strict»), l'obiettivo è raggiunto e il marcatore va tolto. Mai abbassare la soglia per farla passare; punti e soglie li decide France.
 
 
+**9) Collaudo del profilo beta** (PROTEZIONI P6, 25/11/2026; ricetta completa al §9): misura delle fughe in profilo beta, flusso del tester nel browser simulato (`esercizi/collaudo/flusso_beta.mjs`, 50 passi) e prove pytest delle protezioni, esito in `collaudo_beta_esito.txt`:
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo_beta.ps1
+```
+Atteso: `ESITO: VERDE` e, finché la filigrana invisibile (P5) non c'è, la riga `AVVISI:` che lo dice.
+
 ## 8. Cosa NON fare
 
 Ogni voce è un errore già commesso nella storia del progetto.
@@ -333,3 +339,106 @@ Ogni voce è un errore già commesso nella storia del progetto.
 - Non lanciare tutta la suite in un solo comando nella sandbox: a lotti (§7). Non caricare jsdom dal disco di rete.
 - Disciplina disco: un cantiere si è bloccato per disco pieno. Lotti piccoli, temporanei fuori dal repo e cancellati a fine lavoro.
 - Non dichiarare «verificato» ciò che è stato visto solo nel DOM simulato: la verifica su browser vero va scritta come da fare.
+
+
+## 9. Rilascio beta (protezioni)
+
+Il perché di ogni protezione sta in `ARCHITETTURA.md` §6. Il profilo alpha (`python server.py`, codice `DEMO-AGENTI`) resta quello di sempre: tutto quello che segue vale solo con `--profilo beta`. Ogni comando va lanciato in PowerShell dalla radice del progetto con l'ambiente attivo, quindi prima di tutto, in ogni finestra nuova:
+
+```powershell
+cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
+```
+
+```powershell
+C:\Claude_desktop\Game_Development\Corso_Agenti_Web\.venv\Scripts\Activate.ps1
+```
+
+**Stato al 25/11/2026: la filigrana invisibile (lotto P5) NON è ancora realizzata** (aspetta l'approvazione della tabella dei sinonimi). La beta può partire senza; le copie fatte prima di P5 non saranno rintracciabili dal testo, solo dalla filigrana visibile e dal registro.
+
+### 9.1 Prima di aprire la beta
+
+1. Collaudo completo (§7) e collaudo beta: deve dire `ESITO: VERDE`.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo_beta.ps1
+   ```
+2. Fuori dal codice (progetto delle protezioni §4): server con **disco persistente** e **un solo processo**; **HTTPS** con un proxy davanti (il cookie è `Secure`: senza HTTPS il browser non lo rimanda e nessuno resta dentro); l'indirizzo del proxy in `protezioni.limiti.proxy_fidati` di `config\profilo_beta.json` (chiave da aggiungere lì, accanto a `"limiti": {"attivi": true}`); il server resta su `127.0.0.1` dietro il proxy; condizioni d'uso e accordo di riservatezza firmati; informativa pubblicata.
+
+### 9.2 Creare gli inviti
+
+Uno per persona, solo dopo la firma dell'accordo (la data della firma è obbligatoria). Il codice personale si vede **una sola volta**: copialo e mandalo per un canale diverso dall'email. La tabella sta in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\inviti\inviti.json` (fuori dal repository, solo impronte dei codici).
+
+```powershell
+python strumenti\inviti.py aggiungi --email nome.cognome@esempio.it --nda 2026-12-01
+```
+
+Durata predefinita 45 giorni (`account.inviti.giorni_validita`); per un'altra durata aggiungi `--giorni 30`. Gli altri comandi (valgono subito, senza riavviare il server):
+
+```powershell
+python strumenti\inviti.py elenco
+```
+
+```powershell
+python strumenti\inviti.py revoca --email nome.cognome@esempio.it
+```
+
+```powershell
+python strumenti\inviti.py proroga --email nome.cognome@esempio.it --giorni 15
+```
+
+```powershell
+python strumenti\inviti.py nuovo-codice --email nome.cognome@esempio.it
+```
+
+### 9.3 Avviare il server in profilo beta
+
+```powershell
+python server.py --profilo beta
+```
+
+Se manca una protezione o il file degli inviti, il server non parte e l'errore nomina la chiave da sistemare. La riga «Profilo: beta» conferma il profilo.
+
+### 9.4 Copie di sicurezza (ogni giorno, conservate 14 giorni)
+
+Le cartelle con i dati della beta sono quattro, tutte nella radice e tutte fuori dal repository: `stato_studenti\` (stato dei due livelli, quote, sessioni), `stato_esercizi\` (laboratori degli esercizi), `inviti\`, `registro_accessi\`. Per una copia coerente ferma il server (Ctrl+C), fai la copia, riavvialo. La cartella delle copie (qui `C:\Claude_desktop\Backup_Corso_Agenti_Web`) va tenuta su un disco cifrato (per esempio con BitLocker): lo zip non è cifrato. Se una delle quattro cartelle non esiste ancora (per esempio `stato_esercizi` prima del primo esercizio) toglila dal comando.
+
+```powershell
+New-Item -ItemType Directory -Force C:\Claude_desktop\Backup_Corso_Agenti_Web
+```
+
+```powershell
+Compress-Archive -Path C:\Claude_desktop\Game_Development\Corso_Agenti_Web\stato_studenti, C:\Claude_desktop\Game_Development\Corso_Agenti_Web\stato_esercizi, C:\Claude_desktop\Game_Development\Corso_Agenti_Web\inviti, C:\Claude_desktop\Game_Development\Corso_Agenti_Web\registro_accessi -DestinationPath ("C:\Claude_desktop\Backup_Corso_Agenti_Web\beta_" + (Get-Date -Format yyyy-MM-dd) + ".zip")
+```
+
+Prova di ripristino (una volta, prima di aprire la beta): estrai una copia in una cartella di prova e leggi il registro copiato.
+
+```powershell
+Expand-Archive -Path ("C:\Claude_desktop\Backup_Corso_Agenti_Web\beta_" + (Get-Date -Format yyyy-MM-dd) + ".zip") -DestinationPath C:\Claude_desktop\Backup_Corso_Agenti_Web\prova_ripristino
+```
+
+```powershell
+python strumenti\registro.py --cartella C:\Claude_desktop\Backup_Corso_Agenti_Web\prova_ripristino\registro_accessi
+```
+
+### 9.5 Durante la beta
+
+Riassunto del registro di una persona (l'id è nella prima colonna di `inviti.py elenco`; il registro non contiene email):
+
+```powershell
+python strumenti\registro.py --utente 1a2b3c4d
+```
+
+Segnali da guardare: molte `sessione_sostituita` per la stessa persona (account condiviso), molte `quota_superata` (tentativi di scarico), indirizzi o dispositivi che cambiano spesso.
+
+### 9.6 Chiudere la beta
+
+1. Data di fine per tutti: in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\config\profilo_beta.json`, dentro `"account"`, aggiungi la riga `"inviti": {"fine_beta": "2027-01-31"},` (la tua data; vale fino alla fine di quel giorno, ora UTC), poi riavvia il server (§9.3). Dal giorno dopo chi entra legge «la beta è conclusa».
+2. Togli l'accesso al repo GitHub `corso-officina` a tutti i tester.
+3. Passato il periodo di conservazione dichiarato nell'informativa (qui 30 giorni), prova a secco: stampa solo i conteggi, non cancella nulla. `--profilo beta` (prima del comando) serve perché lo strumento legga la data di fine scritta nel profilo, come il server.
+   ```powershell
+   python strumenti\inviti.py --profilo beta chiudi-beta --cancella-dopo-giorni 30
+   ```
+4. Se i conteggi sono giusti, cancella i dati di studio (la riga dell'invito resta, con stato «chiuso»: serve a ricondurre una copia trovata dopo).
+   ```powershell
+   python strumenti\inviti.py --profilo beta chiudi-beta --cancella-dopo-giorni 30 --esegui
+   ```
+5. Il registro degli accessi si cancella da solo dopo 90 giorni (`protezioni.registro.giorni_conservazione`) mentre il server è acceso. Per tornare al server di prova di sempre: `python server.py` senza `--profilo`.

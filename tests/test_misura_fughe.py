@@ -49,7 +49,10 @@ def test_profilo_beta_fughe_chiuse(tmp_path, capsys):
     assert dati["F12_email_nel_registro"] == 0 and dati["F12_indirizzi_interi_nel_registro"] == 0
     assert {"accesso_ok", "accesso_rifiutato", "sessione_sostituita", "pillola_consegnata", "quota_superata",
             "animazione", "limite_superato"} <= set(dati["F12_eventi"]), dati["F12_eventi"]
-    assert dati["F12_eventi"]["pillola_consegnata"] == 8 and dati["F12_utenti_distinti"] == 1
+    off = dati["F5_officina_dopo_livello1"]  # PROTEZIONI P6: Officina aperta dopo il livello 1, il giorno dopo
+    assert off["percorso"] == 200 and 0 < off["stati"]["200"] <= 8 and off["animazioni"]["scaricati"] <= off["stati"]["200"]
+    assert off["schede_esercizi"]["scaricate"] < off["schede_esercizi"]["esercizi"]
+    assert dati["F12_eventi"]["pillola_consegnata"] == 8 + off["stati"]["200"] and dati["F12_utenti_distinti"] == 1
     assert dati["accesso_utente_di_prova"] == 200 and dati["F3_accesso_codice_condiviso_email_qualunque"] == 401
     assert dati["F5_pillole_livello1"]["stati"]["200"] == 8 and "429" in dati["F5_pillole_livello1"]["stati"]
     assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 10, "429": 30}

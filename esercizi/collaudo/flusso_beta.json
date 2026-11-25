@@ -1,0 +1,43 @@
+{
+  "_why": "PROTEZIONI P6: collaudo d'insieme del profilo BETA (PROGETTO_PROTEZIONI_v01 §2.5). Usato da 'server_collaudo.py PORTA CARTELLA --beta', da esercizi/collaudo/flusso_beta.mjs e da strumenti/collaudo_beta.py. Il profilo alpha e i collaudi di oggi non lo leggono.",
+  "modifiche": {
+    "_why": "Modifiche sopra la config vera + config/profilo_beta.json (chiavi con il punto = percorso; ogni chiave deve gia' esistere). Restano le protezioni vere della beta: nessuna e' indebolita per il collaudo.",
+    "protezioni.filigrana_invisibile.attiva": false,
+    "_why_filigrana_invisibile": "P5 (filigrana invisibile) NON e' ancora realizzata (aspetta l'approvazione della tabella dei sinonimi da parte di France). Quando P5 sara' fatta: mettere true qui (e in config/profilo_beta.json); flusso_beta.mjs allora prova che due inviti ricevono testi diversi della stessa scheda (oggi la prova e' saltata con un AVVISO). Il segreto di collaudo lo genera server_collaudo.py se la variabile d'ambiente manca."
+  },
+  "flusso": {
+    "_why": "Dati del collaudo: persone di prova (domini .invalid, nessun dato vero), nomi dei file nella cartella temporanea, tempi d'attesa, eventi che il registro deve contenere alla fine.",
+    "inviti": [
+      {"nome": "A", "email": "tester.a@esempio.invalid"},
+      {"nome": "B", "email": "tester.b@esempio.invalid"}
+    ],
+    "_why_inviti": "A percorre il caso d'uso completo; B serve alla prova dei testi diversi (P5) e alla scadenza dell'invito.",
+    "email_estraneo": "chiunque@esempio.invalid",
+    "_why_email_estraneo": "Chi conosce il codice condiviso dell'alpha (F3): in beta deve essere rifiutato.",
+    "file_orologio": "scarto_orologio_secondi.txt",
+    "file_info": "collaudo_beta_info.json",
+    "secondi_attesa_server": 180,
+    "_why_secondi_attesa_server": "Il catalogo (98 lezioni, ~1000 domande) si carica in decine di secondi sulla sandbox lenta; oltre questo tempo il collaudo e' rosso con il motivo.",
+    "millisecondi_attesa_passo": 8000,
+    "_why_millisecondi_attesa_passo": "Attesa massima di un passo nel browser simulato (apertura di una scheda con la sua animazione).",
+    "eventi_registro_attesi": ["accesso_ok", "accesso_rifiutato", "uscita", "sessione_sostituita", "invito_scaduto", "pillola_consegnata", "animazione", "esercizio_scheda", "quota_superata"],
+    "_why_eventi_registro_attesi": "Gli eventi che il caso d'uso del tester produce (corso/registro.py); limite_superato e' misurato da strumenti/misura_fughe.py (raffica di accessi), non qui."
+  },
+  "collaudo_beta": {
+    "_why": "strumenti/collaudo_beta.py: il collaudo beta in un comando (misura delle fughe in profilo beta, flusso_beta.mjs, prove pytest delle protezioni); esito su file, codice 0 verde / 1 rosso, riga AVVISI: per cio' che manca senza essere un guasto.",
+    "fughe_da_chiudere": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "F12"],
+    "_why_fughe_da_chiudere": "Criterio di P6 (PROGETTO_PROTEZIONI_v01 §3): queste fughe devono risultare CHIUSE nella misura in profilo beta. F8 e' fuori dal server (repo GitHub), F11 e' voluta.",
+    "esito_chiusa": "CHIUSA",
+    "porta_misura": 9471,
+    "porta_flusso": 9472,
+    "_why_porte": "Porte locali del collaudo (127.0.0.1), diverse da quella del server di France (8780) e da quelle degli altri collaudi; se occupate il passo e' rosso con il motivo.",
+    "raffica_accessi": 300,
+    "_why_raffica_accessi": "Accessi sbagliati di fila per provare i limiti (F4), come nella misura del progetto.",
+    "prove_pytest": ["tests/test_protezioni_avvio.py", "tests/test_inviti.py", "tests/test_sessioni.py", "tests/test_protezioni_consegna.py", "tests/test_protezioni_limiti.py", "tests/test_protezioni_fughe.py", "tests/test_registro.py", "tests/test_filigrana_visibile.py", "tests/test_collaudo_beta.py"],
+    "_why_prove_pytest": "Le prove delle protezioni P0-P4 e P6 (la suite completa resta quella di collaudo.ps1).",
+    "file_esito": "collaudo_beta_esito.txt",
+    "_why_file_esito": "Nella radice del progetto, come collaudo_esito.txt di collaudo.ps1 (nel .gitignore): da passare a Claude se qualcosa e' rosso.",
+    "secondi_massimi_passo": 900,
+    "_why_secondi_massimi_passo": "Tetto di un passo: oltre, il passo e' rosso (INTERROTTO) invece di bloccare la finestra per sempre."
+  }
+}

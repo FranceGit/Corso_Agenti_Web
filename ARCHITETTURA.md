@@ -272,3 +272,30 @@ Gli esiti entrano nella fotografia del tentativo: la correzione resta una funzio
 8. **Lezioni.** Passi numerati con «Prova tu», ultimo segmento `riassunto` di 3 frasi, al massimo 500 parole (`regole_lezioni`). Esempi solo di marketing e CRM. Niente aziende citate come autorità («Google dice…»): le fonti si tracciano con la sigla della bibliografia, che il server toglie prima di mandare il testo al browser (V5, R1). Numeri non presi dalle fonti dichiarati illustrativi a schermo.
 9. **Protezione.** Contenuti solo via API dopo l'accesso; stato degli studenti mai nel repository.
 10. **Nomi di persona solo dal cast** (Officina). Ogni nome di persona di lezioni, domande e animazioni del Livello 2 è un personaggio di `dati/officina/cast_officina.json`; un cognome appartiene a un solo personaggio; i nomi presi da file reali stanno in `nomi_vietati` e non compaiono nei contenuti, nel materiale e nel kit. `tests/test_contenuti_officina_v3.py` controlla i cognomi del cast e i nomi vietati; un nome del tutto nuovo fuori dal cast si scopre in revisione, non con una prova automatica. Il Livello 1 non è soggetto a questa regola (ha i suoi nomi d'esempio).
+
+## 6. Protezioni della beta (PROTEZIONI P0-P6, 23-25/11/2026)
+
+Obiettivo approvato da France (progetto `PROGETTO_PROTEZIONI_v01`): la copia non si può impedire, ma deve essere **faticosa** (niente scarico in blocco), **poco utile** (le risposte giuste restano sul server) e **rintracciabile** (filigrane e registro).
+
+**Profilo.** `protezioni.profilo` in `config/piattaforma.json` vale `"alpha"`: è il server di France di sempre (`python server.py`, codice `DEMO-AGENTI`, tutte le protezioni spente). `python server.py --profilo beta` applica sopra la config il file di sole differenze `config/profilo_beta.json`. In beta il controllo d'avvio (`corso/protezioni.py`, `verifica_avvio`) **ferma il server**, nominando la chiave, se manca una protezione obbligatoria: alpha spenta, accesso a inviti, limiti, consegna, registro, filigrana visibile, cookie `Secure`, una sessione per persona, file degli inviti presente. Ogni protezione ha comunque il suo interruttore in config.
+
+| Protezione | Modulo | Che cosa fa in beta | Fughe chiuse |
+|---|---|---|---|
+| Profilo e controllo d'avvio | `corso/protezioni.py` | server fermo se una protezione manca; `GET /api/rapporto` solo in alpha; `X-Robots-Tag` | F1, F2, F10 |
+| Inviti personali | `corso/inviti.py`, `strumenti/inviti.py` | email + codice personale (solo l'impronta scrypt su disco, `inviti/inviti.json` fuori dal repo); stessa risposta per email sconosciuta, codice sbagliato, invito revocato; scadenza per invito e fine globale | F3 |
+| Sessioni | `corso/account.py` | un dispositivo alla volta (il vecchio riceve `sessione_sostituita`), sessioni su file (sopravvivono al riavvio, solo impronte dei token), cookie `Secure`, revoca e scadenza ricontrollate a ogni richiesta | F9 |
+| Limiti di velocità | `corso/limiti.py` | 429 con `Retry-After` oltre i limiti per indirizzo, per email e per persona; `X-Forwarded-For` letto solo dai proxy di `protezioni.limiti.proxy_fidati`; contatori in memoria (un solo processo) | F4 |
+| Consegna con quota | `corso/consegna.py` | 8 pillole nuove ogni 24 ore (una quota per i due livelli; rileggere non costa); animazioni solo delle pillole ricevute (404 altrimenti); schede degli esercizi solo dopo una pillola dell'unità | F5, F6, F7 |
+| Registro degli accessi | `corso/registro.py`, `strumenti/registro.py` | una riga JSON per evento in `registro_accessi/AAAA-MM-GG.jsonl` (fuori dal repo): id dell'invito, mai l'email; indirizzo troncato; impronta del browser; 90 giorni | F12 |
+| Filigrana visibile | `corso/filigrana_visibile.py`, `webapp/app.js` | testo `id invito · email mascherata · data` costruito dal server, ripetuto in diagonale sopra l'area dei contenuti; `aria-hidden`, senza clic né focus, contrasto ≥ 4,5:1 provato | (deterrente) |
+| Filigrana invisibile | — | **NON ancora realizzata (lotto P5)**: aspetta l'approvazione della tabella dei sinonimi da parte di France. Il controllo d'avvio la conosce (`NON_ANCORA_REALIZZATE`: se accesa in config il log lo dice a ogni avvio) | — |
+
+Restano fuori, dichiarate: F8 (il repo GitHub dello studente: si gestisce con i permessi di GitHub, non dal server) e F11 (le attività interattive dentro le lezioni hanno la soluzione nel JSON della lezione, per progetto).
+
+**Collaudo del profilo beta** (P6). I collaudi di sempre restano in profilo alpha (`esercizi/tests/conftest.py`, `server_collaudo.py`). Il collaudo beta è separato:
+- `esercizi/collaudo/server_collaudo.py PORTA CARTELLA --beta`: config vera + profilo beta + la sezione `modifiche` di `esercizi/collaudo/flusso_beta.json`; tabella degli inviti nella cartella temporanea, inviti creati con `strumenti/inviti.py`, orologio del collaudo spostabile (file nella cartella), file d'informazioni per il copione;
+- `esercizi/collaudo/flusso_beta.mjs`: browser simulato con la shell vera; percorre il caso d'uso del tester (invito, accesso, studio fino alla quota, quota superata in IT ed EN, rilettura, animazioni ed esercizi, secondo dispositivo, filigrana, uscita, revoca, scadenza, registro). La prova P5 («testi diversi per due inviti») è già scritta e si accende con `protezioni.filigrana_invisibile.attiva` in `flusso_beta.json`; finché è spenta il copione la salta con una riga `AVVISI:`;
+- `strumenti/misura_fughe.py --profilo alpha|beta`: misura ogni fuga con il server vero (in beta anche l'Officina aperta dopo il livello 1, il giorno dopo);
+- `strumenti/collaudo_beta.py` (su Windows `collaudo_beta.ps1`): i tre passi insieme, esito in `collaudo_beta_esito.txt`, codice 0 verde / 1 rosso, riga `AVVISI:`.
+
+Limiti onesti: chi studia davvero per due settimane riceve tutto il corso, una scheda alla volta; chi riceve un codice può darlo a un amico (la sessione unica e il registro lo rendono scomodo e visibile); la filigrana visibile si toglie con gli strumenti del browser; le copie fatte prima della filigrana invisibile non sono rintracciabili.

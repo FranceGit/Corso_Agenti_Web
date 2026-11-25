@@ -14,6 +14,9 @@ Uso (dalla radice del progetto, con l'ambiente virtuale attivo):
         stampa solo i conteggi; con --esegui cancella i dati di studio di quelle persone e segna l'invito «chiuso»
         (la riga dell'invito resta: serve a ricondurre una copia trovata dopo).
 Revoche, proroghe e codici nuovi valgono dalla richiesta seguente, senza riavviare il server.
+--profilo beta (PROTEZIONI P6, prima del comando: python strumenti/inviti.py --profilo beta chiudi-beta ...): legge la
+config come la legge 'python server.py --profilo beta' (con config/profilo_beta.json), cosi' valori come
+account.inviti.fine_beta scritti nel profilo valgono anche qui; senza, vale config/piattaforma.json com'e'.
 Codice d'uscita 0; 1 se la richiesta non si puo' eseguire (il motivo e' stampato).
 """
 from __future__ import annotations
@@ -32,6 +35,7 @@ sys.path.insert(0, str(RADICE))
 from corso.config import RADICE_PROGETTO, Config, carica_config  # noqa: E402
 from corso.errori import ErrorePiattaforma  # noqa: E402
 from corso.inviti import STATO_CHIUSO, Invito, TabellaInviti  # noqa: E402
+from corso.protezioni import PROFILI, config_di_profilo, profilo as profilo_di  # noqa: E402
 
 
 def orologio_utc() -> datetime:
@@ -40,6 +44,8 @@ def orologio_utc() -> datetime:
 
 def leggi_argomenti(argomenti: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Inviti personali della beta del corso")
+    ap.add_argument("--profilo", choices=PROFILI, default=None,
+                    help="config del profilo (come server.py --profilo); senza, config/piattaforma.json com'e'")
     sub = ap.add_subparsers(dest="comando", required=True)
     a = sub.add_parser("aggiungi")
     a.add_argument("--email", required=True)
@@ -107,7 +113,10 @@ def main(argomenti: list[str] | None = None, cfg: Config | None = None,
          orologio: Callable[[], datetime] = orologio_utc, stampa: Callable[[str], None] = print) -> int:
     a = leggi_argomenti(argomenti)
     try:
-        cfg = cfg or carica_config()
+        if cfg is None:
+            cfg = carica_config()
+            if a.profilo is not None and a.profilo != profilo_di(cfg):
+                cfg = config_di_profilo(cfg, a.profilo)
         tabella = TabellaInviti(cfg, orologio, crea_se_manca=(a.comando == "aggiungi"))
         if a.comando == "aggiungi":
             invito, codice = tabella.aggiungi(a.email, giorni=a.giorni, nda=a.nda, nota=a.nota)
