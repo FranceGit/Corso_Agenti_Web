@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 
 from pydantic import Field, model_validator
 
@@ -23,7 +23,9 @@ from .modello import Base, Testo
 
 class Controllo(Base):
     tipo: Literal["contiene_tutti", "uguale"]
-    schemi: Optional[list[str]] = None  # contiene_tutti: ogni espressione deve comparire (senza maiuscole)
+    # contiene_tutti: ogni espressione deve comparire (senza maiuscole). GIRO 2 STUDENTE O10 (25/11/2026): gli schemi possono
+    # essere anche uno per lingua ({"it": [...], "en": [...]}, le lingue di Testo): la pagina accetta le parole della sua lingua.
+    schemi: Optional[Union[list[str], dict[str, list[str]]]] = None
     valore: Optional[str] = None  # uguale: testo atteso, tolti gli spazi in testa e in coda
 
     @model_validator(mode="after")
@@ -32,14 +34,24 @@ class Controllo(Base):
             raise ValueError("controllo contiene_tutti: servono 'schemi' (non vuoti) e niente 'valore'")
         if self.tipo == "uguale" and (self.valore is None or self.schemi is not None):
             raise ValueError("controllo uguale: serve 'valore' e niente 'schemi'")
-        for s in self.schemi or []:
+        gruppi = [self.schemi or []]
+        if isinstance(self.schemi, dict):
+            if set(self.schemi) != set(Testo.model_fields) or not all(self.schemi.values()):
+                raise ValueError(f"controllo contiene_tutti: schemi per lingua servono, non vuoti, per {sorted(Testo.model_fields)}")
+            gruppi = list(self.schemi.values())
+        for s in (x for g in gruppi for x in g):
             re.compile(s)
         return self
 
-    def supera(self, testo: str) -> bool:
+    def supera(self, testo: str, lingua: str | None = None) -> bool:
         if self.tipo == "uguale":
             return testo.strip() == self.valore.strip()
-        return all(re.search(s, testo, re.IGNORECASE) for s in self.schemi)
+        schemi = self.schemi
+        if isinstance(schemi, dict):
+            if lingua not in schemi:
+                raise ErroreConfigurazione(f"controllo con schemi per lingua: lingua {lingua!r} assente ({sorted(schemi)})")
+            schemi = schemi[lingua]
+        return all(re.search(s, testo, re.IGNORECASE) for s in schemi)
 
 
 class Consegna(Base):
@@ -225,7 +237,7 @@ class EserciziGuidati:
             if len(testo) > self.caratteri_massimi:
                 raise ErroreFlusso("testo_troppo_lungo",
                                    f"esercizio guidato {eid}, passo {passo.id}: al massimo {self.caratteri_massimi} caratteri")
-            if passo.consegna.controllo.supera(testo):
+            if passo.consegna.controllo.supera(testo, lingua):
                 esito["messaggio"] = risolvi(passo.consegna.esito_ok.model_dump(), lingua)
             else:
                 esito["superato"] = False

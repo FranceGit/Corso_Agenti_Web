@@ -659,7 +659,9 @@ function pianoLista(sc, st, kit, A) {
   A.rett(te, { fill: C("azione", "chiaro"), stroke: C("azione"), rx: 6 });
   [E.col_voce, E.col_file, E.col_correttore].forEach((tt, i) => A.testo({ ...col[i], y: te.y, h: te.h }, col[i].x + 10, te.y + 18, tt, { peso: 800, colore: C("azione", "testo") }));
   const righe = [...D.voci.map((id) => ({ id, pronto: false })), ...(v.pronto ? [{ id: D.pronto, pronto: true }] : [])];
-  const hr = 62;
+  // GIRO 2 STUDENTE O10: tutte le voci della tappa piu' il pezzo pronto stanno sopra il contatore (y 350): l'altezza della
+  // riga si stringe con il numero delle righe; la spunta sta sotto il file, cosi' il nome ha due righe a disposizione
+  const hr = Math.min(62, Math.floor((350 - 4 - 82) / righe.length) - 4);
   righe.forEach((r, i) => {
     const y0 = 82 + i * (hr + 4);
     const b = { x: 16, y: y0, w: 568, h: hr };
@@ -668,9 +670,9 @@ function pianoLista(sc, st, kit, A) {
     const ver = r.pronto ? "dimostrato" : verdettoVoce(sc, v, r.id);
     A.rett(b, { g, rx: 6, fill: r.pronto ? C("neutro", "chiaro") : C("carta"), dash: r.pronto ? "6 5" : null });
     const c0 = { ...col[0], y: y0, h: hr }, c1 = { ...col[1], y: y0, h: hr }, c2 = { ...col[2], y: y0, h: hr };
-    let y = A.testo(c0, c0.x + 10, y0 + 20, nome, { peso: 700, colore: r.pronto ? C("neutro", "testo") : C("inchiostro"), g });
-    A.testo(c0, c0.x + 10, y, r.pronto ? E.voce_pronta : v.spuntate ? E.spuntata : E.non_spuntata, { colore: r.pronto ? C("neutro", "testo") : v.spuntate ? C("azione", "testo") : C("tenue"), peso: v.spuntate && !r.pronto ? 700 : 500, g });
-    A.testo(c1, c1.x + 10, y0 + 20, r.pronto ? E.file_pronto : pezzo(sc, r.id).file, { mono: !r.pronto, colore: r.pronto ? C("neutro", "testo") : C("inchiostro"), g });
+    A.testo(c0, c0.x + 10, y0 + 20, nome, { peso: 700, colore: r.pronto ? C("neutro", "testo") : C("inchiostro"), g });
+    let y = A.testo(c1, c1.x + 10, y0 + 20, r.pronto ? E.file_pronto : pezzo(sc, r.id).file, { mono: !r.pronto, colore: r.pronto ? C("neutro", "testo") : C("inchiostro"), g });
+    A.testo(c1, c1.x + 10, y, r.pronto ? E.voce_pronta : v.spuntate ? E.spuntata : E.non_spuntata, { colore: r.pronto ? C("neutro", "testo") : v.spuntate ? C("azione", "testo") : C("tenue"), peso: v.spuntate && !r.pronto ? 700 : 500, g });
     y = A.testo(c2, c2.x + 10, y0 + 20, E[`luce_${ver}`], { peso: 800, colore: C(RUOLO_LUCE[ver], "testo"), g: r.pronto ? "pronto" : "correttore" });
     if (r.pronto) A.testo(c2, c2.x + 10, y, E.pronto_non_merito, { colore: C("neutro", "testo"), g: "pronto" });
   });

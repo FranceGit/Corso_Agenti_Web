@@ -100,6 +100,37 @@ def test_esercizio_guidato_non_valido_ferma_l_avvio(dati_pilota, tmp_path, modif
         crea_app(config_da(_con_guidato(dati_pilota, tmp_path, modifica)), cartella_stato=tmp_path / "s")
 
 
+@pytest.mark.parametrize("schemi, errore", [
+    ({"it": ["x"]}, "schemi per lingua"),
+    ({"it": ["x"], "en": []}, "schemi per lingua"),
+    ({"it": ["x"], "en": ["("]}, "non valido|unterminated|missing"),
+])
+def test_schemi_per_lingua_sbagliati_fermano_l_avvio(dati_pilota, tmp_path, schemi, errore):
+    """GIRO 2 STUDENTE O10: gli schemi per lingua devono coprire tutte le lingue di Testo, non vuoti e validi."""
+    modifica = lambda e, d: e["passi"][1]["consegna"]["controllo"].update(schemi=schemi)  # noqa: E731
+    with pytest.raises(ErroreConfigurazione, match=errore):
+        crea_app(config_da(_con_guidato(dati_pilota, tmp_path, modifica)), cartella_stato=tmp_path / "s")
+
+
+def test_schemi_per_lingua_la_pagina_accetta_le_parole_della_sua_lingua(dati_pilota, tmp_path):
+    """GIRO 2 STUDENTE O10 (7.13): con gli schemi per lingua la pagina italiana accetta la parola italiana e non quella
+    inglese, e viceversa; senza lingua il controllo non tira a indovinare."""
+    from corso.guidati import Controllo
+    _riscrivi_prova(dati_pilota, lambda e: e["passi"][1]["consegna"]["controllo"].update(schemi={"it": ["^cancello$"], "en": ["^delete$"]}))
+    c = client(dati_pilota, tmp_path / "s")
+    assert c.post(f"/api/officina/guidati/{EID}/passi/apri?lingua=it", json={"testo": None}).json()["superato"]
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "delete"}).json()
+    assert not r["superato"] and r["messaggio"] == "Non vedo la versione."
+    assert c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=it", json={"testo": "Cancello"}).json()["superato"]
+    r = c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=en", json={"testo": "cancello"}).json()
+    assert not r["superato"] and r["messaggio"] == "I can't see the version."
+    assert c.post(f"/api/officina/guidati/{EID}/passi/versione?lingua=en", json={"testo": "delete"}).json()["superato"]
+    k = Controllo(tipo="contiene_tutti", schemi={"it": ["a"], "en": ["b"]})
+    with pytest.raises(ErroreConfigurazione, match="lingua None assente"):
+        k.supera("a")
+    assert Controllo(tipo="contiene_tutti", schemi=["a"]).supera("A", "en")  # schemi comuni: valgono in ogni lingua
+
+
 def test_pillola_che_cita_un_esercizio_guidato_assente(dati_pilota, tmp_path):
     dati = copy.deepcopy(dati_pilota)
     vuota = tmp_path / "vuota"

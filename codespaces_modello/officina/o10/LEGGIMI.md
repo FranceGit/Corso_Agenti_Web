@@ -35,7 +35,7 @@ qualunque file porta il voto a 0.
    Il portale lo prova su lead nascosti con un validatore minimo (type, required, enum, properties,
    additionalProperties, items, minLength/maxLength, minimum/maximum, format email): altre parole vengono segnalate.
 4. Pezzi pronti della tappa, già giusti:
-   - `app/replies.py`: **pezzo pronto** «replies.py già corretto» (O2 · Approfondimento A): `t1_etichette`. La regola su «not interested» viene prima di quella su «interested»: la
+   - `app/replies.py`: **pezzo pronto** «Il codice Python di replies.py» (O2 · Approfondimento A): `t1_etichette`. La regola su «not interested» viene prima di quella su «interested»: la
      decisione l'hai presa nell'esercizio guidato della tappa 1. Prova: i casi di `officina/o2/test_risposte.py`.
    - `Dockerfile`: **pezzo pronto** «Immagine con la versione esatta» (O1 · Approfondimento A): `t1_dockerfile`.
    - `docker-compose.yml`: **pezzo pronto** «Controllo che il CRM sia partito» (O1 · Approfondimento B): `t1_salute`.

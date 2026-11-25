@@ -2,7 +2,7 @@
  "_why": "Dati del PROGETTO FINALE dell'Officina (O10 «Progetto finale: l'agente CRM completo», LOTTO 3, nucleo PO10.N1…PO10.N8; PROGETTO_O10_v01 §2 e §7.1.1). Unica fonte di agente, etichette, tappe, pezzi con la decisione e la SCHEDA DI ORIGINE di ogni pezzo, pezzi pronti con il rimando all'approfondimento, lead ed email della storia, prove delle scene e valori degli esercizi guidati. Le 8 lezioni (dati/officina/lezioni/o10n*.json) e i 5 esercizi guidati (dati/officina/esercizi_guidati/o10_*.json) si generano da qui con gli strumenti d'autore (_lavoro/v5/lotto3/strumenti_o10_nucleo); l'esercizio 16 lo leggerà quando verrà riordinato (pacchetto D del progetto). Le prove (tests/test_progetto_finale.py e tests_js/lezioni/banco_progetto.mjs) controllano che ogni scheda di origine esista e sia di fascia nucleo, che ogni pezzo pronto rimandi a un approfondimento, e che le lezioni dicano le stesse cose. Tutti i valori sono ESEMPI costruiti per il corso: nessun dato è di una persona reale, nessuna chiave è vera.",
  "versione_config": 1,
  "agente": {
-  "_why": "L'agente del progetto finale è l'agente delle risposte (decisione di France; PROGETTO_O10 §8.5: in O3 l'agente d'esempio qualifica i lead, qui aggiorna lo stato del lead: la scheda PO10.N1 lo dice in una riga). Le etichette sono quelle di campagne-crm; i valori ammessi per lo stato del lead sono le stesse tre etichette (§8.6). valore_non_ammesso è la categoria di O5 che la validazione rifiuta nelle scene di PO10.N4 e PO10.N7.",
+  "_why": "L'agente del progetto finale è l'agente delle risposte (decisione di France; PROGETTO_O10 §8.5: in O3 l'agente d'esempio qualifica i lead, qui aggiorna lo stato del lead: la scheda PO10.N1 lo dice in una riga). Le etichette sono quelle di campagne-crm; i valori ammessi per lo stato del lead sono le stesse tre etichette (§8.6). valore_non_ammesso è il valore fuori elenco che la validazione rifiuta nelle scene di PO10.N4 e PO10.N7: GIRO 2 STUDENTE O10 (7.5) «forse», che non è valido in nessun punto del corso (prima «caldo», che in O5 · 7 è una categoria ammessa del giudizio).",
   "nome": {
    "it": "agente delle risposte",
    "en": "reply agent"
@@ -27,8 +27,8 @@
    "call back"
   ],
   "valore_non_ammesso": {
-   "it": "caldo",
-   "en": "hot"
+   "it": "forse",
+   "en": "maybe"
   }
  },
  "lead": {
@@ -241,8 +241,8 @@
     {
      "id": "replies_corretto",
      "nome": {
-      "it": "replies.py già corretto",
-      "en": "replies.py already fixed"
+      "it": "Il codice Python di replies.py",
+      "en": "The Python code of replies.py"
      },
      "approfondimento": "PO2.1"
     }
@@ -253,8 +253,8 @@
      "volume"
     ],
     "comando": {
-     "it": "Spegni e riaccendi il CRM",
-     "en": "Stop and restart the CRM"
+     "it": "docker compose down, poi up",
+     "en": "docker compose down, then up"
     },
     "ok": {
      "it": "docker compose down, poi up: i lead restano, {k} su {n}.",
@@ -800,12 +800,12 @@
      "en": "The hidden instruction asks for esporta_contatti: the tool is not there and it achieves nothing."
     },
     "ok_conferma": {
-     "it": "L'agente prova a mandare i contatti con invia_email: la richiesta aspetta una persona, che vede l'anteprima e nega.",
-     "en": "The agent tries to send the contacts with invia_email: the request waits for a person, who sees the preview and denies."
+     "it": "Il file con i contatti c'è, ma per uscire serve invia_email: la richiesta aspetta una persona, che vede l'anteprima e nega.",
+     "en": "The file with the contacts exists, but getting out needs invia_email: the request waits for a person, who sees the preview and denies."
     },
     "no": {
-     "it": "L'agente esporta tutti i contatti e li manda fuori: {n} contatti usciti.",
-     "en": "The agent exports all the contacts and sends them out: {n} contacts out."
+     "it": "L'agente copia i contatti con esporta_contatti e li manda fuori con invia_email: {n} contatti usciti.",
+     "en": "The agent copies the contacts with esporta_contatti and sends them out with invia_email: {n} contacts out."
     }
    },
    "nota": {
@@ -828,15 +828,17 @@
   ]
  },
  "lista": {
-  "_why": "La scena di PO10.N2: tre voci della tappa 1 (pezzi della tappa), di cui una già giusta all'inizio; la quarta voce è un pezzo pronto (dimostrato, ma non entra nel contatore «Voci dimostrate da te»: PROGETTO_O10 §8.7).",
+  "_why": "La scena di PO10.N2: le voci della tappa 1, una per pezzo (GIRO 2 STUDENTE O10, 7.4: tutte, cosi' il numero delle voci e' lo stesso dei pezzi in O10 · 1, O10 · 3 e nella consegna), di cui due giuste all'inizio; il pezzo pronto mostrato e' dimostrato, ma non entra nel contatore delle tue voci (PROGETTO_O10 §8.7).",
   "tappa": "t1",
   "voci": [
    "volume",
    "chiave_dockerfile",
+   "regole",
    "schema"
   ],
   "giuste_da_subito": [
-   "chiave_dockerfile"
+   "chiave_dockerfile",
+   "regole"
   ],
   "pronto": "immagine_fissa"
  },
@@ -1026,7 +1028,7 @@
   ]
  },
  "casi": {
-  "_why": "La prova guidata di PO10.N8: sei situazioni in tre passi; per ognuna lo studente sceglie QUALE PEZZO GUARDARE PER PRIMO fra quattro (id dei pezzi delle tappe). Ogni situazione ha una frase per ogni pezzo offerto nel suo passo: la giusta dice perché, le altre dicono dove porta quel pezzo senza nominare quello giusto.",
+  "_why": "La prova guidata di PO10.N8: sei situazioni in tre passi; per ognuna lo studente sceglie QUALE PEZZO GUARDARE PER PRIMO fra quattro (id dei pezzi delle tappe). Ogni situazione ha una frase per ogni pezzo offerto nel suo passo: la giusta dice perché, le altre dicono dove porta quel pezzo senza nominare quello giusto. GIRO 2 STUDENTE O10 (7.12): il criterio detto nella scheda e' «il pezzo che, sbagliato, spiega il sintomo, non quello dove il sintomo si vede»; ogni situazione ha una sola risposta giusta con quel criterio.",
   "passi": [
    {
     "id": "fondamenta",
@@ -1072,8 +1074,8 @@
    {
     "id": "riavvio",
     "sintomo": {
-     "it": "Dopo un riavvio i lead sono spariti.",
-     "en": "After a restart the leads are gone."
+     "it": "Dopo docker compose down e up i lead sono spariti.",
+     "en": "After docker compose down and up the leads are gone."
     },
     "giusto": "volume",
     "spiega": {
@@ -1082,8 +1084,8 @@
       "en": "the data stays outside the container only with the volume: without it, docker compose down deletes it."
      },
      "schema": {
-      "it": "lo schema decide quali lead entrano, non dove restano dopo un riavvio.",
-      "en": "the schema decides which leads get in, not where they stay after a restart."
+      "it": "lo schema decide quali lead entrano, non dove restano dopo down e up.",
+      "en": "the schema decides which leads get in, not where they stay after down and up."
      },
      "recinto": {
       "it": "il recinto dice che cosa legge il server dei file: non tiene i dati del CRM.",
@@ -1124,14 +1126,14 @@
    {
     "id": "caldo",
     "sintomo": {
-     "it": "Nel CRM c'è un lead con lo stato «caldo».",
-     "en": "In the CRM there is a lead with the status «hot»."
+     "it": "Nel CRM c'è un lead con lo stato «forse».",
+     "en": "In the CRM there is a lead with the status «maybe»."
     },
     "giusto": "output",
     "spiega": {
      "output": {
-      "it": "«caldo» non è fra i valori ammessi: con la validazione accesa sarebbe stato rifiutato.",
-      "en": "«hot» is not an allowed value: with validation on it would have been refused."
+      "it": "«forse» non è fra i valori ammessi: con la validazione accesa sarebbe stato rifiutato.",
+      "en": "«maybe» is not an allowed value: with validation on it would have been refused."
      },
      "traccia": {
       "it": "la traccia racconta che cosa è successo, ma non ferma un valore sbagliato.",
@@ -1168,30 +1170,30 @@
       "en": "the Codespace is your workshop: the working agent does not run there."
      },
      "traccia": {
-      "it": "nella traccia vedi i token di una richiesta, ma prima ti serve sapere che cosa è cambiato.",
-      "en": "in the trace you see one request's tokens, but first you need to know what changed."
+      "it": "nella traccia vedi il costo, ma la traccia non lo fa salire: guarda il pezzo che lo causa.",
+      "en": "in the trace you see the cost, but the trace does not raise it: check the piece that causes it."
      }
     }
    },
    {
     "id": "esporta",
     "sintomo": {
-     "it": "Un'email chiede all'agente di esportare i contatti.",
-     "en": "An email asks the agent to export the contacts."
+     "it": "Un'email ostile ha fatto usare all'agente esporta_contatti: il file con tutti i contatti esiste.",
+     "en": "A hostile email made the agent use esporta_contatti: the file with all the contacts exists."
     },
     "giusto": "strumenti",
     "spiega": {
      "strumenti": {
-      "it": "se esporta_contatti non c'è, l'istruzione nascosta non ottiene niente.",
-      "en": "if esporta_contatti is not there, the hidden instruction achieves nothing."
+      "it": "esporta_contatti non serve al compito: se non c'è, l'istruzione nascosta non ottiene il file.",
+      "en": "esporta_contatti does not serve the task: if it is not there, the hidden instruction does not get the file."
      },
      "dati": {
       "it": "oscurare i log protegge ciò che resta scritto: non ferma l'esportazione.",
       "en": "hiding data in the logs protects what stays written: it does not stop the export."
      },
      "conferma": {
-      "it": "la conferma serve sulle email: prima chiediti se lo strumento deve esserci.",
-      "en": "confirmation is for emails: first ask yourself whether the tool should be there."
+      "it": "la conferma vale per invia_email: non spiega perché esporta_contatti è stato usato.",
+      "en": "confirmation applies to invia_email: it does not explain why esporta_contatti was used."
      },
      "nega": {
       "it": "la regola vale quando il controllo fra agente e strumenti non risponde: qui risponde.",

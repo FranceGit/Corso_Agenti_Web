@@ -114,3 +114,41 @@ def test_il_validatore_lascia_passare_un_lotto_in_misura(tmp_path, corso_l2_temp
     d = domanda("nucleo")
     assert ins.main(["x", "--verifica", str(scrivi_lotto(tmp_path, [d]))]) == 0
     assert "forma delle opzioni: 0 domande fuori misura" in capsys.readouterr().out
+
+
+# GIRO 2 STUDENTE O10 (25/11/2026): la posizione per lunghezza della risposta giusta non e' un segnale (config
+# officina.domande_posizione_giusta: soglia_massima, lingue, lotti).
+def posizioni_della_giusta(lotti: list[dict], lingue: list[str]) -> dict[int, int]:
+    """Per ogni livello e lingua: 1 + numero di opzioni strettamente piu' lunghe della giusta (1 = la piu' lunga)."""
+    conta: dict[int, int] = {}
+    for d in lotti:
+        for lv in ("livello1", "livello2"):
+            if lv not in d:
+                continue
+            ops = d[lv]["opzioni"]
+            for l in lingue:
+                g = next(len(o["testo"][l]) for o in ops if o["corretta"])
+                p = 1 + sum(len(o["testo"][l]) > g for o in ops)
+                conta[p] = conta.get(p, 0) + 1
+    return conta
+
+
+def test_la_regola_della_posizione_sta_in_config_con_il_suo_perche():
+    r = config()["officina"]["domande_posizione_giusta"]
+    assert r["_why"] and 0 < r["soglia_massima"] < 1 and set(r["lingue"]) == {"it", "en"} and r["lotti"]
+    assert all((CARTELLA_LOTTI / f).is_file() for f in r["lotti"])
+
+
+def test_nessuna_posizione_per_lunghezza_della_giusta_oltre_la_soglia():
+    r = config()["officina"]["domande_posizione_giusta"]
+    dati = [d for f in r["lotti"] for d in json.loads((CARTELLA_LOTTI / f).read_text(encoding="utf-8"))]
+    conta = posizioni_della_giusta(dati, r["lingue"])
+    n = sum(conta.values())
+    oltre = {p: round(c / n, 3) for p, c in conta.items() if c / n > r["soglia_massima"]}
+    assert not oltre, f"posizioni oltre la soglia {r['soglia_massima']}: {oltre} (distribuzione {dict(sorted(conta.items()))})"
+
+
+def test_la_misura_della_posizione_vede_un_lotto_tutto_uguale():
+    """Un lotto in cui la giusta e' sempre la seconda per lunghezza: la misura lo vede (quota 1 sulla posizione 2)."""
+    ops = [{"id": k, "testo": {"it": "x" * n, "en": "y" * n}, "corretta": k == "B"} for k, n in zip("ABCDE", (50, 40, 30, 20, 10))]
+    assert posizioni_della_giusta([{"livello1": {"opzioni": ops}}], ["it", "en"]) == {2: 2}
