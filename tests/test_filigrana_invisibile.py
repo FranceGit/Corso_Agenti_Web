@@ -36,6 +36,8 @@ from tests import protezioni_aiuti as PA
 SEGRETO = "segreto-di-prova-" + "x" * 32
 AMBIENTE = {"CORSO_FILIGRANA_SEGRETO": SEGRETO}
 INVITI = [f"invito-{i:02d}" for i in range(20)]
+SEME_INVITI_DUE_SERVER = 20261125   # id degli inviti di `due_server` fissati (FA.ids_fissati): con id casuali
+# test_enunciato_con_filigrana_e_opzioni_intatte contava da 2 a 10+ enunciati cambiati su 40 secondo l'id estratto
 PROTETTO = re.compile(r"«[^»]*»|`[^`]*`|\"[^\"]*\"|“[^”]*”")
 
 
@@ -475,7 +477,9 @@ def due_server(tmp_path_factory):
     mp.setenv("CORSO_FILIGRANA_SEGRETO", SEGRETO)
     inviti = tmp_path_factory.mktemp("inviti")
     cfg_a, cfg_b = FA.config_con_inviti(inviti, "alpha"), FA.config_con_inviti(inviti, "beta")
-    persone = FA.crea_inviti(cfg_a, ["tester.uno@esempio.it", "tester.due@esempio.it"])
+    with pytest.MonkeyPatch.context() as solo_inviti:
+        FA.ids_fissati(solo_inviti, SEME_INVITI_DUE_SERVER)
+        persone = FA.crea_inviti(cfg_a, ["tester.uno@esempio.it", "tester.due@esempio.it"])
     alpha_app = crea_app(cfg_a, cartella_stato=tmp_path_factory.mktemp("alpha") / "s")
     mp.setattr(modulo_app, "verifica_avvio", FA.solo_filigrana)
     beta_app = crea_app(cfg_b, cartella_stato=tmp_path_factory.mktemp("beta") / "s")

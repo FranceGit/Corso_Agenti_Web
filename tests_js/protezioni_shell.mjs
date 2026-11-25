@@ -145,7 +145,7 @@ function ambienteFiligrana(stato) {
   const misura = (testo, carattere) => { misurati.push(carattere); return testo.length * 7; };
   return { fn, S, doc, win, osservati, ascolti, misurati, misura };
 }
-const FILIGRANA = { testo: "3fa9c2d1 · te…@esempio.it · 24/11/2026", colore: "#5b6684", opacita: 0.03, opacita_stampa: 0.25, angolo_gradi: -30, passo_px: 220, dimensione_carattere_px: 14 };
+const FILIGRANA = { testo: "3fa9c2d1 · t…r@esempio.it · 24/11/2026", colore: "#5b6684", opacita: 0.03, opacita_stampa: 0.25, angolo_gradi: -30, passo_px: 220, dimensione_carattere_px: 14 };
 
 await prova("filigrana: nessuno strato senza il campo del server (alpha), uno solo con il campo, tolto se sparisce", () => {
   const { fn, S, doc, win, ascolti, osservati } = ambienteFiligrana({ email: "x" });
@@ -173,7 +173,7 @@ await prova("filigrana: nessuno strato senza il campo del server (alpha), uno so
   assert.equal(s.style.getPropertyValue("--filigrana-opacita"), "0.03");
   assert.equal(s.style.getPropertyValue("--filigrana-opacita-stampa"), "0.25");
   const svg = decodeURIComponent(s.style.backgroundImage);
-  assert.ok(svg.includes("data:image/svg+xml") && svg.includes(">3fa9c2d1 · te…@esempio.it · 24/11/2026</text>"), svg);
+  assert.ok(svg.includes("data:image/svg+xml") && svg.includes(">3fa9c2d1 · t…r@esempio.it · 24/11/2026</text>"), svg);
   assert.ok(svg.includes('fill="&#35;5b6684"') || svg.includes('fill="#5b6684"'));
   assert.deepEqual(ascolti.map((a) => a.tipo).sort(), ["resize", "scroll"]);
   assert.ok(ascolti.find((a) => a.tipo === "scroll").o.passive);

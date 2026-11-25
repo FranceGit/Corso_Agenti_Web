@@ -53,9 +53,11 @@ class FiligranaVisibile:
         self.separatore = prendi("separatore", str)
         if not self.separatore.strip():
             raise ErroreConfigurazione(f"{nome('separatore')}: serve almeno un carattere visibile")
-        self.caratteri_email = prendi("caratteri_email_visibili", int)
-        if isinstance(self.caratteri_email, bool) or self.caratteri_email < 1:
-            raise ErroreConfigurazione(f"{nome('caratteri_email_visibili')}: deve essere un intero >= 1")
+        # email abbreviata (decisione di France del 25/11/2026): primo e ultimo carattere del nome, mai il nome intero
+        self.caratteri_iniziali = self._intero(prendi("caratteri_email_iniziali", int), 1, nome("caratteri_email_iniziali"))
+        self.caratteri_finali = self._intero(prendi("caratteri_email_finali", int), 0, nome("caratteri_email_finali"))
+        self.nascosti_minimi = self._intero(prendi("caratteri_email_nascosti_minimi", int), 1,
+                                            nome("caratteri_email_nascosti_minimi"))
         self.segno_mascheramento = prendi("segno_mascheramento", str)
         if not self.segno_mascheramento:
             raise ErroreConfigurazione(f"{nome('segno_mascheramento')}: non puo' essere vuoto")
@@ -76,6 +78,12 @@ class FiligranaVisibile:
         self.dimensione_carattere_px = self._positivo(prendi("dimensione_carattere_px"), nome("dimensione_carattere_px"))
 
     @staticmethod
+    def _intero(valore, minimo: int, nome: str) -> int:
+        if isinstance(valore, bool) or valore < minimo:
+            raise ErroreConfigurazione(f"{nome}: deve essere un intero >= {minimo}, trovato {valore!r}")
+        return valore
+
+    @staticmethod
     def _frazione(valore, nome: str) -> float:
         if not _numero(valore) or not 0 < valore <= 1:
             raise ErroreConfigurazione(f"{nome}: deve essere un numero maggiore di 0 e non oltre 1, trovato {valore!r}")
@@ -88,12 +96,17 @@ class FiligranaVisibile:
         return valore
 
     def email_mascherata(self, email: str) -> str:
-        """Prime lettere del nome (al piu' caratteri_email_visibili e mai il nome intero), segno, dominio intero."""
+        """Primi caratteri_email_iniziali e ultimi caratteri_email_finali caratteri del nome, segno, dominio intero
+        (teresa@esempio.it -> t…a@esempio.it). Restano sempre nascosti almeno caratteri_email_nascosti_minimi caratteri:
+        con un nome corto si tolgono prima i finali, poi gli iniziali (ab -> a…, x -> …): mai il nome intero."""
         nome, chiocciola, dominio = email.rpartition("@")
         if not chiocciola or not nome or not dominio:
             raise ValueError("email non valida per la filigrana: manca il nome o il dominio")
-        visibili = min(self.caratteri_email, len(nome) - 1)
-        return f"{nome[:visibili]}{self.segno_mascheramento}@{dominio}"
+        mostrabili = max(len(nome) - self.nascosti_minimi, 0)
+        finali = min(self.caratteri_finali, max(mostrabili - self.caratteri_iniziali, 0))
+        iniziali = min(self.caratteri_iniziali, mostrabili - finali)
+        coda = nome[len(nome) - finali:] if finali else ""
+        return f"{nome[:iniziali]}{self.segno_mascheramento}{coda}@{dominio}"
 
     def testo(self, email: str, invito: str | None, lingua: str) -> str:
         parti = []

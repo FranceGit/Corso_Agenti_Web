@@ -160,6 +160,8 @@ def test_override_officina_di_default(dati_config):
     assert ov["percorso"] == {"politica_sblocco": "prerequisiti", "ordine_spicchi": "corso", "codice_visibile": {"fonte": "dati"},
                               "moduli_aperti_dopo_tutti": ["O10"],
                               "deroga_alpha_sblocco": True, "consigliata": {"attiva": True},
+                              # V5 (25/11/2026): interruzione anticipata della scheda dichiarata per livello
+                              "interruzione_anticipata": {"attiva": True},
                               "superamento": {"modulo": "solo_nucleo", "equivalenze_storico": [
                                   {"modulo": "O0", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},
                                   {"modulo": "O1", "pillole": ["PO1.1", "PO1.2", "PO1.3", "PO1.4"]},

@@ -107,6 +107,7 @@ Tutti in `config/piattaforma.json`, ognuno con il suo `_why`; un valore non amme
 | Domanda del ripasso | `ripasso.politica_domanda` | `stesso_concetto_altra_domanda` | `stessa_domanda`, `stesso_concetto_altra_domanda` |
 | Nuovo tentativo con domande non viste | `percorso.nuovo_tentativo_preferisce_non_viste` | `true` | `true`, `false` |
 | Punti della scheda e soglia di superamento | `percorso.punti_striscia.*`, `percorso.soglia_superamento_spicchio` | 100 (livello 1 e 2 giusti), 50 (livello 1 sbagliato, livello 2 giusto), 20 (livello 1 giusto, livello 2 sbagliato), 0 (entrambi sbagliati), 0 (livello 2 non posto); soglia 0.7 (France, 24/11/2026; Livello 1 e Officina) | interi ≥ 0, almeno uno > 0; soglia in (0, 1]. Percentuale = somma dei punti / (strisce × punteggio massimo), confronto esatto. Per l'Officina sola: `officina.override_config.percorso`. `esito_storico_sconosciuto` (`l2_non_posto`) = esito delle strisce non pulite salvate prima del 24/11/2026 senza risposte registrate; `decimali_percentuale` (0) = cifre della percentuale mostrata, sempre per difetto. Gli spicchi già superati restano superati |
+| Scheda interrotta quando la soglia non è più raggiungibile | `percorso.interruzione_anticipata.attiva`, `voci_ripasso_massime` | `true` (France, 25/11/2026; l'Officina la ridichiara in `officina.override_config.percorso`), 5 | `attiva` booleano (`false` = la scheda arriva sempre all'ultima domanda); `voci_ripasso_massime` intero ≥ 1 = domande sbagliate mostrate nel riquadro del ripasso. Testi `interruzione_*` in `config/interfaccia.json` |
 | Livello 2 anche dopo un livello 1 sbagliato | `domande.l2_dopo_l1_errata` | `true` (France A.3.3, 22/11/2026) | `true` (il livello 1 sbagliato resta errore; il perché del livello 1 arriva dopo il livello 2), `false` (come nel benchmark) |
 | Che cosa si vede dopo un errore | `domande.riscontro_dopo_errore` | `solo_perche` (France, 22/11/2026) | `solo_perche` (niente risposta giusta dopo un errore: esito, riepilogo, «rivedi»), `opzione_e_perche` (comportamento storico) |
 | Sblocco delle pillole | `percorso.politica_sblocco` | `libero` (Livello 1); `prerequisiti` nell'Officina via override | `libero`, `sequenziale`, `prerequisiti` |
@@ -354,6 +355,8 @@ C:\Claude_desktop\Game_Development\Corso_Agenti_Web\.venv\Scripts\Activate.ps1
 ```
 
 Dal 25/11/2026 la filigrana invisibile (lotto P5) è realizzata e il profilo beta la pretende: il server beta non parte senza il suo **segreto** (§9.3). Come risalire a chi ha copiato un testo: §9.7.
+
+La filigrana visibile (P4) scrive sopra i contenuti `id dell'invito · email abbreviata · data`. Dal 25/11/2026 (decisione di France) l'email mostra il primo e l'ultimo carattere prima della @ e il dominio intero: `teresa@esempio.it` → `t…a@esempio.it`. Con un nome di 2 caratteri si vede solo il primo (`ab@esempio.it` → `a…@esempio.it`), con 1 carattere solo il dominio (`…@esempio.it`): la filigrana non mostra mai il nome intero. Le regole stanno in `config\piattaforma.json`, sezione `protezioni.filigrana_visibile`: `caratteri_email_iniziali` (1), `caratteri_email_finali` (1), `caratteri_email_nascosti_minimi` (1), `segno_mascheramento` (…).
 
 ### 9.1 Prima di aprire la beta
 

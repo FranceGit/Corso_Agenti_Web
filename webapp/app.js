@@ -298,6 +298,7 @@ async function cambiaLingua(l) {
   if (S.vista === "pillola") await apriPillola(S.pid, { segmento: S.segmento, scheda: S.scheda });
   else if (S.vista === "quiz" && S.quiz && !S.quiz.risposto) await caricaDomandaCorrente();
   else if (S.vista === "riepilogo" && S.pid) await apriRiepilogo(S.pid);
+  else if (S.vista === "interruzione" && S.pid) await apriInterruzione(S.pid);
   else if (S.vista === "chiusura" && S.pid) await disegnaChiusuraUnita(S.pid, S.chiusuraRp, { ridisegno: true });
   else disegnaTutto();
 }
@@ -1349,6 +1350,7 @@ function disegnaPillola(el) {
         icona("libro"), t("missioni")),
       h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, icona("indietro"), t("torna_mappa")),
       riepilogoDisponibile(info && info.spicchio) ? h("button", { class: "btn", id: "apri-riepilogo", onclick: () => apriRiepilogo(c.id) }, icona("libro"), t("apri_riepilogo")) : null,
+      info && info.spicchio.interrotto ? h("button", { class: "btn", id: "apri-interruzione", onclick: () => apriInterruzione(c.id) }, icona("libro"), t("interruzione_da_ripassare")) : null,
       pulsanteVerifica(info && info.spicchio))));
   const attrezzi = strumentiAlpha(c.id, info && info.spicchio);
   const schede = [
@@ -2172,6 +2174,7 @@ async function continua() {
   if (e.prossimo === "debriefing") { await aggiornaDati(); S.vista = "debriefing"; disegnaTutto(); return apriDebriefing(); }
   if (e.prossimo === "striscia_successiva" || e.prossimo === "ripasso_successivo") return caricaDomandaCorrente();
   if (e.prossimo === "spicchio_concluso") return disegnaConclusione(e);
+  if (e.prossimo === "spicchio_interrotto") { await aggiornaDati(); return apriInterruzione(e.spicchio.pillola); }
   if (e.prossimo === "debriefing_finito") return disegnaFineDebriefing();
   avvisa(`${t("errore")}: prossimo passo sconosciuto «${e.prossimo}»`, "male");
 }
@@ -2226,6 +2229,48 @@ function disegnaConclusione(e) {
     // livello 1: nessuna chiusura di modulo, si celebra il percorso completo (presentazione.celebrazione.su_percorso)
     else if (rp && acceso("celebrazione.su_percorso")) coriandoli();
   });
+}
+
+/** Scheda interrotta (regola di France del 25/11/2026, percorso.interruzione_anticipata): la soglia non era piu'
+ *  raggiungibile. Tono incoraggiante, che cosa ripassare (rimando alla lezione e perche' delle domande sbagliate; la
+ *  risposta giusta la manda il server solo con domande.riscontro_dopo_errore = "opzione_e_perche"), nuovo tentativo.
+ *  Il server rilegge lo stato: lo stesso riquadro si riapre dalla pillola e dopo un cambio di lingua. */
+async function apriInterruzione(pid) {
+  const r = await api("GET", conLingua(`/api/spicchi/${encodeURIComponent(pid)}/interruzione`));
+  if (!r.ok) return errore(r);
+  distruggiModulo();
+  S.vista = "interruzione";
+  S.pid = pid;
+  disegnaTutto();
+  const R = r.dati;
+  const sp = R.spicchio;
+  const altre = R.altre === 1 ? t("interruzione_altra") : t("interruzione_altre", { n: R.altre });
+  document.getElementById("principale").replaceChildren(h("div", { class: "quiz entra" },
+    h("div", { class: "domanda-scheda conclusione interruzione", id: "interruzione" },
+      h("h2", { id: "interruzione-titolo" }, t("interruzione_titolo")),
+      h("p", { id: "interruzione-spiega" }, t("interruzione_spiega")),
+      R.voci.length ? h("h3", { class: "interruzione-sezione" }, t("interruzione_da_ripassare")) : null,
+      h("div", { class: "interruzione-voci" }, R.voci.map(voceInterruzione)),
+      R.altre ? h("p", { id: "interruzione-altre" }, altre) : null,
+      h("div", { class: "azioni-quiz", style: "justify-content:center" },
+        h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
+        riepilogoDisponibile(sp) ? h("button", { class: "btn", id: "riepilogo-interruzione", onclick: () => apriRiepilogo(pid) }, icona("libro"), t("apri_riepilogo")) : null,
+        h("button", { class: "btn btn-primario", id: "interruzione-nuovo-tentativo", onclick: () => avviaVerifica(pid) }, t("interruzione_nuovo_tentativo"))))));
+}
+
+/** Una domanda sbagliata del tentativo interrotto: enunciato, perche' dei livelli posti, rimando alla lezione
+ *  (come l'aiuto del riscontro: segmento, passo della scaletta o lezione intera, dichiarato dal server). */
+function voceInterruzione(v) {
+  const rif = v.rimando;
+  const dove = rif.tipo === "segmento" ? { segmento: rif.segmento, scheda: rif.scheda, passo: rif.passo } : { segmento: 0 };
+  return h("section", { class: "riepilogo-voce interruzione-voce" },
+    h("p", { class: "interruzione-domanda" }, h("b", {}, v.testo)),
+    v.livelli.map((L) => h("div", { class: `riepilogo-livello ${L.corretta ? "ok" : "male"}` },
+      h("div", { class: "riepilogo-domanda" }, h("span", { class: `livello-badge ${L.livello === 2 ? "l2" : ""}` }, L.livello === 1 ? t("livello1") : t("livello2")),
+        L.corretta ? icona("spunta") : icona("croce")),
+      L.risposta_giusta !== undefined ? h("p", {}, h("span", { class: "etichetta" }, t("risposta_giusta")), h("b", {}, L.risposta_giusta)) : null,
+      h("p", {}, h("span", { class: "etichetta" }, t("perche")), L.perche))),
+    h("button", { class: "btn interruzione-lezione", onclick: () => apriPillola(rif.pillola, dove) }, icona("libro"), t("interruzione_apri_lezione")));
 }
 
 /** I due finali dell'Officina (LOTTO 3, O10; corso/finale.py): il server dice quale finale (GET /api/officina/finale),

@@ -340,7 +340,18 @@ await aspetta(() => S_pid() === primaAperta && $$("#principale .pillola-testa .a
 $$("#principale .pillola-testa .azioni .btn-primario").find((b) => b.textContent.includes(testo("vai_verifica", "it"))).click();
 const saluteDi = () => Number(($("#salute-valore")?.textContent || "").split("/")[0]);
 let errato = false;
-for (let i = 0; i < 24 && !errato; i++) {
+let interruzioniViste = 0;
+// V5 (25/11/2026, percorso.interruzione_anticipata): se la scheda si ferma perche' la soglia non e' piu' raggiungibile, si
+// controlla il riquadro del ripasso e si riparte con un nuovo tentativo (tetto: TENTATIVI_RICERCA_ERRORE risposte in tutto)
+const TENTATIVI_RICERCA_ERRORE = 80;
+async function dopoInterruzione(quando) {
+  interruzioniViste++;
+  controlla($("#interruzione-titolo")?.textContent === testo("interruzione_titolo", "it") && $$(".interruzione-voce").length >= 1
+    && !$("#interruzione").textContent.includes(testo("risposta_giusta", "it")), `(V5) ${quando}: scheda interrotta, riquadro del ripasso senza risposta giusta`);
+  vai("#interruzione-nuovo-tentativo");
+  await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#interruzione"), `(V5) ${quando}: nuovo tentativo, prima domanda pronta`, 8000);
+}
+for (let i = 0; i < TENTATIVI_RICERCA_ERRORE && !errato; i++) {
   await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro"), `(h) domanda ${i + 1} pronta`, 8000);
   const prima = saluteDi();
   // (i) A.3.3: anche dopo un livello 1 giusto arriva il livello 2; l'errore da esaminare e' quello del livello 1
@@ -379,7 +390,8 @@ for (let i = 0; i < 24 && !errato; i++) {
       "(punti) percentuale della scheda finora (numero intero, per difetto) e soglia");
     // «Domanda precedente» rivede l'ultima risposta data (il livello 2); «Più indietro» porta al livello 1 sbagliato
     vai("#continua");
-    await aspetta(() => $$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro") && !$("#domanda-precedente").disabled, "(h) domanda successiva pronta", 8000);
+    await aspetta(() => $("#interruzione") || ($$("#opzioni .opzione").length && !$("#opzioni .opzione").disabled && !$("#riscontro .riscontro") && !$("#domanda-precedente").disabled), "(h) domanda successiva pronta (o scheda interrotta)", 8000);
+    if ($("#interruzione")) { await dopoInterruzione(`errore alla risposta ${i + 1}`); errato = false; continue; }
     vai("#domanda-precedente");
     await aspetta(() => $(".opzioni.revisione") && $(".quiz-testa .livello-badge.l2"), "(i) «Domanda precedente» aperta sul livello 2");
     vai("#revisione-indietro");
@@ -394,10 +406,12 @@ for (let i = 0; i < 24 && !errato; i++) {
   } else {
     vai("#continua");
     await aspetta(() => !$("#riscontro .riscontro") || $(".conclusione"), `(h) avanti dopo la risposta ${i + 1}`, 8000);
+    if ($("#interruzione")) { await dopoInterruzione(`risposta ${i + 1}`); continue; }
     if ($(".conclusione")) break;
   }
 }
 controlla(errato, "(h) e' arrivato un errore da controllare");
+console.log(`(V5) schede interrotte durante la ricerca dell'errore: ${interruzioniViste}`);
 
 // ---------------------------------------------------------------- esercizi dell'Officina
 vai("#voce-esercizi");

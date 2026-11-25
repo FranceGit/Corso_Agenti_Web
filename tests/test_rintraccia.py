@@ -24,6 +24,10 @@ AMBIENTE = {"CORSO_FILIGRANA_SEGRETO": SEGRETO}
 EMAIL = [f"tester{i:02d}@esempio.it" for i in range(20)]
 INVITI: list[str] = []            # id dei 20 inviti simulati, riempito da `mondo` (la filigrana usa l'id, mai l'email)
 SCHEDE = {"it": 6, "en": 6}       # quante schede (le piu' ricche di punti) apre ogni invito simulato
+SEME_INVITI = 20261125            # id degli inviti fissati (tests/filigrana_aiuti.py: ids_fissati). Con id casuali la
+# prova era instabile: una scheda ha poche decine di punti a 2 forme; con 12 punti leggibili le combinazioni sono 4096 e
+# fra 20 inviti (190 coppie) due ricevono la stessa forma in TUTTI i punti circa 1 volta su 20 (con 11 punti circa 1 su
+# 11): lo strumento dichiara onestamente la parita' e non attribuisce, ma la prova pretende FORTE per tutti.
 SEMPRE_FORTE_DA = {"it": 1200, "en": 1200}    # parole di estratto da cui, su queste schede, l'attribuzione e' sempre FORTE
 # (misura del 25/11/2026: IT 600 parole -> 19 FORTE e 1 DEBOLE su 20, mai un invito sbagliato; PROTEZIONI_P5.md)
 
@@ -43,7 +47,9 @@ def mondo(tmp_path_factory):
     cfg = config_beta()
     imp = F.impostazioni(cfg)
     indici = R.costruisci_indici(cfg, imp, cfg.lingue(), AMBIENTE)
-    app, persone = FA.server_filigrana(tmp_path_factory.mktemp("server"), "beta", EMAIL, mp)
+    with pytest.MonkeyPatch.context() as solo_inviti:
+        FA.ids_fissati(solo_inviti, SEME_INVITI)
+        app, persone = FA.server_filigrana(tmp_path_factory.mktemp("server"), "beta", EMAIL, mp)
     INVITI[:] = [invito for _, invito, _ in persone]
     codici = {invito: (email, codice) for email, invito, codice in persone}
     basi = {p.id: "/api" for p in app.state.catalogo.corso.pillole()}

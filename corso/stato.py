@@ -53,6 +53,10 @@ class StatoSpicchio(Base):
     stato: Literal["in_corso", "superato", "non_superato"] = "in_corso"
     risposte: list[RispostaData] = Field(default_factory=list)
     assunto: bool = False  # vero = superato con lo strumento di collaudo alpha "Assumi superato", non rispondendo
+    # vero = tentativo fermato prima della fine perche' la soglia non era piu' raggiungibile
+    # (percorso.interruzione_anticipata, regola di France del 25/11/2026); vale come non superato.
+    # Default False: gli stati salvati prima restano leggibili senza migrazione.
+    interrotto: bool = False
 
 
 class Padronanza(Base):

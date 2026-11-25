@@ -83,6 +83,13 @@ class Motore:
         self.esito_storico = self._ammesso(("percorso", "punti_striscia", "esito_storico_sconosciuto"), ESITI_STRISCIA)
         self.decimali_percentuale = self._intero_non_negativo(("percorso", "punti_striscia", "decimali_percentuale"))
         self.soglia_superamento = self._soglia_superamento()
+        # interruzione anticipata della scheda (regola di France del 25/11/2026): controllata all'avvio
+        self.interruzione_attiva = self.cfg.prendi("percorso", "interruzione_anticipata", "attiva", tipo=bool)
+        self.interruzione_voci_massime = self._intero_non_negativo(
+            ("percorso", "interruzione_anticipata", "voci_ripasso_massime"))
+        if self.interruzione_voci_massime < 1:
+            raise ErroreConfigurazione("percorso.interruzione_anticipata.voci_ripasso_massime deve essere almeno 1, "
+                                       f"trovato {self.interruzione_voci_massime}")
 
     def _punti_striscia(self) -> dict[str, int]:
         """percorso.punti_striscia: un intero >= 0 per ogni esito, almeno uno > 0, nessuna chiave sconosciuta."""
@@ -184,6 +191,9 @@ class Motore:
     def _viste_precedenti(self, st: StatoStudente, pid: str, tentativo: int) -> list[str]:
         sp = st.spicchi.get(pid)
         if self.preferisci_non_viste and sp is not None and sp.tentativo == tentativo - 1:
+            # anche dopo un tentativo interrotto (percorso.interruzione_anticipata) vanno in coda tutte le strisce estratte,
+            # poste o no: misura del 25/11/2026, 50 semi, bot casuale 4,48% e bot memoria 57,70% (contando come viste
+            # solo le strisce poste: 5,17% e 60,64%)
             return sp.strisce
         return []
 
@@ -422,6 +432,7 @@ class Motore:
                     "puliti": sum(1 for e in sp.esiti if e.pulito) if sp else 0,
                     "risposte": len(sp.esiti) if sp else 0,
                     "strisce": len(sp.strisce) if sp else 0,
+                    "interrotto": bool(sp and sp.interrotto),  # ultimo tentativo fermato (percorso.interruzione_anticipata)
                     # sblocco della singola pillola: aperta allo studente, apribile (anche per la deroga del collaudo
                     # alpha) e, se chiusa, il motivo in chiaro («si apre dopo …»)
                     "sbloccato": chiusure[pid] is None,
@@ -547,6 +558,7 @@ class Motore:
             "risposte": len(sp.esiti),
             "puliti": puliti,
             "soglia": self.cfg.prendi("percorso", "soglia_superamento_spicchio", tipo=(int, float)),
+            "interrotto": sp.interrotto,
             **self.punteggio_spicchio(sp),
         }
 
@@ -585,6 +597,43 @@ class Motore:
     def supera_soglia(self, punti: int, massimi: int) -> bool:
         """Confronto esatto (frazioni): 70 punti su 100 con soglia 0.7 superano, 69,99 no."""
         return Fraction(punti, massimi) >= self.soglia_superamento
+
+    def soglia_irraggiungibile(self, sp: StatoSpicchio) -> bool:
+        """Vero se, con strisce ancora da porre, nemmeno il punteggio massimo su tutte basterebbe a superare la soglia:
+        punti attuali + punti massimi di una striscia x strisce rimaste < soglia x punti massimi della scheda."""
+        rimaste = len(sp.strisce) - sp.indice
+        if rimaste <= 0:
+            return False
+        p = self.punteggio_spicchio(sp)
+        return not self.supera_soglia(p["punti"] + rimaste * self.punti_massimi_striscia, p["punti_massimi"])
+
+    def ripasso_interruzione(self, sp: StatoSpicchio, lingua: str) -> dict:
+        """Che cosa ripassare dopo una scheda interrotta: le domande non pulite del tentativo (al massimo
+        percorso.interruzione_anticipata.voci_ripasso_massime), ognuna col rimando alla lezione e il perche' dei livelli
+        posti. La risposta giusta segue domande.riscontro_dopo_errore: con 'solo_perche' non compare mai."""
+        sbagliate = [e for e in sp.esiti if not e.pulito]
+        voci = []
+        for e in sbagliate[:self.interruzione_voci_massime]:
+            d = self.cat.domanda(e.domanda)
+            livelli = []
+            for livello in (1, 2):
+                data = next((r for r in reversed(sp.risposte) if r.domanda == d.id and r.livello == livello), None)
+                if data is None:
+                    continue  # livello mai posto: il suo perche' spiegherebbe una risposta che puo' ancora tornare
+                liv = self._livello(d, livello)
+                voce_livello = {"livello": livello, "corretta": data.corretta, "perche": risolvi(liv.perche, lingua)}
+                if not data.corretta and self.riscontro == "opzione_e_perche":
+                    voce_livello["risposta_giusta"] = risolvi(liv.corretta().testo, lingua)
+                livelli.append(voce_livello)
+            if d.segmento_aiuto is not None:
+                rimando = {"tipo": "segmento", "pillola": d.pillola, "segmento": d.segmento_aiuto,
+                           **self.cat.riferimento_aiuto(d)}
+            else:  # dichiarato nel dato: la domanda non ha un segmento d'aiuto, si rimanda alla lezione intera
+                rimando = {"tipo": "pillola_intera", "pillola": d.pillola}
+            voci.append({"domanda": d.id, "testo": risolvi(d.livello1.domanda, lingua), "livelli": livelli,
+                         "rimando": rimando})
+        return {"pillola": sp.pillola, "voci": voci, "altre": len(sbagliate) - len(voci),
+                "riscontro_dopo_errore": self.riscontro}
 
     def _no_convalescenza(self, st: StatoStudente) -> None:
         if st.convalescenza:
@@ -697,6 +746,16 @@ class Motore:
             "riscontro_dopo_errore": self.riscontro,  # la shell sceglie il testo d'introduzione giusto
             "voci": voci,
         }
+
+    def interruzione_spicchio(self, email: str, pid: str, lingua: str) -> dict:
+        """Il ripasso dell'ultimo tentativo interrotto dello spicchio (anche dopo un cambio di lingua o il debriefing di
+        convalescenza); sparisce quando parte un nuovo tentativo."""
+        st = self.stato(email)
+        self.cat.pillola(pid)
+        sp = st.spicchi.get(pid)
+        if sp is None or not sp.interrotto:
+            raise ErroreFlusso("nessuna_interruzione", f"l'ultimo tentativo dello spicchio {pid} non e' stato interrotto")
+        return {"spicchio": self._vista_spicchio(sp), **self.ripasso_interruzione(sp, lingua)}
 
     def _ordine_percorso(self, st: StatoStudente) -> list[str]:
         return [pid for a in self.anelli(st) for pid in a.spicchi]
@@ -845,7 +904,7 @@ class Motore:
                 # punti della scheda: al livello 2 l'esito di entrambi i livelli; al livello 1 il livello 2 non e' posto
                 esito_s = (esito_striscia(not ic.errore_precedente, scelta.corretta) if ic.livello == 2
                            else esito_striscia(scelta.corretta, None))
-                esito.update(self._chiudi_striscia(st, d, pulito, danno_totale, esito_s))
+                esito.update(self._chiudi_striscia(st, d, pulito, danno_totale, esito_s, lingua))
             else:
                 esito.update(self._chiudi_ripasso(st, d, pulito))
         esito["salute"] = st.salute
@@ -872,7 +931,8 @@ class Motore:
             pad.fallimenti_consecutivi += 1
         return pad
 
-    def _chiudi_striscia(self, st: StatoStudente, d: Domanda, pulito: bool, danno_totale: int, esito_s: str) -> dict:
+    def _chiudi_striscia(self, st: StatoStudente, d: Domanda, pulito: bool, danno_totale: int, esito_s: str,
+                         lingua: str) -> dict:
         sp = st.spicchi[d.pillola]
         sp.esiti.append(EsitoStriscia(domanda=d.id, concetto=d.concetto_principale, pulito=pulito, danno=danno_totale,
                                       esito=esito_s))
@@ -899,6 +959,14 @@ class Motore:
             risultato["spicchio_concluso"] = True
             risultato["prossimo"] = "spicchio_concluso"
             risultato["risultato_percorso"] = self._forse_record(st)
+        elif self.interruzione_attiva and self.soglia_irraggiungibile(sp):
+            # regola di France del 25/11/2026: la soglia non e' piu' raggiungibile, la scheda si ferma subito e vale come
+            # non superata; le risposte restano nello storico, le domande sbagliate sono gia' «da rivedere» (sopra)
+            sp.stato = "non_superato"
+            sp.interrotto = True
+            risultato["spicchio_concluso"] = True
+            risultato["prossimo"] = "spicchio_interrotto"
+            risultato["interruzione"] = self.ripasso_interruzione(sp, lingua)
         else:
             risultato["prossimo"] = "striscia_successiva"
         risultato["spicchio"] = self._vista_spicchio(sp)

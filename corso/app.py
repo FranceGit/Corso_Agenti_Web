@@ -461,6 +461,11 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         def api_riepilogo(pid: str, lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
             return motore.riepilogo_spicchio(email, pid, lingua)
 
+        @app.get(f"{base}/spicchi/{{pid}}/interruzione")
+        def api_interruzione(pid: str, lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
+            # scheda fermata perche' la soglia non era piu' raggiungibile (percorso.interruzione_anticipata): che cosa ripassare
+            return motore.interruzione_spicchio(email, pid, lingua)
+
         @app.post(f"{base}/spicchi/{{pid}}/assumi_superato")
         def api_assumi_superato(pid: str, email: str = Depends(chi)):
             return motore.assumi_superato(email, pid)

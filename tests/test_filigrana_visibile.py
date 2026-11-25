@@ -68,7 +68,7 @@ def test_beta_testo_dal_server_con_invito_email_mascherata_e_data(dati_config, t
     io = id_invito(cfg, orologio)
     c = entra(app, EMAIL_BETA, codice)
     apri_officina(app)
-    attesi = {"it": f"{io} · te…@esempio.it · 16/11/2026", "en": f"{io} · te…@esempio.it · 2026-11-16"}
+    attesi = {"it": f"{io} · t…r@esempio.it · 16/11/2026", "en": f"{io} · t…r@esempio.it · 2026-11-16"}
     for base in ("/api", "/api/officina"):
         for lingua, testo in attesi.items():
             r = c.get(f"{base}/stato?lingua={lingua}")
@@ -88,7 +88,7 @@ def test_beta_due_inviti_testi_diversi_e_data_che_cambia(dati_config, tmp_path, 
     altro = invita(cfg, orologio, ALTRA_BETA)
     a = entra(app, EMAIL_BETA, codice).get("/api/stato?lingua=it").json()["filigrana"]["testo"]
     b = entra(app, ALTRA_BETA, altro).get("/api/stato?lingua=it").json()["filigrana"]["testo"]
-    assert a != b and id_invito(cfg, orologio, ALTRA_BETA) in b and "co…@esempio.it" in b
+    assert a != b and id_invito(cfg, orologio, ALTRA_BETA) in b and "c…a@esempio.it" in b
     orologio.avanza(24)
     c = entra(app, EMAIL_BETA, codice)
     assert c.get("/api/stato?lingua=it").json()["filigrana"]["testo"].endswith("17/11/2026")
@@ -113,10 +113,31 @@ def test_beta_senza_piu_avviso_di_protezione_mancante(dati_config, caplog):
 # ------------------------------------------------------------------ modulo: testo e controlli d'avvio
 
 def test_email_mascherata_mai_intera(dati_config):
+    """Decisione di France del 25/11/2026: primo e ultimo carattere del nome sempre visibili, mai il nome intero."""
     f = FiligranaVisibile(config_da(dati_config), ora_fissa())
-    assert f.email_mascherata("tester@esempio.it") == "te…@esempio.it"
-    assert f.email_mascherata("ab@esempio.it") == "a…@esempio.it"  # nome corto: una lettera in meno, mai intero
-    assert f.email_mascherata("x@esempio.it") == "…@esempio.it"
+    assert f.email_mascherata("teresa@esempio.it") == "t…a@esempio.it"  # l'esempio di France
+    assert f.email_mascherata("tester@esempio.it") == "t…r@esempio.it"
+    assert f.email_mascherata("abc@esempio.it") == "a…c@esempio.it"  # 3 caratteri: uno solo nascosto
+    assert f.email_mascherata("ab@esempio.it") == "a…@esempio.it"  # 2 caratteri: l'ultimo cade, mai intero
+    assert f.email_mascherata("x@esempio.it") == "…@esempio.it"  # 1 carattere: solo il dominio
+    assert f.email_mascherata("nome@sotto@esempio.it") == "n…o@esempio.it"  # il dominio e' dopo l'ultima @
+
+
+def test_email_mascherata_parametri_in_config(dati_config):
+    g = FiligranaVisibile(cfg_con(dati_config, **{f"{SEZIONE}.caratteri_email_iniziali": 2,
+                                                  f"{SEZIONE}.caratteri_email_finali": 0}), ora_fissa())
+    assert g.email_mascherata("tester@esempio.it") == "te…@esempio.it"  # la regola di prima del 25/11
+    assert g.email_mascherata("ab@esempio.it") == "a…@esempio.it"
+    h = FiligranaVisibile(cfg_con(dati_config, **{f"{SEZIONE}.caratteri_email_iniziali": 2,
+                                                  f"{SEZIONE}.caratteri_email_finali": 2,
+                                                  f"{SEZIONE}.caratteri_email_nascosti_minimi": 3}), ora_fissa())
+    assert h.email_mascherata("teresa@esempio.it") == "te…a@esempio.it"  # 6 - 3 = 3 mostrabili: 2 iniziali, 1 finale
+    assert h.email_mascherata("francesca@esempio.it") == "fr…ca@esempio.it"
+    assert h.email_mascherata("abc@esempio.it") == "…@esempio.it"
+
+
+def test_email_mascherata_errori(dati_config):
+    f = FiligranaVisibile(config_da(dati_config), ora_fissa())
     for sbagliata in ("senza-chiocciola", "@esempio.it", "nome@"):
         with pytest.raises(ValueError):
             f.email_mascherata(sbagliata)
@@ -147,8 +168,11 @@ def test_campi_configurabili_email_intera_e_ordine(dati_config):
     ("campi", ["nome"], "campi"),
     ("campi", ["email", "email_mascherata"], "campi"),
     ("separatore", "  ", "separatore"),
-    ("caratteri_email_visibili", 0, "caratteri_email_visibili"),
-    ("caratteri_email_visibili", True, "caratteri_email_visibili"),
+    ("caratteri_email_iniziali", 0, "caratteri_email_iniziali"),
+    ("caratteri_email_iniziali", True, "caratteri_email_iniziali"),
+    ("caratteri_email_finali", -1, "caratteri_email_finali"),
+    ("caratteri_email_finali", False, "caratteri_email_finali"),
+    ("caratteri_email_nascosti_minimi", 0, "caratteri_email_nascosti_minimi"),
     ("segno_mascheramento", "", "segno_mascheramento"),
     ("formato_data", {"it": "%d/%m/%Y"}, "formato_data"),
     ("formato_data", {"it": "%d/%m/%Y", "en": ""}, "formato_data"),
@@ -159,7 +183,8 @@ def test_config_non_valida_ferma_l_avvio(dati_config, tmp_path, percorso, valore
         crea_app(cfg, cartella_stato=tmp_path / "s", cartella_esercizi=tmp_path / "e")
 
 
-@pytest.mark.parametrize("chiave", ["attiva", "campi", "separatore", "caratteri_email_visibili", "segno_mascheramento",
+@pytest.mark.parametrize("chiave", ["attiva", "campi", "separatore", "caratteri_email_iniziali", "caratteri_email_finali",
+                                    "caratteri_email_nascosti_minimi", "segno_mascheramento",
                                     "formato_data", "colore", "opacita", "opacita_stampa", "angolo_gradi", "passo_px",
                                     "dimensione_carattere_px"])
 def test_chiave_mancante_ferma_l_avvio_nominandola(dati_config, chiave):
@@ -175,7 +200,7 @@ def test_campo_invito_senza_inviti_ferma_l_avvio_solo_se_accesa(dati_config):
         FiligranaVisibile(accesa, ora_fissa())
     assert FiligranaVisibile(config_da(dati_config), ora_fissa()).attiva is False  # spenta: alpha parte come oggi
     senza_invito = cfg_con(dati_config, **{f"{SEZIONE}.attiva": True, f"{SEZIONE}.campi": ["email_mascherata", "data"]})
-    assert FiligranaVisibile(senza_invito, ora_fissa()).testo("tester@esempio.it", None, "it") == "te…@esempio.it · 24/11/2026"
+    assert FiligranaVisibile(senza_invito, ora_fissa()).testo("tester@esempio.it", None, "it") == "t…r@esempio.it · 24/11/2026"
 
 
 def test_ogni_chiave_della_sezione_ha_il_suo_why(dati_config):

@@ -139,12 +139,14 @@ def test_spicchio_non_superato_e_nuovo_tentativo(motore):
     while True:
         motore.domanda_spicchio(EMAIL, "P1.3", "it")
         e = motore.rispondi(EMAIL, posizione(motore, EMAIL, False, "quasi"), "it")
-        if e["prossimo"] in ("spicchio_concluso", "debriefing"):
+        # V5 (25/11/2026, percorso.interruzione_anticipata): la scheda si ferma appena la soglia non e' piu' raggiungibile
+        if e["prossimo"] in ("spicchio_concluso", "spicchio_interrotto", "debriefing"):
             break
     st = motore.stato(EMAIL)
     if st.convalescenza:
         pytest.skip("con questo seme la salute arriva a zero prima della fine: coperto dal test di convalescenza")
     assert e["spicchio"]["stato"] == "non_superato"
+    assert e["prossimo"] == "spicchio_interrotto" and e["spicchio"]["interrotto"] is True
     nuovo = motore.inizia_spicchio(EMAIL, "P1.3")
     assert nuovo["tentativo"] == 2 and nuovo["risposte"] == 0
 

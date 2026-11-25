@@ -11,12 +11,16 @@ from __future__ import annotations
 
 import copy
 import json
+import random
+import secrets
+import types
 from datetime import date
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from corso import inviti as modulo_inviti
 from corso.config import FILE_CONFIG, Config
 from corso.inviti import TabellaInviti
 from corso.app import orologio_utc
@@ -48,6 +52,17 @@ def crea_inviti(cfg: Config, email: list[str]) -> list[tuple[str, str, str]]:
         invito, codice = tabella.aggiungi(e, nda=NDA)
         fatti.append((e, invito.id, codice))
     return fatti
+
+
+def ids_fissati(mp: pytest.MonkeyPatch, seme: int) -> None:
+    """Id degli inviti (e sali) da un generatore con seme fisso al posto di `secrets.token_hex`, solo dentro
+    corso.inviti e solo finche' `mp` resta attivo; i codici personali restano casuali (secrets.choice). Serve alle prove
+    che contano le forme scelte dalla filigrana (HMAC dell'id dell'invito): con id casuali il conteggio cambiava da un
+    giro all'altro (V5, 25/11/2026). Controlli invariati; misura su id casuali in
+    _lavoro/v5/interruzione/strumenti/analizza_rintraccia.py e analizza_enunciati.py."""
+    rnd = random.Random(seme)
+    mp.setattr(modulo_inviti, "secrets", types.SimpleNamespace(token_hex=lambda n: rnd.randbytes(n).hex(),
+                                                               choice=secrets.choice))
 
 
 def solo_filigrana(cfg: Config, ambiente=None) -> str:
