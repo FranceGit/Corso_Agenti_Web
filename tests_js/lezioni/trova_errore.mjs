@@ -18,15 +18,15 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     assert.equal(L.segmenti.at(-1).id, "riassunto");
     assert.equal(L.segmenti.at(-1).narrazione.length, 3);
   });
-  prova(`[${lingua}] trova_errore: il bug reale, "Not Interested" contiene "Interested" e il report dice 100% interessati`, () => {
+  prova(`[${lingua}] trova_errore: il bug reale, "not interested" contiene "interested" e il report dice 100% interessati`, () => {
     const r = report(sc, sc.regole_bug);
     assert.equal(r.perc, 100);
     assert.ok(r.tuttiUguali);
     assert.ok(r.min >= 90 && r.max <= 92, "punteggi tutti fra 90 e 92 come nel report del repo");
-    const marco = sc.risposte.find((x) => x.etichetta_llm === "Not Interested");
+    const marco = sc.risposte.find((x) => x.etichetta_llm === "not interested");
     const c = converti(sc.regole_bug, marco);
     assert.equal(c.categoria, "interessato");
-    assert.equal(c.regola, 1, "la prima regola cattura anche Not Interested");
+    assert.equal(c.regola, 1, "la prima regola cattura anche not interested");
     const righe = righeRegole(sc, sc.regole_bug);
     assert.equal(righe[0].classe, "colpevole");
     assert.ok(righe.some((x) => x.mai), "almeno una regola non viene mai raggiunta");
@@ -59,7 +59,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     const esiti = Object.fromEntries(sc.correzioni.map((c) => [c.id, valutaCorrezione(sc, c.id)]));
     assert.equal(esiti.chiedi_llm.giuste, 1, "chiedere all'LLM non cambia nulla");
     assert.equal(esiti.rifai_report.giuste, 1);
-    assert.equal(esiti.inverti.giuste, 3, "invertire l'ordine e' un mezzo rimedio: Maybe Interested e la disiscrizione restano sbagliate");
+    assert.equal(esiti.inverti.giuste, 3, "invertire l'ordine e' un mezzo rimedio: maybe interested e la disiscrizione restano sbagliate");
     assert.equal(esiti.esatta.giuste, 4, "senza la regola fissa la disiscrizione resta 'non interessato'");
     assert.equal(esiti.esatta_disiscrizione.giuste, 5);
     assert.equal(sc.correzioni.filter((c) => c.tipo === "giusta").length, 1);
@@ -71,7 +71,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert }) {
     const strana = { etichetta_llm: "interested ", chiede_disiscrizione: false };
     assert.equal(converti(regoleDi(sc, "esatta_disiscrizione"), strana).categoria, "umano");
     assert.equal(converti(sc.regole_bug, { etichetta_llm: "Not interested at all", chiede_disiscrizione: false }).categoria, "interessato");
-    const disiscritta = { etichetta_llm: "Interested", chiede_disiscrizione: true };
+    const disiscritta = { etichetta_llm: "interested", chiede_disiscrizione: true };
     assert.equal(converti(regoleDi(sc, "esatta_disiscrizione"), disiscritta).categoria, "disiscrizione", "la regola fissa vince su qualunque etichetta");
   });
   prova(`[${lingua}] trova_errore: abitudini anti-errore e determinismo`, () => {

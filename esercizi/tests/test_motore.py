@@ -120,10 +120,10 @@ def test_tutti_gli_esercizi_attivi_rispettano_il_contratto(motore):
 
 def test_finto_llm_tabella_regole_ripiego():
     f = FintoLLM(TABELLE, "finto")
-    assert f.rispondi([SISTEMA, {"role": "user", "content": "Grazie, ma per ora siamo a posto così."}]) == "Not Interested"
-    assert f.rispondi([SISTEMA, {"role": "user", "content": "  GRAZIE, ma per ora   siamo a posto così. "}]) == "Not Interested"
-    assert f.rispondi([SISTEMA, {"role": "user", "content": "Vi richiamerò io"}]) == "Maybe Interested"
-    assert f.rispondi([SISTEMA, {"role": "user", "content": "Boh"}]) == "Interested"  # ripiego ottimista, come un modello piccolo
+    assert f.rispondi([SISTEMA, {"role": "user", "content": "Grazie, ma per ora siamo a posto così."}]) == "not interested"
+    assert f.rispondi([SISTEMA, {"role": "user", "content": "  GRAZIE, ma per ora   siamo a posto così. "}]) == "not interested"
+    assert f.rispondi([SISTEMA, {"role": "user", "content": "Vi richiamerò io"}]) == "maybe interested"
+    assert f.rispondi([SISTEMA, {"role": "user", "content": "Boh"}]) == "interested"  # ripiego ottimista, come un modello piccolo
     assert f.rispondi([{"role": "user", "content": "ciao"}]) == "Non ho capito la richiesta."
     assert compito_di([SISTEMA]) == "classifica_risposta"
 
@@ -153,13 +153,13 @@ def test_registro_rende_identica_la_seconda_risposta(tmp_path):
 def test_client_ollama_parla_con_il_servizio_finto():
     http = TestClient(crea_finto(TABELLE))
     c = ClientOllama("http://finto", "qualunque", 0, 42, 5, client=http)
-    assert c.rispondi([SISTEMA, {"role": "user", "content": "Non siamo interessati, grazie."}]) == "Not Interested"
+    assert c.rispondi([SISTEMA, {"role": "user", "content": "Non siamo interessati, grazie."}]) == "not interested"
     assert http.get("/").text.strip('"') == "Ollama is running"
     assert http.get("/api/tags").json()["models"][0]["name"]
     r = http.post("/v1/chat/completions", json={"model": "x", "messages": [SISTEMA, {"role": "user", "content": "Perfetto, prenotiamo una call martedì alle 10?"}]})
-    assert r.json()["choices"][0]["message"]["content"] == "Interested"
+    assert r.json()["choices"][0]["message"]["content"] == "interested"
     r = http.post("/api/generate", json={"prompt": "Out of office: rientro lunedì.", "system": SISTEMA["content"]})
-    assert r.json()["response"] == "Out of Office"
+    assert r.json()["response"] == "out of office"
 
 
 def test_client_ollama_irraggiungibile_da_errore_leggibile():

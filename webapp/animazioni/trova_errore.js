@@ -1,8 +1,8 @@
 // Laboratorio "Trova l'errore" (P3.5): il bug reale di una pipeline di lead generation. Il report di campagna dice
 // "5 su 5 interessati, punteggio 90-92"; lo studente indaga: sceglie se festeggiare o controllare, etichetta a mano
 // le risposte vere dei clienti, segue una risposta stazione per stazione fino al punto in cui il dato diventa
-// sbagliato, legge la regola di conversione difettosa (controlla se l'etichetta CONTIENE "Interested" prima di
-// "Not Interested") e sceglie la correzione concettuale; infine confronta il report sbagliato con quello vero.
+// sbagliato, legge la regola di conversione difettosa (controlla se l'etichetta CONTIENE "interested" prima di
+// "not interested") e sceglie la correzione concettuale; infine confronta il report sbagliato con quello vero.
 // Tutti i testi e i dati arrivano dallo scenario della lezione.
 
 const NS = "http://www.w3.org/2000/svg";

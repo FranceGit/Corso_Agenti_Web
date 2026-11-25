@@ -48,20 +48,20 @@ def genera() -> tuple[dict, dict]:
     }
     tabella = {v["testo"]["it"]: v["etichetta_finto"] for v in dati["visibili"] + dati["nascosti"]}
     tabelle = {
-        "_why": "Risposte del finto-LLM, deterministiche. Per ogni compito: prima la tabella esatta (testo normalizzato -> risposta), poi le regole di ripiego (prima frase contenuta -> risposta), poi la risposta di ripiego. Imita un modello piccolo con i suoi difetti (per esempio chi chiede la disiscrizione diventa spesso 'Not Interested'). Generato da esercizi/strumenti/genera_dati_e03.py. I compiti 'simulatore' (esercizi 4-5) non usano tabelle: la risposta dipende dalle istruzioni (esercizi/finto_llm/simulatori.py).",
+        "_why": "Risposte del finto-LLM, deterministiche. Per ogni compito: prima la tabella esatta (testo normalizzato -> risposta), poi le regole di ripiego (prima frase contenuta -> risposta), poi la risposta di ripiego. Imita un modello piccolo con i suoi difetti (per esempio chi chiede la disiscrizione diventa spesso 'not interested'). Generato da esercizi/strumenti/genera_dati_e03.py. I compiti 'simulatore' (esercizi 4-5) non usano tabelle: la risposta dipende dalle istruzioni (esercizi/finto_llm/simulatori.py).",
         "versione": 1,
         "risposta_generica": "Non ho capito la richiesta.",
         "compiti": {
             "classifica_risposta": {
                 "tabella": tabella,
-                "regole": [["fuori ufficio", "Out of Office"], ["risposta automatica", "Out of Office"],
-                           ["messaggio automatico", "Out of Office"], ["out of office", "Out of Office"],
-                           ["in ferie", "Out of Office"], ["toglietemi", "Not Interested"],
-                           ["cancellatemi", "Unsubscribe"], ["non ci interessa", "Not Interested"],
-                           ["non siamo interessati", "Not Interested"], ["no grazie", "Not Interested"],
-                           ["richiam", "Maybe Interested"], ["più avanti", "Maybe Interested"],
-                           ["demo", "Interested"], ["interess", "Interested"]],
-                "ripiego": "Interested",
+                "regole": [["fuori ufficio", "out of office"], ["risposta automatica", "out of office"],
+                           ["messaggio automatico", "out of office"], ["out of office", "out of office"],
+                           ["in ferie", "out of office"], ["toglietemi", "not interested"],
+                           ["cancellatemi", "unsubscribe"], ["non ci interessa", "not interested"],
+                           ["non siamo interessati", "not interested"], ["no grazie", "not interested"],
+                           ["richiam", "maybe interested"], ["più avanti", "maybe interested"],
+                           ["demo", "interested"], ["interess", "interested"]],
+                "ripiego": "interested",
             }
         },
     }

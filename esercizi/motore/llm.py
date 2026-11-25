@@ -1,7 +1,7 @@
 """Modello linguistico del laboratorio, sempre dietro al REGISTRO delle risposte.
 
   - FintoLLM: deterministico, risposte da tabelle (esercizi/finto_llm/tabelle.json). Nessuna GPU, nessuna rete.
-    Imita un modello piccolo, compresi i suoi limiti (per esempio chiama "Not Interested" anche chi chiede la
+    Imita un modello piccolo, compresi i suoi limiti (per esempio chiama "not interested" anche chi chiede la
     disiscrizione): cosi' gli esercizi si collaudano per intero anche in sandbox.
   - ClientOllama: protocollo Ollama /api/chat (temperatura 0, seme fisso). Lo stesso protocollo lo parla il
     servizio finto-llm del docker-compose: il portale non sa se dall'altra parte c'e' il modello vero.

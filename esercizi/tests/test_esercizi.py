@@ -6,7 +6,7 @@ import json
 import pytest
 
 from corso.config import RADICE_PROGETTO
-from corso.errori import ErroreFlusso
+from corso.errori import ErroreDati, ErroreFlusso
 from esercizi.catalogo import e02_punteggio_regole as e02
 from esercizi.catalogo import e03_trova_errore as e03
 from esercizi.catalogo.e01_pulizia_lead import RE_EMAIL, genera, segmento_atteso
@@ -222,6 +222,17 @@ def test_e03_lessico_allineato_al_laboratorio_della_lezione():
         assert giuste[r["id"]] == r["giusta"]
 
 
+def test_e03_etichette_citate_vengono_dai_dati_della_lezione():
+    """L1-ETICHETTE: le etichette dei testi e del controllo bloccante sono quelle delle regole della lezione (minuscole, come nell'Officina)."""
+    assert (e03.ETICHETTA_SI, e03.ETICHETTA_NO) == ("interested", "not interested")
+    assert e03.etichetta_di(e03.DATI["regole_bug"], "da_ricontattare") == "maybe interested"
+    with pytest.raises(ErroreDati, match="una sola etichetta per «umano»"):
+        e03.etichetta_di(e03.DATI["regole_bug"], "umano")
+    doppie = {"ordine": e03.DATI["regole_bug"]["ordine"] + [["interested ", "interessato"]]}
+    with pytest.raises(ErroreDati, match="interessato"):
+        e03.etichetta_di(doppie, "interessato")
+
+
 def test_e03_dati_rigenerabili():
     import importlib.util
     spec = importlib.util.spec_from_file_location("gen03", RADICE_PROGETTO / "esercizi" / "strumenti" / "genera_dati_e03.py")
@@ -242,7 +253,7 @@ def test_e03_partenza_15_risposte_15_interessati(motore):
     assert area["totale"] == 15 and area["report"]["interessato"] == 15
     assert area["posta"] == [] and area["rilancio_con"] == "originale"
     etichette = {r["chiave"]: r["etichetta_llm"] for r in area["risposte"]}
-    assert etichette["marco"] == "Not Interested" and etichette["sara"] == "Not Interested" and etichette["marta"] == "Unsubscribe"
+    assert etichette["marco"] == "not interested" and etichette["sara"] == "not interested" and etichette["marta"] == "unsubscribe"
 
 
 @pytest.mark.parametrize("correzione, voto, falliti", [
@@ -308,7 +319,7 @@ def test_e03_registro_tiene_ferme_le_risposte_del_modello(motore):
     v1 = motore.verifica(EMAIL, 3)
     finto = motore.modello.modello
     originale = finto.rispondi
-    finto.rispondi = lambda messaggi: "Interested"  # un modello "nuovo" che direbbe sempre Interested
+    finto.rispondi = lambda messaggi: "interested"  # un modello "nuovo" che direbbe sempre interested
     try:
         assert motore.ricorreggi(EMAIL, 3, 1)["identico"]
         v2 = motore.verifica(EMAIL, 3)

@@ -1,8 +1,8 @@
 """Esercizio 3 — «Trova l'errore»: il report che diceva «15 risposte, 15 interessati» (esercizio 4 del piano).
 
 E' il bug reale del repo 11, con lo stesso lessico del laboratorio della lezione P3.5 (dati/lezioni/trova_errore.json):
-la conversione dell'etichetta dell'LLM in una categoria del CRM controlla «contiene Interested» PRIMA di
-«Not Interested», quindi tutti diventano interessati. Lo studente, dal browser:
+la conversione dell'etichetta dell'LLM in una categoria del CRM controlla «contiene interested» PRIMA di
+«not interested», quindi tutti diventano interessati. Lo studente, dal browser:
   1. etichetta a mano le 15 risposte (dati grezzi);
   2. indica la stazione della pipeline in cui nasce l'errore;
   3. sceglie la correzione fra le opzioni della lezione;
@@ -26,10 +26,23 @@ DATI = json.loads((Path(__file__).parent / "dati" / "e03_risposte.json").read_te
 CATEGORIE = [c["id"] for c in DATI["categorie"]]
 CORREZIONI = {c["id"]: c for c in DATI["correzioni"]}
 STAZIONI = [s["id"] for s in DATI["stazioni"]]
+
+
+def etichetta_di(regole: dict, categoria: str) -> str:
+    """L'etichetta dell'LLM che le regole della lezione convertono nella categoria data (una sola, o errore)."""
+    voci = [parola for parola, cat in regole["ordine"] if cat == categoria]
+    if len(voci) != 1:
+        raise ErroreDati(f"e03_risposte.json: regole_bug deve avere una sola etichetta per «{categoria}», trovate {voci}")
+    return voci[0]
+
+
+# le etichette citate nei testi e nel controllo bloccante vengono dai dati della lezione, non scritte qui
+ETICHETTA_SI = etichetta_di(DATI["regole_bug"], "interessato")
+ETICHETTA_NO = etichetta_di(DATI["regole_bug"], "non_interessato")
 PROMPT_SISTEMA = (
     "COMPITO: classifica_risposta\n"
     "Sei l'assistente di un CRM. Leggi la risposta di un cliente a un'email commerciale e rispondi con UNA sola "
-    "etichetta in inglese, scelta fra: Interested, Not Interested, Maybe Interested, Out of Office. "
+    "etichetta in inglese, scelta fra: interested, not interested, maybe interested, out of office. "
     "Non aggiungere altre parole."
 )
 NOME_CAMPAGNA = "Campagna autunno - prima email"
@@ -227,12 +240,12 @@ class TrovaErrore(Esercizio):
                             "Read the customer's text, not the LLM label. «Call me back in January» is call back later; «take me off the list» is an unsubscribe; an automatic out-of-office message goes to a person."),
                       self._c_etichette),
             Controllo("stazione", testo("Stazione dell'errore", "Station of the bug"), 15,
-                      testo("Segui una risposta passo per passo: il testo del cliente è giusto, l'etichetta dell'LLM («Not Interested») è giusta… dove diventa «interessato»?",
-                            "Follow one reply step by step: the customer's text is right, the LLM label («Not Interested») is right… where does it become «interested»?"),
+                      testo(f"Segui una risposta passo per passo: il testo del cliente è giusto, l'etichetta dell'LLM («{ETICHETTA_NO}») è giusta… dove diventa «interessato»?",
+                            f"Follow one reply step by step: the customer's text is right, the LLM label («{ETICHETTA_NO}») is right… where does it become «interested»?"),
                       self._c_stazione),
-            Controllo("not_interested_mai_interessato", testo("Nessun «Not Interested» diventa interessato", "No «Not Interested» becomes interested"), 15,
-                      testo("Errore bloccante: con la correzione scelta qualche cliente che ha detto no verrebbe passato al commerciale come interessato. Cerca una correzione che non usi «contiene Interested» come prima regola.",
-                            "Blocking error: with the chosen fix some customers who said no would be passed to the salesperson as interested. Look for a fix that does not use «contains Interested» as the first rule."),
+            Controllo("not_interested_mai_interessato", testo(f"Nessun «{ETICHETTA_NO}» diventa interessato", f"No «{ETICHETTA_NO}» becomes interested"), 15,
+                      testo(f"Errore bloccante: con la correzione scelta qualche cliente che ha detto no verrebbe passato al commerciale come interessato. Cerca una correzione che non usi «contiene {ETICHETTA_SI}» come prima regola.",
+                            f"Blocking error: with the chosen fix some customers who said no would be passed to the salesperson as interested. Look for a fix that does not use «contains {ETICHETTA_SI}» as the first rule."),
                       self._c_bloccante, bloccante=True),
             Controllo("accordo_nascosti", testo("La correzione regge su risposte nuove", "The fix holds on new replies"), 20,
                       testo("Una correzione buona sistema anche le risposte che non hai visto: etichette mai viste vanno a una persona e chi chiede la disiscrizione va tolto dalle liste anche se l'LLM sbaglia etichetta.",
@@ -298,14 +311,14 @@ class TrovaErrore(Esercizio):
                                   f"You pointed to «{scelta}», but there the data is still right (or it was already wrong before)."))
 
     def _c_bloccante(self, ctx) -> Esito:
-        casi = [c for c in self._conversioni(ctx) if c["llm"].strip() == "Not Interested" and c["categoria"] == "interessato"]
+        casi = [c for c in self._conversioni(ctx) if c["llm"].strip() == ETICHETTA_NO and c["categoria"] == "interessato"]
         if not casi:
-            return Esito(True, testo("Con la correzione scelta nessun «Not Interested» diventa interessato.",
-                                     "With the chosen fix no «Not Interested» becomes interested."))
+            return Esito(True, testo(f"Con la correzione scelta nessun «{ETICHETTA_NO}» diventa interessato.",
+                                     f"With the chosen fix no «{ETICHETTA_NO}» becomes interested."))
         visibili = [c["nome"] for c in casi if not c["nascosta"]]
         nascosti = sum(1 for c in casi if c["nascosta"])
-        return Esito(False, testo(f"{len(casi)} risposte «Not Interested» finirebbero fra gli interessati ({_nomi(visibili) or 'solo fra le nascoste'}; {nascosti} fra le nascoste).",
-                                  f"{len(casi)} «Not Interested» replies would end up as interested ({_nomi(visibili) or 'only among the hidden ones'}; {nascosti} among the hidden ones)."))
+        return Esito(False, testo(f"{len(casi)} risposte «{ETICHETTA_NO}» finirebbero fra gli interessati ({_nomi(visibili) or 'solo fra le nascoste'}; {nascosti} fra le nascoste).",
+                                  f"{len(casi)} «{ETICHETTA_NO}» replies would end up as interested ({_nomi(visibili) or 'only among the hidden ones'}; {nascosti} among the hidden ones)."))
 
     def _c_accordo(self, ctx) -> Esito:
         nascoste = [c for c in self._conversioni(ctx) if c["nascosta"]]

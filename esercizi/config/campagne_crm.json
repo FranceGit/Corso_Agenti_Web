@@ -150,5 +150,90 @@
       {"file": "dati/bibliografia.json",
        "_why": "Bibliografia INTERNA (pagina spenta per gli studenti: presentazione.bibliografia.visibile = false, la rotta risponde 404; la prova lo ricontrolla). La voce r11 e' la fonte di alcune pillole del Livello 1 (sigla [R11], tolta dal server da ogni risposta): cancellarla romperebbe la tracciatura interna delle fonti del Livello 1, che non e' nel perimetro di O2. DA RATIFICARE da France: se anche il Livello 1 deve smettere di citarla, la voce e le sigle [R11] si tolgono nel cantiere del Livello 1 e questa eccezione sparisce."}
     ]
+  },
+  "guardia_livello1": {
+    "_why": "Decisione di France del 25/11/2026 (risposta 4.1 a): il Livello 1 usa le parole dell'Officina, cosi' chi passa all'Officina trova le stesse parole. Le etichette dell'LLM si scrivono in minuscolo come in campagne-crm («interested», «not interested»; nel laboratorio P3.5 anche «maybe interested», «out of office», «unsubscribe») e l'agente che legge le risposte si chiama «agente delle risposte» (EN «reply agent»). Prova: tests/test_stringhe_vietate.py (guardia del Livello 1). Si guardano i testi che lo studente puo' vedere: nei JSON ogni stringa (valori e chiavi), saltando le chiavi che cominciano con «_» e le chiavi di riferimento quando contengono un identificativo; nei file .py e .js tutto il testo. Il confronto rispetta le maiuscole solo dove la regola lo dice: nell'Officina le maiuscole («Not Interested», «NOT INTERESTED») sono casi di prova voluti, per questo la guardia vale solo per il Livello 1.",
+    "radici": [
+      "dati/corso_v1.json",
+      "dati/lezioni",
+      "dati/knowledge_graph.json",
+      "strumenti/domande_autori/lotto_m*.json",
+      "esercizi/catalogo/e0[1-6]_*.py",
+      "esercizi/catalogo/dati/e0[1-6]_*.json",
+      "esercizi/config/laboratorio.json",
+      "esercizi/finto_llm/tabelle.json",
+      "esercizi/strumenti/risposte_e03.json",
+      "esercizi/strumenti/genera_dati_e03.py"
+    ],
+    "_why_radici": "Percorsi relativi alla radice del progetto, anche con caratteri jolly; ognuno deve trovare almeno un file. In piu' si guardano le scene (cartella_scene) dei componenti dichiarati dalle lezioni del Livello 1 (dati/lezioni/*.json → componente): ogni scena dichiarata deve esistere.",
+    "cartella_scene": "webapp/animazioni",
+    "chiavi_riferimento": [
+      "id",
+      "componente",
+      "agente"
+    ],
+    "_why_chiavi_riferimento": "Chiavi che contengono un identificativo (mai mostrato) quando il valore e' una stringa: per esempio l'agente «classificatore» di trappole_squadra in scenario.colpa.eventi[*].agente. Se il valore e' un oggetto (per esempio agente: {it, en}) si guarda.",
+    "regole": [
+      {
+        "nome": "etichette maiuscole del repo vecchio",
+        "schema": "\\b(?:Not |Maybe )?Interested\\b|\\bOut of Office\\b|\\bNeeds Follow-up\\b",
+        "maiuscole_contano": true
+      },
+      {
+        "nome": "classificatore",
+        "schema": "classificator[ei]|\\bclassifiers?\\b",
+        "maiuscole_contano": false
+      }
+    ],
+    "eccezioni": [
+      {
+        "regola": "etichette maiuscole del repo vecchio",
+        "file": "dati/lezioni/trova_errore.json",
+        "percorso": "^scenario\\.categorie\\[id=interessato\\]\\.nome\\.en$",
+        "_why": "Nome inglese della CATEGORIA del CRM «Interessato» (come «Not interested», «Call back later»), non un'etichetta dell'LLM."
+      },
+      {
+        "regola": "etichette maiuscole del repo vecchio",
+        "file": "esercizi/catalogo/dati/e03_risposte.json",
+        "percorso": "^categorie\\[id=interessato\\]\\.nome\\.en$",
+        "_why": "Copia generata delle categorie della lezione P3.5 (esercizi/strumenti/genera_dati_e03.py): nome inglese della categoria del CRM."
+      },
+      {
+        "regola": "etichette maiuscole del repo vecchio",
+        "file": "dati/lezioni/leggere_risposte.json",
+        "percorso": "^scenario\\.categorie\\[id=interessato\\]\\.nome\\.en$",
+        "_why": "Nome inglese della categoria del CRM «Interessato» nella lezione «Leggere le risposte», non un'etichetta dell'LLM."
+      },
+      {
+        "regola": "classificatore",
+        "file": "dati/corso_v1.json",
+        "percorso": "\\[id=DA1\\.1-4\\]",
+        "_why": "Classificatore di sentiment come CONCETTO (un modello che classifica non e' un agente): non e' l'agente delle risposte."
+      },
+      {
+        "regola": "classificatore",
+        "file": "strumenti/domande_autori/lotto_m1.json",
+        "percorso": "^\\[id=DA1\\.1-4\\]",
+        "_why": "Fonte della stessa domanda sul classificatore di sentiment come concetto."
+      },
+      {
+        "regola": "classificatore",
+        "file": "dati/corso_v1.json",
+        "percorso": "\\[id=DA4\\.5-2\\]",
+        "_why": "Classificatore che riconosce gli attacchi di prompt injection (una difesa nel modello): non e' l'agente delle risposte."
+      },
+      {
+        "regola": "classificatore",
+        "file": "strumenti/domande_autori/lotto_m2_m4_senza_m3.json",
+        "percorso": "^\\[id=DA4\\.5-2\\]",
+        "_why": "Fonte della stessa domanda sul classificatore contro la prompt injection."
+      },
+      {
+        "regola": "classificatore",
+        "file": "dati/lezioni/trappole_squadra.json",
+        "percorso": "^scenario\\.colpa\\.agenti\\[id=classificatore\\]\\.nome\\.(it|en)$",
+        "_why": "Agente di una squadra inventata che assegna il settore ai contatti oltre a etichettare le risposte: e' piu' largo dell'agente delle risposte dell'Officina. DA RATIFICARE da France (resta «Classificatore» finche' non decide)."
+      }
+    ]
   }
 }
