@@ -3,8 +3,8 @@
 progetti delle animazioni e obiettivi delle pillole, testi delle domande benchmark, opzioni e «perche'» del livello 2.
 
 Uso (dalla radice del progetto; per France c'e' strumenti/allinea_benchmark.ps1 che fa tutto in ordine):
-    python strumenti/allinea_documento_benchmark.py --documento <file .md> --ritocchi strumenti/ritocchi_v4/ritocchi_documento_v4.json --prova
-    python strumenti/allinea_documento_benchmark.py --documento <file .md> --ritocchi strumenti/ritocchi_v4/ritocchi_documento_v4.json
+    python strumenti/allinea_documento_benchmark.py --documento <file .md> --ritocchi strumenti/ritocchi_v5/ritocchi_documento_v5.json --prova
+    python strumenti/allinea_documento_benchmark.py --documento <file .md> --ritocchi strumenti/ritocchi_v5/ritocchi_documento_v5.json
     python strumenti/allinea_documento_benchmark.py --documento <file .md> --verifica [--ritocchi <file>] [--uscita <file .json>]
 
 File dei ritocchi: lo prepara strumenti/prepara_ritocchi_documento.py confrontando campo per campo il corso al commit base

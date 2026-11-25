@@ -22,8 +22,12 @@ from strumenti import estrai_corso as ec
 from strumenti import prepara_ritocchi_documento as prd
 
 RADICE = Path(__file__).resolve().parent.parent
-FILE_RITOCCHI = RADICE / "strumenti" / "ritocchi_v4" / "ritocchi_documento_v4.json"
+FILE_RITOCCHI = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_documento_v5.json"
 FILE_RITOCCHI_D = RADICE / "strumenti" / "ritocchi_v4" / "ritocchi_benchmark_D.json"
+# BENCHMARK TRENTA (25/11/2026): i file di ritocchi delle domande dal commit base, in ordine di applicazione
+FILE_RITOCCHI_TRENTA = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_benchmark_trenta_v01.json"
+FILES_D = [FILE_RITOCCHI_D, FILE_RITOCCHI_TRENTA]
+VOCI = 1022  # V4: 167; BENCHMARK TRENTA: + opzioni dei due livelli entro il 30% di lunghezza
 NOME_DOC = "CORSO_BENCHMARK_STRUTTURA.md"  # l'estrattore scrive il nome del file nel campo «fonte»
 ADESSO = dt.datetime(2026, 11, 23, 11, 0, 0)
 
@@ -94,9 +98,10 @@ def scrivi_doc(tmp_path: Path, corso: dict, a_capo: str = "\n", bom: bool = Fals
 
 def test_conteggi_del_file_dei_ritocchi():
     c = RITOCCHI["conteggi"]
-    assert c["voci"] == len(RITOCCHI["voci"]) == 167
-    assert (c["animazione.progetto"], c["livello2.domanda"], c["livello2.opzioni.*.testo"], c["livello2.perche"]) == (37, 32, 97, 1)
-    assert c["opzioni_solo_json_escluse"] == {"livello2.opzioni.*.testo": 25}
+    assert c["voci"] == len(RITOCCHI["voci"]) == VOCI
+    assert (c["animazione.progetto"], c["livello1.opzioni.*.testo"], c["livello2.domanda"], c["livello2.opzioni.*.testo"],
+            c["livello2.perche"]) == (37, 521, 32, 431, 1)
+    assert c["opzioni_solo_json_escluse"] == {'livello1.opzioni.*.testo': 7, 'livello2.opzioni.*.testo': 87}
     # ogni «nuovo» e' il testo di oggi; ogni vecchi[0] e' diverso dal nuovo
     for v in RITOCCHI["voci"]:
         assert adb.valore_nel_corso(CORSO, v["id"], v["campo"]) == v["nuovo"]
@@ -108,7 +113,7 @@ def test_file_dei_ritocchi_completo_e_aggiornato():
     """Rifa' il confronto campo per campo base -> oggi: nessuna differenza scoperta e file versionato aggiornato."""
     dati = prd.prepara(RADICE, RITOCCHI["base"])
     assert dati == RITOCCHI, "rigenerare con strumenti/prepara_ritocchi_documento.py (MANUTENZIONE.md §2)"
-    assert prd.controlla_ritocchi_domande(dati, FILE_RITOCCHI_D) == []
+    assert prd.controlla_ritocchi_domande(dati, FILES_D) == []
 
 
 @pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili")
@@ -126,14 +131,14 @@ def test_prova_di_verita_dal_base_a_oggi(tmp_path, capsys):
     assert capsys.readouterr().out.strip().splitlines()[-1].startswith("ESITO: ERRORE errori=")
     # --prova: niente scritto, conta le sostituzioni
     assert adb.main(["--documento", str(doc), "--ritocchi", str(FILE_RITOCCHI), "--prova"]) == 0
-    assert capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: OK prova=si sostituzioni=167 gia_presenti=0"
+    assert capsys.readouterr().out.strip().splitlines()[-1] == f"ESITO: OK prova=si sostituzioni={VOCI} gia_presenti=0"
     assert doc.read_bytes() == prima and not list(tmp_path.glob("*.bak.md"))
     # applicazione
     esito, n_sost, n_gia = adb.esegui(RADICE, FILE_RITOCCHI, doc, prova=False, adesso=ADESSO)
-    assert (n_sost, n_gia) == (167, 0)
+    assert (n_sost, n_gia) == (VOCI, 0)
     copia = tmp_path / "CORSO_BENCHMARK_STRUTTURA.20261123-110000.bak.md"
     assert copia.read_bytes() == prima
-    assert doc.read_text(encoding="utf-8").splitlines()[2].startswith("> Registro 23/11/2026: 167 testi allineati")
+    assert doc.read_text(encoding="utf-8").splitlines()[2].startswith(f"> Registro 23/11/2026: {VOCI} testi allineati")
     # riestrazione: IDENTICO a dati/corso_v1.json per tutti i campi che vengono dal documento
     estratto, kg = ec.estrai(doc)
     assert kg == KG
@@ -141,12 +146,12 @@ def test_prova_di_verita_dal_base_a_oggi(tmp_path, capsys):
     assert ec.conserva_domande(copy.deepcopy(estratto), copy.deepcopy(CORSO)) == CORSO
     assert adb.testi_domande_diversi(estratto, CORSO) == []
     assert adb.main(["--documento", str(doc), "--verifica", "--ritocchi", str(FILE_RITOCCHI), "--uscita", str(tmp_path / "u.json")]) == 0
-    assert capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: OK verifica=identico voci_presenti=167 altri_testi_diversi=0"
+    assert capsys.readouterr().out.strip().splitlines()[-1] == f"ESITO: OK verifica=identico voci_presenti={VOCI} altri_testi_diversi=0"
     assert leggi(tmp_path / "u.json") == CORSO
     # seconda volta: tutto «gia' presente», nessuna scrittura e nessuna copia nuova
     dopo = doc.read_bytes()
     assert adb.main(["--documento", str(doc), "--ritocchi", str(FILE_RITOCCHI)]) == 0
-    assert capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: OK prova=no sostituzioni=0 gia_presenti=167"
+    assert capsys.readouterr().out.strip().splitlines()[-1] == f"ESITO: OK prova=no sostituzioni=0 gia_presenti={VOCI}"
     assert doc.read_bytes() == dopo and len(list(tmp_path.glob("*.bak.md"))) == 1
 
 
@@ -169,13 +174,13 @@ def test_documento_con_testi_d_origine_grafica_e_crlf(tmp_path):
     assert any(v["vecchi"][-1] is None for v in RITOCCHI["voci"])  # il «perche'» che nel documento manca
     doc = scrivi_doc(tmp_path, corso, a_capo="\r\n", ritocca=ritocca)
     esito, n_sost, n_gia = adb.esegui(RADICE, FILE_RITOCCHI, doc, prova=False, adesso=ADESSO)
-    assert (n_sost, n_gia) == (167, 0)
+    assert (n_sost, n_gia) == (VOCI, 0)
     assert any("perché aggiunto" in e for e in esito) and any("marcatura" in e for e in esito)
     grezzo = doc.read_bytes()
     assert not grezzo.startswith(codecs.BOM_UTF8) and b"\r\n" in grezzo and b"\n" not in grezzo.replace(b"\r\n", b"")
     assert in_grassetto in grezzo.decode("utf-8")  # riga uguale al testo nuovo: resta com'era, grafica compresa
     righe, n_voci, _ = adb.verifica(RADICE, doc, FILE_RITOCCHI, None)
-    assert n_voci == 167
+    assert n_voci == VOCI
     assert righe[0].startswith("estrazione di controllo: corso e knowledge graph identici")
 
 
@@ -280,26 +285,41 @@ def test_bom_e_a_capo_conservati(tmp_path):
 def test_controllo_dei_ritocchi_delle_domande(tmp_path):
     """Il confronto segnala voci del file D senza corrispondenza, con testi diversi, «nel_documento» sbagliato o mancanti."""
     voci_d = leggi(FILE_RITOCCHI_D)
-    assert prd.controlla_ritocchi_domande(RITOCCHI, FILE_RITOCCHI_D) == []
-    n_doc = next(n for n, r in enumerate(voci_d) if r["nel_documento"])
+    assert prd.controlla_ritocchi_domande(RITOCCHI, FILES_D) == []
+    toccate_dopo = {(r["domanda"], r["campo"]) for r in leggi(FILE_RITOCCHI_TRENTA)}
+    n_doc = next(n for n, r in enumerate(voci_d) if r["nel_documento"] and (r["domanda"], r["campo"]) not in toccate_dopo)
     guaste = copy.deepcopy(voci_d)
     guaste[n_doc]["valore"]["it"] = "diverso"
     guaste.append(dict(guaste[n_doc], campo="livello1.domanda"))  # nel documento ma assente dal confronto
     guaste.append(dict(voci_d[n_doc], nel_documento=False))  # campo del documento dichiarato solo JSON
     f = tmp_path / "d.json"
     f.write_text(json.dumps(guaste, ensure_ascii=False), encoding="utf-8")
-    errori = prd.controlla_ritocchi_domande(RITOCCHI, f)
+    errori = prd.controlla_ritocchi_domande(RITOCCHI, [f, FILE_RITOCCHI_TRENTA])
     assert any("diverso dal confronto" in e for e in errori) and any("senza corrispondenza" in e for e in errori)
     assert any("nel_documento" in e for e in errori)
     f.write_text(json.dumps([r for r in voci_d if r is not voci_d[n_doc]], ensure_ascii=False), encoding="utf-8")
-    assert any("non coperta" in e for e in prd.controlla_ritocchi_domande(RITOCCHI, f))
+    assert any("non coperta" in e for e in prd.controlla_ritocchi_domande(RITOCCHI, [f, FILE_RITOCCHI_TRENTA]))
+
+
+def test_catena_dei_file_di_ritocchi_delle_domande(tmp_path):
+    """BENCHMARK TRENTA: piu' file in ordine; un file che non parte dal testo lasciato dal precedente e' un errore."""
+    trenta = leggi(FILE_RITOCCHI_TRENTA)
+    comuni = {(r["domanda"], r["campo"]) for r in leggi(FILE_RITOCCHI_D)}
+    n = next(n for n, r in enumerate(trenta) if (r["domanda"], r["campo"]) in comuni)
+    trenta[n]["vecchio"] = dict(trenta[n]["vecchio"], it="testo che nessun file ha lasciato")
+    f = tmp_path / "t.json"
+    f.write_text(json.dumps(trenta, ensure_ascii=False), encoding="utf-8")
+    errori = prd.controlla_ritocchi_domande(RITOCCHI, [FILE_RITOCCHI_D, f])
+    assert any("catena rotta" in e for e in errori)
+    # un solo file (il primo) non copre le differenze portate dal secondo
+    assert any("non coperta" in e for e in prd.controlla_ritocchi_domande(RITOCCHI, FILE_RITOCCHI_D))
 
 
 @pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili")
 def test_prepara_main(tmp_path, capsys):
     out = tmp_path / "r.json"
-    assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(out), "--controlla", str(FILE_RITOCCHI_D)]) == 0
-    assert leggi(out) == RITOCCHI and capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: OK voci=167"
+    assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(out), "--controlla", *map(str, FILES_D)]) == 0
+    assert leggi(out) == RITOCCHI and capsys.readouterr().out.strip().splitlines()[-1] == f"ESITO: OK voci={VOCI}"
     assert prd.main(["--base", "commit-inesistente", "--uscita", str(tmp_path / "x.json")]) == 1
     assert capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: ERRORE"
     vuoto = tmp_path / "d.json"

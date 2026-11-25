@@ -3,8 +3,8 @@
 base (l'ultimo allineato al documento) con dati/corso_v1.json di oggi.
 
 Uso (dalla radice del progetto, con git; lo lancia chi prepara un cantiere, non France):
-    python strumenti/prepara_ritocchi_documento.py --base 4027e7a --uscita strumenti/ritocchi_v4/ritocchi_documento_v4.json
-        [--controlla strumenti/ritocchi_v4/ritocchi_benchmark_D.json]
+    python strumenti/prepara_ritocchi_documento.py --base 4027e7a --uscita strumenti/ritocchi_v5/ritocchi_documento_v5.json
+        [--controlla strumenti/ritocchi_v4/ritocchi_benchmark_D.json strumenti/ritocchi_v5/ritocchi_benchmark_trenta_v01.json]
 
 Cosa confronta: SOLO i campi che strumenti/estrai_corso.py legge dal documento (titolo del corso; titolo e anello dei
 moduli; per pillola titolo, durata, prerequisiti, nodi, fonti, obiettivo, scaletta, titolo e progetto dell'animazione;
@@ -22,7 +22,11 @@ si conta come «solo JSON» e non entra nel file.
 
 --controlla: verifica che ogni voce «nel_documento» del file di ritocchi delle domande (formato di
 applica_ritocchi_benchmark.py) abbia la sua voce qui con lo stesso testo nuovo e il vecchio fra i «vecchi», e che le
-voci «nel_documento»: false non tocchino testi del documento.
+voci «nel_documento»: false non tocchino testi del documento. BENCHMARK TRENTA (25/11/2026): accetta piu' file, in
+ordine di applicazione dal commit base (es. ritocchi_v4/ritocchi_benchmark_D.json poi
+ritocchi_v5/ritocchi_benchmark_trenta_v01.json): per lo stesso campo conta il «vecchio» del primo file che lo tocca e il
+«valore» dell'ultimo, ed e' «nel_documento» se almeno un file lo dichiara; ogni file deve partire dal testo lasciato dal
+precedente (catena), altrimenti e' un errore.
 """
 from __future__ import annotations
 
@@ -156,12 +160,41 @@ def prepara(repo: Path, base: str) -> dict:
     }
 
 
-def controlla_ritocchi_domande(dati: dict, file_d: Path) -> list[str]:
-    indice = {(v["id"], v["campo"]): v for v in dati["voci"]}
+def unisci_ritocchi_domande(files: list[Path]) -> tuple[list[tuple[str, int, dict]], list[str]]:
+    """Le voci di piu' file di ritocchi delle domande, in ordine di applicazione: una voce di un file successivo che tocca
+    un campo gia' toccato da un file precedente si unisce a quella («vecchio» del primo, «valore» dell'ultimo, nel
+    documento se almeno uno lo dichiara); dentro lo stesso file ogni voce resta a se' (come con un solo file).
+    ([(nome file, indice, voce)], errori di catena)."""
+    risultato: list[tuple[str, int, dict]] = []
+    ultimo: dict[tuple, tuple[int, int]] = {}  # campo -> (posizione in risultato, numero del file)
     errori: list[str] = []
+    for nf, f in enumerate(files):
+        for n, r in enumerate(json.loads(f.read_text(encoding="utf-8"))):
+            k = (r["domanda"], r["campo"], (r.get("termine") or "").lower())
+            if k in ultimo and ultimo[k][1] < nf:
+                pos = ultimo[k][0]
+                nome, n0, prima = risultato[pos]
+                if prima["valore"] != r["vecchio"]:
+                    errori.append(f"{f.name}[{n}] {k[:2]}: non parte dal testo lasciato da {nome}[{n0}] (catena rotta)")
+                # nel documento se almeno un file lo dichiara (un ritocco del solo inglese non tocca il documento)
+                risultato[pos] = (f"{nome}+{f.name}", n, dict(r, vecchio=prima["vecchio"],
+                                                               nel_documento=prima["nel_documento"] or r["nel_documento"]))
+                ultimo[k] = (pos, nf)
+            else:
+                risultato.append((f.name, n, dict(r)))
+                ultimo[k] = (len(risultato) - 1, nf)
+    return risultato, errori
+
+
+def controlla_ritocchi_domande(dati: dict, file_d: Path | list[Path]) -> list[str]:
+    files = [file_d] if isinstance(file_d, Path) else list(file_d)
+    indice = {(v["id"], v["campo"]): v for v in dati["voci"]}
+    voci, errori = unisci_ritocchi_domande(files)
     usate = set()
-    for n, r in enumerate(json.loads(file_d.read_text(encoding="utf-8"))):
+    nomi = "+".join(f.name for f in files)
+    for nome, n, r in voci:
         k = (r["domanda"], r["campo"])
+        file_d = Path(nome)
         if r["nel_documento"]:
             v = indice.get(k)
             if v is None:
@@ -173,7 +206,7 @@ def controlla_ritocchi_domande(dati: dict, file_d: Path) -> list[str]:
             errori.append(f"{file_d.name}[{n}] {k}: «nel_documento» false ma il campo e' nel documento")
     for k, v in indice.items():
         if RE_DOMANDA.fullmatch(k[0]) and k not in usate:
-            errori.append(f"{k}: differenza nel documento non coperta da {file_d.name}")
+            errori.append(f"{k}: differenza nel documento non coperta da {nomi}")
     return errori
 
 
@@ -182,7 +215,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--repo", type=Path, default=RADICE)
     ap.add_argument("--base", required=True, help="commit allineato al documento (es. 4027e7a)")
     ap.add_argument("--uscita", required=True, type=Path)
-    ap.add_argument("--controlla", type=Path, help="file di ritocchi delle domande da confrontare (facoltativo)")
+    ap.add_argument("--controlla", type=Path, nargs="+",
+                    help="file di ritocchi delle domande da confrontare, in ordine di applicazione (facoltativo)")
     a = ap.parse_args(argv)
     try:
         dati = prepara(a.repo, a.base)
@@ -198,7 +232,7 @@ def main(argv: list[str]) -> int:
     a.uscita.write_text(json.dumps(dati, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"scritto {a.uscita}: {json.dumps(dati['conteggi'], ensure_ascii=False)}")
     if a.controlla:
-        print(f"controllo di {a.controlla.name}: ogni voce nel documento coperta, nessuna differenza scoperta")
+        print(f"controllo di {' + '.join(f.name for f in a.controlla)}: ogni voce nel documento coperta, nessuna differenza scoperta")
     print(f"ESITO: OK voci={dati['conteggi']['voci']}")
     return 0
 

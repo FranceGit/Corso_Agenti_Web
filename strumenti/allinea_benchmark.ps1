@@ -15,10 +15,16 @@ Percorso del documento benchmark.
 
 .PARAMETER Applica
 Scrive davvero nel documento (dopo una prova verde).
+
+.PARAMETER Ritocchi
+File dei ritocchi del documento (preparato da strumenti\prepara_ritocchi_documento.py). Di default quello del cantiere
+BENCHMARK TRENTA (25/11/2026): ritocchi_v5\ritocchi_documento_v5.json accanto a questo script, che comprende anche
+i testi del V4 (commit base 4027e7a).
 #>
 [CmdletBinding()]
 param(
     [string]$Documento = 'F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.md',
+    [string]$Ritocchi = (Join-Path $PSScriptRoot 'ritocchi_v5\ritocchi_documento_v5.json'),
     [switch]$Applica
 )
 
@@ -30,7 +36,6 @@ $env:PYTHONUTF8 = '1'
 $Radice = Split-Path -Parent $PSScriptRoot
 $Python = Join-Path $Radice '.venv\Scripts\python.exe'
 $Strumento = Join-Path $PSScriptRoot 'allinea_documento_benchmark.py'
-$Ritocchi = Join-Path $PSScriptRoot 'ritocchi_v4\ritocchi_documento_v4.json'
 $Ora = Get-Date -Format 'yyyyMMdd-HHmmss'
 $CartellaDocumento = Split-Path -Parent $Documento
 if (-not $CartellaDocumento) { $CartellaDocumento = (Get-Location).Path }

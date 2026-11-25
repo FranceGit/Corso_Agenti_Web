@@ -1,7 +1,9 @@
 """RITOCCHI-BIBBIA (24/11/2026), regola R34 della Bibbia (C5 Q1: opzioni lunghe uguali): il validatore dei lotti
 (strumenti/inserisci_domande.py) rifiuta, nelle pillole dell'Officina delle fasce in config
 officina.domande_lunghezza_opzioni, un livello con un'opzione fuori dalla tolleranza di lunghezza dalla media.
-L1 TRENTA (25/11/2026): la stessa regola vale per tutti i lotti del Livello 1 (livello1, eccezioni_livello1)."""
+L1 TRENTA (25/11/2026): la stessa regola vale per tutti i lotti del Livello 1 (livello1, eccezioni_livello1).
+BENCHMARK TRENTA (25/11/2026): e per le 120 domande «benchmark» di dati/corso_v1.json (stesse eccezioni_livello1), con la
+posizione della giusta per lunghezza misurata sul loro insieme (officina.domande_posizione_giusta.benchmark)."""
 from __future__ import annotations
 
 import copy
@@ -201,6 +203,11 @@ def corso_l1() -> dict:
     return json.loads(FILE_CORSO_L1.read_text(encoding="utf-8"))
 
 
+def domande_benchmark() -> list[dict]:
+    """BENCHMARK TRENTA: le domande del livello 1 che vengono dal documento del corso classico (non da un lotto)."""
+    return [d for m in corso_l1()["moduli"] for p in m["pillole"] for d in p["domande"] if d.get("origine") == "benchmark"]
+
+
 def lotti_livello1() -> list[Path]:
     """I lotti degli autori del livello 1: quelli che lo strumento manda al corso del livello 1."""
     return [f for f in sorted(CARTELLA_LOTTI.glob("*.json"))
@@ -232,10 +239,31 @@ def test_tutti_i_lotti_del_livello1_rispettano_la_forma_delle_opzioni():
 def test_ogni_eccezione_del_livello1_serve_davvero():
     """Senza le eccezioni, ogni livello-lingua dichiarato deve risultare fuori misura (altrimenti l'eccezione va tolta)."""
     r = config()["officina"]["domande_lunghezza_opzioni"]
-    senza = ins.opzioni_fuori_misura(corso_l1(), domande_livello1(), con_eccezioni([]), livello=1)
+    senza = ins.opzioni_fuori_misura(corso_l1(), domande_livello1() + domande_benchmark(), con_eccezioni([]), livello=1)
     for e in r["eccezioni_livello1"]:
         motivi = senza.get(e["domanda"], [])
         assert any(m.startswith(f"{e['livello']} [{e['lingua']}]") for m in motivi), f"eccezione inutile: {e}"
+
+
+def test_tutte_le_domande_benchmark_rispettano_la_forma_delle_opzioni():
+    """BENCHMARK TRENTA (25/11/2026, decisione di France): stessa funzione, stessa tolleranza, stesse eccezioni_livello1."""
+    domande = domande_benchmark()
+    assert domande, "nessuna domanda benchmark in dati/corso_v1.json"
+    assert ins.opzioni_fuori_misura(corso_l1(), domande, config(), livello=1) == {}
+
+
+def test_un_livello_sbilanciato_in_una_benchmark_e_segnalato():
+    d = sbilancia(copy.deepcopy(domande_benchmark()[0]), "it")
+    esiti = ins.opzioni_fuori_misura(corso_l1(), [d], config(), livello=1)
+    assert list(esiti) == [d["id"]] and esiti[d["id"]][0].startswith("livello1 [it]")
+
+
+def test_la_posizione_della_giusta_nelle_benchmark_sotto_la_soglia():
+    """BENCHMARK TRENTA: le benchmark non sono in un lotto; si misurano come insieme con soglia e lingue della regola."""
+    r = config()["officina"]["domande_posizione_giusta"]
+    assert r["_why_benchmark"] and r["benchmark"] is True
+    oltre = quote_oltre_la_soglia(domande_benchmark(), r["soglia_massima"], r["lingue"])
+    assert not oltre, f"benchmark: posizioni oltre la soglia {r['soglia_massima']}: {oltre}"
 
 
 def domanda_l1() -> dict:
