@@ -12,7 +12,10 @@
 //  6. le parti nuove sono spegnibili: coriandoli dello spicchio e dell'unita', briefing, chiusura, ponte passano da acceso("...");
 //  7. V4-REGOLE (decisioni di France del 22/11/2026): danno senza numero se presentazione.danno_salute.mostra_numero e' spento,
 //     nessun punto mostra la risposta giusta quando il server non la manda, celebrazione del percorso completo, pillole e
-//     unita' chiuse con il motivo in chiaro in barra laterale, mappa, legenda, riquadro, briefing e chiusura d'unita'.
+//     unita' chiuse con il motivo in chiaro in barra laterale, mappa, legenda, riquadro, briefing e chiusura d'unita';
+//  8. PROTEZIONI P4, filigrana visibile: lo strato nasce solo dal campo filigrana del server (nessun testo ne' valore di
+//     disegno nella shell), e' aria-hidden e senza tabindex, la pagina d'accesso lo toglie; in app.css non riceve clic
+//     ne' selezione, sta fuori dal flusso (fixed), non e' animato, in stampa copre la pagina con l'opacita' di stampa.
 // Codice d'uscita 0 = tutto verde, 1 = almeno una prova fallita.
 import fs from "node:fs";
 import path from "node:path";
@@ -422,6 +425,37 @@ prova("PUNTEGGIO: rigaPunti() mostra i punti della striscia, la frase dell'esito
   assert.match(codice, /if \(e\.punti_striscia\) parti\.push\(\.\.\.rigaPunti\(e\)\);/);
   assert.match(codice, /t\("punti_su", \{ punti: sp\.punti, massimo: sp\.punti_massimi, percentuale: formatoPercentuale\(sp\.percentuale\)/);
   for (const l of config.lingue.disponibili) for (const k of ["{punti}", "{massimo}", "{percentuale}", "{soglia}"]) assert.ok(interfaccia.punti_su[l].includes(k), `punti_su.${l}: serve ${k}`);
+});
+
+prova("PROTEZIONI P4: lo strato della filigrana esiste solo se il server manda il campo; aria-hidden, senza focus", () => {
+  const corpo = sorgenteFunzione("montaFiligrana");
+  assert.match(corpo, /const f = S\.stato && S\.stato\.filigrana;\s*let strato = document\.getElementById\("filigrana"\);\s*if \(!f\) \{ if \(strato\) strato\.remove\(\); return; \}/);
+  assert.match(corpo, /h\("div", \{ id: "filigrana", class: "filigrana", "aria-hidden": "true" \}\)/);
+  assert.ok(!/tabindex|tabIndex|focus\(/.test(corpo), "lo strato non deve diventare raggiungibile col tabulatore");
+  assert.match(corpo, /document\.body\.append\(strato\)/);  // fuori da #radice
+  // testo e valori di disegno: tutti dal campo del server (f.*), nessun numero o colore della shell
+  const immagine = sorgenteFunzione("immagineFiligrana");
+  for (const campo of ["testo", "colore", "angolo_gradi", "passo_px", "dimensione_carattere_px"]) assert.ok(immagine.includes(`f.${campo}`), `immagineFiligrana non usa f.${campo}`);
+  for (const campo of ["opacita", "opacita_stampa"]) assert.ok(corpo.includes(`String(f.${campo})`), `montaFiligrana non usa f.${campo}`);
+  assert.ok(!/\b(0\.\d+|220|14|-?30)\b/.test(senzaCommenti(immagine + corpo)), "numeri di disegno scritti nella shell");
+  assert.match(sorgenteFunzione("disegnaTutto"), /disegnaPrincipale\(\);\s*montaFiligrana\(\);/);
+  assert.match(sorgenteFunzione("mostraAccesso"), /document\.getElementById\("filigrana"\)\?\.remove\(\);/);
+  // le chiavi lette dalla shell sono quelle che il server manda (corso/filigrana_visibile.py, vista)
+  const server = leggi("corso", "filigrana_visibile.py");
+  for (const campo of ["testo", "colore", "opacita", "opacita_stampa", "angolo_gradi", "passo_px", "dimensione_carattere_px"]) assert.ok(server.includes(`"${campo}":`), `il server non manda ${campo}`);
+});
+
+prova("PROTEZIONI P4: in app.css lo strato non riceve clic ne' selezione, e' fuori dal flusso, non animato; stampa piu' marcata", () => {
+  const regola = appCss.match(/\n\.filigrana \{([^}]*)\}/);
+  assert.ok(regola, "app.css: manca la regola .filigrana");
+  const r = regola[1];
+  for (const atteso of ["position: fixed", "pointer-events: none", "user-select: none", "opacity: var(--filigrana-opacita)", "z-index: var(--filigrana-livello)"]) assert.ok(r.includes(atteso), `.filigrana: manca «${atteso}»`);
+  assert.ok(!/animation|transition/.test(r), ".filigrana: nessuna animazione (nulla da fermare con prefers-reduced-motion)");
+  assert.ok(!/\.filigrana[^{]*\{[^}]*(animation|transition)/.test(appCss));
+  assert.match(appCss, /--filigrana-livello:\s*\d+;/);
+  const stampa = appCss.match(/@media print \{\s*\.filigrana \{([^}]*)\}/);
+  assert.ok(stampa, "app.css: manca la regola di stampa della filigrana");
+  for (const atteso of ["inset: 0 !important", "opacity: var(--filigrana-opacita-stampa)", "print-color-adjust: exact"]) assert.ok(stampa[1].includes(atteso), `stampa: manca «${atteso}»`);
 });
 
 prova("CSS: ogni var(--x) usata da app.js e' dichiarata in webapp/app.css", () => {

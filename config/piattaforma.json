@@ -249,8 +249,32 @@
       "_why_permessi_file": "Permessi (ottale) dei file del registro appena creati: leggibili solo dall'utente del server (dati personali, accesso solo al titolare)."
     },
     "filigrana_visibile": {
-      "_why": "Filigrana visibile sopra i contenuti. Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P4 (finche' manca, il server lo scrive nel log all'avvio).",
-      "attiva": false
+      "_why": "Filigrana visibile discreta sopra l'area dei contenuti (PROTEZIONI P4, corso/filigrana_visibile.py; PROGETTO_PROTEZIONI §2.2.1): testo ripetuto in diagonale, costruito dal server e mandato in GET .../stato (campo filigrana), disegnato dalla shell in uno strato aria-hidden che non riceve clic ne' focus e non sposta nulla (position: fixed). Non sulla barra laterale ne' sulla pagina d'accesso. Serve da deterrente («ti riconosco»): si toglie con gli strumenti del browser o ritagliando la foto; la prova vera e' la filigrana invisibile. Spenta in alpha (GET .../stato identico a prima); il profilo beta la pretende accesa.",
+      "attiva": false,
+      "campi": ["invito", "email_mascherata", "data"],
+      "_why_campi": "Che cosa scrive la filigrana, in quest'ordine: 'invito' = id dell'invito (8 caratteri, lo stesso del registro degli accessi; mai il codice personale), 'email_mascherata' = prime lettere del nome e dominio intero (es. te…@esempio.it), 'email' = email intera, 'data' = data di oggi (UTC) nel formato della lingua. Scelta prudente dell'agente P4: id + email mascherata + data (una foto finita in rete non espone l'email intera del tester; l'id basta a risalire alla persona con la tabella degli inviti). Per l'email intera, come scriveva il progetto, sostituire 'email_mascherata' con 'email'. 'invito' richiede account.modalita = 'inviti' (altrimenti il server non parte).",
+      "separatore": " · ",
+      "_why_separatore": "Fra un campo e l'altro del testo.",
+      "caratteri_email_visibili": 2,
+      "segno_mascheramento": "…",
+      "_why_mascheramento": "Email mascherata: si vedono al piu' caratteri_email_visibili lettere del nome (mai il nome intero: con un nome piu' corto se ne vede una in meno), poi segno_mascheramento, poi @dominio intero.",
+      "formato_data": {
+        "_why": "Formato della data di oggi per lingua (strftime, solo numeri: niente nomi di mesi che dipendono dalla lingua del sistema). Giorno UTC (lo stesso dei file del registro). Ogni lingua di lingue.disponibili deve avere il suo formato, altrimenti il server non parte.",
+        "it": "%d/%m/%Y",
+        "en": "%Y-%m-%d"
+      },
+      "colore": "#5b6684",
+      "_why_colore": "Colore del testo della filigrana (#rgb o #rrggbb, controllato all'avvio): il grigio-blu neutro del tema (--tenue di webapp/app.css), che non si confonde con i colori di stato.",
+      "opacita": 0.03,
+      "_why_opacita": "Opacita' dello strato sullo schermo. Il progetto proponeva 0,07, ma il vincolo e' che ogni testo della shell gia' >= 4,5:1 resti >= 4,5:1 anche con un tratto della filigrana proprio dietro (caso peggiore). Le coppie piu' strette del tema sono --tenue su --sfondo-2 (4,69:1) e --male su bianco (4,70:1): con questo colore l'opacita' massima e' 0,034; 0,03 lascia un margine (minimo misurato 4,52-4,53:1). Prove: tests/test_filigrana_visibile.py (colori del tema, webapp/app.css) e tests_js/layout_chrome.mjs --filigrana (pagine vere su Chrome). Chi la alza o cambia colore deve rifare le due prove; per una filigrana piu' marcata bisogna prima scurire quei due colori del tema.",
+      "opacita_stampa": 0.25,
+      "_why_opacita_stampa": "Opacita' in stampa (@media print): piu' marcata, perche' una copia stampata o salvata in PDF deve portare il segno ben leggibile. Non vale per lo schermo.",
+      "angolo_gradi": -30,
+      "_why_angolo_gradi": "Inclinazione del testo ripetuto (gradi, da -90 a 90; negativo = sale verso destra).",
+      "passo_px": 220,
+      "_why_passo_px": "Spazio vuoto (pixel CSS) fra una ripetizione e la successiva, in orizzontale e in verticale, oltre all'ingombro del testo inclinato: con 220 su uno schermo 1600x900 il testo compare 6-8 volte.",
+      "dimensione_carattere_px": 14,
+      "_why_dimensione_carattere_px": "Corpo del testo della filigrana in pixel CSS (carattere: quello della pagina)."
     },
     "filigrana_invisibile": {
       "_why": "Filigrana invisibile nei testi (sinonimi scelti per invito). Interruttore letto dal controllo d'avvio; l'effetto arriva con il lotto P5. Il profilo beta NON la pretende accesa (puo' seguire di qualche giorno), ma se e' accesa pretende il segreto nella variabile d'ambiente CORSO_FILIGRANA_SEGRETO, lungo almeno byte_minimi_segreto: mai in un file del repo.",

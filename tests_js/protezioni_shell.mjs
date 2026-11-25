@@ -1,7 +1,10 @@
 // PROTEZIONI P1-P2: che cosa mostra la shell quando il server rifiuta per una protezione.
 //  - pagina d'accesso: il motivo del 401 (altro dispositivo, invito scaduto, beta conclusa) compare nel riquadro
 //    degli errori; un 401 qualunque (come in alpha) non mostra nulla; un accesso rifiutato mostra il testo del motivo;
-//  - quota delle pillole (429 quota_pillole): riquadro con massimo, ore e quando si apre la prossima, e ritorno alla mappa.
+//  - quota delle pillole (429 quota_pillole): riquadro con massimo, ore e quando si apre la prossima, e ritorno alla mappa;
+//  - PROTEZIONI P4, filigrana visibile: lo strato esiste solo se il server manda il campo filigrana (alpha: mai), uno
+//    solo, aria-hidden, fuori dal tabulatore e senza focus, figlio di <body> fuori da #radice; sfondo con il testo del
+//    server (caratteri XML protetti); posizionato sul rettangolo visibile di #principale; tolto dalla pagina d'accesso.
 // Le funzioni sono quelle vere di webapp/app.js, estratte ed eseguite in un DOM jsdom (nessun server).
 // Uso, dalla radice del progetto:  JSDOM_DIR=<cartella con node_modules/jsdom> node tests_js/protezioni_shell.mjs
 // Codice d'uscita 0 = tutto verde, 1 = almeno una prova fallita.
@@ -123,6 +126,109 @@ await prova("quota delle pillole: riquadro con massimo, ore, quando riapre e rit
 await prova("la shell chiama il riquadro della quota solo per 429 quota_pillole", () => {
   assert.match(appJs, /if \(r\.status === 429 && r\.dati\.errore === "quota_pillole"\) return disegnaQuotaPillole\(el, r\.dati\);/);
   assert.match(appJs, /mostraAccesso\(dati\.errore\);/);  // 401 su una rotta qualunque: il motivo arriva alla pagina d'accesso
+});
+
+// ------------------------------------------------------------------ PROTEZIONI P4: filigrana visibile
+function ambienteFiligrana(stato) {
+  const dom = new JSDOM("<!doctype html><body><div id='radice'><header class='testata'></header><main id='principale' class='principale'></main></div></body>", { pretendToBeVisual: true });
+  const win = dom.window, doc = win.document;
+  const osservati = [], ascolti = [];
+  class FintoOsservatore { constructor(f) { this.f = f; } observe(el) { osservati.push(el); } disconnect() { osservati.length = 0; } }
+  const finestra = { addEventListener: (tipo, f, o) => ascolti.push({ tipo, f, o }), get innerHeight() { return 900; } };
+  const misurati = [];
+  const nomi = ["h", "montaFiligrana", "misuraTesto", "immagineFiligrana", "posizionaFiligrana"];
+  const corpo = `${nomi.map(sorgente).join("\n")}\nreturn { ${nomi.join(", ")} };`;
+  const f = new Function("S", "document", "Node", "window", "getComputedStyle", "ResizeObserver", corpo);
+  const S = { stato };
+  const fn = f(S, doc, win.Node, finestra, (el) => win.getComputedStyle(el), FintoOsservatore);
+  // canvas 2d assente in jsdom: la misura del testo si sostituisce qui (la vera e' provata su Chrome da layout_chrome --filigrana)
+  const misura = (testo, carattere) => { misurati.push(carattere); return testo.length * 7; };
+  return { fn, S, doc, win, osservati, ascolti, misurati, misura };
+}
+const FILIGRANA = { testo: "3fa9c2d1 · te…@esempio.it · 24/11/2026", colore: "#5b6684", opacita: 0.03, opacita_stampa: 0.25, angolo_gradi: -30, passo_px: 220, dimensione_carattere_px: 14 };
+
+await prova("filigrana: nessuno strato senza il campo del server (alpha), uno solo con il campo, tolto se sparisce", () => {
+  const { fn, S, doc, win, ascolti, osservati } = ambienteFiligrana({ email: "x" });
+  fn.montaFiligrana();
+  assert.equal(doc.querySelectorAll(".filigrana, #filigrana").length, 0);  // alpha: nessun campo, nessuno strato
+  assert.equal(ascolti.length, 0);
+  // jsdom non ha il canvas: misuraTesto lo dice con un errore, mai una misura inventata
+  assert.throws(() => { S.stato = { filigrana: FILIGRANA }; fn.montaFiligrana(); }, /canvas 2d assente/);
+  doc.getElementById("filigrana").remove();
+  const proto = win.HTMLCanvasElement.prototype;
+  proto.getContext = () => ({ set font(v) { this._f = v; }, measureText(t) { return { width: t.length * 7 }; } });
+  fn.montaFiligrana();
+  fn.montaFiligrana();  // ridisegno: sempre uno strato solo, ascolti registrati una volta
+  const strati = doc.querySelectorAll(".filigrana");
+  assert.equal(strati.length, 1);
+  const s = strati[0];
+  assert.equal(s.id, "filigrana");
+  assert.equal(s.getAttribute("aria-hidden"), "true");
+  assert.ok(!s.hasAttribute("tabindex") && s.tabIndex < 0, "lo strato non entra nel giro del tabulatore");
+  s.focus();
+  assert.notEqual(doc.activeElement, s, "lo strato non prende il focus");
+  assert.equal(s.parentElement, doc.body);  // fuori da #radice: i ridisegni della shell non lo toccano
+  assert.equal(s.children.length, 0);       // nessun testo nel DOM: lettori di schermo e Trova non lo vedono
+  assert.equal(s.textContent, "");
+  assert.equal(s.style.getPropertyValue("--filigrana-opacita"), "0.03");
+  assert.equal(s.style.getPropertyValue("--filigrana-opacita-stampa"), "0.25");
+  const svg = decodeURIComponent(s.style.backgroundImage);
+  assert.ok(svg.includes("data:image/svg+xml") && svg.includes(">3fa9c2d1 · te…@esempio.it · 24/11/2026</text>"), svg);
+  assert.ok(svg.includes('fill="&#35;5b6684"') || svg.includes('fill="#5b6684"'));
+  assert.deepEqual(ascolti.map((a) => a.tipo).sort(), ["resize", "scroll"]);
+  assert.ok(ascolti.find((a) => a.tipo === "scroll").o.passive);
+  assert.deepEqual(osservati, [doc.getElementById("principale")]);
+  S.stato = { email: "x" };  // per esempio dopo un cambio di profilo: il campo non c'e' piu'
+  fn.montaFiligrana();
+  assert.equal(doc.querySelectorAll(".filigrana").length, 0);
+});
+
+await prova("filigrana: tessera SVG con il testo protetto, inclinazione e spazio della config", () => {
+  const { fn, misura, misurati } = ambienteFiligrana(null);
+  const url = fn.immagineFiligrana({ ...FILIGRANA, testo: `a<b>&"c'` }, "Arial", misura);
+  const svg = decodeURIComponent(url.replace("data:image/svg+xml,", ""));
+  assert.ok(svg.includes(">a&#60;b&#62;&#38;&#34;c&#39;</text>"), svg);  // nessun markup iniettato dal testo
+  assert.ok(!url.includes('"') && !url.includes("<"), "dentro url(\"...\") nessun carattere che chiude la stringa");
+  assert.ok(svg.includes("rotate(-30 "));
+  assert.equal(misurati[0], "14px Arial");
+  const w = Number(svg.match(/width="(\d+)"/)[1]), a = Number(svg.match(/height="(\d+)"/)[1]);
+  const largo = 8 * 7, rad = Math.PI / 6;
+  assert.equal(w, Math.ceil(largo * Math.cos(rad) + 14 * Math.sin(rad) + 220));
+  assert.equal(a, Math.ceil(largo * Math.sin(rad) + 14 * Math.cos(rad) + 220));
+});
+
+await prova("filigrana: copre solo il rettangolo visibile di #principale, sotto la testata; nascosta se fuori vista", () => {
+  const { fn, doc } = ambienteFiligrana(null);
+  const strato = doc.createElement("div");
+  strato.id = "filigrana";
+  doc.body.append(strato);
+  const rett = (el, r) => { el.getBoundingClientRect = () => ({ ...r, right: r.left + r.width, bottom: r.top + r.height }); };
+  rett(doc.querySelector(".testata"), { left: 0, top: 0, width: 1600, height: 64 });
+  rett(doc.getElementById("principale"), { left: 300, top: 64, width: 1300, height: 2000 });
+  fn.posizionaFiligrana();
+  assert.deepEqual([strato.style.top, strato.style.left, strato.style.width, strato.style.height], ["64px", "300px", "1300px", "836px"]);
+  assert.ok(!strato.classList.contains("nascosto"));
+  rett(doc.getElementById("principale"), { left: 0, top: 500, width: 800, height: 3000 });  // schermo stretto: barra laterale sopra
+  fn.posizionaFiligrana();
+  assert.deepEqual([strato.style.top, strato.style.left, strato.style.height], ["500px", "0px", "400px"]);
+  rett(doc.getElementById("principale"), { left: 0, top: 950, width: 800, height: 100 });  // contenuti sotto la piega
+  fn.posizionaFiligrana();
+  assert.ok(strato.classList.contains("nascosto"));
+  doc.getElementById("principale").remove();
+  fn.posizionaFiligrana();
+  assert.ok(strato.classList.contains("nascosto"));
+  strato.remove();
+  fn.posizionaFiligrana();  // nessuno strato: niente da fare, nessun errore
+});
+
+await prova("filigrana: mai sulla pagina d'accesso (mostraAccesso toglie lo strato)", () => {
+  const { fn, doc } = ambiente("it", async () => ({ ok: true }));
+  const strato = doc.createElement("div");
+  strato.id = "filigrana";
+  doc.body.append(strato);
+  fn.mostraAccesso("sessione_sostituita");
+  assert.equal(doc.getElementById("filigrana"), null);
+  assert.ok(doc.getElementById("email"));
 });
 
 console.log(`\n${prove} prove superate, ${fallite.length} fallite${fallite.length ? ": " + fallite.join(" | ") : ""}`);

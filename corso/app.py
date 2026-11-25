@@ -32,6 +32,7 @@ from .limiti import ERRORE_TROPPE_RICHIESTE, ErroreLimite, Limiti
 from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
+from .filigrana_visibile import FiligranaVisibile
 from .officina import Cancello, config_officina, vista_livelli
 from .protezioni import verifica_avvio
 from .registro import SEPARATORE_OGGETTO, Registro
@@ -187,6 +188,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     if mancanti:
         raise ErroreConfigurazione(f"config/interfaccia.json: mancano i testi {mancanti} (motivi di un accesso rifiutato)")
     presentazione = carica_presentazione(cfg)
+    filigrana = FiligranaVisibile(cfg, orologio)  # PROTEZIONI P4: config controllata sempre, campo in /stato solo se attiva
     nome_cookie = cfg.prendi("account", "nome_cookie", tipo=str)
     # PROTEZIONI P2: limiti di velocita' (corso/limiti.py) e consegna registrata con quota (corso/consegna.py).
     # Con gli interruttori spenti (alpha) non contano e non scrivono nulla.
@@ -388,8 +390,12 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         Livello 1 su /api (indirizzi storici invariati), Officina su /api/officina con la dipendenza del cancello.
         """
         @app.get(f"{base}/stato")
-        def api_stato(lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
-            return motore.riepilogo(email, lingua)
+        def api_stato(request: Request, lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
+            vista = motore.riepilogo(email, lingua)
+            if filigrana.attiva:  # PROTEZIONI P4: testo costruito qui dai dati della sessione (id dell'invito)
+                sessione = sessioni.sessione_se_valida(request.cookies.get(nome_cookie))
+                vista["filigrana"] = filigrana.vista(email, sessione.invito, lingua)
+            return vista
 
         @app.get(f"{base}/percorso")
         def api_percorso(lingua: str = Depends(lingua_valida), email: str = Depends(chi)):

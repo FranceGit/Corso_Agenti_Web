@@ -26,6 +26,8 @@ const S = {
   eserciziStato: null,  // OFFICINA-V3: { numero: superato } degli esercizi del livello corrente (legenda della mappa, chiusura d'unita')
   esercizioDaAprire: null,
   glossarioDi: null,  // PILOTA: contenuto della pillola per cui sono compilate le forme del glossario
+  filigranaAscolti: false,  // PROTEZIONI P4: ascolti di scorrimento e ridimensionamento della filigrana gia' registrati
+  osservaFiligrana: null,   // PROTEZIONI P4: ResizeObserver dell'area #principale (riposiziona la filigrana)
   glossarioRegole: [],  // forme del glossario compilate (regoleGlossario)  // numero d'esercizio da aprire direttamente (pulsante «Mettilo in pratica»)
 };
 
@@ -315,6 +317,7 @@ const testoAccesso = (motivo) => t(MOTIVI_ACCESSO.includes(motivo) ? motivo : "a
 
 function mostraAccesso(motivo) {
   S.stato = null;
+  document.getElementById("filigrana")?.remove();  // PROTEZIONI P4: mai sulla pagina d'accesso
   distruggiModulo();
   radice.replaceChildren();
   const err = h("div", { class: "accesso-errore", role: "alert" });
@@ -444,6 +447,74 @@ function disegnaTutto() {
   radice.replaceChildren(testata(), h("div", { class: "corpo" }, laterale(), h("main", { class: "principale", id: "principale" })));
   if (altraPagina) paginaInCima();
   disegnaPrincipale();
+  montaFiligrana();  // PROTEZIONI P4: solo se il server manda il campo filigrana (profilo beta)
+}
+
+// ------------------------------------------------------------------ PROTEZIONI P4: filigrana visibile
+// Testo e valori di disegno arrivano dal server (GET /api/stato, campo filigrana; config protezioni.filigrana_visibile):
+// la shell non compone il testo e non ha valori propri. Un solo strato, figlio di <body> (fuori da #radice, che si
+// ridisegna), in position: fixed sopra l'area #principale: e' fuori dal flusso, quindi non sposta nulla; aria-hidden,
+// nessun focus, pointer-events: none, nessuna animazione (app.css, .filigrana). Mai sulla barra laterale (copre solo il
+// rettangolo visibile di #principale, sotto la testata) ne' sulla pagina d'accesso (mostraAccesso lo toglie).
+function montaFiligrana() {
+  const f = S.stato && S.stato.filigrana;
+  let strato = document.getElementById("filigrana");
+  if (!f) { if (strato) strato.remove(); return; }
+  if (!strato) {
+    strato = h("div", { id: "filigrana", class: "filigrana", "aria-hidden": "true" });
+    document.body.append(strato);
+  }
+  if (!S.filigranaAscolti) {
+    S.filigranaAscolti = true;
+    window.addEventListener("resize", posizionaFiligrana);
+    window.addEventListener("scroll", posizionaFiligrana, { passive: true, capture: true });
+    S.osservaFiligrana = new ResizeObserver(posizionaFiligrana);
+  }
+  const carattere = getComputedStyle(document.body).fontFamily;
+  strato.style.backgroundImage = `url("${immagineFiligrana(f, carattere, misuraTesto)}")`;
+  strato.style.setProperty("--filigrana-opacita", String(f.opacita));
+  strato.style.setProperty("--filigrana-opacita-stampa", String(f.opacita_stampa));
+  S.osservaFiligrana.disconnect();
+  const area = document.getElementById("principale");
+  if (area) S.osservaFiligrana.observe(area);
+  posizionaFiligrana();
+}
+
+/** Larghezza del testo nel carattere dato (canvas 2d: la stessa misura del disegno del browser). */
+function misuraTesto(testo, carattere) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) throw new Error("filigrana: il browser non sa misurare il testo (canvas 2d assente)");
+  ctx.font = carattere;
+  return ctx.measureText(testo).width;
+}
+
+/** Tessera SVG (data URL) ripetuta come sfondo dello strato: il testo inclinato al centro, con passo_px di spazio vuoto
+ *  attorno al suo ingombro, cosi' le ripetizioni non si toccano e la tessera si ripete senza tagli. */
+function immagineFiligrana(f, carattere, misura) {
+  const dim = f.dimensione_carattere_px;
+  const largo = misura(f.testo, `${dim}px ${carattere}`);
+  const rad = (Math.abs(f.angolo_gradi) * Math.PI) / 180;
+  const w = Math.ceil(largo * Math.cos(rad) + dim * Math.sin(rad) + f.passo_px);
+  const a = Math.ceil(largo * Math.sin(rad) + dim * Math.cos(rad) + f.passo_px);
+  const xml = (x) => String(x).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${a}">`
+    + `<text x="${w / 2}" y="${a / 2}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${f.angolo_gradi} ${w / 2} ${a / 2})"`
+    + ` fill="${xml(f.colore)}" font-size="${dim}" font-family="${xml(carattere)}">${xml(f.testo)}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** Porta lo strato sul rettangolo VISIBILE di #principale (sotto la testata, dentro la finestra del browser). */
+function posizionaFiligrana() {
+  const strato = document.getElementById("filigrana");
+  if (!strato) return;
+  const area = document.getElementById("principale");
+  const testata = document.querySelector(".testata");
+  const r = area ? area.getBoundingClientRect() : null;
+  const cima = r ? Math.max(r.top, testata ? testata.getBoundingClientRect().bottom : 0) : 0;
+  const fondo = r ? Math.min(r.bottom, window.innerHeight) : 0;
+  strato.classList.toggle("nascosto", !r || fondo <= cima || r.width <= 0);
+  if (!r) return;
+  Object.assign(strato.style, { top: `${cima}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${Math.max(0, fondo - cima)}px` });
 }
 
 /** Porta la pagina in cima: la finestra del browser (documento) e la colonna principale, che nella lezione scorre da sola. */

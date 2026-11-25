@@ -58,6 +58,7 @@
   --bonus-trama-opacita: .8;    /* PILOTA-INTEGRAZIONE: trama a puntini e bordo tratteggiato degli approfondimenti, visibili anche sugli spicchi chiusi */
   --bonus-tratto: 4 3;           /* tratteggio del bordo degli spicchi e dei campioni degli approfondimenti */
   --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
+  --filigrana-livello: 15;       /* PROTEZIONI P4: strato della filigrana sopra i contenuti (z <= 6), sotto la testata (20), la barra laterale a comparsa (40), suggerimenti, coriandoli, avvisi e finestre modali */
 }
 
 * { box-sizing: border-box; }
@@ -834,3 +835,19 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 .guidato-fatto { color: var(--ok); display: inline-flex; gap: 4px; align-items: center; }
 .guidato-esito.male { color: var(--male); margin-top: 6px; }
 .guidato-conclusione { display: flex; gap: 8px; align-items: center; color: var(--ok); font-weight: 700; margin-top: 12px; }
+
+/* ---------------------------------------------------------------- PROTEZIONI P4: filigrana visibile
+   Strato unico figlio di <body> (app.js, montaFiligrana/posizionaFiligrana): fixed = fuori dal flusso, non sposta nulla;
+   non riceve clic ne' selezione; aria-hidden nel DOM; nessuna animazione. Colore, opacita', angolo, spazio e corpo
+   arrivano dal server (config protezioni.filigrana_visibile): qui solo il modo di stare sulla pagina. */
+.filigrana {
+  position: fixed; z-index: var(--filigrana-livello); pointer-events: none; user-select: none; -webkit-user-select: none;
+  background-repeat: repeat; opacity: var(--filigrana-opacita);
+}
+/* in stampa (anche «salva come PDF») copre ogni pagina intera, piu' marcata; senza print-color-adjust lo sfondo non si stampa */
+@media print {
+  .filigrana {
+    inset: 0 !important; width: auto !important; height: auto !important; opacity: var(--filigrana-opacita-stampa);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}

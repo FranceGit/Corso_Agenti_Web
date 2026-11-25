@@ -27,11 +27,10 @@ MODALITA_INVITI = "inviti"
 VARIABILE_SEGRETO_FILIGRANA = "CORSO_FILIGRANA_SEGRETO"
 PREFISSO_DOCUMENTAZIONE = "_why"  # chiavi di documentazione: ammesse nei file di differenze, mai applicate
 # Interruttori che il controllo d'avvio pretende accesi in beta ma il cui effetto arriva con un lotto successivo
-# (P4 filigrana visibile, P5 filigrana invisibile; P3 registro realizzato: corso/registro.py). Finche' restano in
-# questo elenco il server lo scrive nel log a ogni avvio: mai un interruttore acceso che non fa nulla in silenzio.
+# (P5 filigrana invisibile; realizzati: P3 registro, corso/registro.py; P4 filigrana visibile, corso/filigrana_visibile.py).
+# Finche' restano in questo elenco il server lo scrive nel log a ogni avvio: mai un interruttore acceso che non fa nulla in silenzio.
 # Chi realizza il lotto toglie la sua voce.
 NON_ANCORA_REALIZZATE = (
-    ("protezioni", "filigrana_visibile", "attiva"),
     ("protezioni", "filigrana_invisibile", "attiva"),
 )
 

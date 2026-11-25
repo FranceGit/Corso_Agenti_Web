@@ -26,6 +26,18 @@
 //      allora e' ammesso solo se la linguetta «continua ↓» della finestra ③ e' visibile e se, portato in vista come fa
 //      il browser (scorrimento minimo con lo scroll-padding della finestra), sta intero e scoperto. Parametri e motivi
 //      in CRITERIO_COMANDI (con la variante severa coperto_in_apertura_sempre_difetto); zero comandi esaminati = rosso.
+//  --filigrana (PROTEZIONI P4): il server di collaudo parte con la filigrana visibile accesa
+//      (server_collaudo.py --filigrana) e si aggiungono, a ogni lezione e risoluzione e sulla mappa:
+//  (7) lo strato .filigrana esiste una sola volta, e' aria-hidden, non prende il focus ne' i clic (pointer-events
+//      none: ogni comando della finestra ③ in vista, colpito nel suo centro, risponde lui e non lo strato), non si
+//      seleziona, copre esattamente il rettangolo visibile di #principale e mai la barra laterale, porta il testo
+//      mandato dal server; togliendolo, nessun elemento della pagina cambia posizione o misura (layout invariato);
+//  (8) contrasto: per ogni testo visibile di #principale (in ogni passo, IT ed EN, a 1600x900) il rapporto fra il colore
+//      del testo e il suo sfondo, con la filigrana nel caso peggiore (un tratto della filigrana dietro al testo, dietro
+//      allo sfondo o dietro a entrambi), resta >= CONTRASTO.minimo dove senza filigrana lo era gia'. Le coppie gia'
+//      sotto la soglia senza filigrana sono contate a parte (non le peggiora la filigrana di questo lotto: si
+//      riporta di quanto calano). Misure in <uscita>/contrasto_filigrana.json.
+//      Senza --filigrana (profilo alpha di oggi) si controlla invece che lo strato NON esista.
 // Esito su <uscita>/esito_layout.txt, codice d'uscita 0 (tutto verde) / 1 (difetti) / 2 (errore di avvio).
 // Foto: una per lezione a 1600x900 in <uscita>/<pid>.png; misure della colonna ② in <uscita>/misure_colonna2.json.
 import fs from "node:fs";
@@ -83,6 +95,9 @@ const SOLO = argomento("solo", false) ? new Set(argomento("solo", false).split("
 const ESCLUDI = argomento("escludi", false) ? new Set(argomento("escludi", false).split(",")) : null;
 const FOTO = !process.argv.includes("--senza-foto");
 const LINGUA = argomento("lingua", false) || LINGUA_PREDEFINITA;
+const FILIGRANA = process.argv.includes("--filigrana");
+// (8) PROTEZIONI P4: soglia WCAG 2.x AA per il testo normale
+const CONTRASTO = { minimo: 4.5, minimo_why: "WCAG 2.x livello AA, testo normale (PROGETTO_PROTEZIONI §2.2.1 punto 5)" };
 if (!process.env.JSDOM_DIR) { console.error("manca JSDOM_DIR (cartella con node_modules/puppeteer-core)"); process.exit(2); }
 const puppeteer = createRequire(path.join(process.env.JSDOM_DIR, "/"))("puppeteer-core");
 fs.mkdirSync(USCITA, { recursive: true });
@@ -104,7 +119,7 @@ try {
 const cartellaStato = fs.mkdtempSync(path.join(os.tmpdir(), "layout_chrome_"));
 // non staccato (detached: false): resta nel gruppo di processi dello script, cosi' anche chi uccide il gruppo intero
 // (tetto di tempo, Ctrl+C nel terminale) spegne il server; uvicorn senza --workers e' un solo processo.
-const server = spawn(PYTHON, [path.join(RADICE, "esercizi", "collaudo", "server_collaudo.py"), String(PORTA), cartellaStato],
+const server = spawn(PYTHON, [path.join(RADICE, "esercizi", "collaudo", "server_collaudo.py"), String(PORTA), cartellaStato, ...(FILIGRANA ? ["--filigrana"] : [])],
   { cwd: RADICE, stdio: ["ignore", "ignore", "pipe"], detached: false });
 let erroreServer = "";
 server.stderr.on("data", (d) => { erroreServer += d.toString(); });
@@ -360,6 +375,127 @@ function colonnaDue() {
   return { larghezza: Math.round(utileW), altezza_disponibile: Math.round(fondo - r.top - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)), altezza_attuale: Math.round(r.height) };
 }
 
+// ------------------------------------------------------------------ (7) (8) PROTEZIONI P4: filigrana visibile
+/** (7) Lo strato della filigrana: presenza (o assenza senza --filigrana), accessibilita', clic, copertura, layout. */
+function filigranaNellaPagina(args) {
+  const { attesa, testo, selComandi } = args;
+  const strati = document.querySelectorAll(".filigrana, #filigrana");
+  const problemi = [];
+  if (!attesa) { if (strati.length) problemi.push(`(7) strato della filigrana presente senza --filigrana (${strati.length})`); return { problemi, confrontati: 0 }; }
+  if (strati.length !== 1) { problemi.push(`(7) strati della filigrana: ${strati.length} invece di 1`); return { problemi, confrontati: 0 }; }
+  const s = strati[0];
+  const cs = getComputedStyle(s);
+  if (s.getAttribute("aria-hidden") !== "true") problemi.push("(7) strato senza aria-hidden=true");
+  if (s.closest("[aria-hidden='false']") || s.querySelector("*")) problemi.push("(7) strato con figli o dentro un contenitore leggibile");
+  if (s.hasAttribute("tabindex") || s.tabIndex >= 0) problemi.push("(7) strato raggiungibile col tabulatore");
+  s.focus(); if (document.activeElement === s) problemi.push("(7) lo strato prende il focus");
+  if (cs.pointerEvents !== "none") problemi.push(`(7) pointer-events ${cs.pointerEvents}`);
+  if (cs.userSelect !== "none") problemi.push(`(7) user-select ${cs.userSelect}`);
+  if (cs.position !== "fixed") problemi.push(`(7) position ${cs.position} (deve stare fuori dal flusso)`);
+  if (cs.animationName !== "none" || (cs.transitionDuration !== "0s" && cs.transitionProperty !== "none" && cs.transitionDuration.split(",").some((d) => parseFloat(d) > 0))) problemi.push("(7) strato animato");
+  const bg = decodeURIComponent(cs.backgroundImage);
+  const atteso = testo.replace(/&/g, "&#38;").replace(/</g, "&#60;").replace(/>/g, "&#62;").replace(/"/g, "&#34;").replace(/'/g, "&#39;");
+  if (!bg.includes("data:image/svg+xml") || !bg.includes(`>${atteso}</text>`)) problemi.push("(7) lo sfondo dello strato non porta il testo mandato dal server");
+  // copertura: il rettangolo visibile di #principale (sotto la testata), mai la barra laterale
+  const area = document.getElementById("principale").getBoundingClientRect();
+  const testata = document.querySelector(".testata").getBoundingClientRect();
+  const r = s.getBoundingClientRect();
+  const cima = Math.max(area.top, testata.bottom), fondo = Math.min(area.bottom, innerHeight);
+  if (fondo > cima && [r.left - area.left, r.width - area.width, r.top - cima, r.bottom - fondo].some((d) => Math.abs(d) > 1)) {
+    problemi.push(`(7) strato ${JSON.stringify([r.left, r.top, r.width, r.height].map(Math.round))} diverso dall'area visibile dei contenuti ${JSON.stringify([area.left, cima, area.width, fondo - cima].map(Math.round))}`);
+  }
+  const lat = document.querySelector(".laterale");
+  if (lat && lat.checkVisibility()) {
+    const l = lat.getBoundingClientRect();
+    const sopra = Math.min(r.right, l.right) - Math.max(r.left, l.left) > 0.5 && Math.min(r.bottom, l.bottom) - Math.max(r.top, l.top) > 0.5;
+    if (sopra && getComputedStyle(lat).position !== "fixed") problemi.push("(7) lo strato copre la barra laterale");
+  }
+  // clic: ogni comando della finestra ③ in vista, colpito nel suo centro, risponde lui (lo strato non intercetta nulla)
+  const F = document.querySelector("#area-scheda .finestra-comandi");
+  if (F) {
+    for (const el of F.querySelectorAll(selComandi)) {
+      const q = el.getBoundingClientRect();
+      if (q.width < 1 || q.height < 1 || !el.checkVisibility({ visibilityProperty: true })) continue;
+      const x = q.left + q.width / 2, y = q.top + q.height / 2;
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const colpito = document.elementFromPoint(x, y);
+      if (colpito === s) problemi.push("(7) un clic su un comando della finestra ③ colpisce lo strato");
+    }
+  }
+  // layout invariato: posizioni e misure di ogni elemento con lo strato e senza
+  const elementi = [...document.querySelectorAll("#radice *")];
+  const foto = () => elementi.map((e) => { const q = e.getBoundingClientRect(); return `${q.left.toFixed(1)},${q.top.toFixed(1)},${q.width.toFixed(1)},${q.height.toFixed(1)}`; });
+  const con = foto();
+  const prima = s.style.display;
+  s.style.display = "none";
+  const senza = foto();
+  s.style.display = prima;
+  const diversi = elementi.filter((e, i) => con[i] !== senza[i]);
+  if (diversi.length) problemi.push(`(7) togliendo lo strato cambiano ${diversi.length} elementi (primo: ${diversi[0].tagName.toLowerCase()}.${diversi[0].className})`);
+  return { problemi, confrontati: elementi.length };
+}
+
+/** (8) Coppie (colore del testo, sfondo) dei testi visibili di #principale, con il contrasto senza filigrana e nel caso
+ *  peggiore con la filigrana. Sfondo = composizione dei background-color degli antenati fino al primo opaco (i
+ *  gradienti contano con il loro background-color; testi dentro gli SVG delle animazioni esclusi: non usano color). */
+function contrastoNellaPagina(args) {
+  const { colore, opacita } = args;
+  const rgba = (x) => { const m = x.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const sopra = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);  // a (con alfa) sopra b (opaco)
+  const hex = (h) => { const x = h.length === 4 ? h.slice(1).split("").map((c) => c + c).join("") : h.slice(1); return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)).concat(1); };
+  const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const rapporto = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const W = hex(colore); W[3] = opacita;
+  const sfondo = (el) => {
+    const strati = [];
+    for (let x = el; x; x = x.parentElement) {
+      const c = rgba(getComputedStyle(x).backgroundColor);
+      if (c && c[3] > 0) { strati.push(c); if (c[3] >= 1) break; }
+    }
+    let fondo = [255, 255, 255, 1];  // tela del browser sotto a tutto
+    for (let i = strati.length - 1; i >= 0; i--) fondo = sopra(strati[i], fondo);
+    return fondo;
+  };
+  const coppie = {};
+  const giro = document.createTreeWalker(document.getElementById("principale"), NodeFilter.SHOW_TEXT);
+  for (let t = giro.nextNode(); t; t = giro.nextNode()) {
+    const el = t.parentElement;
+    if (!t.textContent.trim() || !el || el.closest("svg, script, style, option, .sr") || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const B = sfondo(el);
+    const T = sopra(rgba(getComputedStyle(el).color), B);
+    const Bf = sopra(W, B), Tf = sopra(W, T);
+    const base = rapporto(T, B);
+    const peggiore = Math.min(rapporto(Tf, Bf), rapporto(T, Bf), rapporto(Tf, B));
+    const chiave = `${T.slice(0, 3).map(Math.round).join(",")}|${B.slice(0, 3).map(Math.round).join(",")}`;
+    const c = coppie[chiave] ??= { testo: T.slice(0, 3).map(Math.round), sfondo: B.slice(0, 3).map(Math.round), base, peggiore, testi: 0, esempio: "" };
+    c.testi += 1;
+    if (!c.esempio) c.esempio = `${el.tagName.toLowerCase()}${typeof el.className === "string" && el.className ? "." + el.className.split(" ")[0] : ""} «${t.textContent.trim().slice(0, 40)}»`;
+  }
+  return coppie;
+}
+const contrasti = {};  // (8) coppie raccolte in tutto il giro
+function raccogliContrasti(coppie) { for (const [k, c] of Object.entries(coppie)) { if (!contrasti[k]) contrasti[k] = c; else contrasti[k].testi += c.testi; } }
+async function datiFiligrana(page) {
+  return page.evaluate(async () => {
+    const r = await fetch(`/api/stato?lingua=${document.documentElement.lang}`, { credentials: "same-origin" });
+    return (await r.json()).filigrana || null;
+  });
+}
+async function controllaFiligrana(page, dove, problemi) {
+  const f = FILIGRANA ? await datiFiligrana(page) : null;
+  if (FILIGRANA && !f) { problemi.push(`[${dove}] (7) il server non manda il campo filigrana in /api/stato`); return; }
+  const esito = await page.evaluate(filigranaNellaPagina, { attesa: FILIGRANA, testo: f ? f.testo : "", selComandi: CRITERIO_COMANDI.comandi });
+  confrontiLayout += esito.confrontati;
+  for (const x of esito.problemi) problemi.push(`[${dove}] ${x}`);
+}
+async function misuraContrasto(page) {
+  const f = await datiFiligrana(page);
+  const opacita = await page.evaluate(() => Number(getComputedStyle(document.getElementById("filigrana")).opacity));
+  if (Math.abs(opacita - f.opacita) > 1e-6) throw new Error(`(8) opacita' dello strato ${opacita} invece di ${f.opacita} (config)`);
+  raccogliContrasti(await page.evaluate(contrastoNellaPagina, { colore: f.colore, opacita }));
+}
+let confrontiLayout = 0;
+
 // ------------------------------------------------------------------ navigazione
 async function apriLezione(page, voce) {
   await page.evaluate((id) => {
@@ -446,7 +582,15 @@ try {
   await page.click("form button[type=submit]");
   await page.waitForSelector(".laterale .voce .sigla", { timeout: 15000 });
   scrivi(`# Prova della disposizione su Chrome vero — ${new Date().toISOString()}`);
-  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}; lingua: ${LINGUA}${ESCLUDI ? `; escluse: ${[...ESCLUDI].join(", ")}` : ""}`);
+  scrivi(`# risoluzioni: ${RISOLUZIONI.map((r) => r.join("x")).join(", ")}; livelli: ${LIVELLI.join(", ")}; lingua: ${LINGUA}${ESCLUDI ? `; escluse: ${[...ESCLUDI].join(", ")}` : ""}; filigrana: ${FILIGRANA ? "accesa (7, 8)" : "spenta (7: strato assente)"}`);
+  {  // (7) (8) anche sulla mappa, prima di aprire le lezioni
+    const problemiMappa = [];
+    await pausa(ATTESA_STABILE_MS);
+    await controllaFiligrana(page, "mappa", problemiMappa);
+    if (FILIGRANA) await misuraContrasto(page);
+    if (problemiMappa.length) { difetti.push("mappa"); scrivi("NO mappa"); for (const x of problemiMappa) scrivi(`   ${x}`); }
+    else scrivi("OK mappa (7)");
+  }
   let lezioniProvate = 0;
   let comandiEsaminati = 0; // (6): somma su lezioni, risoluzioni e passi; a zero la guardia non ha visto nulla e fallisce
   for (const livello of LIVELLI) {
@@ -468,6 +612,7 @@ try {
         await apriLezione(page, voce);
         const m = await page.evaluate(misuraNellaPagina, { tolleranza: TOLLERANZA_PX, banda: BANDA_RIGA_PX, minScena: MIN_SCENA_VISIBILE_PX });
         for (const x of m.problemi) problemi.push(`[${w}x${hgt}] ${x}`);
+        await controllaFiligrana(page, `${w}x${hgt}`, problemi);  // (7)
         misureColonna2[pid][`${w}x${hgt}`] = { colonna2: await page.evaluate(colonnaDue), finestre: m.finestre };
         if (FOTO && `${w}x${hgt}` === RISOLUZIONE_FOTO) await page.screenshot({ path: path.join(USCITA, `${pid}.png`) });
         // (6) comandi della finestra ③ in ogni passo, a questa risoluzione; poi si torna al primo passo
@@ -490,6 +635,7 @@ try {
         for (let k = 0; k < n; k++) {
           if (k > 0) await vaiAlPasso(page, k);
           for (const x of await page.evaluate(testiVietatiNellaPagina, { regola: PAROLE_VIETATE.source, ammesse })) problemi.push(`[${lingua} passo ${k + 1}] (4) ${x}`);
+          if (FILIGRANA) await misuraContrasto(page);  // (8)
         }
         if (lingua !== LINGUA) await cambiaLingua(page, LINGUA);
       }
@@ -504,6 +650,21 @@ try {
     }
   }
   fs.writeFileSync(path.join(USCITA, "misure_colonna2.json"), JSON.stringify(misureColonna2, null, 1));
+  scrivi(`\n(7) filigrana ${FILIGRANA ? "accesa" : "spenta"}: elementi confrontati con e senza strato (somma sulle pagine): ${confrontiLayout}`);
+  if (FILIGRANA) {
+    const tutte = Object.values(contrasti).sort((a, b) => a.peggiore - b.peggiore);
+    const sopraSoglia = tutte.filter((c) => c.base >= CONTRASTO.minimo);
+    const cadute = sopraSoglia.filter((c) => c.peggiore < CONTRASTO.minimo);
+    const giaSotto = tutte.filter((c) => c.base < CONTRASTO.minimo);
+    fs.writeFileSync(path.join(USCITA, "contrasto_filigrana.json"), JSON.stringify({ soglia: CONTRASTO, coppie: tutte }, null, 1));
+    const minimo = sopraSoglia.length ? Math.min(...sopraSoglia.map((c) => c.peggiore)) : null;
+    scrivi(`(8) contrasto: ${tutte.length} coppie colore/sfondo (${tutte.reduce((n, c) => n + c.testi, 0)} testi); ${sopraSoglia.length} >= ${CONTRASTO.minimo} senza filigrana, minimo nel caso peggiore con la filigrana ${minimo === null ? "-" : minimo.toFixed(2)}:1; scese sotto la soglia: ${cadute.length}`);
+    for (const c of cadute) { scrivi(`NO (8) ${c.esempio}: ${c.base.toFixed(2)} -> ${c.peggiore.toFixed(2)} (testo ${c.testo} su ${c.sfondo})`); }
+    if (giaSotto.length) scrivi(`(8) coppie gia' sotto ${CONTRASTO.minimo} senza filigrana (non di questo lotto): ${giaSotto.length}; calo massimo con la filigrana ${Math.max(...giaSotto.map((c) => c.base - c.peggiore)).toFixed(2)}`);
+    for (const c of giaSotto) scrivi(`   gia' sotto: ${c.esempio}: ${c.base.toFixed(2)} -> ${c.peggiore.toFixed(2)}`);
+    if (!tutte.length) scrivi("NO (8): nessun testo misurato");
+    if (cadute.length || !tutte.length) difetti.push("contrasto");
+  }
   scrivi(`\n(6) comandi della finestra ③ esaminati (lezioni x risoluzioni x passi): ${comandiEsaminati}`);
   if (lezioniProvate > 0 && comandiEsaminati === 0) scrivi("NO (6): zero comandi esaminati in tutto il giro: il selettore della finestra ③ o dei comandi non trova nulla");
   scrivi(`\n${lezioniProvate} lezioni provate, ${difetti.length} con difetti${difetti.length ? ": " + difetti.join(", ") : ""}`);
