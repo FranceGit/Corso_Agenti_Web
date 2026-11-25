@@ -22,6 +22,11 @@ per le domande delle pillole nelle fasce di config officina.domande_lunghezza_op
 anelli futuri), in ogni livello ogni opzione deve stare entro la tolleranza (frazione) dalla media delle lunghezze
 delle opzioni del livello, in caratteri, in ogni lingua elencata. Un livello fuori misura ferma l'inserimento come una
 domanda non erogabile (riga «OPZIONI FUORI MISURA»): chi e' sveglio indovinerebbe la risposta dalla forma.
+
+LIVELLO 1, stessa regola (L1 TRENTA 25/11/2026, decisione di France): con officina.domande_lunghezza_opzioni.livello1
+true la stessa tolleranza e le stesse lingue valgono per tutte le domande dei lotti del livello 1 (nessun filtro per
+fascia: il livello 1 non ha fasce). Unica deroga: le voci di eccezioni_livello1 (domanda, livello della domanda, lingua,
+_why obbligatorio), dichiarate una per una in config e mai implicite.
 """
 from __future__ import annotations
 
@@ -109,30 +114,47 @@ def catalogo_su(corso: dict, dati_config: dict) -> Catalogo:
     return Catalogo(Config(dati, "config con corso temporaneo"))
 
 
-def opzioni_fuori_misura(corso: dict, domande: list[dict], dati_config: dict) -> dict[str, list[str]]:
+def opzioni_fuori_misura(corso: dict, domande: list[dict], dati_config: dict, *, livello: int) -> dict[str, list[str]]:
     """{id domanda: [motivi]} per i livelli con un'opzione fuori dalla tolleranza di lunghezza (vedi docstring del
-    modulo). Solo per le domande delle pillole nelle fasce della regola; le altre non si guardano. Regola letta dalla
-    config con accesso stretto: una chiave mancante e' un errore che la nomina, mai un valore di ripiego."""
+    modulo). Livello 2 (Officina): solo le domande delle pillole nelle fasce della regola; le altre non si guardano.
+    Livello 1: tutte le domande se la regola e' attiva (livello1), salvo le eccezioni dichiarate (eccezioni_livello1).
+    Regola letta dalla config con accesso stretto: una chiave mancante e' un errore che la nomina, mai un valore di
+    ripiego."""
     cfg = Config(dati_config, "config")
-    toll = cfg.prendi("officina", "domande_lunghezza_opzioni", "tolleranza", tipo=(int, float))
-    lingue = cfg.prendi("officina", "domande_lunghezza_opzioni", "lingue", tipo=list)
-    fasce = cfg.prendi("officina", "domande_lunghezza_opzioni", "fasce", tipo=list)
+    regola = ("officina", "domande_lunghezza_opzioni")
+    toll = cfg.prendi(*regola, "tolleranza", tipo=(int, float))
+    lingue = cfg.prendi(*regola, "lingue", tipo=list)
     if not 0 < toll < 1:
         raise ErroreInserimento(f"officina.domande_lunghezza_opzioni.tolleranza: {toll} fuori da (0, 1)")
-    fascia_di = {p["id"]: p.get("fascia") for m in corso["moduli"] for p in m["pillole"]}
+    if livello == 2:
+        fasce = cfg.prendi(*regola, "fasce", tipo=list)
+        fascia_di = {p["id"]: p.get("fascia") for m in corso["moduli"] for p in m["pillole"]}
+        da_guardare = [d for d in domande if fascia_di.get(d["pillola"]) in fasce]
+        eccezioni: set[tuple[str, str, str]] = set()
+    elif livello == 1:
+        da_guardare = domande if cfg.prendi(*regola, "livello1", tipo=bool) else []
+        eccezioni = set()
+        for e in cfg.prendi(*regola, "eccezioni_livello1", tipo=list):
+            if not (isinstance(e, dict) and str(e.get("_why", "")).strip() and e.get("livello") in ("livello1", "livello2")
+                    and e.get("lingua") in lingue and e.get("domanda")):
+                raise ErroreInserimento(f"officina.domande_lunghezza_opzioni.eccezioni_livello1: voce non valida {e} "
+                                        "(servono domanda, livello livello1/livello2, lingua della regola, _why)")
+            eccezioni.add((e["domanda"], e["livello"], e["lingua"]))
+    else:
+        raise ErroreInserimento(f"livello {livello} sconosciuto (1 o 2)")
     esiti: dict[str, list[str]] = {}
-    for d in domande:
-        if fascia_di.get(d["pillola"]) not in fasce:
-            continue
+    for d in da_guardare:
         motivi = []
-        for livello in ("livello1", "livello2"):
-            opzioni = d[livello]["opzioni"]
+        for parte in ("livello1", "livello2"):
+            opzioni = d[parte]["opzioni"]
             for lingua in lingue:
+                if (d["id"], parte, lingua) in eccezioni:
+                    continue
                 lunghezze = {o["id"]: len(o["testo"][lingua]) for o in opzioni}
                 media = sum(lunghezze.values()) / len(lunghezze)
                 fuori = [f"{oid} {n}" for oid, n in lunghezze.items() if abs(n - media) > toll * media]
                 if fuori:
-                    motivi.append(f"{livello} [{lingua}] media {media:.0f} caratteri, ammesso "
+                    motivi.append(f"{parte} [{lingua}] media {media:.0f} caratteri, ammesso "
                                   f"{media * (1 - toll):.0f}-{media * (1 + toll):.0f}: fuori {', '.join(fuori)}")
         if motivi:
             esiti[d["id"]] = motivi
@@ -164,11 +186,10 @@ def main(argv: list[str]) -> int:
     for did, m in errori.items():
         print(f"NON EROGABILE {did}: " + "; ".join(m))
     print(f"domande nei lotti: {len(domande)}, erogabili: {len(domande) - len(errori)}")
-    forma = opzioni_fuori_misura(corso, domande, dati_config) if livello == 2 else {}
+    forma = opzioni_fuori_misura(corso, domande, dati_config, livello=livello)
     for did, m in forma.items():
         print(f"OPZIONI FUORI MISURA {did}: " + "; ".join(m))
-    if livello == 2:
-        print(f"forma delle opzioni: {len(forma)} domande fuori misura")
+    print(f"forma delle opzioni: {len(forma)} domande fuori misura")
     if errori or forma:
         print("corso NON modificato")
         return 1

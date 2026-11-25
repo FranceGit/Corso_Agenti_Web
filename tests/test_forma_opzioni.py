@@ -1,6 +1,7 @@
 """RITOCCHI-BIBBIA (24/11/2026), regola R34 della Bibbia (C5 Q1: opzioni lunghe uguali): il validatore dei lotti
 (strumenti/inserisci_domande.py) rifiuta, nelle pillole dell'Officina delle fasce in config
-officina.domande_lunghezza_opzioni, un livello con un'opzione fuori dalla tolleranza di lunghezza dalla media."""
+officina.domande_lunghezza_opzioni, un livello con un'opzione fuori dalla tolleranza di lunghezza dalla media.
+L1 TRENTA (25/11/2026): la stessa regola vale per tutti i lotti del Livello 1 (livello1, eccezioni_livello1)."""
 from __future__ import annotations
 
 import copy
@@ -50,13 +51,13 @@ def test_la_regola_sta_in_config_con_il_suo_perche():
 
 def test_tutti_i_lotti_dell_officina_rispettano_la_forma_delle_opzioni():
     """Le schede di nucleo O0-O5 pareggiate nel giro di ritocchi; vale anche per i lotti degli anelli futuri."""
-    assert ins.opzioni_fuori_misura(corso_l2(), domande_officina(), config()) == {}
+    assert ins.opzioni_fuori_misura(corso_l2(), domande_officina(), config(), livello=2) == {}
 
 
 @pytest.mark.parametrize("lingua", ["it", "en"])
 def test_un_livello_sbilanciato_nel_nucleo_e_segnalato(lingua):
     d = sbilancia(domanda("nucleo"), lingua)
-    esiti = ins.opzioni_fuori_misura(corso_l2(), [d], config())
+    esiti = ins.opzioni_fuori_misura(corso_l2(), [d], config(), livello=2)
     assert list(esiti) == [d["id"]]
     assert len(esiti[d["id"]]) == 1 and esiti[d["id"]][0].startswith(f"livello1 [{lingua}]")
     assert f"fuori {d['livello1']['opzioni'][0]['id']} " in esiti[d["id"]][0]
@@ -64,18 +65,18 @@ def test_un_livello_sbilanciato_nel_nucleo_e_segnalato(lingua):
 
 def test_le_fasce_fuori_regola_non_si_guardano():
     d = sbilancia(domanda("bonus"), "it")
-    assert ins.opzioni_fuori_misura(corso_l2(), [d], config()) == {}
+    assert ins.opzioni_fuori_misura(corso_l2(), [d], config(), livello=2) == {}
 
 
 def test_regola_mancante_o_sbagliata_e_un_errore_esplicito():
     dati = config()
     del dati["officina"]["domande_lunghezza_opzioni"]["tolleranza"]
     with pytest.raises(ErroreConfigurazione, match="domande_lunghezza_opzioni.tolleranza"):
-        ins.opzioni_fuori_misura(corso_l2(), [domanda("nucleo")], dati)
+        ins.opzioni_fuori_misura(corso_l2(), [domanda("nucleo")], dati, livello=2)
     dati = config()
     dati["officina"]["domande_lunghezza_opzioni"]["tolleranza"] = 1.5
     with pytest.raises(ins.ErroreInserimento, match="fuori da"):
-        ins.opzioni_fuori_misura(corso_l2(), [domanda("nucleo")], dati)
+        ins.opzioni_fuori_misura(corso_l2(), [domanda("nucleo")], dati, livello=2)
 
 
 @pytest.fixture
@@ -189,3 +190,104 @@ def test_la_misura_per_lotto_vede_un_lotto_sbilanciato_anche_se_l_insieme_e_in_r
     assert quote_oltre_la_soglia(a + b, 0.5, ["it", "en"]) == {}
     assert quote_oltre_la_soglia(a, 0.5, ["it", "en"]) == {2: 1.0}
     assert quote_oltre_la_soglia(b, 0.5, ["it", "en"]) == {4: 1.0}
+
+
+# L1 TRENTA (25/11/2026, decisione di France): la regola delle opzioni di lunghezza simile vale anche per il Livello 1
+# (config officina.domande_lunghezza_opzioni: stessa tolleranza e stesse lingue, livello1, eccezioni_livello1).
+FILE_CORSO_L1 = RADICE_PROGETTO / "dati" / "corso_v1.json"
+
+
+def corso_l1() -> dict:
+    return json.loads(FILE_CORSO_L1.read_text(encoding="utf-8"))
+
+
+def lotti_livello1() -> list[Path]:
+    """I lotti degli autori del livello 1: quelli che lo strumento manda al corso del livello 1."""
+    return [f for f in sorted(CARTELLA_LOTTI.glob("*.json"))
+            if ins.livello_dei_lotti(json.loads(f.read_text(encoding="utf-8"))) == 1]
+
+
+def domande_livello1() -> list[dict]:
+    return [d for f in lotti_livello1() for d in json.loads(f.read_text(encoding="utf-8"))]
+
+
+def con_eccezioni(eccezioni: list[dict], livello1: bool = True) -> dict:
+    dati = config()
+    dati["officina"]["domande_lunghezza_opzioni"].update(livello1=livello1, eccezioni_livello1=eccezioni)
+    return dati
+
+
+def test_la_regola_del_livello1_sta_in_config_con_il_suo_perche():
+    r = config()["officina"]["domande_lunghezza_opzioni"]
+    assert r["_why_livello1"] and r["livello1"] is True
+    assert r["_why_eccezioni_livello1"] and isinstance(r["eccezioni_livello1"], list)
+    assert all(e["_why"].strip() for e in r["eccezioni_livello1"])
+    assert lotti_livello1(), "nessun lotto del livello 1 trovato"
+
+
+def test_tutti_i_lotti_del_livello1_rispettano_la_forma_delle_opzioni():
+    assert ins.opzioni_fuori_misura(corso_l1(), domande_livello1(), config(), livello=1) == {}
+
+
+def test_ogni_eccezione_del_livello1_serve_davvero():
+    """Senza le eccezioni, ogni livello-lingua dichiarato deve risultare fuori misura (altrimenti l'eccezione va tolta)."""
+    r = config()["officina"]["domande_lunghezza_opzioni"]
+    senza = ins.opzioni_fuori_misura(corso_l1(), domande_livello1(), con_eccezioni([]), livello=1)
+    for e in r["eccezioni_livello1"]:
+        motivi = senza.get(e["domanda"], [])
+        assert any(m.startswith(f"{e['livello']} [{e['lingua']}]") for m in motivi), f"eccezione inutile: {e}"
+
+
+def domanda_l1() -> dict:
+    return copy.deepcopy(domande_livello1()[0])
+
+
+@pytest.mark.parametrize("lingua", ["it", "en"])
+def test_un_livello_sbilanciato_nel_livello1_e_segnalato(lingua):
+    d = sbilancia(domanda_l1(), lingua)
+    esiti = ins.opzioni_fuori_misura(corso_l1(), [d], config(), livello=1)
+    assert list(esiti) == [d["id"]] and len(esiti[d["id"]]) == 1
+    assert esiti[d["id"]][0].startswith(f"livello1 [{lingua}]")
+
+
+def test_un_eccezione_dichiarata_copre_solo_il_suo_livello_lingua():
+    d = sbilancia(sbilancia(domanda_l1(), "it"), "en")
+    dati = con_eccezioni([{"domanda": d["id"], "livello": "livello1", "lingua": "it", "_why": "prova"}])
+    esiti = ins.opzioni_fuori_misura(corso_l1(), [d], dati, livello=1)
+    assert len(esiti[d["id"]]) == 1 and esiti[d["id"]][0].startswith("livello1 [en]")
+
+
+@pytest.mark.parametrize("voce", [
+    {"domanda": "X", "livello": "livello1", "lingua": "it"},
+    {"domanda": "X", "livello": "livello1", "lingua": "it", "_why": " "},
+    {"domanda": "X", "livello": "livello3", "lingua": "it", "_why": "prova"},
+    {"domanda": "X", "livello": "livello1", "lingua": "fr", "_why": "prova"},
+])
+def test_un_eccezione_non_valida_e_un_errore_esplicito(voce):
+    with pytest.raises(ins.ErroreInserimento, match="eccezioni_livello1"):
+        ins.opzioni_fuori_misura(corso_l1(), [domanda_l1()], con_eccezioni([voce]), livello=1)
+
+
+def test_regola_del_livello1_spenta_o_mancante():
+    d = sbilancia(domanda_l1(), "it")
+    assert ins.opzioni_fuori_misura(corso_l1(), [d], con_eccezioni([], livello1=False), livello=1) == {}
+    dati = config()
+    del dati["officina"]["domande_lunghezza_opzioni"]["livello1"]
+    with pytest.raises(ErroreConfigurazione, match="domande_lunghezza_opzioni.livello1"):
+        ins.opzioni_fuori_misura(corso_l1(), [d], dati, livello=1)
+    with pytest.raises(ins.ErroreInserimento, match="livello 3"):
+        ins.opzioni_fuori_misura(corso_l1(), [d], config(), livello=3)
+
+
+def test_il_validatore_ferma_un_lotto_del_livello1_fuori_misura(tmp_path, capsys):
+    d = sbilancia(domanda_l1(), "en")
+    prima = FILE_CORSO_L1.read_text(encoding="utf-8")
+    assert ins.main(["x", "--verifica", str(scrivi_lotto(tmp_path, [d]))]) == 1
+    out = capsys.readouterr().out
+    assert f"OPZIONI FUORI MISURA {d['id']}: livello1 [en]" in out and "forma delle opzioni: 1 domande fuori misura" in out
+    assert FILE_CORSO_L1.read_text(encoding="utf-8") == prima
+
+
+def test_il_validatore_lascia_passare_un_lotto_del_livello1_in_misura(tmp_path, capsys):
+    assert ins.main(["x", "--verifica", str(scrivi_lotto(tmp_path, [domanda_l1()]))]) == 0
+    assert "forma delle opzioni: 0 domande fuori misura" in capsys.readouterr().out

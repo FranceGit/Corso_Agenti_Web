@@ -107,10 +107,12 @@ def test_estrattore_conserva_le_domande_autori():
 
 
 def domanda_di_prova(did: str = "DA8.6-99") -> dict:
-    """Una domanda autori valida: copia di una domanda benchmark erogabile di P8.6, con id e origine nuovi."""
+    """Una domanda autori valida: copia di una domanda autori erogabile di P8.6, con id nuovo. L1 TRENTA (25/11/2026):
+    non piu' una domanda benchmark, perche' le benchmark non rispettano la regola delle opzioni di lunghezza simile
+    (config officina.domande_lunghezza_opzioni.livello1) che il validatore ora applica ai lotti del livello 1."""
     corso = corso_su_disco()
     p86 = next(p for m in corso["moduli"] for p in m["pillole"] if p["id"] == "P8.6")
-    d = copy.deepcopy(next(x for x in p86["domande"] if x["origine"] == "benchmark"))
+    d = copy.deepcopy(next(x for x in p86["domande"] if x["origine"] == "autori"))
     d.update(id=did, origine="autori")
     return d
 
