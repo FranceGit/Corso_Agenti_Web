@@ -5,7 +5,8 @@ Allinea il documento benchmark a dati\corso_v1.json in un solo comando (V4 BENCH
 .DESCRIPTION
 Senza -Applica fa solo la PROVA: controlla ogni testo e conta le sostituzioni, non scrive niente nel documento.
 Con -Applica: prova -> se verde applica (copia di sicurezza del documento accanto al file) -> estrazione di controllo
-(estrai_corso su un file temporaneo, confronto con dati\corso_v1.json e dati\knowledge_graph.json).
+(estrai_corso su un file temporaneo, confronto con dati\corso_v1.json e dati\knowledge_graph.json) -> prove pytest
+di riproducibilita' sul documento allineato (test_estrazione, test_allinea_documento_benchmark).
 Scrive tutto l'esito in un file txt accanto al documento (il percorso viene stampato) e chiude con una riga
 "ESITO: ..." (OK = verde, codice d'uscita 0; ERRORE = rosso, codice d'uscita 1).
 Python: quello del venv del progetto, ricavato dalla cartella di questo script (..\.venv\Scripts\python.exe).
@@ -24,9 +25,12 @@ i testi del V4 (commit base 4027e7a).
 [CmdletBinding()]
 param(
     [string]$Documento = 'F:\A\CD\Game_Development\000_PROGETTO\CORSO_BENCHMARK_STRUTTURA.md',
-    [string]$Ritocchi = (Join-Path $PSScriptRoot 'ritocchi_v5\ritocchi_documento_v5.json'),
+    [string]$Ritocchi = '',
     [switch]$Applica
 )
+
+# Windows PowerShell 5.1 con [CmdletBinding()] lascia $PSScriptRoot vuoto dentro param(): il default si calcola qui.
+if (-not $Ritocchi) { $Ritocchi = Join-Path $PSScriptRoot 'ritocchi_v5\ritocchi_documento_v5.json' }
 
 $ErrorActionPreference = 'Continue'  # i messaggi di Python su stderr non devono interrompere: conta il codice d'uscita
 $env:PYTHONIOENCODING = 'utf-8'
@@ -111,4 +115,18 @@ $vociPresenti = $Matches[1]
 $altri = $Matches[2]
 Remove-Item -LiteralPath $CorsoEstratto -ErrorAction SilentlyContinue
 
-Chiudi ('ESITO: OK fase=applica sostituzioni=' + $sostituzioni + ' gia_presenti=' + $giaPresenti + ' verifica=identico voci_presenti=' + $vociPresenti + ' altri_testi_diversi=' + $altri) 0
+# Prova di riproducibilita' dell'estrazione con il documento appena allineato (prima era un comando a parte).
+Scrivi ''
+Scrivi '=== PROVE PYTEST SUL DOCUMENTO ALLINEATO (test_estrazione, test_allinea_documento_benchmark) ==='
+$env:CORSO_BENCHMARK_MD = $Documento
+$prove = @((Join-Path $Radice 'tests\test_estrazione.py'), (Join-Path $Radice 'tests\test_allinea_documento_benchmark.py'))
+Push-Location -LiteralPath $Radice  # pytest trova configurazione e pacchetti del corso dalla radice del progetto
+$uscitaPytest = & $Python -m pytest @prove -o addopts= -q -rs 2>&1 | ForEach-Object { "$_" }
+$codicePytest = $LASTEXITCODE
+Pop-Location
+foreach ($r in $uscitaPytest) { Scrivi $r }
+if ($codicePytest -ne 0) {
+    Chiudi ('ESITO: ERRORE fase=pytest (documento gia'' allineato, copia di sicurezza accanto) codice=' + $codicePytest) 1
+}
+
+Chiudi ('ESITO: OK fase=applica sostituzioni=' + $sostituzioni + ' gia_presenti=' + $giaPresenti + ' verifica=identico voci_presenti=' + $vociPresenti + ' altri_testi_diversi=' + $altri + ' pytest=verde') 0
