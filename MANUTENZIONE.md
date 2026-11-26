@@ -572,7 +572,7 @@ powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Cors
 
 1. Apri https://render.com ed entra con **GitHub** (pulsante «GitHub»).
 2. Quando Render chiede l'accesso a GitHub, scegli **Only select repositories** e indica **solo** il repo privato del corso.
-3. Nel pannello di Render: **New** → **Blueprint**. Scegli il repo del corso: Render legge `render.yaml` e propone il servizio `corso-agenti-beta` (piano Free, regione Frankfurt).
+3. **Spazio di lavoro solo del corso** (decisione di France, 27/11/2026: il corso non deve avere niente in comune con CWEG). In alto a sinistra apri il menu degli spazi di lavoro → **+ New Workspace**, nome `Corso Agenti`, piano **Hobby** (gratuito; ogni spazio Hobby ha le sue 750 ore gratuite al mese). Controlla che in alto a sinistra ci sia **Corso Agenti** prima di andare avanti. Poi, nel pannello di Render: **New** → **Blueprint**. Scegli il repo del corso: Render legge `render.yaml` e propone il servizio `corso-agenti-beta` (piano Free, regione Frankfurt).
 4. Render chiede i valori delle due variabili segrete:
    - `DATABASE_URL`: incolla la DSN di Neon (passo 2);
    - `CORSO_FILIGRANA_SEGRETO`: incolla il segreto della filigrana (passo 4).
