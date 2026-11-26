@@ -61,6 +61,9 @@ def main(argomenti: list[str] | None = None) -> int:
           f"{rapporto['domande_erogabili']} domande erogabili su {rapporto['domande_totali']}, "
           f"lezioni interattive: {', '.join(rapporto['lezioni_interattive'])}")
     print(f"Profilo: {cfg.prendi('protezioni', 'profilo', tipo=str)}")
+    # crea_app scrive lo stato della filigrana nel log prima che uvicorn configuri i log (livello info perso):
+    # lo si stampa qui, accanto al profilo, cosi' si vede anche nei log di Render.
+    print(app.state.filigrana_invisibile["messaggio"])
     print(f"Apri nel tuo browser: http://{host}:{porta}")
     print("Per fermare il server: Ctrl+C in questa finestra.")
     uvicorn.run(app, host=host, port=porta, log_level=cfg.prendi("server", "livello_log", tipo=str))

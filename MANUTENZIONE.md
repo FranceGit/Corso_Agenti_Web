@@ -577,7 +577,7 @@ powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Cors
    - `DATABASE_URL`: incolla la DSN di Neon (passo 2);
    - `CORSO_FILIGRANA_SEGRETO`: incolla il segreto della filigrana (passo 4).
    Non scriverle da nessun'altra parte.
-5. Premi **Apply** (o **Deploy Blueprint**). Render installa le librerie e avvia il server: segui il log nella pagina del servizio (**Logs**). Il primo deploy dura qualche minuto. Tutto bene se nel log compaiono, in quest'ordine: `schema alla versione 1`, `archivio postgres pronto`, `Profilo: beta`, `filigrana invisibile ATTIVA`. Se il log dice che il server non parte, la riga d'errore dice che cosa manca (variabile vuota, database che non risponde, schema da aggiornare, tabella degli inviti assente): sistemalo e premi **Manual Deploy** → **Deploy latest commit**.
+5. Premi **Apply** (o **Deploy Blueprint**). Render installa le librerie e avvia il server: segui il log nella pagina del servizio (**Logs**). Il primo deploy dura qualche minuto. Tutto bene se nel log compaiono, in quest'ordine: `schema alla versione 1`, `archivio postgres pronto`, `Profilo: beta`, `filigrana invisibile ATTIVA (profilo beta)` (quest'ultima riga dal 27/11/2026; prima non compariva perche' il log non era ancora pronto: senza segreto valido, comunque, il server della beta non parte). Se il log dice che il server non parte, la riga d'errore dice che cosa manca (variabile vuota, database che non risponde, schema da aggiornare, tabella degli inviti assente): sistemalo e premi **Manual Deploy** → **Deploy latest commit**.
 6. In alto nella pagina del servizio c'è l'indirizzo, per esempio `https://corso-agenti-beta.onrender.com`.
 
 #### Passo 7 — Controllo di salute dal PC
