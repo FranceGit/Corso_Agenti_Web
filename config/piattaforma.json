@@ -13,6 +13,41 @@
       "_why": "Diagnosi V4 del 22/11/2026: con i file aggiornati e il server di prima ancora acceso il browser riceveva l'app.js nuovo (letto dal disco) e il server rispondeva con il codice vecchio: errori sparsi («Presentazione mancante», «Not Found»). All'avvio il server calcola l'impronta dei file della shell (index.html, app.js, app.css) e di altri_file (schemi glob relativi alla radice: il codice del server e la configurazione, che il server legge solo all'avvio); se quando serve app.js l'impronta su disco e' cambiata, al posto della shell manda solo l'avviso server_vecchio di config/interfaccia.json (in tutte le lingue) e lo scrive nel log. Uno schema che non trova nessun file ferma l'avvio. attivo false = nessun controllo.",
       "attivo": true,
       "altri_file": ["corso/*.py", "config/*.json"]
+    },
+    "percorso_controllo_salute": "/servizio/stato",
+    "_why_percorso_controllo_salute": "ONLINE-NEON (26/11/2026): rotta pubblica del controllo di salute del server (corso/servizio.py), quella che Render interroga (healthCheckPath di render.yaml, che deve essere uguale: lo prova tests/test_online_render.py). Non e' sotto /api/ ne' /protetto/: non conta nei limiti di velocita', non passa dal filtro delle fonti e non da' contenuti, solo lo stato dell'archivio (pronto o no, backend, versione dello schema, millisecondi della prova). Archivio irraggiungibile = 503 con il motivo in breve, mai la DSN."
+  },
+
+  "archivio": {
+    "_why": "ONLINE-NEON (26/11/2026, decisione di France: beta su Render gratuito + Neon gratuito, come CWEG). Dove il server tiene i dati che devono sopravvivere a un riavvio: stato degli studenti dei due livelli, consegne con quota, sessioni (solo impronte), inviti (solo impronte scrypt), registro degli accessi, verbali degli esercizi. Due archivi con lo stesso contratto (corso/deposito.py, prove in tests/test_archivio_contratto.py): 'file' = le cartelle di sempre (percorsi_file, protezioni.*.cartella); 'postgres' = un database PostgreSQL (corso/deposito_postgres.py), con la DSN nella variabile d'ambiente variabile_dsn. Con 'postgres' il server NON parte, con un messaggio che dice che cosa fare, se la variabile manca, se il database non risponde o se lo schema non e' quello di questo codice (migrazioni da applicare: strumenti/migrazioni_db.py). Mai un ripiego sui file.",
+    "backend": "file",
+    "_why_backend": "'file' resta il default dell'alpha e del PC di France (nessuna differenza da prima). 'postgres' lo chiede config/online_render.json, il file di aggiunte che usa solo il server su Render (python server.py --profilo beta --sopra config/online_render.json). Gli strumenti di France (strumenti/inviti.py, strumenti/registro.py, strumenti/copia_dati.py) lo scelgono con --archivio postgres.",
+    "variabile_dsn": "DATABASE_URL",
+    "_why_variabile_dsn": "Nome della variabile d'ambiente con la stringa di connessione al database (DSN, contiene la password: e' un segreto, mai in un file del progetto). DATABASE_URL e' il nome che usano Render e Neon e quello di CWEG: rinominarla vorrebbe dire copiare un segreto a mano in un posto in piu'. Le prove automatiche NON usano mai questa variabile: usano un Postgres locale creato da loro (esercizi/collaudo/pg_prova.py) e si rifiutano di partire se trovano qui una DSN non locale (tests/conftest.py).",
+    "postgres": {
+      "_why": "Parametri di collegamento al database (corso/deposito_postgres.py), ripresi dalle scelte di CWEG gia' in produzione su Render free + Neon free.",
+      "sslmode_predefinito": "require",
+      "_why_sslmode_predefinito": "Neon accetta solo connessioni cifrate: se la DSN non dice sslmode lo si aggiunge con questo valore. Le DSN con un host locale (host_locali, o un socket) non ricevono sslmode: un database sullo stesso computer non usa TLS (riga nel log).",
+      "host_locali": ["", "localhost", "127.0.0.1", "::1"],
+      "_why_host_locali": "Host considerati locali: niente sslmode aggiunto e, per le prove, gli unici ammessi (esercizi/collaudo/pg_prova.py rifiuta qualunque altro host). Stringa vuota = DSN senza host (socket).",
+      "pool_minimo": 1,
+      "pool_massimo": 3,
+      "_why_pool": "Connessioni tenute aperte (psycopg_pool). Il server e' un solo processo e ogni richiesta fa poche letture brevi: 1-3 bastano, e Neon gratuito conta le connessioni.",
+      "secondi_connessione": 15,
+      "_why_secondi_connessione": "Attesa massima per aprire una connessione. Neon gratuito si sospende dopo 5 minuti senza richieste e il primo collegamento lo risveglia (di solito meno di un paio di secondi, a volte di piu'): 15 secondi coprono il risveglio; oltre, il server lo dice invece di restare appeso.",
+      "secondi_vita_connessione": 240,
+      "_why_secondi_vita_connessione": "Una connessione si rinnova dopo questi secondi, meno dei 5 minuti dopo cui Neon si sospende: il pool non tiene connessioni che il database ha gia' chiuso. In piu' ogni connessione si prova prima di usarla (riconnessione automatica dopo il risveglio).",
+      "nome_applicazione": "corso-agenti",
+      "_why_nome_applicazione": "Nome con cui il server si presenta al database (si vede nel pannello di Neon fra le connessioni attive).",
+      "cartella_migrazioni": "migrazioni_db",
+      "_why_cartella_migrazioni": "Cartella (relativa alla radice) dei file SQL numerati dello schema (NNNN_nome.sql), applicati in ordine da strumenti/migrazioni_db.py. La versione dello schema che il codice si aspetta e' il numero dell'ultimo file: il server la confronta con quella scritta nel database e non parte se sono diverse."
+    },
+    "copie": {
+      "_why": "Copia di sicurezza dei dati del database su un file del PC di France (strumenti/copia_dati.py, online_neon.ps1 -Azione copia): tutti i documenti e il registro in un file JSON per giorno.",
+      "giorni_conservazione": 14,
+      "_why_giorni_conservazione": "Le copie piu' vecchie si cancellano a ogni copia nuova: 14 giorni, come dichiarato nell'informativa della beta (docs/legale, punto 4.2).",
+      "prefisso_file": "copia_corso_",
+      "_why_prefisso_file": "Nome dei file delle copie: <prefisso>AAAA-MM-GG_HHMMSS.json. La pulizia dei 14 giorni tocca solo i file con questo prefisso."
     }
   },
 
@@ -222,7 +257,7 @@
       "_why_prefissi_contati": "Rotte contate nei limiti per utente e per indirizzo: le API e i moduli protetti. La pagina e i tre file della shell non contano (non hanno contenuti).",
       "proxy_fidati": [],
       "intestazione_proxy": "X-Forwarded-For",
-      "_why_proxy_fidati": "Indirizzi del proxy HTTPS davanti al server: solo da questi si legge intestazione_proxy per sapere chi chiama davvero. Lista vuota = si usa l'indirizzo della connessione. Da un indirizzo non elencato l'intestazione e' ignorata (chiunque puo' scriverla). In beta dietro un proxy va messo qui il suo indirizzo (es. 127.0.0.1), altrimenti tutti i tester contano come un solo indirizzo.",
+      "_why_proxy_fidati": "Indirizzi del proxy HTTPS davanti al server: solo da questi si legge intestazione_proxy per sapere chi chiama davvero. Lista vuota = si usa l'indirizzo della connessione. Da un indirizzo non elencato l'intestazione e' ignorata (chiunque puo' scriverla). In beta dietro un proxy va messo qui il suo indirizzo (es. 127.0.0.1), altrimenti tutti i tester contano come un solo indirizzo. ONLINE-NEON (26/11/2026): una voce puo' essere anche una rete (es. \"10.0.0.0/8\"); una voce con '/' che non e' una rete valida ferma l'avvio; una voce senza '/' che non e' un indirizzo IP vale come nome esatto della connessione (es. il client delle prove). Si prende la voce di intestazione_proxy piu' a destra che non e' fidata: le voci a sinistra le puo' scrivere chiunque. Su Render: config/online_render.json.",
       "pulizia_ogni_richieste": 1000,
       "_why_pulizia_ogni_richieste": "Ogni tante richieste si buttano i contatori ormai vuoti, cosi' la memoria non cresce con gli indirizzi visti."
     },

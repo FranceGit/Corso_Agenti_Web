@@ -12,6 +12,13 @@ un file d'informazioni per esercizi/collaudo/flusso_beta.mjs (CARTELLA/<flusso.f
 prova, quota, pillole). Tutto sta nella cartella temporanea, che flusso_beta.mjs cancella alla fine.
 Uso degli strumenti degli inviti sulla stessa tabella (es. revoca durante il collaudo):
     python esercizi/collaudo/server_collaudo.py inviti CARTELLA_TEMPORANEA revoca --email x@esempio.invalid
+Righe del registro degli accessi del collaudo beta (una riga JSON per evento, dall'archivio in uso):
+    python esercizi/collaudo/server_collaudo.py registro CARTELLA_TEMPORANEA
+ONLINE-NEON: con le variabili d'ambiente del collaudo postgres (esercizi/collaudo/archivio_collaudo.py) il profilo
+beta usa l'archivio postgres LOCALE di prova invece dei file della cartella temporanea.
+--beta-riavvio (ONLINE-NEON): il server beta di prima riacceso su una CARTELLA nuova (disco azzerato, come Render) senza
+creare inviti ne' file d'informazioni: inviti, sessioni, progressi e registro devono arrivare dall'archivio postgres
+(esercizi/collaudo/prova_riavvio.py).
 """
 from __future__ import annotations
 
@@ -31,13 +38,16 @@ from corso.config import Config  # noqa: E402
 from corso.errori import ErroreConfigurazione  # noqa: E402
 from corso.protezioni import PROFILO_BETA, PREFISSO_DOCUMENTAZIONE, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
 from esercizi.tests.conftest import config_portale  # noqa: E402
+from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo  # noqa: E402
 
 FILE_FILIGRANA = Path(__file__).with_name("filigrana_collaudo.json")
 FILE_BETA = Path(__file__).with_name("flusso_beta.json")
 OPZIONE_FILIGRANA = "--filigrana"
 OPZIONE_BETA = "--beta"
-OPZIONI = (OPZIONE_FILIGRANA, OPZIONE_BETA)
+OPZIONE_RIAVVIO = "--beta-riavvio"  # ONLINE-NEON: stesso server beta, senza creare inviti (prova «riavvio» sul database)
+OPZIONI = (OPZIONE_FILIGRANA, OPZIONE_BETA, OPZIONE_RIAVVIO)
 COMANDO_INVITI = "inviti"
+COMANDO_REGISTRO = "registro"
 PREFISSO_CODICE = "CODICE PERSONALE"  # riga stampata da strumenti/inviti.py aggiungi: "...: <codice>"
 
 
@@ -93,7 +103,7 @@ def config_beta(cartella: Path, beta: dict) -> Config:
     cfg = applica_modifiche(config_di_profilo(config_portale(cartella), PROFILO_BETA), beta["modifiche"], str(FILE_BETA))
     dati = json.loads(json.dumps(cfg._dati))
     dati["percorsi_file"]["inviti"] = str(cartella / "inviti" / "inviti.json")  # tabella di prova, mai quella vera
-    return Config(dati, f"{cfg.origine} [collaudo beta]")
+    return config_archivio_collaudo(Config(dati, f"{cfg.origine} [collaudo beta]"))
 
 
 def strumento_inviti(cfg: Config, orologio, argomenti: list[str]) -> tuple[int, list[str]]:
@@ -157,15 +167,43 @@ def main_inviti(argomenti: list[str]) -> int:
     return codice_uscita
 
 
+def main_registro(argomenti: list[str]) -> int:
+    """Stampa le righe del registro del collaudo beta (file della cartella o database di prova)."""
+    from corso.deposito import apri_deposito
+    from corso.registro import cartella_del_registro
+    cartella = Path(argomenti[0])
+    cfg = config_beta(cartella, leggi_beta())
+    deposito = apri_deposito(cfg)
+    try:
+        righe = deposito.righe_registro(cartella_del_registro(cfg, cartella / "studenti"), None)
+        for giorno in righe.giorni():
+            for r in righe.righe(giorno):
+                print(r)
+    finally:
+        deposito.chiudi()
+    return 0
+
+
 def main() -> int:
     if len(sys.argv) > 2 and sys.argv[1] == COMANDO_INVITI:
         return main_inviti(sys.argv[2:])
+    if len(sys.argv) > 2 and sys.argv[1] == COMANDO_REGISTRO:
+        return main_registro(sys.argv[2:])
     porta, cartella = int(sys.argv[1]), Path(sys.argv[2])
     opzioni = sys.argv[3:]
     if any(o not in OPZIONI for o in opzioni) or len(opzioni) > 1:
         raise SystemExit(f"opzioni ammesse dopo PORTA e CARTELLA: una fra {OPZIONE_FILIGRANA} e {OPZIONE_BETA} (trovate {opzioni})")
     cartella.mkdir(parents=True, exist_ok=True)
-    if OPZIONE_BETA in opzioni:
+    if OPZIONE_RIAVVIO in opzioni:
+        from esercizi.collaudo.archivio_collaudo import archivio_chiesto
+        if archivio_chiesto() != "postgres":
+            raise SystemExit(f"{OPZIONE_RIAVVIO} vale solo con l'archivio postgres di collaudo (esercizi/collaudo/archivio_collaudo.py)")
+        beta = leggi_beta()
+        orologio = OrologioCollaudo(cartella / beta["flusso"]["file_orologio"])
+        orologio.file.write_text("0", encoding="utf-8")
+        cfg = config_beta(cartella, beta)
+        app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / "studenti", cartella_esercizi=cartella / "esercizi")
+    elif OPZIONE_BETA in opzioni:
         cfg, orologio, base = prepara_beta(cartella)
         app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / "studenti", cartella_esercizi=cartella / "esercizi")
         file_info = cartella / leggi_beta()["flusso"]["file_info"]

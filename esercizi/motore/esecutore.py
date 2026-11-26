@@ -2,6 +2,11 @@
 
 La correzione e' una funzione PURA di (fotografia, chiave, parametri, soglia): la fotografia viene salvata con il
 verbale, quindi un tentativo si puo' ricorreggere in ogni momento e deve dare lo stesso verbale (stessa impronta).
+
+ONLINE-NEON (26/11/2026): i tentativi (seme, fotografia, verbale) stanno in un contenitore (corso/deposito.py): i file
+di sempre (<cartella dello studente>/tentativi/eNN_KKKK.json) o il database. Il CRM SQLite, la posta e il registro
+del modello finto sono il LABORATORIO: un ambiente di prova che resta su disco (temporaneo su Render) e si ricrea
+dal seme dello studente al primo uso dopo un riavvio; esiti e punteggi sono nei tentativi, quindi non si perdono.
 """
 from __future__ import annotations
 
@@ -14,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from corso.deposito import Contenitore, ContenitoreFile
 from corso.errori import ErroreFlusso, ErroreNonTrovato, ErroreDati
 
 from .configurazione import ConfigLaboratorio
@@ -23,6 +29,17 @@ from .llm import ModelloConRegistro, crea_modello
 from .posta import Posta, crea_posta
 
 VERSIONE_MOTORE = "1.0"
+CARTELLA_STUDENTI = "studenti"
+CARTELLA_TENTATIVI = "tentativi"
+
+
+def nome_tentativo(sid: str, numero: int, tentativo: int) -> str:
+    """Nome del documento di un tentativo: lo stesso percorso relativo dei file di sempre."""
+    return f"{sid}/{CARTELLA_TENTATIVI}/e{numero:02d}_{tentativo:04d}.json"
+
+
+def prefisso_tentativi(sid: str, numero: int) -> str:
+    return f"{sid}/{CARTELLA_TENTATIVI}/e{numero:02d}_"
 FORMATO_VERBALE = "verbale-esercizio/1"
 
 
@@ -113,11 +130,14 @@ def carica_esercizio(modulo: str) -> Esercizio:
 
 class MotoreEsercizi:
     def __init__(self, cfg: ConfigLaboratorio, orologio: Callable[[], datetime] | None = None,
-                 modello: ModelloConRegistro | None = None, posta: Posta | None = None):
+                 modello: ModelloConRegistro | None = None, posta: Posta | None = None,
+                 tentativi: Contenitore | None = None):
         self.cfg = cfg
         self.orologio = orologio or (lambda: datetime.now(timezone.utc))
         self.radice = cfg.cartella_stato()
         self.radice.mkdir(parents=True, exist_ok=True)
+        # tentativi None = i file di sempre sotto <radice>/studenti; altrimenti il contenitore dell'archivio di config
+        self.archivio_tentativi = tentativi or ContenitoreFile(self.radice / CARTELLA_STUDENTI)
         self.modello = modello or crea_modello(cfg)
         self.posta = posta or crea_posta(cfg)
         self.esercizi: dict[int, Esercizio] = {}
@@ -156,7 +176,7 @@ class MotoreEsercizi:
             return self._blocchi.setdefault((sid, numero), threading.Lock())
 
     def cartella(self, sid: str) -> Path:
-        return self.radice / "studenti" / sid
+        return self.radice / CARTELLA_STUDENTI / sid
 
     def laboratorio(self, email: str, numero: int) -> Laboratorio:
         es = self.esercizio(numero)
@@ -242,21 +262,15 @@ class MotoreEsercizi:
                 "studente": lab.sid, "tentativo": k, "data": self.orologio().isoformat(timespec="seconds"),
                 **nucleo,
             }
-            cartella = self.cartella(lab.sid) / "tentativi"
-            cartella.mkdir(parents=True, exist_ok=True)
-            (cartella / f"e{numero:02d}_{k:04d}.json").write_text(
-                json.dumps({"seme": lab.seme, "foto": foto, "verbale": verbale}, ensure_ascii=False, indent=1),
-                encoding="utf-8")
+            self.archivio_tentativi.scrivi(nome_tentativo(lab.sid, numero, k), json.dumps(
+                {"seme": lab.seme, "foto": foto, "verbale": verbale}, ensure_ascii=False, indent=1))
             return verbale
 
     def ricorreggi(self, email: str, numero: int, tentativo: int) -> dict:
         """Ricorregge un tentativo salvato: deve dare lo stesso esito (impronte identiche)."""
         es = self.esercizio(numero)
         sid = pseudonimo(email)
-        f = self.cartella(sid) / "tentativi" / f"e{numero:02d}_{tentativo:04d}.json"
-        if not f.is_file():
-            raise ErroreNonTrovato(f"tentativo {tentativo} dell'esercizio {numero} inesistente")
-        salvato = json.loads(f.read_text(encoding="utf-8"))
+        salvato = self._leggi_tentativo(sid, numero, tentativo)
         nucleo = correggi(es, salvato["foto"], es.chiave(salvato["seme"]), self.cfg.parametri(numero), self.cfg.soglia(numero))
         originale = salvato["verbale"]
         identico = (nucleo["impronta_ingresso"] == originale["impronta_ingresso"]
@@ -270,20 +284,19 @@ class MotoreEsercizi:
                  "superato": t["verbale"]["superato"]} for t in self._tentativi(pseudonimo(email), numero)]
 
     def verbale(self, email: str, numero: int, tentativo: int) -> dict:
-        f = self.cartella(pseudonimo(email)) / "tentativi" / f"e{numero:02d}_{tentativo:04d}.json"
-        if not f.is_file():
+        return self._leggi_tentativo(pseudonimo(email), numero, tentativo)["verbale"]
+
+    def _leggi_tentativo(self, sid: str, numero: int, tentativo: int) -> dict:
+        testo = self.archivio_tentativi.leggi(nome_tentativo(sid, numero, tentativo))
+        if testo is None:
             raise ErroreNonTrovato(f"tentativo {tentativo} dell'esercizio {numero} inesistente")
-        return json.loads(f.read_text(encoding="utf-8"))["verbale"]
+        return json.loads(testo)
 
     def _tentativi(self, sid: str, numero: int) -> list[dict]:
-        cartella = self.cartella(sid) / "tentativi"
-        if not cartella.is_dir():
-            return []
-        return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(cartella.glob(f"e{numero:02d}_*.json"))]
+        return [json.loads(t) for _, t in self.archivio_tentativi.leggi_molti(prefisso_tentativi(sid, numero), ".json")]
 
     def _conta_tentativi(self, sid: str, numero: int) -> int:
-        cartella = self.cartella(sid) / "tentativi"
-        return len(list(cartella.glob(f"e{numero:02d}_*.json"))) if cartella.is_dir() else 0
+        return len(self.archivio_tentativi.elenca(prefisso_tentativi(sid, numero), ".json"))
 
     def _ultimo_tentativo(self, sid: str, numero: int) -> dict | None:
         t = self._tentativi(sid, numero)

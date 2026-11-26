@@ -1,0 +1,61 @@
+# Render blueprint — Corso Agenti AI, beta online (ONLINE-NEON, 26/11/2026)
+#
+# Questo file e' LA fonte del servizio su Render: crealo dal blueprint (New > Blueprint), mai a mano nel pannello,
+# cosi' comando d'avvio, controllo di salute e nomi delle variabili restano quelli del repository.
+# Guida passo passo per France: MANUTENZIONE.md §9.8.
+#
+# ─── Che cosa fa, e perche' ──────────────────────────────────────────────────
+#  1. Piano GRATUITO (decisione di France, 26/11/2026, come CWEG): niente disco persistente, il servizio si spegne
+#     dopo 15 minuti senza richieste e si riaccende alla prima (il browser vede la pagina d'attesa di Render per
+#     circa un minuto, poi il corso). Per questo i dati stanno nel database Neon (archivio postgres): un riavvio,
+#     un deploy o uno spegnimento non perdono progressi, sessioni, inviti e registro.
+#  2. Regione Francoforte, ESPLICITA: senza questa riga Render sceglie l'Oregon, lontano dal database Neon in UE
+#     (ogni richiesta del corso legge e scrive nel database), e la regione di un servizio non si cambia dopo.
+#  3. Comando d'avvio: PRIMA le migrazioni dello schema (ripetibili: senza novita' non cambiano nulla), POI il server.
+#     Se le migrazioni falliscono '&&' ferma tutto e il deploy fallisce: un server non deve mai rispondere su uno
+#     schema che non conosce. Il server poi verifica da solo la versione dello schema e non parte se e' diversa.
+#  4. UN SOLO PROCESSO (un solo worker uvicorn, quello di server.py): limiti di velocita' e quote stanno in memoria
+#     in un processo (corso/limiti.py, corso/consegna.py). Non aggiungere worker.
+#  5. Controllo di salute: /servizio/stato (server.percorso_controllo_salute in config/piattaforma.json) dice se il
+#     database risponde, con quale schema e in quanti millisecondi.
+#  6. Segreti SOLO nel pannello (sync: false): DATABASE_URL (stringa di connessione di Neon) e
+#     CORSO_FILIGRANA_SEGRETO (segreto della filigrana invisibile, MANUTENZIONE §9.3). Mai nel repository.
+#
+# ─── Limiti del piano gratuito che nessuna configurazione risolve ────────────
+#  - primo accesso dopo 15 minuti di silenzio: circa un minuto di attesa (spegnimento di Render) piu' il risveglio
+#    del database Neon (di solito pochi secondi);
+#  - il laboratorio degli esercizi (CRM di prova) sta sul disco temporaneo: dopo un riavvio si ricrea dal seme dello
+#    studente; esiti e punteggi degli esercizi sono nel database e restano (MANUTENZIONE §9.8, «Che cosa si perde»);
+#  - copie di sicurezza: Render gratuito non ha lavori pianificati; la copia la fa France dal PC
+#    (online_neon.ps1 -Azione copia, conservate 14 giorni).
+
+services:
+  - type: web
+    name: corso-agenti-beta
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python strumenti/migrazioni_db.py applica && python server.py --profilo beta --sopra config/online_render.json
+    healthCheckPath: /servizio/stato
+    envVars:
+      # Porta su cui ascolta il server: deve essere uguale a server.porta di config/online_render.json
+      # (lo prova tests/test_online_render.py). 10000 e' anche il valore che Render usa se non si dice nulla.
+      - key: PORT
+        value: 10000
+      # Python 3.13, la serie con cui girano le prove nella sandbox del cantiere (requirements.txt ha le versioni
+      # fissate delle librerie, provate con 3.13).
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      # Messaggi di Python in UTF-8 (accenti nei log), come nei collaudi sul PC.
+      - key: PYTHONUTF8
+        value: 1
+      # Stringa di connessione del database Neon (pannello di Neon > Connect, la riga che comincia con
+      # postgresql://). Segreto: si incolla nel pannello di Render, mai qui. postgres:// va bene uguale e
+      # sslmode=require si aggiunge da solo se manca (corso/deposito_postgres.py).
+      - key: DATABASE_URL
+        sync: false
+      # Segreto della filigrana invisibile (almeno 32 byte): lo stesso che France conserva offline
+      # (MANUTENZIONE §9.3). Senza, il server beta non parte.
+      - key: CORSO_FILIGRANA_SEGRETO
+        sync: false

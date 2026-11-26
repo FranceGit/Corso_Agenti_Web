@@ -17,6 +17,9 @@ Revoche, proroghe e codici nuovi valgono dalla richiesta seguente, senza riavvia
 --profilo beta (PROTEZIONI P6, prima del comando: python strumenti/inviti.py --profilo beta chiudi-beta ...): legge la
 config come la legge 'python server.py --profilo beta' (con config/profilo_beta.json), cosi' valori come
 account.inviti.fine_beta scritti nel profilo valgono anche qui; senza, vale config/piattaforma.json com'e'.
+--archivio postgres (ONLINE-NEON, prima del comando): lavora sulla tabella degli inviti nel database della beta online
+(DSN nella variabile d'ambiente archivio.variabile_dsn, DATABASE_URL, mai su file); senza, l'archivio di config
+(archivio.backend, «file» sul PC). Su Windows: online_neon.ps1 -Azione invito / inviti / revoca / proroga / nuovo-codice.
 Codice d'uscita 0; 1 se la richiesta non si puo' eseguire (il motivo e' stampato).
 """
 from __future__ import annotations
@@ -33,6 +36,10 @@ RADICE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RADICE))
 
 from corso.config import RADICE_PROGETTO, Config, carica_config  # noqa: E402
+from corso.deposito import (  # noqa: E402
+    BACKEND_FILE, BACKENDS, PREFISSO_SPAZIO_TENTATIVI, SPAZIO_CONSEGNE, SPAZIO_STATO_LIVELLO1, SPAZIO_STATO_OFFICINA,
+    Deposito, apri_deposito, config_con_backend,
+)
 from corso.errori import ErrorePiattaforma  # noqa: E402
 from corso.inviti import STATO_CHIUSO, Invito, TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, config_di_profilo, profilo as profilo_di  # noqa: E402
@@ -46,6 +53,9 @@ def leggi_argomenti(argomenti: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Inviti personali della beta del corso")
     ap.add_argument("--profilo", choices=PROFILI, default=None,
                     help="config del profilo (come server.py --profilo); senza, config/piattaforma.json com'e'")
+    ap.add_argument("--archivio", choices=BACKENDS, default=None,
+                    help="archivio degli inviti: postgres = database della beta online (DSN in DATABASE_URL); "
+                         "senza, archivio.backend di config")
     sub = ap.add_subparsers(dest="comando", required=True)
     a = sub.add_parser("aggiungi")
     a.add_argument("--email", required=True)
@@ -84,7 +94,34 @@ def dati_della_persona(cfg: Config, email: str) -> list[Path]:
     return percorsi
 
 
-def chiudi_beta(tabella: TabellaInviti, cfg: Config, giorni: int, esegui: bool, stampa: Callable[[str], None]) -> int:
+# Spazi dei laboratori degli esercizi nel database (portale: PREFISSO_SPAZIO_TENTATIVI + attributo dello stato dell'app)
+ATTRIBUTI_LABORATORI = ("esercizi", "esercizi_officina")
+
+
+class DatiNelDatabase:
+    """I documenti di una persona nell'archivio postgres (stesso elenco di dati_della_persona, come documenti)."""
+
+    def __init__(self, deposito: Deposito, email: str):
+        from esercizi.motore.esecutore import pseudonimo
+        nome = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest() + ".json"
+        segnaposto = Path(".")  # cartella dei file: non usata dal database
+        self.documenti = [(deposito.contenitore(s, segnaposto), nome)
+                          for s in (SPAZIO_STATO_LIVELLO1, SPAZIO_STATO_OFFICINA, SPAZIO_CONSEGNE)]
+        self.tentativi = [(deposito.contenitore(PREFISSO_SPAZIO_TENTATIVI + a, segnaposto), pseudonimo(email) + "/")
+                          for a in ATTRIBUTI_LABORATORI]
+
+    def presenti(self) -> int:
+        return sum(1 for c, n in self.documenti if c.esiste(n)) + sum(len(c.elenca(p)) for c, p in self.tentativi)
+
+    def cancella(self) -> None:
+        for c, n in self.documenti:
+            c.cancella(n)
+        for c, p in self.tentativi:
+            c.cancella_con_prefisso(p)
+
+
+def chiudi_beta(tabella: TabellaInviti, cfg: Config, giorni: int, esegui: bool, stampa: Callable[[str], None],
+                deposito: Deposito | None = None) -> int:
     if giorni < 0:
         raise ErrorePiattaforma("--cancella-dopo-giorni deve essere >= 0")
     adesso = tabella.adesso()
@@ -94,14 +131,23 @@ def chiudi_beta(tabella: TabellaInviti, cfg: Config, giorni: int, esegui: bool, 
         if i.stato != STATO_CHIUSO and adesso >= fine + timedelta(days=giorni):
             da_chiudere.append(i)
     file_trovati = 0
+    su_file = deposito is None or deposito.backend == BACKEND_FILE
     for i in da_chiudere:
-        presenti = [p for p in dati_della_persona(cfg, i.email) if p.exists()]
-        file_trovati += len(presenti)
+        if su_file:
+            presenti = [p for p in dati_della_persona(cfg, i.email) if p.exists()]
+            quanti = len(presenti)
+        else:  # archivio postgres: documenti nel database (il laboratorio su disco del server e' temporaneo)
+            nel_db = DatiNelDatabase(deposito, i.email)
+            quanti = nel_db.presenti()
+        file_trovati += quanti
         stampa(f"{i.id}  {i.email}  finito il {min(i.scade_il, tabella.fine_beta or i.scade_il).isoformat()}  "
-               f"dati presenti: {len(presenti)}")
+               f"dati presenti: {quanti}")
         if esegui:
-            for p in presenti:
-                shutil.rmtree(p) if p.is_dir() else p.unlink()
+            if su_file:
+                for p in presenti:
+                    shutil.rmtree(p) if p.is_dir() else p.unlink()
+            else:
+                nel_db.cancella()
             tabella.chiudi(i.email)
     modo = "CANCELLATI" if esegui else "PROVA A SECCO (nulla cancellato; per cancellare aggiungi --esegui)"
     stampa(f"{modo}: inviti finiti da piu' di {giorni} giorni: {len(da_chiudere)} su {len(tabella.elenco())}; "
@@ -112,12 +158,15 @@ def chiudi_beta(tabella: TabellaInviti, cfg: Config, giorni: int, esegui: bool, 
 def main(argomenti: list[str] | None = None, cfg: Config | None = None,
          orologio: Callable[[], datetime] = orologio_utc, stampa: Callable[[str], None] = print) -> int:
     a = leggi_argomenti(argomenti)
+    deposito = None
     try:
         if cfg is None:
             cfg = carica_config()
             if a.profilo is not None and a.profilo != profilo_di(cfg):
                 cfg = config_di_profilo(cfg, a.profilo)
-        tabella = TabellaInviti(cfg, orologio, crea_se_manca=(a.comando == "aggiungi"))
+        cfg = config_con_backend(cfg, a.archivio)
+        deposito = apri_deposito(cfg)
+        tabella = TabellaInviti(cfg, orologio, crea_se_manca=(a.comando == "aggiungi"), deposito=deposito)
         if a.comando == "aggiungi":
             invito, codice = tabella.aggiungi(a.email, giorni=a.giorni, nda=a.nda, nota=a.nota)
             stampa(riga(invito))
@@ -135,10 +184,13 @@ def main(argomenti: list[str] | None = None, cfg: Config | None = None,
             stampa(riga(invito))
             stampa(f"CODICE PERSONALE (mostrato solo ora, non e' salvato): {codice}")
         else:
-            return chiudi_beta(tabella, cfg, a.cancella_dopo_giorni, a.esegui, stampa)
+            return chiudi_beta(tabella, cfg, a.cancella_dopo_giorni, a.esegui, stampa, deposito)
     except ErrorePiattaforma as e:
         stampa(f"ERRORE: {e}")
         return 1
+    finally:
+        if deposito is not None:
+            deposito.chiudi()
     return 0
 
 

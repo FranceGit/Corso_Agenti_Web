@@ -364,7 +364,7 @@ La filigrana visibile (P4) scrive sopra i contenuti `id dell'invito · email abb
    ```powershell
    powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\collaudo_beta.ps1
    ```
-2. Fuori dal codice (progetto delle protezioni §4): server con **disco persistente** e **un solo processo**; **HTTPS** con un proxy davanti (il cookie è `Secure`: senza HTTPS il browser non lo rimanda e nessuno resta dentro); l'indirizzo del proxy in `protezioni.limiti.proxy_fidati` di `config\profilo_beta.json` (chiave da aggiungere lì, accanto a `"limiti": {"attivi": true}`); il server resta su `127.0.0.1` dietro il proxy; condizioni d'uso e accordo di riservatezza firmati; informativa pubblicata.
+2. Fuori dal codice (progetto delle protezioni §4). **Dal 26/11/2026 (decisione di France) la beta va su Render gratuito + Neon gratuito: segui la guida passo passo del §9.8**, che copre tutto questo punto (i dati stanno nel database, non serve disco persistente; un solo processo, HTTPS e proxy li danno Render e `config\online_render.json`). Il resto del punto vale solo per un server proprio: server con **disco persistente** e **un solo processo**; **HTTPS** con un proxy davanti (il cookie è `Secure`: senza HTTPS il browser non lo rimanda e nessuno resta dentro); l'indirizzo del proxy in `protezioni.limiti.proxy_fidati` di `config\profilo_beta.json` (chiave da aggiungere lì, accanto a `"limiti": {"attivi": true}`); il server resta su `127.0.0.1` dietro il proxy; condizioni d'uso e accordo di riservatezza firmati; informativa pubblicata.
 
 ### 9.2 Creare gli inviti
 
@@ -412,6 +412,8 @@ Se manca una protezione, il segreto (o è più corto di 32 byte) o il file degli
 Su Windows i permessi dei file non sono quelli di Linux: il server scrive nel log una riga «sistema senza permessi POSIX…». Vuol dire che inviti, sessioni e registro non sono protetti dal codice: tieni la cartella del progetto (o almeno `inviti\`, `stato_studenti\`, `registro_accessi\`) in un percorso che solo il tuo utente può aprire. Sul server della beta (Linux) la riga non compare e i file nascono leggibili solo dall'utente del server.
 
 ### 9.4 Copie di sicurezza (ogni giorno, conservate 14 giorni)
+
+Con la beta online (Render + Neon, §9.8) i dati stanno nel database: la copia si fa con `online_neon.ps1 -Azione copia` (§9.8, passo 11). Quello che segue vale per un server che tiene i dati in file (PC o server proprio).
 
 Le cartelle con i dati della beta sono quattro, tutte nella radice e tutte fuori dal repository: `stato_studenti\` (stato dei due livelli, quote, sessioni), `stato_esercizi\` (laboratori degli esercizi), `inviti\`, `registro_accessi\`. Per una copia coerente ferma il server (Ctrl+C), fai la copia, riavvialo. La cartella delle copie (qui `C:\Claude_desktop\Backup_Corso_Agenti_Web`) va tenuta su un disco cifrato (per esempio con BitLocker): lo zip non è cifrato. Se una delle quattro cartelle non esiste ancora (per esempio `stato_esercizi` prima del primo esercizio) toglila dal comando.
 
@@ -478,3 +480,173 @@ Hai trovato un pezzo del corso fuori (un documento, una pagina, una foto di uno 
    - `VERDETTO: NESSUNA`: meno di 5 punti riconosciuti o parità (per esempio un testo riscritto con parole proprie).
    La classifica sopra il verdetto dice, per ogni invito, i punti concordi e discordi; la riga «Schede o domande riconosciute» dice da dove viene il testo. Codice d'uscita: 0 = FORTE, 1 = DEBOLE o NESSUNA, 2 = errore (segreto mancante, file non trovato).
 5. Quanto testo serve (misura sul corso, 20 inviti simulati): una scheda intera ricca di parole variabili basta da sola; estratti di qualche centinaio di parole danno quasi sempre FORTE (numeri nel rapporto `PROTEZIONI_P5.md`). Limiti: chi riscrive il testo con parole proprie o lo fa riassumere a un'IA cancella la filigrana; le copie fatte prima del 25/11/2026 o con un altro segreto non si rintracciano.
+
+### 9.8 Mettere la beta online: Render gratuito + Neon gratuito (ONLINE-NEON, 26/11/2026)
+
+Decisione di France del 26/11/2026: il server della beta gira su **Render, piano gratuito** e i dati stanno in un database **Neon, piano gratuito**, come CWEG. Che cosa vuol dire, in parole semplici:
+
+- **Render** è il servizio che fa girare il server del corso su internet e gli dà un indirizzo `https://…onrender.com` (con HTTPS già pronto). Nel piano gratuito non ha un disco che resta: a ogni riavvio, aggiornamento o spegnimento il disco torna vuoto. Dopo **15 minuti** senza visite il server si spegne e si riaccende alla visita seguente: chi entra in quel momento vede per circa **un minuto** una pagina d'attesa di Render, poi il corso.
+- **Neon** è il database (PostgreSQL) dove il server scrive tutto quello che deve restare: progressi dei due livelli, salute, record, quote di consegna, sessioni (solo impronte), inviti (solo impronte dei codici), registro degli accessi, esiti degli esercizi. Dopo 5 minuti senza richieste si sospende e si risveglia da solo alla prima (di solito in un paio di secondi).
+- Il server **non parte** se il database manca, non risponde o non ha lo schema giusto: lo scrive nel log di Render. Non salva mai «per ripiego» sul disco di Render (lì i dati sparirebbero al primo spegnimento).
+
+**Che cosa si perde a un riavvio** (da ratificare, rapporto ONLINE_NEON_v01): solo il **laboratorio degli esercizi in corso**, cioè le modifiche fatte nel CRM di prova di un esercizio **non ancora consegnato con «Verifica»** (e la posta e i messaggi del modello finto di quell'esercizio). Al primo uso dopo il riavvio il laboratorio si ricrea dal seme dello studente, come con «Ricomincia». Gli esiti e i punteggi già verificati restano (sono nel database). Anche i contatori dei limiti di velocità ripartono da zero (stanno in memoria, come sul PC). Tutto il resto resta.
+
+Ogni comando qui sotto va in **PowerShell**. Prima di tutto, in ogni finestra nuova:
+
+```powershell
+cd C:\Claude_desktop\Game_Development\Corso_Agenti_Web
+```
+
+```powershell
+C:\Claude_desktop\Game_Development\Corso_Agenti_Web\.venv\Scripts\Activate.ps1
+```
+
+**Regola di sicurezza.** La stringa di connessione del database (la «DSN», contiene la password) si mette solo nella variabile `$env:DATABASE_URL` della finestra che usi per gli strumenti online. Non va mai in un file. Le prove (`collaudo.ps1`, `collaudo_beta.ps1`) lanciale da **un'altra finestra**: se trovano una DSN non locale si rifiutano di partire, per non toccare mai il database vero.
+
+#### Passo 1 — Collaudi verdi e codice su GitHub
+
+1. Collaudo completo (§7) e collaudo beta (§9.1): tutti e due `ESITO: VERDE`.
+2. Aggiorna le librerie dell'ambiente (servono `psycopg` e `psycopg-pool`, nuove in `requirements.txt`):
+   ```powershell
+   python -m pip install -r C:\Claude_desktop\Game_Development\Corso_Agenti_Web\requirements.txt
+   ```
+3. Fai il push del codice sul **repo GitHub privato del corso** (lo fai tu, con i comandi di sempre). Render legge il codice da lì, compreso `render.yaml`.
+
+#### Passo 2 — Creare il database su Neon (progetto NUOVO, in Europa)
+
+1. Apri https://neon.tech ed entra (con lo stesso account di CWEG va bene).
+2. Crea un **progetto nuovo**: pulsante **New Project**. **Non usare mai il progetto o il database di CWEG**: il corso deve avere il suo, separato.
+   - Nome del progetto: `corso-agenti-beta`.
+   - Regione: **AWS Europe (Frankfurt)** (`eu-central-1`): stessa città del server Render, dati in UE come dice l'informativa.
+   - Versione di Postgres: quella proposta.
+3. Nella pagina del progetto premi **Connect**. Nella finestra:
+   - lascia il database proposto (`neondb`) e il ruolo proposto;
+   - **spegni «Connection pooling»** (il server ha già il suo gruppo di connessioni);
+   - copia la riga che comincia con `postgresql://` (pulsante di copia). Questa è la **DSN**: tienila solo negli appunti o nel gestore di password.
+
+#### Passo 3 — Creare le tabelle (migrazioni) dal PC
+
+1. Nella finestra degli strumenti online metti la DSN nella variabile della finestra (al posto di `INCOLLA_QUI_LA_STRINGA_DI_NEON` incolla la riga copiata, tra virgolette):
+   ```powershell
+   $env:DATABASE_URL = "INCOLLA_QUI_LA_STRINGA_DI_NEON"
+   ```
+2. Crea le tabelle:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione migrazioni
+   ```
+   Deve finire con `ESITO: VERDE` e la riga `schema alla versione 1`. Il risultato è anche in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon_esito.txt` (se è rosso, passa quel file a Claude). Rilanciarlo non fa danni: se non c'è niente di nuovo dice `nulla da applicare`.
+
+#### Passo 4 — Il segreto della filigrana
+
+Se non l'hai già fatto per la beta, genera e conserva offline il segreto della filigrana invisibile (§9.3, punto 1): servirà al passo 6. Se ce l'hai già, usa **lo stesso**.
+
+#### Passo 5 — Il primo invito (prima del primo avvio)
+
+Il server beta non parte se non trova la tabella degli inviti: crea il primo invito (anche il tuo, per provare) dalla stessa finestra del passo 3. Al posto dell'email e della data metti quelli veri (data della firma dell'accordo di riservatezza):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione invito -Email nome.cognome@esempio.it -Nda 2026-12-01
+```
+
+Il **codice personale** compare in giallo **solo sullo schermo**, una volta sola (nel file d'esito c'è solo un segnaposto): copialo e mandalo alla persona per un canale diverso dall'email. Per l'elenco degli inviti:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione inviti
+```
+
+Revoca, proroga e codice nuovo valgono subito anche con il server acceso:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione revoca -Email nome.cognome@esempio.it
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione proroga -Email nome.cognome@esempio.it -Giorni 15
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione nuovo-codice -Email nome.cognome@esempio.it
+```
+
+#### Passo 6 — Creare il servizio su Render
+
+1. Apri https://render.com ed entra con **GitHub** (pulsante «GitHub»).
+2. Quando Render chiede l'accesso a GitHub, scegli **Only select repositories** e indica **solo** il repo privato del corso.
+3. Nel pannello di Render: **New** → **Blueprint**. Scegli il repo del corso: Render legge `render.yaml` e propone il servizio `corso-agenti-beta` (piano Free, regione Frankfurt).
+4. Render chiede i valori delle due variabili segrete:
+   - `DATABASE_URL`: incolla la DSN di Neon (passo 2);
+   - `CORSO_FILIGRANA_SEGRETO`: incolla il segreto della filigrana (passo 4).
+   Non scriverle da nessun'altra parte.
+5. Premi **Apply** (o **Deploy Blueprint**). Render installa le librerie e avvia il server: segui il log nella pagina del servizio (**Logs**). Il primo deploy dura qualche minuto. Tutto bene se nel log compaiono, in quest'ordine: `schema alla versione 1`, `archivio postgres pronto`, `Profilo: beta`, `filigrana invisibile ATTIVA`. Se il log dice che il server non parte, la riga d'errore dice che cosa manca (variabile vuota, database che non risponde, schema da aggiornare, tabella degli inviti assente): sistemalo e premi **Manual Deploy** → **Deploy latest commit**.
+6. In alto nella pagina del servizio c'è l'indirizzo, per esempio `https://corso-agenti-beta.onrender.com`.
+
+#### Passo 7 — Controllo di salute dal PC
+
+Al posto dell'indirizzo d'esempio metti quello del passo 6.6 (se il server era spento, la prima risposta può metterci un paio di minuti):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione salute -Indirizzo https://corso-agenti-beta.onrender.com
+```
+
+Deve dire `"stato":"pronto"`, `"archivio":"postgres"`, `"schema":1` ed `ESITO: VERDE`.
+
+#### Passo 8 — Prima prova nel browser
+
+Apri l'indirizzo del servizio, entra con l'email e il codice del passo 5, apri una o due schede, rispondi a qualche domanda. Poi leggi il registro degli accessi:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione registro
+```
+
+Deve mostrare il tuo `accesso_ok` e le pillole consegnate.
+
+#### Passo 9 — Verifica dell'indirizzo vero (proxy di Render)
+
+Nell'uscita del passo 8, la riga `indirizzi (troncati):` deve contenere il **tuo** indirizzo con l'ultima parte a zero (per esempio `93.41.12.0`). Per sapere il tuo indirizzo apri https://ifconfig.me nel browser del PC (stessa rete). Se invece vedi un indirizzo che comincia con `10.` oppure con `104.`, `172.6`, `162.15`, `141.101` (proxy di Render o di Cloudflare), i limiti per indirizzo conterebbero tutti i tester insieme: **non aprire la beta** e passa `online_neon_esito.txt` a Claude (si corregge `protezioni.limiti.proxy_fidati` in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\config\online_render.json`).
+
+#### Passo 10 — Verifica che dopo un riavvio i dati restano
+
+1. Nella pagina del servizio su Render: **Manual Deploy** → **Restart service** (se la voce non c'è: **Deploy latest commit**). Aspetta nel log la riga `Profilo: beta`.
+2. Ricarica la pagina del corso nel browser: devi essere **ancora dentro** (la sessione è nel database), con la stessa salute e le stesse schede superate.
+3. Rilancia il registro (passo 8): ci sono ancora le righe di prima.
+4. Facoltativo: non toccare il corso per più di 15 minuti (Render lo spegne), poi riaprilo: dopo la pagina d'attesa di Render ritrovi tutto.
+
+#### Passo 11 — Copia di sicurezza (ogni giorno, conservate 14 giorni)
+
+Dalla finestra con `$env:DATABASE_URL`. La cartella delle copie va tenuta su un disco cifrato (contiene le email degli inviti):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione copia -Cartella C:\Claude_desktop\Backup_Corso_Agenti_Web
+```
+
+Scrive `C:\Claude_desktop\Backup_Corso_Agenti_Web\copia_corso_AAAA-MM-GG_HHMMSS.json` (tutti i dati e tutto il registro, in un'unica fotografia coerente) e cancella le copie della cartella più vecchie di 14 giorni (`archivio.copie.giorni_conservazione`). Per controllare una copia (non serve il database; al posto del nome d'esempio metti quello scritto dal comando di prima):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione verifica-copia -File C:\Claude_desktop\Backup_Corso_Agenti_Web\copia_corso_2026-12-01_093000.json
+```
+
+Ripristino (solo se il database fosse perso): in un progetto Neon **nuovo e vuoto**, dopo il passo 3, con la sua DSN in `$env:DATABASE_URL`, prima la prova a secco e poi la scrittura; lo strumento rifiuta un database che contiene già dati.
+
+```powershell
+python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\copia_dati.py ripristina --file C:\Claude_desktop\Backup_Corso_Agenti_Web\copia_corso_2026-12-01_093000.json
+```
+
+```powershell
+python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\copia_dati.py ripristina --file C:\Claude_desktop\Backup_Corso_Agenti_Web\copia_corso_2026-12-01_093000.json --esegui
+```
+
+#### Aggiornare il corso online
+
+Ogni push sul ramo principale del repo privato fa ripartire il servizio con il codice nuovo (Render lo fa da solo): prima le migrazioni, poi il server. I dati restano nel database. Se una versione nuova porta una migrazione, il comando d'avvio la applica da sola; per vedere lo stato dello schema dal PC:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione stato
+```
+
+#### Limiti noti del piano gratuito
+
+- Primo accesso dopo 15 minuti di silenzio: circa un minuto di pagina d'attesa di Render, più il risveglio di Neon (pochi secondi). Non si può evitare dall'interno del server.
+- 750 ore di servizio gratuite al mese per account Render: bastano per un servizio sempre acceso (un mese ha al massimo 744 ore), ma un secondo servizio gratuito nello stesso account le dividerebbe.
+- Neon gratuito: 0,5 GB di dati (la beta ne usa una frazione minima) e un numero limitato di ore di calcolo al mese; il pannello di Neon mostra il consumo.
+- Render gratuito non ha lavori pianificati: la copia giornaliera la lanci tu (passo 11).
+- Chiusura della beta (§9.6): i comandi `inviti.py` vanno lanciati con `--archivio postgres` dalla finestra con `$env:DATABASE_URL`, per esempio `python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\inviti.py --profilo beta --archivio postgres chiudi-beta --cancella-dopo-giorni 30` (prova a secco; con `--esegui` cancella i dati di studio nel database).

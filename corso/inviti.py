@@ -12,13 +12,15 @@ Regole d'accesso:
   - le stesse scadenze si ricontrollano a OGNI richiesta della sessione (`controlla`).
 Il file si rilegge quando cambia su disco: una revoca fatta con lo strumento vale dalla richiesta seguente,
 senza riavviare il server.
+ONLINE-NEON: con l'archivio postgres la stessa tabella (stesso JSON) e' un documento del database (corso/deposito.py);
+la sua versione cresce a ogni scrittura e il server la rilegge quando cambia, come il file su disco. Lo strumento
+lanciato dal PC di France contro il database (--archivio postgres) vale quindi anche lui dalla richiesta seguente.
 """
 from __future__ import annotations
 
 import hashlib
 import hmac
 import json
-import os
 import re
 import secrets
 from datetime import date, datetime, timedelta, timezone
@@ -28,9 +30,10 @@ from typing import Callable, Literal, Optional
 from pydantic import ValidationError
 
 from .config import Config
+from .deposito import SPAZIO_INVITI, BACKEND_FILE, DepositoFile
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .modello import Base
-from .permessi_file import applica as applica_permessi, ottale
+from .permessi_file import ottale
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 STATO_ATTIVO = "attivo"
@@ -71,7 +74,7 @@ def fine_del_giorno(giorno: date) -> datetime:
 
 
 class TabellaInviti:
-    def __init__(self, cfg: Config, orologio: Callable[[], datetime], crea_se_manca: bool = False):
+    def __init__(self, cfg: Config, orologio: Callable[[], datetime], crea_se_manca: bool = False, deposito=None):
         self.cfg = cfg
         self.adesso = orologio
         self.percorso: Path = cfg.percorso_file("inviti")
@@ -95,14 +98,21 @@ class TabellaInviti:
             except (TypeError, ValueError) as e:
                 raise ErroreConfigurazione(f"{cfg.origine}: account.inviti.fine_beta deve essere null o una data "
                                            f"AAAA-MM-GG, trovato {fine!r}") from e
-        self._impronta_file: tuple[int, int] | None = None
+        self._impronta_file = None
         self._inviti: list[Invito] = []
-        if not self.percorso.is_file():
+        # deposito None = il file di sempre (percorsi_file.inviti); altrimenti l'archivio di config (corso/deposito.py)
+        deposito = deposito or DepositoFile()
+        self._su_file = deposito.backend == BACKEND_FILE
+        self._contenitore = deposito.contenitore(SPAZIO_INVITI, self.percorso.parent, self.permessi)
+        self._nome = self.percorso.name
+        if not self._contenitore.esiste(self._nome):
             if not crea_se_manca:
-                raise ErroreConfigurazione(
-                    f"file degli inviti non trovato: {self.percorso} (account.modalita = 'inviti'). Crealo con "
-                    "strumenti/inviti.py aggiungi: il server non parte senza")
-            self.percorso.parent.mkdir(parents=True, exist_ok=True)
+                dove = f"file degli inviti non trovato: {self.percorso}" if self._su_file else \
+                    "tabella degli inviti non trovata nel database"
+                strumento = "strumenti/inviti.py aggiungi" if self._su_file else \
+                    "strumenti/inviti.py --archivio postgres aggiungi (online_neon.ps1 -Azione invito)"
+                raise ErroreConfigurazione(f"{dove} (account.modalita = 'inviti'). Crea il primo invito con {strumento}: "
+                                           "il server non parte senza")
             self._scrivi([])
         self._prova_scrypt()
         self._rileggi()
@@ -115,30 +125,36 @@ class TabellaInviti:
         except ValueError as e:
             raise ErroreConfigurazione(f"{self.cfg.origine}: account.inviti.scrypt non valido ({e})") from e
 
+    def _dove(self) -> str:
+        return f"file {self.percorso}" if self._su_file else "documento inviti del database"
+
+    def _sparito(self) -> ErroreDati:
+        return ErroreDati(f"file degli inviti sparito: {self.percorso}" if self._su_file else
+                          "tabella degli inviti sparita dal database (documento inviti): ricreala dalla copia di sicurezza")
+
     def _rileggi(self) -> list[Invito]:
-        try:
-            st = self.percorso.stat()
-        except FileNotFoundError as e:
-            raise ErroreDati(f"file degli inviti sparito: {self.percorso}") from e
-        impronta = (st.st_mtime_ns, st.st_size)
+        impronta = self._contenitore.impronta(self._nome)
+        if impronta is None:
+            raise self._sparito()
         if impronta != self._impronta_file:
+            testo = self._contenitore.leggi(self._nome)
+            if testo is None:  # pragma: no cover (cancellata fra le due letture)
+                raise self._sparito()
             try:
-                dati = FileInviti.model_validate(json.loads(self.percorso.read_text(encoding="utf-8")))
+                dati = FileInviti.model_validate(json.loads(testo))
             except (json.JSONDecodeError, ValidationError) as e:
-                raise ErroreDati(f"file degli inviti illeggibile ({self.percorso}): {e}") from e
+                raise ErroreDati(f"tabella degli inviti illeggibile ({self._dove()}): {e}") from e
             email = [i.email for i in dati.inviti]
             ident = [i.id for i in dati.inviti]
             if len(set(email)) != len(email) or len(set(ident)) != len(ident):
-                raise ErroreDati(f"file degli inviti ({self.percorso}): email o id ripetuti")
+                raise ErroreDati(f"tabella degli inviti ({self._dove()}): email o id ripetuti")
             self._inviti = dati.inviti
             self._impronta_file = impronta
         return self._inviti
 
     def _scrivi(self, inviti: list[Invito]) -> None:
-        tmp = self.percorso.with_suffix(".tmp")
-        tmp.write_text(FileInviti(inviti=inviti).model_dump_json(indent=1), encoding="utf-8")
-        applica_permessi(tmp, self.permessi)  # dati personali (email): solo chi fa girare il server (corso/permessi_file.py)
-        os.replace(tmp, self.percorso)
+        # su file: dati personali (email) leggibili solo da chi fa girare il server (corso/permessi_file.py)
+        self._contenitore.scrivi(self._nome, FileInviti(inviti=inviti).model_dump_json(indent=1))
         self._impronta_file = None
 
     # ------------------------------------------------------------ codici

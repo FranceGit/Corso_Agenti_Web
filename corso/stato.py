@@ -1,18 +1,20 @@
-"""Stato dello studente e suo archivio su disco (un file JSON per studente, scrittura atomica).
+"""Stato dello studente e suo archivio (un documento JSON per studente, scrittura atomica).
 
-Il nome del file e' l'impronta SHA-256 dell'email: l'email non compare nei nomi dei file.
+Il nome del documento e' l'impronta SHA-256 dell'email: l'email non compare nei nomi. ONLINE-NEON: il documento sta
+in un contenitore (corso/deposito.py): un file nella cartella di sempre (archivio su file) o una riga del database
+(archivio postgres), con lo stesso testo.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
 
 from pydantic import Field, ValidationError
 
+from .deposito import Contenitore, ContenitoreFile
 from .errori import ErroreDati
 from .modello import Base
 
@@ -127,29 +129,36 @@ class StatoStudente(Base):
     guidati: dict[str, list[str]] = Field(default_factory=dict)
 
 
+def nome_documento(email: str) -> str:
+    """Nome del documento di uno studente: impronta SHA-256 dell'email normalizzata, mai l'email."""
+    return hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest() + ".json"
+
+
 class Archivio:
-    def __init__(self, cartella: Path):
+    def __init__(self, cartella: Path, contenitore: Contenitore | None = None):
+        """`contenitore` None = file nella cartella (come sempre); altrimenti quello dell'archivio scelto in config."""
         self.cartella = cartella
-        self.cartella.mkdir(parents=True, exist_ok=True)
+        contenitore = contenitore or ContenitoreFile(cartella)
+        if isinstance(contenitore, ContenitoreFile):
+            self.cartella.mkdir(parents=True, exist_ok=True)  # come sempre: la cartella c'e' dal primo avvio
+        self.contenitore = contenitore
 
     def _file(self, email: str) -> Path:
-        impronta = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
-        return self.cartella / f"{impronta}.json"
+        """Percorso del file di uno studente (solo archivio su file: prove e strumenti che guardano il disco)."""
+        return self.contenitore.percorso(nome_documento(email))
 
     def esiste(self, email: str) -> bool:
-        return self._file(email).is_file()
+        return self.contenitore.esiste(nome_documento(email))
 
     def carica(self, email: str) -> StatoStudente:
-        f = self._file(email)
-        if not f.is_file():
-            raise ErroreDati(f"nessuno stato salvato per questo studente ({f.name})")
+        nome = nome_documento(email)
+        testo = self.contenitore.leggi(nome)
+        if testo is None:
+            raise ErroreDati(f"nessuno stato salvato per questo studente ({nome})")
         try:
-            return StatoStudente.model_validate(json.loads(f.read_text(encoding="utf-8")))
+            return StatoStudente.model_validate(json.loads(testo))
         except (json.JSONDecodeError, ValidationError) as e:
-            raise ErroreDati(f"stato dello studente illeggibile ({f.name}): {e}") from e
+            raise ErroreDati(f"stato dello studente illeggibile ({nome}): {e}") from e
 
     def salva(self, stato: StatoStudente) -> None:
-        f = self._file(stato.email)
-        tmp = f.with_suffix(".tmp")
-        tmp.write_text(stato.model_dump_json(indent=1), encoding="utf-8")
-        os.replace(tmp, f)
+        self.contenitore.scrivi(nome_documento(stato.email), stato.model_dump_json(indent=1))

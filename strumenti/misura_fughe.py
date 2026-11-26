@@ -35,6 +35,8 @@ import httpx  # noqa: E402
 import uvicorn  # noqa: E402
 
 from corso.app import crea_app  # noqa: E402
+from corso.deposito import apri_deposito  # noqa: E402
+from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo, righe_del_registro  # noqa: E402
 from corso.config import Config, carica_config  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
@@ -86,14 +88,18 @@ def main(argomenti: list[str] | None = None) -> int:
     if a.profilo == PROFILO_BETA:
         dati = copy.deepcopy(config_di_profilo(base_cfg, PROFILO_BETA)._dati)
         dati["percorsi_file"]["inviti"] = str(tmp / "inviti" / "inviti.json")  # tabella di prova, mai quella vera
-        cfg = Config(dati, "config di misura [beta]")
+        # ONLINE-NEON: con le variabili del collaudo postgres l'archivio e' il Postgres LOCALE di prova (mai quello vero)
+        cfg = config_archivio_collaudo(Config(dati, "config di misura [beta]"))
         segreto_generato = prepara_segreto_di_misura(cfg)
-        codice = TabellaInviti(cfg, orologio, crea_se_manca=True).aggiungi(EMAIL_TESTER, nda=date.today())[1]
+        deposito = apri_deposito(cfg)
+        codice = TabellaInviti(cfg, orologio, crea_se_manca=True, deposito=deposito).aggiungi(EMAIL_TESTER, nda=date.today())[1]
         email = EMAIL_TESTER
     else:
         cfg, codice, email = base_cfg, codice_condiviso, EMAIL_ESTRANEO
         segreto_generato = False
-    app = crea_app(cfg, orologio=orologio, cartella_stato=tmp / "stato", cartella_esercizi=tmp / "esercizi")
+        deposito = None
+    app = crea_app(cfg, orologio=orologio, cartella_stato=tmp / "stato", cartella_esercizi=tmp / "esercizi",
+                   deposito=deposito)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.porta, log_level="error"))
     filo = threading.Thread(target=server.run, daemon=True)
     filo.start()
@@ -224,13 +230,13 @@ def main(argomenti: list[str] | None = None) -> int:
         # F12: registro degli accessi (dopo la raffica, cosi' contiene anche i limiti superati): quante righe, quali
         # eventi, e la prova che nessuna riga contiene un'email o l'indirizzo intero della connessione (127.0.0.1)
         R["F12_registro_attivo_in_config"] = cfg.prendi("protezioni", "registro", "attivo")
-        file_registro = sorted(app.state.registro.cartella.glob("*.jsonl")) if app.state.registro.cartella.is_dir() else []
-        testo = "".join(f.read_text(encoding="utf-8") for f in file_registro)
-        righe = [json.loads(r) for r in testo.splitlines()]
+        righe_testo = righe_del_registro(app)  # dall'archivio in uso (file o database di prova)
+        testo = "".join(r + "\n" for r in righe_testo)
+        righe = [json.loads(r) for r in righe_testo]
         eventi: dict = {}
         for r in righe:
             eventi[r["evento"]] = eventi.get(r["evento"], 0) + 1
-        R["F12_file_di_registro"] = len(file_registro)
+        R["F12_file_di_registro"] = len(app.state.registro.righe.giorni())
         R["F12_righe_di_registro"] = len(righe)
         R["F12_eventi"] = eventi
         R["F12_email_nel_registro"] = testo.count("@")

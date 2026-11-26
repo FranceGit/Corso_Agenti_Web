@@ -23,6 +23,9 @@ Conservazione: all'avvio e poi ogni `ore_tra_pulizie` si cancellano i file dei g
 Errori: cartella non scrivibile -> il server non parte (ErroreConfigurazione che nomina la chiave); una scrittura
 fallita durante il servizio -> ErroreDati (risposta 500), mai una riga persa in silenzio.
 Con l'interruttore spento nulla si scrive e nulla cambia (profilo alpha).
+ONLINE-NEON: le righe passano da un archivio (corso/deposito.py, RigheDelGiorno): su file i file del giorno di sempre
+(RigheFile, qui sotto), con l'archivio postgres la tabella corso_registro (stesse righe, stesso giorno UTC, stessa
+pulizia per giorno). Le garanzie sul contenuto (mai email, indirizzo troncato) stanno qui e valgono per tutti e due.
 
 Il registro registra il «chi» (indirizzo, dispositivo, sessione) dal contesto della richiesta: `apri_contesto` si
 chiama in un middleware del server per ogni richiesta; gli eventi nati dentro corso/limiti.py e corso/consegna.py
@@ -44,6 +47,7 @@ from typing import Callable
 
 from .account import MODALITA_INVITI
 from .config import Config
+from .deposito import DepositoFile, RigheDelGiorno
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .limiti import intero_positivo
 from .permessi_file import applica as applica_permessi, ottale
@@ -97,8 +101,42 @@ def cartella_del_registro(cfg: Config, cartella_stato: Path) -> Path:
     return cartella_stato.parent / nome
 
 
+class RigheFile(RigheDelGiorno):
+    """Righe del registro su file: <cartella>/AAAA-MM-GG.jsonl, sola aggiunta, permessi ristretti al file nuovo."""
+
+    def __init__(self, cartella: Path, permessi: int | None):
+        self.cartella = cartella
+        self.permessi = permessi
+
+    def prova_scrittura(self) -> None:
+        prova = self.cartella / ".prova_scrittura"
+        self.cartella.mkdir(parents=True, exist_ok=True)
+        prova.write_text("", encoding="utf-8")
+        prova.unlink()
+
+    def aggiungi(self, giorno: date, riga: str) -> None:
+        percorso = file_del_giorno(self.cartella, giorno)
+        nuovo = not percorso.exists()
+        with percorso.open("a", encoding="utf-8") as f:
+            f.write(riga + "\n")
+        if nuovo and self.permessi is not None:
+            applica_permessi(percorso, self.permessi)  # senza permessi POSIX: dichiarato all'avvio
+
+    def giorni(self) -> list[date]:
+        if not self.cartella.is_dir():
+            return []
+        return sorted(g for g in (giorno_del_file(p) for p in self.cartella.glob(f"*{SUFFISSO}")) if g is not None)
+
+    def righe(self, giorno: date) -> list[str]:
+        percorso = file_del_giorno(self.cartella, giorno)
+        return percorso.read_text(encoding="utf-8").splitlines() if percorso.is_file() else []
+
+    def cancella_giorno(self, giorno: date) -> None:
+        file_del_giorno(self.cartella, giorno).unlink(missing_ok=True)
+
+
 class Registro:
-    def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella_stato: Path):
+    def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella_stato: Path, deposito=None):
         self.attivo = cfg.prendi("protezioni", "registro", "attivo", tipo=bool)
         self.adesso = orologio
         self.cartella = cartella_del_registro(cfg, cartella_stato)
@@ -113,6 +151,8 @@ class Registro:
         self.caratteri_dispositivo = intero_positivo(cfg, "protezioni", "registro", "caratteri_dispositivo")
         self.intestazione_dispositivo = cfg.prendi("protezioni", "registro", "intestazione_dispositivo", tipo=str)
         self.permessi = ottale(cfg, "protezioni", "registro", "permessi_file")
+        # deposito None = i file del giorno di sempre; altrimenti l'archivio di config (corso/deposito.py)
+        self.righe: RigheDelGiorno = (deposito or DepositoFile()).righe_registro(self.cartella, self.permessi)
         self.pausa_limiti = timedelta(seconds=intero_positivo(cfg, "protezioni", "registro", "secondi_fra_righe_limite"))
         self._ultima_riga_limite: dict[tuple, datetime] = {}
         self._blocco = threading.Lock()
@@ -130,14 +170,12 @@ class Registro:
     # ------------------------------------------------------------ avvio
 
     def _prova_scrittura(self, cfg: Config) -> None:
-        prova = self.cartella / ".prova_scrittura"
         try:
-            self.cartella.mkdir(parents=True, exist_ok=True)
-            prova.write_text("", encoding="utf-8")
-            prova.unlink()
-        except OSError as e:
+            self.righe.prova_scrittura()
+        except (OSError, ErroreDati) as e:
+            dove = self.cartella if isinstance(self.righe, RigheFile) else "il registro del database"
             raise ErroreConfigurazione(f"{cfg.origine}: protezioni.registro.cartella: non si puo' scrivere in "
-                                       f"{self.cartella} ({e}): il server non parte") from e
+                                       f"{dove} ({e}): il server non parte") from e
 
     def collega(self, limiti, consegna, utente_del_token: Callable[[str | None], str | None]) -> None:
         """Ascolta i limiti di velocita' e la consegna; `utente_del_token(token)` = id dell'invito della sessione."""
@@ -189,15 +227,10 @@ class Registro:
         with self._blocco:
             if self._ultima_pulizia is None or adesso - self._ultima_pulizia >= self.ogni:
                 self._pulisci(adesso)
-            percorso = file_del_giorno(self.cartella, adesso.date())
             try:
-                nuovo = not percorso.exists()
-                with percorso.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(riga, ensure_ascii=False) + "\n")
-                if nuovo:
-                    applica_permessi(percorso, self.permessi)  # senza permessi POSIX: dichiarato all'avvio
+                self.righe.aggiungi(adesso.date(), json.dumps(riga, ensure_ascii=False))
             except OSError as e:
-                raise ErroreDati(f"registro degli accessi: scrittura fallita in {percorso} ({e})") from e
+                raise ErroreDati(f"registro degli accessi: scrittura fallita ({adesso.date().isoformat()}: {e})") from e
 
     def uscita(self) -> None:
         """Uscita di una sessione valida (chi esce senza sessione non e' un fatto di nessuno)."""
@@ -244,10 +277,9 @@ class Registro:
         self._ultima_pulizia = adesso
         limite = adesso.date() - timedelta(days=self.giorni)
         tolti = 0
-        for percorso in sorted(self.cartella.glob(f"*{SUFFISSO}")):
-            giorno = giorno_del_file(percorso)
-            if giorno is not None and giorno < limite:
-                percorso.unlink()
+        for giorno in self.righe.giorni():
+            if giorno < limite:
+                self.righe.cancella_giorno(giorno)
                 tolti += 1
         if tolti:
             log.warning("registro degli accessi: cancellati %d file piu' vecchi di %d giorni (prima del %s)",

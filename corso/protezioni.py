@@ -92,6 +92,20 @@ def config_di_profilo(cfg: Config, nome: str) -> Config:
     return nuova
 
 
+def config_con_aggiunte(cfg: Config, percorso_rel: str) -> Config:
+    """ONLINE-NEON: la config `cfg` con sopra un file di aggiunte (stesse regole del file di un profilo: ogni chiave
+    deve esistere nella config base, stesso tipo). Serve al server su Render (config/online_render.json: archivio
+    postgres, indirizzo e porta del servizio, proxy di Render). Il controllo d'avvio (verifica_avvio) gira DOPO, sulla
+    config finale: un file di aggiunte non puo' spegnere una protezione della beta."""
+    percorso = RADICE_PROGETTO / percorso_rel
+    differenze = leggi_json(percorso)
+    if not isinstance(differenze, dict):
+        raise ErroreConfigurazione(f"{percorso}: la radice deve essere un oggetto JSON")
+    dati = copy.deepcopy(cfg._dati)
+    _applica(dati, differenze, "", str(percorso))
+    return Config(dati, f"{cfg.origine} + {percorso_rel}")
+
+
 def _pretendi(cfg: Config, chiavi: tuple[str, ...], atteso) -> None:
     valore = cfg.prendi(*chiavi)  # la chiave deve esistere; il tipo sbagliato rientra in «deve valere»
     if valore != atteso or isinstance(valore, bool) != isinstance(atteso, bool):

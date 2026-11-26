@@ -13,11 +13,12 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from corso.config import RADICE_PROGETTO, leggi_json
+from corso.deposito import PREFISSO_SPAZIO_TENTATIVI
 from corso.errori import ErroreDati, ErroreNonTrovato
 from corso.lingua import testi_mancanti
 
 from .configurazione import carica_laboratorio
-from .esecutore import MotoreEsercizi
+from .esecutore import CARTELLA_STUDENTI, MotoreEsercizi
 
 FILE_PAGINA = {"esercizi.js": "text/javascript", "esercizi.css": "text/css"}
 CARTELLA_PAGINA = RADICE_PROGETTO / "esercizi" / "webapp"
@@ -42,7 +43,7 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
                    file_laboratorio: str | None = None, con_pagina: bool = True,
                    attributo_stato: str = "esercizi",
                    permesso: Callable[[str, int, str | None], None] | None = None,
-                   dopo_scheda: Callable[[int], None] | None = None) -> MotoreEsercizi:
+                   dopo_scheda: Callable[[int], None] | None = None, deposito=None) -> MotoreEsercizi:
     """Monta un laboratorio di esercizi sotto `prefisso`.
 
     Livello 1: /api/esercizi con esercizi/config/laboratorio.json (indirizzi storici). Officina: /api/officina/esercizi
@@ -52,6 +53,8 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
     solleva l'errore se lo studente non puo' ancora averlo; None = nessun controllo in piu' (comportamento di sempre).
     `dopo_scheda(numero)` (PROTEZIONI P3, corso/registro.py): chiamato dopo aver costruito la scheda di un esercizio
     (registro degli accessi); None = nulla.
+    `deposito` (ONLINE-NEON, corso/deposito.py): archivio dei tentativi (spazio «tentativi_<attributo_stato>»); None =
+    i file di sempre. Il laboratorio (CRM, posta) resta su disco e si ricrea dal seme dopo un riavvio.
     """
     def consenti(email: str, numero: int, lingua: str | None = None) -> None:
         if permesso is not None:
@@ -60,7 +63,9 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
     sostituzioni = {"cartella_stato": str(cartella_stato)} if cartella_stato else None
     file_lab = file_laboratorio or cfg.prendi("esercizi", "file_laboratorio", tipo=str)
     cfg_lab = carica_laboratorio(RADICE_PROGETTO / file_lab, sostituzioni=sostituzioni)
-    motore = MotoreEsercizi(cfg_lab, orologio)
+    tentativi = None if deposito is None else deposito.contenitore(
+        PREFISSO_SPAZIO_TENTATIVI + attributo_stato, cfg_lab.cartella_stato() / CARTELLA_STUDENTI)
+    motore = MotoreEsercizi(cfg_lab, orologio, tentativi=tentativi)
     testi = carica_testi(RADICE_PROGETTO / cfg.prendi("esercizi", "file_interfaccia", tipo=str), cfg.lingue())
     setattr(app.state, attributo_stato, motore)
 

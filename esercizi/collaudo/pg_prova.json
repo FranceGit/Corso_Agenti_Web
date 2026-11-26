@@ -1,0 +1,12 @@
+{
+  "_why": "ONLINE-NEON (26/11/2026): Postgres LOCALE di prova, creato e cancellato dalle prove stesse (esercizi/collaudo/pg_prova.py). Lezione di CWEG: le prove non devono MAI toccare il database indicato da DATABASE_URL (quello vero, su Neon). Qui nasce un server Postgres in una cartella temporanea, in ascolto solo su 127.0.0.1 e su una porta libera, senza password (solo da questo computer); alla fine si ferma e la cartella sparisce.",
+  "cartelle_binari": ["/usr/lib/postgresql/*/bin", "/usr/local/pgsql/bin", "C:/Program Files/PostgreSQL/*/bin"],
+  "_why_cartelle_binari": "Dove cercare initdb e pg_ctl (schemi glob, il numero di versione piu' alto vince), oltre al PATH. Nella sandbox: il pacchetto apt postgresql. Sul PC di France di solito non c'e': le prove sul database vengono SALTATE con il motivo scritto (le prove sui file girano sempre).",
+  "utente_sistema_se_root": "postgres",
+  "_why_utente_sistema_se_root": "initdb e postgres rifiutano di girare come root: se le prove girano come root (sandbox) i due comandi partono come questo utente di sistema (runuser), che deve esistere.",
+  "utente_database": "corso_prova",
+  "nome_database": "corso_prova",
+  "_why_nomi": "Utente e database creati nel server di prova (autenticazione 'trust' solo su 127.0.0.1).",
+  "secondi_avvio": 60,
+  "_why_secondi_avvio": "Attesa massima perche' il server di prova risponda (pg_ctl -w); oltre, errore con il log del server."
+}

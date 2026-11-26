@@ -21,6 +21,16 @@ def orologio() -> datetime:
     return ORA
 
 
+def pytest_configure(config):
+    """ONLINE-NEON: come tests/conftest.py, le prove non partono con una DSN non locale nella variabile del database
+    vero (archivio.variabile_dsn); una locale si toglie dall'ambiente."""
+    import os
+    from esercizi.collaudo.pg_prova import proteggi_ambiente
+    messaggio = proteggi_ambiente(Config(json.loads(FILE_CONFIG.read_text(encoding="utf-8")), "config"), os.environ)
+    if messaggio:
+        pytest.exit(messaggio, returncode=1)
+
+
 @pytest.fixture
 def cfg_lab(tmp_path):
     return carica_laboratorio(sostituzioni={"cartella_stato": str(tmp_path / "stato")}, ambiente={})

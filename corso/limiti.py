@@ -11,12 +11,16 @@ si rientra da soli.
 Indirizzo di chi chiama: quello della connessione. Solo se la connessione arriva da un indirizzo elencato in
 `proxy_fidati` si legge l'intestazione `intestazione_proxy` (X-Forwarded-For) e si prende, da destra, il primo
 indirizzo che non e' un proxy fidato; da qualunque altro indirizzo l'intestazione e' ignorata (si falsifica).
+Una voce di `proxy_fidati` puo' essere un indirizzo, una rete («10.0.0.0/8», ONLINE-NEON: i proxy di Render non hanno
+indirizzi fissi) o un nome esatto della connessione (il client delle prove); una voce con «/» che non e' una rete
+valida ferma l'avvio.
 
 Limiti dichiarati: i contatori stanno in memoria (un solo processo del server; al riavvio ripartono da zero);
 le connessioni senza indirizzo (non capita con uvicorn) contano tutte insieme sotto SENZA_INDIRIZZO.
 """
 from __future__ import annotations
 
+import ipaddress
 import math
 import threading
 from collections import deque
@@ -85,6 +89,24 @@ class Finestra:
         return len(self._eventi)
 
 
+def proxy_fidati_da_config(cfg: Config) -> tuple[set[str], list]:
+    """(nomi esatti, reti) da protezioni.limiti.proxy_fidati. Una voce con «/» deve essere una rete valida; un indirizzo
+    IP diventa la rete di un solo indirizzo; il resto vale come nome esatto della connessione."""
+    nomi: set[str] = set()
+    reti: list = []
+    for voce in cfg.prendi("protezioni", "limiti", "proxy_fidati", tipo=list):
+        if not isinstance(voce, str) or not voce.strip():
+            raise ErroreConfigurazione(f"{cfg.origine}: protezioni.limiti.proxy_fidati: voce non valida {voce!r}")
+        try:
+            reti.append(ipaddress.ip_network(voce, strict=False))
+        except ValueError as e:
+            if "/" in voce:
+                raise ErroreConfigurazione(f"{cfg.origine}: protezioni.limiti.proxy_fidati: '{voce}' non e' una rete "
+                                           f"valida ({e})") from e
+            nomi.add(voce)
+    return nomi, reti
+
+
 class Limiti:
     def __init__(self, cfg: Config, orologio: Callable[[], datetime]):
         self.attivi = cfg.prendi("protezioni", "limiti", "attivi", tipo=bool)
@@ -96,7 +118,7 @@ class Limiti:
         if not self.prefissi or not all(isinstance(p, str) and p.startswith("/") for p in self.prefissi):
             raise ErroreConfigurazione(f"{cfg.origine}: protezioni.limiti.prefissi_contati deve elencare almeno un "
                                        "prefisso di rotta che comincia con '/'")
-        self.proxy_fidati = set(cfg.prendi("protezioni", "limiti", "proxy_fidati", tipo=list))
+        self.proxy_fidati, self.reti_fidate = proxy_fidati_da_config(cfg)
         self.intestazione_proxy = cfg.prendi("protezioni", "limiti", "intestazione_proxy", tipo=str)
         self.pulizia_ogni = intero_positivo(cfg, "protezioni", "limiti", "pulizia_ogni_richieste")
         self._dall_ultima_pulizia = 0
@@ -109,13 +131,23 @@ class Limiti:
     def indirizzo(self, connessione: str | None, intestazioni: Mapping[str, str]) -> str:
         if not connessione:
             return SENZA_INDIRIZZO
-        if connessione not in self.proxy_fidati:
+        if not self.fidato(connessione):
             return connessione  # X-Forwarded-For da un indirizzo non fidato: ignorato
         inoltrati = [x.strip() for x in (intestazioni.get(self.intestazione_proxy) or "").split(",") if x.strip()]
         for candidato in reversed(inoltrati):
-            if candidato not in self.proxy_fidati:
+            if not self.fidato(candidato):
                 return candidato
         return connessione  # il proxy fidato non dice per chi inoltra: conta lui
+
+    def fidato(self, indirizzo: str) -> bool:
+        """Vero se `indirizzo` e' un proxy fidato: nome esatto elencato o indirizzo IP dentro una rete elencata."""
+        if indirizzo in self.proxy_fidati:
+            return True
+        try:
+            ip = ipaddress.ip_address(indirizzo)
+        except ValueError:
+            return False
+        return any(ip.version == rete.version and ip in rete for rete in self.reti_fidate)
 
     # ------------------------------------------------------------ controlli
 

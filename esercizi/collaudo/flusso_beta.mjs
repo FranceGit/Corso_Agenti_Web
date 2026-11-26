@@ -296,8 +296,8 @@ try {
   await aspetta(() => erroreAccesso() === it("invito_scaduto"), `invito di B dopo ${INFO.giorni_validita + 1} giorni: «invito scaduto»`);
 
   // ---------------------------------------------------------------- 12. registro degli accessi
-  const file = fs.existsSync(INFO.cartella_registro) ? fs.readdirSync(INFO.cartella_registro).filter((f) => f.endsWith(".jsonl")) : [];
-  const testoRegistro = file.map((f) => fs.readFileSync(path.join(INFO.cartella_registro, f), "utf8")).join("");
+  // righe dall'archivio in uso (file della cartella o database postgres di prova, ONLINE-NEON): le legge il server di collaudo
+  const testoRegistro = execFileSync(PYTHON, [COLLAUDO, "registro", cartella], { cwd: RADICE, encoding: "utf8" });
   const righe = testoRegistro.split("\n").filter(Boolean).map((r) => JSON.parse(r));
   const eventi = new Set(righe.map((r) => r.evento));
   const mancanti = F.eventi_registro_attesi.filter((e) => !eventi.has(e));

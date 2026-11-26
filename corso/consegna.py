@@ -21,7 +21,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import os
 import threading
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -31,6 +30,7 @@ from pydantic import Field, ValidationError
 
 from .catalogo import Catalogo
 from .config import Config
+from .deposito import SPAZIO_CONSEGNE, Contenitore, ContenitoreFile
 from .errori import ErroreConfigurazione, ErroreDati, ErroreFlusso, ErroreNonTrovato
 from .limiti import ErroreLimite, intero_positivo
 from .modello import Base
@@ -55,8 +55,10 @@ class ConsegneStudente(Base):
 
 
 class ArchivioConsegne:
-    def __init__(self, cartella: Path):
+    def __init__(self, cartella: Path, contenitore: Contenitore | None = None):
+        """`contenitore` None = file nella cartella (come sempre); altrimenti quello dell'archivio di config."""
         self.cartella = cartella
+        self.contenitore = contenitore or ContenitoreFile(cartella)
 
     @staticmethod
     def cartella_di(cartella_stato: Path, cfg: Config) -> Path:
@@ -67,35 +69,36 @@ class ArchivioConsegne:
         impronta = hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()
         return ArchivioConsegne.cartella_di(cartella_stato, cfg) / f"{impronta}.json"
 
-    def _file(self, email: str) -> Path:
-        return self.cartella / (hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest() + ".json")
+    @staticmethod
+    def nome(email: str) -> str:
+        return hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest() + ".json"
 
     def carica(self, email: str) -> ConsegneStudente:
-        f = self._file(email)
-        if not f.is_file():
+        nome = self.nome(email)
+        testo = self.contenitore.leggi(nome)
+        if testo is None:
             return ConsegneStudente()  # nessuna consegna ancora: e' lo stato vero di chi non ha aperto nulla
         try:
-            return ConsegneStudente.model_validate(json.loads(f.read_text(encoding="utf-8")))
+            return ConsegneStudente.model_validate(json.loads(testo))
         except (json.JSONDecodeError, ValidationError) as e:
-            raise ErroreDati(f"registro delle consegne illeggibile ({f.name}): {e}") from e
+            raise ErroreDati(f"registro delle consegne illeggibile ({nome}): {e}") from e
 
     def salva(self, email: str, dati: ConsegneStudente) -> None:
-        self.cartella.mkdir(parents=True, exist_ok=True)
-        f = self._file(email)
-        tmp = f.with_suffix(".tmp")
-        tmp.write_text(dati.model_dump_json(indent=1), encoding="utf-8")
-        os.replace(tmp, f)
+        self.contenitore.scrivi(self.nome(email), dati.model_dump_json(indent=1))
 
 
 class Consegna:
-    def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella_stato: Path, interfaccia: dict):
+    def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella_stato: Path, interfaccia: dict,
+                 deposito=None):
         self.cfg = cfg
         self.attiva = cfg.prendi("protezioni", "consegna", "attiva", tipo=bool)
         self.adesso = orologio
         self.massimo = intero_positivo(cfg, "protezioni", "consegna", "pillole_nuove")
         self.ore = intero_positivo(cfg, "protezioni", "consegna", "finestra_ore")
         self.finestra = timedelta(hours=self.ore)
-        self.archivio = ArchivioConsegne(ArchivioConsegne.cartella_di(cartella_stato, cfg))
+        cartella = ArchivioConsegne.cartella_di(cartella_stato, cfg)
+        # ONLINE-NEON: deposito None = file nella cartella di sempre; altrimenti l'archivio di config (corso/deposito.py)
+        self.archivio = ArchivioConsegne(cartella, None if deposito is None else deposito.contenitore(SPAZIO_CONSEGNE, cartella))
         mancanti = [k for k in TESTI if k not in interfaccia]
         if mancanti:
             raise ErroreConfigurazione(f"config/interfaccia.json: mancano i testi {mancanti} (servono a protezioni.consegna)")

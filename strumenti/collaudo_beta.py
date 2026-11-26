@@ -2,6 +2,11 @@
 
 Uso (dalla radice del progetto, con l'ambiente virtuale del progetto attivo):
     python strumenti/collaudo_beta.py
+    python strumenti/collaudo_beta.py --archivio postgres
+        (ONLINE-NEON) gli stessi tre passi con l'archivio postgres, su un Postgres LOCALE creato dal collaudo (un
+        database nuovo per la misura e uno per il flusso, esercizi/collaudo/pg_prova.py) e cancellato alla fine; le
+        prove pytest si allungano con "prove_pytest_postgres". Mai il database vero: la variabile della DSN vera non
+        arriva ai passi. Dove Postgres non e' installato (PC di France) il collaudo e' ROSSO e lo dice.
 Passi (valori in esercizi/collaudo/flusso_beta.json, sezione "collaudo_beta"):
   1. strumenti/misura_fughe.py --profilo beta (server vero, stato temporaneo): le fughe di "fughe_da_chiudere" devono
      risultare CHIUSE;
@@ -114,8 +119,36 @@ def passo_flusso(cfg: dict, python: str, esegui: Esegui, ambiente: dict, node: s
     return Passo(titolo, 0 if codice == 0 else 1, testo, avvisi)
 
 
-def passo_pytest(cfg: dict, python: str, esegui: Esegui, ambiente: dict) -> Passo:
-    codice, testo = esegui([python, "-m", "pytest", "-p", "no:cacheprovider", *cfg["prove_pytest"]],
+def prepara_postgres(cfg: dict, ambiente: dict):
+    """(server di prova, (ambiente della misura, ambiente del flusso)): un database locale nuovo e migrato per passo,
+    indicato ai figli con le variabili del collaudo (mai con quella della DSN vera)."""
+    from corso import migrazioni_db
+    from corso.config import carica_config
+    from esercizi.collaudo.pg_prova import PostgresDiProva, controlla_locale, proteggi_ambiente
+    mancanti = [k for k in ("archivio_variabile", "archivio_variabile_dsn", "prove_pytest_postgres") if k not in cfg]
+    if mancanti:
+        raise ErroreConfigurazione(f"{FILE_BETA}: collaudo_beta senza le chiavi {mancanti} (servono a --archivio postgres)")
+    config = carica_config()
+    messaggio = proteggi_ambiente(config, ambiente)  # la DSN vera non arriva ai passi; una non locale ferma tutto
+    if messaggio:
+        raise ErroreConfigurazione(messaggio)
+    pg = PostgresDiProva()
+    try:
+        pg.avvia()
+        ambienti = []
+        for nome in ("collaudo_misura", "collaudo_flusso"):
+            dsn = controlla_locale(config, pg.crea_database(nome))
+            migrazioni_db.applica(config, dsn, lambda _r: None)
+            ambienti.append({**ambiente, cfg["archivio_variabile"]: "postgres", cfg["archivio_variabile_dsn"]: dsn})
+    except Exception:
+        pg.ferma()
+        raise
+    return pg, tuple(ambienti)
+
+
+def passo_pytest(cfg: dict, python: str, esegui: Esegui, ambiente: dict, archivio: str = "file") -> Passo:
+    prove = cfg["prove_pytest"] + (cfg["prove_pytest_postgres"] if archivio == "postgres" else [])
+    codice, testo = esegui([python, "-m", "pytest", "-p", "no:cacheprovider", *prove],
                            cfg["secondi_massimi_passo"], ambiente)
     return Passo("PROVE DELLE PROTEZIONI (pytest)", 0 if codice == 0 else 1, testo)
 
@@ -129,9 +162,9 @@ def avvisi_protezioni() -> list[str]:
     return avvisi + ([permessi] if permessi else [])
 
 
-def scrivi_esito(file: Path, passi: list[Passo], avvisi: list[str]) -> bool:
+def scrivi_esito(file: Path, passi: list[Passo], avvisi: list[str], archivio: str = "file") -> bool:
     verde = all(p.codice == 0 for p in passi)
-    righe = [f"COLLAUDO BETA - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"]
+    righe = [f"COLLAUDO BETA - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} - archivio {archivio}"]
     for p in passi:
         righe += ["", f"==================== {p.titolo} ====================", p.uscita.rstrip(), f"codice d'uscita: {p.codice}"]
     righe += ["", "==================== RIEPILOGO ===================="]
@@ -149,8 +182,11 @@ def in_ambiente_virtuale() -> bool:
 
 def main(argomenti: list[str] | None = None, esegui: Esegui = esegui_comando, ambiente: dict | None = None,
          node: str | None = None, cerca_node: bool = True, stampa: Callable[[str], None] = print) -> int:
-    if argomenti:
-        stampa(f"nessun argomento previsto (trovati {argomenti}): i valori stanno in {FILE_BETA}")
+    archivio = "file"
+    if argomenti == ["--archivio", "postgres"]:
+        archivio = "postgres"
+    elif argomenti:
+        stampa(f"nessun argomento previsto oltre a '--archivio postgres' (trovati {argomenti}): i valori stanno in {FILE_BETA}")
         return 1
     if not in_ambiente_virtuale():
         stampa("attiva prima l'ambiente virtuale del progetto (.venv): il collaudo non parte senza")
@@ -162,18 +198,25 @@ def main(argomenti: list[str] | None = None, esegui: Esegui = esegui_comando, am
         node = node or (shutil.which("node") if cerca_node else None)
         python = sys.executable
         cartella = Path(tempfile.mkdtemp(prefix="collaudo_beta_"))
+        pg = None
         try:
-            passi = [passo_fughe(cfg, python, esegui, ambiente, cartella),
-                     passo_flusso(cfg, python, esegui, ambiente, node),
-                     passo_pytest(cfg, python, esegui, ambiente)]
+            if archivio == "postgres":
+                pg, ambienti = prepara_postgres(cfg, ambiente)
+            else:
+                ambienti = (ambiente, ambiente)
+            passi = [passo_fughe(cfg, python, esegui, ambienti[0], cartella),
+                     passo_flusso(cfg, python, esegui, ambienti[1], node),
+                     passo_pytest(cfg, python, esegui, ambiente, archivio)]
         finally:
+            if pg is not None:
+                pg.ferma()
             shutil.rmtree(cartella, ignore_errors=True)
     except ErroreConfigurazione as e:
         stampa(f"ERRORE: {e}")
         return 1
     avvisi = [a for p in passi for a in p.avvisi] + avvisi_protezioni()
     file = RADICE / cfg["file_esito"]
-    verde = scrivi_esito(file, passi, avvisi)
+    verde = scrivi_esito(file, passi, avvisi, archivio)
     for p in passi:
         stampa(f"{'VERDE' if p.codice == 0 else 'ROSSO'}  {p.titolo}")
     stampa(f"ESITO: {'VERDE' if verde else 'ROSSO'} (dettagli in {file})")

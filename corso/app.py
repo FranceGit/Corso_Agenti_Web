@@ -21,6 +21,8 @@ from pydantic import BaseModel
 
 from .account import MODALITA_INVITI, Sessioni, accedi, modalita_account
 from .catalogo import Catalogo
+from .deposito import SPAZIO_STATO_LIVELLO1, SPAZIO_STATO_OFFICINA, Deposito, apri_deposito
+from .servizio import monta_controllo_salute
 from .consegna import LIVELLO_1, LIVELLO_OFFICINA, Consegna, unita_per_esercizio_da_config
 from .config import RADICE_PROGETTO, Config, carica_config, leggi_json
 from .errori import (
@@ -174,16 +176,23 @@ def carica_bibliografia(cfg: Config, lingua: str) -> dict:
 
 
 def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orologio_utc,
-             cartella_stato: Path | None = None, cartella_esercizi: Path | None = None) -> FastAPI:
+             cartella_stato: Path | None = None, cartella_esercizi: Path | None = None,
+             deposito: Deposito | None = None) -> FastAPI:
     cfg = cfg or carica_config()
     verifica_avvio(cfg)  # PROTEZIONI P0: in profilo beta il server non parte senza le protezioni obbligatorie
     catalogo = Catalogo(cfg)
-    archivio = Archivio(cartella_stato or cfg.percorso_file("cartella_stato_studenti"))
+    # ONLINE-NEON: archivio dei dati che sopravvivono al riavvio (archivio.backend: file di sempre o postgres).
+    # Con postgres si collega e verifica lo schema QUI, prima di aprire la porta: variabile mancante, database muto o
+    # schema vecchio fermano il server con il motivo (mai un ripiego sui file).
+    deposito = deposito or apri_deposito(cfg)
+    cartella_l1 = cartella_stato or cfg.percorso_file("cartella_stato_studenti")
+    archivio = Archivio(cartella_l1, deposito.contenitore(SPAZIO_STATO_LIVELLO1, cartella_l1))
     motore = Motore(catalogo, archivio, orologio)
     # PROTEZIONI P1: con account.modalita = "inviti" si entra con il codice personale della tabella degli inviti
     # (file mancante = il server non parte) e ogni richiesta ricontrolla scadenza e revoca dell'invito
-    inviti = TabellaInviti(cfg, orologio) if modalita_account(cfg) == MODALITA_INVITI else None
-    sessioni = Sessioni(cfg, orologio, cartella=archivio.cartella, controllo=inviti.controlla if inviti else None)
+    inviti = TabellaInviti(cfg, orologio, deposito=deposito) if modalita_account(cfg) == MODALITA_INVITI else None
+    sessioni = Sessioni(cfg, orologio, cartella=archivio.cartella, controllo=inviti.controlla if inviti else None,
+                        deposito=deposito)
     cookie_secure = cfg.prendi("account", "cookie_secure", tipo=bool)
     interfaccia = carica_interfaccia(cfg)
     mancanti = [c for c in CODICI_ACCESSO_SPIEGATI if c not in interfaccia]
@@ -195,15 +204,16 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     # PROTEZIONI P2: limiti di velocita' (corso/limiti.py) e consegna registrata con quota (corso/consegna.py).
     # Con gli interruttori spenti (alpha) non contano e non scrivono nulla.
     limiti = Limiti(cfg, orologio)
-    consegna = Consegna(cfg, orologio, archivio.cartella, interfaccia)
+    consegna = Consegna(cfg, orologio, archivio.cartella, interfaccia, deposito=deposito)
     consegna.collega_catalogo(LIVELLO_1, catalogo)
     # PROTEZIONI P3: registro degli accessi (corso/registro.py); spento in alpha: non scrive nulla
-    registro = Registro(cfg, orologio, archivio.cartella)
+    registro = Registro(cfg, orologio, archivio.cartella, deposito=deposito)
     registro.collega(limiti, consegna, lambda token: getattr(sessioni.sessione_se_valida(token), "invito", None))
     # file con dati personali su un sistema senza permessi POSIX (Windows): una riga d'avviso nel log, mai in silenzio
+    # (con l'archivio postgres questi dati non stanno in file del server: nessun avviso)
     avviso_permessi = dichiara_permessi_file([nome for nome, in_uso in (
         ("inviti", inviti is not None), ("sessioni", cfg.prendi("account", "persistenza_sessioni", tipo=bool)),
-        ("registro", registro.attivo)) if in_uso])
+        ("registro", registro.attivo)) if in_uso and deposito.dati_su_disco()])
     if ERRORE_TROPPE_RICHIESTE not in interfaccia:
         raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{ERRORE_TROPPE_RICHIESTE}' (serve a protezioni.limiti)")
     intestazioni = cfg.prendi("protezione_contenuti", "intestazioni", tipo=dict)
@@ -223,6 +233,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     app.state.consegna = consegna
     app.state.registro = registro
     app.state.avviso_permessi = avviso_permessi
+    app.state.deposito = deposito
+    app.router.on_shutdown.append(deposito.chiudi)  # connessioni del database rilasciate allo spegnimento
+    monta_controllo_salute(app, cfg, deposito)  # ONLINE-NEON: rotta pubblica per Render (corso/servizio.py)
 
     def lingua_della_richiesta(request: Request) -> str:
         """Lingua dei messaggi dei limiti: quella chiesta (?lingua=) se e' prevista, altrimenti la predefinita."""
@@ -478,7 +491,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     if officina_attiva:
         catalogo_l2 = Catalogo(config_officina(cfg))
         stato_l2 = cartella_stato.with_name(cartella_stato.name + "_officina") if cartella_stato else RADICE_PROGETTO / cfg.prendi("officina", "cartella_stato", tipo=str)
-        motore_l2 = Motore(catalogo_l2, Archivio(stato_l2), orologio, vocabolario=Vocabolario.da_config(cfg))
+        motore_l2 = Motore(catalogo_l2, Archivio(stato_l2, deposito.contenitore(SPAZIO_STATO_OFFICINA, stato_l2)), orologio,
+                           vocabolario=Vocabolario.da_config(cfg))
         cancello = Cancello(cfg, motore)
         cornice = Cornice(cfg, catalogo_l2)
         app.state.cornice_officina = cornice
@@ -541,7 +555,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         lab_l1 = monta_esercizi(app, cfg, studente, lingua_valida, orologio,
                                 cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None),
                                 permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_1, email, numero, lingua),
-                                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_1}{SEPARATORE_OGGETTO}{numero}"))
+                                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_1}{SEPARATORE_OGGETTO}{numero}"),
+                                deposito=deposito)
         if consegna.attiva:
             consegna.collega_esercizi(
                 LIVELLO_1, catalogo, unita_per_esercizio_da_config(cfg, "protezioni", "consegna", "esercizi_livello1", inverti=False),
@@ -554,7 +569,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
                 prefisso="/api/officina/esercizi", file_laboratorio=cfg.prendi("officina", "file_laboratorio", tipo=str),
                 con_pagina=False, attributo_stato="esercizi_officina",
                 permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_OFFICINA, email, numero, lingua),
-                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_OFFICINA}{SEPARATORE_OGGETTO}{numero}"))
+                dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_OFFICINA}{SEPARATORE_OGGETTO}{numero}"),
+                deposito=deposito)
             if consegna.attiva:
                 consegna.collega_esercizi(
                     LIVELLO_OFFICINA, catalogo_l2, unita_per_esercizio_da_config(cfg, "officina", "esercizi_per_unita", inverti=True),

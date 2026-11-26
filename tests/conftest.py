@@ -37,6 +37,55 @@ SEGRETO_FILIGRANA_DI_PROVA = "segreto-di-prova-della-filigrana-" + "z" * 32
 VARIABILE_SEGRETO_FILIGRANA = json.loads(FILE_CONFIG.read_text(encoding="utf-8"))["protezioni"]["filigrana_invisibile"]["variabile_segreto"]
 
 
+# ONLINE-NEON: le prove non toccano MAI il database vero. Prima di tutto: una DSN non locale nella variabile
+# archivio.variabile_dsn ferma le prove; una locale si toglie. Le prove sul database usano un Postgres locale creato qui
+# (esercizi/collaudo/pg_prova.py) e lo passano al codice direttamente, mai attraverso quella variabile.
+def pytest_configure(config):
+    import os
+    from esercizi.collaudo.pg_prova import proteggi_ambiente
+    messaggio = proteggi_ambiente(Config(json.loads(FILE_CONFIG.read_text(encoding="utf-8")), "config"), os.environ)
+    if messaggio:
+        pytest.exit(messaggio, returncode=1)
+
+
+@pytest.fixture(scope="session")
+def pg_server():
+    """Server Postgres locale di prova per tutta la sessione (saltato, con il motivo, dove Postgres non c'e')."""
+    from esercizi.collaudo.pg_prova import PostgresDiProva, binari
+    if binari() is None:
+        pytest.skip("Postgres non installato su questo computer: prove sull'archivio postgres saltate "
+                    "(esercizi/collaudo/pg_prova.json, cartelle_binari)")
+    pg = PostgresDiProva()
+    dsn = pg.avvia()
+    from corso import migrazioni_db
+    migrazioni_db.applica(Config(json.loads(FILE_CONFIG.read_text(encoding="utf-8")), "config"), dsn, lambda _r: None)
+    yield pg, dsn
+    pg.ferma()
+
+
+@pytest.fixture
+def deposito_pg(pg_server):
+    """Archivio postgres sul database di prova, svuotato prima di ogni prova."""
+    from corso.deposito_postgres import T_DOCUMENTI, T_REGISTRO, DepositoPostgres
+    from esercizi.collaudo.pg_prova import controlla_locale
+    cfg = Config(json.loads(FILE_CONFIG.read_text(encoding="utf-8")), "config")
+    deposito = DepositoPostgres.apri(cfg, controlla_locale(cfg, pg_server[1]))
+    with deposito.banca.connessione() as conn:
+        conn.execute(f"TRUNCATE {T_DOCUMENTI}, {T_REGISTRO}")
+    yield deposito
+    deposito.chiudi()
+
+
+@pytest.fixture(params=["file", "postgres"])
+def deposito(request, tmp_path):
+    """Prove di contratto: la stessa prova gira sull'archivio su file e su quello postgres."""
+    if request.param == "file":
+        from corso.deposito import DepositoFile
+        yield DepositoFile()
+    else:
+        yield request.getfixturevalue("deposito_pg")
+
+
 @pytest.fixture(autouse=True)
 def segreto_filigrana_di_prova(monkeypatch):
     monkeypatch.setenv(VARIABILE_SEGRETO_FILIGRANA, SEGRETO_FILIGRANA_DI_PROVA)

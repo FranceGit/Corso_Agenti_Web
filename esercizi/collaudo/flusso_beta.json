@@ -40,6 +40,11 @@
     "come_installare_node": "installa Node.js LTS da https://nodejs.org, riapri PowerShell e rilancia collaudo_beta.ps1",
     "come_installare_jsdom": "nella radice del progetto: npm install --no-save jsdom (oppure indica una cartella che lo contiene in JSDOM_DIR)",
     "_why_come_installare": "Una riga nell'AVVISO quando il flusso nel browser simulato e' saltato: che cosa installare per farlo girare (sul PC di France oggi manca Node).",
+    "archivio_variabile": "CORSO_COLLAUDO_ARCHIVIO",
+    "archivio_variabile_dsn": "CORSO_COLLAUDO_DSN",
+    "_why_archivio": "ONLINE-NEON (26/11/2026): 'python strumenti/collaudo_beta.py --archivio postgres' rifa' i tre passi con l'archivio postgres, su un Postgres LOCALE creato dal collaudo (esercizi/collaudo/pg_prova.py, un database nuovo per passo) e poi cancellato. Il collaudo lo dice ai processi figli (misura delle fughe, server del flusso) con queste due variabili d'ambiente: la prima vale 'postgres', la seconda porta la DSN locale (controllata: un host non locale ferma il collaudo). Mai la variabile della DSN vera (archivio.variabile_dsn). Senza --archivio il collaudo e' quello di sempre, sui file.",
+    "prove_pytest_postgres": ["tests/test_archivio_contratto.py", "tests/test_online_render.py", "tests/test_strumenti_online.py"],
+    "_why_prove_pytest_postgres": "Con --archivio postgres si aggiungono le prove di contratto dei due archivi, di Render e degli strumenti di France sul database (le prove creano da sole il loro Postgres locale).",
     "secondi_massimi_passo": 2400,
     "_why_secondi_massimi_passo": "Tetto di un passo: oltre, il passo e' rosso (INTERROTTO) invece di bloccare la finestra per sempre. 2400 s: sul PC Windows le prove pytest delle protezioni durano 800-900 s (25/11/2026), quindi 900 era troppo stretto; resta un margine di quasi 3 volte."
   }

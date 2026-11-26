@@ -9,14 +9,14 @@ Sessioni (PROTEZIONI P1, PROGETTO_PROTEZIONI §2.3.2):
   - `account.sessioni_per_utente`: null = nessun vincolo (alpha); N = al piu' N sessioni per persona, un nuovo
     accesso chiude le piu' vecchie, che alla richiesta seguente ricevono 401 `sessione_sostituita`;
   - `account.persistenza_sessioni`: true = le sessioni si salvano in un file della cartella di stato (impronte,
-    mai i token) e un riavvio del server non fa uscire nessuno;
+    mai i token) e un riavvio del server non fa uscire nessuno; ONLINE-NEON: con l'archivio postgres lo stesso
+    documento sta nel database (corso/deposito.py), cosi' sopravvive anche al disco azzerato di Render;
   - `controllo`: funzione chiamata a ogni richiesta con l'id dell'invito della sessione (scadenze, revoche).
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import secrets
 import threading
@@ -27,9 +27,10 @@ from typing import Callable, Optional
 from pydantic import ValidationError
 
 from .config import Config
+from .deposito import SPAZIO_SESSIONI, Contenitore, DepositoFile
 from .errori import ErroreAccesso, ErroreConfigurazione, ErroreDati
 from .modello import Base
-from .permessi_file import applica as applica_permessi, ottale
+from .permessi_file import ottale
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MODALITA_STUB = "stub"
@@ -88,7 +89,7 @@ def impronta_token(token: str) -> str:
 
 class Sessioni:
     def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella: Path | None = None,
-                 controllo: Callable[[str | None], None] | None = None):
+                 controllo: Callable[[str | None], None] | None = None, deposito=None):
         self.durata = timedelta(hours=cfg.prendi("account", "durata_sessione_ore", tipo=(int, float)))
         self.byte_token = cfg.prendi("account", "lunghezza_token_byte", tipo=int)
         self.adesso = orologio
@@ -104,25 +105,32 @@ class Sessioni:
         self._inviti_sostituite: dict[str, str | None] = {}
         self._progressivo = 0
         self._blocco = threading.Lock()
-        self._file: Path | None = None
+        self._contenitore: Contenitore | None = None
+        self._nome = cfg.prendi("account", "file_sessioni", tipo=str)
         if cfg.prendi("account", "persistenza_sessioni", tipo=bool):
             if cartella is None:
                 raise ErroreConfigurazione(f"{cfg.origine}: account.persistenza_sessioni = true richiede la cartella "
                                            "di stato in cui salvare le sessioni")
-            self._file = cartella / cfg.prendi("account", "cartella_sessioni", tipo=str) / \
-                cfg.prendi("account", "file_sessioni", tipo=str)
-            self._file.parent.mkdir(parents=True, exist_ok=True)
+            # deposito None = file nella cartella di sempre (corso/deposito.py); il nome resta account.file_sessioni
+            self._contenitore = (deposito or DepositoFile()).contenitore(
+                SPAZIO_SESSIONI, cartella / cfg.prendi("account", "cartella_sessioni", tipo=str), self.permessi)
             self._carica()
 
     # ------------------------------------------------------------ file (solo impronte, mai i token)
 
+    @property
+    def _file(self) -> Path | None:
+        """Percorso del file delle sessioni (solo archivio su file e persistenza accesa; prove e diagnosi)."""
+        return self._contenitore.percorso(self._nome) if hasattr(self._contenitore, "percorso") else None
+
     def _carica(self) -> None:
-        if not self._file.is_file():
+        testo = self._contenitore.leggi(self._nome)
+        if testo is None:
             return
         try:
-            dati = FileSessioni.model_validate(json.loads(self._file.read_text(encoding="utf-8")))
+            dati = FileSessioni.model_validate(json.loads(testo))
         except (json.JSONDecodeError, ValidationError) as e:
-            raise ErroreDati(f"file delle sessioni illeggibile ({self._file}): {e}") from e
+            raise ErroreDati(f"documento delle sessioni illeggibile ({self._nome}): {e}") from e
         adesso = self.adesso()
         self._attive = {k: s for k, s in dati.attive.items() if s.scade > adesso}
         self._sostituite = {k: scade for k, scade in dati.sostituite.items() if scade > adesso}
@@ -130,14 +138,12 @@ class Sessioni:
         self._progressivo = dati.progressivo
 
     def _salva(self) -> None:
-        if self._file is None:
+        if self._contenitore is None:
             return
-        tmp = self._file.with_suffix(".tmp")
-        tmp.write_text(FileSessioni(attive=self._attive, sostituite=self._sostituite, progressivo=self._progressivo,
-                                    inviti_sostituite=self._inviti_sostituite).model_dump_json(indent=1),
-                       encoding="utf-8")
-        applica_permessi(tmp, self.permessi)  # dove il sistema non ha permessi POSIX lo dichiara l'avvio (corso/permessi_file.py)
-        os.replace(tmp, self._file)
+        # su file: permessi ristretti dove il sistema li ha (dichiarato all'avvio altrove, corso/permessi_file.py)
+        self._contenitore.scrivi(self._nome, FileSessioni(
+            attive=self._attive, sostituite=self._sostituite, progressivo=self._progressivo,
+            inviti_sostituite=self._inviti_sostituite).model_dump_json(indent=1))
 
     def _togli_scadute(self, adesso: datetime) -> None:
         for k in [k for k, s in self._attive.items() if s.scade <= adesso]:
