@@ -100,9 +100,9 @@ if (-not $Applica) {
     Chiudi ('ESITO: OK fase=prova sostituzioni=' + $sostituzioni + ' gia_presenti=' + $giaPresenti) 0
 }
 
-$applica = Passo 'APPLICAZIONE' @('--documento', $Documento, '--ritocchi', $Ritocchi)
-if ($applica.Codice -ne 0 -or $applica.Ultima -notmatch '^ESITO: OK prova=no sostituzioni=(\d+) gia_presenti=(\d+)$') {
-    Chiudi ('ESITO: ERRORE fase=applica ' + $applica.Ultima) 1
+$esitoApplica = Passo 'APPLICAZIONE' @('--documento', $Documento, '--ritocchi', $Ritocchi)
+if ($esitoApplica.Codice -ne 0 -or $esitoApplica.Ultima -notmatch '^ESITO: OK prova=no sostituzioni=(\d+) gia_presenti=(\d+)$') {
+    Chiudi ('ESITO: ERRORE fase=applica ' + $esitoApplica.Ultima) 1
 }
 $sostituzioni = $Matches[1]
 $giaPresenti = $Matches[2]
