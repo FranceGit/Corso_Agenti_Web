@@ -10,7 +10,7 @@ const VB = { w: 720, h: 420 };
 const GRIGLIA = { x0: 26, y0: 50, passo: 16, raggio: 6, colonne: 20 };
 const BOX = { x: 380, w: 324, h: 40, y1: 34, y2: 82 };
 const GRAF = { x0: 70, x1: 690, y0: 172, y1: 392 };
-const COLORI = { v1: "#4f46e5", v2: "#0d9488", male: "#e11d48", avviso: "#d97706", ok: "#16a34a", vuoto: "#e3e7f1", testo: "#17203b", tenue: "#5b6684", griglia: "#e3e7f1" };
+const COLORI = { v1: "#1d4ed8", v2: "#0d9488", male: "#e11d48", avviso: "#d97706", ok: "#16a34a", vuoto: "#e3e7f1", testo: "#17203b", tenue: "#5b6684", griglia: "#e3e7f1" };
 
 const STILE = `
 .lz-rilascio_canary .puntino { transition: fill .45s ease, stroke .45s ease; }
@@ -20,7 +20,7 @@ const STILE = `
 .lz-rilascio_canary .dettaglio { display: grid; gap: 10px; font-size: .85rem; }
 .lz-rilascio_canary .contatore .riga { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; }
 .lz-rilascio_canary .contatore b { font-variant-numeric: tabular-nums; }
-.lz-rilascio_canary .riga-msg { padding: 7px 10px; border-radius: 10px; background: var(--primario-chiaro); color: #3730a3; }
+.lz-rilascio_canary .riga-msg { padding: 7px 10px; border-radius: 10px; background: var(--primario-chiaro); color: #1e3a8a; }
 .lz-rilascio_canary .riga-msg.ok { background: var(--ok-chiaro); color: #166534; }
 .lz-rilascio_canary .riga-msg.male { background: var(--male-chiaro); color: #9f1239; font-weight: 600; }
 .lz-rilascio_canary .riga-msg.avviso { background: var(--avviso-chiaro); color: #92400e; }

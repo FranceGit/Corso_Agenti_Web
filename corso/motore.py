@@ -637,7 +637,7 @@ class Motore:
 
     def _no_convalescenza(self, st: StatoStudente) -> None:
         if st.convalescenza:
-            raise ErroreFlusso("convalescenza", "salute a zero: prima il debriefing di convalescenza, poi si riprende")
+            raise ErroreFlusso("convalescenza", "riserva a zero: prima il debriefing di convalescenza, poi si riprende")
 
     # ------------------------------------------------------------ strumenti del collaudo alpha (config alpha.*)
 

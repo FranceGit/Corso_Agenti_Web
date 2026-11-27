@@ -85,7 +85,7 @@ await prova("viaggi e telecamera: fotogrammi deterministici, durata proporzionat
 await prova("stile: variabili --ka-* e ogni regola sotto .lz-<componente>, mai position: fixed", () => {
   const css = kit.stileScena("prova_kit", ".lz-prova_kit .x { color: red; }");
   assert.match(css, /--ka-azione: #f59e0b;/);
-  assert.match(css, /--ka-identita-2-testo: #6d28d9;/);
+  assert.match(css, /--ka-identita-2-testo: #065f46;/);
   for (const m of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const sel of m[1].split(",")) assert.ok(sel.trim().startsWith(".lz-prova_kit"), `selettore fuori dalla lezione: ${sel}`);
   assert.ok(!/position\s*:\s*fixed/.test(css));
   assert.throws(() => kit.cssVariabili("Nome Brutto"), /componente non valido/);

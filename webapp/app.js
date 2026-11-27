@@ -577,6 +577,7 @@ function coloreAnello(i) {
 }
 
 const STATI_LEGENDA = ["da_iniziare", "in_corso", "superato", "non_superato"];  // stati con un colore in presentazione.colori_stati
+const MISURE_SEGNO_SUPERATO = ["lato_px", "scarto_px", "tratto_px"];  // misure della spunta sugli spicchi superati (presentazione.segno_superato)
 
 /** Nomi delle unita' (moduli) di un anello, nell'ordine in cui compaiono: un anello puo' riunirne piu' d'una. */
 function unitaAnello(a) {
@@ -784,6 +785,26 @@ function arco(cx, cy, r1, r2, a1, a2) {
   return `M${x1},${y1} A${r2},${r2} 0 ${grande} 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 ${grande} 0 ${x4},${y4} Z`;
 }
 
+/** Centro dei segni di uno spicchio (punto medio dell'arco a raggio rm, angolo am): con scarto > 0 la stella va indietro
+ * e la spunta avanti lungo l'arco, di scarto unita' ciascuna (funzione pura). */
+function postiSegni(cx, cy, rm, am, scarto) {
+  const punto = (d) => { const a = am + d / rm; return { x: cx + rm * Math.cos(a), y: cy + rm * Math.sin(a) }; };
+  return { stella: punto(-scarto), spunta: punto(scarto) };
+}
+
+/** Spunta bianca dello stato «superato» (stessa forma di ICONE.spunta, 24 di lato) centrata in p, misure da presentazione.segno_superato. */
+function spuntaSuperato(NS, p, segno) {
+  const k = segno.lato_px / 24;
+  const el = document.createElementNS(NS, "path");
+  el.setAttribute("d", "M5 12.5l4.2 4.2L19 7");
+  el.setAttribute("transform", `translate(${p.x - segno.lato_px / 2},${p.y - segno.lato_px / 2}) scale(${k})`);
+  el.setAttribute("stroke-width", String(segno.tratto_px / k));
+  el.setAttribute("class", "spunta-superato");
+  el.setAttribute("pointer-events", "none");
+  el.setAttribute("aria-hidden", "true");
+  return el;
+}
+
 function coloreSpicchio(s, i) {
   const base = coloreAnello(i);
   switch (s.stato) {
@@ -800,11 +821,14 @@ function vistaMappa() {
   const anelli = pres("colori_anelli");
   const stati = pres("colori_stati");
   const prep = pres("colori_in_preparazione");
+  const segno = pres("segno_superato");  // COLORI-RISERVA: spunta sugli spicchi superati (segno non cromatico)
+  const mancaSegno = segno ? MISURE_SEGNO_SUPERATO.find((k) => !(k in segno)) : null;
+  if (mancaSegno) segnalaMancante(`presentazione.segno_superato.${mancaSegno}`);
   const mancaStato = stati ? STATI_LEGENDA.find((k) => !(k in stati)) : null;
   if (mancaStato) segnalaMancante(`presentazione.colori_stati.${mancaStato}`);
   const mancaPrep = prep ? ["sfondo", "tratto"].find((k) => !(k in prep)) : null;
   if (mancaPrep) segnalaMancante(`presentazione.colori_in_preparazione.${mancaPrep}`);
-  if (!anelli || !stati || mancaStato || !prep || mancaPrep) return h("div", { class: "scheda mappa-mancante", role: "alert" }, t("presentazione_mancante", { chiave: "presentazione.colori_anelli / colori_stati / colori_in_preparazione" }));
+  if (!anelli || !stati || mancaStato || !prep || mancaPrep || !segno || mancaSegno) return h("div", { class: "scheda mappa-mancante", role: "alert" }, t("presentazione_mancante", { chiave: "presentazione.colori_anelli / colori_stati / colori_in_preparazione / segno_superato" }));
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 600 600");
@@ -812,13 +836,15 @@ function vistaMappa() {
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", t("mappa_titolo"));
   // gradienti degli stati costruiti dal colore di config: dal colore schiarito (quota in app.css, --mappa-gradiente-chiaro) al colore pieno
-  const gradiente = (id, colore) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${colore} var(--mappa-gradiente-chiaro), var(--superficie))"/><stop offset="1" style="stop-color:${colore}"/></linearGradient>`;
+  // («superato» ha la sua quota, --mappa-gradiente-chiaro-superato: COLORI-RISERVA, deve restare piu' scuro di ogni anello)
+  const gradiente = (id, colore, quota) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${colore} var(${quota}), var(--superficie))"/><stop offset="1" style="stop-color:${colore}"/></linearGradient>`;
   svg.innerHTML = `<defs>
-    ${gradiente("g-superato", stati.superato)}
-    ${gradiente("g-in-corso", stati.in_corso)}
-    ${gradiente("g-non-superato", stati.non_superato)}
+    ${gradiente("g-superato", stati.superato, "--mappa-gradiente-chiaro-superato")}
+    ${gradiente("g-in-corso", stati.in_corso, "--mappa-gradiente-chiaro")}
+    ${gradiente("g-non-superato", stati.non_superato, "--mappa-gradiente-chiaro")}
     <pattern id="tratteggio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" style="fill:${prep.sfondo}"/><line x1="0" y1="0" x2="0" y2="8" style="stroke:${prep.tratto}" stroke-width="3"/></pattern>
     <pattern id="puntini-bonus" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4" class="puntino-bonus"/></pattern>
+    <pattern id="puntini-bonus-superato" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4" class="puntino-bonus-superato"/></pattern>
     <radialGradient id="g-centro"><stop offset="0" style="stop-color:var(--superficie)"/><stop offset="1" style="stop-color:var(--primario-chiaro)"/></radialGradient>
   </defs>`;
   const cx = 300, cy = 300, rMax = 292, rMin = 58;
@@ -842,6 +868,7 @@ function vistaMappa() {
       const eConsigliata = Boolean(cons) && cons.pillola === s.pillola;
       path.setAttribute("class", `spicchio ${s.ha_lezione && s.stato === "da_iniziare" ? "attesa" : ""} ${eConsigliata ? "consigliata" : ""}`);
       if (eBonus(s)) { path.classList.add("bonus"); path.setAttribute("data-fascia", "bonus"); }  // approfondimento (PILOTA)
+      if (s.stato === "superato") path.classList.add("superato");  // COLORI-RISERVA: colore pieno e spunta
       if (eConsigliata) path.setAttribute("data-consigliata", "si");
       // pillola chiusa allo studente (A.3.2): spicchio spento, motivo nell'etichetta e nel suggerimento
       const statoTesto = (s.sbloccato ? t("stato_" + s.stato) : `${t("pillola_chiusa")} — ${motivoChiusura(s.si_apre_dopo)}`)
@@ -867,16 +894,20 @@ function vistaMappa() {
         // PILOTA: trama a puntini sopra lo spicchio approfondimento, anche quando e' chiuso (mai solo il colore o il bordo)
         const trama = document.createElementNS(NS, "path");
         trama.setAttribute("d", arco(cx, cy, r1, r2, a1, a2));
-        trama.setAttribute("fill", "url(#puntini-bonus)");
-        trama.setAttribute("class", "trama-bonus");
+        // COLORI-RISERVA: sul blu notte del superato puntini e tratteggio chiari (scuri non si vedrebbero)
+        trama.setAttribute("fill", s.stato === "superato" ? "url(#puntini-bonus-superato)" : "url(#puntini-bonus)");
+        trama.setAttribute("class", `trama-bonus ${s.stato === "superato" ? "superato" : ""}`);
         trama.setAttribute("pointer-events", "none");
         trama.setAttribute("aria-hidden", "true");
         gruppo.append(trama);
       }
+      // COLORI-RISERVA: spunta al centro dello spicchio superato; con la stella della lezione i due segni si scostano lungo l'arco
+      const fatto = s.stato === "superato";
+      const posti = postiSegni(cx, cy, (r1 + r2) / 2, (a1 + a2) / 2, s.ha_lezione && fatto ? segno.scarto_px : 0);
+      if (fatto) gruppo.append(spuntaSuperato(NS, posti.spunta, segno));
       if (s.ha_lezione) {
-        const am = (a1 + a2) / 2, rm = (r1 + r2) / 2;
         const stella = document.createElementNS(NS, "path");
-        const x = cx + rm * Math.cos(am), y = cy + rm * Math.sin(am);
+        const { x, y } = posti.stella;
         stella.setAttribute("d", "M0,-7 L2,-2.2 7,-2 3.1,1.2 4.3,6.3 0,3.5 -4.3,6.3 -3.1,1.2 -7,-2 -2,-2.2Z");
         stella.setAttribute("transform", `translate(${x},${y})`);
         stella.setAttribute("class", "stella-lezione");

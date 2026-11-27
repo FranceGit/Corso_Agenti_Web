@@ -9,11 +9,14 @@
   --inchiostro: #17203b;
   --tenue: #5b6684;
   --tenue-2: #8a94ae;
-  --primario: #4f46e5;
-  --primario-chiaro: #eef0ff;
+  /* COLORI-RISERVA (France, 27/11/2026): tema solo freddo (blu, teal, verde petrolio, azzurro), niente viola/lilla/indaco;
+     contrasti misurati in tests/test_tavolozza_fredda.py e tests/test_filigrana_visibile.py */
+  --primario: #1d4ed8;
+  --primario-scuro: #1e40af;     /* pulsante primario al passaggio del mouse */
+  --primario-chiaro: #e6eeff;
   --su-primario: #ffffff;        /* testo sopra lo sfondo --primario */
   --percepisce: #0ea5e9;
-  --ragiona: #8b5cf6;
+  --ragiona: #1f6f78;            /* verde petrolio (prima viola) */
   --agisce: #f59e0b;
   --osserva: #10b981;
   --ok: #16a34a;
@@ -48,17 +51,26 @@
   --comandi-margine-scorri: 8px;  /* spazio fra un comando portato in vista e il gruppo incollato in basso (o la fascia sotto la targa) */
   --comandi-linguetta-alto: 20px; /* altezza della linguetta «continua ↓» appesa sotto la finestra ③: sta nello spazio fra le righe */
   /* OFFICINA-V3 — colori neutri del tema usati da app.js (i colori «di presentazione» stanno in config: presentazione.*) */
-  --icona-cuore: #f43f5e;        /* cuore della salute */
+  --icona-cuore: #f43f5e;        /* cuore della barra «Riserva» (nome interno: salute) */
   --icona-coppa: #d97706;        /* coppa del record */
-  --marchio-1: #0ea5e9; --marchio-2: #8b5cf6; --marchio-3: #10b981;   /* sfumatura del marchio */
+  --marchio-1: #0ea5e9; --marchio-2: #0d9488; --marchio-3: #10b981;   /* sfumatura del marchio */
   --mappa-gradiente-chiaro: 55%; /* quota del colore di stato nel punto chiaro del gradiente degli spicchi (il resto e' --superficie) */
-  --ora-il-perche: #7e22ce;      /* «Ora dimostra di aver capito il perché» (livello 2 della domanda) */
+  --mappa-gradiente-chiaro-superato: 100%; /* COLORI-RISERVA: lo spicchio «superato» e' pieno, senza parte schiarita: resta molto piu' scuro di ogni anello */
+  --bonus-opacita-superato: .85; /* COLORI-RISERVA: approfondimento superato piu' pieno degli altri approfondimenti (il blu notte a .55 tornerebbe grigio medio, vicino agli anelli) */
+  --spunta-superato: var(--superficie); /* colore della spunta sugli spicchi superati (segno non cromatico, config presentazione.segno_superato) */
+  --ora-il-perche: #155e63;      /* «Ora dimostra di aver capito il perché» (livello 2 della domanda) */
   --cornice-larghezza-briefing: 1180px;  /* larghezza massima del briefing d'ingresso dell'Officina */
   --bonus-opacita: .55;          /* PILOTA: spicchio «approfondimento» piu' leggero del nucleo (con bordo tratteggiato: mai solo colore) */
   --bonus-trama-opacita: .8;    /* PILOTA-INTEGRAZIONE: trama a puntini e bordo tratteggiato degli approfondimenti, visibili anche sugli spicchi chiusi */
   --bonus-tratto: 4 3;           /* tratteggio del bordo degli spicchi e dei campioni degli approfondimenti */
   --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
-  --filigrana-livello: 15;       /* PROTEZIONI P4: strato della filigrana sopra i contenuti (z <= 6), sotto la testata (20), la barra laterale a comparsa (40), suggerimenti, coriandoli, avvisi e finestre modali */
+  --filigrana-livello: 15;
+  --distintivo-sfondo-1: #ccfbf1; --distintivo-sfondo-2: #e0f2fe; --distintivo-testo: #134e4a;  /* distintivo «interattiva» (prima lilla/viola) */
+  --livello2-sfondo: #ccfbf1; --livello2-testo: #115e59;   /* distintivo del livello 2 (prima lilla/viola) */
+  --neutro-testo: #1e3a8a;       /* esito neutro sul fondo --primario-chiaro (prima indaco) */
+  --aiuto-sfondo: #f0f7ff; --aiuto-bordo: #93c5fd;          /* passo evidenziato dall'aiuto (prima indaco chiaro) */
+  --glossario-sfondo: #f5f9ff; --glossario-bordo: #bfdbfe;  /* riquadro del glossario (prima indaco chiaro) */
+  --sfondo-alone: #dbeafe;       /* alone azzurro dello sfondo della pagina (prima indaco chiaro) */       /* PROTEZIONI P4: strato della filigrana sopra i contenuti (z <= 6), sotto la testata (20), la barra laterale a comparsa (40), suggerimenti, coriandoli, avvisi e finestre modali */
 }
 
 * { box-sizing: border-box; }
@@ -66,7 +78,7 @@ html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--font);
   color: var(--inchiostro);
-  background: radial-gradient(1200px 600px at 85% -10%, #dfe6ff 0%, transparent 60%),
+  background: radial-gradient(1200px 600px at 85% -10%, var(--sfondo-alone) 0%, transparent 60%),
               radial-gradient(900px 500px at -10% 110%, #dff7f1 0%, transparent 55%), var(--sfondo);
   font-size: 15px;
   line-height: 1.5;
@@ -91,8 +103,8 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .btn:hover { border-color: #c4cce0; box-shadow: 0 2px 8px rgba(23, 32, 59, .08); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.btn-primario { background: var(--primario); border-color: var(--primario); color: #fff; box-shadow: 0 6px 18px rgba(79, 70, 229, .28); }
-.btn-primario:hover { background: #4338ca; border-color: #4338ca; }
+.btn-primario { background: var(--primario); border-color: var(--primario); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--primario) 28%, transparent); }
+.btn-primario:hover { background: var(--primario-scuro); border-color: var(--primario-scuro); }
 .btn-fantasma { background: transparent; border-color: transparent; color: var(--tenue); }
 .btn-fantasma:hover { background: var(--superficie-2); box-shadow: none; }
 .btn svg { width: 1.05em; height: 1.05em; }
@@ -179,7 +191,7 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .laterale .voce .sigla { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--tenue-2); white-space: nowrap; }
 .laterale .voce .icona-stato { width: 18px; height: 18px; }
 .laterale .voce.in_preparazione { color: var(--tenue-2); }
-.distintivo { font-size: .68rem; font-weight: 700; padding: .15em .55em; border-radius: 999px; background: linear-gradient(90deg, #ede9fe, #e0f2fe); color: #5b21b6; white-space: nowrap; }
+.distintivo { font-size: .68rem; font-weight: 700; padding: .15em .55em; border-radius: 999px; background: linear-gradient(90deg, var(--distintivo-sfondo-1), var(--distintivo-sfondo-2)); color: var(--distintivo-testo); white-space: nowrap; }
 
 .principale { padding: 26px 30px 60px; min-width: 0; }
 
@@ -187,7 +199,7 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .mappa { display: grid; grid-template-columns: minmax(320px, 620px) minmax(220px, 1fr); gap: 30px; align-items: start; }
 .mappa-svg { width: 100%; height: auto; filter: drop-shadow(0 18px 40px rgba(23, 32, 59, .12)); }
 .mappa-svg .spicchio { cursor: pointer; transition: transform .25s ease, filter .25s ease; transform-origin: 300px 300px; }
-.mappa-svg .spicchio:hover { filter: brightness(1.08) drop-shadow(0 0 6px rgba(79, 70, 229, .45)); }
+.mappa-svg .spicchio:hover { filter: brightness(1.08) drop-shadow(0 0 6px color-mix(in srgb, var(--primario) 45%, transparent)); }
 .mappa-svg .spicchio.attesa { animation: respiro 2.6s ease-in-out infinite; }
 @keyframes respiro { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
 .mappa h1 { font-family: var(--font-titolo); font-size: 1.6rem; margin: 0 0 8px; letter-spacing: -.01em; }
@@ -285,7 +297,7 @@ select.scelta { width: 100%; border: 1px solid var(--bordo); border-radius: 9px;
 .esito-scheda.ok { background: var(--ok-chiaro); color: #166534; }
 .esito-scheda.avviso { background: var(--avviso-chiaro); color: #92400e; }
 .esito-scheda.male { background: var(--male-chiaro); color: #9f1239; }
-.esito-scheda.neutro { background: var(--primario-chiaro); color: #3730a3; }
+.esito-scheda.neutro { background: var(--primario-chiaro); color: var(--neutro-testo); }
 .elenco-errori { margin: 8px 0 0; padding-left: 18px; font-size: .84rem; color: #9f1239; }
 .avviso-cambio { font-size: .8rem; color: var(--primario); min-height: 1.2em; margin-top: 6px; }
 
@@ -295,7 +307,7 @@ select.scelta { width: 100%; border: 1px solid var(--bordo); border-radius: 9px;
 .avanzamento { flex: 1; height: 8px; background: var(--sfondo-2); border-radius: 999px; overflow: hidden; }
 .avanzamento span { display: block; height: 100%; background: linear-gradient(90deg, var(--primario), var(--ragiona)); border-radius: 999px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
 .livello-badge { font-size: .75rem; font-weight: 800; padding: .3em .8em; border-radius: 999px; background: var(--primario-chiaro); color: var(--primario); white-space: nowrap; }
-.livello-badge.l2 { background: #f3e8ff; color: #7e22ce; }
+.livello-badge.l2 { background: var(--livello2-sfondo); color: var(--livello2-testo); }
 .domanda-scheda { background: var(--superficie); border-radius: 18px; box-shadow: var(--ombra); padding: 24px 26px; }
 .domanda-scheda h2 { font-family: var(--font-titolo); font-size: 1.22rem; line-height: 1.4; margin: 0 0 18px; }
 .opzioni { display: grid; gap: 10px; }
@@ -320,8 +332,8 @@ select.scelta { width: 100%; border: 1px solid var(--bordo); border-radius: 9px;
 .riscontro .etichetta { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); display: block; }
 .tipo-chip { font-size: .7rem; font-weight: 800; padding: .15em .6em; border-radius: 999px; background: #fff; border: 1px solid currentColor; }
 .danno-chip { margin-left: auto; font-weight: 800; color: var(--male); }
-.passo-aiuto { background: #f5f7ff; outline: 2px dashed #a5b4fc; border-radius: 6px; }
-.aiuto { margin-top: 14px; border: 1px dashed #a5b4fc; background: #f5f7ff; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+.passo-aiuto { background: var(--aiuto-sfondo); outline: 2px dashed var(--aiuto-bordo); border-radius: 6px; }
+.aiuto { margin-top: 14px; border: 1px dashed var(--aiuto-bordo); background: var(--aiuto-sfondo); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
 .azioni-quiz { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .conclusione { text-align: center; padding: 30px 20px; }
 .conclusione .grande { font-size: 3rem; line-height: 1; margin-bottom: 10px; }
@@ -361,13 +373,13 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   content: attr(data-numero); position: absolute; top: -9px; left: -9px; z-index: 4;
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   background: var(--primario); color: #fff; font-weight: 800; font-size: 15px; line-height: 1;
-  box-shadow: 0 2px 6px rgba(79, 70, 229, .35); pointer-events: none;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--primario) 35%, transparent); pointer-events: none;
 }
 .finestra.illumina { animation: illumina 1.4s ease; }
 @keyframes illumina {
-  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0), var(--ombra); }
-  18% { box-shadow: 0 0 0 4px rgba(79, 70, 229, .6), 0 0 24px rgba(79, 70, 229, .45); }
-  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0), var(--ombra); }
+  0% { box-shadow: 0 0 0 0 transparent, var(--ombra); }
+  18% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 60%, transparent), 0 0 24px color-mix(in srgb, var(--primario) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent, var(--ombra); }
 }
 .banco.canone { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(220px, 268px); }
 .banco.canone > .finestra-spiegazioni { order: 1; }
@@ -394,7 +406,7 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 .opzione.scelta { outline: 3px solid color-mix(in srgb, var(--primario) 45%, transparent); outline-offset: 1px; }
 .opzione .segno-scelta { grid-column: 2; justify-self: start; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--primario); }
 .spiega-scelta { display: block; color: var(--tenue); }
-.glossario { margin-top: 14px; border: 1px solid #c7d2fe; background: #f8f9ff; border-radius: 12px; padding: 10px 14px; font-size: .88rem; }
+.glossario { margin-top: 14px; border: 1px solid var(--glossario-bordo); background: var(--glossario-sfondo); border-radius: 12px; padding: 10px 14px; font-size: .88rem; }
 .glossario h4 { margin: 0 0 6px; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--primario); }
 .glossario dl { margin: 0; display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 4px 12px; }
 .glossario dt { font-weight: 700; }
@@ -531,7 +543,7 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   margin: calc(var(--targa-alto) / -2) 0 0 14px; height: var(--targa-alto);
   display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 0; border-radius: 999px;
   background: var(--primario); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .02em;
-  box-shadow: 0 3px 10px rgba(79, 70, 229, .35); white-space: nowrap;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--primario) 35%, transparent); white-space: nowrap;
 }
 .aula > .targa .targa-numero {
   width: var(--targa-alto); height: var(--targa-alto); border-radius: 50%; display: grid; place-items: center;
@@ -805,6 +817,10 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 .mappa-svg .spicchio.bonus { fill-opacity: var(--bonus-opacita); stroke: var(--inchiostro); stroke-dasharray: var(--bonus-tratto); stroke-width: 2.5; }
 .mappa-svg .trama-bonus { stroke: var(--inchiostro); stroke-dasharray: var(--bonus-tratto); stroke-width: 2; opacity: var(--bonus-trama-opacita); }
 .mappa-svg .puntino-bonus { fill: var(--inchiostro); }
+.mappa-svg .spicchio.bonus.superato { fill-opacity: var(--bonus-opacita-superato); }
+.mappa-svg .trama-bonus.superato { stroke: var(--spunta-superato); }
+.mappa-svg .puntino-bonus-superato { fill: var(--spunta-superato); }
+.mappa-svg .spunta-superato { fill: none; stroke: var(--spunta-superato); stroke-linecap: round; stroke-linejoin: round; }
 .campione-bonus { background: radial-gradient(circle, var(--inchiostro) 1.4px, transparent 1.6px) 0 0 / 7px 7px, var(--superficie); border: 2px dashed var(--inchiostro); box-sizing: border-box; }
 .distintivo-bonus { background: var(--superficie-2); color: var(--tenue); border: 1px dashed var(--tenue); margin-left: 6px; font-weight: 600; }
 .laterale .voce.bonus { opacity: .85; }

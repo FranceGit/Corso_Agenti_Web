@@ -19,7 +19,7 @@ Documenti del progetto:
 - **Bilingue IT/EN.** Ogni testo del modello è `{it, en}`. Se un testo manca in una lingua il server lo dichiara: non mostra mai l'altra lingua al suo posto.
 - **La lezione è l'animazione interattiva.** Ogni pillola ha un banco a quattro finestre numerate a colonne (1 Leggi, 2 Guarda l'animazione, 3 Prova i comandi, 4 Risultati): lo studente cambia i comandi e vede l'agente comportarsi in modo diverso. Passi numerati con «Prova tu», riassunto finale in 3 frasi, al massimo 500 parole.
 - **Verifiche mai aperte.** Ogni domanda ha due livelli a scelta multipla: livello 1 la risposta, livello 2 il perché, posto anche dopo un livello 1 sbagliato (decisione di France A.3.3 del 22/11/2026, `domande.l2_dopo_l1_errata`): il livello 1 sbagliato resta un errore, il livello 2 serve a ragionare e dà un secondo riscontro. **Punti della scheda** (decisione di France del 24/11/2026, `percorso.punti_striscia`): 100 se entrambi i livelli sono giusti, 50 se si rimedia al livello 2, 20 se il perché sfugge, 0 altrimenti; lo spicchio si supera con il 70% dei punti (`percorso.soglia_superamento_spicchio`).
-- **Salute al posto del punteggio**, record personale al posto delle classifiche, ripasso distanziato.
+- **Riserva al posto del punteggio** (fino al 27/11/2026 «Salute»; nel codice e nei dati salvati il nome interno resta `salute`), record personale al posto delle classifiche, ripasso distanziato.
 - **Due livelli.**
 
   | Livello | Contenuto | Numeri |

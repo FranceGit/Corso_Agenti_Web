@@ -289,6 +289,11 @@ controlla((ESERCIZIO_DI(PRIMA_UNITA) === null ? !$("#chiusura-pezzo") : $("#chiu
 vai("#chiusura-mappa");
 await aspetta(() => $$(".voce-cornice-promessa").map((x) => x.textContent).join("|") === CORNICE.unita.map((u) => u.promessa.en).join("|"), "(f) [en] legenda con le promesse inglesi");
 controlla($$(".voce-cornice .distintivo-esercizio")[0].textContent === testo("esercizio_n", "en", { n: PRIMO_L2 }), "(f) [en] distintivo «Exercise»");
+// COLORI-RISERVA (France, 27/11/2026): ogni spicchio superato ha il colore pieno del suo stato e la spunta (segno non cromatico)
+controlla($$(".mappa-svg path.spicchio.superato").length === PILLOLE_DI[PRIMA_UNITA].length
+  && $$(".mappa-svg path.spicchio.superato").every((x) => x.getAttribute("fill") === "url(#g-superato)")
+  && $$(".mappa-svg .spunta-superato").length === PILLOLE_DI[PRIMA_UNITA].length,
+  `(f) mappa: ${PILLOLE_DI[PRIMA_UNITA].length} spicchi superati di ${PRIMA_UNITA}, ognuno con la spunta`);
 vai("#voce-briefing");
 await aspetta(() => $("#briefing")?.textContent.includes(CORNICE.livello.promessa.en) && $("#briefing-durata").textContent.includes(testo("briefing_durata", "en", { minuti: DURATA_L2, unita: N_UNITA, pillole: N_PILLOLE })), "(f) [en] briefing in inglese");
 apriVoce("PO2.2");

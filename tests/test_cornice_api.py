@@ -343,11 +343,14 @@ def test_presentazione_senza_chiavi_interne(client_cornice, dati_config):
 
 
 def test_presentazione_valori_del_contratto(dati_config):
-    """Valori iniziali = quelli che la shell aveva nel codice (PIANO §2.4)."""
+    """Valori iniziali = quelli che la shell aveva nel codice (PIANO §2.4); COLORI-RISERVA (27/11/2026): tavolozza fredda
+    di sei anelli, «superato» blu notte (prima verde, confuso con gli anelli), spunta sugli spicchi superati."""
     p = carica_presentazione(config_da(dati_config))
-    assert p["colori_anelli"][0] == "#6366f1" and len(p["colori_anelli"]) == 10
-    assert p["colori_stati"] == {"da_iniziare": "#6366f1", "in_corso": "#f59e0b", "superato": "#10b981",
+    assert p["colori_anelli"][0] == "#0d9488" and len(p["colori_anelli"]) == 6
+    assert p["colori_stati"] == {"da_iniziare": "#0d9488", "in_corso": "#f59e0b", "superato": "#0c1f3d",
                                  "non_superato": "#e11d48"}
+    assert p["colori_stati"]["da_iniziare"] == p["colori_anelli"][0]  # il campione della legenda = il primo anello
+    assert p["segno_superato"] == {"lato_px": 16, "scarto_px": 9, "tratto_px": 3}
     assert p["coriandoli"]["durata_ms"] == 2600 and len(p["coriandoli"]["colori"]) == 5
     assert p["icone_esito"]["chiusura_unita"] == "🏁"
     assert p["briefing_ingresso"] == {"attivo": True, "chiave_memoria_locale": "officina_briefing_visto_v1"}
@@ -408,6 +411,12 @@ def test_errore_esercizio_non_intero(dati_config, tmp_path, valore):
     (lambda p: p["colori_in_preparazione"].update({"tratto": "d3d9e8"}), "presentazione.colori_in_preparazione: 'd3d9e8'"),
     (lambda p: p["coriandoli"]["colori"].append(5), "presentazione.coriandoli.colori: '5'"),
     (lambda p: p.update({"cornice": {}}), "presentazione.cornice.attiva"),
+    # COLORI-RISERVA: misure della spunta sugli spicchi superati, numeri > 0 controllati all'avvio
+    (lambda p: p["segno_superato"].update({"lato_px": 0}), "presentazione.segno_superato.lato_px: '0'"),
+    (lambda p: p["segno_superato"].update({"scarto_px": -1}), "presentazione.segno_superato.scarto_px: '-1'"),
+    (lambda p: p["segno_superato"].update({"tratto_px": "2"}), "presentazione.segno_superato.tratto_px: '2'"),
+    (lambda p: p["segno_superato"].update({"tratto_px": True}), "presentazione.segno_superato.tratto_px: 'True'"),
+    (lambda p: p["segno_superato"].pop("lato_px"), "presentazione.segno_superato.lato_px"),
     (lambda p: p.update({"cornice": {"attiva": "si"}}), "presentazione.cornice.attiva"),
     # PILOTA-CHIUSURA: ponte solo sugli approfondimenti e rimando all'esercizio guidato, tipi controllati all'avvio
     (lambda p: p["ponte_esercizio"].update({"attivo": 1}), "presentazione.ponte_esercizio.attivo"),

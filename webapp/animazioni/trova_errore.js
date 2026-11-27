@@ -35,7 +35,7 @@ const STILE = `
 .lz-trova_errore .taccuino .riga.avviso { background: var(--avviso-chiaro); color: #92400e; }
 .lz-trova_errore .taccuino h4 { margin: 6px 0 0; font-size: .8rem; }
 .lz-trova_errore .stazione { cursor: pointer; }
-.lz-trova_errore .stazione:focus-visible circle { stroke: #4f46e5; stroke-width: 4; }
+.lz-trova_errore .stazione:focus-visible circle { stroke: #1d4ed8; stroke-width: 4; }
 .lz-trova_errore .comandi-fase { display: grid; gap: 8px; }
 .lz-trova_errore .comandi-fase select { font: inherit; font-size: .84rem; padding: 5px 8px; border-radius: 9px; border: 1px solid var(--bordo); width: 100%; }
 .lz-trova_errore .abitudine { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; padding: 4px 0; cursor: pointer; }

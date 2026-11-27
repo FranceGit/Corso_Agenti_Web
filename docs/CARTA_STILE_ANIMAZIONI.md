@@ -18,16 +18,18 @@ Valori in `PALETTE` del kit; in pagina diventano variabili CSS `--ka-<ruolo>`, `
 
 | Ruolo | Significato (sempre lo stesso) | Tinta (forme) | Testo (scritte, e fondo per testo bianco) | Chiaro (fondi) |
 |---|---|---|---|---|
-| `agente` | l'agente, il modello, il client che decide | #4f46e5 | #4338ca | #eef0ff |
+| `agente` | l'agente, il modello, il client che decide | #1d4ed8 | #1e40af | #dbeafe |
 | `dato` | leggere, percepire, dati in ingresso | #0ea5e9 | #0369a1 | #e0f2fe |
-| `ragiona` | ragionare, decidere | #8b5cf6 | #6d28d9 | #f3e8ff |
+| `ragiona` | ragionare, decidere | #1f6f78 | #155e63 | #d5f1f0 |
 | `azione` | agire, chiamata a uno strumento, richiesta in viaggio | #f59e0b | #b45309 | #fef3c7 |
 | `ok` | risultato riuscito, osservazione, risposta | #10b981 | #047857 | #d1fae5 |
-| `avviso` | funziona ma con un rischio, fermata prudente | #ea580c | #c2410c | #ffedd5 |
+| `avviso` | funziona ma con un rischio, fermata prudente | #ea580c | #ad3a0a | #ffedd5 |
 | `errore` | rifiuto, guasto, blocco | #e11d48 | #be123c | #ffe4e6 |
 | `neutro` | spento, scollegato, non coinvolto | #94a3b8 | #475569 | #f1f5f9 |
-| `identita_1..3` | tre identità senza giudizio (es. tre server) | #0284c7 / #7c3aed / #0d9488 | #0369a1 / #6d28d9 / #0f766e | #e0f2fe / #f3e8ff / #ccfbf1 |
+| `identita_1..3` | tre identità senza giudizio (es. tre server) | #0284c7 / #047857 / #0d9488 | #0369a1 / #065f46 / #0f766e | #e0f2fe / #d6f5e8 / #ccfbf1 |
 | `temperatura` (freddo, tiepido, caldo) | solo per la temperatura di un lead, sempre con l'etichetta | #38bdf8 / #f59e0b / #f43f5e | #0369a1 / #b45309 / #be123c | — |
+
+COLORI-RISERVA (decisione di France del 27/11/2026): niente viola, lilla o indaco nelle scene; `agente` è blu, `ragiona` verde petrolio, `identita_2` verde scuro. Nei testi delle lezioni che nominano un colore (legende «rettangolo blu», didascalie) il nome va tenuto allineato alla palette; dove si può, meglio nominare la forma o l'etichetta che il colore.
 
 Più `inchiostro` #17203b (testo principale), `tenue` #4b5675 (testo secondario), `linea` #cfd6e6 (tracciati a riposo), `carta` #ffffff, `fondo` #f6f8fc.
 

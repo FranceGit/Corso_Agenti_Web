@@ -1,5 +1,8 @@
 # PROGRESSI — Corso Agenti Web
 
+## 27/11/2026 — COLORI-RISERVA: tavolozza fredda e «Riserva» al posto di «Salute» (ramo `colori_riserva`, base `f51227c`)
+- Decisioni di France del 27/11: niente viola/lilla/indaco nel tema, nella mappa e nelle scene (anelli `#0d9488 #1d4ed8 #1f6f78 #047857 #0891b2 #0369a1`, primario `#1d4ed8`, kit: agente blu, ragiona verde petrolio, identita_2 verde scuro); «superato» blu notte pieno `#0c1f3d` con spunta bianca sulla mappa (`presentazione.segno_superato`), distante da ogni anello (L* >= 27, CIEDE2000 >= 24); «Salute» -> «Riserva» / «Reserve» nei testi per lo studente (chiavi interne `salute*` invariate: dati salvati intatti). Prova nuova `tests/test_tavolozza_fredda.py`; passo nuovo «spunta» in `flusso_officina.mjs` (283 passi). Testi delle lezioni che nominavano il viola allineati (legende «rettangolo blu», didascalie e progetto di P1.5 senza colore); `ritocchi_documento_v5.json` rigenerato per il documento benchmark (P1.5). Rapporto: `_lavoro/v5/colori/rapporti/COLORI_RISERVA_v01.md`.
+
 ## 24/11/2026 — PUNTEGGIO: punti della scheda (ramo `punteggio`, base `a4f6a6d`)
 - Regola di France: 100/50/20/0/0 per esito della striscia (`percorso.punti_striscia`), spicchio superato con il 70% dei punti, Livello 1 e Officina; progressi superati restano superati. Punti e percentuale a schermo dopo ogni domanda e a fine scheda. Bot (50 semi): casuale 4,02% (sopra la quota 0.01 della config, sotto il 5%), memoria 79,66%: da decidere con France. Dettagli in `KT_CORSO_v06.md` §8.
 

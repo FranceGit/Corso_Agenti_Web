@@ -34,7 +34,10 @@ RUOLI_CAST = get_args(RuoloCast)
 RUOLO_LEAD_ESEMPIO = "lead_esempio"
 # Chiavi minime del blocco `presentazione` (contratto PIANO §2.4): nomi dello schema, non valori.
 CHIAVI_PRESENTAZIONE = ("colori_anelli", "colori_stati", "colori_in_preparazione", "coriandoli", "celebrazione",
-                        "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "cornice", "danno_salute")
+                        "icone_esito", "briefing_ingresso", "chiusura_unita", "ponte_esercizio", "cornice", "danno_salute",
+                        "segno_superato")
+# Misure (numeri > 0) della spunta dello stato «superato» sulla mappa (COLORI-RISERVA): nomi dello schema, non valori.
+MISURE_SEGNO_SUPERATO = ("lato_px", "scarto_px", "tratto_px")
 # Interruttori booleani controllati all'avvio (percorso puntato nel blocco presentazione): nomi dello schema, non valori.
 INTERRUTTORI_PRESENTAZIONE = ("celebrazione.su_spicchio", "celebrazione.su_unita", "celebrazione.su_percorso",
                               "danno_salute.mostra_numero", "cornice.attiva", "ponte_esercizio.attivo",
@@ -355,6 +358,10 @@ def carica_presentazione(cfg: Config) -> dict:
     for chiave in ("colori_stati", "colori_in_preparazione"):
         _verifica_colori(list(senza_chiavi_interne(cfg.prendi("presentazione", chiave, tipo=dict)).values()), chiave)
     _verifica_colori(cfg.prendi("presentazione", "coriandoli", "colori", tipo=list), "coriandoli.colori")
+    for misura in MISURE_SEGNO_SUPERATO:
+        v = cfg.prendi("presentazione", "segno_superato", misura)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
+            raise ErroreConfigurazione(f"presentazione.segno_superato.{misura}: '{v}' non e' un numero maggiore di zero")
     for interruttore in INTERRUTTORI_PRESENTAZIONE:
         cfg.prendi("presentazione", *interruttore.split("."), tipo=bool)
     for uid in cfg.prendi("presentazione", *CHIAVE_SOLO_APPROFONDIMENTI, tipo=list):

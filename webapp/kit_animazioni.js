@@ -11,18 +11,19 @@
 export const VERSIONE_KIT = "1.0";
 export const NS_SVG = "http://www.w3.org/2000/svg";
 
-/** Palette semantica: ogni ruolo ha un significato fisso (carta §2). tinta = forme; testo = scritte e fondi per testo bianco. */
+/** Palette semantica: ogni ruolo ha un significato fisso (carta §2). tinta = forme; testo = scritte e fondi per testo bianco.
+ * COLORI-RISERVA (France, 27/11/2026): niente viola, lilla o indaco; agente = blu, ragiona = verde petrolio, identita_2 = verde scuro. */
 export const PALETTE = {
-  agente: { tinta: "#4f46e5", testo: "#4338ca", chiaro: "#eef0ff" },
+  agente: { tinta: "#1d4ed8", testo: "#1e40af", chiaro: "#dbeafe" },
   dato: { tinta: "#0ea5e9", testo: "#0369a1", chiaro: "#e0f2fe" },
-  ragiona: { tinta: "#8b5cf6", testo: "#6d28d9", chiaro: "#f3e8ff" },
+  ragiona: { tinta: "#1f6f78", testo: "#155e63", chiaro: "#d5f1f0" },
   azione: { tinta: "#f59e0b", testo: "#b45309", chiaro: "#fef3c7" },
   ok: { tinta: "#10b981", testo: "#047857", chiaro: "#d1fae5" },
-  avviso: { tinta: "#ea580c", testo: "#c2410c", chiaro: "#ffedd5" },
+  avviso: { tinta: "#ea580c", testo: "#ad3a0a", chiaro: "#ffedd5" },  // testo piu' scuro (COLORI-RISERVA): su chiaro 4,52 -> 5,41, regge la filigrana visibile
   errore: { tinta: "#e11d48", testo: "#be123c", chiaro: "#ffe4e6" },
   neutro: { tinta: "#94a3b8", testo: "#475569", chiaro: "#f1f5f9" },
   identita_1: { tinta: "#0284c7", testo: "#0369a1", chiaro: "#e0f2fe" },
-  identita_2: { tinta: "#7c3aed", testo: "#6d28d9", chiaro: "#f3e8ff" },
+  identita_2: { tinta: "#047857", testo: "#065f46", chiaro: "#d6f5e8" },
   identita_3: { tinta: "#0d9488", testo: "#0f766e", chiaro: "#ccfbf1" },
   freddo: { tinta: "#38bdf8", testo: "#0369a1", chiaro: "#e0f2fe" },
   tiepido: { tinta: "#f59e0b", testo: "#b45309", chiaro: "#fef3c7" },
