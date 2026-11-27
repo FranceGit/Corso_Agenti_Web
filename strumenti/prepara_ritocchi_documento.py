@@ -4,7 +4,8 @@ base (l'ultimo allineato al documento) con dati/corso_v1.json di oggi.
 
 Uso (dalla radice del progetto, con git; lo lancia chi prepara un cantiere, non France):
     python strumenti/prepara_ritocchi_documento.py --base 4027e7a --uscita strumenti/ritocchi_v5/ritocchi_documento_v5.json
-        [--controlla strumenti/ritocchi_v4/ritocchi_benchmark_D.json strumenti/ritocchi_v5/ritocchi_benchmark_trenta_v01.json]
+        [--controlla strumenti/ritocchi_v4/ritocchi_benchmark_D.json strumenti/ritocchi_v5/ritocchi_benchmark_trenta_v01.json
+                     strumenti/ritocchi_v5/ritocchi_indizi_l1_v01.json]
 
 Cosa confronta: SOLO i campi che strumenti/estrai_corso.py legge dal documento (titolo del corso; titolo e anello dei
 moduli; per pillola titolo, durata, prerequisiti, nodi, fonti, obiettivo, scaletta, titolo e progetto dell'animazione;
