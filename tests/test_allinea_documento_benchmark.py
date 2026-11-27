@@ -26,8 +26,10 @@ FILE_RITOCCHI = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_documento_v5.js
 FILE_RITOCCHI_D = RADICE / "strumenti" / "ritocchi_v4" / "ritocchi_benchmark_D.json"
 # BENCHMARK TRENTA (25/11/2026): i file di ritocchi delle domande dal commit base, in ordine di applicazione
 FILE_RITOCCHI_TRENTA = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_benchmark_trenta_v01.json"
-FILES_D = [FILE_RITOCCHI_D, FILE_RITOCCHI_TRENTA]
-VOCI = 1022  # V4: 167; BENCHMARK TRENTA: + opzioni dei due livelli entro il 30% di lunghezza
+# INDIZI-L1 (27/11/2026): poi le opzioni riscritte perche' la forma non suggerisca la risposta
+FILE_RITOCCHI_INDIZI = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_indizi_l1_v01.json"
+FILES_D = [FILE_RITOCCHI_D, FILE_RITOCCHI_TRENTA, FILE_RITOCCHI_INDIZI]
+VOCI = 1028  # V4: 167; BENCHMARK TRENTA: + opzioni dei due livelli entro il 30% di lunghezza; INDIZI-L1: + 6
 NOME_DOC = "CORSO_BENCHMARK_STRUTTURA.md"  # l'estrattore scrive il nome del file nel campo «fonte»
 ADESSO = dt.datetime(2026, 11, 23, 11, 0, 0)
 
@@ -100,8 +102,8 @@ def test_conteggi_del_file_dei_ritocchi():
     c = RITOCCHI["conteggi"]
     assert c["voci"] == len(RITOCCHI["voci"]) == VOCI
     assert (c["animazione.progetto"], c["livello1.opzioni.*.testo"], c["livello2.domanda"], c["livello2.opzioni.*.testo"],
-            c["livello2.perche"]) == (37, 521, 32, 431, 1)
-    assert c["opzioni_solo_json_escluse"] == {'livello1.opzioni.*.testo': 7, 'livello2.opzioni.*.testo': 87}
+            c["livello2.perche"]) == (37, 524, 32, 434, 1)
+    assert c["opzioni_solo_json_escluse"] == {'livello1.opzioni.*.testo': 8, 'livello2.opzioni.*.testo': 89}
     # ogni «nuovo» e' il testo di oggi; ogni vecchi[0] e' diverso dal nuovo
     for v in RITOCCHI["voci"]:
         assert adb.valore_nel_corso(CORSO, v["id"], v["campo"]) == v["nuovo"]
@@ -286,7 +288,7 @@ def test_controllo_dei_ritocchi_delle_domande(tmp_path):
     """Il confronto segnala voci del file D senza corrispondenza, con testi diversi, «nel_documento» sbagliato o mancanti."""
     voci_d = leggi(FILE_RITOCCHI_D)
     assert prd.controlla_ritocchi_domande(RITOCCHI, FILES_D) == []
-    toccate_dopo = {(r["domanda"], r["campo"]) for r in leggi(FILE_RITOCCHI_TRENTA)}
+    toccate_dopo = {(r["domanda"], r["campo"]) for f in FILES_D[1:] for r in leggi(f)}
     n_doc = next(n for n, r in enumerate(voci_d) if r["nel_documento"] and (r["domanda"], r["campo"]) not in toccate_dopo)
     guaste = copy.deepcopy(voci_d)
     guaste[n_doc]["valore"]["it"] = "diverso"
@@ -294,11 +296,11 @@ def test_controllo_dei_ritocchi_delle_domande(tmp_path):
     guaste.append(dict(voci_d[n_doc], nel_documento=False))  # campo del documento dichiarato solo JSON
     f = tmp_path / "d.json"
     f.write_text(json.dumps(guaste, ensure_ascii=False), encoding="utf-8")
-    errori = prd.controlla_ritocchi_domande(RITOCCHI, [f, FILE_RITOCCHI_TRENTA])
+    errori = prd.controlla_ritocchi_domande(RITOCCHI, [f, *FILES_D[1:]])
     assert any("diverso dal confronto" in e for e in errori) and any("senza corrispondenza" in e for e in errori)
     assert any("nel_documento" in e for e in errori)
     f.write_text(json.dumps([r for r in voci_d if r is not voci_d[n_doc]], ensure_ascii=False), encoding="utf-8")
-    assert any("non coperta" in e for e in prd.controlla_ritocchi_domande(RITOCCHI, [f, FILE_RITOCCHI_TRENTA]))
+    assert any("non coperta" in e for e in prd.controlla_ritocchi_domande(RITOCCHI, [f, *FILES_D[1:]]))
 
 
 def test_catena_dei_file_di_ritocchi_delle_domande(tmp_path):
