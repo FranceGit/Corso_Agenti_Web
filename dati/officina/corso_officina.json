@@ -62506,6 +62506,1942 @@
          "en": "The artificial intelligence program that reads a text and writes an answer."
         }
        ]
+      },
+      {
+       "id": "DO4.3-17",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "primitive",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Ada scrive il server del CRM con una libreria per server MCP. Quale di questi compiti la libreria svolge già da sola?",
+         "en": "Ada writes the CRM server with a library for MCP servers. Which of these jobs does the library already do on its own?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Ricavare la descrizione degli argomenti dai tipi",
+           "en": "Deriving the argument description from the types"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: dai tipi dei parametri la libreria scrive la descrizione e controlla gli argomenti.",
+           "en": "Right: from the parameter types the library writes the description and checks the arguments."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Controllare chi chiama, con un token d'accesso per ogni client",
+           "en": "Checking who calls, with an access token for each client"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Chi può entrare lo decidi tu: la libreria non lo aggiunge da sé.",
+           "en": "Who may get in is up to you: the library does not add it by itself."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Fermare un client che manda cento chiamate al minuto",
+           "en": "Stopping a client that sends a hundred calls a minute"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il tetto alle chiamate va scritto da chi fa il server.",
+           "en": "The cap on calls has to be written by whoever builds the server."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Scrivere nel log la durata e l'esito di ogni chiamata",
+           "en": "Writing the duration and outcome of each call to the log"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Le righe di log sulle chiamate le aggiungi tu.",
+           "en": "You add the log lines about the calls yourself."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Decidere quali clienti del CRM l'assistente può vedere",
+           "en": "Deciding which CRM customers the assistant can see"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Questa è una regola del tuo CRM: la libreria non la conosce.",
+           "en": "This is a rule of your CRM: the library does not know it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "La libreria impacchetta strumenti e argomenti; il resto del lavoro di produzione resta a te.",
+         "en": "The library packages tools and arguments; the rest of the production work stays with you."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché il tetto alle chiamate al minuto va messo nel server, anche se il CRM ha già i suoi controlli?",
+         "en": "Why should the cap on calls per minute be put in the server, even if the CRM already has its own checks?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Chi ritenta senza sosta martella il CRM dietro al server",
+           "en": "A client retrying non-stop hammers the CRM behind the server"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: i client ritentano in fretta, e il colpo arriva ai sistemi dietro.",
+           "en": "Right: clients retry quickly, and the blow lands on the systems behind."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Perché il modello tiene il conto delle chiamate e smette da solo",
+           "en": "Because the model keeps count of the calls and stops by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il modello non conta le chiamate: in un giro continua.",
+           "en": "The model does not count calls: in a loop it carries on."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Perché senza un tetto il server non parte",
+           "en": "Because without a cap the server does not start"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il server parte lo stesso: il tetto serve dopo.",
+           "en": "The server starts anyway: the cap matters later."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Perché il tetto rende le risposte più corte",
+           "en": "Because the cap makes the answers shorter"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il tetto conta le chiamate, non la lunghezza delle risposte.",
+           "en": "The cap counts calls, not the length of the answers."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Perché il tetto prende il posto del token d'accesso",
+           "en": "Because the cap takes the place of the access token"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Sono due difese diverse: servono entrambe.",
+           "en": "They are two different defences: both are needed."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Pensa a che cosa fa un client quando una chiamata non va: aspetta o ritenta?",
+         "en": "Think about what a client does when a call fails: does it wait or retry?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "server MCP",
+         "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+         "en": "A program that offers tools to the assistant through MCP."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-18",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "primitive",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Lo strumento invia_email deve usare la password della casella di posta. Dove la tiene un server scritto bene?",
+         "en": "The invia_email tool has to use the mailbox password. Where does a well-written server keep it?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Nel server, letta dalla sua variabile d'ambiente",
+           "en": "In the server, read from its environment variable"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il server la usa, il modello non la vede.",
+           "en": "Right: the server uses it, the model never sees it."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Nella descrizione dello strumento, così il modello la passa",
+           "en": "In the tool's description, so the model passes it on"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La descrizione la legge il modello: la password finirebbe a lui.",
+           "en": "The model reads the description: the password would end up with it."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Fra gli argomenti, scritta dal modello a ogni chiamata",
+           "en": "Among the arguments, written by the model at each call"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Gli argomenti li scrive il modello: dovrebbe conoscerla.",
+           "en": "The model writes the arguments: it would have to know it."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "In una risorsa che il client allega alla conversazione",
+           "en": "In a resource the client attaches to the conversation"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Una risorsa allegata entra nella conversazione, quindi al modello.",
+           "en": "An attached resource enters the conversation, so it reaches the model."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Nel prompt prepara_followup, che sceglie l'utente",
+           "en": "In the prepara_followup prompt, which the user picks"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un prompt diventa testo della conversazione.",
+           "en": "A prompt becomes conversation text."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Chiediti che cosa il modello può leggere e che cosa no.",
+         "en": "Ask yourself what the model can read and what it cannot."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Ada vuole sapere, a fine giornata, quali chiamate al CRM sono fallite e quanto sono durate. Che cosa aggiunge al server?",
+         "en": "At the end of the day Ada wants to know which calls to the CRM failed and how long they took. What does she add to the server?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Una riga di log per ogni chiamata, con durata ed esito",
+           "en": "A log line for each call, with duration and outcome"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: senza quelle righe a fine giornata non c'è niente da leggere.",
+           "en": "Right: without those lines there is nothing to read at the end of the day."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Un'annotazione readOnlyHint su ogni strumento",
+           "en": "A readOnlyHint annotation on each tool"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "L'annotazione dice che cosa fa lo strumento, non come è andata.",
+           "en": "The annotation says what the tool does, not how it went."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "La richiesta al modello di riassumere le chiamate fatte",
+           "en": "Asking the model to summarise the calls made"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il modello non vede le durate né tutti gli errori.",
+           "en": "The model does not see the durations or all the errors."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Un campo required in più nella descrizione degli strumenti",
+           "en": "One more required field in the tools' description"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "required riguarda gli argomenti, non il resoconto delle chiamate.",
+           "en": "required is about arguments, not about the record of calls."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Un secondo server MCP uguale al primo",
+           "en": "A second MCP server identical to the first"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Una copia del server non racconta che cosa è successo.",
+           "en": "A copy of the server does not tell what happened."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Dove resta scritta ogni chiamata, una dopo l'altra?",
+         "en": "Where does a trace of each call remain, one after the other?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "log",
+         "it": "Le righe che un programma scrive mentre lavora, una dopo l'altra, in ordine di tempo.",
+         "en": "The lines a program writes while working, one after the other, in time order."
+        },
+        {
+         "termine": "modello",
+         "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+         "en": "The artificial intelligence program that reads a text and writes an answer."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-19",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "decidi_cassetti",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Ada ripassa il progetto del server del CRM. Quale di queste scelte NON è uno degli errori comuni dei server MCP?",
+         "en": "Ada reviews the CRM server design. Which of these choices is NOT one of the common mistakes of MCP servers?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un server piccolo per i contatti e uno per il calendario",
+           "en": "A small server for contacts and one for the calendar"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: server piccoli e mirati sono la scelta consigliata.",
+           "en": "Right: small, focused servers are the recommended choice."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Un server unico che fa CRM, posta, calendario e fatture",
+           "en": "One single server doing CRM, mail, calendar and invoices"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il server tuttofare è uno degli errori comuni.",
+           "en": "The do-everything server is one of the common mistakes."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Uno strumento cancella_lead senza conferma e senza ritorno",
+           "en": "A cancella_lead tool with no confirmation and no way back"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Esporre operazioni senza ritorno è uno degli errori comuni.",
+           "en": "Exposing operations with no way back is one of the common mistakes."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Errori restituiti come frasi libere, diverse ogni volta",
+           "en": "Errors returned as free sentences, different each time"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Gli errori in testo libero sono uno degli errori comuni.",
+           "en": "Errors as free text are one of the common mistakes."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Argomenti accettati senza controllarne tipo e forma",
+           "en": "Arguments accepted without checking their type and shape"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Gli schemi larghi sono uno degli errori comuni.",
+           "en": "Loose schemas are one of the common mistakes."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Per ogni scelta chiediti che cosa può andare storto quando il server lavora davvero.",
+         "en": "For each choice ask yourself what can go wrong when the server is really working."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché più server piccoli e mirati sono meglio di un server tuttofare?",
+         "en": "Why are several small, focused servers better than one do-everything server?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Ognuno ha pochi strumenti, un confine suo, prove semplici",
+           "en": "Each has few tools, its own boundary, simple tests"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: un server piccolo si prova e si protegge meglio.",
+           "en": "Right: a small server is easier to test and to protect."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Perché MCP ammette al massimo cinque strumenti per server",
+           "en": "Because MCP allows at most five tools per server"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "MCP non fissa un numero massimo di strumenti.",
+           "en": "MCP sets no maximum number of tools."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Perché un server grande costa di più anche quando nessuno lo usa",
+           "en": "Because a big server costs more even when nobody uses it"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Un server fermo non costa di più se è grande.",
+           "en": "An idle server does not cost more for being big."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Perché i server piccoli non hanno bisogno del token d'accesso",
+           "en": "Because small servers do not need the access token"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "In rete il token d'accesso serve a qualunque server, piccolo o grande.",
+           "en": "Over the network any server needs the token, small or big."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Perché il client sa avviare un solo strumento per server",
+           "en": "Because the client can start only one tool per server"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un server offre di solito più strumenti, e il client li usa tutti.",
+           "en": "A server usually offers several tools, and the client uses them all."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Pensa a che cosa succede quando un server ha un difetto: quanto si allarga il danno?",
+         "en": "Think about what happens when a server has a defect: how far does the damage spread?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "server MCP",
+         "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+         "en": "A program that offers tools to the assistant through MCP."
+        },
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-20",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO31"
+       ],
+       "concetto_principale": "CO31",
+       "segmento_aiuto": "cancello",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Di notte l'assistente entra in un giro: chiama cerca_contatto 4.000 volte in un'ora e il servizio esterno a pagamento manda il conto. Quale difesa mancava nel server?",
+         "en": "At night the assistant gets stuck in a loop: it calls cerca_contatto 4,000 times in an hour and the paid external service sends the bill. Which defence was missing from the server?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un tetto alle chiamate al minuto per ogni client",
+           "en": "A cap on calls per minute for each client"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il tetto avrebbe fermato il giro dopo poche chiamate.",
+           "en": "Right: the cap would have stopped the loop after a few calls."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "additionalProperties: false nella descrizione dello strumento",
+           "en": "additionalProperties: false in the tool's description"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Gli argomenti erano giusti: il problema è un altro.",
+           "en": "The arguments were right: the problem is a different one."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "L'annotazione readOnlyHint su cerca_contatto, che legge soltanto",
+           "en": "The readOnlyHint annotation on cerca_contatto, which only reads"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Leggere 4.000 volte costa lo stesso: l'annotazione non frena niente.",
+           "en": "Reading 4,000 times costs the same: the annotation slows nothing down."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Un prompt che l'utente sceglie dal menu",
+           "en": "A prompt the user picks from the menu"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Di notte nessuno sceglie dal menu: il giro lo fa il modello.",
+           "en": "At night nobody picks from the menu: the model runs the loop."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Il passaggio dal collegamento HTTP a quello stdio",
+           "en": "Switching from the HTTP connection to the stdio one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Anche con stdio il modello può chiamare all'infinito.",
+           "en": "With stdio too the model can call endlessly."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Gli argomenti erano giusti: il guaio è quante volte arrivavano.",
+         "en": "The arguments were right: the trouble is how many times they arrived."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Il CRM dietro al server è sovraccarico e rifiuta le chiamate per un minuto. Come deve dirlo il server all'assistente?",
+         "en": "The CRM behind the server is overloaded and refuses calls for one minute. How should the server tell the assistant?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Con un esito strutturato: «riprova fra 60 secondi»",
+           "en": "With a structured outcome: «retry in 60 seconds»"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: l'assistente sa che deve aspettare, e quanto.",
+           "en": "Right: the assistant knows it must wait, and for how long."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Con la frase «qualcosa è andato storto», senza nessun altro dato",
+           "en": "With the sentence «something went wrong», with no other data"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Una frase vaga non dice all'assistente che cosa fare.",
+           "en": "A vague sentence does not tell the assistant what to do."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Restituendo un elenco vuoto, come se non ci fossero contatti",
+           "en": "Returning an empty list, as if there were no contacts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "L'assistente crederebbe che i contatti non esistano: un errore nascosto.",
+           "en": "The assistant would believe the contacts do not exist: a hidden error."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Spegnendo il server finché non torna il mattino",
+           "en": "Switching the server off until morning comes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Fermerebbe anche gli altri client, senza spiegare niente.",
+           "en": "It would stop the other clients too, explaining nothing."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Chiedendo al modello di cambiare strumento",
+           "en": "Asking the model to switch tool"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Cambiare strumento non risolve: il CRM resta fermo.",
+           "en": "Switching tool does not help: the CRM stays stopped."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Che cosa deve sapere l'assistente per comportarsi bene alla chiamata dopo?",
+         "en": "What does the assistant need to know to behave well on the next call?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        },
+        {
+         "termine": "HTTP 429",
+         "it": "Risposta del servizio che significa «troppe richieste»: il limite del piano è stato superato.",
+         "en": "A service response meaning «too many requests»: the plan's limit has been exceeded."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-21",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO31"
+       ],
+       "concetto_principale": "CO31",
+       "segmento_aiuto": "due_errori",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "Lo strumento crea_appuntamento risponde «disservizio temporaneo: il calendario non risponde». Che cosa deve fare l'assistente?",
+         "en": "The crea_appuntamento tool answers «temporary outage: the calendar is not responding». What should the assistant do?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Riprovare la stessa chiamata dopo un'attesa",
+           "en": "Retry the same call after a wait"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il guasto passa da sé, la chiamata era giusta.",
+           "en": "Right: the problem goes away by itself, the call was correct."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Correggere la data e riprovare subito",
+           "en": "Fix the date and retry at once"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La data non c'entra: il calendario non risponde.",
+           "en": "The date is not the issue: the calendar is not responding."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Rinunciare e segnalare che lo strumento è guasto",
+           "en": "Give up and report that the tool is broken"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il messaggio dice che il problema è temporaneo.",
+           "en": "The message says the problem is temporary."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Chiedere all'utente la password del calendario",
+           "en": "Ask the user for the calendar password"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Non è un problema di accesso, e le password non vanno al modello.",
+           "en": "It is not an access problem, and passwords do not go to the model."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Cambiare server MCP nel file mcp.json",
+           "en": "Change MCP server in the mcp.json file"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il server ha risposto bene: il fermo è nel calendario dietro.",
+           "en": "The server answered properly: the stop is in the calendar behind it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Leggi il tipo dell'errore: dice di chi è il problema e se dura.",
+         "en": "Read the type of the error: it says whose problem it is and whether it lasts."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché il server distingue «input sbagliato» da «guasto dello strumento», invece di scrivere solo «errore»?",
+         "en": "Why does the server tell «wrong input» apart from «tool failure», instead of writing just «error»?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "L'assistente capisce se correggere o non ripetere",
+           "en": "The assistant understands whether to fix or not repeat"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: a ogni tipo corrisponde una mossa diversa.",
+           "en": "Right: each type matches a different move."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Così le righe del log diventano più corte e più facili da leggere",
+           "en": "So the log lines become shorter and easier to read"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il tipo serve all'assistente, non a chi legge il log.",
+           "en": "The type is for the assistant, not for whoever reads the log."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Così il client può nascondere gli errori all'utente",
+           "en": "So the client can hide errors from the user"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Nascondere gli errori è il contrario dello scopo.",
+           "en": "Hiding errors is the opposite of the goal."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Perché MCP rifiuta i messaggi d'errore lunghi",
+           "en": "Because MCP rejects long error messages"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La lunghezza del messaggio non è il punto.",
+           "en": "The length of the message is not the point."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Perché il token d'accesso cambia a ogni errore",
+           "en": "Because the access token changes at every error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Gli errori non cambiano il token d'accesso.",
+           "en": "Errors do not change the token."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Che cosa farebbe l'assistente se ogni problema avesse lo stesso nome?",
+         "en": "What would the assistant do if every problem had the same name?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        },
+        {
+         "termine": "modello",
+         "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+         "en": "The artificial intelligence program that reads a text and writes an answer."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-22",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO31"
+       ],
+       "concetto_principale": "CO31",
+       "segmento_aiuto": "due_errori",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "cerca_contatto riceve l'email «rossi@» senza dominio. Quale tipo di errore restituisce il server?",
+         "en": "cerca_contatto receives the email «rossi@» with no domain. What type of error does the server return?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Input sbagliato: dice quale campo correggere",
+           "en": "Wrong input: it says which field to fix"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: l'email non è valida, il modello la può correggere.",
+           "en": "Right: the email is not valid, the model can fix it."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Disservizio temporaneo: riprova fra qualche minuto",
+           "en": "Temporary outage: retry in a few minutes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Fra qualche minuto l'email sarebbe sbagliata uguale.",
+           "en": "In a few minutes the email would be just as wrong."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Guasto dello strumento: non riprovare",
+           "en": "Tool failure: do not retry"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Lo strumento funziona: è l'argomento che non va.",
+           "en": "The tool works: it is the argument that is wrong."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Nessun errore: cerca comunque e restituisce zero contatti",
+           "en": "No error: it searches anyway and returns zero contacts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Zero contatti farebbe credere che Rossi non ci sia.",
+           "en": "Zero contacts would make it look as if Rossi were not there."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Errore di collegamento: strumento sconosciuto",
+           "en": "Connection error: unknown tool"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "cerca_contatto esiste: il server l'ha riconosciuto.",
+           "en": "cerca_contatto exists: the server recognised it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Chi ha sbagliato: l'argomento, lo strumento o il servizio dietro?",
+         "en": "Who got it wrong: the argument, the tool or the service behind it?"
+        }
+       },
+       "livello2": {
+        "tipo": "diagnosi",
+        "domanda": {
+         "it": "Una tabella del CRM è rotta: cerca_contatto fallisce con qualunque email. Il modello riprova uguale dieci volte. Che cosa doveva dire il server?",
+         "en": "A CRM table is broken: cerca_contatto fails with any email. The model retries the same way ten times. What should the server have said?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Guasto dello strumento: non ripetere la chiamata",
+           "en": "Tool failure: do not repeat the call"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: con la tabella rotta ogni tentativo fallisce uguale.",
+           "en": "Right: with the table broken every attempt fails the same way."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Input sbagliato: controlla meglio l'email del contatto e riprova",
+           "en": "Wrong input: check the contact's email more carefully and retry"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Le email erano giuste: fallisce con tutte.",
+           "en": "The emails were right: it fails with all of them."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Disservizio temporaneo: riprova fra un secondo",
+           "en": "Temporary outage: retry in one second"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Una tabella rotta non si aggiusta in un secondo.",
+           "en": "A broken table does not fix itself in one second."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Niente: il modello deve capirlo da sé dopo tre tentativi",
+           "en": "Nothing: the model must work it out after three attempts"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il caso mostra che il modello non lo capisce da sé.",
+           "en": "The case shows the model does not work it out alone."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Che serve il prompt prepara_followup",
+           "en": "That the prepara_followup prompt is needed"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il prompt non c'entra con la tabella rotta.",
+           "en": "The prompt has nothing to do with the broken table."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Il problema passa da solo, dipende dall'argomento, oppure resta?",
+         "en": "Does the problem go away alone, depend on the argument, or stay?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        },
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-23",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO31"
+       ],
+       "concetto_principale": "CO31",
+       "segmento_aiuto": "due_errori",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "Quale di queste risposte di uno strumento NON aiuta l'assistente a scegliere la mossa giusta?",
+         "en": "Which of these tool answers does NOT help the assistant choose the right move?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "«Non è andata, riprova», per ogni tipo di problema",
+           "en": "«It didn't work, retry», for every kind of problem"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: dice di riprovare anche quando riprovare è inutile.",
+           "en": "Right: it says retry even when retrying is pointless."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "«Disservizio temporaneo: riprova fra 30 secondi»",
+           "en": "«Temporary outage: retry in 30 seconds»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Questa dice che cosa è successo e quanto aspettare.",
+           "en": "This one says what happened and how long to wait."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "«Input sbagliato: la data va scritta 2026-12-01»",
+           "en": "«Wrong input: the date must be written 2026-12-01»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Questa dice quale campo correggere e come.",
+           "en": "This one says which field to fix and how."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "«Guasto dello strumento: il calendario è fuori uso»",
+           "en": "«Tool failure: the calendar is out of order»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Questa dice che ripetere la chiamata non serve.",
+           "en": "This one says repeating the call is no use."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "«Input sbagliato: manca l'email, che è obbligatoria»",
+           "en": "«Wrong input: the email is missing, and it is required»"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Questa dice che cosa aggiungere.",
+           "en": "This one says what to add."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Una risposta utile dice che cosa è successo e che cosa fare dopo.",
+         "en": "A useful answer says what happened and what to do next."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Il servizio del calendario è fermo per manutenzione fino alle 15. Che cosa scrive il server nella risposta d'errore?",
+         "en": "The calendar service is down for maintenance until 3 pm. What does the server write in the error answer?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Disservizio temporaneo, con l'ora per riprovare",
+           "en": "Temporary outage, with the time to retry"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il fermo finisce, e l'assistente sa quando tornare.",
+           "en": "Right: the stop will end, and the assistant knows when to come back."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Guasto dello strumento, da non usare mai più in futuro",
+           "en": "Tool failure, never to be used again in future"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Alle 15 il calendario torna: non è un guasto per sempre.",
+           "en": "At 3 pm the calendar comes back: it is not a permanent failure."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Input sbagliato: cambia la data e riprova",
+           "en": "Wrong input: change the date and retry"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "La data non c'entra: il servizio è fermo.",
+           "en": "The date has nothing to do with it: the service is down."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Una lista vuota di appuntamenti, senza errore",
+           "en": "An empty list of appointments, with no error"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Farebbe credere che il calendario sia libero.",
+           "en": "It would make it look as if the calendar were free."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "La password del calendario, per entrare a mano",
+           "en": "The calendar password, to get in by hand"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le password non escono dal server.",
+           "en": "Passwords do not leave the server."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Il fermo ha una fine: che cosa serve sapere all'assistente?",
+         "en": "The stop has an end: what does the assistant need to know?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        },
+        {
+         "termine": "server MCP",
+         "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+         "en": "A program that offers tools to the assistant through MCP."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-24",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "decidi_cassetti",
+       "striscia": "definizione",
+       "livello1": {
+        "domanda": {
+         "it": "elenca_lead può restituire 50.000 righe. Che cosa vuol dire servirlo «a pagine»?",
+         "en": "elenca_lead can return 50,000 rows. What does serving it «in pages» mean?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un pezzo di 50 righe, più un segno per chiedere il seguito",
+           "en": "A chunk of 50 rows, plus a marker to ask for the rest"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: il modello chiede la pagina dopo solo se gli serve.",
+           "en": "Right: the model asks for the next page only if it needs it."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Restituire tutte le righe insieme, ma divise in più messaggi di fila",
+           "en": "Returning all the rows together, but split into several messages in a row"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Arrivano lo stesso tutte: il contesto si riempie uguale.",
+           "en": "They all arrive anyway: the context fills up just the same."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Restituire le prime 50 righe e scartare le altre",
+           "en": "Returning the first 50 rows and dropping the others"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Le altre righe vanno perse senza avviso: un errore nascosto.",
+           "en": "The other rows are lost without notice: a hidden error."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Salvare le righe in un file che il modello apre da sé",
+           "en": "Saving the rows in a file the model opens by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il modello non apre file da solo, e il file avrebbe tutte le righe.",
+           "en": "The model does not open files on its own, and the file would hold all the rows."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Stampare le righe nel log invece che nella risposta",
+           "en": "Printing the rows in the log instead of the answer"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il log non arriva al modello.",
+           "en": "The log does not reach the model."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Pensa a che cosa entra nel contesto del modello a ogni chiamata.",
+         "en": "Think about what enters the model's context at each call."
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Perché uno strumento che restituisce tutto insieme è un problema anche quando funziona?",
+         "en": "Why is a tool that returns everything at once a problem even when it works?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Riempie il contesto del modello, che perde il filo",
+           "en": "It fills the model's context, which loses the thread"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: troppe righe tolgono spazio al compito vero.",
+           "en": "Right: too many rows take space from the real task."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Perché MCP vieta le risposte più lunghe di cento righe di testo",
+           "en": "Because MCP forbids answers longer than a hundred lines of text"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "MCP non fissa un numero di righe.",
+           "en": "MCP sets no number of rows."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Perché il client mostra all'utente solo le prime righe",
+           "en": "Because the client shows the user only the first rows"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Il problema è nel modello, non in quello che vede l'utente.",
+           "en": "The problem is in the model, not in what the user sees."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Perché le righe lunghe cambiano il token d'accesso",
+           "en": "Because long rows change the access token"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Il token d'accesso non dipende dalle risposte.",
+           "en": "The access token does not depend on the answers."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Perché il CRM si cancella dopo una lettura completa",
+           "en": "Because the CRM erases itself after a full read"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Leggere non cancella niente.",
+           "en": "Reading erases nothing."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Che cosa resta al modello per ragionare, se la risposta è enorme?",
+         "en": "What is left to the model for reasoning, if the answer is huge?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "modello",
+         "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+         "en": "The artificial intelligence program that reads a text and writes an answer."
+        },
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-25",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "decidi_cassetti",
+       "striscia": "esempio_pratico",
+       "livello1": {
+        "domanda": {
+         "it": "Ada vuole cerca_ordini senza rischio di risposte enormi. Quale descrizione degli argomenti sceglie?",
+         "en": "Ada wants cerca_ordini with no risk of huge answers. Which argument description does she choose?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Data d'inizio obbligatoria e un tetto ai risultati",
+           "en": "A required start date and a cap on results"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: la data stringe la ricerca, il tetto ferma le risposte enormi.",
+           "en": "Right: the date narrows the search, the cap stops huge answers."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Nessun argomento: restituisce in un colpo tutti gli ordini",
+           "en": "No arguments: it returns all the orders in one go"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "È proprio il caso delle risposte enormi.",
+           "en": "That is exactly the case of huge answers."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Un solo argomento facoltativo, il nome del cliente",
+           "en": "One optional argument only, the customer's name"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Se il modello non lo scrive, arrivano tutti gli ordini.",
+           "en": "If the model leaves it out, all the orders arrive."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Un argomento formato, a scelta fra testo e tabella",
+           "en": "A format argument, to choose between text and table"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "La forma cambia, la quantità no.",
+           "en": "The shape changes, the amount does not."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Un argomento password, per leggere gli ordini riservati",
+           "en": "A password argument, to read confidential orders"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le password non passano dal modello.",
+           "en": "Passwords do not go through the model."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Chiediti che cosa impedisce di chiedere «tutto l'anno» in una volta.",
+         "en": "Ask yourself what prevents asking for «the whole year» at once."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Il modello deve scegliere fra 300 contatti trovati. Che cosa conviene restituirgli per primo?",
+         "en": "The model has to choose among 300 contacts found. What is best to return to it first?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Nome e azienda di ciascuno; i dettagli su richiesta",
+           "en": "Name and company of each; the details on request"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: prima il riassunto, poi la scheda intera del contatto scelto.",
+           "en": "Right: first the summary, then the full card of the chosen contact."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Tutte le schede complete, con storico e note",
+           "en": "All the complete cards, with history and notes"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "300 schede complete riempiono il contesto del modello.",
+           "en": "300 complete cards fill the model's context."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "I 300 contatti in ordine alfabetico, completi",
+           "en": "The 300 contacts in alphabetical order, complete"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "L'ordine cambia, ma il peso resta lo stesso.",
+           "en": "The order changes, but the weight stays the same."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Un messaggio che chiede all'utente di sceglierne uno",
+           "en": "A message asking the user to pick one"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "L'utente non vede i 300 contatti: non può scegliere.",
+           "en": "The user does not see the 300 contacts: they cannot choose."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Il file del database del CRM, da leggere per intero",
+           "en": "The CRM database file, to read in full"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un file intero è il contrario di una risposta leggera.",
+           "en": "A whole file is the opposite of a light answer."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Che cosa basta al modello per decidere quale contatto aprire?",
+         "en": "What is enough for the model to decide which contact to open?"
+        }
+       },
+       "glossario": [
+        {
+         "termine": "modello",
+         "it": "Il programma di intelligenza artificiale che legge un testo e scrive una risposta.",
+         "en": "The artificial intelligence program that reads a text and writes an answer."
+        },
+        {
+         "termine": "CRM",
+         "it": "Customer Relationship Management: il software dove l'azienda tiene contatti, trattative e storico dei clienti.",
+         "en": "Customer Relationship Management: the software where a company keeps contacts, deals and customer history."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-26",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "primitive",
+       "striscia": "contro_esempio",
+       "livello1": {
+        "domanda": {
+         "it": "In quale di questi casi scrivere un server MCP è probabilmente uno spreco?",
+         "en": "In which of these cases is writing an MCP server probably a waste?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un prototipo per domani, legato a un solo servizio",
+           "en": "A prototype for tomorrow, tied to a single service"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: una sola integrazione e poco tempo: basta una chiamata diretta.",
+           "en": "Right: a single integration and little time: a direct call is enough."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Un assistente che parla con CRM, posta, ticket e calendario",
+           "en": "An assistant that talks to CRM, mail, tickets and calendar"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Molti sistemi sono il caso in cui MCP rende di più.",
+           "en": "Many systems are the case where MCP pays off most."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Strumenti che cresceranno di mese in mese",
+           "en": "Tools that will grow month after month"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Con strumenti che crescono MCP aiuta a tenerli in ordine.",
+           "en": "With growing tools MCP helps keep them in order."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Un'azienda che vuole poter cambiare modello senza riscrivere",
+           "en": "A company that wants to be able to change model without rewriting"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Cambiare modello senza riscrivere è un motivo per usare MCP.",
+           "en": "Changing model without rewriting is a reason to use MCP."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Tre app diverse che devono usare gli stessi strumenti",
+           "en": "Three different apps that must use the same tools"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Un server condiviso da più app è il caso tipico di MCP.",
+           "en": "A server shared by several apps is the typical MCP case."
+          }
+         }
+        ],
+        "perche": {
+         "it": "MCP rende quando i collegamenti sono tanti o cambiano: qui è così?",
+         "en": "MCP pays off when connections are many or change: is that the case here?"
+        }
+       },
+       "livello2": {
+        "tipo": "motivazione",
+        "domanda": {
+         "it": "Rispetto a una chiamata diretta, quale di questi è un costo vero di un server MCP?",
+         "en": "Compared with a direct call, which of these is a real cost of an MCP server?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Un programma in più da pubblicare e sorvegliare",
+           "en": "One more program to publish and watch over"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: un server in più va pubblicato, aggiornato e sorvegliato.",
+           "en": "Right: one more server must be published, updated and watched over."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Il modello diventa meno preciso nelle risposte",
+           "en": "The model becomes less accurate in its answers"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "MCP non cambia come ragiona il modello.",
+           "en": "MCP does not change how the model reasons."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Le credenziali del CRM finiscono al modello",
+           "en": "The CRM credentials end up with the model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Con MCP le credenziali restano nel server.",
+           "en": "With MCP the credentials stay in the server."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Gli strumenti non si possono più provare da soli",
+           "en": "The tools can no longer be tested on their own"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "Un server piccolo si prova anzi più facilmente.",
+           "en": "A small server is, if anything, easier to test."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "I dati del CRM vengono copiati tutti nel server",
+           "en": "All the CRM data gets copied into the server"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Il server legge il CRM quando serve, non lo copia.",
+           "en": "The server reads the CRM when needed, it does not copy it."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Pensa a che cosa c'è in più da mantenere, non a che cosa cambia nel modello.",
+         "en": "Think about what there is to maintain in addition, not about what changes in the model."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "server MCP",
+         "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+         "en": "A program that offers tools to the assistant through MCP."
+        },
+        {
+         "termine": "strumento",
+         "it": "Funzione che l'agente può chiamare per agire, per esempio cercare un lead nel CRM.",
+         "en": "Function the agent can call to act, for example looking up a lead in the CRM."
+        }
+       ]
+      },
+      {
+       "id": "DO4.3-27",
+       "origine": "autori",
+       "pillola": "PO4.3",
+       "concetti": [
+        "CO30"
+       ],
+       "concetto_principale": "CO30",
+       "segmento_aiuto": "primitive",
+       "striscia": "diagnosi",
+       "livello1": {
+        "domanda": {
+         "it": "Ada ha scritto un'integrazione diretta col CRM dentro ognuno dei tre assistenti. Ora l'azienda cambia modello e il lavoro va rifatto tre volte. Quale scelta, all'inizio, l'avrebbe evitato?",
+         "en": "Ada wrote a direct CRM integration inside each of the three assistants. Now the company changes model and the work must be redone three times. Which choice, at the start, would have avoided it?"
+        },
+        "opzioni": [
+         {
+          "id": "A",
+          "testo": {
+           "it": "Un server MCP del CRM, condiviso dai tre assistenti",
+           "en": "One MCP server for the CRM, shared by the three assistants"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: un server solo, e cambiare modello non tocca gli strumenti.",
+           "en": "Right: one server, and changing model does not touch the tools."
+          }
+         },
+         {
+          "id": "B",
+          "testo": {
+           "it": "Integrazioni dirette scritte per un modello più nuovo",
+           "en": "Direct integrations written for a newer model"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Anche un modello più nuovo prima o poi si cambia: il lavoro tornerebbe.",
+           "en": "A newer model gets changed sooner or later too: the work would come back."
+          }
+         },
+         {
+          "id": "C",
+          "testo": {
+           "it": "Un'unica integrazione diretta, copiata nei tre assistenti",
+           "en": "One direct integration, copied into the three assistants"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Restano tre copie legate al modello: vanno rifatte lo stesso.",
+           "en": "Three copies tied to the model remain: they must be redone anyway."
+          }
+         },
+         {
+          "id": "D",
+          "testo": {
+           "it": "Copiare i dati del CRM nelle istruzioni di ogni assistente",
+           "en": "Copying the CRM data into each assistant's instructions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I dati invecchiano subito, e le istruzioni si gonfiano.",
+           "en": "The data goes stale at once, and the instructions bloat."
+          }
+         },
+         {
+          "id": "E",
+          "testo": {
+           "it": "Dare a ogni assistente la password del database del CRM",
+           "en": "Giving each assistant the CRM database password"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le password non vanno al modello.",
+           "en": "Passwords do not go to the model."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Chiediti che cosa legava ogni integrazione al modello di prima.",
+         "en": "Ask yourself what tied each integration to the previous model."
+        }
+       },
+       "livello2": {
+        "tipo": "trasferimento",
+        "domanda": {
+         "it": "Per un altro reparto l'azienda sceglie un'app per l'assistente che non sa collegarsi ai server MCP. Come la collega al CRM?",
+         "en": "For another department the company picks an assistant app that cannot connect to MCP servers. How does it connect it to the CRM?"
+        },
+        "opzioni": [
+         {
+          "id": "a",
+          "testo": {
+           "it": "Con una chiamata diretta, che l'app sa usare",
+           "en": "With a direct call, which the app can use"
+          },
+          "corretta": true,
+          "spiegazione": {
+           "it": "Giusto: se l'app non parla MCP, un server MCP non le serve.",
+           "en": "Right: if the app does not speak MCP, an MCP server is no use to it."
+          }
+         },
+         {
+          "id": "b",
+          "testo": {
+           "it": "Con il server MCP lo stesso: l'app imparerà da sola",
+           "en": "With the MCP server anyway: the app will learn by itself"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Un'app che non parla MCP non lo impara da sé.",
+           "en": "An app that does not speak MCP does not learn it by itself."
+          }
+         },
+         {
+          "id": "c",
+          "testo": {
+           "it": "Con due server MCP invece di uno, per sicurezza",
+           "en": "With two MCP servers instead of one, to be safe"
+          },
+          "corretta": false,
+          "tipo_distrattore": "quasi",
+          "spiegazione": {
+           "it": "Due server non aiutano un'app che non sa usarne nemmeno uno.",
+           "en": "Two servers do not help an app that cannot use even one."
+          }
+         },
+         {
+          "id": "d",
+          "testo": {
+           "it": "Copiando i dati del CRM nelle istruzioni dell'app",
+           "en": "By copying the CRM data into the app's instructions"
+          },
+          "corretta": false,
+          "tipo_distrattore": "poco",
+          "spiegazione": {
+           "it": "I dati invecchiano subito, e le istruzioni si gonfiano.",
+           "en": "The data goes stale at once, and the instructions bloat."
+          }
+         },
+         {
+          "id": "e",
+          "testo": {
+           "it": "Dando all'app la password del database del CRM",
+           "en": "By giving the app the CRM database password"
+          },
+          "corretta": false,
+          "tipo_distrattore": "errata",
+          "spiegazione": {
+           "it": "Le password non vanno al modello.",
+           "en": "Passwords do not go to the model."
+          }
+         }
+        ],
+        "perche": {
+         "it": "Chiediti che cosa sa fare l'app dall'altra parte.",
+         "en": "Ask yourself what the app on the other side can do."
+        }
+       },
+       "glossario": [
+        {
+         "termine": "server MCP",
+         "it": "Un programma che offre strumenti all'assistente attraverso MCP.",
+         "en": "A program that offers tools to the assistant through MCP."
+        },
+        {
+         "termine": "client MCP",
+         "it": "Il programma che usa i server MCP: qui, l'assistente.",
+         "en": "The program that uses the MCP servers: here, the assistant."
+        }
+       ]
       }
      ]
     },
