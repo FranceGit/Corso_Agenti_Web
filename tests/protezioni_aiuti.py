@@ -33,7 +33,7 @@ from pathlib import Path  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from corso.app import crea_app  # noqa: E402
-from corso.dispositivo import CAMPO_ACCESSO, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_FIRMA, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
 from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA  # noqa: E402
 from corso.dispositivo_chiavi import firma_di_prova, nuova_coppia_di_prova  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
@@ -79,7 +79,7 @@ class ClientBeta(TestClient):
         privata, pubblica = self.coppia
         messaggio = Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"])
         return {CAMPO_PRONTO: True, CAMPO_SIGILLO: pubblica, "sfida": sfida["sfida"],
-                "firma": firma_di_prova(privata, messaggio)}
+                CAMPO_FIRMA: firma_di_prova(privata, messaggio)}
 
     def request(self, method, url, *args, **kw):
         corpo = kw.get("json")

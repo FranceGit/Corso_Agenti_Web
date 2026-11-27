@@ -38,7 +38,7 @@
   --aula-spazio-righe: 24px;     /* spazio fra le finestre: ospita a cavallo del bordo le targhe ① ② ③ ④ */
   --aula-spazio-colonne: 16px;
   --aula-alto-minimo: 440px;     /* sotto questa altezza utile la pagina scorre invece di schiacciare le finestre */
-  --aula-quota-prova: 58%;       /* altezza massima dei comandi ③ nella colonna destra (il resto a ④ Risultati) */
+  --aula-parte-prova: 58%;       /* altezza massima dei comandi ③ nella colonna destra (il resto a ④ Risultati) */
   --aula-risultati-minimo: 150px;
   --targa-alto: 30px;            /* targhe dei numeri (badge >= 24 px, richiesta di France) */
   --narr-spazio: 8px;            /* spazio verticale fra avviso, testo, fascia «continua» e piede della colonna ① */
@@ -64,7 +64,7 @@
   --bonus-trama-opacita: .8;    /* PILOTA-INTEGRAZIONE: trama a puntini e bordo tratteggiato degli approfondimenti, visibili anche sugli spicchi chiusi */
   --bonus-tratto: 4 3;           /* tratteggio del bordo degli spicchi e dei campioni degli approfondimenti */
   --cornice-larghezza-chiusura: 1120px;  /* larghezza massima della scheda di chiusura d'unita' */
-  --filigrana-livello: 15;
+  --trama-livello: 15;
   --distintivo-sfondo-1: #ccfbf1; --distintivo-sfondo-2: #e0f2fe; --distintivo-testo: #134e4a;  /* distintivo «interattiva» (prima lilla/viola) */
   --livello2-sfondo: #ccfbf1; --livello2-testo: #115e59;   /* distintivo del livello 2 (prima lilla/viola) */
   --neutro-testo: #1e3a8a;       /* esito neutro sul fondo --primario-chiaro (prima indaco) */
@@ -135,7 +135,7 @@ span[aria-hidden="true"] > svg { width: 1.15em; height: 1.15em; vertical-align: 
 .accesso-lingue { position: absolute; top: 18px; right: 18px; }
 .marchio { display: flex; align-items: center; gap: 10px; }
 .marchio svg { width: 34px; height: 34px; }
-.nota-protezione { font-size: .78rem; color: var(--tenue-2); margin-top: 18px; display: flex; gap: 6px; align-items: center; }
+.nota-materiali { font-size: .78rem; color: var(--tenue-2); margin-top: 18px; display: flex; gap: 6px; align-items: center; }
 
 /* ---------------------------------------------------------------- testata */
 .testata {
@@ -492,7 +492,7 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
 .aula {
   flex: 1 1 auto; min-height: 0; position: relative; display: grid;
   grid-template-columns: var(--aula-col-leggi) minmax(0, 1fr) var(--aula-col-prova);
-  grid-template-rows: fit-content(var(--aula-quota-prova)) minmax(var(--aula-risultati-minimo), 1fr);
+  grid-template-rows: fit-content(var(--aula-parte-prova)) minmax(var(--aula-risultati-minimo), 1fr);
   grid-template-areas: "leggi scena comandi" "leggi scena risultati";
   gap: var(--aula-spazio-righe) var(--aula-spazio-colonne);
 }
@@ -862,14 +862,14 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
    Strato unico figlio di <body> (app.js, montaFiligrana/posizionaFiligrana): fixed = fuori dal flusso, non sposta nulla;
    non riceve clic ne' selezione; aria-hidden nel DOM; nessuna animazione. Colore, opacita', angolo, spazio e corpo
    arrivano dal server (config protezioni.filigrana_visibile): qui solo il modo di stare sulla pagina. */
-.filigrana {
-  position: fixed; z-index: var(--filigrana-livello); pointer-events: none; user-select: none; -webkit-user-select: none;
-  background-repeat: repeat; opacity: var(--filigrana-opacita);
+.trama {
+  position: fixed; z-index: var(--trama-livello); pointer-events: none; user-select: none; -webkit-user-select: none;
+  background-repeat: repeat; opacity: var(--trama-opacita);
 }
 /* in stampa (anche «salva come PDF») copre ogni pagina intera, piu' marcata; senza print-color-adjust lo sfondo non si stampa */
 @media print {
-  .filigrana {
-    inset: 0 !important; width: auto !important; height: auto !important; opacity: var(--filigrana-opacita-stampa);
+  .trama {
+    inset: 0 !important; width: auto !important; height: auto !important; opacity: var(--trama-opacita-stampa);
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }

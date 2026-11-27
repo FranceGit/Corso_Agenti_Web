@@ -222,7 +222,7 @@ def caso_del_tester(deposito, tmp_path: Path, dati_config: dict) -> dict:
     app2.state.esercizi.chiudi()
 
     def senza_istanti(stato: dict) -> dict:
-        return {k: v for k, v in stato.items() if k not in ("filigrana",)}
+        return {k: v for k, v in stato.items() if k not in ("trama",)}
 
     return {
         "esiti_pillole": esiti, "inizio": inizio, # il testo della domanda porta la filigrana invisibile dell'invito (id casuale, diverso fra i due giri): si

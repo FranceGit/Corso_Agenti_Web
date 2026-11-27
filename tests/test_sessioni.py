@@ -49,14 +49,14 @@ def test_beta_il_secondo_accesso_chiude_il_primo(dati_config, tmp_path, orologio
     assert telefono.get("/api/stato?lingua=it").status_code == 200
     pc = entra(app, EMAIL_BETA, codice)
     r = telefono.get("/api/stato?lingua=it")
-    assert r.status_code == 401 and r.json()["errore"] == "sessione_sostituita"
-    assert telefono.get("/api/percorso?lingua=it").json()["errore"] == "sessione_sostituita"  # lo ripete finche' non rientra
+    assert r.status_code == 401 and r.json()["errore"] == "avvio_interrotto"
+    assert telefono.get("/api/percorso?lingua=it").json()["errore"] == "avvio_interrotto"  # lo ripete finche' non rientra
     assert pc.get("/api/stato?lingua=it").status_code == 200
     assert collega.get("/api/stato?lingua=it").status_code == 200  # le altre persone non c'entrano
     # il telefono rientra: ora e' il PC a essere chiuso (si buttano fuori a vicenda)
     assert telefono.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).status_code == 200
     assert telefono.get("/api/stato?lingua=it").status_code == 200
-    assert pc.get("/api/stato?lingua=it").json()["errore"] == "sessione_sostituita"
+    assert pc.get("/api/stato?lingua=it").json()["errore"] == "avvio_interrotto"
     # passata la durata della sessione il vecchio token e' solo «accesso richiesto»
     orologio.avanza(cfg.prendi("account", "durata_sessione_ore") + 0.01)
     assert pc.get("/api/stato?lingua=it").json()["errore"] == "accesso"
@@ -111,7 +111,7 @@ def test_sessioni_ritrovate_dopo_il_riavvio_senza_token_su_disco(dati_config, tm
     assert dopo.get("/api/stato?lingua=it").json()["email"] == EMAIL_BETA
     sostituito = ClientBeta(riavviata)
     sostituito.cookies.set(cfg.prendi("account", "nome_cookie"), token_chiuso)
-    assert sostituito.get("/api/stato?lingua=it").json()["errore"] == "sessione_sostituita"
+    assert sostituito.get("/api/stato?lingua=it").json()["errore"] == "avvio_interrotto"
     # l'uscita si salva: dopo un altro riavvio la sessione non torna
     assert dopo.post("/api/uscita").status_code == 200
     ancora = ClientBeta(crea_app(cfg, orologio=orologio, cartella_stato=tmp_path / "stato", cartella_esercizi=tmp_path / "esercizi"))

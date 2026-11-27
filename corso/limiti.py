@@ -31,7 +31,7 @@ from .config import Config
 from .errori import ErroreConfigurazione, ErrorePiattaforma
 
 SENZA_INDIRIZZO = "(senza indirizzo)"
-ERRORE_TROPPE_RICHIESTE = "troppe_richieste"
+ERRORE_TROPPE_RICHIESTE = "servizio_occupato"  # NASCONDI-PROTEZIONI: nome neutro (prima "troppe_richieste"), anche chiave del testo
 FINESTRE = ("accesso_per_ip", "accesso_falliti_per_email", "richieste_per_utente", "richieste_per_ip")
 
 

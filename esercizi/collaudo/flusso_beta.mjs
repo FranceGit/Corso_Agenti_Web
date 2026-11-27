@@ -141,8 +141,8 @@ async function provaDispositivo(coppia, email) {
   if (!s.attivo) return undefined;
   if (coppia === null) return { pronto: false };  // MESSAGGI-SEGNALA: browser che non sa custodire la chiave (finestra anonima)
   const testo = [s.prefisso, email.trim().toLowerCase(), s.sfida].join("|");
-  return { pronto: true, sigillo: b64u(await subtle.exportKey("raw", coppia.publicKey)), sfida: s.sfida,
-    firma: b64u(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, coppia.privateKey, new TextEncoder().encode(testo))) };
+  return { pronto: true, valore: b64u(await subtle.exportKey("raw", coppia.publicKey)), sfida: s.sfida,
+    prova: b64u(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, coppia.privateKey, new TextEncoder().encode(testo))) };
 }
 /** Un browser senza pagina: client HTTP con la sua coppia di chiavi (o quella data). */
 async function browser(coppia) {
@@ -278,13 +278,13 @@ try {
   await accedi(A.email, A.codice);
   await aspetta(() => $$(".laterale .voce[data-pillola]").length === INFO.pillole_l1.length, `tester A dentro con il codice personale: ${INFO.pillole_l1.length} pillole nella barra`);
   const stato = await (await pagina.fetch("/api/stato?lingua=it")).json();
-  const fil = stato.filigrana || {};
+  const fil = stato.trama || {};
   controlla(typeof fil.testo === "string" && fil.testo.includes(A.id) && !fil.testo.includes(A.email), "filigrana: il testo del server porta l'id dell'invito e non l'email intera");
-  await aspetta(() => $("#filigrana"), "filigrana visibile presente nella pagina");
-  const strato = $("#filigrana");
+  await aspetta(() => $("#trama"), "filigrana visibile presente nella pagina");
+  const strato = $("#trama");
   controlla(strato.getAttribute("aria-hidden") === "true" && strato.parentElement === d.body && !strato.closest(".laterale") && !strato.hasAttribute("tabindex") && strato.textContent === "",
     "filigrana: un solo strato aria-hidden, figlio di <body>, fuori dalla barra laterale, senza focus e senza testo nel DOM");
-  controlla($$(".filigrana").length === 1 && decodeURIComponent(strato.style.backgroundImage).includes(A.id), "filigrana: disegnata con l'id dell'invito");
+  controlla($$(".trama").length === 1 && decodeURIComponent(strato.style.backgroundImage).includes(A.id), "filigrana: disegnata con l'id dell'invito");
 
   // ---------------------------------------------------------------- 2b. DISPOSITIVO-SEGNALAZIONI: legame al browser
   controlla(magazzino.coppia() !== null, "primo accesso: la pagina custodisce una coppia di chiavi nel magazzino del browser");
@@ -347,14 +347,14 @@ try {
   // ---------------------------------------------------------------- 5. quota superata (IT ed EN), rilettura libera
   dopoLeFinestre();
   await apriDallaBarra(oltre);
-  await aspetta(() => $("#quota-pillole")?.textContent.includes(it("quota_pillole", { massimo: INFO.quota, ore: INFO.finestra_ore })),
+  await aspetta(() => $("#ritmo-schede")?.textContent.includes(it("ritmo_schede", { massimo: INFO.quota, ore: INFO.finestra_ore })),
     `(F5) scheda nuova numero ${INFO.quota + 1} (${oltre}): riquadro della quota con il messaggio`);
   controlla(!schedaAperta(oltre), `(F5) ${oltre} non consegnata oltre la quota`);
   lingua("EN").click();
   const esciIn = (l) => $$(".testata button").some((b) => b.textContent === testo("esci", l));
   await aspetta(() => esciIn("en"), "cambio lingua: interfaccia in inglese");
   await apriDallaBarra(oltre);
-  await aspetta(() => $("#quota-pillole")?.textContent.includes(testo("quota_pillole", "en", { massimo: INFO.quota, ore: INFO.finestra_ore })), "[en] riquadro della quota in inglese");
+  await aspetta(() => $("#ritmo-schede")?.textContent.includes(testo("ritmo_schede", "en", { massimo: INFO.quota, ore: INFO.finestra_ore })), "[en] riquadro della quota in inglese");
   lingua("IT").click();
   await aspetta(() => esciIn("it"), "ritorno all'italiano");
   await apriDallaBarra(prime[0]);
@@ -372,19 +372,19 @@ try {
   const secondo = await browser(magazzino.coppia());  // DISPOSITIVO-SEGNALAZIONI: lo stesso browser legato, un'altra finestra
   controlla((await secondo.entra(A.email, A.codice)).status === 200, "seconda finestra dello stesso browser legato: entra");
   await apriDallaBarra(prime[1]);
-  await aspetta(() => erroreAccesso() === it("sessione_sostituita"), "(F9) primo dispositivo: torna alla pagina d'accesso con il messaggio «altro dispositivo»");
-  controlla(!$("#filigrana"), "filigrana assente sulla pagina d'accesso");
+  await aspetta(() => erroreAccesso() === it("avvio_interrotto"), "(F9) primo dispositivo: torna alla pagina d'accesso con il messaggio generico «Errore di avvio»");
+  controlla(!$("#trama"), "filigrana assente sulla pagina d'accesso");
   await accedi(A.email, A.codice);
   await aspetta(() => voce(prime[0]), "il tester rientra dal primo dispositivo");
   const r2 = await secondo.fetch("/api/stato?lingua=it");
-  controlla(r2.status === 401 && (await r2.json()).errore === "sessione_sostituita", "(F9) ora e' il secondo dispositivo a essere chiuso (401 sessione_sostituita)");
+  controlla(r2.status === 401 && (await r2.json()).errore === "avvio_interrotto", "(F9) ora e' il secondo dispositivo a essere chiuso (401 avvio_interrotto)");
 
   // ---------------------------------------------------------------- 8. uscita
   const cookieVecchio = pagina.cookie;
   const esci = $$(".testata button").find((b) => b.textContent === it("esci"));
   if (!esci) throw new Error("manca il pulsante Esci nella testata");
   esci.click();
-  await aspetta(() => $("#email") && !$("#filigrana"), "uscita: pagina d'accesso, senza filigrana");
+  await aspetta(() => $("#email") && !$("#trama"), "uscita: pagina d'accesso, senza filigrana");
   const vecchio = await fetchNativo(`${BASE}/api/stato?lingua=it`, { headers: { cookie: cookieVecchio } });
   controlla(vecchio.status === 401, "uscita: il cookie di prima non vale piu' (401)");
 

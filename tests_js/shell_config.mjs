@@ -186,7 +186,7 @@ prova("viste nuove: stato degli esercizi riletto, chiusura senza ripieghi muti, 
     assert.match(codice, new RegExp(`getElementById\\("${id}"\\)[^;]*\\.focus\\(|const titolo = document\\.getElementById\\("${id}"\\);\\s*if \\(titolo\\) titolo\\.focus\\(`), `focus su ${id} assente`);
   }
   // barre dei concetti: progressbar con valore e testo visibile accanto
-  assert.match(codice, /role: "progressbar", "aria-labelledby": idNome, "aria-valuemin": "0", "aria-valuemax": "100",\s*"aria-valuenow": String\(quota\), "aria-valuetext": valore/);
+  assert.match(codice, /role: "progressbar", "aria-labelledby": idNome, "aria-valuemin": "0", "aria-valuemax": "100",\s*"aria-valuenow": String\(percento\), "aria-valuetext": valore/);
   assert.match(codice, /h\("span", \{ class: "chiusura-concetto-valore" \}, valore\)/);
 });
 
@@ -291,8 +291,8 @@ prova("V4 INTEGRAZIONE-2: acceso() non risponde falso in silenzio (chiave mancan
   assert.equal(fn.acceso("celebrazione.su_percorso"), false);  // una volta sola per chiave
   assert.equal(fn.acceso("cornice.attiva"), false);            // chiave assente
   assert.deepEqual(avvisi.map((a) => a.testo), [
-    interfaccia.presentazione_tipo_errato.it.replace("{chiave}", "presentazione.celebrazione.su_percorso"),
-    interfaccia.presentazione_mancante.it.replace("{chiave}", "presentazione.cornice.attiva"),
+    interfaccia.presentazione_tipo_errato.it.replace("{voce}", "presentazione.celebrazione.su_percorso"),
+    interfaccia.presentazione_mancante.it.replace("{voce}", "presentazione.cornice.attiva"),
   ]);
   assert.equal(errori.length, 2);
   // presentazione non caricata: avviso «presentazione», falso
@@ -428,34 +428,34 @@ prova("PUNTEGGIO: rigaPunti() mostra i punti della striscia, la frase dell'esito
 });
 
 prova("PROTEZIONI P4: lo strato della filigrana esiste solo se il server manda il campo; aria-hidden, senza focus", () => {
-  const corpo = sorgenteFunzione("montaFiligrana");
-  assert.match(corpo, /const f = S\.stato && S\.stato\.filigrana;\s*let strato = document\.getElementById\("filigrana"\);\s*if \(!f\) \{ if \(strato\) strato\.remove\(\); return; \}/);
-  assert.match(corpo, /h\("div", \{ id: "filigrana", class: "filigrana", "aria-hidden": "true" \}\)/);
+  const corpo = sorgenteFunzione("montaTrama");
+  assert.match(corpo, /const f = S\.stato && S\.stato\.trama;\s*let strato = document\.getElementById\("trama"\);\s*if \(!f\) \{ if \(strato\) strato\.remove\(\); return; \}/);
+  assert.match(corpo, /h\("div", \{ id: "trama", class: "trama", "aria-hidden": "true" \}\)/);
   assert.ok(!/tabindex|tabIndex|focus\(/.test(corpo), "lo strato non deve diventare raggiungibile col tabulatore");
   assert.match(corpo, /document\.body\.append\(strato\)/);  // fuori da #radice
   // testo e valori di disegno: tutti dal campo del server (f.*), nessun numero o colore della shell
-  const immagine = sorgenteFunzione("immagineFiligrana");
-  for (const campo of ["testo", "colore", "angolo_gradi", "passo_px", "dimensione_carattere_px"]) assert.ok(immagine.includes(`f.${campo}`), `immagineFiligrana non usa f.${campo}`);
-  for (const campo of ["opacita", "opacita_stampa"]) assert.ok(corpo.includes(`String(f.${campo})`), `montaFiligrana non usa f.${campo}`);
+  const immagine = sorgenteFunzione("immagineTrama");
+  for (const campo of ["testo", "colore", "angolo_gradi", "passo_px", "dimensione_carattere_px"]) assert.ok(immagine.includes(`f.${campo}`), `immagineTrama non usa f.${campo}`);
+  for (const campo of ["opacita", "opacita_stampa"]) assert.ok(corpo.includes(`String(f.${campo})`), `montaTrama non usa f.${campo}`);
   assert.ok(!/\b(0\.\d+|220|14|-?30)\b/.test(senzaCommenti(immagine + corpo)), "numeri di disegno scritti nella shell");
-  assert.match(sorgenteFunzione("disegnaTutto"), /disegnaPrincipale\(\);\s*montaFiligrana\(\);/);
-  assert.match(sorgenteFunzione("mostraAccesso"), /document\.getElementById\("filigrana"\)\?\.remove\(\);/);
+  assert.match(sorgenteFunzione("disegnaTutto"), /disegnaPrincipale\(\);\s*montaTrama\(\);/);
+  assert.match(sorgenteFunzione("mostraAccesso"), /document\.getElementById\("trama"\)\?\.remove\(\);/);
   // le chiavi lette dalla shell sono quelle che il server manda (corso/filigrana_visibile.py, vista)
   const server = leggi("corso", "filigrana_visibile.py");
   for (const campo of ["testo", "colore", "opacita", "opacita_stampa", "angolo_gradi", "passo_px", "dimensione_carattere_px"]) assert.ok(server.includes(`"${campo}":`), `il server non manda ${campo}`);
 });
 
 prova("PROTEZIONI P4: in app.css lo strato non riceve clic ne' selezione, e' fuori dal flusso, non animato; stampa piu' marcata", () => {
-  const regola = appCss.match(/\n\.filigrana \{([^}]*)\}/);
-  assert.ok(regola, "app.css: manca la regola .filigrana");
+  const regola = appCss.match(/\n\.trama \{([^}]*)\}/);
+  assert.ok(regola, "app.css: manca la regola .trama");
   const r = regola[1];
-  for (const atteso of ["position: fixed", "pointer-events: none", "user-select: none", "opacity: var(--filigrana-opacita)", "z-index: var(--filigrana-livello)"]) assert.ok(r.includes(atteso), `.filigrana: manca «${atteso}»`);
+  for (const atteso of ["position: fixed", "pointer-events: none", "user-select: none", "opacity: var(--trama-opacita)", "z-index: var(--trama-livello)"]) assert.ok(r.includes(atteso), `.filigrana: manca «${atteso}»`);
   assert.ok(!/animation|transition/.test(r), ".filigrana: nessuna animazione (nulla da fermare con prefers-reduced-motion)");
-  assert.ok(!/\.filigrana[^{]*\{[^}]*(animation|transition)/.test(appCss));
-  assert.match(appCss, /--filigrana-livello:\s*\d+;/);
-  const stampa = appCss.match(/@media print \{\s*\.filigrana \{([^}]*)\}/);
+  assert.ok(!/\.trama[^{]*\{[^}]*(animation|transition)/.test(appCss));
+  assert.match(appCss, /--trama-livello:\s*\d+;/);
+  const stampa = appCss.match(/@media print \{\s*\.trama \{([^}]*)\}/);
   assert.ok(stampa, "app.css: manca la regola di stampa della filigrana");
-  for (const atteso of ["inset: 0 !important", "opacity: var(--filigrana-opacita-stampa)", "print-color-adjust: exact"]) assert.ok(stampa[1].includes(atteso), `stampa: manca «${atteso}»`);
+  for (const atteso of ["inset: 0 !important", "opacity: var(--trama-opacita-stampa)", "print-color-adjust: exact"]) assert.ok(stampa[1].includes(atteso), `stampa: manca «${atteso}»`);
 });
 
 prova("CSS: ogni var(--x) usata da app.js e' dichiarata in webapp/app.css", () => {

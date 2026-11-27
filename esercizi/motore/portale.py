@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Callable
 
 from fastapi import Depends, FastAPI
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from corso.config import RADICE_PROGETTO, leggi_json
@@ -43,12 +42,15 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
                    file_laboratorio: str | None = None, con_pagina: bool = True,
                    attributo_stato: str = "esercizi",
                    permesso: Callable[[str, int, str | None], None] | None = None,
-                   dopo_scheda: Callable[[int], None] | None = None, deposito=None) -> MotoreEsercizi:
+                   dopo_scheda: Callable[[int], None] | None = None, deposito=None,
+                   file_serviti) -> MotoreEsercizi:
     """Monta un laboratorio di esercizi sotto `prefisso`.
 
     Livello 1: /api/esercizi con esercizi/config/laboratorio.json (indirizzi storici). Officina: /api/officina/esercizi
     con il suo laboratorio e la dipendenza `studente` del cancello; la pagina JS (/protetto/esercizi/*) e' una sola.
 
+    `file_serviti` (NASCONDI-PROTEZIONI, corso/senza_commenti.FileServiti): come escono i file della pagina (senza
+    commenti nel profilo beta); obbligatorio, mai un ripiego sul file com'e'.
     `permesso(email, numero, lingua)` (PROTEZIONI P2, corso/consegna.py): chiamato prima di ogni rotta di UN esercizio,
     solleva l'errore se lo studente non puo' ancora averlo; None = nessun controllo in piu' (comportamento di sempre).
     `dopo_scheda(numero)` (PROTEZIONI P3, corso/registro.py): chiamato dopo aver costruito la scheda di un esercizio
@@ -70,11 +72,13 @@ def monta_esercizi(app: FastAPI, cfg, studente: Callable, lingua_valida: Callabl
     setattr(app.state, attributo_stato, motore)
 
     if con_pagina:
+        file_serviti.prepara({CARTELLA_PAGINA / nome: tipo for nome, tipo in FILE_PAGINA.items()})
+
         @app.get("/protetto/esercizi/{nome}")
         def pagina_esercizi(nome: str, email: str = Depends(studente)):
             if nome not in FILE_PAGINA:
                 raise ErroreNonTrovato(f"file '{nome}' inesistente")
-            return FileResponse(CARTELLA_PAGINA / nome, media_type=FILE_PAGINA[nome])
+            return file_serviti.risposta(CARTELLA_PAGINA / nome, FILE_PAGINA[nome])
 
     @app.get(prefisso)
     def api_esercizi(lingua: str = Depends(lingua_valida), email: str = Depends(studente)):

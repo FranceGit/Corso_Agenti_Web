@@ -26,8 +26,8 @@ const S = {
   eserciziStato: null,  // OFFICINA-V3: { numero: superato } degli esercizi del livello corrente (legenda della mappa, chiusura d'unita')
   esercizioDaAprire: null,
   glossarioDi: null,  // PILOTA: contenuto della pillola per cui sono compilate le forme del glossario
-  filigranaAscolti: false,  // PROTEZIONI P4: ascolti di scorrimento e ridimensionamento della filigrana gia' registrati
-  osservaFiligrana: null,   // PROTEZIONI P4: ResizeObserver dell'area #principale (riposiziona la filigrana)
+  tramaAscolti: false,  // PROTEZIONI P4: ascolti di scorrimento e ridimensionamento della filigrana gia' registrati
+  osservaTrama: null,   // PROTEZIONI P4: ResizeObserver dell'area #principale (riposiziona la filigrana)
   glossarioRegole: [],  // forme del glossario compilate (regoleGlossario)  // numero d'esercizio da aprire direttamente (pulsante «Mettilo in pratica»)
 };
 
@@ -43,7 +43,7 @@ const alpha = () => Boolean(S.stato && S.stato.alpha && S.stato.alpha.modalita_a
 const NUMERI_FINESTRA = ["①", "②", "③", "④", "⑤", "⑥"];  // badge della disposizione «classica» (CSS ::before)
 
 const radice = document.getElementById("radice");
-const CHIAVE_LINGUA = "corso_lingua";
+const MEMORIA_LINGUA = "corso_lingua";
 
 // ------------------------------------------------------------------ utilita'
 
@@ -63,11 +63,11 @@ function h(tag, attributi, ...figli) {
   return el;
 }
 
-function t(chiave, valori) {
-  const testo = S.testi[chiave];
+function t(idTesto, valori) {
+  const testo = S.testi[idTesto];
   if (testo === undefined) {
-    console.error("testo di interfaccia mancante:", chiave);
-    return `[${chiave}]`;
+    console.error("testo di interfaccia mancante:", idTesto);
+    return `[${idTesto}]`;
   }
   return valori ? testo.replace(/\{(\w+)\}/g, (_, k) => (k in valori ? valori[k] : `{${k}}`)) : testo;
 }
@@ -143,11 +143,11 @@ function errore(r) {
 // Valori di presentazione: config/piattaforma.json -> presentazione, serviti da GET /api/presentazione. Una chiave che manca
 // non ha ripiego: avviso esplicito che la nomina (una volta per chiave) e la parte che ne dipende non si disegna.
 const mancantiSegnalati = new Set();
-function segnalaMancante(chiave) {
-  if (mancantiSegnalati.has(chiave)) return;
-  mancantiSegnalati.add(chiave);
-  console.error("presentazione: chiave mancante", chiave);
-  avvisa(t("presentazione_mancante", { chiave }), "male");
+function segnalaMancante(voce) {
+  if (mancantiSegnalati.has(voce)) return;
+  mancantiSegnalati.add(voce);
+  console.error("presentazione: voce mancante", voce);
+  avvisa(t("presentazione_mancante", { voce }), "male");
 }
 
 /** Valore di presentazione per percorso puntato («coriandoli.pezzi»); undefined (e avviso) se manca. */
@@ -168,11 +168,11 @@ function acceso(percorso) {
   const v = pres(percorso);
   if (v === undefined) return false;  // gia' segnalata da pres
   if (typeof v !== "boolean") {
-    const chiave = `presentazione.${percorso}`;
-    if (!mancantiSegnalati.has(chiave)) {
-      mancantiSegnalati.add(chiave);
-      console.error("presentazione: interruttore non booleano", chiave, v);
-      avvisa(t("presentazione_tipo_errato", { chiave }), "male");
+    const voce = `presentazione.${percorso}`;
+    if (!mancantiSegnalati.has(voce)) {
+      mancantiSegnalati.add(voce);
+      console.error("presentazione: interruttore non booleano", voce, v);
+      avvisa(t("presentazione_tipo_errato", { voce }), "male");
     }
     return false;
   }
@@ -266,10 +266,10 @@ function rimandoGuidato(unita, c, id, apri) {
 }
 
 function leggiLinguaSalvata() {
-  try { return localStorage.getItem(CHIAVE_LINGUA); } catch (e) { return null; }
+  try { return localStorage.getItem(MEMORIA_LINGUA); } catch (e) { return null; }
 }
 function salvaLingua(l) {
-  try { localStorage.setItem(CHIAVE_LINGUA, l); } catch (e) { /* preferenza solo locale: se il browser la blocca resta quella della sessione */ }
+  try { localStorage.setItem(MEMORIA_LINGUA, l); } catch (e) { /* preferenza solo locale: se il browser la blocca resta quella della sessione */ }
 }
 
 async function caricaInterfaccia(lingua) {
@@ -313,12 +313,12 @@ function marchio() {
 
 // PROTEZIONI P1: motivi di un 401 che il server spiega (campo "errore"); ognuno ha il testo omonimo in
 // config/interfaccia.json. Qualunque altro motivo resta il generico accesso_negato, come sempre.
-const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita", "avvio_non_riconosciuto"];
+const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "avvio_interrotto", "avvio_non_riconosciuto"];
 const testoAccesso = (motivo) => t(MOTIVI_ACCESSO.includes(motivo) ? motivo : "accesso_negato");
 
 function mostraAccesso(motivo) {
   S.stato = null;
-  document.getElementById("filigrana")?.remove();  // PROTEZIONI P4: mai sulla pagina d'accesso
+  document.getElementById("trama")?.remove();  // PROTEZIONI P4: mai sulla pagina d'accesso
   smontaSegnala();  // DISPOSITIVO-SEGNALAZIONI: niente «Segnala» sulla pagina d'accesso
   distruggiModulo();
   radice.replaceChildren();
@@ -331,7 +331,7 @@ function mostraAccesso(motivo) {
     onsubmit: async (ev) => {
       ev.preventDefault();
       err.textContent = "";
-      const r = await accessoConDispositivo(email.value, codice.value);  // DISPOSITIVO-SEGNALAZIONI
+      const r = await accessoConAvvio(email.value, codice.value);  // DISPOSITIVO-SEGNALAZIONI
       if (!r.ok) { err.textContent = r.status === 401 ? testoAccesso(r.dati.errore) : (r.dati.messaggio || `HTTP ${r.status}`); return; }
       await avvia();
     },
@@ -347,8 +347,8 @@ function mostraAccesso(motivo) {
       h("h1", {}, t("accesso_titolo")),
       h("p", {}, t("accesso_spiega")),
       form,
-      notaDispositivo(),  // DISPOSITIVO-SEGNALAZIONI
-      h("div", { class: "nota-protezione" }, icona("scudo"), t("nota_protezione")))));
+      notaAccesso(),  // DISPOSITIVO-SEGNALAZIONI
+      h("div", { class: "nota-materiali" }, icona("scudo"), t("nota_materiali")))));
   email.focus();
 }
 
@@ -451,7 +451,7 @@ function disegnaTutto() {
   radice.replaceChildren(testata(), h("div", { class: "corpo" }, laterale(), h("main", { class: "principale", id: "principale" })));
   if (altraPagina) paginaInCima();
   disegnaPrincipale();
-  montaFiligrana();  // PROTEZIONI P4: solo se il server manda il campo filigrana (profilo beta)
+  montaTrama();  // PROTEZIONI P4: solo se il server manda il campo filigrana (profilo beta)
 }
 
 // ------------------------------------------------------------------ PROTEZIONI P4: filigrana visibile
@@ -460,41 +460,41 @@ function disegnaTutto() {
 // ridisegna), in position: fixed sopra l'area #principale: e' fuori dal flusso, quindi non sposta nulla; aria-hidden,
 // nessun focus, pointer-events: none, nessuna animazione (app.css, .filigrana). Mai sulla barra laterale (copre solo il
 // rettangolo visibile di #principale, sotto la testata) ne' sulla pagina d'accesso (mostraAccesso lo toglie).
-function montaFiligrana() {
-  const f = S.stato && S.stato.filigrana;
-  let strato = document.getElementById("filigrana");
+function montaTrama() {
+  const f = S.stato && S.stato.trama;
+  let strato = document.getElementById("trama");
   if (!f) { if (strato) strato.remove(); return; }
   if (!strato) {
-    strato = h("div", { id: "filigrana", class: "filigrana", "aria-hidden": "true" });
+    strato = h("div", { id: "trama", class: "trama", "aria-hidden": "true" });
     document.body.append(strato);
   }
-  if (!S.filigranaAscolti) {
-    S.filigranaAscolti = true;
-    window.addEventListener("resize", posizionaFiligrana);
-    window.addEventListener("scroll", posizionaFiligrana, { passive: true, capture: true });
-    S.osservaFiligrana = new ResizeObserver(posizionaFiligrana);
+  if (!S.tramaAscolti) {
+    S.tramaAscolti = true;
+    window.addEventListener("resize", posizionaTrama);
+    window.addEventListener("scroll", posizionaTrama, { passive: true, capture: true });
+    S.osservaTrama = new ResizeObserver(posizionaTrama);
   }
   const carattere = getComputedStyle(document.body).fontFamily;
-  strato.style.backgroundImage = `url("${immagineFiligrana(f, carattere, misuraTesto)}")`;
-  strato.style.setProperty("--filigrana-opacita", String(f.opacita));
-  strato.style.setProperty("--filigrana-opacita-stampa", String(f.opacita_stampa));
-  S.osservaFiligrana.disconnect();
+  strato.style.backgroundImage = `url("${immagineTrama(f, carattere, misuraTesto)}")`;
+  strato.style.setProperty("--trama-opacita", String(f.opacita));
+  strato.style.setProperty("--trama-opacita-stampa", String(f.opacita_stampa));
+  S.osservaTrama.disconnect();
   const area = document.getElementById("principale");
-  if (area) S.osservaFiligrana.observe(area);
-  posizionaFiligrana();
+  if (area) S.osservaTrama.observe(area);
+  posizionaTrama();
 }
 
 /** Larghezza del testo nel carattere dato (canvas 2d: la stessa misura del disegno del browser). */
 function misuraTesto(testo, carattere) {
   const ctx = document.createElement("canvas").getContext("2d");
-  if (!ctx) throw new Error("filigrana: il browser non sa misurare il testo (canvas 2d assente)");
+  if (!ctx) throw new Error("trama: canvas 2d assente");
   ctx.font = carattere;
   return ctx.measureText(testo).width;
 }
 
 /** Tessera SVG (data URL) ripetuta come sfondo dello strato: il testo inclinato al centro, con passo_px di spazio vuoto
  *  attorno al suo ingombro, cosi' le ripetizioni non si toccano e la tessera si ripete senza tagli. */
-function immagineFiligrana(f, carattere, misura) {
+function immagineTrama(f, carattere, misura) {
   const dim = f.dimensione_carattere_px;
   const largo = misura(f.testo, `${dim}px ${carattere}`);
   const rad = (Math.abs(f.angolo_gradi) * Math.PI) / 180;
@@ -508,8 +508,8 @@ function immagineFiligrana(f, carattere, misura) {
 }
 
 /** Porta lo strato sul rettangolo VISIBILE di #principale (sotto la testata, dentro la finestra del browser). */
-function posizionaFiligrana() {
-  const strato = document.getElementById("filigrana");
+function posizionaTrama() {
+  const strato = document.getElementById("trama");
   if (!strato) return;
   const area = document.getElementById("principale");
   const testata = document.querySelector(".testata");
@@ -530,9 +530,9 @@ function paginaInCima() {
 
 function testata() {
   const st = S.stato;
-  const quota = Math.round((st.salute / st.salute_massima) * 100);
+  const percento = Math.round((st.salute / st.salute_massima) * 100);
   const record = st.record
-    ? t("record_formato", { quota: Math.round(st.record.quota_passaggi_puliti * 100), salute: st.record.salute_finale })
+    ? t("record_formato", { percentuale: Math.round(st.record.quota_passaggi_puliti * 100), salute: st.record.salute_finale })
     : t("record_nessuno");
   return h("header", { class: "testata" },
     marchio(),
@@ -542,7 +542,7 @@ function testata() {
       icona("cuore"),
       h("span", { class: "salute-etichetta" }, t("salute")),
       h("div", { class: "salute-barra", role: "meter", "aria-valuemin": "0", "aria-valuemax": String(st.salute_massima), "aria-valuenow": String(st.salute) },
-        h("div", { class: "salute-riempimento", id: "salute-riempimento", style: `width:${quota}%` })),
+        h("div", { class: "salute-riempimento", id: "salute-riempimento", style: `width:${percento}%` })),
       h("span", { class: "salute-valore", id: "salute-valore" }, `${st.salute}/${st.salute_massima}`)),
     h("div", { class: "record", title: t("record") }, icona("coppa"), h("span", {}, t("record"), ": ", h("b", {}, record))),
     pulsanteSegnala(),  // MESSAGGI-SEGNALA: «Segnala» nella testata (null se le segnalazioni sono spente)
@@ -832,7 +832,7 @@ function vistaMappa() {
   if (mancaStato) segnalaMancante(`presentazione.colori_stati.${mancaStato}`);
   const mancaPrep = prep ? ["sfondo", "tratto"].find((k) => !(k in prep)) : null;
   if (mancaPrep) segnalaMancante(`presentazione.colori_in_preparazione.${mancaPrep}`);
-  if (!anelli || !stati || mancaStato || !prep || mancaPrep || !segno || mancaSegno) return h("div", { class: "scheda mappa-mancante", role: "alert" }, t("presentazione_mancante", { chiave: "presentazione.colori_anelli / colori_stati / colori_in_preparazione / segno_superato" }));
+  if (!anelli || !stati || mancaStato || !prep || mancaPrep || !segno || mancaSegno) return h("div", { class: "scheda mappa-mancante", role: "alert" }, t("presentazione_mancante", { voce: "presentazione.colori_anelli / colori_stati / colori_in_preparazione / segno_superato" }));
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 600 600");
@@ -841,7 +841,7 @@ function vistaMappa() {
   svg.setAttribute("aria-label", t("mappa_titolo"));
   // gradienti degli stati costruiti dal colore di config: dal colore schiarito (quota in app.css, --mappa-gradiente-chiaro) al colore pieno
   // («superato» ha la sua quota, --mappa-gradiente-chiaro-superato: COLORI-RISERVA, deve restare piu' scuro di ogni anello)
-  const gradiente = (id, colore, quota) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${colore} var(${quota}), var(--superficie))"/><stop offset="1" style="stop-color:${colore}"/></linearGradient>`;
+  const gradiente = (id, colore, parte) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${colore} var(${parte}), var(--superficie))"/><stop offset="1" style="stop-color:${colore}"/></linearGradient>`;
   svg.innerHTML = `<defs>
     ${gradiente("g-superato", stati.superato, "--mappa-gradiente-chiaro-superato")}
     ${gradiente("g-in-corso", stati.in_corso, "--mappa-gradiente-chiaro")}
@@ -1059,23 +1059,23 @@ function riquadroUnita(u) {
 }
 
 // ------------------------------------------------------------------ briefing d'ingresso dell'Officina (OFFICINA-V3)
-// Alla prima entrata nel livello 2 (chiave presentazione.briefing_ingresso.chiave_memoria_locale assente nel browser) e se
+// Alla prima entrata nel livello 2 (chiave presentazione.briefing_ingresso.memoria_locale assente nel browser) e se
 // presentazione.briefing_ingresso.attivo: che cosa si costruisce, quanto dura, come si lavora, le unita', il progetto finale.
 
-function chiaveBriefing() {
-  const k = pres("briefing_ingresso.chiave_memoria_locale");
+function memoriaBriefing() {
+  const k = pres("briefing_ingresso.memoria_locale");
   return typeof k === "string" && k ? k : null;
 }
 
 function devoMostrareBriefing() {
   if (S.livello !== 2 || !S.cornice || !acceso("briefing_ingresso.attivo")) return false;
-  const k = chiaveBriefing();
+  const k = memoriaBriefing();
   if (!k) return false;
   try { return localStorage.getItem(k) === null; } catch (e) { return true; /* memoria del browser bloccata: il briefing si mostra a ogni entrata */ }
 }
 
 function segnaBriefingVisto() {
-  const k = chiaveBriefing();
+  const k = memoriaBriefing();
   if (!k) return;
   try { localStorage.setItem(k, new Date().toISOString()); } catch (e) { /* memoria del browser bloccata: il briefing tornera' alla prossima entrata */ }
 }
@@ -1096,7 +1096,7 @@ function chiudiBriefing(poi) {
 
 function vistaBriefing() {
   const C = S.cornice;
-  if (!C) return h("div", { class: "scheda", role: "alert" }, t("presentazione_mancante", { chiave: "cornice" }));
+  if (!C) return h("div", { class: "scheda", role: "alert" }, t("presentazione_mancante", { voce: "cornice" }));
   const L = C.livello;
   const primo = S.percorso.anelli[0] && S.percorso.anelli[0].spicchi[0];
   const primaUnita = C.unita[0];
@@ -1165,7 +1165,7 @@ async function apriPillola(pid, opzioni) {
   const r = await api("GET", `/api/pillole/${encodeURIComponent(pid)}?lingua=${S.linguaContenuto}`);
   if (!r.ok) {
     if (r.dati.errore === "traduzione_mancante") return disegnaTraduzioneMancante(el, pid);
-    if (r.status === 429 && r.dati.errore === "quota_pillole") return disegnaQuotaPillole(el, r.dati);
+    if (r.status === 429 && r.dati.errore === "ritmo_schede") return disegnaRitmoSchede(el, r.dati);
     errore(r);
     return;
   }
@@ -1189,13 +1189,13 @@ function disegnaTraduzioneMancante(el, pid) {
       altra ? h("button", { class: "btn btn-primario", onclick: () => apriPillola(pid, { linguaContenuto: altra }) }, t("vedi_in_altra_lingua")) : null)));
 }
 
-// PROTEZIONI P2: quota delle pillole nuove raggiunta (429 quota_pillole). Non e' un guasto: si dice quante schede
+// PROTEZIONI P2: quota delle pillole nuove raggiunta (429 ritmo_schede). Non e' un guasto: si dice quante schede
 // nuove sono ammesse, quando si apre la prossima (ora locale del browser) e si torna alla mappa.
-function disegnaQuotaPillole(el, dati) {
+function disegnaRitmoSchede(el, dati) {
   const quando = new Date(dati.libera_alle).toLocaleString(S.lingua, { dateStyle: "medium", timeStyle: "short" });
-  el.replaceChildren(h("div", { class: "scheda entra", id: "quota-pillole", role: "status" },
-    h("p", {}, t("quota_pillole", { massimo: dati.massimo, ore: dati.ore })),
-    h("p", {}, t("quota_pillole_quando", { quando })),
+  el.replaceChildren(h("div", { class: "scheda entra", id: "ritmo-schede", role: "status" },
+    h("p", {}, t("ritmo_schede", { massimo: dati.massimo, ore: dati.ore })),
+    h("p", {}, t("ritmo_schede_quando", { quando })),
     h("div", { style: "display:flex;gap:10px" },
       h("button", { class: "btn btn-primario", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, icona("indietro"), t("torna_mappa")))));
 }
@@ -1633,8 +1633,8 @@ function segnaAula(attiva) {
 
 /** Riferimento a una finestra nei testi della guida: numero ed etichetta («2 (Guarda)»). */
 function rifFinestra(ruolo) {
-  const [numero, chiave] = DISPOSIZIONI[disposizione()][ruolo];
-  return t("finestra_rif", { n: numero, nome: t(chiave) });
+  const [numero, idTesto] = DISPOSIZIONI[disposizione()][ruolo];
+  return t("finestra_rif", { n: numero, nome: t(idTesto) });
 }
 
 const DURATA_ILLUMINA_MS = 1400;
@@ -1696,8 +1696,8 @@ function applicaCanone(narr, banco, messaggio, aula) {
     // due finestre con lo stesso ruolo finirebbero una sopra l'altra: errore esplicito, mai una disposizione indovinata
     if (visti.has(w.ruolo)) throw new Error(`banco della lezione: due finestre con il ruolo «${w.ruolo}»`);
     visti.add(w.ruolo);
-    [w.numero, w.chiave] = D[w.ruolo];
-    w.etichetta = t(w.chiave);
+    [w.numero, w.idTesto] = D[w.ruolo];
+    w.etichetta = t(w.idTesto);
     w.nodo.classList.add("finestra", `finestra-${w.ruolo}`);
     w.nodo.dataset.finestra = String(w.numero);
     w.nodo.dataset.etichetta = w.etichetta;
@@ -1749,8 +1749,8 @@ function applicaCanone(narr, banco, messaggio, aula) {
     if (!numeri.length || !cosa) return;
     const cambiate = finestre.filter((w) => numeri.includes(w.numero)).sort((a, b) => a.numero - b.numero);
     cambiate.forEach(illumina);
-    const chiave = `${numeri.length === 1 ? "guida_una" : "guida_piu"}${tipo === "premuto" ? "_premuto" : ""}`;
-    messaggio.textContent = t(chiave, { cosa, n: elencoFinestre(cambiate) });
+    const idTesto = `${numeri.length === 1 ? "guida_una" : "guida_piu"}${tipo === "premuto" ? "_premuto" : ""}`;
+    messaggio.textContent = t(idTesto, { cosa, n: elencoFinestre(cambiate) });
     messaggio.classList.remove("anticipa", "nuovo"); void messaggio.offsetWidth; messaggio.classList.add("nuovo");
   };
   const suInterazione = (ev) => {
@@ -1959,10 +1959,10 @@ function disegnaSegmento(narr, lez) {
   const corpo = narr.querySelector(":scope > .narr-corpo");
   // «Completa prima la lettura dei passi»: resta finche' lo studente non ha raggiunto l'ultimo passo di questa lezione
   // (memoria della sessione nel browser: riaprendo la lezione dopo averla letta tutta l'avviso non torna)
-  const chiaveLettura = `${S.livello}:${S.pid}:${S.scheda}`;
-  if (i === lez.segmenti.length - 1) S.lettureComplete.add(chiaveLettura);
+  const segnoLettura = `${S.livello}:${S.pid}:${S.scheda}`;
+  if (i === lez.segmenti.length - 1) S.lettureComplete.add(segnoLettura);
   const avvisoLettura = document.getElementById("avviso-lettura");
-  if (avvisoLettura) avvisoLettura.classList.toggle("nascosto", S.lettureComplete.has(chiaveLettura));
+  if (avvisoLettura) avvisoLettura.classList.toggle("nascosto", S.lettureComplete.has(segnoLettura));
   const passoDi = h("div", { class: "passo-di" }, `${t("segmento")} ${i + 1} ${t("di")} ${lez.segmenti.length}`);
   const puntini = h("div", { class: "puntini" }, lez.segmenti.map((s, k) => h("button", {
     "aria-label": `${t("segmento")} ${k + 1}: ${s.titolo}`, "aria-current": String(k === i), title: s.titolo,
@@ -2251,7 +2251,7 @@ function disegnaConclusione(e) {
       rp ? h("div", { class: "scheda", style: "margin:16px auto;max-width:460px" },
         h("p", {}, h("b", {}, t("percorso_completo"))),
         rp.nuovo_record ? h("p", { style: "color:var(--avviso);font-weight:800" }, icona("coppa"), " ", t("nuovo_record")) : null,
-        h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
+        h("p", {}, t("record_formato", { percentuale: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
         S.livello === 2 ? bloccoFinale("finale-conclusione") : null) : null,
       h("div", { class: "azioni-quiz", style: "justify-content:center" },
         h("button", { class: "btn", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
@@ -2380,14 +2380,14 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
           // risposte su quel concetto (succede anche con la scorciatoia alpha «Assumi superato»)
           const p = padronanza.get(k.id);
           const allenato = Boolean(p && p.tentativi);
-          const quota = allenato ? Math.round((p.puliti / p.tentativi) * 100) : 0;
+          const percento = allenato ? Math.round((p.puliti / p.tentativi) * 100) : 0;
           const valore = allenato ? t("unita_concetto_valore", { puliti: p.puliti, tentativi: p.tentativi }) : t("unita_concetto_non_allenato");
           const idNome = `concetto-${k.id}`;
           return h("li", { "data-concetto": k.id, class: allenato ? "" : "non-allenato" },
             h("span", { class: "chiusura-concetto-nome", id: idNome, title: k.id }, k.nome),
             h("span", { class: "chiusura-concetto-valore" }, valore),
             h("div", { class: "mini-barra", role: "progressbar", "aria-labelledby": idNome, "aria-valuemin": "0", "aria-valuemax": "100",
-              "aria-valuenow": String(quota), "aria-valuetext": valore }, h("span", { style: `width:${quota}%` })));
+              "aria-valuenow": String(percento), "aria-valuetext": valore }, h("span", { style: `width:${percento}%` })));
         }))),
       h("section", { class: "chiusura-parte", "data-parte": "prossimo" },
         h("h2", {}, h("span", { class: "chiusura-numero" }, "3"), t("unita_prossimo")),
@@ -2404,7 +2404,7 @@ async function disegnaChiusuraUnita(pid, rp, opzioni) {
     rp ? h("div", { class: "scheda chiusura-percorso" },
       h("p", {}, h("b", {}, t("percorso_completo"))),
       rp.nuovo_record ? h("p", { style: "color:var(--avviso);font-weight:800" }, icona("coppa"), " ", t("nuovo_record")) : null,
-      h("p", {}, t("record_formato", { quota: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
+      h("p", {}, t("record_formato", { percentuale: Math.round(rp.record.quota_passaggi_puliti * 100), salute: rp.record.salute_finale })),
       S.livello === 2 ? bloccoFinale("finale-chiusura") : null) : eUnitaFinale(u.id) ? h("div", { class: "scheda chiusura-percorso" }, bloccoFinale("finale-chiusura")) : null,
     h("div", { class: "azioni-quiz chiusura-piede" },
       h("button", { class: "btn", id: "chiusura-mappa", onclick: () => { S.vista = "mappa"; S.pid = null; disegnaTutto(); } }, t("torna_mappa")),
@@ -2523,17 +2523,17 @@ function disegnaFineDebriefing(vuoto) {
  *    che manda il server (GET /api/segnalazioni/regole): nessun valore scritto in questo blocco. */
 
 // nomi del magazzino della chiave e algoritmi del protocollo (come i nomi delle tabelle: parte del formato, non parametri)
-const DISPOSITIVO_MAGAZZINO = "corso_avvio";
-const DISPOSITIVO_VERSIONE_MAGAZZINO = 1;
-const DISPOSITIVO_ARCHIVIO = "stato";
-const DISPOSITIVO_RIGA = "avvio_v1";
-const DISPOSITIVO_ALGORITMO = "ECDSA-P256-SHA256";  // deve coincidere con quello dichiarato dal server nella sfida
-const DISPOSITIVO_ALGO_CHIAVE = { name: "ECDSA", namedCurve: "P-256" };
-const DISPOSITIVO_ALGO_FIRMA = { name: "ECDSA", hash: { name: "SHA-256" } };
-const DISPOSITIVO_SFIDA_SCADUTA = "avvio_sfida_scaduta";
-const DISPOSITIVO_ROTTA_SFIDA = "/api/avvio/sfida";  // la stessa di corso/dispositivo_segnalazioni_rotte.py (ROTTA_SFIDA)
+const AVVIO_DB = "corso_avvio";
+const AVVIO_VERSIONE_DB = 1;
+const AVVIO_ARCHIVIO = "stato";
+const AVVIO_RIGA = "avvio_v1";
+const AVVIO_ALGORITMO = "ECDSA-P256-SHA256";  // deve coincidere con quello dichiarato dal server nella sfida
+const AVVIO_ALGO_COPPIA = { name: "ECDSA", namedCurve: "P-256" };
+const AVVIO_ALGO_PROVA = { name: "ECDSA", hash: { name: "SHA-256" } };
+const AVVIO_SFIDA_SCADUTA = "avvio_sfida_scaduta";
+const AVVIO_ROTTA_SFIDA = "/api/avvio/sfida";  // la stessa di corso/dispositivo_segnalazioni_rotte.py (ROTTA_SFIDA)
 
-const DISPOSITIVO = (() => {
+const AVVIO = (() => {
   function supportato() {
     try {
       return Boolean(window.indexedDB && window.crypto && window.crypto.subtle &&
@@ -2553,19 +2553,19 @@ const DISPOSITIVO = (() => {
   function apri() {
     return new Promise((risolvi, rifiuta) => {
       let richiesta;
-      try { richiesta = window.indexedDB.open(DISPOSITIVO_MAGAZZINO, DISPOSITIVO_VERSIONE_MAGAZZINO); } catch (e) { rifiuta(e); return; }
+      try { richiesta = window.indexedDB.open(AVVIO_DB, AVVIO_VERSIONE_DB); } catch (e) { rifiuta(e); return; }
       richiesta.onupgradeneeded = () => {
-        if (!richiesta.result.objectStoreNames.contains(DISPOSITIVO_ARCHIVIO)) richiesta.result.createObjectStore(DISPOSITIVO_ARCHIVIO);
+        if (!richiesta.result.objectStoreNames.contains(AVVIO_ARCHIVIO)) richiesta.result.createObjectStore(AVVIO_ARCHIVIO);
       };
       richiesta.onsuccess = () => risolvi(richiesta.result);
       richiesta.onerror = () => rifiuta(richiesta.error);
-      richiesta.onblocked = () => rifiuta(new Error("magazzino bloccato"));  // mai «Entra» fermo per sempre
+      richiesta.onblocked = () => rifiuta(new Error("avvio bloccato"));  // mai «Entra» fermo per sempre
     });
   }
 
   function leggi(db) {
     return new Promise((risolvi, rifiuta) => {
-      const r = db.transaction(DISPOSITIVO_ARCHIVIO, "readonly").objectStore(DISPOSITIVO_ARCHIVIO).get(DISPOSITIVO_RIGA);
+      const r = db.transaction(AVVIO_ARCHIVIO, "readonly").objectStore(AVVIO_ARCHIVIO).get(AVVIO_RIGA);
       r.onsuccess = () => risolvi(r.result || null);
       r.onerror = () => rifiuta(r.error);
     });
@@ -2573,8 +2573,8 @@ const DISPOSITIVO = (() => {
 
   function scrivi(db, valore) {
     return new Promise((risolvi, rifiuta) => {
-      const tx = db.transaction(DISPOSITIVO_ARCHIVIO, "readwrite");
-      tx.objectStore(DISPOSITIVO_ARCHIVIO).put(valore, DISPOSITIVO_RIGA);
+      const tx = db.transaction(AVVIO_ARCHIVIO, "readwrite");
+      tx.objectStore(AVVIO_ARCHIVIO).put(valore, AVVIO_RIGA);
       tx.oncomplete = () => risolvi(valore);
       tx.onerror = () => rifiuta(tx.error);
       tx.onabort = () => rifiuta(tx.error);
@@ -2587,7 +2587,7 @@ const DISPOSITIVO = (() => {
     if (!supportato()) return Promise.resolve(null);
     return apri().then((db) => leggi(db).then((riga) => {
       if (riga && riga.privata && riga.pubblica) return riga;
-      return window.crypto.subtle.generateKey(DISPOSITIVO_ALGO_CHIAVE, false, ["sign", "verify"])
+      return window.crypto.subtle.generateKey(AVVIO_ALGO_COPPIA, false, ["sign", "verify"])
         .then((c) => scrivi(db, { privata: c.privateKey, pubblica: c.publicKey }))
         .then((nuova) => {
           // richiesta al browser di non sgomberare questo magazzino quando lo spazio scarseggia: e' solo una richiesta,
@@ -2605,7 +2605,7 @@ const DISPOSITIVO = (() => {
 
   /** La prova da mandare con l'accesso: firma della sfida, oppure {pronto: false}. */
   async function presenta(sfida, email) {
-    if (sfida.algoritmo !== DISPOSITIVO_ALGORITMO) {
+    if (sfida.algoritmo !== AVVIO_ALGORITMO) {
       console.error("avvio: versione non prevista dalla shell:", sfida.algoritmo);
       return { pronto: false };
     }
@@ -2614,8 +2614,8 @@ const DISPOSITIVO = (() => {
     try {
       const pubblica = base64url(await window.crypto.subtle.exportKey("raw", c.pubblica));
       const testo = [sfida.prefisso, String(email || "").trim().toLowerCase(), sfida.sfida].join("|");
-      const firma = base64url(await window.crypto.subtle.sign(DISPOSITIVO_ALGO_FIRMA, c.privata, new window.TextEncoder().encode(testo)));
-      return { pronto: true, sigillo: pubblica, sfida: sfida.sfida, firma };
+      const prova = base64url(await window.crypto.subtle.sign(AVVIO_ALGO_PROVA, c.privata, new window.TextEncoder().encode(testo)));
+      return { pronto: true, valore: pubblica, sfida: sfida.sfida, prova };
     } catch (e) {
       console.error("avvio: preparazione non riuscita:", e && e.message);
       return { pronto: false };
@@ -2626,28 +2626,28 @@ const DISPOSITIVO = (() => {
 })();
 
 async function chiediSfida() {
-  const r = await fetch(DISPOSITIVO_ROTTA_SFIDA, { credentials: "same-origin" });
+  const r = await fetch(AVVIO_ROTTA_SFIDA, { credentials: "same-origin" });
   if (!r.ok) throw new Error(`avvio: HTTP ${r.status}`);
   return r.json();
 }
 
 /** POST /api/accesso con la prova del browser; una sfida scaduta (riavvio del server) si richiede UNA volta. */
-async function accessoConDispositivo(email, codice) {
+async function accessoConAvvio(email, codice) {
   let r = null;
   for (const ultimo of [false, true]) {
     const corpo = { email, codice };
     const sfida = await chiediSfida();
-    if (sfida.attivo) corpo.avvio = await DISPOSITIVO.presenta(sfida, email);  // nome neutro in viaggio (CAMPO_ACCESSO)
+    if (sfida.attivo) corpo.avvio = await AVVIO.presenta(sfida, email);  // nome neutro in viaggio (CAMPO_ACCESSO)
     r = await api("POST", "/api/accesso", corpo);
-    if (ultimo || !(r.status === 401 && r.dati.errore === DISPOSITIVO_SFIDA_SCADUTA)) break;
+    if (ultimo || !(r.status === 401 && r.dati.errore === AVVIO_SFIDA_SCADUTA)) break;
   }
-  if (r.status === 401 && r.dati.errore === DISPOSITIVO_SFIDA_SCADUTA) r.dati.errore = "accesso_negato";
+  if (r.status === 401 && r.dati.errore === AVVIO_SFIDA_SCADUTA) r.dati.errore = "accesso_negato";
   return r;
 }
 
 /** Nota della pagina d'accesso (solo con il legame acceso): dal 27/11/2026 generica, «usa il browser di tutti i giorni,
  *  non una finestra anonima» (MESSAGGI-SEGNALA: non dice piu' che l'invito si lega al browser). */
-function notaDispositivo() {
+function notaAccesso() {
   const nota = h("p", { class: "accesso-nota", id: "nota-accesso", hidden: true });
   chiediSfida().then((s) => { if (s.attivo) { nota.textContent = t("accesso_nota_finestra"); nota.hidden = false; } })
     .catch((e) => console.error(e.message));
@@ -2823,7 +2823,7 @@ function apriSegnala() {
       const r = await api("POST", "/api/segnalazioni", corpo);
       if (r.ok) { finestra.chiudi(); avvisa(t("segnala_grazie"), "ok"); return; }
       const codici = {
-        segnalazioni_quota: () => t("segnala_errore_quota", { massimo: r.dati.massimo }),
+        segnalazioni_massimo: () => t("segnala_errore_massimo", { massimo: r.dati.massimo }),
         segnalazioni_spazio_pieno: () => t("segnala_errore_spazio"),
         segnalazione_testo: () => t("segnala_errore_testo", { massimo: reg.testo_caratteri_massimi }),
         segnalazione_immagine: () => t("segnala_errore_immagine"),

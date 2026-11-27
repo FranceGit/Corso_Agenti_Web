@@ -392,6 +392,8 @@ python strumenti\inviti.py proroga --email nome.cognome@esempio.it --giorni 15
 python strumenti\inviti.py nuovo-codice --email nome.cognome@esempio.it
 ```
 
+**Niente indizi sulle protezioni** (NASCONDI-PROTEZIONI, 27/11/2026). Il tester non deve leggere nulla sulle protezioni della beta. Se un tester scrive di un «Errore di avvio»: `SYS-0x2F` = browser non riconosciuto (vedi sotto, `libera-dispositivo`); `SYS-0x31` = la sessione è stata chiusa da un nuovo accesso con lo stesso invito (nel registro `sessione_sostituita`). «Servizio momentaneamente occupato» = un limite di velocità (nel registro `limite_superato`). Prima di pubblicare una modifica alla webapp o ai testi: `python strumenti/misura_indizi.py --porta 9271 --uscita indizi_beta.json` deve finire con `INDIZI: 0` (altrimenti elenca dove compare una parola vietata; elenco ed eccezioni in `config/piattaforma.json` → `protezioni.indizi`). Commenti nei file della webapp: si scrivono liberamente, in beta il server li toglie da solo.
+
 **Un browser per tester** (DISPOSITIVO-SEGNALAZIONI, 27/11/2026). Al primo accesso l'invito si lega al browser del tester; da un altro browser (altro computer, altro profilo, finestra anonima, dati del sito cancellati) il tester legge un messaggio d'avvio generico («Errore di avvio (codice SYS-0x2F): il programma non riconosce il sistema… contatta il responsabile della beta»: MESSAGGI-SEGNALA, 27/11/2026, lo stesso anche per la finestra anonima, così il tester non capisce quale protezione lo ha fermato; nel registro trovi invece l'evento vero `dispositivo_rifiutato`, con oggetto `dispositivo_rifiutato` = altro browser oppure `dispositivo_non_supportato` = browser senza chiave/finestra anonima). Se il tester ti scrive perché ha cambiato computer o browser, libera il suo invito (il prossimo accesso riuscito lega il browser nuovo; nel registro resta l'evento `dispositivo_liberato`):
 
 ```powershell
@@ -449,7 +451,7 @@ Riassunto del registro di una persona (l'id è nella prima colonna di `inviti.py
 python strumenti\registro.py --utente 1a2b3c4d
 ```
 
-Segnali da guardare: molte `sessione_sostituita` per la stessa persona (account condiviso), molte `quota_superata` (tentativi di scarico), indirizzi o dispositivi che cambiano spesso, `dispositivo_rifiutato` (qualcuno ha provato a entrare con l'invito da un altro browser: se non è il tester che ha cambiato computer, è un invito prestato).
+Segnali da guardare (nel registro i nomi veri; il tester vede solo messaggi generici, NASCONDI-PROTEZIONI): molte `sessione_sostituita` per la stessa persona (account condiviso), molte `quota_superata` (tentativi di scarico), indirizzi o dispositivi che cambiano spesso, `dispositivo_rifiutato` (qualcuno ha provato a entrare con l'invito da un altro browser: se non è il tester che ha cambiato computer, è un invito prestato).
 
 **Segnalazioni dei tester** (pulsante «Segnala», DISPOSITIVO-SEGNALAZIONI). Scarica quelle nuove in una cartella: un riassunto `segnalazioni_AAAA-MM-GG_HHMMSS.md` (categoria, testo, pagina e scheda aperte, id dell'invito) e le schermate `AAAAMMGG_HHMMSS_<id>.jpg`; dopo lo scarico sono segnate come lette (con `--tutte` riscarichi anche quelle già lette). Il riassunto dice l'id dell'invito: per sapere chi è, `inviti.py elenco`.
 

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from .account import MODALITA_INVITI, Sessioni, accedi, modalita_account
@@ -34,7 +34,7 @@ from .limiti import ERRORE_TROPPE_RICHIESTE, ErroreLimite, Limiti
 from .lingua import testi_mancanti
 from .motore import Motore
 from .cornice import Cornice, carica_presentazione
-from .filigrana_visibile import FiligranaVisibile
+from .filigrana_visibile import CAMPO_STATO as CAMPO_TRAMA, FiligranaVisibile
 from .filigrana import installa as installa_filigrana_invisibile
 from .permessi_file import dichiara_all_avvio as dichiara_permessi_file
 from .officina import Cancello, config_officina, vista_livelli
@@ -48,11 +48,14 @@ from .fonti_studente import Ripulitore, registro_sigle
 from .dispositivo import CAMPO_ACCESSO, Dispositivi, ProvaDispositivo  # DISPOSITIVO-SEGNALAZIONI
 from .segnalazioni import Segnalazioni  # DISPOSITIVO-SEGNALAZIONI
 from . import dispositivo_segnalazioni_rotte  # DISPOSITIVO-SEGNALAZIONI
+from .risposte_pubbliche import RispostePubbliche  # NASCONDI-PROTEZIONI
+from .senza_commenti import FileServiti  # NASCONDI-PROTEZIONI
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
 # Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
 # shell carica una volta e passa alle lezioni in contesto.kit (carta di stile: docs/CARTA_STILE_ANIMAZIONI.md).
 FILE_KIT = {"kit_animazioni.js": "text/javascript"}
+TIPO_ANIMAZIONE = "text/javascript"
 
 
 log = logging.getLogger(__name__)
@@ -218,6 +221,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     dispositivi = Dispositivi(cfg, orologio, archivio.cartella, deposito=deposito)
     if dispositivi.risposta_pubblica["codice"] not in CODICI_ACCESSO_SPIEGATI:  # MESSAGGI-SEGNALA: la shell deve saperlo spiegare
         raise ErroreConfigurazione(f"protezioni.dispositivo.risposta_pubblica.codice deve essere fra {CODICI_ACCESSO_SPIEGATI}")
+    risposte_pubbliche = RispostePubbliche(cfg, dispositivi)  # NASCONDI-PROTEZIONI: anche la sessione sostituita ha un codice neutro
     # file con dati personali su un sistema senza permessi POSIX (Windows): una riga d'avviso nel log, mai in silenzio
     # (con l'archivio postgres questi dati non stanno in file del server: nessun avviso)
     avviso_permessi = dichiara_permessi_file([nome for nome, in_uso in (
@@ -229,6 +233,10 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     cartella_webapp = cfg.percorso_file("cartella_webapp")
     cartella_anim = cfg.percorso_file("cartella_animazioni")
     versione = ControlloVersione(cfg, cartella_webapp)
+    # NASCONDI-PROTEZIONI: in beta i file statici escono senza commenti (copia in memoria fatta qui, all'avvio)
+    file_serviti = FileServiti(cfg)
+    file_serviti.prepara({**{cartella_webapp / n: tipo for n, tipo in {**FILE_SHELL, **FILE_KIT}.items()},
+                          **{f: TIPO_ANIMAZIONE for f in sorted(cartella_anim.glob("*.js"))}})
     if versione.attivo and TESTO_SERVER_VECCHIO not in interfaccia:
         raise ErroreConfigurazione(f"config/interfaccia.json: manca il testo '{TESTO_SERVER_VECCHIO}' "
                                    "(serve a server.controllo_versione)")
@@ -255,7 +263,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         return limiti.indirizzo(request.client.host if request.client else None, request.headers)
 
     def risposta_limite(request: Request, e: ErroreLimite) -> JSONResponse:
-        """429 con Retry-After. troppe_richieste: testo dell'interfaccia; la quota porta gia' il suo testo."""
+        """429 con Retry-After. servizio_occupato (ERRORE_TROPPE_RICHIESTE): testo dell'interfaccia; la quota porta gia' il suo testo."""
         messaggio = str(e)
         if e.codice == ERRORE_TROPPE_RICHIESTE:
             messaggio = interfaccia[ERRORE_TROPPE_RICHIESTE][lingua_della_richiesta(request)].replace(
@@ -274,6 +282,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
                 return risposta_limite(request, e)
             return await call_next(request)
     app.state.versione = versione
+    app.state.file_serviti = file_serviti
 
     @app.middleware("http")
     async def protezione(request: Request, call_next):
@@ -297,7 +306,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     @app.exception_handler(ErroreAccesso)
     async def _accesso(_: Request, e: ErroreAccesso):
         registro.errore_accesso(e)  # PROTEZIONI P3: rifiuti, inviti scaduti, sessioni sostituite
-        codice, messaggio = dispositivi.per_il_client(e)  # MESSAGGI-SEGNALA: rifiuti del legame = codice neutro di config
+        codice, messaggio = risposte_pubbliche.per_il_client(e)  # MESSAGGI-SEGNALA, NASCONDI-PROTEZIONI: codici neutri di config
         return JSONResponse({"errore": codice, "messaggio": messaggio}, status_code=401)
 
     @app.exception_handler(ErroreLimite)
@@ -339,7 +348,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
 
     @app.get("/")
     def pagina():
-        return FileResponse(cartella_webapp / "index.html", media_type="text/html")
+        return file_serviti.risposta(cartella_webapp / "index.html", FILE_SHELL["index.html"])
 
     @app.get("/shell/{nome}")
     def shell(nome: str):
@@ -347,9 +356,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             raise ErroreNonTrovato(f"file di shell '{nome}' inesistente")
         if nome == "app.js" and versione.server_vecchio():
             testi = {lingua: interfaccia[TESTO_SERVER_VECCHIO][lingua] for lingua in cfg.lingue()}
-            return Response(js_server_vecchio(testi), media_type=FILE_SHELL[nome],
+            return Response(file_serviti.testo_js(js_server_vecchio(testi), "server_vecchio.js"), media_type=FILE_SHELL[nome],
                             headers={"X-Corso-Server-Vecchio": "1"})
-        return FileResponse(cartella_webapp / nome, media_type=FILE_SHELL[nome])
+        return file_serviti.risposta(cartella_webapp / nome, FILE_SHELL[nome])
 
     @app.get("/api/lingue")
     def api_lingue():
@@ -404,7 +413,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     def kit_webapp(nome: str, email: str = Depends(studente)):
         if nome not in FILE_KIT:
             raise ErroreNonTrovato(f"modulo del kit '{nome}' inesistente")
-        return FileResponse(cartella_webapp / nome, media_type=FILE_KIT[nome])
+        return file_serviti.risposta(cartella_webapp / nome, FILE_KIT[nome])
 
     @app.get("/protetto/animazioni/{nome}.js")
     def animazione(nome: str, email: str = Depends(studente)):
@@ -417,7 +426,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         cancello_l2 = getattr(app.state, "cancello_officina", None)
         consegna.autorizza_animazione(email, nome, lambda: cancello_l2 is not None and cancello_l2.stato(email)["sbloccato"])
         registro.evento("animazione", oggetto=nome)
-        return FileResponse(cartella_anim / f"{nome}.js", media_type="text/javascript")
+        return file_serviti.risposta(cartella_anim / f"{nome}.js", TIPO_ANIMAZIONE)
 
     def monta_percorso(base: str, motore: Motore, catalogo: Catalogo, chi: Callable, livello: str) -> None:
         """Rotte del percorso (stato, pillole, spicchi, quiz, debriefing, riepilogo) di UN livello.
@@ -429,7 +438,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             vista = motore.riepilogo(email, lingua)
             if filigrana.attiva:  # PROTEZIONI P4: testo costruito qui dai dati della sessione (id dell'invito)
                 sessione = sessioni.sessione_se_valida(request.cookies.get(nome_cookie))
-                vista["filigrana"] = filigrana.vista(email, sessione.invito, lingua)
+                vista[CAMPO_TRAMA] = filigrana.vista(email, sessione.invito, lingua)
             return vista
 
         @app.get(f"{base}/percorso")
@@ -443,7 +452,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         @app.get(f"{base}/pillole/{{pid}}")
         def api_pillola(pid: str, lingua: str = Depends(lingua_valida), email: str = Depends(chi)):
             vista = motore.contenuto_pillola(email, pid, lingua)  # pillola chiusa: 409, come sempre
-            consegna.registra_pillola(livello, email, pid, lingua)  # PROTEZIONI P2 (F5): quota -> 429 quota_pillole
+            consegna.registra_pillola(livello, email, pid, lingua)  # PROTEZIONI P2 (F5): quota -> 429 ritmo_schede
             return vista
 
         @app.post(f"{base}/spicchi/{{pid}}/inizia")
@@ -580,6 +589,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         lab_l1 = monta_esercizi(app, cfg, studente, lingua_valida, orologio,
                                 cartella_esercizi or (cartella_stato / "esercizi" if cartella_stato else None),
                                 permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_1, email, numero, lingua),
+                                file_serviti=file_serviti,
                                 dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_1}{SEPARATORE_OGGETTO}{numero}"),
                                 deposito=deposito)
         if consegna.attiva:
@@ -592,7 +602,7 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             app.state.esercizi_officina = monta_esercizi(
                 app, cfg, studente_officina, lingua_valida, orologio, (base / "officina") if base else None,
                 prefisso="/api/officina/esercizi", file_laboratorio=cfg.prendi("officina", "file_laboratorio", tipo=str),
-                con_pagina=False, attributo_stato="esercizi_officina",
+                con_pagina=False, attributo_stato="esercizi_officina", file_serviti=file_serviti,
                 permesso=lambda email, numero, lingua: consegna.autorizza_esercizio(LIVELLO_OFFICINA, email, numero, lingua),
                 dopo_scheda=lambda numero: registro.evento("esercizio_scheda", oggetto=f"{LIVELLO_OFFICINA}{SEPARATORE_OGGETTO}{numero}"),
                 deposito=deposito)

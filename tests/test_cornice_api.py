@@ -353,7 +353,7 @@ def test_presentazione_valori_del_contratto(dati_config):
     assert p["segno_superato"] == {"lato_px": 16, "scarto_px": 9, "tratto_px": 3}
     assert p["coriandoli"]["durata_ms"] == 2600 and len(p["coriandoli"]["colori"]) == 5
     assert p["icone_esito"]["chiusura_unita"] == "🏁"
-    assert p["briefing_ingresso"] == {"attivo": True, "chiave_memoria_locale": "officina_briefing_visto_v1"}
+    assert p["briefing_ingresso"] == {"attivo": True, "memoria_locale": "officina_briefing_visto_v1"}
     assert p["chiusura_unita"] == {"attiva": True}
     # PILOTA-CHIUSURA: il ponte delle pillole di nucleo di O1 lascia il posto al rimando all'esercizio guidato;
     # V5: lo stesso per O2 riscritto (esercizio 8 = approfondimento, esercizio guidato in PO2.N8)

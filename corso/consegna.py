@@ -3,7 +3,7 @@
 Con `protezioni.consegna.attiva`:
   - ogni pillola servita a uno studente si registra (id e istante della PRIMA consegna); una pillola gia' consegnata
     si rilegge sempre, una pillola NUOVA si serve solo se quelle nuove delle ultime `finestra_ore` sono meno di
-    `pillole_nuove` (altrimenti 429 `quota_pillole`, con l'istante in cui si libera un posto). La quota e' UNA per
+    `pillole_nuove` (altrimenti 429 `ritmo_schede`, prima `quota_pillole`, con l'istante in cui si libera un posto). La quota e' UNA per
     persona e somma i due livelli;
   - un'animazione si serve solo se appartiene alla lezione di una pillola gia' consegnata a quello studente (per
     l'Officina anche a cancello aperto); altrimenti 404, come un file inesistente (non si conferma che c'e');
@@ -37,9 +37,10 @@ from .modello import Base
 
 LIVELLO_1 = "livello1"
 LIVELLO_OFFICINA = "officina"
-ERRORE_QUOTA = "quota_pillole"
+ERRORE_QUOTA = "ritmo_schede"  # NASCONDI-PROTEZIONI: nome neutro (prima "quota_pillole"), anche chiave del testo
 ERRORE_ESERCIZIO = "esercizio_non_ancora"
-TESTI = ("quota_pillole", "quota_pillole_quando", "esercizio_non_ancora")
+TESTO_QUANDO = "ritmo_schede_quando"
+TESTI = (ERRORE_QUOTA, TESTO_QUANDO, "esercizio_non_ancora")
 PREFISSO_DOCUMENTAZIONE = "_why"
 
 
@@ -145,7 +146,7 @@ class Consegna:
 
     def registra_pillola(self, livello: str, email: str, pid: str, lingua: str | None = None) -> bool:
         """Da chiamare quando una pillola (aperta) sta per essere servita. True = prima consegna, registrata.
-        Solleva ErroreLimite 429 `quota_pillole` se e' nuova e la quota delle ultime ore e' piena."""
+        Solleva ErroreLimite 429 `ritmo_schede` (ERRORE_QUOTA) se e' nuova e la quota delle ultime ore e' piena."""
         if not self.attiva:
             return False
         with self._blocco:
@@ -159,7 +160,7 @@ class Consegna:
                 secondi = max(1, math.ceil((libera - adesso).total_seconds()))
                 for ascolta in self.ascoltatori:
                     ascolta("quota_superata", {"email": email, "livello": livello, "pillola": pid})
-                raise ErroreLimite(ERRORE_QUOTA, self._testo("quota_pillole", lingua, massimo=self.massimo, ore=self.ore),
+                raise ErroreLimite(ERRORE_QUOTA, self._testo(ERRORE_QUOTA, lingua, massimo=self.massimo, ore=self.ore),
                                    secondi, {"massimo": self.massimo, "ore": self.ore, "libera_alle": libera.isoformat()})
             dati.consegne.append(PillolaConsegnata(livello=livello, pillola=pid, prima=adesso))
             self.archivio.salva(email, dati)

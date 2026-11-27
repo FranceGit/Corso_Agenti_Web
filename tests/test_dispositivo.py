@@ -14,7 +14,7 @@ import pytest
 
 from corso.config import Config
 from corso.deposito import SPAZIO_DISPOSITIVI, DepositoFile
-from corso.dispositivo import CAMPO_ACCESSO, CAMPO_SIGILLO, Dispositivi, ProvaDispositivo, cartella_dispositivi
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_FIRMA, CAMPO_SIGILLO, Dispositivi, ProvaDispositivo, cartella_dispositivi
 from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA
 from corso.dispositivo_chiavi import (
     ErroreChiave, b64u_codifica, b64u_decodifica, chiave_pubblica_di, firma_di_prova, impronta_chiave, leggi_chiave,
@@ -157,10 +157,10 @@ def test_sfida_una_volta_sola_scadenza_firma_per_altra_email(dati_config, tmp_pa
                                      CAMPO_ACCESSO: {**c.prova_dispositivo(EMAIL_BETA), "sfida": prova_b["sfida"]}})
     assert r.json()["errore"] == PUBBLICO
     # campi troppo lunghi o firma mancante: rifiuto senza calcoli
-    lunga = {**b.prova_dispositivo(ALTRA_BETA), "firma": "A" * 1000}
+    lunga = {**b.prova_dispositivo(ALTRA_BETA), CAMPO_FIRMA: "A" * 1000}
     assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, CAMPO_ACCESSO: lunga}).json()["errore"] \
         == PUBBLICO
-    senza_firma = {**b.prova_dispositivo(ALTRA_BETA), "firma": None}
+    senza_firma = {**b.prova_dispositivo(ALTRA_BETA), CAMPO_FIRMA: None}
     assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, CAMPO_ACCESSO: senza_firma}).json()["errore"] \
         == PUBBLICO
     rotta = {**b.prova_dispositivo(ALTRA_BETA), CAMPO_SIGILLO: "A" * 87}  # non e' un punto della curva

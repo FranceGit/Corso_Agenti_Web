@@ -362,8 +362,17 @@ await prova("disposizione «colonne»: fascia «continua ↓» sul testo del pas
 });
 await prova("disposizione «colonne»: DOM della fascia «continua ↓» (compare con testo nascosto, sparisce in fondo, il clic porta al «Prova tu»)", async () => {
   if (!JSDOM) { console.log("  (jsdom assente: solo la parte statica)"); return; }
-  const pezzo = appJs.match(/\/\/ SEGNALE-LETTURA inizio\n([\s\S]*?)\/\/ SEGNALE-LETTURA fine/);
-  assert.ok(pezzo, "blocco SEGNALE-LETTURA assente in app.js");
+  // blocco SEGNALE-LETTURA di app.js: da MEDIA_MENO_MOTO alla fine di montaSegnaleLettura, cercato nel CODICE e non nei
+  // commenti-segnaposto (NASCONDI-PROTEZIONI: la stessa prova gira anche sui file senza commenti serviti in beta)
+  const inizioBlocco = appJs.indexOf("const MEDIA_MENO_MOTO = ");
+  const inizioMonta = appJs.indexOf("function montaSegnaleLettura(", inizioBlocco);
+  assert.ok(inizioBlocco >= 0 && inizioMonta > inizioBlocco, "blocco SEGNALE-LETTURA assente in app.js");
+  let fineBlocco = appJs.indexOf("{", appJs.indexOf(")", inizioMonta));
+  for (let profondita = 0; ; fineBlocco++) {
+    if (appJs[fineBlocco] === "{") profondita++;
+    else if (appJs[fineBlocco] === "}" && --profondita === 0) break;
+  }
+  const pezzo = [null, appJs.slice(inizioBlocco, fineBlocco + 1)];
   const misuraCss = (v) => { const m = css.match(new RegExp(`${v}:\\s*([^;]+);`)); assert.ok(m, `${v} assente in app.css`); return m[1].trim(); };
   const radiceCss = ["--lettura-soglia-fondo", "--lettura-margine-prova"].map((v) => `${v}: ${misuraCss(v)};`).join(" ");
   const d = new JSDOM(`<!doctype html><html style="${radiceCss}"><body><div class="narr-corpo"><div><h2>x</h2><p>y</p><div class="prova-tu">z</div></div></div><div class="narr-segnale"><button class="narr-continua"></button></div></body></html>`, { pretendToBeVisual: true });

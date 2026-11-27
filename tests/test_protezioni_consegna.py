@@ -55,7 +55,7 @@ def test_quota_429_con_orario_e_rilettura_libera(beta, orologio):
     r = pillola(c, pids[massimo])
     assert r.status_code == 429
     corpo = r.json()
-    assert corpo["errore"] == "quota_pillole" and corpo["massimo"] == massimo and corpo["ore"] == ore
+    assert corpo["errore"] == "ritmo_schede" and corpo["massimo"] == massimo and corpo["ore"] == ore
     assert datetime.fromisoformat(corpo["libera_alle"]) == inizio + timedelta(hours=ore)  # la prima consegna + 24 ore
     assert int(r.headers["Retry-After"]) == corpo["riprova_fra_secondi"] == int((inizio + timedelta(hours=ore) - orologio()).total_seconds())
     assert str(massimo) in corpo["messaggio"] and "{" not in corpo["messaggio"]
@@ -322,7 +322,7 @@ def test_mappa_esercizi_da_config_voci_non_valide(dati_config):
 
 def test_testi_mancanti_fermano_l_avvio_e_ascoltatori(dati_config, cfg, tmp_path, orologio):
     testi = json.loads(cfg.percorso_file("interfaccia").read_text(encoding="utf-8"))
-    for chiave in ("quota_pillole", "quota_pillole_quando", "esercizio_non_ancora"):
+    for chiave in ("ritmo_schede", "ritmo_schede_quando", "esercizio_non_ancora"):
         assert all(testi[chiave][lingua].strip() for lingua in cfg.lingue())
     with pytest.raises(ErroreConfigurazione, match="esercizio_non_ancora"):
         Consegna(cfg, orologio, tmp_path, {k: v for k, v in testi.items() if k != "esercizio_non_ancora"})
@@ -336,5 +336,5 @@ def test_testi_mancanti_fermano_l_avvio_e_ascoltatori(dati_config, cfg, tmp_path
     assert consegna.registra_pillola(LIVELLO_1, EMAIL_BETA, "P1.1") is False
     with pytest.raises(ErroreLimite) as e:
         consegna.registra_pillola(LIVELLO_1, EMAIL_BETA, "P1.2", "en")
-    assert e.value.codice == "quota_pillole" and e.value.secondi == 24 * 3600
+    assert e.value.codice == "ritmo_schede" and e.value.secondi == 24 * 3600
     assert eventi == [("pillola_consegnata", "P1.1"), ("quota_superata", "P1.2")]

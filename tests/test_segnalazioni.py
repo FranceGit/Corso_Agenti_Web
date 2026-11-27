@@ -148,7 +148,7 @@ def test_quota_del_giorno_e_spazio_pieno(dati_config, tmp_path, orologio):
     c = entra(app, EMAIL_BETA, codice)
     assert [c.post("/api/segnalazioni", json=corpo()).status_code for _ in range(2)] == [200, 200]
     r = c.post("/api/segnalazioni", json=corpo())
-    assert r.status_code == 429 and r.json()["errore"] == "segnalazioni_quota" and r.json()["massimo"] == 2
+    assert r.status_code == 429 and r.json()["errore"] == "segnalazioni_massimo" and r.json()["massimo"] == 2
     assert int(r.headers["Retry-After"]) > 0
     orologio.ora += timedelta(days=1)
     c = entra(app, EMAIL_BETA, codice, chiave=c.coppia)

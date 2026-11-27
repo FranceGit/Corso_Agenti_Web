@@ -44,7 +44,7 @@ from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo, righe_
 from corso.config import Config, carica_config  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
-from corso.dispositivo import CAMPO_ACCESSO, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_FIRMA, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
 from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA  # noqa: E402
 from corso.dispositivo_chiavi import firma_di_prova, nuova_coppia_di_prova  # noqa: E402
 
@@ -131,7 +131,7 @@ def main(argomenti: list[str] | None = None) -> int:
         sfida = c.get(ROTTA_SFIDA).json()
         if sfida.get("attivo"):
             corpo[CAMPO_ACCESSO] = {CAMPO_PRONTO: True, CAMPO_SIGILLO: coppia[1], "sfida": sfida["sfida"],
-                                    "firma": firma_di_prova(coppia[0], Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"]))}
+                                    CAMPO_FIRMA: firma_di_prova(coppia[0], Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"]))}
         r = c.post("/api/accesso", json=corpo)
         rifiuti["ultimo"] = r.json().get("errore") if r.status_code != 200 else None
         intestazione = r.headers.get("set-cookie", "")

@@ -209,7 +209,7 @@ def test_server_beta_vero_con_inviti_e_informazioni(tmp_path, monkeypatch):
         c = ClientBeta(app)
         assert c.post("/api/accesso", json={"email": a["email"], "codice": info["codice_condiviso"]}).status_code == 401
         assert c.post("/api/accesso", json={"email": a["email"], "codice": a["codice"]}).status_code == 200
-        assert a["id"] in c.get("/api/stato?lingua=it").json()["filigrana"]["testo"]
+        assert a["id"] in c.get("/api/stato?lingua=it").json()["trama"]["testo"]
         # revoca con strumenti/inviti.py sulla stessa tabella, dall'esterno
         monkeypatch.setattr(sys, "argv", ["server_collaudo.py", "inviti", str(cartella), "revoca", "--email", a["email"]])
         assert sc.main() == 0

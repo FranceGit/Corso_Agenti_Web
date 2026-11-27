@@ -152,6 +152,7 @@ def verifica_avvio(cfg: Config, ambiente: Mapping[str, str] | None = None) -> st
     _pretendi(cfg, ("account", "sessioni_per_utente"), 1)
     _pretendi(cfg, ("protezioni", "filigrana_invisibile", "attiva"), True)  # PROTEZIONI P5
     _pretendi(cfg, ("protezioni", "dispositivo", "modo"), modo_dispositivo_del_profilo(cfg))  # DISPOSITIVO-SEGNALAZIONI
+    _pretendi(cfg, ("protezioni", "file_senza_commenti", "attivo"), True)  # NASCONDI-PROTEZIONI
     variabile = variabile_segreto_filigrana(cfg)
     minimo = cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int)
     segreto = ambiente.get(variabile)

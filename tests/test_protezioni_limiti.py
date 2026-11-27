@@ -79,7 +79,7 @@ def test_richieste_per_utente_429_dopo_la_soglia(beta, orologio):
     stati = [c.get("/api/stato?lingua=it").status_code for _ in range(massimo + 5)]
     assert stati == [200] * massimo + [429] * 5
     r = c.get("/api/percorso?lingua=en")
-    assert r.status_code == 429 and r.json()["errore"] == ERRORE_TROPPE_RICHIESTE and "Too many" in r.json()["messaggio"]
+    assert r.status_code == 429 and r.json()["errore"] == ERRORE_TROPPE_RICHIESTE and "busy" in r.json()["messaggio"]
     assert c.get("/protetto/kit/kit_animazioni.js").status_code == 429  # anche i moduli protetti contano
     assert c.get("/shell/app.css").status_code == 200  # la shell non ha contenuti: non conta
     assert altra.get("/api/stato?lingua=it").status_code == 200  # un'altra persona (stesso indirizzo) non e' toccata

@@ -169,7 +169,7 @@
     "cookie_secure": false,
     "_why_cookie_secure": "PROTEZIONI (F9): true = il cookie di sessione viaggia solo su HTTPS (attributo Secure). false in alpha perche' il server locale di France e' su http://127.0.0.1; il profilo beta lo pretende true (corso/protezioni.py).",
     "sessioni_per_utente": null,
-    "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 sessione_sostituita.",
+    "_why_sessioni_per_utente": "PROTEZIONI (F9): quante sessioni puo' avere aperte insieme la stessa persona. null = nessun vincolo (alpha e collaudi, come sempre); 1 = un dispositivo alla volta (scelta di France per la beta): un nuovo accesso chiude le sessioni precedenti, che alla richiesta seguente ricevono 401 con il codice neutro di protezioni.sessione_unica.risposta_pubblica (NASCONDI-PROTEZIONI; nel registro l'evento vero sessione_sostituita).",
     "permessi_file": "600",
     "_why_permessi_file": "Permessi (ottale) della tabella degli inviti e del file delle sessioni quando li scrive il server: leggibili solo dall'utente del server (dati personali). Su un sistema senza permessi POSIX (Windows) il codice non puo' applicarli: il server lo scrive nel log all'avvio e il collaudo beta nella riga AVVISI (corso/permessi_file.py).",
     "persistenza_sessioni": false,
@@ -225,13 +225,13 @@
   "protezioni": {
     "_why": "Protezioni del corso per la beta (PROGETTO_PROTEZIONI_v01, approvate da France il 23/11/2026: copia faticosa, poco utile, rintracciabile). Ogni protezione ha il suo interruttore esplicito; 'profilo' serve solo al controllo d'avvio (corso/protezioni.py).",
     "profilo": "alpha",
-    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1, filigrana_invisibile.attiva e il segreto nella variabile d'ambiente filigrana_invisibile.variabile_segreto, dispositivo.modo uguale a quello scritto in config/profilo_beta.json (mai spento; DISPOSITIVO-SEGNALAZIONI).",
+    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1, filigrana_invisibile.attiva e il segreto nella variabile d'ambiente filigrana_invisibile.variabile_segreto, dispositivo.modo uguale a quello scritto in config/profilo_beta.json (mai spento; DISPOSITIVO-SEGNALAZIONI), file_senza_commenti.attivo (NASCONDI-PROTEZIONI).",
     "file_profili": {
       "_why": "File di sole differenze applicate sopra questa config quando si avvia con 'python server.py --profilo beta' (percorso relativo alla radice). Una chiave del file che non esiste qui e' un errore. Senza --profilo vale questa config cosi' com'e'.",
       "beta": "config/profilo_beta.json"
     },
     "limiti": {
-      "_why": "Limiti di velocita' delle richieste (F4; corso/limiti.py): contatori a finestra scorrevole in memoria (un solo processo del server). Superato un limite: 429 con Retry-After e il testo troppe_richieste. Spenti in alpha (i collaudi fanno migliaia di richieste al minuto dallo stesso indirizzo); il profilo beta li pretende accesi.",
+      "_why": "Limiti di velocita' delle richieste (F4; corso/limiti.py): contatori a finestra scorrevole in memoria (un solo processo del server). Superato un limite: 429 con Retry-After e il testo servizio_occupato (NASCONDI-PROTEZIONI: nome e testo neutri, «servizio momentaneamente occupato», prima troppe_richieste). Spenti in alpha (i collaudi fanno migliaia di richieste al minuto dallo stesso indirizzo); il profilo beta li pretende accesi.",
       "attivi": false,
       "accesso_per_ip": {
         "_why": "Tentativi di accesso (riusciti o no) dallo stesso indirizzo: 10 in 10 minuti. Ferma chi prova codici; una persona che sbaglia a scrivere ne fa due o tre.",
@@ -266,7 +266,7 @@
       "attiva": false,
       "pillole_nuove": 8,
       "finestra_ore": 24,
-      "_why_pillole_nuove": "Pillole NUOVE servite a una persona nelle ultime finestra_ore (una sola quota per i due livelli; rileggere una pillola gia' ricevuta non conta). 8 ogni 24 ore, scelto da France (23/11/2026): una scheda dura 10-15 minuti, 8 sono una giornata di studio piena; chi scarica in blocco si ferma a 8 al giorno invece di 96 in pochi secondi. Oltre: 429 quota_pillole con l'ora in cui si libera un posto.",
+      "_why_pillole_nuove": "Pillole NUOVE servite a una persona nelle ultime finestra_ore (una sola quota per i due livelli; rileggere una pillola gia' ricevuta non conta). 8 ogni 24 ore, scelto da France (23/11/2026): una scheda dura 10-15 minuti, 8 sono una giornata di studio piena; chi scarica in blocco si ferma a 8 al giorno invece di 96 in pochi secondi. Oltre: 429 ritmo_schede (NASCONDI-PROTEZIONI: nome neutro, prima quota_pillole; il testo per il tester resta chiaro) con l'ora in cui si libera un posto.",
       "cartella": "consegne",
       "_why_cartella": "Sottocartella della cartella di stato degli studenti con un file per persona (nome = impronta dell'email): id delle pillole ricevute e istante della prima consegna. Fuori dallo stato di studio, cosi' «ricomincia» non azzera la quota.",
       "esercizi_livello1": {
@@ -408,6 +408,36 @@
       "_why_parole_ammesse_nel_testo": "MESSAGGI-SEGNALA: il testo d'errore e la nota della pagina d'accesso dicono «non usare una finestra anonima» per scelta di France (consiglio generico, non nomina la protezione): queste parole sono ammesse SOLO nel testo mostrato, non nella risposta dell'API.",
       "cartella": "dispositivi",
       "_why_cartella": "Archivio su file: sottocartella della cartella di stato degli studenti, un documento per invito (<id dell'invito>.json: impronta, chiave pubblica, data di registrazione e dell'ultimo uso; mai email). Con l'archivio postgres: spazio «dispositivi» di corso_documenti."
+    },
+    "file_senza_commenti": {
+      "_why": "NASCONDI-PROTEZIONI (decisione di France del 27/11/2026): nessun file servito al browser del tester deve spiegare o nominare le protezioni, e i commenti di sviluppo lo fanno. Acceso: all'avvio il server legge una volta i file statici della webapp (index.html, app.js, app.css, kit_animazioni.js, le animazioni, la pagina degli esercizi) e serve una copia SENZA commenti costruita in memoria (corso/senza_commenti.py: JS, CSS e HTML letti carattere per carattere, stringhe, template literal, espressioni regolari e URL intatti; nessuna libreria esterna). Un file che non sa leggere ferma l'avvio (mai una copia rovinata). Spento in alpha e sul PC: i file escono commentati, come servono allo sviluppo. Il profilo beta lo pretende acceso (controllo d'avvio).",
+      "attivo": false
+    },
+    "sessione_unica": {
+      "_why": "NASCONDI-PROTEZIONI (decisione di France del 27/11/2026): quando un nuovo accesso chiude la sessione di prima (account.sessioni_per_utente), il browser della sessione chiusa non deve capire la regola della sessione unica. Il 401 porta il codice e il messaggio neutri di risposta_pubblica (il testo per il tester e' in config/interfaccia.json sotto la chiave del codice, stile «Errore di avvio»); il registro degli accessi tiene l'evento vero sessione_sostituita.",
+      "risposta_pubblica": {
+        "codice": "avvio_interrotto",
+        "messaggio": "errore di avvio",
+        "_why": "Codice e messaggio del 401 per una sessione chiusa da un altro accesso. Il codice deve essere fra quelli che la shell sa spiegare (corso/errori.py CODICI_ACCESSO_SPIEGATI) e diverso dal codice interno sessione_sostituita: altrimenti il server non parte."
+      }
+    },
+    "indizi": {
+      "_why": "NASCONDI-PROTEZIONI: parole che non devono comparire in nulla di cio' che il browser del tester riceve (pagina, file statici, testi dell'interfaccia, risposte delle API raggiunte nel flusso del tester, codici d'errore, intestazioni). Le usa la prova permanente (tests/test_nascondi_protezioni.py e strumenti/misura_indizi.py, server vero in profilo beta): se ne compare una, la prova e' rossa. Ogni voce e' un'espressione regolare (senza distinzione fra maiuscole e minuscole) cercata nel testo delle risposte, nei nomi delle chiavi JSON e nelle intestazioni.",
+      "ovunque": ["filigran", "watermark", "registr[oi][ _-]*(degli |dei )?accessi", "access[ _-]?log", "dispositiv", "device", "browser[ _-]?legat", "legat[oa][ _-]?al[ _-]?browser", "bound[ _-]to", "chiav[ei]", "\\bkeys?\\b", "sessione[ _-]?unica", "single[ _-]?session", "sessione[ _-]?sostituit", "session[ _-]?replaced", "\\bquot[ae]", "\\blimit[eis]?\\b", "rate[ _-]?limit", "troppe[ _-]?richieste", "too many requests", "anti[ _-]?cop", "protezion", "protect", "sigill", "impront", "fingerprint", "invisibil", "magazzin", "\\bfirm[ae]\\b", "signature"],
+      "_why_ovunque": "Elenco del mandato di France (IT/EN: filigrana/watermark, registro/log degli accessi, dispositivo/device, browser legato, chiave/key, sessione unica/single session, quota, limite/rate limit, anti-copia, protezione/protection, sigillo, impronta/fingerprint, invisibile) piu' le parole che gia' MESSAGGI-SEGNALA teneva lontane dai rifiuti del legame (magazzino, firma/signature) e i nomi dei codici di prima (sessione sostituita, troppe richieste). Le parole corte inglesi e quota/limite vanno cercate come parole intere (\\b), altrimenti colpirebbero nomi innocui (keydown, delimiter).",
+      "nei_contenuti": ["filigran", "watermark", "anti[ _-]?cop"],
+      "_why_nei_contenuti": "Contenuti didattici (lezioni, domande, animazioni, schede degli esercizi e dei guidati, cornice e finale dell'Officina): le lezioni parlano di sicurezza IN GENERALE (chiavi delle API, log, limiti di spesa, impronte: per esempio O9) e restano come sono (mandato §3). Li' si cercano solo le parole che possono indicare soltanto le protezioni di QUESTO servizio. Quali rotte sono didattiche lo dice zone_didattiche.",
+      "zone_didattiche": ["/api/pillole/", "/api/officina/pillole/", "/api/spicchi/", "/api/officina/spicchi/", "/api/risposta", "/api/officina/risposta", "/api/debriefing", "/api/officina/debriefing", "/api/percorso", "/api/officina/percorso", "/api/stato", "/api/officina/stato", "/api/livelli", "/api/presentazione", "/api/officina/cornice", "/api/officina/guidati/", "/api/officina/finale", "/api/esercizi", "/api/officina/esercizi", "/protetto/animazioni/", "/protetto/esercizi/"],
+      "_why_zone_didattiche": "Prefissi delle rotte i cui VALORI sono contenuti del corso (titoli e testi di lezioni, domande, esercizi; stato e percorso portano i titoli delle lezioni). Anche i NOMI delle chiavi JSON di queste risposte sono in gran parte contenuto (gli scenari delle lezioni hanno chiavi scelte dagli autori, per esempio chiave_dentro, quota_volume, firma): li' vale lo stesso elenco nei_contenuti. La pagina degli esercizi (/protetto/esercizi/) e' contenuto per la stessa ragione: le sue etichette sono quelle degli esercizi (il «limite» di spesa dell'esercizio 6, l'«impronta» del verbale di un tentativo), non protezioni del servizio.",
+      "eccezioni": [
+        {"parola": "\\bkeys?\\b", "contesto": "(\\.|\\bObject\\.)keys?\\b", "_why": "Nomi del linguaggio e del browser che non si possono cambiare: Object.keys(...) e KeyboardEvent.key (e.key) nella shell e nel kit."},
+        {"parola": "device", "contesto": "mediaDevices", "_why": "navigator.mediaDevices.getDisplayMedia: l'API del browser per la cattura dello schermo del pulsante «Segnala» (nome del browser, non nostro)."},
+        {"parola": "device", "contesto": "width=device-width", "_why": "Meta viewport standard dell'HTML (index.html): nome dello standard, non nostro."},
+        {"parola": "chiav[ei]", "contesto": "punti[ _]chiave", "_why": "Titolo del riassunto delle lezioni «Punti chiave» (testo riassunto_punti_chiave): espressione comune, nessuna protezione."},
+        {"parola": "\\bkeys?\\b", "contesto": "\\bkey points\\b", "_why": "Lo stesso titolo in inglese («Key points»)."},
+        {"parola": "\\bquot[ae]", "contesto": "quota_passaggi_puliti", "_why": "Campo del record di gioco del corso (percentuale di passaggi puliti, salvato negli stati degli studenti): non e' una protezione, e rinominarlo romperebbe i dati salvati."}
+      ],
+      "_why_eccezioni": "Eccezioni motivate, tenute al minimo: una parola vietata e' ammessa solo dove il testo intorno corrisponde a 'contesto' (espressione regolare che contiene la parola). Ogni eccezione nuova va motivata qui."
     }
   },
 
@@ -420,7 +450,7 @@
     "testo_caratteri_massimi": 2000,
     "_why_testo_caratteri_massimi": "Testo obbligatorio, al massimo 2000 caratteri: basta a descrivere un problema con calma, non diventa un documento.",
     "per_giorno_per_tester": 20,
-    "_why_per_giorno_per_tester": "Segnalazioni al giorno (UTC) per tester: 20 sono tante per chi segnala davvero e fermano un invio a raffica. Oltre: 429 segnalazioni_quota con il testo segnala_errore_quota.",
+    "_why_per_giorno_per_tester": "Segnalazioni al giorno (UTC) per tester: 20 sono tante per chi segnala davvero e fermano un invio a raffica. Oltre: 429 segnalazioni_massimo con il testo segnala_errore_massimo (nomi neutri, NASCONDI-PROTEZIONI).",
     "spazio_totale_byte": 150000000,
     "_why_spazio_totale_byte": "Tetto dello spazio di tutte le segnalazioni (testi + schermate): 150 MB. Neon gratuito ha 0,5 GB per progetto e i dati del corso ne usano pochi MB; una schermata di 1920x1080 ridotta a 1600 px e compressa dal browser pesa 133-150 KB (media 141 KB: misura su Chrome vero del 27/11/2026, tests_js/dispositivo_chrome.mjs, mappa e scheda aperta): ci stanno quindi circa 1060 schermate. Raggiunto il tetto: 507 segnalazioni_spazio_pieno (il testo senza schermata entra finche' c'e' spazio).",
     "byte_massimi_richiesta": 800000,
@@ -650,7 +680,7 @@
     "_why_danno_salute": "Decisione di France A.3.5 del 22/11/2026 (la Bibbia sconsiglia i punti persi in rosso): dopo un errore la barra della riserva (fino al 27/11/2026 «salute»: nome interno della chiave invariato) cala e resta il tipo d'errore, ma senza il numero del danno e senza il rosso (niente «-25» nell'esito ne' accanto alla barra, nessuna scossa rossa). true = comportamento di prima (numero in rosso nell'esito e accanto alla barra). Il valore della riserva nella testata (es. 75/100) resta.",
     "icone_esito": {"superato": "🎯", "non_superato": "🔁", "convalescenza": "🛟", "ripasso": "🧠", "fine_ripasso": "💚", "chiusura_unita": "🏁"},
     "_why_icone_esito": "Icone delle schermate d'esito (spicchio superato o no, convalescenza, ripasso, fine ripasso, chiusura d'unita').",
-    "briefing_ingresso": {"attivo": true, "chiave_memoria_locale": "officina_briefing_visto_v1"},
+    "briefing_ingresso": {"attivo": true, "memoria_locale": "officina_briefing_visto_v1"},
     "_why_briefing_ingresso": "CAP05 O1/O2/O4: alla prima entrata nell'Officina una schermata dice che cosa si costruira', le unita', come si lavora e la durata. La chiave e' dove il browser ricorda che il briefing e' gia' stato visto: cambiando la versione (v2, v3...) si rimostra a tutti.",
     "bibliografia": {"visibile": false},
     "_why_bibliografia": "Pagina «Bibliografia» per lo studente. France (R1, 23/11/2026): gli studenti non devono MAI vedere le fonti su cui poggia il corso. false = niente voce nella barra laterale e la rotta /api/bibliografia non esiste (risponde 404). Le fonti restano strumento interno: dati/bibliografia.json, docs/FONTI_OFFICINA_V2.md, python strumenti/elenco_fonti.py. Non c'e' un'eccezione per la modalita' alpha: France prova il corso come uno studente.",

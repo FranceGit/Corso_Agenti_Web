@@ -8,7 +8,7 @@ compressa nel browser. Qui il server RICONTROLLA tutto e non si fida di nulla:
   - categoria fra quelle di config, testo non vuoto e non troppo lungo, solo i campi di contesto dichiarati;
   - schermata: tipo fra tipi_ammessi, primi byte coerenti con il tipo (PNG o JPEG veri), misure lette dall'intestazione
     entro lato_massimo_px, peso entro byte_massimi;
-  - tetti: segnalazioni al giorno per tester (429 segnalazioni_quota), spazio totale (507 segnalazioni_spazio_pieno).
+  - tetti: segnalazioni al giorno per tester (429 segnalazioni_massimo), spazio totale (507 segnalazioni_spazio_pieno).
 Chi segnala e' l'id dell'invito (nessun altro dato personale); in modalita' stub (alpha) un'impronta breve dell'email.
 Il server aggiunge da se' l'ora UTC e la versione del corso.
 
@@ -57,7 +57,7 @@ ERRORE_CATEGORIA = "segnalazione_categoria"
 ERRORE_CONTESTO = "segnalazione_contesto"
 ERRORE_IMMAGINE = "segnalazione_immagine"
 ERRORE_TROPPO_GRANDE = "segnalazione_troppo_grande"
-ERRORE_QUOTA = "segnalazioni_quota"
+ERRORE_QUOTA = "segnalazioni_massimo"  # NASCONDI-PROTEZIONI: nome neutro (prima "segnalazioni_quota")
 ERRORE_SPAZIO = "segnalazioni_spazio_pieno"
 
 

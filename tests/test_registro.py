@@ -124,7 +124,7 @@ def test_rifiuti_scadenze_sostituzioni_e_limiti(beta, dati_config, tmp_path, oro
     # DISPOSITIVO-SEGNALAZIONI: lo stesso browser legato (stessa chiave) da un'altra rete e con un'altra intestazione
     secondo = entra(app, codice, ip=ALTRO_IP, browser=ALTRO_BROWSER, chiave=primo.coppia)
     r = primo.get("/api/stato?lingua=it")
-    assert r.status_code == 401 and r.json()["errore"] == "sessione_sostituita"
+    assert r.status_code == 401 and r.json()["errore"] == "avvio_interrotto"
     # quota delle pillole
     massimo = cfg.prendi("protezioni", "consegna", "pillole_nuove", tipo=int)
     pids = pillole_del_percorso(secondo)
@@ -194,7 +194,7 @@ def test_revoca_durante_l_uso_e_sessione_sostituita_dopo_il_riavvio(dati_config,
     app2 = crea_app(cfg, orologio=orologio, cartella_stato=tmp_path / "stato", cartella_esercizi=tmp_path / "esercizi")
     vecchio = client(app2)
     vecchio.cookies = primo.cookies
-    assert vecchio.get("/api/stato?lingua=it").json()["errore"] == "sessione_sostituita"
+    assert vecchio.get("/api/stato?lingua=it").json()["errore"] == "avvio_interrotto"
     assert [(r["evento"], r["utente"]) for r in righe(app2) if r["evento"] == "sessione_sostituita"] == [("sessione_sostituita", io)]
     # revoca: la sessione aperta finisce, il rifiuto e' attribuito all'invito
     terzo = entra(app2, codice, chiave=primo.coppia)

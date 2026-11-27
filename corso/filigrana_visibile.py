@@ -3,10 +3,10 @@
 Il server costruisce il testo della filigrana (id dell'invito, email mascherata, data di oggi nella lingua scelta:
 i campi e il loro ordine sono in config `protezioni.filigrana_visibile.campi`) e lo manda alla shell dentro
 `GET …/stato` insieme ai valori di disegno (colore, opacita', angolo, spazio, carattere). Il browser non compone il
-testo: lo disegna soltanto, in uno strato `aria-hidden` che non riceve clic ne' focus (webapp/app.js, montaFiligrana).
+testo: lo disegna soltanto, in uno strato `aria-hidden` che non riceve clic ne' focus (webapp/app.js, montaTrama).
 
 Con l'interruttore spento (`attiva = false`, profilo alpha) la config viene comunque controllata, ma `GET …/stato`
-resta identico a prima (nessun campo `filigrana`). Ogni chiave mancante o non valida ferma l'avvio con un errore che la
+resta identico a prima (nessun campo `trama`, CAMPO_STATO). Ogni chiave mancante o non valida ferma l'avvio con un errore che la
 nomina: nessun valore di ripiego.
 """
 from __future__ import annotations
@@ -20,6 +20,8 @@ from .errori import ErroreConfigurazione
 from .protezioni import MODALITA_INVITI
 
 SEZIONE = ("protezioni", "filigrana_visibile")
+# NASCONDI-PROTEZIONI: nome neutro del campo di GET …/stato (lo vede il browser; prima "filigrana")
+CAMPO_STATO = "trama"
 CAMPO_INVITO = "invito"
 CAMPO_EMAIL = "email"
 CAMPO_EMAIL_MASCHERATA = "email_mascherata"

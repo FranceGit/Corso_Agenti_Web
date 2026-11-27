@@ -58,8 +58,8 @@ def test_alpha_di_oggi_nessun_campo_filigrana(dati_config, tmp_path, orologio):
     for base in ("/api", "/api/officina"):
         r = c.get(f"{base}/stato?lingua=it")
         assert r.status_code == 200, r.text
-        assert "filigrana" not in r.json()
-        assert "filigrana" not in r.text
+        assert "trama" not in r.json()
+        assert "trama" not in r.text
     app.state.esercizi.chiudi()
 
 
@@ -73,7 +73,7 @@ def test_beta_testo_dal_server_con_invito_email_mascherata_e_data(dati_config, t
         for lingua, testo in attesi.items():
             r = c.get(f"{base}/stato?lingua={lingua}")
             assert r.status_code == 200, r.text
-            f = r.json()["filigrana"]
+            f = r.json()["trama"]
             assert f["testo"] == testo
             assert EMAIL_BETA not in f["testo"]  # mai l'email intera con i campi di oggi
             blocco = cfg.prendi("protezioni", "filigrana_visibile")
@@ -87,12 +87,12 @@ def test_beta_due_inviti_testi_diversi_e_data_che_cambia(dati_config, tmp_path, 
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
     altro = invita(cfg, orologio, ALTRA_BETA)
     primo = entra(app, EMAIL_BETA, codice)
-    a = primo.get("/api/stato?lingua=it").json()["filigrana"]["testo"]
-    b = entra(app, ALTRA_BETA, altro).get("/api/stato?lingua=it").json()["filigrana"]["testo"]
+    a = primo.get("/api/stato?lingua=it").json()["trama"]["testo"]
+    b = entra(app, ALTRA_BETA, altro).get("/api/stato?lingua=it").json()["trama"]["testo"]
     assert a != b and id_invito(cfg, orologio, ALTRA_BETA) in b and "c…a@esempio.it" in b
     orologio.avanza(24)
     c = entra(app, EMAIL_BETA, codice, chiave=primo.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser legato
-    assert c.get("/api/stato?lingua=it").json()["filigrana"]["testo"].endswith("17/11/2026")
+    assert c.get("/api/stato?lingua=it").json()["trama"]["testo"].endswith("17/11/2026")
     app.state.esercizi.chiudi()
 
 
@@ -319,5 +319,5 @@ def test_server_collaudo_con_filigrana_applica_solo_chiavi_esistenti(tmp_path, m
     assert server_collaudo.main() == 0
     c = TestClient(avviati[0])
     assert c.post("/api/accesso", json={"email": "layout@esempio.it", "codice": codice_valido()}).status_code == 200
-    assert c.get("/api/stato?lingua=en").json()["filigrana"]["testo"].startswith("layout@esempio.it · ")
+    assert c.get("/api/stato?lingua=en").json()["trama"]["testo"].startswith("layout@esempio.it · ")
     avviati[0].state.esercizi.chiudi()

@@ -127,9 +127,9 @@ def test_shell_conosce_il_codice_pubblico(cfg):
     blocco = js[js.index("/* DISPOSITIVO-SEGNALAZIONI inizio"):js.index("/* DISPOSITIVO-SEGNALAZIONI fine")]
     for messaggio in re.findall(r'console\.error\("([^"]*)"', blocco):
         assert trovate(messaggio, parole(cfg)) == [], messaggio
-    for nome in re.findall(r'const DISPOSITIVO_(?:MAGAZZINO|ARCHIVIO|RIGA|ROTTA_SFIDA|SFIDA_SCADUTA) = "([^"]*)"', blocco):
+    for nome in re.findall(r'const AVVIO_(?:DB|ARCHIVIO|RIGA|ROTTA_SFIDA|SFIDA_SCADUTA) = "([^"]*)"', blocco):
         assert trovate(nome, parole(cfg)) == [], nome
-    assert len(re.findall(r'const DISPOSITIVO_(?:MAGAZZINO|ARCHIVIO|RIGA|ROTTA_SFIDA|SFIDA_SCADUTA) = "', blocco)) == 5
+    assert len(re.findall(r'const AVVIO_(?:DB|ARCHIVIO|RIGA|ROTTA_SFIDA|SFIDA_SCADUTA) = "', blocco)) == 5
 
 
 @pytest.mark.parametrize("modifica, attesa", [

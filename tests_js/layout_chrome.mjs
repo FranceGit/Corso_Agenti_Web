@@ -379,7 +379,7 @@ function colonnaDue() {
 /** (7) Lo strato della filigrana: presenza (o assenza senza --filigrana), accessibilita', clic, copertura, layout. */
 function filigranaNellaPagina(args) {
   const { attesa, testo, selComandi } = args;
-  const strati = document.querySelectorAll(".filigrana, #filigrana");
+  const strati = document.querySelectorAll(".trama, #trama");
   const problemi = [];
   if (!attesa) { if (strati.length) problemi.push(`(7) strato della filigrana presente senza --filigrana (${strati.length})`); return { problemi, confrontati: 0 }; }
   if (strati.length !== 1) { problemi.push(`(7) strati della filigrana: ${strati.length} invece di 1`); return { problemi, confrontati: 0 }; }
@@ -478,7 +478,7 @@ function raccogliContrasti(coppie) { for (const [k, c] of Object.entries(coppie)
 async function datiFiligrana(page) {
   return page.evaluate(async () => {
     const r = await fetch(`/api/stato?lingua=${document.documentElement.lang}`, { credentials: "same-origin" });
-    return (await r.json()).filigrana || null;
+    return (await r.json()).trama || null;
   });
 }
 async function controllaFiligrana(page, dove, problemi) {
@@ -490,7 +490,7 @@ async function controllaFiligrana(page, dove, problemi) {
 }
 async function misuraContrasto(page) {
   const f = await datiFiligrana(page);
-  const opacita = await page.evaluate(() => Number(getComputedStyle(document.getElementById("filigrana")).opacity));
+  const opacita = await page.evaluate(() => Number(getComputedStyle(document.getElementById("trama")).opacity));
   if (Math.abs(opacita - f.opacita) > 1e-6) throw new Error(`(8) opacita' dello strato ${opacita} invece di ${f.opacita} (config)`);
   raccogliContrasti(await page.evaluate(contrastoNellaPagina, { colore: f.colore, opacita }));
 }

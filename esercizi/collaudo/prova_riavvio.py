@@ -146,7 +146,7 @@ def main(argomenti: list[str]) -> int:
         proc = avvia(porta, disco2, "--beta-riavvio", ambiente, attesa)
         r = b.richiesta("GET", "/api/stato?lingua=it")
         stato_dopo = r.json() if r.status_code == 200 else {}
-        senza = lambda s: {k: v for k, v in s.items() if k != "filigrana"}  # noqa: E731
+        senza = lambda s: {k: v for k, v in s.items() if k != "trama"}  # noqa: E731
         p.controlla(r.status_code == 200, f"dopo il riavvio: la sessione vale ancora ({r.status_code})")
         p.controlla(senza(stato_dopo) == senza(stato_prima) and stato_prima,
                     f"dopo il riavvio: progressi identici (salute {stato_dopo.get('salute')})")
@@ -161,7 +161,7 @@ def main(argomenti: list[str]) -> int:
         r = nuovo.richiesta("POST", "/api/accesso", json={"email": tester["email"], "codice": tester["codice"]})
         p.controlla(r.status_code == 200, f"dopo il riavvio: l'invito vale ancora ({r.status_code})")
         r = b.richiesta("GET", "/api/stato?lingua=it")
-        p.controlla(r.status_code == 401 and r.json().get("errore") == "sessione_sostituita",
+        p.controlla(r.status_code == 401 and r.json().get("errore") == "avvio_interrotto",
                     "dopo il riavvio: un dispositivo alla volta (il primo browser e' sostituito)")
         p.controlla(not (base / "disco2" / "inviti").exists() and not (base / "disco2" / "registro_accessi").exists(),
                     "dopo il riavvio: nessun invito o registro su disco (tutto nel database)")

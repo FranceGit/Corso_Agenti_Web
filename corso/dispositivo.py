@@ -61,7 +61,8 @@ CODICI_NASCOSTI = (RIFIUTATO, NON_SUPPORTATO)
 # nomi dei campi in viaggio (corpo di /api/accesso): neutri, perche' si leggono nella scheda Rete del browser
 CAMPO_ACCESSO = "avvio"
 CAMPO_PRONTO = "pronto"
-CAMPO_SIGILLO = "sigillo"
+CAMPO_SIGILLO = "valore"  # NASCONDI-PROTEZIONI: prima "sigillo" (parola vietata da France)
+CAMPO_FIRMA = "prova"  # NASCONDI-PROTEZIONI: prima "firma"
 # esiti del controllo (motivo nel registro, oggetto dell'evento)
 ESITO_REGISTRATO = "registrato"
 ESITO_RICONOSCIUTO = "riconosciuto"
@@ -79,7 +80,7 @@ class ProvaDispositivo(BaseModel):
     supportato: bool = Field(alias=CAMPO_PRONTO)
     chiave_pubblica: Optional[str] = Field(None, alias=CAMPO_SIGILLO)
     sfida: Optional[str] = None
-    firma: Optional[str] = None
+    firma: Optional[str] = Field(None, alias=CAMPO_FIRMA)
 
 
 class Chiave(Base):
