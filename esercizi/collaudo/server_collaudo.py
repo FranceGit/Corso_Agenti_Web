@@ -2,7 +2,9 @@
 
 Le lezioni sono copiate solo se il loro modulo JS esiste (i cantieri paralleli delle lezioni lasciano a volte
 file a meta' lavoro): cosi' il collaudo degli esercizi non dipende dal loro stato intermedio.
-Uso: python esercizi/collaudo/server_collaudo.py PORTA CARTELLA_TEMPORANEA [--filigrana | --beta]
+Uso: python esercizi/collaudo/server_collaudo.py PORTA CARTELLA_TEMPORANEA [--filigrana | --segnala | --beta]
+--segnala (MESSAGGI-SEGNALA): applica le modifiche di esercizi/collaudo/segnala_collaudo.json (pulsante «Segnala»
+acceso, profilo alpha con accesso stub), per tests_js/segnala_testata_chrome.mjs.
 --filigrana (PROTEZIONI P4): applica le modifiche di esercizi/collaudo/filigrana_collaudo.json (filigrana visibile
 accesa, profilo alpha con accesso stub), per tests_js/layout_chrome.mjs --filigrana.
 --beta (PROTEZIONI P6): profilo BETA vero (config/profilo_beta.json) con sopra la sezione "modifiche" di
@@ -43,11 +45,13 @@ from esercizi.tests.conftest import config_portale  # noqa: E402
 from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo  # noqa: E402
 
 FILE_FILIGRANA = Path(__file__).with_name("filigrana_collaudo.json")
+FILE_SEGNALA = Path(__file__).with_name("segnala_collaudo.json")  # MESSAGGI-SEGNALA
 FILE_BETA = Path(__file__).with_name("flusso_beta.json")
 OPZIONE_FILIGRANA = "--filigrana"
 OPZIONE_BETA = "--beta"
 OPZIONE_RIAVVIO = "--beta-riavvio"  # ONLINE-NEON: stesso server beta, senza creare inviti (prova «riavvio» sul database)
-OPZIONI = (OPZIONE_FILIGRANA, OPZIONE_BETA, OPZIONE_RIAVVIO)
+OPZIONE_SEGNALA = "--segnala"  # MESSAGGI-SEGNALA: alpha con il pulsante «Segnala» acceso (prova geometrica della testata)
+OPZIONI = (OPZIONE_FILIGRANA, OPZIONE_BETA, OPZIONE_RIAVVIO, OPZIONE_SEGNALA)
 COMANDO_INVITI = "inviti"
 COMANDO_REGISTRO = "registro"
 COMANDO_SEGNALAZIONI = "segnalazioni"  # DISPOSITIVO-SEGNALAZIONI: strumenti/segnalazioni.py sull'archivio del collaudo
@@ -209,7 +213,7 @@ def main() -> int:
     porta, cartella = int(sys.argv[1]), Path(sys.argv[2])
     opzioni = sys.argv[3:]
     if any(o not in OPZIONI for o in opzioni) or len(opzioni) > 1:
-        raise SystemExit(f"opzioni ammesse dopo PORTA e CARTELLA: una fra {OPZIONE_FILIGRANA} e {OPZIONE_BETA} (trovate {opzioni})")
+        raise SystemExit(f"opzioni ammesse dopo PORTA e CARTELLA: una fra {OPZIONI} (trovate {opzioni})")
     cartella.mkdir(parents=True, exist_ok=True)
     if OPZIONE_RIAVVIO in opzioni:
         from esercizi.collaudo.archivio_collaudo import archivio_chiesto
@@ -229,6 +233,8 @@ def main() -> int:
         cfg = config_portale(cartella)
         if OPZIONE_FILIGRANA in opzioni:
             cfg = con_modifiche(cfg, FILE_FILIGRANA)
+        if OPZIONE_SEGNALA in opzioni:
+            cfg = con_modifiche(cfg, FILE_SEGNALA)
         app = crea_app(cfg, cartella_stato=cartella / CARTELLA_STUDENTI, cartella_esercizi=cartella / "esercizi")
     uvicorn.run(app, host="127.0.0.1", port=porta, log_level="warning")
     return 0

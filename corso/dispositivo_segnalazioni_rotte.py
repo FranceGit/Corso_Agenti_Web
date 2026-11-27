@@ -1,7 +1,7 @@
 """Rotte del legame al dispositivo e delle segnalazioni (DISPOSITIVO-SEGNALAZIONI, 27/11/2026).
 
 Montate da corso/app.py con un solo innesto (`monta`), per tenere piccoli i cambi dei file condivisi:
-  - GET  /api/dispositivo/sfida: pubblica (serve prima dell'accesso); con il legame spento risponde attivo = false;
+  - GET  ROTTA_SFIDA (nome neutro, MESSAGGI-SEGNALA: si legge nella scheda Rete del browser): pubblica (serve prima dell'accesso); con il legame spento risponde attivo = false;
   - GET  /api/segnalazioni/regole e POST /api/segnalazioni: solo dopo l'accesso e solo con segnalazioni.attive
     (spente = le rotte non esistono, 404). Passano dai limiti di velocita' (prefisso /api/) come le altre rotte.
 Il controllo del dispositivo all'accesso sta in /api/accesso (corso/app.py), che chiama Dispositivi.controlla.
@@ -18,6 +18,7 @@ from .dispositivo import Dispositivi
 from .segnalazioni import ERRORE_TROPPO_GRANDE, ErroreSegnalazione, Segnalazioni
 
 INTESTAZIONE_LUNGHEZZA = "content-length"
+ROTTA_SFIDA = "/api/avvio/sfida"  # MESSAGGI-SEGNALA: la stessa in webapp/app.js (chiediSfida)
 
 
 def monta(app: FastAPI, dispositivi: Dispositivi, segnalazioni: Segnalazioni, chi_e: Callable[[Request], tuple[str, str | None]],
@@ -30,7 +31,7 @@ def monta(app: FastAPI, dispositivi: Dispositivi, segnalazioni: Segnalazioni, ch
     async def _segnalazione(_: Request, e: ErroreSegnalazione):
         return JSONResponse({"errore": e.codice, "messaggio": str(e)}, status_code=e.stato)
 
-    @app.get("/api/dispositivo/sfida")
+    @app.get(ROTTA_SFIDA)
     def api_sfida():
         return dispositivi.sfida()
 

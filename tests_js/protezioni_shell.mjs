@@ -71,7 +71,7 @@ await prova("accesso: il motivo del 401 compare nella pagina, un 401 qualunque n
     fn.mostraAccesso("accesso");  // sessione scaduta o assente (codice di sempre): nessun messaggio
     assert.equal(doc.querySelector(".accesso-errore").textContent, "");
     for (const motivo of ["sessione_sostituita", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa",
-      "dispositivo_rifiutato", "dispositivo_non_supportato"]) {  // DISPOSITIVO-SEGNALAZIONI: i due motivi nuovi
+      "avvio_non_riconosciuto"]) {  // MESSAGGI-SEGNALA: il solo codice dei rifiuti del legame al browser
       fn.mostraAccesso(motivo);
       const riquadro = doc.querySelector(".accesso-errore");
       assert.equal(riquadro.textContent, interfaccia[motivo][lingua]);

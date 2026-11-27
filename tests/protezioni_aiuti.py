@@ -33,7 +33,8 @@ from pathlib import Path  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from corso.app import crea_app  # noqa: E402
-from corso.dispositivo import Dispositivi  # noqa: E402
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
+from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA  # noqa: E402
 from corso.dispositivo_chiavi import firma_di_prova, nuova_coppia_di_prova  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
 
@@ -59,7 +60,7 @@ class ClientBeta(TestClient):
     """TestClient che manda i cookie Secure anche se la prova parla in http (come un browser dietro HTTPS).
 
     DISPOSITIVO-SEGNALAZIONI: ogni ClientBeta e' anche UN browser con la sua coppia di chiavi (sostituto dichiarato di
-    WebCrypto: corso/dispositivo_chiavi.firma_di_prova). A ogni POST /api/accesso senza campo «dispositivo» chiede la
+    WebCrypto: corso/dispositivo_chiavi.firma_di_prova). A ogni POST /api/accesso senza campo CAMPO_ACCESSO chiede la
     sfida e la firma come fa la shell (se il legame e' spento non manda niente). `chiave=altro.coppia` = lo stesso
     browser di `altro` (stesso profilo, un'altra scheda); `dispositivo=False` = un browser che non sa custodire chiavi."""
 
@@ -70,23 +71,23 @@ class ClientBeta(TestClient):
         self.con_dispositivo = dispositivo
 
     def prova_dispositivo(self, email: str) -> dict | None:
-        sfida = super().request("GET", "/api/dispositivo/sfida").json()
+        sfida = super().request("GET", ROTTA_SFIDA).json()
         if not sfida.get("attivo"):
             return None
         if not self.con_dispositivo:
-            return {"supportato": False}
+            return {CAMPO_PRONTO: False}
         privata, pubblica = self.coppia
         messaggio = Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"])
-        return {"supportato": True, "chiave_pubblica": pubblica, "sfida": sfida["sfida"],
+        return {CAMPO_PRONTO: True, CAMPO_SIGILLO: pubblica, "sfida": sfida["sfida"],
                 "firma": firma_di_prova(privata, messaggio)}
 
     def request(self, method, url, *args, **kw):
         corpo = kw.get("json")
         if method.upper() == "POST" and str(url).endswith("/api/accesso") and isinstance(corpo, dict) \
-                and "dispositivo" not in corpo:
+                and CAMPO_ACCESSO not in corpo:
             prova = self.prova_dispositivo(str(corpo.get("email", "")))
             if prova is not None:
-                kw["json"] = {**corpo, "dispositivo": prova}
+                kw["json"] = {**corpo, CAMPO_ACCESSO: prova}
         return super().request(method, url, *args, **kw)
 
 

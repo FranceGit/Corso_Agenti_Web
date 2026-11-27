@@ -44,7 +44,8 @@ from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo, righe_
 from corso.config import Config, carica_config  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
-from corso.dispositivo import Dispositivi  # noqa: E402
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_PRONTO, CAMPO_SIGILLO, Dispositivi  # noqa: E402
+from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA  # noqa: E402
 from corso.dispositivo_chiavi import firma_di_prova, nuova_coppia_di_prova  # noqa: E402
 
 EMAIL_ESTRANEO = "chiunque@esempio.invalid"
@@ -127,9 +128,9 @@ def main(argomenti: list[str] | None = None) -> int:
     def entra(email: str, codice: str, coppia=browser_tester) -> tuple[int, httpx.Client, str]:
         c = httpx.Client(base_url=base, timeout=60)
         corpo = {"email": email, "codice": codice}
-        sfida = c.get("/api/dispositivo/sfida").json()
+        sfida = c.get(ROTTA_SFIDA).json()
         if sfida.get("attivo"):
-            corpo["dispositivo"] = {"supportato": True, "chiave_pubblica": coppia[1], "sfida": sfida["sfida"],
+            corpo[CAMPO_ACCESSO] = {CAMPO_PRONTO: True, CAMPO_SIGILLO: coppia[1], "sfida": sfida["sfida"],
                                     "firma": firma_di_prova(coppia[0], Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"]))}
         r = c.post("/api/accesso", json=corpo)
         rifiuti["ultimo"] = r.json().get("errore") if r.status_code != 200 else None
@@ -294,7 +295,9 @@ def main(argomenti: list[str] | None = None) -> int:
         "F10": ("APERTA" if R["F10_rapporto"] == 200 else "CHIUSA", f"/api/rapporto: {R['F10_rapporto']}"),
         "F11": ("APERTA (voluta)", f"lezioni servite con la soluzione delle attivita' interne: {R['F11_lezioni_con_soluzione_delle_attivita']} (non sono le domande valutate)"),
         "DISPOSITIVO": ("CHIUSA" if R["DISPOSITIVO_secondo_browser"]["accesso"] == 401
-                        and R["DISPOSITIVO_secondo_browser"]["errore"] == "dispositivo_rifiutato"
+                        # MESSAGGI-SEGNALA: al browser arriva il codice neutro di config, nel registro l'evento vero
+                        and R["DISPOSITIVO_secondo_browser"]["errore"] == cfg.prendi("protezioni", "dispositivo", "risposta_pubblica", "codice", tipo=str)
+                        and "dispositivo_rifiutato" in R.get("F12_eventi", [])
                         and R["DISPOSITIVO_secondo_browser"]["sessione_browser_legato"] == 200 else "APERTA",
                         f"secondo browser con lo stesso invito e il codice giusto: {R['DISPOSITIVO_secondo_browser']}"),
         "F12": ("CHIUSA" if R["F12_righe_di_registro"] and not R["F12_email_nel_registro"] and not R["F12_indirizzi_interi_nel_registro"] else "APERTA",

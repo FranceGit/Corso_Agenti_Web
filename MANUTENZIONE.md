@@ -392,7 +392,7 @@ python strumenti\inviti.py proroga --email nome.cognome@esempio.it --giorni 15
 python strumenti\inviti.py nuovo-codice --email nome.cognome@esempio.it
 ```
 
-**Un browser per tester** (DISPOSITIVO-SEGNALAZIONI, 27/11/2026). Al primo accesso l'invito si lega al browser del tester; da un altro browser (altro computer, altro profilo, finestra anonima, dati del sito cancellati) il tester legge «questo invito è legato a un altro browser: scrivi al responsabile della beta». Se il tester ti scrive perché ha cambiato computer o browser, libera il suo invito (il prossimo accesso riuscito lega il browser nuovo; nel registro resta l'evento `dispositivo_liberato`):
+**Un browser per tester** (DISPOSITIVO-SEGNALAZIONI, 27/11/2026). Al primo accesso l'invito si lega al browser del tester; da un altro browser (altro computer, altro profilo, finestra anonima, dati del sito cancellati) il tester legge un messaggio d'avvio generico («Errore di avvio (codice SYS-0x2F): il programma non riconosce il sistema… contatta il responsabile della beta»: MESSAGGI-SEGNALA, 27/11/2026, lo stesso anche per la finestra anonima, così il tester non capisce quale protezione lo ha fermato; nel registro trovi invece l'evento vero `dispositivo_rifiutato`, con oggetto `dispositivo_rifiutato` = altro browser oppure `dispositivo_non_supportato` = browser senza chiave/finestra anonima). Se il tester ti scrive perché ha cambiato computer o browser, libera il suo invito (il prossimo accesso riuscito lega il browser nuovo; nel registro resta l'evento `dispositivo_liberato`):
 
 ```powershell
 python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\inviti.py libera-dispositivo --email nome.cognome@esempio.it
@@ -637,7 +637,7 @@ Nell'uscita del passo 8, la riga `indirizzi (troncati):` deve contenere il **tuo
 
 #### Passo 10-bis — Un tester ha cambiato browser; scaricare le segnalazioni (DISPOSITIVO-SEGNALAZIONI)
 
-Dalla finestra con `$env:DATABASE_URL`. Un tester ti scrive che vede «questo invito è legato a un altro browser» perché ha cambiato computer o browser: libera il suo invito (il prossimo accesso lega il browser nuovo):
+Dalla finestra con `$env:DATABASE_URL`. Un tester ti scrive che vede «Errore di avvio (codice SYS-0x2F)…» perché ha cambiato computer o browser (se usa una finestra anonima basta che apra una finestra normale; il registro dice quale dei due casi è): libera il suo invito (il prossimo accesso lega il browser nuovo):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione libera-dispositivo -Email nome.cognome@esempio.it

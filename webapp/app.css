@@ -874,19 +874,23 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
   }
 }
 /* DISPOSITIVO-SEGNALAZIONI inizio ---------------------------------------------------------------------------------
-   Nota della pagina d'accesso sul legame dell'invito al browser, pulsante fisso «Segnala» (figlio di <body>, fuori da
-   #radice che si ridisegna: sopra contenuti, filigrana e testata, sotto la barra laterale a comparsa, avvisi e finestre
-   modali) e finestra della segnalazione. Solo variabili di colore del tema gia' esistenti. */
-.accesso p.accesso-nota-dispositivo { font-size: .86rem; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--avviso-chiaro); color: var(--inchiostro); }
-.segnala-pulsante {
-  position: fixed; right: 18px; bottom: 18px; z-index: 35; display: inline-flex; align-items: center; gap: .45em;
-  padding: .55em 1em; border-radius: 999px; border: 1px solid var(--primario); background: var(--superficie);
-  color: var(--primario); font: inherit; font-weight: 600; font-size: .9rem; box-shadow: var(--ombra-forte); cursor: pointer;
+   Nota della pagina d'accesso, pulsante «Segnala» e finestra della segnalazione. Solo variabili di colore del tema gia'
+   esistenti. MESSAGGI-SEGNALA (27/11/2026): il pulsante sta NELLA TESTATA (accanto alla lingua, nel flusso della barra:
+   niente position fixed, non copre mai la pagina); sotto i 960 px resta solo l'icona (nome nel title e in aria-label). */
+.accesso p.accesso-nota { font-size: .86rem; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--avviso-chiaro); color: var(--inchiostro); }
+.testata .segnala-pulsante {
+  display: inline-flex; align-items: center; gap: .45em; flex: 0 0 auto; white-space: nowrap;
+  padding: .4em .85em; border-radius: 999px; border-color: var(--primario); color: var(--primario); font-weight: 600; font-size: .85rem;
 }
-.segnala-pulsante:hover { background: var(--primario-chiaro); }
-.segnala-pulsante:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
-.segnala-pulsante svg { width: 1.1em; height: 1.1em; }
-@media print { .segnala-pulsante { display: none; } }
+.testata .segnala-pulsante:hover { background: var(--primario-chiaro); }
+.testata .segnala-pulsante:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.testata .segnala-pulsante .segnala-icona { display: inline-flex; }
+.testata .segnala-pulsante svg { width: 1.1em; height: 1.1em; }
+@media (max-width: 960px) {
+  .testata .segnala-pulsante { padding: .45em; }
+  .testata .segnala-pulsante .segnala-etichetta { display: none; }
+}
+@media print { .testata .segnala-pulsante { display: none; } }
 .segnala { display: grid; gap: 8px; }
 .segnala label, .segnala legend { font-weight: 600; font-size: .88rem; color: var(--tenue); }
 .segnala .segnala-spiega { margin: 0 0 4px; color: var(--tenue); }

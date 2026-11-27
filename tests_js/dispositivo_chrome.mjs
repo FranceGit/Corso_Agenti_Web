@@ -7,7 +7,10 @@
 // con il suo IndexedDB, come due browser diversi). Prova, con WebCrypto e IndexedDB veri di Chrome:
 //  (1) primo accesso del tester A: la chiave nasce nel magazzino del browser e NON si puo' esportare;
 //  (2) ricarica della pagina: si resta dentro; uscita e nuovo accesso dallo stesso browser: si entra (firma della sfida);
-//  (3) secondo profilo di browser con lo stesso invito e il codice giusto: rifiutato con il testo per il tester;
+//  (3) secondo profilo di browser con lo stesso invito e il codice giusto: rifiutato; MESSAGGI-SEGNALA: un terzo profilo
+//      SENZA IndexedDB (come una finestra anonima che nega il magazzino) riceve la STESSA risposta (byte per byte) e lo
+//      STESSO testo generico; ne' la risposta ne' il testo contengono le parole di config
+//      protezioni.dispositivo.parole_che_rivelano (nel testo a schermo sono ammesse parole_ammesse_nel_testo);
 //  (4) finestra «Segnala» con una schermata vera della pagina INCOLLATA (evento paste con l'immagine, come Ctrl+V):
 //      ridotta e compressa da Chrome, inviata, salvata dal server; misura del peso delle schermate compresse
 //      (mappa, scheda aperta, finestra «Segnala») per il tetto di spazio (config segnalazioni.spazio_totale_byte).
@@ -25,6 +28,10 @@ const BETA = JSON.parse(fs.readFileSync(path.join(RADICE, "esercizi", "collaudo"
 const INTERFACCIA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "interfaccia.json"), "utf8"));
 const PIATTAFORMA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "piattaforma.json"), "utf8"));
 const it = (k) => INTERFACCIA[k].it;
+// MESSAGGI-SEGNALA: codice neutro dei rifiuti del legame e parole che non devono arrivare al browser (config)
+const LEGAME = PIATTAFORMA.protezioni.dispositivo;
+const CODICE_PUBBLICO = LEGAME.risposta_pubblica.codice;
+const rivelano = (testo, ammesse = []) => LEGAME.parole_che_rivelano.filter((p) => !ammesse.includes(p) && String(testo).toLowerCase().includes(p));
 // parametri della prova (dichiarati qui)
 const RISOLUZIONE = { width: 1600, height: 900 };
 const RISOLUZIONE_GRANDE = { width: 1920, height: 1080 };  // schermata piu' larga del lato massimo: il browser la riduce
@@ -126,15 +133,15 @@ try {
   a.on("pageerror", (e) => consoleErrori.push(e.message));
   // (1) primo accesso
   await a.goto(BASE, { waitUntil: "networkidle0" });
-  await a.waitForSelector("#nota-dispositivo:not([hidden])", { timeout: ATTESA_MS });
-  controlla((await a.$eval("#nota-dispositivo", (el) => el.textContent)) === it("dispositivo_nota_accesso"), "pagina d'accesso: nota sul legame al primo accesso");
+  await a.waitForSelector("#nota-accesso:not([hidden])", { timeout: ATTESA_MS });
+  controlla((await a.$eval("#nota-accesso", (el) => el.textContent)) === it("accesso_nota_finestra"), "pagina d'accesso: nota generica «usa il browser di tutti i giorni»");
   await foto(a, "01_pagina_accesso_con_nota.png");
   await accedi(a, A.email, A.codice);
   await a.waitForSelector(".laterale .voce[data-pillola]", { timeout: ATTESA_MS });
   const chiave = await a.evaluate(() => new Promise((risolvi) => {
-    const r = indexedDB.open("corso_dispositivo");
+    const r = indexedDB.open("corso_avvio");
     r.onsuccess = () => {
-      const q = r.result.transaction("chiavi", "readonly").objectStore("chiavi").get("chiave_v1");
+      const q = r.result.transaction("stato", "readonly").objectStore("stato").get("avvio_v1");
       q.onsuccess = async () => {
         const v = q.result;
         let esportabile = true;
@@ -157,14 +164,39 @@ try {
   const b = await profiloB.newPage();
   await b.setViewport(RISOLUZIONE);
   await b.goto(BASE, { waitUntil: "load" });
+  const rispostaB = b.waitForResponse((r) => r.url().endsWith("/api/accesso"), { timeout: ATTESA_MS });
   await accedi(b, A.email, A.codice);
-  controlla(await aspettaTesto(b, it("dispositivo_rifiutato")), `secondo profilo di browser con lo stesso invito e il codice giusto: «${it("dispositivo_rifiutato")}»`);
-  await foto(b, "03_secondo_browser_rifiutato.png");
+  const rb = await rispostaB;
+  const corpoB = await rb.text();
+  controlla(await aspettaTesto(b, it(CODICE_PUBBLICO)), `secondo profilo di browser con lo stesso invito e il codice giusto: «${it(CODICE_PUBBLICO)}»`);
+  controlla(rb.status() === 401 && JSON.parse(corpoB).errore === CODICE_PUBBLICO, `risposta dell'API: 401 con il codice neutro (${corpoB})`);
+  await foto(b, "03_secondo_browser_messaggio_generico.png");
+  // MESSAGGI-SEGNALA: terzo profilo senza IndexedDB (finestra anonima che nega il magazzino)
+  const profiloC = await browser.createBrowserContext();
+  const c = await profiloC.newPage();
+  await c.setViewport(RISOLUZIONE);
+  await c.evaluateOnNewDocument(() => { Object.defineProperty(window, "indexedDB", { get() { throw new Error("SecurityError"); } }); });
+  await c.goto(BASE, { waitUntil: "load" });
+  const rispostaC = c.waitForResponse((r) => r.url().endsWith("/api/accesso"), { timeout: ATTESA_MS });
+  await accedi(c, A.email, A.codice);
+  const rc = await rispostaC;
+  const corpoC = await rc.text();
+  controlla(await aspettaTesto(c, it(CODICE_PUBBLICO)), "browser senza magazzino (finestra anonima): lo stesso testo generico");
+  controlla(rc.status() === rb.status() && corpoC === corpoB, `risposte dell'API identiche nei due casi (${corpoC})`);
+  const intestazioni = (r) => JSON.stringify(Object.entries(r.headers()).filter(([k]) => !["date", "content-length"].includes(k)).sort());
+  controlla(intestazioni(rc) === intestazioni(rb), "intestazioni identiche nei due casi");
+  const testoB = await testoErrore(b);
+  controlla(rivelano(corpoB + intestazioni(rb)).length === 0 && rivelano(testoB, LEGAME.parole_ammesse_nel_testo).length === 0,
+    `nessuna parola che rivela la protezione nella risposta e nel testo (${rivelano(corpoB + intestazioni(rb))} ${rivelano(testoB, LEGAME.parole_ammesse_nel_testo)})`);
+  await foto(c, "03b_finestra_anonima_messaggio_generico.png");
+  await c.setViewport({ width: 1280, height: 800 });
+  await foto(c, "03c_messaggio_generico_1280.png");
+  await profiloC.close();
   controlla((await a.evaluate(() => fetch("/api/stato?lingua=it").then((r) => r.status))) === 200, "il browser legato resta dentro (nessuna sessione chiusa)");
   // (4) segnalazioni con schermate vere incollate, e peso delle schermate compresse
   dopoLeFinestre();
-  await a.waitForSelector("#segnala-pulsante", { timeout: ATTESA_MS });
-  await foto(a, "04_mappa_con_pulsante_segnala.png");
+  await a.waitForSelector(".testata #segnala-pulsante", { timeout: ATTESA_MS });
+  await foto(a, "04_mappa_con_segnala_nella_testata.png");
   const stati = [];
   await a.setViewport(RISOLUZIONE_GRANDE);
   const schermataMappa = await a.screenshot();

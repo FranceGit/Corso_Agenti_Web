@@ -6,8 +6,9 @@ server, la stessa persona (la sessione unica le alterna, non le ferma). Qui l'in
     IndexedDB: blocco DISPOSITIVO-SEGNALAZIONI di webapp/app.js) e firma una sfida del server; il server verifica la
     firma (prova che la chiave privata c'e') e registra la chiave PUBBLICA nel documento dell'invito;
   - agli accessi seguenti il browser firma una sfida nuova; una chiave diversa (un altro browser, un altro profilo,
-    un altro computer) in modo `blocco` e' rifiutata con ErroreAccesso «dispositivo_rifiutato» (testo per il tester in
-    config/interfaccia.json), in `solo_registro` entra con l'evento «dispositivo_diverso».
+    un altro computer) in modo `blocco` e' rifiutata con ErroreAccesso «dispositivo_rifiutato» (nel registro; al browser
+    arriva il codice neutro di config, MESSAGGI-SEGNALA: per_il_client), in `solo_registro` entra con l'evento
+    «dispositivo_diverso».
 Il controllo sta in /api/accesso DOPO il codice (chi non ha il codice giusto non arriva mai qui: nessuna informazione
 in piu' a chi prova codici) e PRIMA di creare la sessione (un browser rifiutato non chiude la sessione di quello legato).
 
@@ -29,7 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Optional
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .account import MODALITA_INVITI
 from .config import Config
@@ -52,7 +53,15 @@ SUFFISSO_DOCUMENTO = ".json"
 # codici dei rifiuti (campo "errore" del 401; i primi due hanno il testo per il tester in config/interfaccia.json)
 RIFIUTATO = "dispositivo_rifiutato"
 NON_SUPPORTATO = "dispositivo_non_supportato"
-SFIDA_SCADUTA = "dispositivo_sfida_scaduta"
+SFIDA_SCADUTA = "avvio_sfida_scaduta"  # MESSAGGI-SEGNALA: codice neutro (si vede negli strumenti del browser)
+# MESSAGGI-SEGNALA (decisione di France del 27/11/2026): il tester non deve capire quale protezione lo ha fermato.
+# Questi codici restano INTERNI (registro, prove); al browser arriva solo il codice e il messaggio neutri di config
+# (protezioni.dispositivo.risposta_pubblica), uguali per tutti: Dispositivi.per_il_client.
+CODICI_NASCOSTI = (RIFIUTATO, NON_SUPPORTATO)
+# nomi dei campi in viaggio (corpo di /api/accesso): neutri, perche' si leggono nella scheda Rete del browser
+CAMPO_ACCESSO = "avvio"
+CAMPO_PRONTO = "pronto"
+CAMPO_SIGILLO = "sigillo"
 # esiti del controllo (motivo nel registro, oggetto dell'evento)
 ESITO_REGISTRATO = "registrato"
 ESITO_RICONOSCIUTO = "riconosciuto"
@@ -64,9 +73,11 @@ MOTIVO_ALTRO_BROWSER = "altro_browser"
 
 
 class ProvaDispositivo(BaseModel):
-    """Quello che la shell manda con l'accesso (campo `dispositivo`; assente = shell che non lo sa fare)."""
-    supportato: bool
-    chiave_pubblica: Optional[str] = None
+    """Quello che la shell manda con l'accesso (campo CAMPO_ACCESSO; assente = shell che non lo sa fare). In viaggio i
+    campi hanno i nomi neutri CAMPO_PRONTO e CAMPO_SIGILLO; nel codice Python restano i nomi che dicono che cosa sono."""
+    model_config = ConfigDict(populate_by_name=True)
+    supportato: bool = Field(alias=CAMPO_PRONTO)
+    chiave_pubblica: Optional[str] = Field(None, alias=CAMPO_SIGILLO)
     sfida: Optional[str] = None
     firma: Optional[str] = None
 
@@ -104,6 +115,20 @@ def cartella_dispositivi(cfg: Config, cartella_stato: Path) -> Path:
     return cartella_stato / nome
 
 
+def risposta_pubblica_di(cfg: Config) -> dict[str, str]:
+    """MESSAGGI-SEGNALA: codice e messaggio del 401 che il browser riceve per i CODICI_NASCOSTI (config)."""
+    risposta = {}
+    for campo in ("codice", "messaggio"):
+        valore = cfg.prendi("protezioni", "dispositivo", "risposta_pubblica", campo, tipo=str)
+        if not valore.strip():
+            raise ErroreConfigurazione(f"{cfg.origine}: protezioni.dispositivo.risposta_pubblica.{campo} vuoto")
+        risposta[campo] = valore
+    if risposta["codice"] in CODICI_NASCOSTI:
+        raise ErroreConfigurazione(f"{cfg.origine}: protezioni.dispositivo.risposta_pubblica.codice non puo' essere un "
+                                   f"codice interno {CODICI_NASCOSTI}")
+    return risposta
+
+
 class Dispositivi:
     def __init__(self, cfg: Config, orologio: Callable[[], datetime], cartella_stato: Path, deposito=None):
         self.modo = modo_di(cfg)
@@ -122,6 +147,7 @@ class Dispositivi:
                                        f"senza '{SEPARATORE_FIRMA}'")
         self.caratteri_impronta = intero_positivo(cfg, "protezioni", "dispositivo", "caratteri_impronta")
         self.caratteri_campo = intero_positivo(cfg, "protezioni", "dispositivo", "caratteri_massimi_campo")
+        self.risposta_pubblica = risposta_pubblica_di(cfg)  # MESSAGGI-SEGNALA
         self.cartella = cartella_dispositivi(cfg, cartella_stato)
         self.contenitore: Contenitore = (deposito or DepositoFile()).contenitore(
             SPAZIO_DISPOSITIVI, self.cartella, ottale(cfg, "account", "permessi_file"))
@@ -135,10 +161,18 @@ class Dispositivi:
     def attivo(self) -> bool:
         return self.modo != MODO_SPENTO
 
+    def per_il_client(self, e: ErroreAccesso) -> tuple[str, str]:
+        """MESSAGGI-SEGNALA: (codice, messaggio) del 401 come li vede il browser. Un rifiuto del legame (browser diverso
+        o senza chiave) diventa il codice neutro di config, uguale per i due casi; ogni altro 401 resta com'e'. Il
+        registro ha gia' scritto l'evento vero (corso/registro.py errore_accesso, chiamato prima)."""
+        if e.codice in CODICI_NASCOSTI:
+            return self.risposta_pubblica["codice"], self.risposta_pubblica["messaggio"]
+        return e.codice, str(e)
+
     # ------------------------------------------------------------ sfide
 
     def sfida(self) -> dict:
-        """Per GET /api/dispositivo/sfida: la sfida da firmare (o attivo = false se il legame e' spento)."""
+        """Per GET ROTTA_SFIDA (corso/dispositivo_segnalazioni_rotte.py): la sfida da firmare (o attivo = false se il legame e' spento)."""
         if not self.attivo:
             return {"attivo": False}
         valore = secrets.token_urlsafe(self.byte_sfida)

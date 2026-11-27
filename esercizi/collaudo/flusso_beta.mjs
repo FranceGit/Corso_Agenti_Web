@@ -30,7 +30,10 @@ const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", 
 const BETA = JSON.parse(fs.readFileSync(path.join(RADICE, "esercizi", "collaudo", "flusso_beta.json"), "utf8"));
 const F = BETA.flusso;
 const INTERFACCIA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "interfaccia.json"), "utf8"));
-const SEGNALAZIONI = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "piattaforma.json"), "utf8")).segnalazioni;  // regole vere
+const PIATTAFORMA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "piattaforma.json"), "utf8"));
+const SEGNALAZIONI = PIATTAFORMA.segnalazioni;  // regole vere
+// MESSAGGI-SEGNALA: codice neutro che il browser riceve per i rifiuti del legame (browser diverso o senza chiave)
+const CODICE_PUBBLICO = PIATTAFORMA.protezioni.dispositivo.risposta_pubblica.codice;
 const testo = (chiave, lingua, valori = {}) => INTERFACCIA[chiave][lingua].replace(/\{(\w+)\}/g, (_, k) => String(valori[k]));
 
 function argomento(nome) {
@@ -134,18 +137,19 @@ const ALGO_CHIAVE = { name: "ECDSA", namedCurve: "P-256" };
 const nuovaCoppia = () => subtle.generateKey(ALGO_CHIAVE, false, ["sign", "verify"]);
 const b64u = (buffer) => Buffer.from(buffer).toString("base64url");
 async function provaDispositivo(coppia, email) {
-  const s = await (await fetchNativo(`${BASE}/api/dispositivo/sfida`)).json();
+  const s = await (await fetchNativo(`${BASE}/api/avvio/sfida`)).json();
   if (!s.attivo) return undefined;
+  if (coppia === null) return { pronto: false };  // MESSAGGI-SEGNALA: browser che non sa custodire la chiave (finestra anonima)
   const testo = [s.prefisso, email.trim().toLowerCase(), s.sfida].join("|");
-  return { supportato: true, chiave_pubblica: b64u(await subtle.exportKey("raw", coppia.publicKey)), sfida: s.sfida,
+  return { pronto: true, sigillo: b64u(await subtle.exportKey("raw", coppia.publicKey)), sfida: s.sfida,
     firma: b64u(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, coppia.privateKey, new TextEncoder().encode(testo))) };
 }
 /** Un browser senza pagina: client HTTP con la sua coppia di chiavi (o quella data). */
 async function browser(coppia) {
   const c = client();
-  c.coppia = coppia || await nuovaCoppia();
+  c.coppia = coppia === null ? null : (coppia || await nuovaCoppia());  // null = browser senza magazzino
   c.entra = async (email, codice) => c.fetch("/api/accesso", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, codice, dispositivo: await provaDispositivo(c.coppia, email) }) });
+    body: JSON.stringify({ email, codice, avvio: await provaDispositivo(c.coppia, email) }) });
   return c;
 }
 // Magazzino IndexedDB minimo della pagina (sostituto dichiarato): un oggetto per database, una Map per archivio.
@@ -286,13 +290,19 @@ try {
   controlla(magazzino.coppia() !== null, "primo accesso: la pagina custodisce una coppia di chiavi nel magazzino del browser");
   const intruso = await browser();
   const rIntruso = await intruso.entra(A.email, A.codice);
-  controlla(rIntruso.status === 401 && (await rIntruso.json()).errore === "dispositivo_rifiutato",
-    "secondo browser con lo stesso invito e il codice giusto: rifiutato (dispositivo_rifiutato)");
+  const corpoIntruso = await rIntruso.json();
+  controlla(rIntruso.status === 401 && corpoIntruso.errore === CODICE_PUBBLICO,
+    `secondo browser con lo stesso invito e il codice giusto: rifiutato con il codice neutro (${CODICE_PUBBLICO})`);
+  const anonimo = await browser(null);  // MESSAGGI-SEGNALA: finestra anonima (niente magazzino): stessa risposta
+  const rAnonimo = await anonimo.entra(A.email, A.codice);
+  controlla(rAnonimo.status === 401 && JSON.stringify(await rAnonimo.json()) === JSON.stringify(corpoIntruso),
+    "browser senza magazzino (finestra anonima): risposta identica a quella del browser diverso");
   controlla((await pagina.fetch("/api/stato?lingua=it")).status === 200, "la sessione del browser legato resta aperta");
 
   // ---------------------------------------------------------------- 2c. DISPOSITIVO-SEGNALAZIONI: segnalazione con schermata
-  await aspetta(() => $("#segnala-pulsante"), "pulsante fisso «Segnala» presente nella shell");
-  controlla($("#segnala-pulsante").parentElement === d.body, "«Segnala»: figlio di <body>, fuori dalla pagina che si ridisegna");
+  await aspetta(() => $("#segnala-pulsante"), "pulsante «Segnala» presente nella shell");
+  controlla($("#segnala-pulsante").parentElement === $(".testata") && $$("#segnala-pulsante").length === 1,
+    "«Segnala»: uno solo, nella testata (MESSAGGI-SEGNALA)");
   $("#segnala-pulsante").click();
   await aspetta(() => $("#segnala-finestra") && $("#segnala-categoria").options.length === SEGNALAZIONI.categorie.length,
     `finestra «Segnala» aperta con ${SEGNALAZIONI.categorie.length} categorie`);
@@ -382,9 +392,9 @@ try {
   dopoLeFinestre();
   const chiaviDellaPagina = magazzino.svuota();  // la pagina diventa «un altro browser» (magazzino vuoto: chiave nuova)
   await accedi(A.email, A.codice);
-  await aspetta(() => erroreAccesso() === it("dispositivo_rifiutato"), "pagina da un altro browser: «questo invito e' legato a un altro browser»");
-  await aspetta(() => $("#nota-dispositivo") && !$("#nota-dispositivo").hidden && $("#nota-dispositivo").textContent === it("dispositivo_nota_accesso"),
-    "pagina d'accesso: nota sul legame al primo accesso");
+  await aspetta(() => erroreAccesso() === it(CODICE_PUBBLICO), "pagina da un altro browser: messaggio d'avvio generico (MESSAGGI-SEGNALA)");
+  await aspetta(() => $("#nota-accesso") && !$("#nota-accesso").hidden && $("#nota-accesso").textContent === it("accesso_nota_finestra"),
+    "pagina d'accesso: nota generica «usa il browser di tutti i giorni»");
   const libera = execFileSync(PYTHON, [COLLAUDO, "inviti", cartella, "libera-dispositivo", "--email", A.email], { cwd: RADICE, encoding: "utf8" });
   controlla(libera.includes("browser legati tolti: 1"), "strumenti/inviti.py libera-dispositivo: browser legato tolto");
   await accedi(A.email, A.codice);

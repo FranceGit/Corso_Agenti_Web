@@ -32,7 +32,8 @@ class ErroreAccesso(ErrorePiattaforma):
 # motivi di un 401 che la shell spiega allo studente (ognuno ha il suo testo in config/interfaccia.json)
 CODICI_ACCESSO_SPIEGATI = ("accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa",
                            "sessione_sostituita",
-                           "dispositivo_rifiutato", "dispositivo_non_supportato")  # DISPOSITIVO-SEGNALAZIONI
+                           "avvio_non_riconosciuto")  # MESSAGGI-SEGNALA: il solo codice che il browser vede per i rifiuti
+# del legame al browser (corso/dispositivo.py CODICI_NASCOSTI -> config protezioni.dispositivo.risposta_pubblica.codice)
 
 
 class TraduzioneMancante(ErrorePiattaforma):

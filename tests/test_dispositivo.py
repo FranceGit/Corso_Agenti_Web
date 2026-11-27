@@ -14,7 +14,8 @@ import pytest
 
 from corso.config import Config
 from corso.deposito import SPAZIO_DISPOSITIVI, DepositoFile
-from corso.dispositivo import Dispositivi, ProvaDispositivo, cartella_dispositivi
+from corso.dispositivo import CAMPO_ACCESSO, CAMPO_SIGILLO, Dispositivi, ProvaDispositivo, cartella_dispositivi
+from corso.dispositivo_segnalazioni_rotte import ROTTA_SFIDA
 from corso.dispositivo_chiavi import (
     ErroreChiave, b64u_codifica, b64u_decodifica, chiave_pubblica_di, firma_di_prova, impronta_chiave, leggi_chiave,
     nuova_coppia_di_prova, verifica,
@@ -26,6 +27,11 @@ from strumenti import inviti as strumento_inviti
 from tests.protezioni_aiuti import (
     ALTRA_BETA, EMAIL_BETA, NDA, ClientBeta, app_beta, config_beta, config_beta_inviti, entra, invita,
 )
+
+# MESSAGGI-SEGNALA: al browser i due rifiuti del legame arrivano con il codice neutro di config (uguale per i due casi);
+# il registro tiene il codice vero (dispositivo_rifiutato / dispositivo_non_supportato)
+PUBBLICO = json.loads((Path(__file__).resolve().parents[1] / "config" / "piattaforma.json").read_text(encoding="utf-8"))[
+    "protezioni"]["dispositivo"]["risposta_pubblica"]["codice"]
 
 # RFC 6979, appendice A.2.5 (P-256, SHA-256, messaggio "sample"): vettore noto e pubblico
 X_RFC = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
@@ -98,7 +104,7 @@ def test_primo_accesso_lega_il_browser_e_un_altro_browser_e_rifiutato(dati_confi
     # un altro browser con email e codice giusti: rifiutato con il motivo per il tester; la sessione legata resta aperta
     altro = ClientBeta(app)
     r = altro.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice})
-    assert r.status_code == 401 and r.json()["errore"] == "dispositivo_rifiutato"
+    assert r.status_code == 401 and r.json()["errore"] == PUBBLICO
     assert altro.get("/api/stato?lingua=it").status_code == 401
     assert stesso.get("/api/stato?lingua=it").status_code == 200  # nessuna «sessione sostituita»
     # codice sbagliato da un altro browser: il rifiuto di sempre (non si scopre nulla del legame)
@@ -115,9 +121,11 @@ def test_browser_senza_chiavi_e_prove_mancanti(dati_config, tmp_path, orologio):
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
     senza = ClientBeta(app, dispositivo=False)
     r = senza.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice})
-    assert r.status_code == 401 and r.json()["errore"] == "dispositivo_non_supportato"
-    r = ClientBeta(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": None})
-    assert r.json()["errore"] == "dispositivo_non_supportato"  # shell vecchia o client a mano: nessuna prova
+    assert r.status_code == 401 and r.json()["errore"] == PUBBLICO
+    r = ClientBeta(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: None})
+    assert r.json()["errore"] == PUBBLICO  # shell vecchia o client a mano: nessuna prova
+    # nel registro resta il fatto vero (per France): rifiuto per browser senza chiave
+    assert ("dispositivo_rifiutato", "dispositivo_non_supportato") in [(x["evento"], x["oggetto"]) for x in righe(app)]
     app.state.esercizi.chiudi()
     # senza_chiavi = ammetti: entra senza legame, con l'evento
     app2, cfg2, codice2 = app_beta(dati_config, tmp_path / "due", orologio, **{"protezioni.dispositivo.senza_chiavi": "ammetti"})
@@ -133,31 +141,31 @@ def test_sfida_una_volta_sola_scadenza_firma_per_altra_email(dati_config, tmp_pa
     codice_b = invita(cfg, orologio, ALTRA_BETA)
     c = ClientBeta(app)
     prova = c.prova_dispositivo(EMAIL_BETA)
-    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": prova}).status_code == 200
+    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: prova}).status_code == 200
     # la stessa firma rimandata (sfida gia' usata): rifiutata
-    r = c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": prova})
-    assert r.status_code == 401 and r.json()["errore"] == "dispositivo_sfida_scaduta"
+    r = c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: prova})
+    assert r.status_code == 401 and r.json()["errore"] == "avvio_sfida_scaduta"
     # sfida scaduta
     prova = c.prova_dispositivo(EMAIL_BETA)
     orologio.ora += timedelta(seconds=cfg.prendi("protezioni", "dispositivo", "secondi_validita_sfida") + 1)
-    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": prova}).json()["errore"] \
-        == "dispositivo_sfida_scaduta"
+    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: prova}).json()["errore"] \
+        == "avvio_sfida_scaduta"
     # firma fatta per un'altra email: non vale per questa (il browser di B prova a usarla per A)
     b = ClientBeta(app)
     prova_b = b.prova_dispositivo(ALTRA_BETA)
     r = b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b,
-                                     "dispositivo": {**c.prova_dispositivo(EMAIL_BETA), "sfida": prova_b["sfida"]}})
-    assert r.json()["errore"] == "dispositivo_rifiutato"
+                                     CAMPO_ACCESSO: {**c.prova_dispositivo(EMAIL_BETA), "sfida": prova_b["sfida"]}})
+    assert r.json()["errore"] == PUBBLICO
     # campi troppo lunghi o firma mancante: rifiuto senza calcoli
     lunga = {**b.prova_dispositivo(ALTRA_BETA), "firma": "A" * 1000}
-    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, "dispositivo": lunga}).json()["errore"] \
-        == "dispositivo_rifiutato"
+    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, CAMPO_ACCESSO: lunga}).json()["errore"] \
+        == PUBBLICO
     senza_firma = {**b.prova_dispositivo(ALTRA_BETA), "firma": None}
-    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, "dispositivo": senza_firma}).json()["errore"] \
-        == "dispositivo_rifiutato"
-    rotta = {**b.prova_dispositivo(ALTRA_BETA), "chiave_pubblica": "A" * 87}  # non e' un punto della curva
-    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, "dispositivo": rotta}).json()["errore"] \
-        == "dispositivo_rifiutato"
+    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, CAMPO_ACCESSO: senza_firma}).json()["errore"] \
+        == PUBBLICO
+    rotta = {**b.prova_dispositivo(ALTRA_BETA), CAMPO_SIGILLO: "A" * 87}  # non e' un punto della curva
+    assert b.post("/api/accesso", json={"email": ALTRA_BETA, "codice": codice_b, CAMPO_ACCESSO: rotta}).json()["errore"] \
+        == PUBBLICO
     app.state.esercizi.chiudi()
 
 
@@ -169,8 +177,8 @@ def test_solo_registro_entra_e_lascia_traccia(dati_config, tmp_path, orologio, s
     assert secondo.get("/api/stato?lingua=it").status_code == 200
     c = ClientBeta(app)
     prova = c.prova_dispositivo(EMAIL_BETA)
-    c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": prova})
-    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": prova}).status_code == 200
+    c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: prova})
+    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: prova}).status_code == 200
     motivi = [x["oggetto"] for x in righe(app) if x["evento"] == "dispositivo_diverso"]
     assert "altro_browser" in motivi and "sfida_scaduta" in motivi
     assert primo.coppia[1] in app.state.dispositivi.contenitore.leggi(f"{id_di(cfg, orologio)}.json")
@@ -180,7 +188,7 @@ def test_solo_registro_entra_e_lascia_traccia(dati_config, tmp_path, orologio, s
 def test_spento_nessun_controllo(dati_config, tmp_path, orologio, senza_controllo_profilo):
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio, **{"protezioni.dispositivo.modo": "spento"})
     c = ClientBeta(app)
-    assert c.get("/api/dispositivo/sfida").json() == {"attivo": False}
+    assert c.get(ROTTA_SFIDA).json() == {"attivo": False}
     assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).status_code == 200
     assert ClientBeta(app, dispositivo=False).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).status_code == 200
     assert not [x for x in righe(app) if x["evento"].startswith("dispositivo")]
@@ -192,14 +200,14 @@ def test_piu_browser_per_invito_e_tetto_delle_sfide(dati_config, tmp_path, orolo
                                                                      "protezioni.dispositivo.sfide_massime_in_memoria": 2})
     entra(app, EMAIL_BETA, codice)
     entra(app, EMAIL_BETA, codice)
-    assert ClientBeta(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == "dispositivo_rifiutato"
+    assert ClientBeta(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == PUBBLICO
     assert len(app.state.dispositivi.chiavi(id_di(cfg, orologio))) == 2
     c = ClientBeta(app, chiave=nuova_coppia_di_prova())
     vecchia = c.prova_dispositivo(EMAIL_BETA)
-    c.get("/api/dispositivo/sfida")
-    c.get("/api/dispositivo/sfida")  # tetto 2: la sfida piu' vecchia esce dalla memoria
-    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, "dispositivo": vecchia}).json()["errore"] \
-        == "dispositivo_sfida_scaduta"
+    c.get(ROTTA_SFIDA)
+    c.get(ROTTA_SFIDA)  # tetto 2: la sfida piu' vecchia esce dalla memoria
+    assert c.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice, CAMPO_ACCESSO: vecchia}).json()["errore"] \
+        == "avvio_sfida_scaduta"
     app.state.esercizi.chiudi()
 
 
@@ -247,7 +255,7 @@ def test_libera_dispositivo_dallo_strumento(dati_config, tmp_path, orologio):
                                 **{"percorsi_file.cartella_stato_studenti": str(tmp_path / "stato")})
     entra(app, EMAIL_BETA, codice)
     nuovo = ClientBeta(app)
-    assert nuovo.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == "dispositivo_rifiutato"
+    assert nuovo.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == PUBBLICO
     stampate: list[str] = []
     assert strumento_inviti.main(["libera-dispositivo", "--email", EMAIL_BETA], cfg=cfg, orologio=orologio,
                                  stampa=stampate.append) == 0

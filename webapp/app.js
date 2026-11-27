@@ -313,7 +313,7 @@ function marchio() {
 
 // PROTEZIONI P1: motivi di un 401 che il server spiega (campo "errore"); ognuno ha il testo omonimo in
 // config/interfaccia.json. Qualunque altro motivo resta il generico accesso_negato, come sempre.
-const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita", "dispositivo_rifiutato", "dispositivo_non_supportato"];
+const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita", "avvio_non_riconosciuto"];
 const testoAccesso = (motivo) => t(MOTIVI_ACCESSO.includes(motivo) ? motivo : "accesso_negato");
 
 function mostraAccesso(motivo) {
@@ -545,6 +545,7 @@ function testata() {
         h("div", { class: "salute-riempimento", id: "salute-riempimento", style: `width:${quota}%` })),
       h("span", { class: "salute-valore", id: "salute-valore" }, `${st.salute}/${st.salute_massima}`)),
     h("div", { class: "record", title: t("record") }, icona("coppa"), h("span", {}, t("record"), ": ", h("b", {}, record))),
+    pulsanteSegnala(),  // MESSAGGI-SEGNALA: «Segnala» nella testata (null se le segnalazioni sono spente)
     selettoreLingua(),
     h("button", { class: "btn btn-fantasma", onclick: esci }, t("esci")));
 }
@@ -2512,22 +2513,25 @@ function disegnaFineDebriefing(vuoto) {
  *    ECDSA P-256 NON esportabile (crypto.subtle.generateKey con extractable = false) e la custodisce in IndexedDB, l'unico
  *    magazzino che conserva un CryptoKey cosi' com'e' (localStorage conserva testo, e un testo si copia). La meta' privata
  *    non si puo' leggere, nemmeno da questa pagina: si puo' solo chiederle di firmare. A ogni accesso la shell chiede una
- *    sfida al server (GET /api/dispositivo/sfida) e firma <prefisso>|<email>|<sfida>; le decisioni (registrare, rifiutare)
- *    le prende solo il server. Un browser che non puo' custodire la chiave lo dichiara ({supportato: false}): che cosa
+ *    sfida al server (GET /api/avvio/sfida) e firma <prefisso>|<email>|<sfida>; le decisioni (registrare, rifiutare)
+ *    le prende solo il server. Un browser che non puo' custodire la chiave lo dichiara ({pronto: false}): che cosa
  *    succede lo decide la config del server (protezioni.dispositivo.senza_chiavi). Uscire («Esci») NON butta la chiave.
- * 2. Pulsante fisso «Segnala» (server: corso/segnalazioni.py): categoria, testo, schermata facoltativa (incollata,
+ *    MESSAGGI-SEGNALA (27/11/2026): cio' che si vede negli strumenti del browser e' neutro (rotta, campi, magazzino,
+ *    messaggi della console); un rifiuto arriva con il codice generico di config (avvio_non_riconosciuto).
+ * 2. Pulsante «Segnala» nella testata (MESSAGGI-SEGNALA; prima fisso in basso a destra) (server: corso/segnalazioni.py): categoria, testo, schermata facoltativa (incollata,
  *    allegata o catturata con getDisplayMedia, sempre col consenso del browser), ridotta e compressa qui con le regole
  *    che manda il server (GET /api/segnalazioni/regole): nessun valore scritto in questo blocco. */
 
 // nomi del magazzino della chiave e algoritmi del protocollo (come i nomi delle tabelle: parte del formato, non parametri)
-const DISPOSITIVO_MAGAZZINO = "corso_dispositivo";
+const DISPOSITIVO_MAGAZZINO = "corso_avvio";
 const DISPOSITIVO_VERSIONE_MAGAZZINO = 1;
-const DISPOSITIVO_ARCHIVIO = "chiavi";
-const DISPOSITIVO_RIGA = "chiave_v1";
+const DISPOSITIVO_ARCHIVIO = "stato";
+const DISPOSITIVO_RIGA = "avvio_v1";
 const DISPOSITIVO_ALGORITMO = "ECDSA-P256-SHA256";  // deve coincidere con quello dichiarato dal server nella sfida
 const DISPOSITIVO_ALGO_CHIAVE = { name: "ECDSA", namedCurve: "P-256" };
 const DISPOSITIVO_ALGO_FIRMA = { name: "ECDSA", hash: { name: "SHA-256" } };
-const DISPOSITIVO_SFIDA_SCADUTA = "dispositivo_sfida_scaduta";
+const DISPOSITIVO_SFIDA_SCADUTA = "avvio_sfida_scaduta";
+const DISPOSITIVO_ROTTA_SFIDA = "/api/avvio/sfida";  // la stessa di corso/dispositivo_segnalazioni_rotte.py (ROTTA_SFIDA)
 
 const DISPOSITIVO = (() => {
   function supportato() {
@@ -2594,27 +2598,27 @@ const DISPOSITIVO = (() => {
     })).catch((e) => {
       // una chiave che non si riesce a CONSERVARE sarebbe peggio di nessuna (una nuova a ogni accesso = sempre «un altro
       // browser»): il browser si dichiara non adatto e il server decide (dispositivo_non_supportato)
-      console.error("chiave del dispositivo non disponibile:", e && e.message);
+      console.error("avvio: preparazione non riuscita:", e && e.message);
       return null;
     });
   }
 
-  /** La prova da mandare con l'accesso: firma della sfida, oppure {supportato: false}. */
+  /** La prova da mandare con l'accesso: firma della sfida, oppure {pronto: false}. */
   async function presenta(sfida, email) {
     if (sfida.algoritmo !== DISPOSITIVO_ALGORITMO) {
-      console.error("algoritmo della sfida non previsto dalla shell:", sfida.algoritmo);
-      return { supportato: false };
+      console.error("avvio: versione non prevista dalla shell:", sfida.algoritmo);
+      return { pronto: false };
     }
     const c = await coppia();
-    if (!c) return { supportato: false };
+    if (!c) return { pronto: false };
     try {
       const pubblica = base64url(await window.crypto.subtle.exportKey("raw", c.pubblica));
       const testo = [sfida.prefisso, String(email || "").trim().toLowerCase(), sfida.sfida].join("|");
       const firma = base64url(await window.crypto.subtle.sign(DISPOSITIVO_ALGO_FIRMA, c.privata, new window.TextEncoder().encode(testo)));
-      return { supportato: true, chiave_pubblica: pubblica, sfida: sfida.sfida, firma };
+      return { pronto: true, sigillo: pubblica, sfida: sfida.sfida, firma };
     } catch (e) {
-      console.error("firma del dispositivo non riuscita:", e && e.message);
-      return { supportato: false };
+      console.error("avvio: preparazione non riuscita:", e && e.message);
+      return { pronto: false };
     }
   }
 
@@ -2622,8 +2626,8 @@ const DISPOSITIVO = (() => {
 })();
 
 async function chiediSfida() {
-  const r = await fetch("/api/dispositivo/sfida", { credentials: "same-origin" });
-  if (!r.ok) throw new Error(`sfida del dispositivo: HTTP ${r.status}`);
+  const r = await fetch(DISPOSITIVO_ROTTA_SFIDA, { credentials: "same-origin" });
+  if (!r.ok) throw new Error(`avvio: HTTP ${r.status}`);
   return r.json();
 }
 
@@ -2633,7 +2637,7 @@ async function accessoConDispositivo(email, codice) {
   for (const ultimo of [false, true]) {
     const corpo = { email, codice };
     const sfida = await chiediSfida();
-    if (sfida.attivo) corpo.dispositivo = await DISPOSITIVO.presenta(sfida, email);
+    if (sfida.attivo) corpo.avvio = await DISPOSITIVO.presenta(sfida, email);  // nome neutro in viaggio (CAMPO_ACCESSO)
     r = await api("POST", "/api/accesso", corpo);
     if (ultimo || !(r.status === 401 && r.dati.errore === DISPOSITIVO_SFIDA_SCADUTA)) break;
   }
@@ -2641,10 +2645,11 @@ async function accessoConDispositivo(email, codice) {
   return r;
 }
 
-/** Nota della pagina d'accesso «il primo accesso lega l'invito a questo browser» (solo con il legame acceso). */
+/** Nota della pagina d'accesso (solo con il legame acceso): dal 27/11/2026 generica, «usa il browser di tutti i giorni,
+ *  non una finestra anonima» (MESSAGGI-SEGNALA: non dice piu' che l'invito si lega al browser). */
 function notaDispositivo() {
-  const nota = h("p", { class: "accesso-nota-dispositivo", id: "nota-dispositivo", hidden: true });
-  chiediSfida().then((s) => { if (s.attivo) { nota.textContent = t("dispositivo_nota_accesso"); nota.hidden = false; } })
+  const nota = h("p", { class: "accesso-nota", id: "nota-accesso", hidden: true });
+  chiediSfida().then((s) => { if (s.attivo) { nota.textContent = t("accesso_nota_finestra"); nota.hidden = false; } })
     .catch((e) => console.error(e.message));
   return nota;
 }
@@ -2652,8 +2657,19 @@ function notaDispositivo() {
 // ------------------------------------------------------------------ pulsante «Segnala»
 let regoleSegnala = null;
 
+// MESSAGGI-SEGNALA (27/11/2026, decisione di France): il pulsante sta nella testata, accanto alla lingua, cosi' non copre
+// mai la pagina (mappa, finestre della scheda, Officina, esercizi). testata() lo disegna a ogni ridisegno se le regole
+// sono gia' arrivate; montaSegnala lo inserisce nella testata gia' disegnata la prima volta. Mai sulla pagina d'accesso.
 function smontaSegnala() {
+  regoleSegnala = null;
   document.getElementById("segnala-pulsante")?.remove();
+}
+
+function pulsanteSegnala() {
+  if (!regoleSegnala) return null;
+  return h("button", { class: "btn btn-fantasma segnala-pulsante", id: "segnala-pulsante", type: "button", title: t("segnala"), "aria-label": t("segnala"), onclick: apriSegnala },
+    h("span", { class: "segnala-icona", "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h11l1 2h4v9h-7l-1-2H4"/></svg>' }),
+    h("span", { class: "segnala-etichetta" }, t("segnala")));
 }
 
 async function montaSegnala() {
@@ -2662,9 +2678,8 @@ async function montaSegnala() {
   if (r.status === 404) return;  // segnalazioni spente in config (segnalazioni.attive): nessun pulsante
   if (!r.ok) { avvisa(`${t("errore")}: /api/segnalazioni/regole HTTP ${r.status}`, "male"); return; }
   regoleSegnala = await r.json();
-  document.body.append(h("button", { class: "segnala-pulsante", id: "segnala-pulsante", type: "button", onclick: apriSegnala },
-    h("span", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h11l1 2h4v9h-7l-1-2H4"/></svg>' }),
-    h("span", {}, t("segnala"))));
+  const lingue = document.querySelector(".testata > .lingue");
+  if (lingue && !document.getElementById("segnala-pulsante")) lingue.before(pulsanteSegnala());
 }
 
 // campi di contesto che la shell sa leggere; la config del server (segnalazioni.contesto.campi_shell) dice quali mandare

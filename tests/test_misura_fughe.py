@@ -51,7 +51,8 @@ def test_profilo_beta_fughe_chiuse(tmp_path, capsys):
     assert {"accesso_ok", "accesso_rifiutato", "sessione_sostituita", "pillola_consegnata", "quota_superata",
             "animazione", "limite_superato", "dispositivo_registrato", "dispositivo_rifiutato"} <= set(dati["F12_eventi"]), dati["F12_eventi"]
     secondo = dati["DISPOSITIVO_secondo_browser"]  # DISPOSITIVO-SEGNALAZIONI
-    assert secondo == {"accesso": 401, "errore": "dispositivo_rifiutato", "sessione_secondo_browser": 401,
+    # MESSAGGI-SEGNALA: il browser riceve il codice neutro (avvio_non_riconosciuto), il registro l'evento vero (sopra)
+    assert secondo == {"accesso": 401, "errore": "avvio_non_riconosciuto", "sessione_secondo_browser": 401,
                        "sessione_browser_legato": 200, "modo": "blocco"}
     off = dati["F5_officina_dopo_livello1"]  # PROTEZIONI P6: Officina aperta dopo il livello 1, il giorno dopo
     assert off["percorso"] == 200 and 0 < off["stati"]["200"] <= 8 and off["animazioni"]["scaricati"] <= off["stati"]["200"]

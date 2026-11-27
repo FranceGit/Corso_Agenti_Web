@@ -17,7 +17,7 @@ from typing import Callable
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .account import MODALITA_INVITI, Sessioni, accedi, modalita_account
 from .catalogo import Catalogo
@@ -45,7 +45,7 @@ from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
 from .finale import Finale
 from .fonti_studente import Ripulitore, registro_sigle
-from .dispositivo import Dispositivi, ProvaDispositivo  # DISPOSITIVO-SEGNALAZIONI
+from .dispositivo import CAMPO_ACCESSO, Dispositivi, ProvaDispositivo  # DISPOSITIVO-SEGNALAZIONI
 from .segnalazioni import Segnalazioni  # DISPOSITIVO-SEGNALAZIONI
 from . import dispositivo_segnalazioni_rotte  # DISPOSITIVO-SEGNALAZIONI
 
@@ -116,7 +116,8 @@ def js_server_vecchio(testi: dict[str, str]) -> str:
 class Accesso(BaseModel):
     email: str
     codice: str
-    dispositivo: ProvaDispositivo | None = None  # DISPOSITIVO-SEGNALAZIONI: prova del browser (corso/dispositivo.py)
+    dispositivo: ProvaDispositivo | None = Field(None, alias=CAMPO_ACCESSO)  # DISPOSITIVO-SEGNALAZIONI: prova del browser
+    # (corso/dispositivo.py; in viaggio col nome neutro CAMPO_ACCESSO, MESSAGGI-SEGNALA)
 
 
 class Risposta(BaseModel):
@@ -215,6 +216,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     registro.collega(limiti, consegna, lambda token: getattr(sessioni.sessione_se_valida(token), "invito", None))
     # DISPOSITIVO-SEGNALAZIONI: legame dell'invito al browser (spento in alpha: non controlla e non scrive nulla)
     dispositivi = Dispositivi(cfg, orologio, archivio.cartella, deposito=deposito)
+    if dispositivi.risposta_pubblica["codice"] not in CODICI_ACCESSO_SPIEGATI:  # MESSAGGI-SEGNALA: la shell deve saperlo spiegare
+        raise ErroreConfigurazione(f"protezioni.dispositivo.risposta_pubblica.codice deve essere fra {CODICI_ACCESSO_SPIEGATI}")
     # file con dati personali su un sistema senza permessi POSIX (Windows): una riga d'avviso nel log, mai in silenzio
     # (con l'archivio postgres questi dati non stanno in file del server: nessun avviso)
     avviso_permessi = dichiara_permessi_file([nome for nome, in_uso in (
@@ -294,7 +297,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     @app.exception_handler(ErroreAccesso)
     async def _accesso(_: Request, e: ErroreAccesso):
         registro.errore_accesso(e)  # PROTEZIONI P3: rifiuti, inviti scaduti, sessioni sostituite
-        return JSONResponse({"errore": e.codice, "messaggio": str(e)}, status_code=401)
+        codice, messaggio = dispositivi.per_il_client(e)  # MESSAGGI-SEGNALA: rifiuti del legame = codice neutro di config
+        return JSONResponse({"errore": codice, "messaggio": messaggio}, status_code=401)
 
     @app.exception_handler(ErroreLimite)
     async def _limite(request: Request, e: ErroreLimite):
