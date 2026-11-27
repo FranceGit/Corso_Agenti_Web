@@ -37,6 +37,27 @@ def variabile_segreto_filigrana(cfg: Config) -> str:
     return cfg.prendi("protezioni", "filigrana_invisibile", "variabile_segreto", tipo=str)
 
 
+CHIAVI_MODO_DISPOSITIVO = ("protezioni", "dispositivo", "modo")
+MODO_DISPOSITIVO_SPENTO = "spento"
+
+
+def modo_dispositivo_del_profilo(cfg: Config) -> str:
+    """DISPOSITIVO-SEGNALAZIONI: il modo del legame al dispositivo scritto nel file del profilo beta
+    (protezioni.file_profili.beta, oggi 'blocco'). Il controllo d'avvio pretende QUEL valore: un file di aggiunte
+    (--sopra) non lo puo' cambiare. Nel file deve esserci, e non puo' essere 'spento'."""
+    percorso = RADICE_PROGETTO / cfg.prendi("protezioni", "file_profili", PROFILO_BETA, tipo=str)
+    nodo = leggi_json(percorso)
+    for chiave in CHIAVI_MODO_DISPOSITIVO:
+        if not isinstance(nodo, dict) or chiave not in nodo:
+            raise ErroreConfigurazione(f"{percorso}: manca la chiave '{'.'.join(CHIAVI_MODO_DISPOSITIVO)}' (modo del "
+                                       "legame al dispositivo della beta): il server non parte")
+        nodo = nodo[chiave]
+    if not isinstance(nodo, str) or nodo == MODO_DISPOSITIVO_SPENTO:
+        raise ErroreConfigurazione(f"{percorso}: '{'.'.join(CHIAVI_MODO_DISPOSITIVO)}' non puo' valere {nodo!r} nel "
+                                   f"profilo beta (ammessi i modi diversi da '{MODO_DISPOSITIVO_SPENTO}'): il server non parte")
+    return nodo
+
+
 def profilo(cfg: Config) -> str:
     nome = cfg.prendi("protezioni", "profilo", tipo=str)
     if nome not in PROFILI:
@@ -130,6 +151,7 @@ def verifica_avvio(cfg: Config, ambiente: Mapping[str, str] | None = None) -> st
     _pretendi(cfg, ("account", "cookie_secure"), True)
     _pretendi(cfg, ("account", "sessioni_per_utente"), 1)
     _pretendi(cfg, ("protezioni", "filigrana_invisibile", "attiva"), True)  # PROTEZIONI P5
+    _pretendi(cfg, ("protezioni", "dispositivo", "modo"), modo_dispositivo_del_profilo(cfg))  # DISPOSITIVO-SEGNALAZIONI
     variabile = variabile_segreto_filigrana(cfg)
     minimo = cfg.prendi("protezioni", "filigrana_invisibile", "byte_minimi_segreto", tipo=int)
     segreto = ambiente.get(variabile)

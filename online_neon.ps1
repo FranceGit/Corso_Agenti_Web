@@ -12,6 +12,8 @@
 #   ... -Azione revoca -Email nome@esempio.it
 #   ... -Azione proroga -Email nome@esempio.it -Giorni 15
 #   ... -Azione nuovo-codice -Email nome@esempio.it
+#   ... -Azione libera-dispositivo -Email nome@esempio.it   toglie il browser legato all'invito (il prossimo accesso lega quello nuovo)
+#   ... -Azione segnalazioni -Cartella C:\Claude_desktop\Segnalazioni_Corso   scarica le segnalazioni nuove (riassunto + schermate) e le segna lette
 #   ... -Azione registro [-Utente 1a2b3c4d] [-Dal 2026-12-01] [-Al 2026-12-07]
 #   ... -Azione copia -Cartella C:\Claude_desktop\Backup_Corso_Agenti_Web   copia di sicurezza (tenute 14 giorni)
 #   ... -Azione verifica-copia -File C:\Claude_desktop\Backup_Corso_Agenti_Web\copia_corso_....json  (senza database)
@@ -21,7 +23,7 @@
 # Codice d'uscita: 0 = verde, 1 = rosso.
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("migrazioni", "stato", "invito", "inviti", "revoca", "proroga", "nuovo-codice", "registro", "copia", "verifica-copia", "salute")]
+    [ValidateSet("migrazioni", "stato", "invito", "inviti", "revoca", "proroga", "nuovo-codice", "libera-dispositivo", "segnalazioni", "registro", "copia", "verifica-copia", "salute")]
     [string]$Azione,
     [string]$Email = "",
     [string]$Nda = "",
@@ -98,6 +100,8 @@ switch ($Azione) {
         $Comando = @("strumenti\inviti.py", "--archivio", "postgres", "proroga", "--email", $Email, "--giorni", "$Giorni")
     }
     "nuovo-codice" { Richiedi $Email "Email"; $Comando = @("strumenti\inviti.py", "--archivio", "postgres", "nuovo-codice", "--email", $Email) }
+    "libera-dispositivo" { Richiedi $Email "Email"; $Comando = @("strumenti\inviti.py", "--archivio", "postgres", "libera-dispositivo", "--email", $Email) }
+    "segnalazioni" { Richiedi $Cartella "Cartella"; $Comando = @("strumenti\segnalazioni.py", "--archivio", "postgres", "scarica", "--cartella", $Cartella) }
     "registro" {
         $Comando = @("strumenti\registro.py", "--archivio", "postgres")
         if ($Utente -ne "") { $Comando += @("--utente", $Utente) }

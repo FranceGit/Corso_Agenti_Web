@@ -38,9 +38,10 @@ def impronta(testo: str) -> str:
     return hashlib.sha256(testo.encode("utf-8")).hexdigest()[:8]
 
 
-def client(app, ip: str = IP, browser: str = BROWSER) -> ClientBeta:
-    """browser "" = nessuna intestazione del browser (il client di prova altrimenti manda la sua)."""
-    return ClientBeta(app, client=(ip, 50000), headers={"User-Agent": browser})
+def client(app, ip: str = IP, browser: str = BROWSER, chiave=None) -> ClientBeta:
+    """browser "" = nessuna intestazione del browser (il client di prova altrimenti manda la sua).
+    chiave = coppia di chiavi di un altro client (DISPOSITIVO-SEGNALAZIONI: lo stesso browser legato all'invito)."""
+    return ClientBeta(app, client=(ip, 50000), headers={"User-Agent": browser}, chiave=chiave)
 
 
 def entra(app, codice: str, email: str = EMAIL_BETA, **kw) -> ClientBeta:
@@ -91,15 +92,18 @@ def test_eventi_di_una_persona_senza_email_ne_indirizzo_intero(beta, orologio):
     app.state.esercizi.chiudi()
 
     tutte = righe(app)
-    assert [r["evento"] for r in tutte] == ["accesso_ok", "pillola_consegnata", "animazione", "esercizio_scheda", "uscita"]
+    # DISPOSITIVO-SEGNALAZIONI: al primo accesso il browser si lega all'invito (evento dispositivo_registrato)
+    assert [r["evento"] for r in tutte] == ["accesso_ok", "dispositivo_registrato", "pillola_consegnata", "animazione",
+                                            "esercizio_scheda", "uscita"]
     for r in tutte:
         assert set(r) == CAMPI
         assert r["utente"] == io and r["ip"] == IP_TRONCATO and r["dispositivo"] == impronta(BROWSER)
         assert r["ora"].startswith(orologio().date().isoformat()) and r["ora"].endswith("+00:00")
     assert tutte[0]["oggetto"] is None
-    assert tutte[1]["oggetto"] == f"{LIVELLO_1}:{pid}"
-    assert tutte[2]["oggetto"] == comp
-    assert tutte[3]["oggetto"] == f"{LIVELLO_1}:{n}"
+    assert tutte[1]["oggetto"] == "registrato"
+    assert tutte[2]["oggetto"] == f"{LIVELLO_1}:{pid}"
+    assert tutte[3]["oggetto"] == comp
+    assert tutte[4]["oggetto"] == f"{LIVELLO_1}:{n}"
     testo = testo_registro(app)
     assert "@" not in testo and EMAIL_BETA not in testo and IP not in testo and BROWSER not in testo
     # un solo file, quello del giorno (UTC), leggibile solo dall'utente del server
@@ -117,7 +121,8 @@ def test_rifiuti_scadenze_sostituzioni_e_limiti(beta, dati_config, tmp_path, oro
     assert anonimo.post("/api/accesso", json={"email": EMAIL_BETA, "codice": "SBAGLIATO"}).status_code == 401
     # secondo dispositivo: il primo riceve 401 sessione_sostituita
     primo = entra(app, codice)
-    secondo = entra(app, codice, ip=ALTRO_IP, browser=ALTRO_BROWSER)
+    # DISPOSITIVO-SEGNALAZIONI: lo stesso browser legato (stessa chiave) da un'altra rete e con un'altra intestazione
+    secondo = entra(app, codice, ip=ALTRO_IP, browser=ALTRO_BROWSER, chiave=primo.coppia)
     r = primo.get("/api/stato?lingua=it")
     assert r.status_code == 401 and r.json()["errore"] == "sessione_sostituita"
     # quota delle pillole
@@ -129,11 +134,11 @@ def test_rifiuti_scadenze_sostituzioni_e_limiti(beta, dati_config, tmp_path, oro
     # invito scaduto durante l'uso, poi all'accesso
     invito = next(i for i in TabellaInviti(cfg, orologio).elenco() if i.id == io)
     orologio.ora = invito.scade_il - timedelta(hours=1)
-    terzo = entra(app, codice)
+    terzo = entra(app, codice, chiave=primo.coppia)
     orologio.avanza(2)
     r = terzo.get("/api/stato?lingua=it")
     assert r.status_code == 401 and r.json()["errore"] == "invito_scaduto"
-    assert client(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == "invito_scaduto"
+    assert client(app, chiave=primo.coppia).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).json()["errore"] == "invito_scaduto"
 
     tutte = righe(app)
     eventi = [r["evento"] for r in tutte]
@@ -184,7 +189,7 @@ def test_revoca_durante_l_uso_e_sessione_sostituita_dopo_il_riavvio(dati_config,
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
     io = id_di(cfg, orologio)
     primo = entra(app, codice)
-    entra(app, codice, ip=ALTRO_IP)
+    entra(app, codice, ip=ALTRO_IP, chiave=primo.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser legato
     # riavvio del server: le sessioni sostituite tornano con il loro invito (file delle sessioni)
     app2 = crea_app(cfg, orologio=orologio, cartella_stato=tmp_path / "stato", cartella_esercizi=tmp_path / "esercizi")
     vecchio = client(app2)
@@ -192,7 +197,7 @@ def test_revoca_durante_l_uso_e_sessione_sostituita_dopo_il_riavvio(dati_config,
     assert vecchio.get("/api/stato?lingua=it").json()["errore"] == "sessione_sostituita"
     assert [(r["evento"], r["utente"]) for r in righe(app2) if r["evento"] == "sessione_sostituita"] == [("sessione_sostituita", io)]
     # revoca: la sessione aperta finisce, il rifiuto e' attribuito all'invito
-    terzo = entra(app2, codice)
+    terzo = entra(app2, codice, chiave=primo.coppia)
     TabellaInviti(cfg, orologio).revoca(EMAIL_BETA)
     r = terzo.get("/api/stato?lingua=it")
     assert r.status_code == 401 and r.json()["errore"] == "accesso_negato"
@@ -346,7 +351,7 @@ def test_mai_un_email_ne_un_evento_non_previsto(dati_config, tmp_path, orologio)
     with pytest.raises(ErroreDati, match="non previsto"):
         registro.evento("risposta_data", oggetto="x", utente=None)
     assert not list(registro.cartella.glob("*.jsonl"))
-    assert len(EVENTI) == 10
+    assert len(EVENTI) == 15  # DISPOSITIVO-SEGNALAZIONI: + 4 eventi del dispositivo e la segnalazione
 
 
 def test_indirizzi_e_dispositivi_troncati(dati_config, tmp_path, orologio):

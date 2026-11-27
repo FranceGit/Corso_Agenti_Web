@@ -66,12 +66,12 @@ def pg_server():
 @pytest.fixture
 def deposito_pg(pg_server):
     """Archivio postgres sul database di prova, svuotato prima di ogni prova."""
-    from corso.deposito_postgres import T_DOCUMENTI, T_REGISTRO, DepositoPostgres
+    from corso.deposito_postgres import T_ALLEGATI, T_DOCUMENTI, T_REGISTRO, DepositoPostgres
     from esercizi.collaudo.pg_prova import controlla_locale
     cfg = Config(json.loads(FILE_CONFIG.read_text(encoding="utf-8")), "config")
     deposito = DepositoPostgres.apri(cfg, controlla_locale(cfg, pg_server[1]))
     with deposito.banca.connessione() as conn:
-        conn.execute(f"TRUNCATE {T_DOCUMENTI}, {T_REGISTRO}")
+        conn.execute(f"TRUNCATE {T_DOCUMENTI}, {T_REGISTRO}, {T_ALLEGATI}")  # T_ALLEGATI: DISPOSITIVO-SEGNALAZIONI
     yield deposito
     deposito.chiudi()
 

@@ -392,6 +392,12 @@ python strumenti\inviti.py proroga --email nome.cognome@esempio.it --giorni 15
 python strumenti\inviti.py nuovo-codice --email nome.cognome@esempio.it
 ```
 
+**Un browser per tester** (DISPOSITIVO-SEGNALAZIONI, 27/11/2026). Al primo accesso l'invito si lega al browser del tester; da un altro browser (altro computer, altro profilo, finestra anonima, dati del sito cancellati) il tester legge «questo invito è legato a un altro browser: scrivi al responsabile della beta». Se il tester ti scrive perché ha cambiato computer o browser, libera il suo invito (il prossimo accesso riuscito lega il browser nuovo; nel registro resta l'evento `dispositivo_liberato`):
+
+```powershell
+python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\inviti.py libera-dispositivo --email nome.cognome@esempio.it
+```
+
 ### 9.3 Avviare il server in profilo beta
 
 1. **Segreto della filigrana invisibile, una volta sola** (prima della beta): genera 32 byte casuali e **conservane una copia offline** (per esempio su carta o in un gestore di password). Se lo perdi, le copie già consegnate non si possono più attribuire; se lo cambi a beta iniziata, i testi di tutti cambiano e le copie fatte prima si rintracciano solo con il segreto vecchio. Non va mai in un file del progetto.
@@ -443,7 +449,19 @@ Riassunto del registro di una persona (l'id è nella prima colonna di `inviti.py
 python strumenti\registro.py --utente 1a2b3c4d
 ```
 
-Segnali da guardare: molte `sessione_sostituita` per la stessa persona (account condiviso), molte `quota_superata` (tentativi di scarico), indirizzi o dispositivi che cambiano spesso.
+Segnali da guardare: molte `sessione_sostituita` per la stessa persona (account condiviso), molte `quota_superata` (tentativi di scarico), indirizzi o dispositivi che cambiano spesso, `dispositivo_rifiutato` (qualcuno ha provato a entrare con l'invito da un altro browser: se non è il tester che ha cambiato computer, è un invito prestato).
+
+**Segnalazioni dei tester** (pulsante «Segnala», DISPOSITIVO-SEGNALAZIONI). Scarica quelle nuove in una cartella: un riassunto `segnalazioni_AAAA-MM-GG_HHMMSS.md` (categoria, testo, pagina e scheda aperte, id dell'invito) e le schermate `AAAAMMGG_HHMMSS_<id>.jpg`; dopo lo scarico sono segnate come lette (con `--tutte` riscarichi anche quelle già lette). Il riassunto dice l'id dell'invito: per sapere chi è, `inviti.py elenco`.
+
+```powershell
+python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\segnalazioni.py scarica --cartella C:\Claude_desktop\Segnalazioni_Corso
+```
+
+Quante sono e quanto spazio usano (tetto `segnalazioni.spazio_totale_byte`, 150 MB, circa 1060 schermate):
+
+```powershell
+python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\segnalazioni.py elenco
+```
 
 **La tabella dei sinonimi va lasciata com'è per tutta la beta** (`dati/filigrana_varianti.json`, approvata il 25/11/2026): cambiarla rende meno leggibili le copie già consegnate. Anche i testi del corso si possono correggere: la filigrana si calcola al momento della consegna; una frase cambiata dopo la copia si riconosce un po' meno, il resto della scheda sì.
 
@@ -455,7 +473,13 @@ Segnali da guardare: molte `sessione_sostituita` per la stessa persona (account 
    ```powershell
    python strumenti\inviti.py --profilo beta chiudi-beta --cancella-dopo-giorni 30
    ```
-4. Se i conteggi sono giusti, cancella i dati di studio (la riga dell'invito resta, con stato «chiuso»: serve a ricondurre una copia trovata dopo).
+4. Se i conteggi sono giusti, cancella i dati di studio e le chiavi dei browser legati (la riga dell'invito resta, con stato «chiuso»: serve a ricondurre una copia trovata dopo). Le segnalazioni restano: si conservano 6 mesi dopo la fine della beta (informativa v03, punto 4.3.2). Passati i 6 mesi, prima la prova a secco (conteggi) e poi la cancellazione (al posto della data d'esempio metti l'ultimo giorno da cancellare; online aggiungi `--archivio postgres` dopo `segnalazioni.py`, dalla finestra con `$env:DATABASE_URL`):
+   ```powershell
+   python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\segnalazioni.py cancella --fino-al 2027-07-31
+   ```
+   ```powershell
+   python C:\Claude_desktop\Game_Development\Corso_Agenti_Web\strumenti\segnalazioni.py cancella --fino-al 2027-07-31 --esegui
+   ```
    ```powershell
    python strumenti\inviti.py --profilo beta chiudi-beta --cancella-dopo-giorni 30 --esegui
    ```
@@ -534,7 +558,7 @@ C:\Claude_desktop\Game_Development\Corso_Agenti_Web\.venv\Scripts\Activate.ps1
    ```powershell
    powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione migrazioni
    ```
-   Deve finire con `ESITO: VERDE` e la riga `schema alla versione 1`. Il risultato è anche in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon_esito.txt` (se è rosso, passa quel file a Claude). Rilanciarlo non fa danni: se non c'è niente di nuovo dice `nulla da applicare`.
+   Deve finire con `ESITO: VERDE` e la riga `schema alla versione 2` (dal 27/11/2026: la migrazione `0002` aggiunge la tabella delle schermate delle segnalazioni). Il risultato è anche in `C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon_esito.txt` (se è rosso, passa quel file a Claude). Rilanciarlo non fa danni: se non c'è niente di nuovo dice `nulla da applicare`.
 
 #### Passo 4 — Il segreto della filigrana
 
@@ -577,7 +601,7 @@ powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Cors
    - `DATABASE_URL`: incolla la DSN di Neon (passo 2);
    - `CORSO_FILIGRANA_SEGRETO`: incolla il segreto della filigrana (passo 4).
    Non scriverle da nessun'altra parte.
-5. Premi **Apply** (o **Deploy Blueprint**). Render installa le librerie e avvia il server: segui il log nella pagina del servizio (**Logs**). Il primo deploy dura qualche minuto. Tutto bene se nel log compaiono, in quest'ordine: `schema alla versione 1`, `archivio postgres pronto`, `Profilo: beta`, `filigrana invisibile ATTIVA (profilo beta)` (quest'ultima riga dal 27/11/2026; prima non compariva perche' il log non era ancora pronto: senza segreto valido, comunque, il server della beta non parte). Se il log dice che il server non parte, la riga d'errore dice che cosa manca (variabile vuota, database che non risponde, schema da aggiornare, tabella degli inviti assente): sistemalo e premi **Manual Deploy** → **Deploy latest commit**.
+5. Premi **Apply** (o **Deploy Blueprint**). Render installa le librerie e avvia il server: segui il log nella pagina del servizio (**Logs**). Il primo deploy dura qualche minuto. Tutto bene se nel log compaiono, in quest'ordine: `schema alla versione 2`, `archivio postgres pronto`, `Profilo: beta`, `filigrana invisibile ATTIVA (profilo beta)` (quest'ultima riga dal 27/11/2026; prima non compariva perche' il log non era ancora pronto: senza segreto valido, comunque, il server della beta non parte). Se il log dice che il server non parte, la riga d'errore dice che cosa manca (variabile vuota, database che non risponde, schema da aggiornare, tabella degli inviti assente): sistemalo e premi **Manual Deploy** → **Deploy latest commit**.
 6. In alto nella pagina del servizio c'è l'indirizzo, per esempio `https://corso-agenti-beta.onrender.com`.
 
 #### Passo 7 — Controllo di salute dal PC
@@ -588,7 +612,7 @@ Al posto dell'indirizzo d'esempio metti quello del passo 6.6 (se il server era s
 powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione salute -Indirizzo https://corso-agenti-beta.onrender.com
 ```
 
-Deve dire `"stato":"pronto"`, `"archivio":"postgres"`, `"schema":1` ed `ESITO: VERDE`.
+Deve dire `"stato":"pronto"`, `"archivio":"postgres"`, `"schema":2` ed `ESITO: VERDE`.
 
 #### Passo 8 — Prima prova nel browser
 
@@ -610,6 +634,20 @@ Nell'uscita del passo 8, la riga `indirizzi (troncati):` deve contenere il **tuo
 2. Ricarica la pagina del corso nel browser: devi essere **ancora dentro** (la sessione è nel database), con la stessa salute e le stesse schede superate.
 3. Rilancia il registro (passo 8): ci sono ancora le righe di prima.
 4. Facoltativo: non toccare il corso per più di 15 minuti (Render lo spegne), poi riaprilo: dopo la pagina d'attesa di Render ritrovi tutto.
+
+#### Passo 10-bis — Un tester ha cambiato browser; scaricare le segnalazioni (DISPOSITIVO-SEGNALAZIONI)
+
+Dalla finestra con `$env:DATABASE_URL`. Un tester ti scrive che vede «questo invito è legato a un altro browser» perché ha cambiato computer o browser: libera il suo invito (il prossimo accesso lega il browser nuovo):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione libera-dispositivo -Email nome.cognome@esempio.it
+```
+
+Segnalazioni nuove dei tester (riassunto markdown + schermate nella cartella, poi segnate come lette):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Claude_desktop\Game_Development\Corso_Agenti_Web\online_neon.ps1 -Azione segnalazioni -Cartella C:\Claude_desktop\Segnalazioni_Corso
+```
 
 #### Passo 11 — Copia di sicurezza (ogni giorno, conservate 14 giorni)
 

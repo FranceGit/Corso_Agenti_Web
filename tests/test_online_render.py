@@ -260,7 +260,8 @@ def test_strumento_delle_migrazioni(cfg_base, pg_server, monkeypatch):
     with banca.connessione() as conn:
         tabelle = {r[0] for r in conn.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'").fetchall()}
     banca.chiudi()
-    assert tabelle == {"corso_meta", "corso_documenti", "corso_registro", "corso_migrazioni"}
+    assert tabelle == {"corso_meta", "corso_documenti", "corso_registro", "corso_migrazioni",
+                       "corso_allegati"}  # DISPOSITIVO-SEGNALAZIONI: migrazione 0002
 
 
 # ------------------------------------------------------------ le prove non toccano mai il database vero

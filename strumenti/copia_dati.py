@@ -17,6 +17,7 @@ Le DSN non compaiono mai per intero (senza password). Codice d'uscita 0; 1 se la
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import sys
@@ -31,7 +32,7 @@ sys.path.insert(0, str(RADICE))
 from corso.config import Config, carica_config  # noqa: E402
 from corso.deposito import SPAZIO_INVITI  # noqa: E402
 from corso.deposito_postgres import (  # noqa: E402
-    T_DOCUMENTI, T_REGISTRO, BancaDati, dsn_da_ambiente, oscura_dsn, traduci_errori,
+    T_ALLEGATI, T_DOCUMENTI, T_REGISTRO, BancaDati, dsn_da_ambiente, oscura_dsn, traduci_errori,
 )
 from corso.errori import ErroreDati, ErrorePiattaforma  # noqa: E402
 
@@ -59,12 +60,17 @@ class Copia:
                     f"SELECT spazio, nome, testo, versione FROM {T_DOCUMENTI} ORDER BY spazio, nome COLLATE \"C\"").fetchall()]
                 registro = [{"giorno": r[0].isoformat(), "riga": r[1]} for r in conn.execute(
                     f"SELECT giorno, riga FROM {T_REGISTRO} ORDER BY n").fetchall()]
-        return {"documenti": documenti, "registro": registro}
+                # DISPOSITIVO-SEGNALAZIONI: le schermate delle segnalazioni (migrazione 0002), in base64 nella copia
+                allegati = [{"spazio": r[0], "nome": r[1], "dati": base64.b64encode(bytes(r[2])).decode("ascii")}
+                            for r in conn.execute(f"SELECT spazio, nome, dati FROM {T_ALLEGATI} "
+                                                  "ORDER BY spazio, nome COLLATE \"C\"").fetchall()]
+        return {"documenti": documenti, "registro": registro, "allegati": allegati}
 
     @traduci_errori
     def vuoto(self) -> bool:
         with self.banca.connessione() as conn:
-            return not conn.execute(f"SELECT EXISTS (SELECT 1 FROM {T_DOCUMENTI}) OR EXISTS (SELECT 1 FROM {T_REGISTRO})").fetchone()[0]
+            return not conn.execute(f"SELECT EXISTS (SELECT 1 FROM {T_DOCUMENTI}) OR EXISTS (SELECT 1 FROM {T_REGISTRO}) "
+                                    f"OR EXISTS (SELECT 1 FROM {T_ALLEGATI})").fetchone()[0]
 
     @traduci_errori
     def scrivi_tutto(self, dati: dict) -> None:
@@ -76,6 +82,9 @@ class Copia:
                 for r in dati["registro"]:
                     conn.execute(f"INSERT INTO {T_REGISTRO} (giorno, riga) VALUES (%s, %s)",
                                  (date.fromisoformat(r["giorno"]), r["riga"]))
+                for a in dati["allegati"]:
+                    conn.execute(f"INSERT INTO {T_ALLEGATI} (spazio, nome, dati) VALUES (%s, %s, %s)",
+                                 (a["spazio"], a["nome"], base64.b64decode(a["dati"])))
 
 
 def conteggi(dati: dict) -> list[str]:
@@ -86,7 +95,8 @@ def conteggi(dati: dict) -> list[str]:
     righe = [f"documenti: {len(dati['documenti'])} (" + ", ".join(f"{k} {v}" for k, v in sorted(per_spazio.items())) + ")",
              f"inviti nella tabella: {n_inviti}",
              f"righe del registro: {len(dati['registro'])} in {len(giorni)} giorni"
-             + (f" (dal {giorni[0]} al {giorni[-1]})" if giorni else "")]
+             + (f" (dal {giorni[0]} al {giorni[-1]})" if giorni else ""),
+             f"allegati (schermate delle segnalazioni): {len(dati['allegati'])}"]
     return righe
 
 
@@ -98,6 +108,10 @@ def leggi_copia(file: Path) -> dict:
     if not isinstance(dati, dict) or dati.get("formato") != FORMATO or not isinstance(dati.get("documenti"), list) \
             or not isinstance(dati.get("registro"), list) or not isinstance(dati.get("schema"), int):
         raise ErroreDati(f"{file}: non e' una copia del corso (formato atteso {FORMATO})")
+    # DISPOSITIVO-SEGNALAZIONI: le copie dello schema 1 non hanno allegati (la tabella nasce con la migrazione 0002)
+    dati.setdefault("allegati", [])
+    if not isinstance(dati["allegati"], list):
+        raise ErroreDati(f"{file}: il campo allegati deve essere un elenco")
     return dati
 
 

@@ -41,15 +41,18 @@ function ambiente(lingua, api) {
   const dom = new JSDOM("<!doctype html><body><div id='radice'></div><main id='principale'></main></body>");
   const doc = dom.window.document;
   const testi = Object.fromEntries(Object.entries(interfaccia).filter(([k]) => !k.startsWith("_")).map(([k, v]) => [k, v[lingua]]));
-  const nomi = ["h", "t", "mostraAccesso", "disegnaQuotaPillole"];
+  // DISPOSITIVO-SEGNALAZIONI: smontaSegnala e' quella vera; la prova del browser e la nota sono sostituite (provate da
+  // esercizi/collaudo/flusso_beta.mjs e da tests_js/dispositivo_chrome.mjs): l'accesso passa dallo stesso api() di prima
+  const nomi = ["h", "t", "mostraAccesso", "disegnaQuotaPillole", "smontaSegnala"];
   const errori = [], chiamate = [];
   const corpo = `${riga("const MOTIVI_ACCESSO")}\n${riga("const testoAccesso")}\n${nomi.map(sorgente).join("\n")}\nreturn { ${nomi.join(", ")}, MOTIVI_ACCESSO };`;
   const f = new Function("S", "document", "Node", "console", "api", "icona", "radice", "distruggiModulo", "selettoreLingua",
-    "avvia", "disegnaTutto", "marchio", corpo);
+    "avvia", "disegnaTutto", "marchio", "notaDispositivo", "accessoConDispositivo", corpo);
   const S = { testi, lingua, stato: { email: "x" }, vista: "pillola", pid: "P1.1" };
   const fn = f(S, doc, dom.window.Node, { error: (...a) => errori.push(a.join(" ")) }, api,
     () => doc.createElement("i"), doc.getElementById("radice"), () => chiamate.push("distruggiModulo"),
-    () => doc.createElement("span"), async () => chiamate.push("avvia"), () => chiamate.push("disegnaTutto"), () => doc.createElement("span"));
+    () => doc.createElement("span"), async () => chiamate.push("avvia"), () => chiamate.push("disegnaTutto"), () => doc.createElement("span"),
+    () => doc.createElement("p"), (email, codice) => api("POST", "/api/accesso", { email, codice }));
   return { fn, S, doc, win: dom.window, errori, chiamate };
 }
 
@@ -67,7 +70,8 @@ await prova("accesso: il motivo del 401 compare nella pagina, un 401 qualunque n
     assert.equal(S.stato, null);
     fn.mostraAccesso("accesso");  // sessione scaduta o assente (codice di sempre): nessun messaggio
     assert.equal(doc.querySelector(".accesso-errore").textContent, "");
-    for (const motivo of ["sessione_sostituita", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa"]) {
+    for (const motivo of ["sessione_sostituita", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa",
+      "dispositivo_rifiutato", "dispositivo_non_supportato"]) {  // DISPOSITIVO-SEGNALAZIONI: i due motivi nuovi
       fn.mostraAccesso(motivo);
       const riquadro = doc.querySelector(".accesso-errore");
       assert.equal(riquadro.textContent, interfaccia[motivo][lingua]);

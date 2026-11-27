@@ -10,6 +10,14 @@
 // disegno della filigrana; la misura vera e' provata su Chrome da tests_js/layout_chrome.mjs --filigrana), ResizeObserver.
 // Il secondo dispositivo e' un client HTTP (un secondo browser con il suo cookie, senza pagina): basta a far scattare
 // la sostituzione della sessione, che si vede poi nella pagina del primo.
+// DISPOSITIVO-SEGNALAZIONI (27/11/2026): sostituti dichiarati in piu' (jsdom non li ha): WebCrypto = quello di Node
+// (globalThis.crypto, lo stesso algoritmo di Chrome: le firme sono vere e il server le verifica), IndexedDB = un
+// magazzino in memoria minimo (MagazzinoFinto, qui sotto: apri / transazione / get / put / delete), createImageBitmap e
+// canvas.toBlob = una «compressione» che restituisce un JPEG minimo con le misure della tela (il server ne legge
+// firma e misure), URL.createObjectURL. I client HTTP sono browser con la loro coppia di chiavi WebCrypto; quando un
+// client deve essere lo STESSO browser della pagina (sessione unica, P5) firma con la chiave custodita nel magazzino
+// della pagina. Il copione prova: legame al primo accesso, secondo browser rifiutato (HTTP e pagina, con il testo per il
+// tester), libera-dispositivo da strumento, segnalazione con schermata incollata e scaricata con lo strumento di France.
 // Uscita: 0 = verde, 1 = rosso; una riga "AVVISI: ..." elenca cio' che e' saltato senza essere un guasto (P5).
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
@@ -22,6 +30,7 @@ const RADICE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", 
 const BETA = JSON.parse(fs.readFileSync(path.join(RADICE, "esercizi", "collaudo", "flusso_beta.json"), "utf8"));
 const F = BETA.flusso;
 const INTERFACCIA = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "interfaccia.json"), "utf8"));
+const SEGNALAZIONI = JSON.parse(fs.readFileSync(path.join(RADICE, "config", "piattaforma.json"), "utf8")).segnalazioni;  // regole vere
 const testo = (chiave, lingua, valori = {}) => INTERFACCIA[chiave][lingua].replace(/\{(\w+)\}/g, (_, k) => String(valori[k]));
 
 function argomento(nome) {
@@ -114,6 +123,68 @@ function client() {
 }
 const pagina = client();  // il browser simulato del tester A (la shell vera)
 
+// ------------------------------------------------------------------ DISPOSITIVO-SEGNALAZIONI: chiavi dei browser
+const subtle = globalThis.crypto.subtle;
+const ALGO_CHIAVE = { name: "ECDSA", namedCurve: "P-256" };
+const nuovaCoppia = () => subtle.generateKey(ALGO_CHIAVE, false, ["sign", "verify"]);
+const b64u = (buffer) => Buffer.from(buffer).toString("base64url");
+async function provaDispositivo(coppia, email) {
+  const s = await (await fetchNativo(`${BASE}/api/dispositivo/sfida`)).json();
+  if (!s.attivo) return undefined;
+  const testo = [s.prefisso, email.trim().toLowerCase(), s.sfida].join("|");
+  return { supportato: true, chiave_pubblica: b64u(await subtle.exportKey("raw", coppia.publicKey)), sfida: s.sfida,
+    firma: b64u(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, coppia.privateKey, new TextEncoder().encode(testo))) };
+}
+/** Un browser senza pagina: client HTTP con la sua coppia di chiavi (o quella data). */
+async function browser(coppia) {
+  const c = client();
+  c.coppia = coppia || await nuovaCoppia();
+  c.entra = async (email, codice) => c.fetch("/api/accesso", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, codice, dispositivo: await provaDispositivo(c.coppia, email) }) });
+  return c;
+}
+// Magazzino IndexedDB minimo della pagina (sostituto dichiarato): un oggetto per database, una Map per archivio.
+class MagazzinoFinto {
+  constructor() { this.database = new Map(); }
+  open(nome) {
+    const r = { result: null, error: null };
+    setTimeout(() => {
+      const nuovo = !this.database.has(nome);
+      if (nuovo) this.database.set(nome, new Map());
+      const archivi = this.database.get(nome);
+      const db = {
+        objectStoreNames: { contains: (n) => archivi.has(n) },
+        createObjectStore: (n) => { archivi.set(n, new Map()); },
+        transaction: (n) => {
+          const tx = {};
+          const fine = () => setTimeout(() => tx.oncomplete && tx.oncomplete(), 0);
+          tx.objectStore = () => ({
+            get: (k) => { const q = {}; setTimeout(() => { q.result = archivi.get(n).get(k); q.onsuccess && q.onsuccess(); }, 0); return q; },
+            put: (v, k) => { archivi.get(n).set(k, v); fine(); },
+            delete: (k) => { archivi.get(n).delete(k); fine(); },
+          });
+          return tx;
+        },
+      };
+      r.result = db;
+      if (nuovo && r.onupgradeneeded) r.onupgradeneeded();
+      if (r.onsuccess) r.onsuccess();
+    }, 0);
+    return r;
+  }
+  righe() { return [...this.database.values()].flatMap((archivi) => [...archivi.values()].flatMap((m) => [...m.entries()])); }
+  /** La coppia custodita dalla pagina (per i client che devono essere lo STESSO browser). */
+  coppia() { const [, v] = this.righe()[0] || []; return v ? { privateKey: v.privata, publicKey: v.pubblica } : null; }
+  svuota() { const tolte = this.righe(); for (const archivi of this.database.values()) for (const m of archivi.values()) m.clear(); return tolte; }
+  rimetti(righe) { const m = [...[...this.database.values()][0].values()][0]; for (const [k, v] of righe) m.set(k, v); }
+}
+const magazzino = new MagazzinoFinto();
+/** JPEG minimo con le misure date (solo le intestazioni che il server legge: firma e segmento SOF). */
+function jpegFinto(larghezza, altezza) {
+  const sof = [0xff, 0xc0, 0x00, 0x0b, 0x08, altezza >> 8, altezza & 255, larghezza >> 8, larghezza & 255, 0x01, 0x01, 0x11, 0x00];
+  return new Uint8Array([0xff, 0xd8, ...sof, 0xff, 0xd9]);
+}
+
 // ------------------------------------------------------------------ browser simulato con la shell vera
 async function importa(url) {
   const r = await pagina.fetch(url);
@@ -137,7 +208,17 @@ w.SVGElement.prototype.getPointAtLength = function (d) { return { x: d, y: d }; 
 w.SVGElement.prototype.getBBox = function () { return { x: 0, y: 0, width: 10, height: 10 }; };
 w.HTMLCanvasElement.prototype.getContext = function () { return { font: "", measureText: (t) => ({ width: t.length * 7 }) }; };
 w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
-for (const k of ["window", "document", "Node", "HTMLElement", "Event", "localStorage", "requestAnimationFrame", "cancelAnimationFrame", "getComputedStyle", "SVGElement", "Element", "MouseEvent", "KeyboardEvent", "CustomEvent", "ResizeObserver", "MutationObserver", "NodeFilter", "HTMLInputElement", "HTMLSelectElement"]) {
+// DISPOSITIVO-SEGNALAZIONI: sostituti dichiarati in testa al file (WebCrypto di Node, IndexedDB in memoria, compressione)
+Object.defineProperty(w, "crypto", { value: globalThis.crypto, configurable: true });
+Object.defineProperty(w, "indexedDB", { value: magazzino, configurable: true });
+w.TextEncoder = TextEncoder;
+const contestoTela = w.HTMLCanvasElement.prototype.getContext;
+w.HTMLCanvasElement.prototype.getContext = function () { return { ...contestoTela.call(this), drawImage() {} }; };
+w.HTMLCanvasElement.prototype.toBlob = function (fatto, tipo) { fatto(new w.Blob([jpegFinto(this.width, this.height)], { type: tipo })); };
+w.createImageBitmap = async (blob) => ({ width: blob.larghezzaFinta, height: blob.altezzaFinta, close() {} });
+// la shell gira nel contesto di Node (import del modulo): URL e' quello di Node, che non conosce i Blob di jsdom
+for (const u of [w.URL, globalThis.URL]) { u.createObjectURL = () => "blob:schermata-di-prova"; u.revokeObjectURL = () => {}; }
+for (const k of ["window", "document", "Node", "HTMLElement", "Event", "localStorage", "requestAnimationFrame", "cancelAnimationFrame", "getComputedStyle", "SVGElement", "Element", "MouseEvent", "KeyboardEvent", "CustomEvent", "ResizeObserver", "MutationObserver", "NodeFilter", "HTMLInputElement", "HTMLSelectElement", "FileReader", "createImageBitmap"]) {
   globalThis[k] = k === "window" ? w : (typeof w[k] === "function" && /^[a-z]/.test(k) ? w[k].bind(w) : w[k]);
 }
 globalThis.fetch = pagina.fetch;
@@ -196,6 +277,33 @@ try {
     "filigrana: un solo strato aria-hidden, figlio di <body>, fuori dalla barra laterale, senza focus e senza testo nel DOM");
   controlla($$(".filigrana").length === 1 && decodeURIComponent(strato.style.backgroundImage).includes(A.id), "filigrana: disegnata con l'id dell'invito");
 
+  // ---------------------------------------------------------------- 2b. DISPOSITIVO-SEGNALAZIONI: legame al browser
+  controlla(magazzino.coppia() !== null, "primo accesso: la pagina custodisce una coppia di chiavi nel magazzino del browser");
+  const intruso = await browser();
+  const rIntruso = await intruso.entra(A.email, A.codice);
+  controlla(rIntruso.status === 401 && (await rIntruso.json()).errore === "dispositivo_rifiutato",
+    "secondo browser con lo stesso invito e il codice giusto: rifiutato (dispositivo_rifiutato)");
+  controlla((await pagina.fetch("/api/stato?lingua=it")).status === 200, "la sessione del browser legato resta aperta");
+
+  // ---------------------------------------------------------------- 2c. DISPOSITIVO-SEGNALAZIONI: segnalazione con schermata
+  await aspetta(() => $("#segnala-pulsante"), "pulsante fisso «Segnala» presente nella shell");
+  controlla($("#segnala-pulsante").parentElement === d.body, "«Segnala»: figlio di <body>, fuori dalla pagina che si ridisegna");
+  $("#segnala-pulsante").click();
+  await aspetta(() => $("#segnala-finestra") && $("#segnala-categoria").options.length === SEGNALAZIONI.categorie.length,
+    `finestra «Segnala» aperta con ${SEGNALAZIONI.categorie.length} categorie`);
+  $("#segnala-categoria").value = F.segnalazione.categoria;
+  $("#segnala-testo").value = F.segnalazione.testo;
+  const immagineIncollata = new w.Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
+  Object.assign(immagineIncollata, { larghezzaFinta: F.segnalazione.larghezza_schermo, altezzaFinta: F.segnalazione.altezza_schermo });
+  const incolla = new w.Event("paste", { bubbles: true, cancelable: true });
+  incolla.clipboardData = { items: [{ kind: "file", type: "image/png", getAsFile: () => immagineIncollata }] };
+  $("#segnala-testo").dispatchEvent(incolla);
+  await aspetta(() => $("#segnala-anteprima") && !$("#segnala-anteprima").hidden && $("#segnala-anteprima").getAttribute("src")
+    && $("#segnala-stato").textContent === "", "schermata incollata (Ctrl+V): anteprima visibile, nessun errore");
+  $("#segnala-invia").click();
+  await aspetta(() => !$("#segnala-finestra") && $$("#avvisi .avviso").some((a) => a.textContent === it("segnala_grazie")),
+    "segnalazione inviata: finestra chiusa e ringraziamento");
+
   // ---------------------------------------------------------------- 3. prima di studiare: niente animazioni ne' esercizi
   const prime = INFO.pillole_l1.slice(0, INFO.quota);
   const oltre = INFO.pillole_l1[INFO.quota];
@@ -246,8 +354,8 @@ try {
 
   // ---------------------------------------------------------------- 7. secondo dispositivo: il primo viene buttato fuori
   dopoLeFinestre();
-  const secondo = client();
-  controlla((await secondo.entra(A.email, A.codice)).status === 200, "secondo dispositivo con lo stesso invito: entra");
+  const secondo = await browser(magazzino.coppia());  // DISPOSITIVO-SEGNALAZIONI: lo stesso browser legato, un'altra finestra
+  controlla((await secondo.entra(A.email, A.codice)).status === 200, "seconda finestra dello stesso browser legato: entra");
   await apriDallaBarra(prime[1]);
   await aspetta(() => erroreAccesso() === it("sessione_sostituita"), "(F9) primo dispositivo: torna alla pagina d'accesso con il messaggio «altro dispositivo»");
   controlla(!$("#filigrana"), "filigrana assente sulla pagina d'accesso");
@@ -265,11 +373,28 @@ try {
   const vecchio = await fetchNativo(`${BASE}/api/stato?lingua=it`, { headers: { cookie: cookieVecchio } });
   controlla(vecchio.status === 401, "uscita: il cookie di prima non vale piu' (401)");
 
+  // ---------------------------------------------------------------- 8b. DISPOSITIVO-SEGNALAZIONI: browser nuovo e libera-dispositivo
+  dopoLeFinestre();
+  const chiaviDellaPagina = magazzino.svuota();  // la pagina diventa «un altro browser» (magazzino vuoto: chiave nuova)
+  await accedi(A.email, A.codice);
+  await aspetta(() => erroreAccesso() === it("dispositivo_rifiutato"), "pagina da un altro browser: «questo invito e' legato a un altro browser»");
+  await aspetta(() => $("#nota-dispositivo") && !$("#nota-dispositivo").hidden && $("#nota-dispositivo").textContent === it("dispositivo_nota_accesso"),
+    "pagina d'accesso: nota sul legame al primo accesso");
+  const libera = execFileSync(PYTHON, [COLLAUDO, "inviti", cartella, "libera-dispositivo", "--email", A.email], { cwd: RADICE, encoding: "utf8" });
+  controlla(libera.includes("browser legati tolti: 1"), "strumenti/inviti.py libera-dispositivo: browser legato tolto");
+  await accedi(A.email, A.codice);
+  await aspetta(() => voce(prime[0]), "dopo libera-dispositivo il browser nuovo entra e si lega");
+  $$(".testata button").find((b) => b.textContent === it("esci")).click();
+  await aspetta(() => $("#email") && !$("#segnala-pulsante"), "uscita: pagina d'accesso, senza «Segnala»");
+  execFileSync(PYTHON, [COLLAUDO, "inviti", cartella, "libera-dispositivo", "--email", A.email], { cwd: RADICE, encoding: "utf8" });
+  magazzino.svuota();
+  magazzino.rimetti(chiaviDellaPagina);  // si torna al browser di prima per il resto del copione
+
   // ---------------------------------------------------------------- 9. filigrana invisibile (P5): testi diversi per due inviti
   dopoLeFinestre();
   if (INFO.filigrana_invisibile_attiva) {
-    const ca = client();
-    const cb = client();
+    const ca = await browser(magazzino.coppia());  // stesso browser della pagina (A)
+    const cb = await browser();  // il browser di B (primo accesso: si lega)
     controlla((await ca.entra(A.email, A.codice)).status === 200 && (await cb.entra(B.email, B.codice)).status === 200, "(P5) tester A e B entrano");
     const lezione = async (c) => JSON.stringify((await (await c.fetch(`/api/pillole/${conLezione}?lingua=it`)).json()).lezione);
     const primaA = await lezione(ca);
@@ -294,6 +419,21 @@ try {
   avanzaOrologio((INFO.giorni_validita + 1) * 86400);
   await accedi(B.email, B.codice);
   await aspetta(() => erroreAccesso() === it("invito_scaduto"), `invito di B dopo ${INFO.giorni_validita + 1} giorni: «invito scaduto»`);
+
+  // ---------------------------------------------------------------- 11b. DISPOSITIVO-SEGNALAZIONI: lo strumento di France
+  const scaricate = fs.mkdtempSync(path.join(os.tmpdir(), "segnalazioni_"));
+  const uscitaStrumento = execFileSync(PYTHON, [COLLAUDO, "segnalazioni", cartella, "scarica", "--cartella", scaricate], { cwd: RADICE, encoding: "utf8" });
+  const fileScaricati = fs.readdirSync(scaricate);
+  const riassunto = fileScaricati.find((f) => f.endsWith(".md"));
+  const schermata = fileScaricati.find((f) => f.endsWith(".jpg"));
+  const testoRiassunto = riassunto ? fs.readFileSync(path.join(scaricate, riassunto), "utf8") : "";
+  const byteSchermata = schermata ? fs.readFileSync(path.join(scaricate, schermata)) : Buffer.alloc(0);
+  controlla(uscitaStrumento.includes("segnalazioni scaricate: 1, schermate: 1, segnate come lette: 1") && testoRiassunto.includes(F.segnalazione.testo)
+    && testoRiassunto.includes(A.id) && !testoRiassunto.includes(A.email) && schermata && testoRiassunto.includes(schermata),
+    `strumenti/segnalazioni.py scarica: riassunto con testo e id dell'invito (mai l'email) e schermata ${schermata}`);
+  controlla(byteSchermata[0] === 0xff && byteSchermata[1] === 0xd8 && byteSchermata.readUInt16BE(9) === SEGNALAZIONI.immagine.lato_massimo_px,
+    `schermata ridotta nel browser: JPEG con il lato lungo di ${SEGNALAZIONI.immagine.lato_massimo_px} px`);
+  fs.rmSync(scaricate, { recursive: true, force: true });
 
   // ---------------------------------------------------------------- 12. registro degli accessi
   // righe dall'archivio in uso (file della cartella o database postgres di prova, ONLINE-NEON): le legge il server di collaudo

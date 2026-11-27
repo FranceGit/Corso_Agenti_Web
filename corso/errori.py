@@ -31,7 +31,8 @@ class ErroreAccesso(ErrorePiattaforma):
 
 # motivi di un 401 che la shell spiega allo studente (ognuno ha il suo testo in config/interfaccia.json)
 CODICI_ACCESSO_SPIEGATI = ("accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa",
-                           "sessione_sostituita")
+                           "sessione_sostituita",
+                           "dispositivo_rifiutato", "dispositivo_non_supportato")  # DISPOSITIVO-SEGNALAZIONI
 
 
 class TraduzioneMancante(ErrorePiattaforma):

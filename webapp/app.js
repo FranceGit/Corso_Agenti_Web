@@ -313,12 +313,13 @@ function marchio() {
 
 // PROTEZIONI P1: motivi di un 401 che il server spiega (campo "errore"); ognuno ha il testo omonimo in
 // config/interfaccia.json. Qualunque altro motivo resta il generico accesso_negato, come sempre.
-const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita"];
+const MOTIVI_ACCESSO = ["accesso_negato", "invito_scaduto", "invito_non_ancora_valido", "beta_conclusa", "sessione_sostituita", "dispositivo_rifiutato", "dispositivo_non_supportato"];
 const testoAccesso = (motivo) => t(MOTIVI_ACCESSO.includes(motivo) ? motivo : "accesso_negato");
 
 function mostraAccesso(motivo) {
   S.stato = null;
   document.getElementById("filigrana")?.remove();  // PROTEZIONI P4: mai sulla pagina d'accesso
+  smontaSegnala();  // DISPOSITIVO-SEGNALAZIONI: niente «Segnala» sulla pagina d'accesso
   distruggiModulo();
   radice.replaceChildren();
   const err = h("div", { class: "accesso-errore", role: "alert" });
@@ -330,7 +331,7 @@ function mostraAccesso(motivo) {
     onsubmit: async (ev) => {
       ev.preventDefault();
       err.textContent = "";
-      const r = await api("POST", "/api/accesso", { email: email.value, codice: codice.value });
+      const r = await accessoConDispositivo(email.value, codice.value);  // DISPOSITIVO-SEGNALAZIONI
       if (!r.ok) { err.textContent = r.status === 401 ? testoAccesso(r.dati.errore) : (r.dati.messaggio || `HTTP ${r.status}`); return; }
       await avvia();
     },
@@ -346,6 +347,7 @@ function mostraAccesso(motivo) {
       h("h1", {}, t("accesso_titolo")),
       h("p", {}, t("accesso_spiega")),
       form,
+      notaDispositivo(),  // DISPOSITIVO-SEGNALAZIONI
       h("div", { class: "nota-protezione" }, icona("scudo"), t("nota_protezione")))));
   email.focus();
 }
@@ -430,6 +432,7 @@ async function avvia() {
   await caricaCornice();
   S.vista = S.stato.convalescenza ? "debriefing" : "mappa";
   disegnaTutto();
+  await montaSegnala();  // DISPOSITIVO-SEGNALAZIONI: pulsante fisso «Segnala» (solo con segnalazioni.attive)
   if (S.vista === "debriefing") await apriDebriefing();
 }
 
@@ -2501,6 +2504,342 @@ function disegnaFineDebriefing(vuoto) {
         },
       }, t("concludi_ripasso"))))));
 }
+
+/* DISPOSITIVO-SEGNALAZIONI inizio ------------------------------------------------------------------------------
+ * (27/11/2026, decisioni di France; idee riprese da CWEG, client/src/device_id.js e la barra delle segnalazioni)
+ *
+ * 1. Legame dell'invito al browser (server: corso/dispositivo.py). Al primo accesso il browser crea una coppia di chiavi
+ *    ECDSA P-256 NON esportabile (crypto.subtle.generateKey con extractable = false) e la custodisce in IndexedDB, l'unico
+ *    magazzino che conserva un CryptoKey cosi' com'e' (localStorage conserva testo, e un testo si copia). La meta' privata
+ *    non si puo' leggere, nemmeno da questa pagina: si puo' solo chiederle di firmare. A ogni accesso la shell chiede una
+ *    sfida al server (GET /api/dispositivo/sfida) e firma <prefisso>|<email>|<sfida>; le decisioni (registrare, rifiutare)
+ *    le prende solo il server. Un browser che non puo' custodire la chiave lo dichiara ({supportato: false}): che cosa
+ *    succede lo decide la config del server (protezioni.dispositivo.senza_chiavi). Uscire («Esci») NON butta la chiave.
+ * 2. Pulsante fisso «Segnala» (server: corso/segnalazioni.py): categoria, testo, schermata facoltativa (incollata,
+ *    allegata o catturata con getDisplayMedia, sempre col consenso del browser), ridotta e compressa qui con le regole
+ *    che manda il server (GET /api/segnalazioni/regole): nessun valore scritto in questo blocco. */
+
+// nomi del magazzino della chiave e algoritmi del protocollo (come i nomi delle tabelle: parte del formato, non parametri)
+const DISPOSITIVO_MAGAZZINO = "corso_dispositivo";
+const DISPOSITIVO_VERSIONE_MAGAZZINO = 1;
+const DISPOSITIVO_ARCHIVIO = "chiavi";
+const DISPOSITIVO_RIGA = "chiave_v1";
+const DISPOSITIVO_ALGORITMO = "ECDSA-P256-SHA256";  // deve coincidere con quello dichiarato dal server nella sfida
+const DISPOSITIVO_ALGO_CHIAVE = { name: "ECDSA", namedCurve: "P-256" };
+const DISPOSITIVO_ALGO_FIRMA = { name: "ECDSA", hash: { name: "SHA-256" } };
+const DISPOSITIVO_SFIDA_SCADUTA = "dispositivo_sfida_scaduta";
+
+const DISPOSITIVO = (() => {
+  function supportato() {
+    try {
+      return Boolean(window.indexedDB && window.crypto && window.crypto.subtle &&
+        typeof window.crypto.subtle.generateKey === "function" && typeof window.TextEncoder === "function");
+    } catch (e) {
+      return false;  // leggere window.indexedDB puo' sollevare (finestre anonime, dati dei siti bloccati)
+    }
+  }
+
+  function base64url(buffer) {
+    const byte = new Uint8Array(buffer);
+    let testo = "";
+    for (const b of byte) testo += String.fromCharCode(b);
+    return window.btoa(testo).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function apri() {
+    return new Promise((risolvi, rifiuta) => {
+      let richiesta;
+      try { richiesta = window.indexedDB.open(DISPOSITIVO_MAGAZZINO, DISPOSITIVO_VERSIONE_MAGAZZINO); } catch (e) { rifiuta(e); return; }
+      richiesta.onupgradeneeded = () => {
+        if (!richiesta.result.objectStoreNames.contains(DISPOSITIVO_ARCHIVIO)) richiesta.result.createObjectStore(DISPOSITIVO_ARCHIVIO);
+      };
+      richiesta.onsuccess = () => risolvi(richiesta.result);
+      richiesta.onerror = () => rifiuta(richiesta.error);
+      richiesta.onblocked = () => rifiuta(new Error("magazzino bloccato"));  // mai «Entra» fermo per sempre
+    });
+  }
+
+  function leggi(db) {
+    return new Promise((risolvi, rifiuta) => {
+      const r = db.transaction(DISPOSITIVO_ARCHIVIO, "readonly").objectStore(DISPOSITIVO_ARCHIVIO).get(DISPOSITIVO_RIGA);
+      r.onsuccess = () => risolvi(r.result || null);
+      r.onerror = () => rifiuta(r.error);
+    });
+  }
+
+  function scrivi(db, valore) {
+    return new Promise((risolvi, rifiuta) => {
+      const tx = db.transaction(DISPOSITIVO_ARCHIVIO, "readwrite");
+      tx.objectStore(DISPOSITIVO_ARCHIVIO).put(valore, DISPOSITIVO_RIGA);
+      tx.oncomplete = () => risolvi(valore);
+      tx.onerror = () => rifiuta(tx.error);
+      tx.onabort = () => rifiuta(tx.error);
+    });
+  }
+
+  /** La coppia del browser: quella custodita o una nuova (non esportabile). null se non si puo' custodire. Si rilegge
+   *  dal magazzino a ogni accesso (nessuna copia in memoria): se il tester cancella i dati del sito, la pagina lo sa. */
+  function coppia() {
+    if (!supportato()) return Promise.resolve(null);
+    return apri().then((db) => leggi(db).then((riga) => {
+      if (riga && riga.privata && riga.pubblica) return riga;
+      return window.crypto.subtle.generateKey(DISPOSITIVO_ALGO_CHIAVE, false, ["sign", "verify"])
+        .then((c) => scrivi(db, { privata: c.privateKey, pubblica: c.publicKey }))
+        .then((nuova) => {
+          // richiesta al browser di non sgomberare questo magazzino quando lo spazio scarseggia: e' solo una richiesta,
+          // l'esito non cambia niente qui (una chiave persa la libera France: strumenti/inviti.py libera-dispositivo)
+          if (navigator.storage && typeof navigator.storage.persist === "function") navigator.storage.persist().catch(() => false);
+          return nuova;
+        });
+    })).catch((e) => {
+      // una chiave che non si riesce a CONSERVARE sarebbe peggio di nessuna (una nuova a ogni accesso = sempre «un altro
+      // browser»): il browser si dichiara non adatto e il server decide (dispositivo_non_supportato)
+      console.error("chiave del dispositivo non disponibile:", e && e.message);
+      return null;
+    });
+  }
+
+  /** La prova da mandare con l'accesso: firma della sfida, oppure {supportato: false}. */
+  async function presenta(sfida, email) {
+    if (sfida.algoritmo !== DISPOSITIVO_ALGORITMO) {
+      console.error("algoritmo della sfida non previsto dalla shell:", sfida.algoritmo);
+      return { supportato: false };
+    }
+    const c = await coppia();
+    if (!c) return { supportato: false };
+    try {
+      const pubblica = base64url(await window.crypto.subtle.exportKey("raw", c.pubblica));
+      const testo = [sfida.prefisso, String(email || "").trim().toLowerCase(), sfida.sfida].join("|");
+      const firma = base64url(await window.crypto.subtle.sign(DISPOSITIVO_ALGO_FIRMA, c.privata, new window.TextEncoder().encode(testo)));
+      return { supportato: true, chiave_pubblica: pubblica, sfida: sfida.sfida, firma };
+    } catch (e) {
+      console.error("firma del dispositivo non riuscita:", e && e.message);
+      return { supportato: false };
+    }
+  }
+
+  return { supportato, presenta };
+})();
+
+async function chiediSfida() {
+  const r = await fetch("/api/dispositivo/sfida", { credentials: "same-origin" });
+  if (!r.ok) throw new Error(`sfida del dispositivo: HTTP ${r.status}`);
+  return r.json();
+}
+
+/** POST /api/accesso con la prova del browser; una sfida scaduta (riavvio del server) si richiede UNA volta. */
+async function accessoConDispositivo(email, codice) {
+  let r = null;
+  for (const ultimo of [false, true]) {
+    const corpo = { email, codice };
+    const sfida = await chiediSfida();
+    if (sfida.attivo) corpo.dispositivo = await DISPOSITIVO.presenta(sfida, email);
+    r = await api("POST", "/api/accesso", corpo);
+    if (ultimo || !(r.status === 401 && r.dati.errore === DISPOSITIVO_SFIDA_SCADUTA)) break;
+  }
+  if (r.status === 401 && r.dati.errore === DISPOSITIVO_SFIDA_SCADUTA) r.dati.errore = "accesso_negato";
+  return r;
+}
+
+/** Nota della pagina d'accesso «il primo accesso lega l'invito a questo browser» (solo con il legame acceso). */
+function notaDispositivo() {
+  const nota = h("p", { class: "accesso-nota-dispositivo", id: "nota-dispositivo", hidden: true });
+  chiediSfida().then((s) => { if (s.attivo) { nota.textContent = t("dispositivo_nota_accesso"); nota.hidden = false; } })
+    .catch((e) => console.error(e.message));
+  return nota;
+}
+
+// ------------------------------------------------------------------ pulsante «Segnala»
+let regoleSegnala = null;
+
+function smontaSegnala() {
+  document.getElementById("segnala-pulsante")?.remove();
+}
+
+async function montaSegnala() {
+  smontaSegnala();
+  const r = await fetch("/api/segnalazioni/regole", { credentials: "same-origin" });
+  if (r.status === 404) return;  // segnalazioni spente in config (segnalazioni.attive): nessun pulsante
+  if (!r.ok) { avvisa(`${t("errore")}: /api/segnalazioni/regole HTTP ${r.status}`, "male"); return; }
+  regoleSegnala = await r.json();
+  document.body.append(h("button", { class: "segnala-pulsante", id: "segnala-pulsante", type: "button", onclick: apriSegnala },
+    h("span", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h11l1 2h4v9h-7l-1-2H4"/></svg>' }),
+    h("span", {}, t("segnala"))));
+}
+
+// campi di contesto che la shell sa leggere; la config del server (segnalazioni.contesto.campi_shell) dice quali mandare
+const CONTESTO_SEGNALA = {
+  livello: () => S.livello,
+  vista: () => S.vista,
+  pillola: () => S.pid,
+  codice: () => (S.pid && spicchio(S.pid) ? spicchio(S.pid).spicchio.codice : null),
+  scheda: () => (S.pid ? S.scheda : null),
+  anello: () => (S.pid && spicchio(S.pid) ? spicchio(S.pid).anello.numero : null),
+  lingua: () => S.lingua,
+  finestra: () => `${window.innerWidth}x${window.innerHeight}`,
+  ora_browser: () => new Date().toISOString(),
+};
+
+function contestoSegnala() {
+  const contesto = {};
+  for (const campo of regoleSegnala.contesto.campi_shell) {
+    if (!(campo in CONTESTO_SEGNALA)) throw new Error(`campo di contesto «${campo}» dichiarato in config ma sconosciuto alla shell`);
+    const valore = CONTESTO_SEGNALA[campo]();
+    contesto[campo] = valore === undefined ? null : valore;
+  }
+  return contesto;
+}
+
+function blobInBase64(blob) {
+  return new Promise((risolvi, rifiuta) => {
+    const lettore = new FileReader();
+    lettore.onload = () => risolvi(String(lettore.result).split(",", 2)[1]);
+    lettore.onerror = () => rifiuta(lettore.error);
+    lettore.readAsDataURL(blob);
+  });
+}
+
+/** Riduce (lato lungo <= lato_massimo_px) e ricomprime l'immagine con le qualita' di config finche' non sta nel peso.
+ *  Ricomprimere toglie anche i dati nascosti del file (es. la posizione di una foto). */
+async function preparaImmagine(sorgente) {
+  const reg = regoleSegnala.immagine;
+  const bitmap = await createImageBitmap(sorgente);
+  const scala = Math.min(1, reg.lato_massimo_px / Math.max(bitmap.width, bitmap.height));
+  const tela = document.createElement("canvas");
+  tela.width = Math.max(1, Math.round(bitmap.width * scala));
+  tela.height = Math.max(1, Math.round(bitmap.height * scala));
+  tela.getContext("2d").drawImage(bitmap, 0, 0, tela.width, tela.height);
+  if (typeof bitmap.close === "function") bitmap.close();
+  for (const q of reg.qualita) {
+    const blob = await new Promise((risolvi) => tela.toBlob(risolvi, reg.tipo_invio, q));
+    if (blob && blob.size <= reg.byte_massimi) return { blob, tipo: reg.tipo_invio, larghezza: tela.width, altezza: tela.height };
+  }
+  return null;  // troppo pesante anche alla qualita' piu' bassa: lo dice chi chiama (segnala_errore_peso)
+}
+
+function apriSegnala() {
+  const reg = regoleSegnala;
+  let immagine = null;
+  const stato = h("p", { class: "segnala-stato", id: "segnala-stato", role: "status" });
+  const categoria = h("select", { id: "segnala-categoria" },
+    ...reg.categorie.map((c) => h("option", { value: c }, t(`segnala_categoria_${c}`))));
+  const contatore = h("small", { class: "segnala-contatore", id: "segnala-contatore" });
+  const testo = h("textarea", { id: "segnala-testo", rows: "5", maxlength: String(reg.testo_caratteri_massimi), required: true,
+    oninput: () => { contatore.textContent = t("segnala_caratteri", { usati: testo.value.length, massimo: reg.testo_caratteri_massimi }); } });
+  contatore.textContent = t("segnala_caratteri", { usati: 0, massimo: reg.testo_caratteri_massimi });
+  const anteprima = h("img", { class: "segnala-anteprima", id: "segnala-anteprima", alt: t("segnala_anteprima"), hidden: true });
+  const togli = h("button", { class: "btn btn-fantasma", id: "segnala-togli", type: "button", hidden: true,
+    onclick: () => mettiImmagine(null) }, icona("croce"), t("segnala_togli_schermata"));
+  const file = h("input", { type: "file", id: "segnala-file", accept: reg.immagine.tipi_ammessi.join(","), hidden: true,
+    onchange: () => { if (file.files && file.files[0]) usaSorgente(file.files[0]); file.value = ""; } });
+  const allega = h("button", { class: "btn", id: "segnala-allega", type: "button", onclick: () => file.click() }, t("segnala_allega"));
+  const puoCatturare = Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function");
+  const cattura = puoCatturare ? h("button", { class: "btn", id: "segnala-cattura", type: "button", title: t("segnala_cattura_spiega"),
+    onclick: () => catturaSchermo() }, t("segnala_cattura")) : null;
+  const invia = h("button", { class: "btn btn-primario", id: "segnala-invia", type: "button", onclick: () => manda() }, t("segnala_invia"));
+
+  function mettiImmagine(nuova) {
+    if (anteprima.getAttribute("src")) URL.revokeObjectURL(anteprima.src);
+    if (nuova) anteprima.src = URL.createObjectURL(nuova.blob); else anteprima.removeAttribute("src");
+    immagine = nuova;
+    anteprima.hidden = !nuova;
+    togli.hidden = !nuova;
+  }
+
+  async function usaSorgente(sorgente) {
+    stato.textContent = "";
+    if (!sorgente || !String(sorgente.type || "").startsWith("image/")) { stato.textContent = t("segnala_errore_immagine"); return; }
+    try {
+      const pronta = await preparaImmagine(sorgente);
+      if (!pronta) { stato.textContent = t("segnala_errore_peso"); return; }
+      mettiImmagine(pronta);
+    } catch (e) {
+      console.error("schermata non leggibile:", e && e.message);
+      stato.textContent = t("segnala_errore_immagine");
+    }
+  }
+
+  async function catturaSchermo() {
+    let flusso = null;
+    finestra.nodo.style.visibility = "hidden";  // la finestra «Segnala» non deve finire nella schermata
+    try {
+      flusso = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false, preferCurrentTab: true });
+      const video = h("video", { muted: true, playsinline: true });
+      video.srcObject = flusso;
+      await video.play();
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const tela = document.createElement("canvas");
+      tela.width = video.videoWidth;
+      tela.height = video.videoHeight;
+      tela.getContext("2d").drawImage(video, 0, 0);
+      const grezza = await new Promise((r) => tela.toBlob(r, reg.immagine.tipo_invio, reg.immagine.qualita[0]));
+      await usaSorgente(grezza);
+    } catch (e) {
+      console.error("cattura dello schermo:", e && e.message);
+      stato.textContent = t("segnala_errore_cattura");
+    } finally {
+      if (flusso) flusso.getTracks().forEach((traccia) => traccia.stop());
+      finestra.nodo.style.visibility = "";
+    }
+  }
+
+  function incolla(ev) {
+    const voce = [...((ev.clipboardData && ev.clipboardData.items) || [])].find((i) => i.kind === "file" && i.type.startsWith("image/"));
+    if (!voce) return;  // testo incollato nella casella: lo gestisce il browser
+    ev.preventDefault();
+    usaSorgente(voce.getAsFile());
+  }
+
+  async function manda() {
+    stato.textContent = "";
+    const scritto = testo.value.trim();
+    if (!scritto || scritto.length > reg.testo_caratteri_massimi) {
+      stato.textContent = t("segnala_errore_testo", { massimo: reg.testo_caratteri_massimi });
+      testo.focus();
+      return;
+    }
+    let contesto;
+    try { contesto = contestoSegnala(); } catch (e) { stato.textContent = e.message; console.error(e.message); return; }
+    invia.disabled = true;
+    stato.textContent = t("segnala_invio_in_corso");
+    try {
+      const corpo = { categoria: categoria.value, testo: scritto, contesto };
+      if (immagine) corpo.immagine = { tipo: immagine.tipo, dati: await blobInBase64(immagine.blob) };
+      const r = await api("POST", "/api/segnalazioni", corpo);
+      if (r.ok) { finestra.chiudi(); avvisa(t("segnala_grazie"), "ok"); return; }
+      const codici = {
+        segnalazioni_quota: () => t("segnala_errore_quota", { massimo: r.dati.massimo }),
+        segnalazioni_spazio_pieno: () => t("segnala_errore_spazio"),
+        segnalazione_testo: () => t("segnala_errore_testo", { massimo: reg.testo_caratteri_massimi }),
+        segnalazione_immagine: () => t("segnala_errore_immagine"),
+        segnalazione_troppo_grande: () => t("segnala_errore_peso"),
+      };
+      stato.textContent = codici[r.dati.errore] ? codici[r.dati.errore]() : testoErrore(r);
+    } finally {
+      invia.disabled = false;
+    }
+  }
+
+  const finestra = modale(t("segnala_titolo"),
+    h("div", { class: "segnala", id: "segnala-finestra" },
+      h("p", { class: "segnala-spiega" }, t("segnala_spiega")),
+      h("label", { for: "segnala-categoria" }, t("segnala_categoria")), categoria,
+      h("label", { for: "segnala-testo" }, t("segnala_testo")), testo, contatore,
+      h("fieldset", { class: "segnala-schermata" },
+        h("legend", {}, t("segnala_schermata")),
+        h("p", { class: "segnala-incolla" }, t("segnala_incolla")),
+        h("div", { class: "segnala-azioni" }, allega, cattura, file),
+        cattura ? h("small", {}, t("segnala_cattura_spiega")) : null,
+        anteprima, togli),
+      stato,
+      h("div", { class: "segnala-azioni segnala-fondo" }, invia)));
+  finestra.nodo.addEventListener("paste", incolla);
+  const chiudiPrima = finestra.chiudi;
+  finestra.chiudi = () => { mettiImmagine(null); chiudiPrima(); };
+  testo.focus();
+  return finestra;
+}
+/* DISPOSITIVO-SEGNALAZIONI fine -------------------------------------------------------------------------------- */
 
 // ------------------------------------------------------------------ avvio
 

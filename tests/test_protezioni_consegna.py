@@ -83,7 +83,7 @@ def test_la_quota_si_libera_scorrendo_dopo_24_ore(beta, orologio):
         assert pillola(c, pid).status_code == 200
     assert pillola(c, pids[massimo]).status_code == 429
     orologio.avanza(ore - 10 - 0.01)  # un attimo prima delle 24 ore dalla prima consegna
-    c = entra(app, EMAIL_BETA, codice)  # la sessione (12 ore) nel frattempo e' scaduta
+    c = entra(app, EMAIL_BETA, codice, chiave=c.coppia)  # la sessione (12 ore) nel frattempo e' scaduta (stesso browser)
     assert pillola(c, pids[massimo]).status_code == 429
     orologio.avanza(0.02)  # passate 24 ore dalle prime: si liberano quei posti, non gli altri
     for pid in pids[massimo:massimo + meta]:

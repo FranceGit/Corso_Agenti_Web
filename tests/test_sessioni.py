@@ -40,7 +40,9 @@ def test_alpha_nessun_vincolo_due_dispositivi_insieme(client, tmp_path):
 
 
 def test_beta_il_secondo_accesso_chiude_il_primo(dati_config, tmp_path, orologio):
-    app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
+    # DISPOSITIVO-SEGNALAZIONI: telefono e PC sono due browser diversi, quindi l'invito ne lega due (con uno solo il PC
+    # sarebbe rifiutato prima di arrivare alla sessione: tests/test_dispositivo.py). La sessione unica resta la stessa.
+    app, cfg, codice = app_beta(dati_config, tmp_path, orologio, **{"protezioni.dispositivo.browser_per_invito": 2})
     codice_b = invita(cfg, orologio, ALTRA_BETA)
     telefono = entra(app, EMAIL_BETA, codice)
     collega = entra(app, ALTRA_BETA, codice_b)
@@ -95,7 +97,7 @@ def test_sessioni_per_utente_non_valido_ferma_l_avvio(dati_config, orologio, val
 def test_sessioni_ritrovate_dopo_il_riavvio_senza_token_su_disco(dati_config, tmp_path, orologio):
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
     c = entra(app, EMAIL_BETA, codice)
-    vecchio = entra(app, EMAIL_BETA, codice)
+    vecchio = entra(app, EMAIL_BETA, codice, chiave=c.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser legato
     token_chiuso, token = c.cookies.get(cfg.prendi("account", "nome_cookie")), vecchio.cookies.get(cfg.prendi("account", "nome_cookie"))
     f = file_sessioni(cfg, tmp_path / "stato")
     testo = f.read_text(encoding="utf-8")
@@ -172,12 +174,13 @@ def test_controllo_dell_invito_a_ogni_richiesta_chiude_la_sessione(dati_config, 
 
 def test_cookie_secure_secondo_config(dati_config, tmp_path, orologio):
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
-    r = ClientBeta(app).post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice})
+    primo = ClientBeta(app)
+    r = primo.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice})
     cookie = r.headers["set-cookie"].lower()
     assert "secure" in cookie and "httponly" in cookie and "samesite=strict" in cookie
     assert codice.lower() not in cookie
     # su http (senza HTTPS) il browser non rimanda un cookie Secure: la sessione non si apre
-    in_chiaro = TestClient(app)
+    in_chiaro = ClientBeta(app, base_url="http://testserver", chiave=primo.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser
     assert in_chiaro.post("/api/accesso", json={"email": EMAIL_BETA, "codice": codice}).status_code == 200
     assert in_chiaro.get("/api/stato?lingua=it").status_code == 401
 

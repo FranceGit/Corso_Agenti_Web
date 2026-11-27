@@ -45,6 +45,9 @@ from .vocabolario import Vocabolario
 from .guidati import EserciziGuidati
 from .finale import Finale
 from .fonti_studente import Ripulitore, registro_sigle
+from .dispositivo import Dispositivi, ProvaDispositivo  # DISPOSITIVO-SEGNALAZIONI
+from .segnalazioni import Segnalazioni  # DISPOSITIVO-SEGNALAZIONI
+from . import dispositivo_segnalazioni_rotte  # DISPOSITIVO-SEGNALAZIONI
 
 FILE_SHELL = {"index.html": "text/html", "app.js": "text/javascript", "app.css": "text/css"}
 # Moduli comuni della webapp serviti SOLO dopo l'accesso (come le animazioni): il kit delle animazioni, che la
@@ -113,6 +116,7 @@ def js_server_vecchio(testi: dict[str, str]) -> str:
 class Accesso(BaseModel):
     email: str
     codice: str
+    dispositivo: ProvaDispositivo | None = None  # DISPOSITIVO-SEGNALAZIONI: prova del browser (corso/dispositivo.py)
 
 
 class Risposta(BaseModel):
@@ -209,6 +213,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
     # PROTEZIONI P3: registro degli accessi (corso/registro.py); spento in alpha: non scrive nulla
     registro = Registro(cfg, orologio, archivio.cartella, deposito=deposito)
     registro.collega(limiti, consegna, lambda token: getattr(sessioni.sessione_se_valida(token), "invito", None))
+    # DISPOSITIVO-SEGNALAZIONI: legame dell'invito al browser (spento in alpha: non controlla e non scrive nulla)
+    dispositivi = Dispositivi(cfg, orologio, archivio.cartella, deposito=deposito)
     # file con dati personali su un sistema senza permessi POSIX (Windows): una riga d'avviso nel log, mai in silenzio
     # (con l'archivio postgres questi dati non stanno in file del server: nessun avviso)
     avviso_permessi = dichiara_permessi_file([nome for nome, in_uso in (
@@ -363,6 +369,9 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
         except ErroreAccesso:
             limiti.accesso_fallito(dati.email)
             raise
+        # DISPOSITIVO-SEGNALAZIONI: dopo il codice giusto, prima della sessione (un browser rifiutato non chiude quella
+        # del browser legato); un rifiuto e' un 401 con il motivo e l'evento dispositivo_rifiutato nel registro
+        esito_dispositivo = dispositivi.controlla(invito, email, dati.dispositivo)
         motore.stato(email)
         if getattr(app.state, "motore_officina", None) is not None:
             # stato dell'Officina creato qui, una volta sola: la prima apertura fa richieste in parallelo
@@ -370,6 +379,8 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             app.state.motore_officina.stato(email)
         token = sessioni.crea(email, invito)
         registro.evento("accesso_ok", utente=invito)
+        if esito_dispositivo.evento is not None:
+            registro.evento(esito_dispositivo.evento, oggetto=esito_dispositivo.motivo, utente=invito)
         risposta = JSONResponse({"email": email})
         risposta.set_cookie(nome_cookie, token, httponly=True, samesite="strict", secure=cookie_secure,
                             max_age=int(sessioni.durata.total_seconds()))
@@ -527,6 +538,16 @@ def crea_app(cfg: Config | None = None, orologio: Callable[[], datetime] = orolo
             if eid in guidati.esercizi:
                 consegna.autorizza_guidato(LIVELLO_OFFICINA, email, guidati.esercizi[eid].pillola, lingua)
             return guidati.verifica_passo(email, eid, passo, dati.testo, lingua)
+
+    # DISPOSITIVO-SEGNALAZIONI: sfida del legame al dispositivo e pulsante «Segnala» (corso/dispositivo_segnalazioni_rotte.py)
+    def chi_e(request: Request) -> tuple[str, str | None]:
+        sessione = sessioni.sessione_di(request.cookies.get(nome_cookie))
+        return sessione.email, sessione.invito
+
+    segnalazioni = Segnalazioni(cfg, orologio, archivio.cartella, interfaccia,
+                                f"{catalogo.corso.id}#{versione.impronta_avvio[:cfg.prendi('segnalazioni', 'contesto', 'caratteri_versione', tipo=int)]}",
+                                deposito=deposito)
+    dispositivo_segnalazioni_rotte.monta(app, dispositivi, segnalazioni, chi_e, registro)
 
     @app.get("/api/presentazione")
     def api_presentazione(email: str = Depends(studente)):
