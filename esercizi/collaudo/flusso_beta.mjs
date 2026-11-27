@@ -81,7 +81,12 @@ async function chiudiTutto() {
     server.kill("SIGTERM");
     if (await Promise.race([serverFermo.then(() => false), pausa(F.millisecondi_attesa_passo).then(() => true)])) { server.kill("SIGKILL"); await serverFermo; }
   }
-  fs.rmSync(cartella, { recursive: true, force: true });
+  try {
+    fs.rmSync(cartella, { recursive: true, force: true, maxRetries: F.tentativi_pulizia, retryDelay: F.millisecondi_tra_tentativi_pulizia });
+  } catch (e) {
+    // Windows: file ancora bloccati dopo lo spegnimento del server. Le prove sono gia' finite: si dichiara, non si fallisce.
+    console.log(`AVVISI: cartella temporanea del collaudo non cancellata (${e.code}): ${cartella} — cancellala a mano`);
+  }
 }
 for (const segnale of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(segnale, async () => { console.error(`${segnale}: spengo il server di collaudo`); await chiudiTutto(); process.exit(1); });
