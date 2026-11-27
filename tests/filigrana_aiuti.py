@@ -2,7 +2,7 @@
 
 `server_filigrana`: server con la config vera, accesso a INVITI (tabella in una cartella temporanea, scrypt leggero) e
 profilo scelto, SENZA le altre protezioni della beta (consegna, limiti, alpha spenta): serve a esaminare in blocco
-TUTTE le schede e i loro testi con la filigrana, cosa che la quota di 8 schede al giorno impedirebbe. In profilo beta il
+TUTTE le schede e i loro testi con la filigrana, cosa che la quota di schede nuove al giorno impedirebbe. In profilo beta il
 controllo d'avvio pretenderebbe le altre protezioni accese: qui e' sostituito, dichiaratamente, da una funzione che
 controlla solo la filigrana. Il server beta COMPLETO (tutte le protezioni) e' provato a parte
 (test_filigrana_invisibile.py::test_server_beta_completo_con_filigrana e esercizi/collaudo/flusso_beta.mjs).

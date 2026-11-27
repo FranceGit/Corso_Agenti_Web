@@ -45,7 +45,7 @@ def con_lezione(app, pids, livello=1):
 def test_quota_429_con_orario_e_rilettura_libera(beta, orologio):
     app, cfg, codice, c = beta
     massimo, ore = cfg.prendi("protezioni", "consegna", "pillole_nuove"), cfg.prendi("protezioni", "consegna", "finestra_ore")
-    assert (massimo, ore) == (8, 24)  # valori scelti da France (config, non codice)
+    assert (massimo, ore) == (10, 24)  # valori scelti da France (config, non codice; 10 dal 27/11/2026)
     pids = pillole_del_percorso(c)
     assert len(pids) > massimo + 2
     inizio = orologio()

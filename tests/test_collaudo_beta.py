@@ -201,7 +201,7 @@ def test_server_beta_vero_con_inviti_e_informazioni(tmp_path, monkeypatch):
         info = json.loads((cartella / flusso["file_info"]).read_text(encoding="utf-8"))
         a, b = info["inviti"]
         assert [a["email"], b["email"]] == [i["email"] for i in flusso["inviti"]] and a["codice"] != b["codice"]
-        assert info["quota"] == 8 and info["filigrana_invisibile_attiva"] is True
+        assert info["quota"] == carica_config().prendi("protezioni", "consegna", "pillole_nuove") and info["filigrana_invisibile_attiva"] is True
         assert len(info["pillole_l1"]) == len(info["modulo_di"]) and set(info["componente_di"]) <= set(info["pillole_l1"])
         assert info["cartella_registro"] == str(cartella / "registro_accessi")
         tabella = json.loads((cartella / "inviti" / "inviti.json").read_text(encoding="utf-8"))

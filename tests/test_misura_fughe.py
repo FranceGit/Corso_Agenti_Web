@@ -7,7 +7,10 @@ import socket
 
 import pytest
 
+from corso.config import carica_config
 from strumenti import misura_fughe
+
+QUOTA = carica_config().prendi("protezioni", "consegna", "pillole_nuove")  # schede nuove al giorno (config, non codice)
 
 CHIUSE_IN_BETA = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F10", "F12",
                   "DISPOSITIVO"]  # DISPOSITIVO-SEGNALAZIONI: secondo browser con lo stesso invito
@@ -55,15 +58,15 @@ def test_profilo_beta_fughe_chiuse(tmp_path, capsys):
     assert secondo == {"accesso": 401, "errore": "avvio_non_riconosciuto", "sessione_secondo_browser": 401,
                        "sessione_browser_legato": 200, "modo": "blocco"}
     off = dati["F5_officina_dopo_livello1"]  # PROTEZIONI P6: Officina aperta dopo il livello 1, il giorno dopo
-    assert off["percorso"] == 200 and 0 < off["stati"]["200"] <= 8 and off["animazioni"]["scaricati"] <= off["stati"]["200"]
+    assert off["percorso"] == 200 and 0 < off["stati"]["200"] <= QUOTA and off["animazioni"]["scaricati"] <= off["stati"]["200"]
     assert off["schede_esercizi"]["scaricate"] < off["schede_esercizi"]["esercizi"]
-    assert dati["F12_eventi"]["pillola_consegnata"] == 8 + off["stati"]["200"] and dati["F12_utenti_distinti"] == 1
+    assert dati["F12_eventi"]["pillola_consegnata"] == QUOTA + off["stati"]["200"] and dati["F12_utenti_distinti"] == 1
     assert dati["accesso_utente_di_prova"] == 200 and dati["F3_accesso_codice_condiviso_email_qualunque"] == 401
-    assert dati["F5_pillole_livello1"]["stati"]["200"] == 8 and "429" in dati["F5_pillole_livello1"]["stati"]
+    assert dati["F5_pillole_livello1"]["stati"]["200"] == QUOTA and "429" in dati["F5_pillole_livello1"]["stati"]
     assert dati["F4_raffica_accessi_sbagliati"]["stati"] == {"401": 10, "429": 30}
     assert dati["F6_animazioni_senza_pillole"]["livello1"]["scaricati"] == 0
     assert dati["F6_animazioni_senza_pillole"]["officina"]["scaricati"] == 0
-    assert dati["F6_animazioni_dopo_le_pillole"] <= 8
+    assert dati["F6_animazioni_dopo_le_pillole"] <= QUOTA
     assert dati["F9_due_dispositivi"] == [401, 200] and dati["F9_cookie_secure"] is True
 
 
