@@ -225,7 +225,7 @@
   "protezioni": {
     "_why": "Protezioni del corso per la beta (PROGETTO_PROTEZIONI_v01, approvate da France il 23/11/2026: copia faticosa, poco utile, rintracciabile). Ogni protezione ha il suo interruttore esplicito; 'profilo' serve solo al controllo d'avvio (corso/protezioni.py).",
     "profilo": "alpha",
-    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1, filigrana_invisibile.attiva e il segreto nella variabile d'ambiente filigrana_invisibile.variabile_segreto.",
+    "_why_profilo": "'alpha' = il server di oggi (collaudo di France con DEMO-AGENTI su 127.0.0.1): nessun vincolo, tutte le protezioni qui sotto spente. 'beta' = il server NON parte, nominando la chiave, se non valgono: alpha.modalita_alpha false, account.modalita 'inviti', limiti.attivi, consegna.attiva, registro.attivo, filigrana_visibile.attiva, account.cookie_secure true, account.sessioni_per_utente 1, filigrana_invisibile.attiva e il segreto nella variabile d'ambiente filigrana_invisibile.variabile_segreto, dispositivo.modo uguale a quello scritto in config/profilo_beta.json (mai spento; DISPOSITIVO-SEGNALAZIONI).",
     "file_profili": {
       "_why": "File di sole differenze applicate sopra questa config quando si avvia con 'python server.py --profilo beta' (percorso relativo alla radice). Una chiave del file che non esiste qui e' un errore. Senza --profilo vale questa config cosi' com'e'.",
       "beta": "config/profilo_beta.json"
@@ -376,6 +376,66 @@
       "_why_campo_id_inviti": "Come leggere il file degli inviti passato a strumenti/rintraccia_estratto.py: elenco di stringhe, elenco di oggetti con questo campo, oppure oggetto con l'elenco sotto chiave_elenco_inviti (e' il formato della tabella degli inviti del server, account.inviti.file: si passa quella).",
       "righe_classifica": 10,
       "_why_righe_classifica": "Quante righe della classifica stampa lo strumento di rintraccio."
+    },
+    "dispositivo": {
+      "_why": "DISPOSITIVO-SEGNALAZIONI (decisione di France del 27/11/2026, idea ripresa da CWEG): legame dell'invito al browser (corso/dispositivo.py). Al primo accesso riuscito il browser crea una coppia di chiavi ECDSA P-256 NON esportabile (WebCrypto, custodita in IndexedDB) e il server registra solo la chiave PUBBLICA dell'invito; agli accessi seguenti il browser firma una sfida del server. Chi ha email e codice ma non la chiave del browser legato non entra (in modo blocco). Solo con account.modalita = 'inviti': il legame e' dell'invito. Si controlla all'accesso, prima di creare la sessione: un browser rifiutato non chiude la sessione del browser legato.",
+      "modo": "spento",
+      "_why_modo": "'spento' = nessun controllo (alpha, collaudi); 'solo_registro' = si entra comunque, ma un browser diverso (o senza chiave) lascia l'evento dispositivo_diverso nel registro; 'blocco' = un browser diverso e' rifiutato con il testo dispositivo_rifiutato (evento dispositivo_rifiutato). La beta parte in 'blocco' (config/profilo_beta.json; il controllo d'avvio pretende il modo scritto nel profilo, mai 'spento').",
+      "browser_per_invito": 1,
+      "_why_browser_per_invito": "Quanti browser diversi puo' legare lo stesso invito (scelta di France: uno solo). Un browser in piu' lo libera France dal PC: strumenti/inviti.py libera-dispositivo (online_neon.ps1 -Azione libera-dispositivo -Email ...).",
+      "senza_chiavi": "rifiuta",
+      "_why_senza_chiavi": "Browser che non puo' custodire la chiave (niente WebCrypto o IndexedDB, finestra anonima che nega il magazzino, shell vecchia): 'rifiuta' (scelta piu' sicura, da ratificare) = in modo blocco non entra, con il testo dispositivo_non_supportato che spiega che cosa fare; 'ammetti' = entra senza legame (evento dispositivo_diverso, motivo senza_chiavi). In solo_registro entra sempre, con l'evento.",
+      "secondi_validita_sfida": 300,
+      "_why_secondi_validita_sfida": "Una sfida (numero casuale da firmare) vale 5 minuti e una volta sola: basta a scrivere email e codice; una firma vecchia o gia' usata non vale piu'. Scaduta: la shell ne chiede un'altra e riprova una volta da sola.",
+      "sfide_massime_in_memoria": 2000,
+      "_why_sfide_massime_in_memoria": "Tetto delle sfide in attesa (in memoria, un solo processo): oltre, si buttano le piu' vecchie. La rotta della sfida e' pubblica (serve prima dell'accesso) e passa dai limiti di velocita' per indirizzo; il tetto impedisce che una raffica faccia crescere la memoria.",
+      "byte_sfida": 32,
+      "_why_byte_sfida": "Byte casuali della sfida (generatore sicuro del sistema): 256 bit, non si indovina.",
+      "prefisso_firma": "corso-agenti-dispositivo-v1",
+      "_why_prefisso_firma": "Il testo firmato e' <prefisso>|<email>|<sfida>, composto da browser e server ciascuno per conto suo (non viaggia): il prefisso impedisce che una firma fatta per un altro sito valga qui, l'email che una firma valga per un altro invito.",
+      "caratteri_impronta": 12,
+      "_why_caratteri_impronta": "Etichetta corta della chiave pubblica (SHA-256 troncato) negli strumenti di France e nel documento del legame; nel registro la chiave non va mai.",
+      "caratteri_massimi_campo": 256,
+      "_why_caratteri_massimi_campo": "Lunghezza massima di chiave, sfida e firma nella richiesta d'accesso (una chiave in base64url e' 87 caratteri, una firma 86): oltre, rifiuto senza calcoli.",
+      "cartella": "dispositivi",
+      "_why_cartella": "Archivio su file: sottocartella della cartella di stato degli studenti, un documento per invito (<id dell'invito>.json: impronta, chiave pubblica, data di registrazione e dell'ultimo uso; mai email). Con l'archivio postgres: spazio «dispositivi» di corso_documenti."
+    }
+  },
+
+  "segnalazioni": {
+    "_why": "DISPOSITIVO-SEGNALAZIONI (decisione di France del 27/11/2026): pulsante fisso «Segnala» della shell (Livello 1 e Officina) per i beta tester: categoria, testo obbligatorio e, se si vuole, una schermata (incollata, allegata o catturata con l'API del browser), ridotta e compressa nel browser; il server ricontrolla tipo, misure e peso (corso/segnalazioni.py). France le scarica con strumenti/segnalazioni.py (online_neon.ps1 -Azione segnalazioni -Cartella ...).",
+    "attive": false,
+    "_why_attive": "false in alpha (il collaudo di France resta identico); config/profilo_beta.json le accende per i tester. Con false la rotta non esiste e il pulsante non compare.",
+    "categorie": ["errore", "contenuto_incompleto", "testo_poco_chiaro", "miglioramento", "ampliamento", "altro"],
+    "_why_categorie": "Categorie scelte da France (27/11/2026): errore/bug, contenuto incompleto, testo poco chiaro, richiesta di miglioramento, richiesta di ampliamento, altro. Ognuna ha il testo segnala_categoria_<id> in config/interfaccia.json (il server non parte se manca).",
+    "testo_caratteri_massimi": 2000,
+    "_why_testo_caratteri_massimi": "Testo obbligatorio, al massimo 2000 caratteri: basta a descrivere un problema con calma, non diventa un documento.",
+    "per_giorno_per_tester": 20,
+    "_why_per_giorno_per_tester": "Segnalazioni al giorno (UTC) per tester: 20 sono tante per chi segnala davvero e fermano un invio a raffica. Oltre: 429 segnalazioni_quota con il testo segnala_errore_quota.",
+    "spazio_totale_byte": 150000000,
+    "_why_spazio_totale_byte": "Tetto dello spazio di tutte le segnalazioni (testi + schermate): 150 MB. Neon gratuito ha 0,5 GB per progetto e i dati del corso ne usano pochi MB; una schermata di 1920x1080 ridotta a 1600 px e compressa dal browser pesa 133-150 KB (media 141 KB: misura su Chrome vero del 27/11/2026, tests_js/dispositivo_chrome.mjs, mappa e scheda aperta): ci stanno quindi circa 1060 schermate. Raggiunto il tetto: 507 segnalazioni_spazio_pieno (il testo senza schermata entra finche' c'e' spazio).",
+    "byte_massimi_richiesta": 800000,
+    "_why_byte_massimi_richiesta": "Peso massimo del corpo della richiesta (JSON con la schermata in base64, che pesa 4/3 dei byte): letto a pezzi e fermato appena lo supera (413), prima di decodificare niente.",
+    "byte_id": 6,
+    "_why_byte_id": "Id della segnalazione: 6 byte casuali in esadecimale (12 caratteri), nel nome del documento e della schermata.",
+    "cartella": "segnalazioni",
+    "_why_cartella": "Archivio su file: cartella ACCANTO alla cartella di stato degli studenti (come il registro), con i testi in <cartella>/testi/<giorno>/<invito>_<id>.json e le schermate in <cartella>/schermate/<giorno>/<id>.<estensione>. Con l'archivio postgres: spazio «segnalazioni» di corso_documenti e corso_allegati (migrazione 0002).",
+    "immagine": {
+      "_why": "Schermata facoltativa: il browser la riduce (lato lungo al piu' lato_massimo_px) e la ricomprime in tipo_invio con le qualita' in ordine finche' non sta sotto byte_massimi (ricomprimere toglie anche i dati nascosti dell'immagine, come la posizione delle foto). Il server accetta solo tipi_ammessi, controlla che i primi byte corrispondano al tipo dichiarato, che le misure stiano entro lato_massimo_px e che il peso stia entro byte_massimi.",
+      "tipi_ammessi": ["image/jpeg", "image/png"],
+      "tipo_invio": "image/jpeg",
+      "byte_massimi": 500000,
+      "lato_massimo_px": 1600,
+      "qualita": [0.82, 0.7, 0.58, 0.46],
+      "_why_qualita": "Qualita' JPEG provate in ordine dal browser (0,82 rende leggibile il testo dell'interfaccia; si scende solo se serve).",
+      "estensioni": {"image/jpeg": "jpg", "image/png": "png"}
+    },
+    "contesto": {
+      "_why": "Contesto allegato in automatico (come le segnalazioni di CWEG), dichiarato qui: solo questi campi, nessun dato personale oltre all'identificativo dell'invito (che mette il server). La shell manda i campi_shell; il server aggiunge da se' l'ora UTC e la versione del corso (id del corso + impronta dei file della shell, caratteri_versione).",
+      "campi_shell": ["livello", "vista", "pillola", "codice", "scheda", "anello", "lingua", "finestra", "ora_browser"],
+      "_why_campi_shell": "livello (1 o 2 Officina), vista (mappa, pillola, quiz...), pillola (id interno) e codice visibile, scheda aperta (lezione, verifica...), anello della mappa, lingua dell'interfaccia, misure della finestra, ora del browser. Un campo non dichiarato e' rifiutato (400).",
+      "caratteri_massimi_campo": 120,
+      "caratteri_versione": 12
     }
   },
 

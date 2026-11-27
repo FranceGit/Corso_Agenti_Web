@@ -55,7 +55,9 @@ from .permessi_file import applica as applica_permessi, ottale
 log = logging.getLogger(__name__)
 
 EVENTI = ("accesso_ok", "accesso_rifiutato", "uscita", "sessione_sostituita", "invito_scaduto",
-          "pillola_consegnata", "animazione", "esercizio_scheda", "quota_superata", "limite_superato")
+          "pillola_consegnata", "animazione", "esercizio_scheda", "quota_superata", "limite_superato",
+          # DISPOSITIVO-SEGNALAZIONI (corso/dispositivo.py, corso/segnalazioni.py, strumenti/inviti.py libera-dispositivo)
+          "dispositivo_registrato", "dispositivo_rifiutato", "dispositivo_diverso", "dispositivo_liberato", "segnalazione")
 # motivi di un 401 (corso/errori.py, corso/inviti.py) -> evento del registro; gli altri 401 (es. «accesso»: nessuna
 # sessione) non si registrano: sono la pagina d'accesso di chiunque, non un fatto di una persona
 EVENTO_DEL_RIFIUTO = {
@@ -64,6 +66,8 @@ EVENTO_DEL_RIFIUTO = {
     "invito_non_ancora_valido": "invito_scaduto",
     "beta_conclusa": "invito_scaduto",
     "sessione_sostituita": "sessione_sostituita",
+    "dispositivo_rifiutato": "dispositivo_rifiutato",  # DISPOSITIVO-SEGNALAZIONI: browser diverso da quello legato
+    "dispositivo_non_supportato": "dispositivo_rifiutato",  # browser senza chiave (senza_chiavi = rifiuta)
 }
 RE_FILE_GIORNO = re.compile(r"^(\d{4}-\d{2}-\d{2})\.jsonl$")
 SUFFISSO = ".jsonl"
@@ -99,6 +103,28 @@ def cartella_del_registro(cfg: Config, cartella_stato: Path) -> Path:
         raise ErroreConfigurazione(f"{cfg.origine}: protezioni.registro.cartella deve essere un solo nome di cartella "
                                    f"(accanto alla cartella di stato), trovato {nome!r}")
     return cartella_stato.parent / nome
+
+
+def evento_da_strumento(cfg: Config, deposito, cartella_stato: Path, evento: str, utente: str | None, oggetto: str | None,
+                        ora: datetime) -> dict:
+    """DISPOSITIVO-SEGNALAZIONI: una riga del registro scritta da uno strumento di France (es. libera-dispositivo), sul
+    registro dell'archivio in uso (file accanto alla cartella di stato, o il database della beta online). Stessi campi e
+    stesse garanzie delle righe del server (evento previsto, mai email); niente indirizzo ne' dispositivo (non c'e' una
+    richiesta di un browser). Si scrive sempre: lo strumento serve alla beta, dove il registro e' acceso."""
+    if evento not in EVENTI:
+        raise ErroreDati(f"registro: evento '{evento}' non previsto {EVENTI}")
+    for campo, valore in (("utente", utente), ("oggetto", oggetto)):
+        if valore is not None and CARATTERE_EMAIL in str(valore):
+            raise ErroreDati(f"registro: il campo {campo} sembra un'email: nel registro non si scrivono email")
+    riga = {"ora": ora.isoformat(), "evento": evento, "utente": utente, "oggetto": oggetto, "ip": None, "dispositivo": None}
+    righe = (deposito or DepositoFile()).righe_registro(cartella_del_registro(cfg, cartella_stato),
+                                                         ottale(cfg, "protezioni", "registro", "permessi_file"))
+    try:
+        righe.prova_scrittura()  # su file crea la cartella del registro se manca (come all'avvio del server)
+        righe.aggiungi(ora.date(), json.dumps(riga, ensure_ascii=False))
+    except OSError as e:
+        raise ErroreDati(f"registro degli accessi: scrittura fallita ({ora.date().isoformat()}: {e})") from e
+    return riga
 
 
 class RigheFile(RigheDelGiorno):

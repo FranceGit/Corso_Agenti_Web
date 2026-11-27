@@ -14,6 +14,8 @@ Uso degli strumenti degli inviti sulla stessa tabella (es. revoca durante il col
     python esercizi/collaudo/server_collaudo.py inviti CARTELLA_TEMPORANEA revoca --email x@esempio.invalid
 Righe del registro degli accessi del collaudo beta (una riga JSON per evento, dall'archivio in uso):
     python esercizi/collaudo/server_collaudo.py registro CARTELLA_TEMPORANEA
+Segnalazioni del collaudo beta (DISPOSITIVO-SEGNALAZIONI, strumenti/segnalazioni.py sullo stesso archivio):
+    python esercizi/collaudo/server_collaudo.py segnalazioni CARTELLA_TEMPORANEA scarica --cartella USCITA
 ONLINE-NEON: con le variabili d'ambiente del collaudo postgres (esercizi/collaudo/archivio_collaudo.py) il profilo
 beta usa l'archivio postgres LOCALE di prova invece dei file della cartella temporanea.
 --beta-riavvio (ONLINE-NEON): il server beta di prima riacceso su una CARTELLA nuova (disco azzerato, come Render) senza
@@ -48,6 +50,8 @@ OPZIONE_RIAVVIO = "--beta-riavvio"  # ONLINE-NEON: stesso server beta, senza cre
 OPZIONI = (OPZIONE_FILIGRANA, OPZIONE_BETA, OPZIONE_RIAVVIO)
 COMANDO_INVITI = "inviti"
 COMANDO_REGISTRO = "registro"
+COMANDO_SEGNALAZIONI = "segnalazioni"  # DISPOSITIVO-SEGNALAZIONI: strumenti/segnalazioni.py sull'archivio del collaudo
+CARTELLA_STUDENTI = "studenti"
 PREFISSO_CODICE = "CODICE PERSONALE"  # riga stampata da strumenti/inviti.py aggiungi: "...: <codice>"
 
 
@@ -103,6 +107,8 @@ def config_beta(cartella: Path, beta: dict) -> Config:
     cfg = applica_modifiche(config_di_profilo(config_portale(cartella), PROFILO_BETA), beta["modifiche"], str(FILE_BETA))
     dati = json.loads(json.dumps(cfg._dati))
     dati["percorsi_file"]["inviti"] = str(cartella / "inviti" / "inviti.json")  # tabella di prova, mai quella vera
+    # DISPOSITIVO-SEGNALAZIONI: gli strumenti (libera-dispositivo, segnalazioni) trovano i dati dove li scrive il server
+    dati["percorsi_file"]["cartella_stato_studenti"] = str(cartella / CARTELLA_STUDENTI)
     return config_archivio_collaudo(Config(dati, f"{cfg.origine} [collaudo beta]"))
 
 
@@ -167,6 +173,15 @@ def main_inviti(argomenti: list[str]) -> int:
     return codice_uscita
 
 
+def main_segnalazioni(argomenti: list[str]) -> int:
+    """strumenti/segnalazioni.py sull'archivio del collaudo beta (file della cartella o database di prova)."""
+    from strumenti import segnalazioni
+    cartella = Path(argomenti[0])
+    beta = leggi_beta()
+    orologio = OrologioCollaudo(cartella / beta["flusso"]["file_orologio"])
+    return segnalazioni.main(argomenti[1:], cfg=config_beta(cartella, beta), orologio=orologio)
+
+
 def main_registro(argomenti: list[str]) -> int:
     """Stampa le righe del registro del collaudo beta (file della cartella o database di prova)."""
     from corso.deposito import apri_deposito
@@ -175,7 +190,7 @@ def main_registro(argomenti: list[str]) -> int:
     cfg = config_beta(cartella, leggi_beta())
     deposito = apri_deposito(cfg)
     try:
-        righe = deposito.righe_registro(cartella_del_registro(cfg, cartella / "studenti"), None)
+        righe = deposito.righe_registro(cartella_del_registro(cfg, cartella / CARTELLA_STUDENTI), None)
         for giorno in righe.giorni():
             for r in righe.righe(giorno):
                 print(r)
@@ -189,6 +204,8 @@ def main() -> int:
         return main_inviti(sys.argv[2:])
     if len(sys.argv) > 2 and sys.argv[1] == COMANDO_REGISTRO:
         return main_registro(sys.argv[2:])
+    if len(sys.argv) > 2 and sys.argv[1] == COMANDO_SEGNALAZIONI:
+        return main_segnalazioni(sys.argv[2:])
     porta, cartella = int(sys.argv[1]), Path(sys.argv[2])
     opzioni = sys.argv[3:]
     if any(o not in OPZIONI for o in opzioni) or len(opzioni) > 1:
@@ -202,17 +219,17 @@ def main() -> int:
         orologio = OrologioCollaudo(cartella / beta["flusso"]["file_orologio"])
         orologio.file.write_text("0", encoding="utf-8")
         cfg = config_beta(cartella, beta)
-        app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / "studenti", cartella_esercizi=cartella / "esercizi")
+        app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / CARTELLA_STUDENTI, cartella_esercizi=cartella / "esercizi")
     elif OPZIONE_BETA in opzioni:
         cfg, orologio, base = prepara_beta(cartella)
-        app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / "studenti", cartella_esercizi=cartella / "esercizi")
+        app = crea_app(cfg, orologio=orologio, cartella_stato=cartella / CARTELLA_STUDENTI, cartella_esercizi=cartella / "esercizi")
         file_info = cartella / leggi_beta()["flusso"]["file_info"]
         file_info.write_text(json.dumps(informazioni(app, cfg, base), ensure_ascii=False, indent=1), encoding="utf-8")
     else:
         cfg = config_portale(cartella)
         if OPZIONE_FILIGRANA in opzioni:
             cfg = con_modifiche(cfg, FILE_FILIGRANA)
-        app = crea_app(cfg, cartella_stato=cartella / "studenti", cartella_esercizi=cartella / "esercizi")
+        app = crea_app(cfg, cartella_stato=cartella / CARTELLA_STUDENTI, cartella_esercizi=cartella / "esercizi")
     uvicorn.run(app, host="127.0.0.1", port=porta, log_level="warning")
     return 0
 

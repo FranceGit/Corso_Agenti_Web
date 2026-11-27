@@ -857,3 +857,34 @@ select.scelta { max-width: 100%; text-overflow: ellipsis; }
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
 }
+/* DISPOSITIVO-SEGNALAZIONI inizio ---------------------------------------------------------------------------------
+   Nota della pagina d'accesso sul legame dell'invito al browser, pulsante fisso «Segnala» (figlio di <body>, fuori da
+   #radice che si ridisegna: sopra contenuti, filigrana e testata, sotto la barra laterale a comparsa, avvisi e finestre
+   modali) e finestra della segnalazione. Solo variabili di colore del tema gia' esistenti. */
+.accesso p.accesso-nota-dispositivo { font-size: .86rem; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--avviso-chiaro); color: var(--inchiostro); }
+.segnala-pulsante {
+  position: fixed; right: 18px; bottom: 18px; z-index: 35; display: inline-flex; align-items: center; gap: .45em;
+  padding: .55em 1em; border-radius: 999px; border: 1px solid var(--primario); background: var(--superficie);
+  color: var(--primario); font: inherit; font-weight: 600; font-size: .9rem; box-shadow: var(--ombra-forte); cursor: pointer;
+}
+.segnala-pulsante:hover { background: var(--primario-chiaro); }
+.segnala-pulsante:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.segnala-pulsante svg { width: 1.1em; height: 1.1em; }
+@media print { .segnala-pulsante { display: none; } }
+.segnala { display: grid; gap: 8px; }
+.segnala label, .segnala legend { font-weight: 600; font-size: .88rem; color: var(--tenue); }
+.segnala .segnala-spiega { margin: 0 0 4px; color: var(--tenue); }
+.segnala select, .segnala textarea {
+  width: 100%; border: 1px solid var(--bordo); border-radius: 10px; padding: .6em .75em; background: var(--superficie-2);
+  font: inherit; color: var(--inchiostro);
+}
+.segnala textarea { resize: vertical; min-height: 6em; }
+.segnala select:focus, .segnala textarea:focus { outline: none; border-color: var(--primario); box-shadow: 0 0 0 4px var(--primario-chiaro); }
+.segnala .segnala-contatore { justify-self: end; color: var(--tenue); }
+.segnala .segnala-schermata { border: 1px dashed var(--bordo); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; margin: 4px 0 0; }
+.segnala .segnala-incolla { margin: 0; font-size: .86rem; color: var(--tenue); }
+.segnala .segnala-azioni { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.segnala .segnala-fondo { justify-content: flex-end; }
+.segnala .segnala-anteprima { max-width: 100%; max-height: 220px; object-fit: contain; border: 1px solid var(--bordo); border-radius: 8px; justify-self: start; }
+.segnala .segnala-stato { margin: 0; min-height: 1.3em; font-size: .9rem; color: var(--male); }
+/* DISPOSITIVO-SEGNALAZIONI fine */

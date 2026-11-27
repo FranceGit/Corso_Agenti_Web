@@ -9,6 +9,9 @@ Uso (dalla radice del progetto, con l'ambiente virtuale attivo):
     python strumenti/inviti.py revoca --email x@esempio.it
     python strumenti/inviti.py proroga --email x@esempio.it --giorni 15
     python strumenti/inviti.py nuovo-codice --email x@esempio.it
+    python strumenti/inviti.py libera-dispositivo --email x@esempio.it
+        DISPOSITIVO-SEGNALAZIONI: toglie il browser legato all'invito (protezioni.dispositivo): il prossimo accesso
+        riuscito lega il browser nuovo. Scrive l'evento dispositivo_liberato nel registro.
     python strumenti/inviti.py chiudi-beta --cancella-dopo-giorni 30 [--esegui]
         per gli inviti finiti (scaduti o beta conclusa) da piu' di N giorni: senza --esegui e' una PROVA A SECCO che
         stampa solo i conteggi; con --esegui cancella i dati di studio di quelle persone e segna l'invito «chiuso»
@@ -43,6 +46,8 @@ from corso.deposito import (  # noqa: E402
 from corso.errori import ErrorePiattaforma  # noqa: E402
 from corso.inviti import STATO_CHIUSO, Invito, TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, config_di_profilo, profilo as profilo_di  # noqa: E402
+from corso.dispositivo import Dispositivi  # noqa: E402
+from corso.registro import evento_da_strumento  # noqa: E402
 
 
 def orologio_utc() -> datetime:
@@ -63,7 +68,7 @@ def leggi_argomenti(argomenti: list[str] | None) -> argparse.Namespace:
     a.add_argument("--nda", type=date.fromisoformat, default=None, help="data di firma dell'accordo, AAAA-MM-GG")
     a.add_argument("--nota", default="")
     sub.add_parser("elenco")
-    for nome in ("revoca", "nuovo-codice"):
+    for nome in ("revoca", "nuovo-codice", "libera-dispositivo"):
         sub.add_parser(nome).add_argument("--email", required=True)
     p = sub.add_parser("proroga")
     p.add_argument("--email", required=True)
@@ -148,10 +153,28 @@ def chiudi_beta(tabella: TabellaInviti, cfg: Config, giorni: int, esegui: bool, 
                     shutil.rmtree(p) if p.is_dir() else p.unlink()
             else:
                 nel_db.cancella()
+            # DISPOSITIVO-SEGNALAZIONI: anche le chiavi pubbliche dei browser legati (dati del dispositivo)
+            Dispositivi(cfg, tabella.adesso, cfg.percorso_file("cartella_stato_studenti"), deposito=deposito).libera(i.id)
             tabella.chiudi(i.email)
     modo = "CANCELLATI" if esegui else "PROVA A SECCO (nulla cancellato; per cancellare aggiungi --esegui)"
     stampa(f"{modo}: inviti finiti da piu' di {giorni} giorni: {len(da_chiudere)} su {len(tabella.elenco())}; "
            f"file e cartelle di dati: {file_trovati}")
+    return 0
+
+
+def libera_dispositivo(tabella: TabellaInviti, cfg: Config, email: str, stampa: Callable[[str], None],
+                       deposito: Deposito) -> int:
+    """DISPOSITIVO-SEGNALAZIONI: toglie i browser legati all'invito di `email` e lo scrive nel registro."""
+    email = tabella.normalizza_email(email)
+    invito = next((i for i in tabella.elenco() if i.email == email), None)
+    if invito is None:
+        raise ErrorePiattaforma(f"nessun invito per {email}")
+    cartella_stato = cfg.percorso_file("cartella_stato_studenti")
+    tolti = Dispositivi(cfg, tabella.adesso, cartella_stato, deposito=deposito).libera(invito.id)
+    evento_da_strumento(cfg, deposito, cartella_stato, "dispositivo_liberato", invito.id, str(tolti), tabella.adesso())
+    stampa(riga(invito))
+    stampa(f"browser legati tolti: {tolti} (il prossimo accesso riuscito lega il browser nuovo; evento "
+           "dispositivo_liberato nel registro)")
     return 0
 
 
@@ -183,6 +206,8 @@ def main(argomenti: list[str] | None = None, cfg: Config | None = None,
             invito, codice = tabella.nuovo_codice(a.email)
             stampa(riga(invito))
             stampa(f"CODICE PERSONALE (mostrato solo ora, non e' salvato): {codice}")
+        elif a.comando == "libera-dispositivo":
+            return libera_dispositivo(tabella, cfg, a.email, stampa, deposito)
         else:
             return chiudi_beta(tabella, cfg, a.cancella_dopo_giorni, a.esegui, stampa, deposito)
     except ErrorePiattaforma as e:

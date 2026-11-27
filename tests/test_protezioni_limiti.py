@@ -75,7 +75,7 @@ def test_richieste_per_utente_429_dopo_la_soglia(beta, orologio):
     c = entra(app, EMAIL_BETA, codice)
     altra = entra(app, ALTRA_BETA, invita(cfg, orologio, ALTRA_BETA))
     orologio.avanza(1)  # fuori dalla finestra degli accessi appena fatti
-    c = entra(app, EMAIL_BETA, codice)
+    c = entra(app, EMAIL_BETA, codice, chiave=c.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser legato
     stati = [c.get("/api/stato?lingua=it").status_code for _ in range(massimo + 5)]
     assert stati == [200] * massimo + [429] * 5
     r = c.get("/api/percorso?lingua=en")

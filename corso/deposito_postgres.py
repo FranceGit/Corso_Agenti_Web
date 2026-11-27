@@ -26,7 +26,7 @@ from typing import Mapping
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .config import RADICE_PROGETTO, Config
-from .deposito import BACKEND_POSTGRES, Contenitore, Deposito, RigheDelGiorno, controlla_nome
+from .deposito import BACKEND_POSTGRES, Allegati, Contenitore, Deposito, RigheDelGiorno, controlla_nome
 from .errori import ErroreConfigurazione, ErroreDati
 from .limiti import intero_positivo
 
@@ -38,6 +38,7 @@ T_META = "corso_meta"
 T_DOCUMENTI = "corso_documenti"
 T_REGISTRO = "corso_registro"
 T_MIGRAZIONI = "corso_migrazioni"
+T_ALLEGATI = "corso_allegati"  # DISPOSITIVO-SEGNALAZIONI: migrazione 0002
 CHIAVE_VERSIONE = "versione_schema"
 SCHEMI_AMMESSI = ("postgres", "postgresql")
 RE_MIGRAZIONE = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
@@ -265,6 +266,53 @@ class ContenitorePostgres(Contenitore):
                                 (self.spazio, controlla_nome(nome))).fetchone()
         return riga[0] if riga else None
 
+    @traduci_errori
+    def peso(self, prefisso: str = "") -> int:
+        filtro, valori = self._filtro(prefisso, "")
+        with self.banca.connessione() as conn:
+            return int(conn.execute(f"SELECT coalesce(sum(octet_length(testo)), 0) FROM {T_DOCUMENTI} "
+                                    f"WHERE spazio = %s AND {filtro}", (self.spazio, *valori)).fetchone()[0])
+
+
+class AllegatiPostgres(Allegati):
+    """DISPOSITIVO-SEGNALAZIONI: allegati binari nella tabella corso_allegati (bytea), uno per riga."""
+
+    def __init__(self, banca: BancaDati, spazio: str):
+        self.banca = banca
+        self.spazio = spazio
+
+    @traduci_errori
+    def scrivi(self, nome: str, dati: bytes) -> None:
+        with self.banca.connessione() as conn:
+            conn.execute(f"INSERT INTO {T_ALLEGATI} (spazio, nome, dati) VALUES (%s, %s, %s) ON CONFLICT (spazio, nome) "
+                         "DO UPDATE SET dati = EXCLUDED.dati, aggiornato = now()", (self.spazio, controlla_nome(nome), dati))
+
+    @traduci_errori
+    def leggi(self, nome: str) -> bytes | None:
+        with self.banca.connessione() as conn:
+            riga = conn.execute(f"SELECT dati FROM {T_ALLEGATI} WHERE spazio = %s AND nome = %s",
+                                (self.spazio, controlla_nome(nome))).fetchone()
+        return bytes(riga[0]) if riga else None
+
+    @traduci_errori
+    def cancella(self, nome: str) -> bool:
+        with self.banca.connessione() as conn:
+            return conn.execute(f"DELETE FROM {T_ALLEGATI} WHERE spazio = %s AND nome = %s",
+                                (self.spazio, controlla_nome(nome))).rowcount > 0
+
+    @traduci_errori
+    def elenca(self, prefisso: str = "") -> list[str]:
+        with self.banca.connessione() as conn:
+            righe = conn.execute(f"SELECT nome FROM {T_ALLEGATI} WHERE spazio = %s AND left(nome, %s) = %s "
+                                 "ORDER BY nome COLLATE \"C\"", (self.spazio, len(prefisso), prefisso)).fetchall()
+        return [r[0] for r in righe]
+
+    @traduci_errori
+    def peso(self) -> int:
+        with self.banca.connessione() as conn:
+            return int(conn.execute(f"SELECT coalesce(sum(octet_length(dati)), 0) FROM {T_ALLEGATI} WHERE spazio = %s",
+                                    (self.spazio,)).fetchone()[0])
+
 
 class RighePostgres(RigheDelGiorno):
     def __init__(self, banca: BancaDati):
@@ -322,6 +370,9 @@ class DepositoPostgres(Deposito):
 
     def righe_registro(self, cartella: Path, permessi: int | None) -> RigheDelGiorno:
         return RighePostgres(self.banca)
+
+    def allegati(self, spazio: str, cartella: Path, permessi: int | None = None) -> Allegati:
+        return AllegatiPostgres(self.banca, spazio)
 
     @traduci_errori
     def stato(self) -> dict:

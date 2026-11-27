@@ -12,6 +12,10 @@ Uso (dalla radice del progetto, con l'ambiente virtuale attivo):
 Il server usa un orologio che lo strumento sposta avanti fra una fase e l'altra (oltre le finestre dei limiti di
 velocita'): cosi' ogni fuga si misura da sola, senza aspettare minuti veri. L'ultima fase e' la raffica di accessi.
 Stampa una riga per fuga (APERTA / CHIUSA / nota) e scrive il JSON con i numeri. Codice d'uscita 0.
+DISPOSITIVO-SEGNALAZIONI: ogni client della misura e' un «browser» con la sua coppia di chiavi (firma della sfida come
+la shell, corso/dispositivo_chiavi.firma_di_prova: sostituto dichiarato di WebCrypto). Riga in piu' DISPOSITIVO: un
+SECONDO browser con lo stesso invito e il codice giusto deve essere rifiutato (protezioni.dispositivo.modo = blocco)
+senza chiudere la sessione del browser legato; in alpha entra (APERTA).
 """
 from __future__ import annotations
 
@@ -40,6 +44,8 @@ from esercizi.collaudo.archivio_collaudo import config_archivio_collaudo, righe_
 from corso.config import Config, carica_config  # noqa: E402
 from corso.inviti import TabellaInviti  # noqa: E402
 from corso.protezioni import PROFILI, PROFILO_BETA, config_di_profilo, variabile_segreto_filigrana  # noqa: E402
+from corso.dispositivo import Dispositivi  # noqa: E402
+from corso.dispositivo_chiavi import firma_di_prova, nuova_coppia_di_prova  # noqa: E402
 
 EMAIL_ESTRANEO = "chiunque@esempio.invalid"
 EMAIL_TESTER = "tester.misura@esempio.invalid"
@@ -115,9 +121,18 @@ def main(argomenti: list[str] | None = None) -> int:
                "consegna_attiva": cfg.prendi("protezioni", "consegna", "attiva"),
                "filigrana_invisibile": {**app.state.filigrana_invisibile, "segreto_di_misura_generato": segreto_generato}}
 
-    def entra(email: str, codice: str) -> tuple[int, httpx.Client, str]:
+    browser_tester = nuova_coppia_di_prova()  # DISPOSITIVO-SEGNALAZIONI: il browser di tutti i giorni del tester
+    rifiuti: dict[str, str | None] = {}
+
+    def entra(email: str, codice: str, coppia=browser_tester) -> tuple[int, httpx.Client, str]:
         c = httpx.Client(base_url=base, timeout=60)
-        r = c.post("/api/accesso", json={"email": email, "codice": codice})
+        corpo = {"email": email, "codice": codice}
+        sfida = c.get("/api/dispositivo/sfida").json()
+        if sfida.get("attivo"):
+            corpo["dispositivo"] = {"supportato": True, "chiave_pubblica": coppia[1], "sfida": sfida["sfida"],
+                                    "firma": firma_di_prova(coppia[0], Dispositivi.messaggio(sfida["prefisso"], email, sfida["sfida"]))}
+        r = c.post("/api/accesso", json=corpo)
+        rifiuti["ultimo"] = r.json().get("errore") if r.status_code != 200 else None
         intestazione = r.headers.get("set-cookie", "")
         if r.status_code == 200:
             # il cookie Secure non viaggia su http: qui lo si rimanda a mano, come farebbe il browser dietro HTTPS
@@ -132,9 +147,16 @@ def main(argomenti: list[str] | None = None) -> int:
         stato, c, cookie = entra(email, codice)
         R["accesso_utente_di_prova"] = stato
         R["F9_cookie_secure"] = "secure" in cookie.lower()
-        # F9: secondo dispositivo con la stessa email
+        # F9: secondo accesso con la stessa email dallo stesso browser legato (un'altra finestra): la sessione unica
         _, c2, _ = entra(email, codice)
         R["F9_due_dispositivi"] = [c.get("/api/stato?lingua=it").status_code, c2.get("/api/stato?lingua=it").status_code]
+        # DISPOSITIVO-SEGNALAZIONI: un SECONDO browser (altra coppia di chiavi) con lo stesso invito e il codice giusto
+        orologio.avanza(pausa)
+        stato_altro, c3, _ = entra(email, codice, coppia=nuova_coppia_di_prova())
+        R["DISPOSITIVO_secondo_browser"] = {"accesso": stato_altro, "errore": rifiuti["ultimo"],
+                                            "sessione_secondo_browser": c3.get("/api/stato?lingua=it").status_code,
+                                            "sessione_browser_legato": c2.get("/api/stato?lingua=it").status_code,
+                                            "modo": cfg.prendi("protezioni", "dispositivo", "modo")}
         R["F9_sessioni_persistenti"] = cfg.prendi("account", "persistenza_sessioni")
         c = c2
         orologio.avanza(pausa)
@@ -271,6 +293,10 @@ def main(argomenti: list[str] | None = None) -> int:
         "F9": ("CHIUSA" if R["F9_due_dispositivi"] == [401, 200] and R["F9_cookie_secure"] and R["F9_sessioni_persistenti"] else "APERTA", f"due dispositivi {R['F9_due_dispositivi']}, cookie Secure {R['F9_cookie_secure']}, sessioni persistenti {R['F9_sessioni_persistenti']}"),
         "F10": ("APERTA" if R["F10_rapporto"] == 200 else "CHIUSA", f"/api/rapporto: {R['F10_rapporto']}"),
         "F11": ("APERTA (voluta)", f"lezioni servite con la soluzione delle attivita' interne: {R['F11_lezioni_con_soluzione_delle_attivita']} (non sono le domande valutate)"),
+        "DISPOSITIVO": ("CHIUSA" if R["DISPOSITIVO_secondo_browser"]["accesso"] == 401
+                        and R["DISPOSITIVO_secondo_browser"]["errore"] == "dispositivo_rifiutato"
+                        and R["DISPOSITIVO_secondo_browser"]["sessione_browser_legato"] == 200 else "APERTA",
+                        f"secondo browser con lo stesso invito e il codice giusto: {R['DISPOSITIVO_secondo_browser']}"),
         "F12": ("CHIUSA" if R["F12_righe_di_registro"] and not R["F12_email_nel_registro"] and not R["F12_indirizzi_interi_nel_registro"] else "APERTA",
                 f"registro attivo in config: {R['F12_registro_attivo_in_config']}, file {R['F12_file_di_registro']}, righe {R['F12_righe_di_registro']}, "
                 f"eventi {R['F12_eventi']}, email nel registro {R['F12_email_nel_registro']}, indirizzi interi {R['F12_indirizzi_interi_nel_registro']}"),

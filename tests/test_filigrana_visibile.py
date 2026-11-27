@@ -86,11 +86,12 @@ def test_beta_due_inviti_testi_diversi_e_data_che_cambia(dati_config, tmp_path, 
     from tests.protezioni_aiuti import ALTRA_BETA, invita
     app, cfg, codice = app_beta(dati_config, tmp_path, orologio)
     altro = invita(cfg, orologio, ALTRA_BETA)
-    a = entra(app, EMAIL_BETA, codice).get("/api/stato?lingua=it").json()["filigrana"]["testo"]
+    primo = entra(app, EMAIL_BETA, codice)
+    a = primo.get("/api/stato?lingua=it").json()["filigrana"]["testo"]
     b = entra(app, ALTRA_BETA, altro).get("/api/stato?lingua=it").json()["filigrana"]["testo"]
     assert a != b and id_invito(cfg, orologio, ALTRA_BETA) in b and "c…a@esempio.it" in b
     orologio.avanza(24)
-    c = entra(app, EMAIL_BETA, codice)
+    c = entra(app, EMAIL_BETA, codice, chiave=primo.coppia)  # DISPOSITIVO-SEGNALAZIONI: stesso browser legato
     assert c.get("/api/stato?lingua=it").json()["filigrana"]["testo"].endswith("17/11/2026")
     app.state.esercizi.chiudi()
 

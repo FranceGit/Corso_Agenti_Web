@@ -165,7 +165,8 @@ def test_script_powershell_di_france():
     azioni = re.search(r'ValidateSet\(([^)]*)\)', testo).group(1)
     nomi = re.findall(r'"([a-z-]+)"', azioni)
     assert set(nomi) == {"migrazioni", "stato", "invito", "inviti", "revoca", "proroga", "nuovo-codice", "registro",
-                         "copia", "verifica-copia", "salute"}
+                         "copia", "verifica-copia", "salute",
+                         "libera-dispositivo", "segnalazioni"}  # DISPOSITIVO-SEGNALAZIONI
     for nome in nomi:
         if nome != "salute":
             assert f'"{nome}" {{' in testo  # ogni azione ha il suo comando
