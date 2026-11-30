@@ -29,7 +29,7 @@ FILE_RITOCCHI_TRENTA = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_benchmar
 # INDIZI-L1 (27/11/2026): poi le opzioni riscritte perche' la forma non suggerisca la risposta
 FILE_RITOCCHI_INDIZI = RADICE / "strumenti" / "ritocchi_v5" / "ritocchi_indizi_l1_v01.json"
 FILES_D = [FILE_RITOCCHI_D, FILE_RITOCCHI_TRENTA, FILE_RITOCCHI_INDIZI]
-VOCI = 1028  # V4: 167; BENCHMARK TRENTA: + opzioni dei due livelli entro il 30% di lunghezza; INDIZI-L1: + 6
+VOCI = 1031  # V4: 167; BENCHMARK TRENTA: + opzioni dei due livelli entro il 30% di lunghezza; INDIZI-L1: + 6; CONSOLIDA: + 3 campi fermi
 NOME_DOC = "CORSO_BENCHMARK_STRUTTURA.md"  # l'estrattore scrive il nome del file nel campo «fonte»
 ADESSO = dt.datetime(2026, 11, 23, 11, 0, 0)
 
@@ -42,6 +42,8 @@ RITOCCHI = leggi(FILE_RITOCCHI)
 CORSO = leggi(RADICE / "dati" / "corso_v1.json")
 KG = leggi(RADICE / "dati" / "knowledge_graph.json")
 OPZIONI_DOC = {k: set(v) for k, v in RITOCCHI["opzioni_nel_documento"].items()}
+# CONSOLIDA (30/11/2026): campi rimasti nel documento a un testo precedente al commit base (perche' di D1.1-a/b/c)
+FERMI = {(f["id"], f["campo"]) for f in RITOCCHI.get("campi_fermi", [])}
 
 
 def imposta(corso: dict, ident: str, campo: str, testo: str | None) -> None:
@@ -60,11 +62,12 @@ def imposta(corso: dict, ident: str, campo: str, testo: str | None) -> None:
         liv["domanda"]["it"] = testo
 
 
-def corso_con(scelta) -> dict:
-    """Il corso di oggi con, per ogni voce, il testo vecchio scelto da «scelta(vecchi)»."""
+def corso_con(scelta, salta: set = frozenset()) -> dict:
+    """Il corso di oggi con, per ogni voce, il testo vecchio scelto da «scelta(vecchi)» (le voci in «salta» restano nuove)."""
     c = copy.deepcopy(CORSO)
     for v in RITOCCHI["voci"]:
-        imposta(c, v["id"], v["campo"], scelta(v["vecchi"]))
+        if (v["id"], v["campo"]) not in salta:
+            imposta(c, v["id"], v["campo"], scelta(v["vecchi"]))
     return c
 
 
@@ -102,7 +105,7 @@ def test_conteggi_del_file_dei_ritocchi():
     c = RITOCCHI["conteggi"]
     assert c["voci"] == len(RITOCCHI["voci"]) == VOCI
     assert (c["animazione.progetto"], c["livello1.opzioni.*.testo"], c["livello2.domanda"], c["livello2.opzioni.*.testo"],
-            c["livello2.perche"]) == (37, 524, 32, 434, 1)
+            c["livello2.perche"]) == (37, 524, 32, 434, 4)
     assert c["opzioni_solo_json_escluse"] == {'livello1.opzioni.*.testo': 8, 'livello2.opzioni.*.testo': 89}
     # ogni «nuovo» e' il testo di oggi; ogni vecchi[0] e' diverso dal nuovo
     for v in RITOCCHI["voci"]:
@@ -113,16 +116,20 @@ def test_conteggi_del_file_dei_ritocchi():
 @pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili: il confronto con la storia non si puo' rifare")
 def test_file_dei_ritocchi_completo_e_aggiornato():
     """Rifa' il confronto campo per campo base -> oggi: nessuna differenza scoperta e file versionato aggiornato."""
-    dati = prd.prepara(RADICE, RITOCCHI["base"])
+    dati = prd.prepara(RADICE, RITOCCHI["base"], RITOCCHI["campi_fermi"])
     assert dati == RITOCCHI, "rigenerare con strumenti/prepara_ritocchi_documento.py (MANUTENZIONE.md §2)"
     assert prd.controlla_ritocchi_domande(dati, FILES_D) == []
 
 
 @pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili")
 def test_documento_ricostruito_uguale_a_quello_del_commit_base():
-    """Il documento «al base» costruito dal JSON di oggi + vecchi[0] e' lo stesso costruito dal JSON del commit base."""
+    """Il documento «al base» costruito dal JSON di oggi + vecchi[0] e' lo stesso costruito dal JSON del commit base
+    (i campi fermi hanno al base gia' il testo nuovo: vecchi[0] e' un testo precedente al base)."""
     vecchio = json.loads(prd.git(RADICE, "show", f"{RITOCCHI['base']}:dati/corso_v1.json"))
-    assert dj.documento(corso_con(lambda v: v[0]), KG, OPZIONI_DOC) == dj.documento(vecchio, KG, OPZIONI_DOC)
+    assert dj.documento(corso_con(lambda v: v[0], FERMI), KG, OPZIONI_DOC) == dj.documento(vecchio, KG, OPZIONI_DOC)
+    for v in RITOCCHI["voci"]:
+        if (v["id"], v["campo"]) in FERMI:
+            assert adb.valore_nel_corso(vecchio, v["id"], v["campo"]) == v["nuovo"] and v["nuovo"] not in v["vecchi"]
 
 
 def test_prova_di_verita_dal_base_a_oggi(tmp_path, capsys):
@@ -320,7 +327,8 @@ def test_catena_dei_file_di_ritocchi_delle_domande(tmp_path):
 @pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili")
 def test_prepara_main(tmp_path, capsys):
     out = tmp_path / "r.json"
-    assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(out), "--controlla", *map(str, FILES_D)]) == 0
+    assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(out), "--campi-fermi", str(FILE_RITOCCHI),
+                     "--controlla", *map(str, FILES_D)]) == 0
     assert leggi(out) == RITOCCHI and capsys.readouterr().out.strip().splitlines()[-1] == f"ESITO: OK voci={VOCI}"
     assert prd.main(["--base", "commit-inesistente", "--uscita", str(tmp_path / "x.json")]) == 1
     assert capsys.readouterr().out.strip().splitlines()[-1] == "ESITO: ERRORE"
@@ -328,3 +336,32 @@ def test_prepara_main(tmp_path, capsys):
     vuoto.write_text("[]", encoding="utf-8")
     assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(tmp_path / "y.json"), "--controlla", str(vuoto)]) == 1
     assert not (tmp_path / "y.json").exists()
+
+
+def test_campi_fermi_d1_1_perche():
+    """CONSOLIDA (30/11/2026): i tre «perche'» di D1.1-a/b/c nel documento sono quelli dell'estrazione del 15/11; le voci
+    li portano al testo di oggi e il controllo dei file di ritocchi delle domande non li chiede (nessun file li tocca)."""
+    assert FERMI == {(d, "livello2.perche") for d in ("D1.1-a", "D1.1-b", "D1.1-c")}
+    assert all(f["_why"] for f in RITOCCHI["campi_fermi"])
+    for v in RITOCCHI["voci"]:
+        if (v["id"], v["campo"]) in FERMI:
+            assert len(v["vecchi"]) == 1 and v["vecchi"][0].lstrip('"')[0].islower() and v["nuovo"].lstrip('"')[0].isupper()
+
+
+@pytest.mark.skipif(not git_ok(), reason="git o il commit base non disponibili")
+def test_campi_fermi_dichiarazioni_sbagliate(tmp_path, capsys):
+    guaste = [{"id": "D1.1-a", "campo": "livello2.perche"},  # senza _why
+              {"id": "D9.9-z", "campo": "livello2.perche", "_why": "x"},  # campo inesistente
+              {"id": "D1.1-a", "campo": "livello2.tipo", "_why": "x"},  # campo che lo strumento non sa scrivere
+              {"id": "D3.5-b", "campo": "livello2.perche", "_why": "x"},  # cambiato dal base: voce gia' presente
+              {"id": "D1.1-a", "campo": "livello1.domanda", "_why": "x"}]  # mai cambiato: nessun testo precedente
+    with pytest.raises(prd.ErrorePreparazione) as e:
+        prd.prepara(RADICE, RITOCCHI["base"], guaste)
+    testo = str(e.value)
+    for atteso in ("manca il _why", "D9.9-z livello2.perche: campo inesistente", "D1.1-a livello2.tipo: campo inesistente",
+                   "cambiato dal commit base", "nessun testo precedente"):
+        assert atteso in testo, atteso
+    senza = tmp_path / "s.json"
+    senza.write_text("{}", encoding="utf-8")
+    assert prd.main(["--base", RITOCCHI["base"], "--uscita", str(tmp_path / "z.json"), "--campi-fermi", str(senza)]) == 1
+    assert "campi_fermi" in capsys.readouterr().err and not (tmp_path / "z.json").exists()

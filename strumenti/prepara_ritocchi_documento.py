@@ -28,6 +28,14 @@ ordine di applicazione dal commit base (es. ritocchi_v4/ritocchi_benchmark_D.jso
 ritocchi_v5/ritocchi_benchmark_trenta_v01.json): per lo stesso campo conta il «vecchio» del primo file che lo tocca e il
 «valore» dell'ultimo, ed e' «nel_documento» se almeno un file lo dichiara; ogni file deve partire dal testo lasciato dal
 precedente (catena), altrimenti e' un errore.
+
+--campi-fermi (CONSOLIDA 30/11/2026, decisione di France su D1.1-a/b/c): file JSON con la chiave «campi_fermi», elenco di
+{"id", "campo", "_why"}: campi che nel documento sono rimasti a un testo PRECEDENTE al commit base (riscritti solo nel
+JSON prima del base, quindi uguali fra base e oggi e assenti dal confronto). Per ciascuno si aggiunge una voce nello
+stesso formato, con «vecchi» = i testi della storia diversi da quello di oggi (qui vecchi[0] NON e' il testo del base,
+che e' gia' quello nuovo). Un campo dichiarato che e' cambiato dal base (voce gia' presente), che non esiste, che lo
+strumento di allineamento non sa scrivere o senza testi precedenti ferma la preparazione. Il file dei ritocchi riporta
+l'elenco in «campi_fermi», cosi' si rigenera passando lo stesso file a --campi-fermi.
 """
 from __future__ import annotations
 
@@ -94,7 +102,19 @@ def schema(campo: str) -> str:
     return f"{parti[0]}.opzioni.*.{parti[3]}" if len(parti) == 4 and parti[1] == "opzioni" else campo
 
 
-def prepara(repo: Path, base: str) -> dict:
+def storia_di(storia_campi: list[dict], chiave: tuple[str, str], y: object) -> list[str | None]:
+    """Testi che il campo ha avuto nella storia (in ordine: base, poi dal piu' recente), senza quello di oggi."""
+    vecchi: list[str | None] = []
+    for s in storia_campi:
+        t = s.get(chiave)
+        if t not in vecchi and t != y and (t is None or isinstance(t, str)):
+            if t is None and chiave[1] != "livello2.perche":
+                continue
+            vecchi.append(t)
+    return vecchi
+
+
+def prepara(repo: Path, base: str, campi_fermi: list[dict] | None = None) -> dict:
     base_completo = git(repo, "rev-parse", "--verify", base + "^{commit}").strip()
     storia = git(repo, "log", "--format=%H", "HEAD", "--", FILE_CORSO).split()
     if not storia:
@@ -126,17 +146,24 @@ def prepara(repo: Path, base: str) -> dict:
         if not isinstance(y, str) or not y.strip():
             non_gestite.append(f"{ident} {campo}: valore nuovo vuoto o assente")
             continue
-        vecchi: list[str | None] = []
-        for s in storia_campi:
-            t = s.get(chiave)
-            if t not in vecchi and t != y and (t is None or isinstance(t, str)):
-                if t is None and campo != "livello2.perche":
-                    continue
-                vecchi.append(t)
+        vecchi = storia_di(storia_campi, chiave, y)
         if not vecchi or vecchi[0] != x:
             non_gestite.append(f"{ident} {campo}: il testo del commit base non apre la storia")
             continue
         voci.append({"id": ident, "campo": campo, "vecchi": vecchi, "nuovo": y})
+    for f in campi_fermi or []:
+        chiave = (f.get("id"), f.get("campo"))
+        nome = f"campo fermo {chiave[0]} {chiave[1]}"
+        if not f.get("_why"):
+            non_gestite.append(f"{nome}: manca il _why")
+        elif chiave not in dopo or schema(str(chiave[1])) not in CAMPI_GESTITI:
+            non_gestite.append(f"{nome}: campo inesistente o che lo strumento di allineamento non sa scrivere")
+        elif prima[chiave] != dopo[chiave]:
+            non_gestite.append(f"{nome}: cambiato dal commit base, la voce c'e' gia'")
+        elif not storia_di(storia_campi, chiave, dopo[chiave]):
+            non_gestite.append(f"{nome}: nessun testo precedente nella storia")
+        else:
+            voci.append({"id": chiave[0], "campo": chiave[1], "vecchi": storia_di(storia_campi, chiave, dopo[chiave]), "nuovo": dopo[chiave]})
     if non_gestite:
         raise ErrorePreparazione("differenze non gestite dallo strumento di allineamento:\n  " + "\n  ".join(non_gestite))
     ordine = {pid: n for n, pid in enumerate(k[0] for k in dopo if k[1] == "titolo")}
@@ -148,16 +175,20 @@ def prepara(repo: Path, base: str) -> dict:
     voci.sort(key=lambda v: (ordine.get(v["id"], ordine_d.get(v["id"])), v["id"], v["campo"]))
     conteggi = collections.Counter(schema(v["campo"]) for v in voci)
     lettere = {liv: sorted({o for (i, c), ids in origine.items() if c == f"{liv}.opzioni" for o in ids}) for liv in ("livello1", "livello2")}
+    fermi = {"campi_fermi": campi_fermi} if campi_fermi else {}
     return {
         "_why": ("Ritocchi del documento benchmark (CORSO_BENCHMARK_STRUTTURA.md) dal commit base a oggi, calcolati da "
                  "strumenti/prepara_ritocchi_documento.py confrontando campo per campo i due dati/corso_v1.json. Li applica "
                  "strumenti/allinea_documento_benchmark.py. vecchi[0] = testo al commit base; gli altri = testi precedenti "
-                 "della storia (null = riga assente nel documento). Non modificare a mano: rigenerare."),
+                 "della storia (null = riga assente nel documento). Non modificare a mano: rigenerare."
+                 + (" Voci dei campi_fermi: campi rimasti nel documento a un testo precedente al base (vecchi = soli testi "
+                    "precedenti); rigenerare passando questo file a --campi-fermi." if campi_fermi else "")),
         "base": base_completo[:7],
         "conteggi": {"voci": len(voci), **dict(sorted(conteggi.items())),
                      "opzioni_solo_json_escluse": dict(sorted(solo_json.items()))},
         "opzioni_nel_documento": lettere,
         "voci": voci,
+        **fermi,
     }
 
 
@@ -205,8 +236,9 @@ def controlla_ritocchi_domande(dati: dict, file_d: Path | list[Path]) -> list[st
             usate.add(k)
         elif k in indice:
             errori.append(f"{file_d.name}[{n}] {k}: «nel_documento» false ma il campo e' nel documento")
+    fermi = {(f["id"], f["campo"]) for f in dati.get("campi_fermi", [])}  # testi precedenti al base: nessun file li tocca
     for k, v in indice.items():
-        if RE_DOMANDA.fullmatch(k[0]) and k not in usate:
+        if RE_DOMANDA.fullmatch(k[0]) and k not in usate and k not in fermi:
             errori.append(f"{k}: differenza nel documento non coperta da {nomi}")
     return errori
 
@@ -218,9 +250,16 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--uscita", required=True, type=Path)
     ap.add_argument("--controlla", type=Path, nargs="+",
                     help="file di ritocchi delle domande da confrontare, in ordine di applicazione (facoltativo)")
+    ap.add_argument("--campi-fermi", type=Path,
+                    help="file JSON con la chiave «campi_fermi» (anche il file dei ritocchi stesso, per rigenerarlo)")
     a = ap.parse_args(argv)
     try:
-        dati = prepara(a.repo, a.base)
+        fermi = None
+        if a.campi_fermi:
+            fermi = json.loads(a.campi_fermi.read_text(encoding="utf-8")).get("campi_fermi")
+            if not isinstance(fermi, list) or not fermi:
+                raise ErrorePreparazione(f"{a.campi_fermi}: manca l'elenco non vuoto «campi_fermi»")
+        dati = prepara(a.repo, a.base, fermi)
         if a.controlla:
             errori = controlla_ritocchi_domande(dati, a.controlla)
             if errori:

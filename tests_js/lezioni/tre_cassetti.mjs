@@ -191,7 +191,7 @@ export default function ({ prova, risolvi, leggi, lingua, assert, kit }) {
     // «Decidi tu»: le spiegazioni escono una per pressione, con questi tre testi
     assert.ok(sc.etichette.controlla && sc.etichette.prossima && sc.etichette.rivelate_tutte);
     assert.ok(/\{n\}/.test(sc.testi.rivelate) && /\{totale\}/.test(sc.testi.rivelate) && sc.testi.rivelate.includes(sc.etichette.prossima));
-    const decidi = L.segmenti.at(-2).prova_tu.fai.join(" ");
+    const decidi = L.segmenti.find((x) => x.id === "decidi_cassetti").prova_tu.fai.join(" ");
     assert.ok(decidi.includes(`«${sc.etichette.controlla}»`) && decidi.includes(`«${sc.etichette.prossima}»`), "il «Prova tu» del Decidi tu nomina i due comandi");
     // tracciatura interna: ogni frase della narrazione ha la sua voce, e nessuna sigla esce dal campo interno
     const grezza = leggi("tre_cassetti.json");
